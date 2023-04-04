@@ -1,11 +1,10 @@
-<script setup>
-import AppLayout from '@/Layouts/AppLayout.vue';
-import Welcome from '@/Components/Welcome.vue';
-</script>
-
 <template>
-    <AppLayout title="Dashboard">
-        <template #header>
+    <SystemLayout title="Dashboard">
+        <div class="mx-5">
+            <system-bread-crumbs :navitem="navList" />
+        </div>
+
+        <!-- <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 Dashboard
             </h2>
@@ -17,6 +16,33 @@ import Welcome from '@/Components/Welcome.vue';
                     <Welcome />
                 </div>
             </div>
-        </div>
-    </AppLayout>
+        </div> -->
+    </SystemLayout>
 </template>
+
+<script>
+import SystemLayout from "../Layouts/SystemLayout.vue";
+import SystemBreadCrumbs from "../Components/common/SystemBreadCrumbs.vue";
+export default {
+    components: {
+        SystemLayout,
+        SystemBreadCrumbs,
+    },
+    props: ["data", "errors", "title"],
+    data() {
+        return {
+            navList: [
+                {
+                    label: "Home",
+                    link: "/dashboard",
+                },
+                {
+                    label: "Part 1",
+                    link: "|",
+                },
+            ],
+        };
+    },
+    methods: {},
+};
+</script>
