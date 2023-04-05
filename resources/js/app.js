@@ -17,9 +17,9 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 //     faSquareInstagram,
 // } from "@fortawesome/free-brands-svg-icons";
 
-import { faCircleArrowUp } from "@fortawesome/free-solid-svg-icons";
+import { faCircleArrowUp, faBars } from "@fortawesome/free-solid-svg-icons";
 
-library.add(faCircleArrowUp);
+library.add(faCircleArrowUp, faBars);
 
 const appName =
     window.document.getElementsByTagName("title")[0]?.innerText || "ISSP";
