@@ -2,15 +2,15 @@
     <div>
         <Head :title="title" />
         <div class="w-full flex flex-row h-screen">
-          <SystemSideBar title="SideBar"/>
-          <div class="w-full overflow-y-scroll h-full">
-              <SystemNavBar title="NavBar"/>
-              <div class="">
-                  <main>
-                      <slot/>
-                  </main>
-              </div>
-          </div>
+            <SystemSideBar />
+            <div class="w-full overflow-y-scroll h-full">
+                <SystemNavBar :user="user" />
+                <div class="">
+                    <main>
+                        <slot />
+                    </main>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -26,9 +26,12 @@ export default {
         SystemNavBar,
         SystemSideBar,
     },
-    props: ["data", "errors", "title"],
+    props: ["data", "errors", "title", "user"],
     // data() {
     //     return {};
+    // },
+    // created: function () {
+    //     console.log(this.user);
     // },
     methods: {
         logout: () => {

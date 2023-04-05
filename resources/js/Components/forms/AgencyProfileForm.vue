@@ -187,7 +187,7 @@ export default {
         TextInput,
     },
     props: ["data", "errors", "title"],
-    data() {},
+    // data() {},
     methods: {},
 };
 </script>
