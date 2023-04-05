@@ -1,16 +1,17 @@
 <template>
     <div>
-        <Head :title="title" />
+        <Head :title="title"/>
         <div class="w-full flex flex-row">
-            <div class="w-96">Sidebar</div>
+            <SystemSideBar title="SideBar">
+            </SystemSideBar>
             <div class="w-full">
                 <div class="">
-                    Navbar
+                    <div>NAVBAR</div>
                     <div @click="logout">logout</div>
                 </div>
                 <div>
                     <main>
-                        <slot />
+                        <slot/>
                     </main>
                 </div>
             </div>
@@ -20,10 +21,12 @@
 
 <script>
 import { Head, router } from "@inertiajs/vue3";
+import SystemSideBar from "../Components/common/SystemSideBar.vue";
 export default {
     components: {
-        Head,
-    },
+    Head,
+    SystemSideBar
+},
     props: ["data", "errors", "title"],
     // data() {
     //     return {};

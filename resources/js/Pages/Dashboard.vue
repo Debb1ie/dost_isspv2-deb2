@@ -3,7 +3,6 @@
         <div class="mx-5">
             <system-bread-crumbs :navitem="navList" />
         </div>
-
         <!-- <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 Dashboard
@@ -26,7 +25,7 @@ import SystemBreadCrumbs from "../Components/common/SystemBreadCrumbs.vue";
 export default {
     components: {
         SystemLayout,
-        SystemBreadCrumbs,
+        SystemBreadCrumbs
     },
     props: ["data", "errors", "title"],
     data() {
