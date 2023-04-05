@@ -1,32 +1,31 @@
 <template>
     <div>
-        <Head :title="title"/>
-        <div class="w-full flex flex-row">
-            <SystemSideBar title="SideBar">
-            </SystemSideBar>
-            <div class="w-full">
-                <div class="">
-                    <div>NAVBAR</div>
-                    <div @click="logout">logout</div>
-                </div>
-                <div>
-                    <main>
-                        <slot/>
-                    </main>
-                </div>
-            </div>
+        <Head :title="title" />
+        <div class="w-full flex flex-row h-screen">
+          <SystemSideBar title="SideBar"/>
+          <div class="w-full overflow-y-scroll h-full">
+              <SystemNavBar title="NavBar"/>
+              <div class="">
+                  <main>
+                      <slot/>
+                  </main>
+              </div>
+          </div>
         </div>
     </div>
 </template>
 
 <script>
 import { Head, router } from "@inertiajs/vue3";
+import SystemNavBar from "../Components/common/SystemNavBar.vue";
 import SystemSideBar from "../Components/common/SystemSideBar.vue";
+
 export default {
     components: {
-    Head,
-    SystemSideBar
-},
+        Head,
+        SystemNavBar,
+        SystemSideBar,
+    },
     props: ["data", "errors", "title"],
     // data() {
     //     return {};
