@@ -1,10 +1,11 @@
 <template>
     <div>
         <Head :title="title" />
-        <div class="w-full flex flex-row">
-            <div class="w-full">
-                <SystemNavBar title="NavBar"> </SystemNavBar>
-                <div>
+        <div class="w-full flex flex-row h-screen">
+            <SystemSideBar title="SideBar" />
+            <div class="w-full overflow-y-scroll h-full">
+                <SystemNavBar title="NavBar" />
+                <div class="">
                     <main>
                         <slot />
                     </main>
@@ -17,11 +18,13 @@
 <script>
 import { Head, router } from "@inertiajs/vue3";
 import SystemNavBar from "../Components/common/SystemNavBar.vue";
+import SystemSideBar from "../Components/common/SystemSideBar.vue";
 
 export default {
     components: {
         Head,
         SystemNavBar,
+        SystemSideBar,
     },
     props: ["data", "errors", "title"],
     // data() {

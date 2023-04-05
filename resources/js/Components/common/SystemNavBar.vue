@@ -1,5 +1,5 @@
 <template>
-    <div class="w-full bg-blue-600 p-5">
+    <div class="w-full bg-blue-600 p-5 sticky top-0">
         <!--<div @click="logout">Logout</div>-->
         <div class="flex flex-row justify-between text-2xl">
             <font-awesome-icon icon="fa-solid fa-bars" style="color: #fff" />
