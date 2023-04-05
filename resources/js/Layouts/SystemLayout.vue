@@ -2,15 +2,15 @@
     <div>
         <Head :title="title" />
         <div class="w-full flex flex-row h-screen">
-            <SystemSideBar title="SideBar"> </SystemSideBar>
-            <div class="w-full overflow-y-scroll h-full">
-                <SystemNavBar title="NavBar"> </SystemNavBar>
-                <div class="">
-                    <main>
-                        <slot />
-                    </main>
-                </div>
-            </div>
+          <SystemSideBar title="SideBar"/>
+          <div class="w-full overflow-y-scroll h-full">
+              <SystemNavBar title="NavBar"/>
+              <div class="">
+                  <main>
+                      <slot/>
+                  </main>
+              </div>
+          </div>
         </div>
     </div>
 </template>
