@@ -20,6 +20,7 @@ import {
     faFile,
     faBook,
     faCaretDown,
+    faSquarePlus
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -28,7 +29,8 @@ library.add(
     faGaugeHigh,
     faFile,
     faBook,
-    faCaretDown
+    faCaretDown,
+    faSquarePlus
 );
 
 const appName =

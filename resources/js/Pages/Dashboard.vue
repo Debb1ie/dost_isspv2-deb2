@@ -58,6 +58,10 @@
         <div v-if="tabPage === 1">
             <AgencyProfileForm />
         </div>
+
+        <div v-if="tabPage === 4">
+            <StrategicConcerns />
+        </div>
         <!-- <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 Dashboard
@@ -86,6 +90,7 @@ import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
 import VisionMissionStatementForm from "../Components/forms/VisionMissionStatementForm.vue";
 import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
+import StrategicConcerns from "../Components/forms/StrategicConcerns.vue";
 export default {
     components: {
         SystemLayout,
@@ -98,6 +103,7 @@ export default {
         TextAreaInput,
         VisionMissionStatementForm,
         AgencyProfileForm,
+        StrategicConcerns,
     },
     props: ["data", "errors", "user"],
     data() {
