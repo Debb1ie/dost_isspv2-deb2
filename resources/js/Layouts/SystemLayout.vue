@@ -1,20 +1,16 @@
 <template>
     <div>
         <Head :title="title" />
-        <div class="w-full flex flex-row">
-            <SystemSideBar title="SideBar"> 
-
-            </SystemSideBar>
-            <div class="w-full">
-                <SystemNavBar title="NavBar">
-                     
-                </SystemNavBar>
-                <div>
-                    <main>
-                        <slot/>
-                    </main>
-                </div>
-            </div>
+        <div class="w-full flex flex-row h-screen">
+          <SystemSideBar title="SideBar"/>
+          <div class="w-full overflow-y-scroll h-full">
+              <SystemNavBar title="NavBar"/>
+              <div class="">
+                  <main>
+                      <slot/>
+                  </main>
+              </div>
+          </div>
         </div>
     </div>
 </template>
@@ -26,10 +22,10 @@ import SystemSideBar from "../Components/common/SystemSideBar.vue";
 
 export default {
     components: {
-    Head,
-    SystemNavBar,
-    SystemSideBar,
-},
+        Head,
+        SystemNavBar,
+        SystemSideBar,
+    },
     props: ["data", "errors", "title"],
     // data() {
     //     return {};
