@@ -1,5 +1,5 @@
 <template>
-    <SystemLayout title="Dashboard">
+    <SystemLayout title="Dashboard" :user="user">
         <div class="mx-5">
             <SystemBreadCrumbs :navitem="navList" />
         </div>
@@ -105,7 +105,7 @@ export default {
         AgencyProfileForm,
         StrategicConcerns,
     },
-    props: ["data", "errors", "title"],
+    props: ["data", "errors", "user"],
     data() {
         return {
             navList: [
@@ -121,6 +121,7 @@ export default {
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
         };
     },
+    // created: function () {},
     methods: {
         activeClassTab(page) {
             if (page === this.tabPage) {

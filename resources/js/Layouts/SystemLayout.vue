@@ -2,9 +2,9 @@
     <div>
         <Head :title="title" />
         <div class="w-full flex flex-row h-screen">
-            <SystemSideBar title="SideBar" />
+            <SystemSideBar />
             <div class="w-full overflow-y-scroll h-full">
-                <SystemNavBar title="NavBar" />
+                <SystemNavBar :user="user" />
                 <div class="">
                     <main>
                         <slot />
@@ -26,9 +26,12 @@ export default {
         SystemNavBar,
         SystemSideBar,
     },
-    props: ["data", "errors", "title"],
+    props: ["data", "errors", "title", "user"],
     // data() {
     //     return {};
+    // },
+    // created: function () {
+    //     console.log(this.user);
     // },
     methods: {
         logout: () => {

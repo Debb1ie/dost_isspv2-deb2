@@ -91,7 +91,7 @@ export default {
         TextAreaInput,
     },
     props: ["data", "errors", "title"],
-    data() {},
+    // data() {},
     methods: {},
 };
 </script>
