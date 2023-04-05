@@ -1,6 +1,9 @@
 <template>
-    <nav class="flex" aria-label="Breadcrumb">
-        <!-- <font-awesome-icon icon="fa-solid fa-circle-arrow-left" /> -->
+    <nav class="flex flex-row gap-2 items-center mt-4" aria-label="Breadcrumb">
+        <font-awesome-icon
+            class="text-blue-900 text-xl"
+            icon="fa-solid fa-circle-arrow-left"
+        />
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
             <li v-for="item in navitem">
                 <a
