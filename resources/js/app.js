@@ -11,15 +11,11 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 /* import specific icons */
-// import {
-//     faTwitterSquare,
-//     faSquareFacebook,
-//     faSquareInstagram,
-// } from "@fortawesome/free-brands-svg-icons";
+import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
-import { faCircleArrowUp } from "@fortawesome/free-solid-svg-icons";
+import { faCircleArrowLeft } from "@fortawesome/free-solid-svg-icons";
 
-library.add(faCircleArrowUp);
+library.add(faCircleArrowLeft, faTwitterSquare);
 
 const appName =
     window.document.getElementsByTagName("title")[0]?.innerText || "ISSP";
