@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrganizationProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -33,7 +35,6 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard', ['user' => auth()->user()]);
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
+    Route::get('/part-one', [OrganizationProfileController::class, "partOnePage"])->name('part-one');
 });

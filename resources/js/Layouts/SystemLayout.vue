@@ -2,9 +2,10 @@
     <div>
         <Head :title="title" />
         <div class="w-full flex flex-row h-screen">
-            <SystemSideBar />
+            <SystemSideBar :isHidden="isHiddenSidebar" :label="label" />
+
             <div class="w-full overflow-y-scroll h-full">
-                <SystemNavBar :user="user" />
+                <SystemNavBar :hide-sidebar="hideSidebar" />
                 <div class="">
                     <main>
                         <slot />
@@ -26,16 +27,21 @@ export default {
         SystemNavBar,
         SystemSideBar,
     },
-    props: ["data", "errors", "title", "user"],
-    // data() {
-    //     return {};
-    // },
+    props: ["data", "errors", "title", "label"],
+    data() {
+        return {
+            isHiddenSidebar: false,
+        };
+    },
     // created: function () {
     //     console.log(this.user);
     // },
     methods: {
         logout: () => {
             router.post(route("logout"));
+        },
+        hideSidebar: function () {
+            this.isHiddenSidebar = !this.isHiddenSidebar;
         },
     },
 };
