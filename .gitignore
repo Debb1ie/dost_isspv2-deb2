@@ -18,3 +18,4 @@ yarn-error.log
 /.vscode
 /bootstrap/ssr
 /public/build
+/backup
