@@ -58,6 +58,12 @@
         <div v-if="tabPage === 1">
             <AgencyProfileForm />
         </div>
+        <div v-if="tabPage === 3">
+            <PresentICTSituationForm />
+        </div>
+        <div v-if="tabPage === 4">
+            <StrategicConcerns />
+        </div>
     </SystemLayout>
 </template>
 
@@ -72,6 +78,9 @@ import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
 import VisionMissionStatementForm from "../Components/forms/VisionMissionStatementForm.vue";
 import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
+import StrategicConcerns from "../Components/forms/StrategicConcerns.vue";
+import PresentICTSituationForm from "../Components/forms/PresentICTSituationForm.vue";
+
 export default {
     components: {
         SystemLayout,
@@ -85,6 +94,8 @@ export default {
         TextAreaInput,
         VisionMissionStatementForm,
         AgencyProfileForm,
+        StrategicConcerns,
+        PresentICTSituationForm,
     },
     props: ["data", "errors"],
     data() {
