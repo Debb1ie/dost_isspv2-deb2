@@ -34,7 +34,13 @@ Route::middleware([
     'auth:sanctum',
     config('jetstream.auth_session'),
     'verified',
+
 ])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
-    Route::get('/part-one', [OrganizationProfileController::class, "partOnePage"])->name('part-one');
+
+    Route::middleware('checkUserFirstLogin')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
+        Route::get('/part-one', [OrganizationProfileController::class, "partOnePage"])->name('part-one');
+    });
+    Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');
+    Route::post('/first-login-submit', [DashboardController::class, "firstLoginSubmit"])->name('first-login-submit');
 });

@@ -9,6 +9,6 @@ class OrganizationProfileController extends Controller
 {
     public function partOnePage()
     {
-        return Inertia::render('PartOne', ['user' => auth()->user()]);
+        return Inertia::render('PartOne');
     }
 }

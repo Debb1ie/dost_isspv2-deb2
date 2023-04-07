@@ -1,12 +1,15 @@
 <template>
+    <!-- <div class="w-10 bg-blue-600 p-5 sticky top-0">
+        <div class="flex flex-row justify-between text-2xl">
+            <font-awesome-icon icon="fa-square-plus" style="color: none" />
+        </div>
+    </div> -->
+
     <div class="flex flex-row justify-between p-5">
         <PrimaryButton type="submit" style="color: none">
-            <div class="flex flex-row gap-2">
-                <font-awesome-icon
-                    icon="fa-solid fa-square-plus"
-                    class="text-2xl"
-                />
-                <p>Add New</p>
+            <div class="flex flex-row justify-center items-center gap-2">
+                <font-awesome-icon icon="fa-solid fa-square-plus" />
+                <span>Add New</span>
             </div>
         </PrimaryButton>
     </div>
