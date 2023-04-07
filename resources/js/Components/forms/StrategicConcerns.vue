@@ -7,11 +7,10 @@
 
     <div class="flex flex-row justify-between p-5">
         <PrimaryButton type="submit" style="color: none">
-            <font-awesome-icon
-                icon="fa-solid fa-square-plus"
-                class="text-2xl mr-2"
-            ></font-awesome-icon>
-            Add New
+            <div class="flex flex-row justify-center items-center gap-2">
+                <font-awesome-icon icon="fa-solid fa-square-plus" />
+                <span>Add New</span>
+            </div>
         </PrimaryButton>
     </div>
 

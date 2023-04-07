@@ -1,5 +1,8 @@
 <template>
-    <div class="w-3/12 bg-blue-900">
+    <div
+        v-if="!isHidden"
+        class="hidden md:block w-3/12 bg-blue-900 transition delay-300 duration-300 ease-in-out"
+    >
         <div class="mx-6 my-4 w-70">
             <img src="/storage/assets/ISSP_Banner.png" />
         </div>
@@ -10,124 +13,87 @@
         </div>
         <hr class="h-px bg-white w-90 mx-4" />
         <div class="mt-4">
-            <ul class="text-sm text-white flex flex-col mx-8 gap-2">
-                <li>
-                    <span
-                        class="hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2"
+            <ul
+                class="text-sm text-white flex flex-col mx-8 gap-2 cursor-pointer"
+            >
+                <template v-for="(item, index) in sidebarLinks" :key="index">
+                    <li
+                        :class="
+                            item.hasOwnProperty('more') ? 'flex flex-col' : ''
+                        "
+                        v-if="item.hasOwnProperty('more') === false"
                     >
-                        <font-awesome-icon
-                            icon="fa-solid fa-gauge-high"
-                            class="text-xl"
-                        />
-                        <p>Dashboard</p>
-                    </span>
-                </li>
-                <li>
-                    <span
-                        class="hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2"
-                    >
-                        <font-awesome-icon
-                            icon="fa-solid fa-file"
-                            class="text-xl"
-                        />
-                        <p>Part I</p>
-                    </span>
-                </li>
-                <li>
-                    <span
-                        class="hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2"
-                    >
-                        <font-awesome-icon
-                            icon="fa-solid fa-file"
-                            class="text-xl"
-                        />
-                        <p>Part II</p>
-                    </span>
-                </li>
-                <li>
-                    <span
-                        class="hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2"
-                    >
-                        <font-awesome-icon
-                            icon="fa-solid fa-file"
-                            class="text-xl"
-                        />
-                        <p>Part III</p>
-                    </span>
-                </li>
-                <li>
-                    <span
-                        class="hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2"
-                    >
-                        <font-awesome-icon
-                            icon="fa-solid fa-file"
-                            class="text-xl"
-                        />
-                        <p>Part IV</p>
-                    </span>
-                </li>
-                <li>
-                    <span
-                        class="hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2"
-                    >
-                        <font-awesome-icon
-                            icon="fa-solid fa-file"
-                            class="text-xl"
-                        />
-                        <p>Part V</p>
-                    </span>
-                </li>
-                <li>
-                    <span
-                        class="hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2"
-                    >
-                        <font-awesome-icon
-                            icon="fa-solid fa-file"
-                            class="text-xl"
-                        />
-                        <p>Part VI</p>
-                    </span>
-                </li>
-                <li class="flex flex-col">
-                    <div
-                        @click="setdropdown(!isdropdown)"
-                        :class="dropdownClassHover()"
-                    >
-                        <div class="flex flex-row gap-2">
+                        <a
+                            :href="item.link"
+                            :class="activeLink(item.label, label)"
+                        >
                             <font-awesome-icon
-                                icon="fa-solid fa-book"
+                                :icon="item.icon"
                                 class="text-xl"
                             />
-                            <span>Library</span>
+                            <p>{{ item.label }}</p>
+                        </a>
+                    </li>
+                    <li
+                        v-if="item.hasOwnProperty('more') === true"
+                        class="flex flex-col"
+                    >
+                        <div class="flex flex-col">
+                            <div :class="dropdownClassHover()">
+                                <div class="flex flex-row gap-2">
+                                    <font-awesome-icon
+                                        icon="fa-solid fa-book"
+                                        class="text-xl"
+                                    />
+                                    <span>{{ item.label }}</span>
+                                </div>
+                                <font-awesome-icon
+                                    icon="fa-solid fa-caret-down"
+                                />
+                            </div>
+                            <div v-if="isdropdown">
+                                <ul
+                                    class="w-full flex px-3 py-2 flex-col bg-gray-200 text-black rounded-b-lg"
+                                >
+                                    <li class="p-1">test</li>
+                                    <li class="p-1">test2</li>
+                                    <li class="p-1">test2</li>
+                                </ul>
+                            </div>
                         </div>
-                        <font-awesome-icon icon="fa-solid fa-caret-down" />
-                    </div>
-                    <div v-if="isdropdown">
-                        <ul
-                            class="w-full flex px-3 py-2 flex-col bg-gray-200 text-black rounded-b-lg"
-                        >
-                            <li class="p-1">test</li>
-                            <li class="p-1">test2</li>
-                            <li class="p-1">test2</li>
-                        </ul>
-                    </div>
-                </li>
+                    </li>
+                </template>
             </ul>
         </div>
     </div>
 </template>
 
 <script>
-import { Head, router } from "@inertiajs/vue3";
 export default {
-    components: {
-        Head,
-    },
-    props: ["data", "errors", "title"],
+    // components: {},
+    props: ["data", "errors", "title", "label", "isHidden"],
     data() {
         return {
             isdropdown: false,
             timestamp: "",
+            sidebarLinks: [
+                {
+                    label: "Dashboard",
+                    icon: "fa-solid fa-gauge-high",
+                    link: "/dashboard",
+                },
+                {
+                    label: "Part I",
+                    icon: "fa-solid fa-file",
+                    link: "/part-one",
+                },
+                {
+                    label: "Library",
+                    icon: "fa-solid fa-book",
+                    link: "#",
+                    more: "",
+                },
+            ],
         };
     },
     created: function () {
@@ -136,37 +102,34 @@ export default {
         }, 1000);
     },
     methods: {
-        logout: () => {
-            router.post(route("logout"));
-        },
+        // Tailwind class logics
         dropdownClassHover() {
             if (this.isdropdown === true) {
                 return "text-black w-full px-3 py-2 flex flex-row gap-2 justify-between bg-white rounded-t";
             }
             return "hover:bg-white hover:rounded hover:text-black w-full px-3 py-2 flex flex-row gap-2 justify-between ";
         },
+        activeLink(label, activeLabel) {
+            if (label !== activeLabel)
+                return "hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2";
+
+            return "bg-white rounded text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2";
+        },
+        // Events
         setdropdown: function (value = false) {
             this.isdropdown = value;
         },
         getTimeNow: function () {
             const today =
-                new Date().toLocaleDateString("en-US", {
-                    weekday: "long",
-                }) +
+                this.getDateLocale("weekday", "long") +
                 " " +
-                new Date().toLocaleDateString("en-US", {
-                    day: "numeric",
-                }) +
+                this.getDateLocale("day", "numeric") +
                 " " +
-                new Date().toLocaleDateString("en-US", {
-                    month: "long",
-                }) +
+                this.getDateLocale("month", "long") +
                 " " +
-                new Date().toLocaleDateString("en-US", {
-                    year: "numeric",
-                }) +
+                this.getDateLocale("year", "numeric") +
                 " | " +
-                new Date().toLocaleString("en-US", {
+                this.getDateLocale(null, null, {
                     hour: "numeric",
                     minute: "numeric",
                     second: "numeric",
@@ -175,6 +138,13 @@ export default {
 
             // const dateTime = date + " " + time;
             this.timestamp = today;
+        },
+        // reusable function
+        getDateLocale: function (type, valueType, setTypes) {
+            if (setTypes) return new Date().toLocaleString("en-US", setTypes);
+            return new Date().toLocaleDateString("en-US", {
+                [type]: valueType,
+            });
         },
     },
 };
