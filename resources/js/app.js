@@ -20,8 +20,20 @@ import {
     faFile,
     faBook,
     faCaretDown,
-    faSquarePlus
+    faSquarePlus,
+    faCheck,
+    faCircleUser,
+    faFileLines,
+    faChartLine,
+    faComputerMouse,
+    faPeopleLine,
+    faCircleMinus,
+    faCirclePlus,
 } from "@fortawesome/free-solid-svg-icons";
+    
+//   import{
+//     faSquarePlus
+//   } from "@fortawesome/free-regular-svg-icons";
 
 library.add(
     faCircleArrowLeft,
@@ -30,8 +42,19 @@ library.add(
     faFile,
     faBook,
     faCaretDown,
-    faSquarePlus
+    faSquarePlus,
+    faCheck,
+    faCircleUser,
+    faFileLines,
+    faChartLine,
+    faComputerMouse,
+    faComputerMouse,
+    faPeopleLine,
+    faCircleMinus,
+    faCirclePlus,
 );
+
+
 
 const appName =
     window.document.getElementsByTagName("title")[0]?.innerText || "ISSP";
