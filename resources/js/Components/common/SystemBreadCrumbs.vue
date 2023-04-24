@@ -1,5 +1,5 @@
 <template>
-    <nav class="flex flex-row gap-2 items-center mt-4" aria-label="Breadcrumb">
+    <nav class="py-5 flex flex-row gap-2 items-center" aria-label="Breadcrumb">
         <font-awesome-icon
             class="text-blue-900 text-xl"
             icon="fa-solid fa-circle-arrow-left"
