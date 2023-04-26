@@ -1,8 +1,6 @@
 <template>
     <SystemLayout title="IS Strategy" label="IS Strategy">
-    
         <div class="pb-10 bg-gray-100">
- 
                 <div class="mx-5">
                     <SystemBreadCrumbs :navitem="navList" />
                 </div>
@@ -16,7 +14,7 @@
                                     :class="activeClassTab(0)"
                                     @click="setPageOnClick(0)"
                                 >   <font-awesome-icon
-                                                icon="fa-solid fa-circle-user"
+                                                icon="fa-solid fa-gears"
                                                 class="text-xl"
                                     />
                                     Conceptual Framework
@@ -28,36 +26,36 @@
                                     @click="setPageOnClick(1)"
                                 >
                                     <font-awesome-icon
-                                                icon="fa-solid fa-people-line"
+                                                icon="fa-solid fa-circle-info"
                                                 class="text-xl"
                                     />
                                     Detailed Description
                                 </a>
                             </li>
-                       
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <a
+                                    :class="activeClassTab(2)"
+                                    @click="setPageOnClick(2)"
+                                >
+                                    <font-awesome-icon
+                                                icon="fa-solid fa-database"
+                                                class="text-xl"
+                                    />
+                                    Database Description
+                                </a>
+                            </li> 
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
                                 <a
                                     :class="activeClassTab(3)"
                                     @click="setPageOnClick(3)"
                                 >
-                                    <font-awesome-icon icon="fa-solid fa-computer-mouse"
-                                                       class="text-xl"
-                                    />
-                                    Present ICT Situation
-                                </a>
-                            </li>
-                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                                <p
-                                    :class="activeClassTab(4)"
-                                    @click="setPageOnClick(4)"
-                                >
                                     <font-awesome-icon
-                                                icon="fa-solid fa-chart-line"
+                                                icon="fa-solid fa-folder-tree"
                                                 class="text-xl"
                                     />
-                                    Strategic Concerns
-                                </p>
-                            </li>
+                                    Network Layout
+                                </a>
+                            </li>                  
                         </ul>
                     </div>
                 </div>
@@ -69,18 +67,14 @@
             <div v-if="tabPage === 1">
                 <DetailedInformationForm />
             </div>
+            <div v-if="tabPage === 2">
+                <DatabaseRequiredForm />
+            </div>
             <div v-if="tabPage === 3">
-                <PresentICTSituationForm />
+                <NetworkLayoutForm />
             </div>
-            <div v-if="tabPage === 4">
-                <StrategicConcerns />
-            </div>
-            </div>
-            
-    
-  
-        
- 
+            <div class="pb-20 bg-gray-100"></div>
+        </div>
     </SystemLayout>
 </template>
 <script>
@@ -92,12 +86,10 @@ import TextInput from "@/Components/TextInput.vue";
 import PrimaryButton from "../Components/PrimaryButton.vue";
 import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
-import VisionMissionStatementForm from "../Components/forms/VisionMissionStatementForm.vue";
-import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
-import StrategicConcerns from "../Components/forms/StrategicConcerns.vue";
-import PresentICTSituationForm from "../Components/forms/PresentICTSituationForm.vue";
 import ConceptualFrameWorkForm from "../Components/forms/ConceptualFrameWorkForm.vue";
 import DetailedInformationForm from "../Components/forms/DetailedInformationForm.vue";
+import DatabaseRequiredForm from "../Components/forms/DatabaseRequiredForm.vue";
+import NetworkLayoutForm from "../Components/forms/NetworkLayoutForm.vue";
 export default {
     components: {
         SystemLayout,
@@ -109,12 +101,10 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        VisionMissionStatementForm,
-        AgencyProfileForm,
-        StrategicConcerns,
-        PresentICTSituationForm,
         ConceptualFrameWorkForm,
         DetailedInformationForm,
+        DatabaseRequiredForm,
+        NetworkLayoutForm,
     },
     props: ["data", "errors"],
     data() {
@@ -125,12 +115,8 @@ export default {
                     link: "/dashboard",
                 },
                 {
-                    label: "Organizational Profile",
-                    link: "/part-one",
-                },
-                {
                     label: "IS Strategy",
-                    link: "/part-two",
+                    link: "|",
                 },
             ],
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns

@@ -29,6 +29,12 @@ import {
     faPeopleLine,
     faCircleMinus,
     faCirclePlus,
+    faGears,
+    faCircleInfo,
+    faDatabase,
+    faFolderTree,
+    faPen,
+    faTrashCan
 } from "@fortawesome/free-solid-svg-icons";
     
 //   import{
@@ -52,9 +58,13 @@ library.add(
     faPeopleLine,
     faCircleMinus,
     faCirclePlus,
+    faGears,
+    faCircleInfo,
+    faDatabase,
+    faFolderTree,
+    faPen,
+    faTrashCan
 );
-
-
 
 const appName =
     window.document.getElementsByTagName("title")[0]?.innerText || "ISSP";

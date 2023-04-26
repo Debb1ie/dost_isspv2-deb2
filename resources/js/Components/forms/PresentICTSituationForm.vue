@@ -86,7 +86,7 @@
                             />
                             <font-awesome-icon
                                                 icon="fa-solid fa-circle-minus"
-                                                class="mx-5 my-5 text-2xl bg-red-600 rounded-full"
+                                                class="mx-5 my-5 text-2xl rounded-full"
                                     />
                            
                             <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
@@ -133,25 +133,13 @@
                     </div>                    
                 </div>
             </div>
-
-            <!-- <div>
-                <p class="font-bold">Present ICT Situation (Strategic Challenges)<span class="text-red-700">*</span></p>
-                <div class="mt-2">
-
-                    <TextAreaInput
-                        id="legal-basis"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                </div>
-            </div> -->
-            <div class="flex flex-row justify-end mx-5">
+            <div class="flex flex-row justify-end mx-5 my-5">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton>Cancel</SecondaryButton>
                     <PrimaryButton type="submit"> Save </PrimaryButton>
                 </div>
             </div>
+            
         </form>
     </div>
 </template>

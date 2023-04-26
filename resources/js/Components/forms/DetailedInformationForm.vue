@@ -1,7 +1,7 @@
 <template>
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
         <form @submit.prevent="submit">
-            <div class="mt-7 mx-5">
+            <div class="mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">Detailed Description of Proposed Information</p>
                 <div class="border-b-2 border-x-2 border-dotted bg-gray-400">
                     <p class="text-justify bg-gray-200 border-gray-300 text-sm px-3.5 py-3.5">
@@ -108,6 +108,12 @@
                             </tr>
                         </thead>
                     </table>
+                </div>
+            </div>
+            <div class="flex flex-row justify-end mt-5">
+                <div class="flex flex-row gap-3">
+                    <SecondaryButton>Cancel</SecondaryButton>
+                    <PrimaryButton type="submit"> Save </PrimaryButton>
                 </div>
             </div>
         </form>

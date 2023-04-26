@@ -95,7 +95,7 @@ export default {
                 {
                     label: "ICT Projects",
                     icon: "fa-solid fa-file-lines",
-                    link: "#",
+                    link: "/part-three",
                 },
                 {
                     label: "Resource Requirements",
