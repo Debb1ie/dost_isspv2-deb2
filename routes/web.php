@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IsStrategyController;
 use App\Http\Controllers\OrganizationProfileController;
+use App\Http\Controllers\IctProjectController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+
 use Inertia\Inertia;
 
 /*
@@ -40,6 +43,9 @@ Route::middleware([
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
         Route::get('/part-one', [OrganizationProfileController::class, "partOnePage"])->name('part-one');
+        Route::get('/part-two', [IsStrategyController::class, "partTwoPage"])->name('part-two');
+        Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
+
     });
     Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');
     Route::post('/first-login-submit', [DashboardController::class, "firstLoginSubmit"])->name('first-login-submit');

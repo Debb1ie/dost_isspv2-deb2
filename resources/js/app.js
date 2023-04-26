@@ -26,9 +26,23 @@ import {
     faTrashCan,
     faCircleXmark,
     faCirclePlus,
-    faCircleMinus
 
+    faCheck,
+    faCircleUser,
+    faFileLines,
+    faChartLine,
+    faComputerMouse,
+    faPeopleLine,
+    faCircleMinus,
+    faGears,
+    faCircleInfo,
+    faDatabase,
+    faFolderTree
 } from "@fortawesome/free-solid-svg-icons";
+    
+//   import{
+//     faSquarePlus
+//   } from "@fortawesome/free-regular-svg-icons";
 
 library.add(
     faCircleArrowLeft,
@@ -39,11 +53,21 @@ library.add(
     faCaretDown,
     faSquarePlus,
     faMagnifyingGlass,
-    faPen,
     faTrashCan,
     faCircleXmark,
+    faCheck,
+    faCircleUser,
+    faFileLines,
+    faChartLine,
+    faComputerMouse,
+    faPeopleLine,
+    faCircleMinus,
     faCirclePlus,
-    faCircleMinus
+    faGears,
+    faCircleInfo,
+    faDatabase,
+    faFolderTree,
+    faPen,
 );
 
 const appName =
