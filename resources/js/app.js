@@ -20,7 +20,14 @@ import {
     faFile,
     faBook,
     faCaretDown,
-    faSquarePlus
+    faSquarePlus,
+    faMagnifyingGlass,
+    faPen,
+    faTrashCan,
+    faCircleXmark,
+    faCirclePlus,
+    faCircleMinus
+
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -30,7 +37,13 @@ library.add(
     faFile,
     faBook,
     faCaretDown,
-    faSquarePlus
+    faSquarePlus,
+    faMagnifyingGlass,
+    faPen,
+    faTrashCan,
+    faCircleXmark,
+    faCirclePlus,
+    faCircleMinus
 );
 
 const appName =

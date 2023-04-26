@@ -1,18 +1,59 @@
 <template>
-    <div class="m-5 text-gray-700">
+    <div class="m-5 text-gray-700 bg-white">
         <form @submit.prevent="submit">
             <div>
                 <div>
-                    <p class="font-bold">B.1 Name of Designated IS Planner</p>
-                    <TextInput
+                    <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
+                        ORGANIZATIONAL STRUCTURE
+                    </p>
+                    <i>
+                        <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-3.5 px-3.5 flex justify-evenly">
+                            Fill-in Instructions:<br>
+                            - Indicate the total number of employees including those on part-time or full-time basis, regular, contractual,
+                            and casual employees and those assigned to regional/extension, provincial and other offices.
+                        </p>
+                    </i>
+                    <div class ="border-gray-300 border-b-2 border-x-2 mb-6">
+                    <div class="flex flex-col bg-white py-6 px-6 text-sm">
+                    <div class="mt-1">
+                        <span class ="flex flex-row gap-2">Total Number of Employees
+                        <span class="text-red-700">*</span></span>
+                        <TextInput
+                        id="legal-basis"
+                        type="number"
+                        class="mt-1 mb-3 block w-full bg-gray-100"
+                        required
+                    /></div>
+
+                    <div class="mt-2">
+                        <span class ="flex flex-row gap-2">Organizational Chart
+                        <span class="text-red-700">*</span></span>
+                        <input type="file" class="mt-1 mb-3 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
+                    </div>
+                    </div>
+                </div></div>
+                
+                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
+                    IS PLANNER
+                </p>
+                <i><p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-3.5 px-3.5">
+                            Fill-in Instructions:<br>
+                            - Indicate the complete name of the designated IS Planner, their respective plantilla position, e-mail address, and contact number/s.
+                    </p>
+                </i>
+                <div class ="border-gray-300 border-b-2 border-x-2">
+                <div class="grid grid-cols-2 gap-4 place-content-center h-48 bg-white py-6 px-6 text-sm">
+                    <div class ="mt-6">
+                    <span class ="flex flex-row gap-2">Name of Designated IS Planner
+                        <span class="text-red-700">*</span></span>
+                        <TextInput
                         id="legal-basis"
                         type="text"
-                        class="mt-1 block w-full"
+                        class="mt-1 mb-1 block w-full bg-gray-100"
                         required
-                    />
-                </div>
+                    /></div>
 
-                <div class="mt-2">
+                <div class="mt-6">
                     <span class="flex flex-row gap-2">
                         <InputLabel
                             for="plt-position"
@@ -24,22 +65,7 @@
                     <TextInput
                         id="plt-position"
                         type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-
-                <div class="mt-2">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel for="org-unit" value="Organization Unit" />
-                        <span class="text-red-700">*</span>
-                    </span>
-
-                    <TextInput
-                        id="org-unit"
-                        type="text"
-                        class="mt-1 block w-full"
+                        class="mt-1 mb-1 block w-full bg-gray-100"
                         required
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
@@ -54,7 +80,7 @@
                     <TextInput
                         id="email"
                         type="email"
-                        class="mt-1 block w-full"
+                        class="mt-1 mb-6 block w-full bg-gray-100"
                         required
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
@@ -69,99 +95,14 @@
                     <TextInput
                         id="contact"
                         type="text"
-                        class="mt-1 block w-full"
+                        class="mt-1 mb-6 block w-full bg-gray-100"
                         required
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-            </div>
-            <div class="mt-5">
-                <p class="font-bold">B.2 Current Annual ICT Budget</p>
-                <div class="mt-2">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel
-                            for="oth-funds"
-                            value="Other Sources of Funds"
-                        />
-                        <span class="text-red-700">*</span>
-                    </span>
-                    <TextInput
-                        id="oth-funds"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-            </div>
-            <div class="mt-5">
-                <p class="font-bold">B.3 Organization Structure</p>
-                <div class="mt-2">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel
-                            for="oth-funds"
-                            value="Total Numbers of Employees"
-                        />
-                        <span class="text-red-700">*</span>
-                    </span>
-                    <TextInput
-                        id="oth-funds"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-                <div class="mt-2">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel
-                            for="oth-funds"
-                            value="Numbers of Regional/Extension Offices (if any)"
-                        />
-                        <span class="text-red-700">*</span>
-                    </span>
-                    <TextInput
-                        id="oth-funds"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-                <div class="mt-2">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel
-                            for="oth-funds"
-                            value="Numbers of Provincial Offices (if any)"
-                        />
-                        <span class="text-red-700">*</span>
-                    </span>
-                    <TextInput
-                        id="oth-funds"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-                <div class="mt-2">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel
-                            for="oth-funds"
-                            value="Numbers of Other Offices (if any)"
-                        />
-                        <span class="text-red-700">*</span>
-                    </span>
-                    <TextInput
-                        id="oth-funds"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
+                </div></div></div>
             </div>
 
+    
             <div class="mt-10 flex flex-row justify-end">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton>Cancel</SecondaryButton>
