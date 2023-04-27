@@ -26,7 +26,6 @@ import {
     faTrashCan,
     faCircleXmark,
     faCirclePlus,
-
     faCheck,
     faCircleUser,
     faFileLines,
@@ -37,7 +36,10 @@ import {
     faGears,
     faCircleInfo,
     faDatabase,
-    faFolderTree
+    faFolderTree,
+    faCircleCheck,
+    faCircle,
+    
 } from "@fortawesome/free-solid-svg-icons";
     
 //   import{
@@ -68,6 +70,8 @@ library.add(
     faDatabase,
     faFolderTree,
     faPen,
+    faCircleCheck,
+    faCircle
 );
 
 const appName =

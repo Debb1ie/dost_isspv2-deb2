@@ -1104,6 +1104,9 @@ select {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
 }
+.-mb-1 {
+  margin-bottom: -0.25rem;
+}
 .-mb-px {
   margin-bottom: -1px;
 }
@@ -1815,10 +1818,6 @@ select {
   padding-left: 0.25rem;
   padding-right: 0.25rem;
 }
-.px-10 {
-  padding-left: 2.5rem;
-  padding-right: 2.5rem;
-}
 .px-2 {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
@@ -1842,6 +1841,10 @@ select {
 .px-6 {
   padding-left: 1.5rem;
   padding-right: 1.5rem;
+}
+.px-7 {
+  padding-left: 1.75rem;
+  padding-right: 1.75rem;
 }
 .py-1 {
   padding-top: 0.25rem;
@@ -1901,14 +1904,32 @@ select {
 .pb-5 {
   padding-bottom: 1.25rem;
 }
+.pl-20 {
+  padding-left: 5rem;
+}
+.pl-24 {
+  padding-left: 6rem;
+}
 .pl-3 {
   padding-left: 0.75rem;
+}
+.pl-5 {
+  padding-left: 1.25rem;
 }
 .pr-10 {
   padding-right: 2.5rem;
 }
+.pr-2 {
+  padding-right: 0.5rem;
+}
 .pr-4 {
   padding-right: 1rem;
+}
+.pr-5 {
+  padding-right: 1.25rem;
+}
+.pr-7 {
+  padding-right: 1.75rem;
 }
 .pt-1 {
   padding-top: 0.25rem;
@@ -1924,9 +1945,6 @@ select {
 }
 .pt-6 {
   padding-top: 1.5rem;
-}
-.pt-7 {
-  padding-top: 1.75rem;
 }
 .pt-8 {
   padding-top: 2rem;
@@ -2441,6 +2459,10 @@ select {
 .focus\:text-gray-800:focus {
   --tw-text-opacity: 1;
   color: rgb(31 41 55 / var(--tw-text-opacity));
+}
+.focus\:text-indigo-500:focus {
+  --tw-text-opacity: 1;
+  color: rgb(99 102 241 / var(--tw-text-opacity));
 }
 .focus\:text-indigo-800:focus {
   --tw-text-opacity: 1;

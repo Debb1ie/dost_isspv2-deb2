@@ -1,4 +1,133 @@
 <template>
+    
+    <Modal :show="isOpen">
+        <div class="border rounded-lg border-gray-500">
+            <div>
+            <div>
+                <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
+                    ICT Project
+                <button
+                @click="closeModal()">
+                    <div>
+                            <font-awesome-icon 
+                                icon="fa-solid fa-circle-xmark"
+                                class="text-xl rounded-full"
+                                style="color:#ffffff"
+                                />
+                    </div>
+                </button>
+                </p>
+                </div>
+                <div>
+                        <p class="p-5">
+                            Type of ICT Project
+                            <span class="text-red-700">*</span>
+                            <span class="pl-20"><button><font-awesome-icon 
+                                icon="fa-solid fa-circle-check"
+                                class="text-xl rounded-full"
+                                style="color:#1a5bcb"
+                                /></button>
+                            Internal ICT Project</span>
+                            <span class="pl-5"><button><font-awesome-icon 
+                                icon="fa-solid fa-circle"
+                                class="text-md rounded-full border-2 border-gray-500"
+                                style="color:#ffffff"
+                                /></button>
+                            Cross-Agency ICT Project</span>
+                        </p>
+                </div>
+            <i>
+                <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 flex justify-evenly">
+                    Fill-in Instructions:<br>
+                    - Write the name/title of the ICT project to be described.<br>
+                    - List specific objectives.<br>
+                    - Indication duration of project. <br>
+                    - List deliverables (e.g. for issuance, trainings to be conducted, covered ISs and DBs identified in IS strategy, infrastructure, etc.)
+                </p>
+            </i>
+
+        </div>
+        <div class="m-5 text-gray-700">
+            <form @submit.prevent="submit">
+            <div class="border-b border-gray-400">
+            <div class="m-5">
+                <p class="font-bold">
+                    Name/Title <span class="text-red-700">*</span>
+                </p>
+                <div class="mt-2">
+                    <TextAreaInput
+                        id="legal-basis"
+                        type="text"
+                        class="my-1 block w-11/12 bg-gray-100"
+                        required
+                    />
+                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                </div>
+            </div>
+
+            <div class="m-5">
+                <p class="font-bold">
+                    Objectives
+                    <span class="text-red-700">*</span>
+                </p>
+                <div class="mt-2 flex justify-between">
+                    <TextAreaInput
+                        id="legal-basis"
+                        type="text"
+                        class="my-1 block w-11/12 bg-gray-100"
+                        required
+                    />
+                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                </div>
+            </div>
+
+            <div class="m-5">
+                <p class="font-bold">
+                    Deliverables <span class="text-red-700">*</span>
+                </p>
+                <div class="mt-2 flex justify-between">
+                    <TextAreaInput
+                        id="legal-basis"
+                        type="text"
+                        class="my-1 block w-full bg-gray-100"
+                        required
+                    />
+                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                    <button>
+                        <font-awesome-icon 
+                            icon="fa-solid fa-circle-plus"
+                            class="bg-green-500 p-1 ml-6 rounded-full"
+                            style="color:#ffffff"
+                        />
+                    </button>
+                </div>
+            </div>
+
+            <div class="m-5">
+                <p class="font-bold">
+                    Duration <span class="text-red-700">*</span>
+                </p>
+                <div class="mt-2">
+                    <label for="from" class="pr-2">From: </label>
+                    <input type="date" id="from" name="from" class="pr-7">
+                    <label for="to" class="pl-24 pr-2">To: </label>
+                    <input type="date" id="to" name="to" class="pr-5">
+                </div>
+            </div>
+            </div>
+            <div class="mt-10 flex flex-row justify-end">
+                <div class="flex flex-row gap-3">
+                    <SecondaryButton>Cancel</SecondaryButton>
+                    <PrimaryButton type="submit" class="bg-blue-600">
+                        Save
+                    </PrimaryButton>
+                </div>
+            </div>
+        </form>
+        </div>
+    </div>
+    </Modal>
+
     <SystemLayout title="ICT Projects" label="ICT Projects">
         <div class=" bg-white">
                 <div class="border-b-2 border-solid flex justify-between bg-gray-100">
@@ -42,7 +171,7 @@
                     <tbody>
                         <tr class="border-2 mx-5 text-left align-text-top">
                         <td class="border-2 mx-5 px-5 text-left align-text-top">Tax Computerization Project</td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
                             <p>To establish an integrated tax system designed to provide a standard processing framework for the Bureau's 
                                 functions related to tax collection and administration
                             </p>
@@ -78,10 +207,21 @@
                         </td>
                         </tr>
                         <tr class="border-2 mx-5 px-5 text-left align-text-top">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">Collection Service</td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">Returns Processing</td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">2022-2024</td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top"><li>eFPS - An online facility to receive electronic tax returns and payments</li></td>
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">Asset Information Management Program</td>
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            To establish a systematic, strategic and integrated revenue management system for assets-related transactions 
+                            for enhanced fiscal policy formulation and improved revenue collection.
+                        </td>
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">2022-2023</td>
+                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                            <li>
+                                Build-up of a taxpayer database management system of asset-related and other relevant 
+                                information from processed tax amnesty returns, SALNs, TPI, and other existing internal information
+                            </li>
+                            <li>
+                                Development of business intelligence solutions for administration and decision-making process
+                            </li>
+                        </td>
                         <td class="border-2 mx-5 px-5 text-left align-text-top"> 
                             <li>DOF</li>
                             <li>DBM</li>
@@ -137,6 +277,8 @@ import TextInput from "@/Components/TextInput.vue";
 import PrimaryButton from "../Components/PrimaryButton.vue";
 import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
+import Modal from "../Components/Modal.vue";
+
 export default {
     components: {
         SystemLayout,
@@ -148,6 +290,8 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
+        Modal,
+
     },
     props: ["data", "errors"],
     data() {
@@ -163,6 +307,7 @@ export default {
                 },
             ],
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
+            isOpen:false
         };
     },
     // created: function () {
@@ -178,6 +323,12 @@ export default {
         setPageOnClick: function (page = 0) {
             this.tabPage = page;
         },
+        openModal: function(value){
+            this.isOpen=value;
+        },
+        closeModal: function(){
+            this.isOpen = false;
+        }
     },
 };
 </script>

@@ -4,13 +4,15 @@
             <font-awesome-icon icon="fa-square-plus" style="color: none" />
         </div>
     </div> -->
+    <div class="mx-5 pt-5 text-gray-700 bg-white">
     <Modal :show="isOpen">
         <div class="border rounded-lg border-gray-500">
             <div>
             <div class="mb-5">
                 <p class="font-bold bg-white border-2 rounded-t-md text-blue-700 px-5 pt-5 pb-3 flex justify-between">
                     Strategic Concerns for ICT Use
-                <button>
+                <button
+                @click="closeModal()">
                     <div>
                             <font-awesome-icon 
                                 icon="fa-solid fa-circle-xmark"
@@ -239,7 +241,7 @@
         </tbody>
     </table>
 
-    <div class="m-5 text-gray-700 flex justify-between">
+    <div class="m-5 pb-5 text-gray-700 flex justify-between">
         <div>
             Showing 1 to 1 of 1 entries
         </div>
@@ -252,7 +254,7 @@
         </button>
         </div>
     </div>
-
+    </div>
         
 </template>
 
@@ -279,6 +281,9 @@ export default {
     methods: {
         openModal: function(value){
             this.isOpen=value;
+        },
+        closeModal: function(){
+            this.isOpen = false;
         }
     },
 };

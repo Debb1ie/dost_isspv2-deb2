@@ -1,5 +1,5 @@
 <template>
-    <div class="m-5 text-gray-700 bg-white">
+    <div class="mx-5 p-5 text-gray-700 bg-white">
         <form @submit.prevent="submit">
             <div>
                 <div>
@@ -18,12 +18,12 @@
                     <div class="mt-1">
                         <span class ="flex flex-row gap-2">Total Number of Employees
                         <span class="text-red-700">*</span></span>
-                        <TextInput
-                        id="legal-basis"
-                        type="number"
-                        class="mt-1 mb-3 block w-full bg-gray-100"
-                        required
-                    /></div>
+                        <TextAreaInput
+                            id="legal-basis"
+                            type="number"
+                            class="mt-1 mb-3 block w-full bg-gray-100"
+                            required
+                        /></div>
 
                     <div class="mt-2">
                         <span class ="flex flex-row gap-2">Organizational Chart
@@ -41,16 +41,16 @@
                             - Indicate the complete name of the designated IS Planner, their respective plantilla position, e-mail address, and contact number/s.
                     </p>
                 </i>
-                <div class ="border-gray-300 border-b-2 border-x-2">
+                <div class ="border-gray-300 border-b-2 border-x-2 py-10">
                 <div class="grid grid-cols-2 gap-4 place-content-center h-48 bg-white py-6 px-6 text-sm">
                     <div class ="mt-6">
                     <span class ="flex flex-row gap-2">Name of Designated IS Planner
                         <span class="text-red-700">*</span></span>
-                        <TextInput
-                        id="legal-basis"
-                        type="text"
-                        class="mt-1 mb-1 block w-full bg-gray-100"
-                        required
+                        <TextAreaInput
+                            id="legal-basis"
+                            type="text"
+                            class="mt-1 mb-1 block w-full"
+                            required
                     /></div>
 
                 <div class="mt-6">
@@ -62,7 +62,7 @@
                         <span class="text-red-700">*</span>
                     </span>
 
-                    <TextInput
+                    <TextAreaInput
                         id="plt-position"
                         type="text"
                         class="mt-1 mb-1 block w-full bg-gray-100"
@@ -77,7 +77,7 @@
                         <span class="text-red-700">*</span>
                     </span>
 
-                    <TextInput
+                    <TextAreaInput
                         id="email"
                         type="email"
                         class="mt-1 mb-6 block w-full bg-gray-100"
@@ -92,7 +92,7 @@
                         <span class="text-red-700">*</span>
                     </span>
 
-                    <TextInput
+                    <TextAreaInput
                         id="contact"
                         type="text"
                         class="mt-1 mb-6 block w-full bg-gray-100"

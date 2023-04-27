@@ -3,15 +3,15 @@
         <form @submit.prevent="submit">
             <div class=" mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">Conceptual Framework</p>
-                <div class="border-b-2 border-x-2 border-dotted bg-gray-400">
-                    <p class="text-justify bg-gray-200 border-gray-300 text-sm px-3.5 py-3.5">
-                        Fill in Instructions: <br>
+                <div class="border-2 border-dotted bg-gray-400">
+                    <p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
+                        <i>Fill in Instructions: <br>
                         A. Present the general design of all ISs showing subsystems, linkages, source of data or information and databases. Refer to <b>Annex A-2</b> for
                            an example of Conceptual Framework of IS. Use red symbols for ISs that are for development, blue symbols for ISs that are for 
                            enchancement, black symbols for ISs that are operational and continuing and green symbols for ISs/applications that will be availed from  
                            iGovPhil Program and other cross-agency ICT projects. (Please see <b>Annex A-3</b> for the Catalogue of Shared Services that will be provided
                            by iGovPhil and other cross-agency ICT projects.)
-                    </p>
+                        </i></p>
                 </div>
                 <div class="border-b-2 border-x-2 pb-5 pt-5">
                     <div class="mt-2 mx-5">

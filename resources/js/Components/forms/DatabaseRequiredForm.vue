@@ -3,9 +3,9 @@
         <form @submit.prevent="submit">
             <div class="mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">Database Required</p>
-                <div class="border-b-2 border-x-2 border-dotted bg-gray-400">
-                    <p class="text-justify bg-gray-200 border-gray-300 text-sm px-3.5 py-3.5">
-                        Fill in Instructions: <br>
+                <div class="border-2 border-dotted bg-gray-400">
+                    <p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
+                        <i>Fill in Instructions: <br>
                         C. Describe all databases to created or enhanced as shown in Part II.A, page 7(Diagram of IS Interface) Create a table for each database.<br>
                         1 - Write the name of Database<br>
                         2 - Describe each database in terms of its purpose and content in general.<br>
@@ -15,7 +15,7 @@
                         6 - Indicate the specific office/group/unit within the organization that specifically uses the database (internal user/s). <br>
                         7 - Indicate all entities that are outside of the organization but make use of the database (external user/s). <br>
                         8 - Indicate the organizational unit that will manage the database (owner).
-                    </p>
+                    </i></p>
                 </div>
                 <div class="border-b-2 border-x-2 pb-5 pt-5">
                     <table class="border-2 border-solid border-black w-11/12 mx-10 mt-5">

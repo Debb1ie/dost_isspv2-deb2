@@ -1,13 +1,13 @@
 <template>
     <div class="mx-5 pb-5 p text-gray-700 bg-white">
         <form @submit.prevent="submit">
-            <div class="pt-7 mx-5">
+            <div class="pt-5 mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">CURRENT ANNUAL ICT BUDJET</p>
-                <div class="border-b-2 border-x-2 border-dotted bg-gray-400">
-                    <p class="text-justify bg-gray-200 border-gray-300 text-sm px-3.5 py-3.5">
+                <div class="border-2 border-dotted bg-gray-400">
+                    <i><p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
                         Fill in Instructions: <br>
-                        -Indicate the Total Annual ICT Budjet for the current fiscal year. Other possible sources of funds should indicated separately
-                    </p>
+                        - Indicate the Total Annual ICT Budjet for the current fiscal year. Other possible sources of funds should indicated separately
+                    </p></i>
                 </div>
                 <div class="flex border-b-2 border-x-2 pb-5 pt-5">
                     <div class="grow w-full">
@@ -46,13 +46,13 @@
 
             <div class="mt-10 mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">FRONTLINE SERVICES</p>
-                <div class="border-b-2 border-x-2 border-dotted bg-gray-400">
-                    <p class="text-justify bg-gray-200 border-gray-300 text-sm px-3.5 py-3.5">
+                <div class="border-2 border-dotted bg-gray-400">
+                    <i><p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
                         Fill in Instructions: <br>
-                        Briefly describe in narrative form the current level of computerization of teh agency in terms of: (1) mission critical/frontline services, (2) office automation, and (3) web presence. 
+                        - Briefly describe in narrative form the current level of computerization of teh agency in terms of: (1) mission critical/frontline services, (2) office automation, and (3) web presence. 
                         Agency should be able to assess the extent of ICT use within the organization, indicate percentage (%) of computer literacy, and computer ratio/density. The narrative description presents 
                         the macro view of business operations and ICT situation e.g inter-agency applications, interoperability, standards, etc.
-                    </p>
+                    </p></i>
                 </div>
                 <div class="flex flex-row border-x-2 pb-5 pt-5">
                     <div class="grow w-13">

@@ -1,58 +1,5 @@
 <template>
     <SystemLayout title="Part1" label="Part I">
-        
-        <div class="mx-5">
-            <SystemBreadCrumbs :navitem="navList" />
-        </div>
-        <div class="mx-5 mt-3">
-            <div
-                class="text-sm font-medium text-center text-gray-500 border-b border-gray-200"
-            >
-                <ul class="flex flex-wrap -mb-px">
-                    <li class="mr-2">
-                        <p
-                            :class="activeClassTab(0)"
-                            @click="setPageOnClick(0)"
-                        >
-                            Vision/Mission Statement
-                        </p>
-                    </li>
-                    <li class="mr-2">
-                        <a
-                            :class="activeClassTab(1)"
-                            @click="setPageOnClick(1)"
-                        >
-                            Agency Profile
-                        </a>
-                    </li>
-                    <li class="mr-2">
-                        <a
-                            :class="activeClassTab(2)"
-                            @click="setPageOnClick(2)"
-                        >
-                            Agency Environment
-                        </a>
-                    </li>
-                    <li class="mr-2">
-                        <a
-                            :class="activeClassTab(3)"
-                            @click="setPageOnClick(3)"
-                        >
-                            Present ICT Situation
-                        </a>
-                    </li>
-                    <li class="mr-2">
-                        <a
-                            :class="activeClassTab(4)"
-                            @click="setPageOnClick(4)"
-                        >
-                            Strategic Concerns
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
         <div class="pb-10 bg-gray-100">
 
               

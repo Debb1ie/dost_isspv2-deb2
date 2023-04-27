@@ -3,9 +3,9 @@
         <form @submit.prevent="submit">
             <div class="mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">Detailed Description of Proposed Information</p>
-                <div class="border-b-2 border-x-2 border-dotted bg-gray-400">
-                    <p class="text-justify bg-gray-200 border-gray-300 text-sm px-3.5 py-3.5">
-                        Fill in Instructions: <br>
+                <div class="border-2 border-dotted bg-gray-400">
+                    <p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
+                        <i>Fill in Instructions: <br>
                         B. Prepare this table as many there are ISs, including its sub-system (SSs). Please rank in order of priority with 1 being the highest.<br>
                         1 - List all ISs proposed for developement or for enchancement as shown in Part II.A page 7.<br>
                         2 - Describe each IS in terms of its performance indicator/s in relation to relavant MFOs, salient features and major information generated.<br>
@@ -16,7 +16,7 @@
                         6 - Indicate the specific office/group/unit within the organization that specifically use the IS (internal user/s). <br>
                         7 - Indicate all entities that are outside of the organization but make use of the system (external user/s). <br>
                         8 - Indicate the organizational unit for which the IS was developed (owner).
-                    </p>
+                    </i></p>
                 </div>
                 <div class="border-b-2 border-x-2 pb-5 pt-5">
                     <table class="border-2 border-solid border-black w-11/12 mx-10 mt-5">

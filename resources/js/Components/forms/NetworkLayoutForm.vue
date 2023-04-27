@@ -3,15 +3,15 @@
         <form @submit.prevent="submit">
             <div class=" mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">Network Layout</p>
-                <div class="border-b-2 border-x-2 border-dotted bg-gray-400">
-                    <p class="text-justify bg-gray-200 border-gray-300 text-sm px-3.5 py-3.5">
-                        Fill in Instructions: <br>
+                <div class="border-2 border-dotted bg-gray-400">
+                    <p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
+                        <i>Fill in Instructions: <br>
                         D. Present the general design of proposed network achitecture showing the retained and proposed infrastructure including the number of data 
                            centers, servers and capacity requirements (e.g bandwidth requirement per site). Use red symbols if for development, blue symbols if for 
                            enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-
                            agency ICT projects. (Please see <b>Annex A-3</b> for the Catalogue of Shared Servicesthat will be provided by iGovPhil and other cross-agency
                            projects.) Refers to <b>Annex A-4.1</b> and <b>Annex A-4.2</b> for examples of a cross-agency and internal network layouts, respectively.
-                    </p>
+                    </i></p>
                 </div>
                 <div class="border-b-2 border-x-2 pb-5 pt-5">
                     <div class="mt-2 mx-5">
