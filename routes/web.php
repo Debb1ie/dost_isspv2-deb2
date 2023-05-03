@@ -42,7 +42,17 @@ Route::middleware([
 
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
-        Route::get('/part-one', [OrganizationProfileController::class, "partOnePage"])->name('part-one');
+        //  Part 1
+
+        Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
+        Route::resource('/part-one', OrganizationProfileController::class);
+
+        Route::get('/store-org', [OrganizationProfileController::class, "store"])->name('store-org');
+        Route::resource('/store-org', OrganizationProfileController::class);
+
+        Route::get('/store-annual', [OrganizationProfileController::class, "storePresentICT"])->name('store-annual');
+        Route::resource('/store-annual', OrganizationProfileController::class);
+        // Part 2
         Route::get('/part-two', [IsStrategyController::class, "partTwoPage"])->name('part-two');
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
 

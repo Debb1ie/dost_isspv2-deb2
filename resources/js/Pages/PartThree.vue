@@ -1,7 +1,8 @@
 <template>
     <SystemLayout title="ICT Projects" label="ICT Projects">
         <div class=" bg-white">
-                <div class="border-b-2 border-solid flex justify-between bg-gray-100">
+            <div class="bg-gray-100">
+                <div class=" flex justify-between">
                     <div class="mx-10 pt-5">
                         <p><b>ICT Projects</b></p>
                     </div>
@@ -9,8 +10,38 @@
                         <SystemBreadCrumbs :navitem="navList"/>
                     </div>     
                 </div>
-            
-                <div class="flex flex-row justify-between p-5">
+                <div class="border-b-2 border-solid mx-5 mt-3">
+                    <div
+                        class="text-sm font-medium text-center text-black-500"
+                    >
+                        <ul class="flex flex-wrap -mb-px">
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <p
+                                    :class="activeClassTab(0)"
+                                    @click="setPageOnClick(0)"
+                                >   <font-awesome-icon
+                                                icon="fa-solid fa-gears"
+                                                class="text-xl"
+                                    />
+                                    ICT Project
+                                </p>
+                            </li>
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <p
+                                    :class="activeClassTab(1)"
+                                    @click="setPageOnClick(1)"
+                                >   <font-awesome-icon
+                                                icon="fa-solid fa-gears"
+                                                class="text-xl"
+                                    />
+                                    ICT Organizational Structure
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                </div>    
+                <!-- <div class="flex flex-row justify-between p-5">
                     <PrimaryButton type="submit" style="color: none" @click="openModal(true)">
                         <div class="flex flex-row justify-center items-center gap-2">
                             <font-awesome-icon icon="fa-solid fa-square-plus"/>
@@ -26,9 +57,9 @@
                         </svg>
                         </button>
                     </div>
-                </div>
+                </div> -->
     
-                <table class="table-auto border-2 m-5 border-collapse">
+                <!-- <table class="table-auto border-2 m-5 border-collapse">
                     <thead class="border-2 mx-5 text-white bg-blue-700">
                         <tr class="border-2 mx-5 p-3 text-left ">
                         <th class="border-2 mx-5 p-3 text-left border-gray-400">Name / Title</th>
@@ -122,8 +153,14 @@
                         Next
                     </button>
                     </div>
-                </div>
+                </div> -->
          
+        </div>
+        <div v-if="tabPage === 0">
+                <IctProjectForm />
+        </div>
+        <div v-if="tabPage === 1">
+                <IctOrgStructure />
         </div>
     </SystemLayout>
 </template>
@@ -137,6 +174,8 @@ import TextInput from "@/Components/TextInput.vue";
 import PrimaryButton from "../Components/PrimaryButton.vue";
 import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
+import IctOrgStructure from "../Components/forms/IctOrgStructure.vue";
+import IctProjectForm from "../Components/forms/IctProjectForm.vue";
 export default {
     components: {
         SystemLayout,
@@ -148,6 +187,8 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
+        IctOrgStructure,
+        IctProjectForm,
     },
     props: ["data", "errors"],
     data() {
