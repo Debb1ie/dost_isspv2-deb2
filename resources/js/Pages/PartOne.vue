@@ -1,9 +1,8 @@
 <template>
-    <SystemLayout title="Part1" label="Part I">
+    <SystemLayout title="Organizational Profile" label="Organizational Profile">
         <div class="pb-10 bg-gray-100">
-
-              
-                <div class="mx-5">
+            <div class="mx-5 flex justify-between">
+                    <b><p class="mt-5">Organizational Profile</p></b>
                     <SystemBreadCrumbs :navitem="navList" />
                 </div>
                 <div class="mx-5 mt-3">

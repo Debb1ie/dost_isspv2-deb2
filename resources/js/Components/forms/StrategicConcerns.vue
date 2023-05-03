@@ -12,7 +12,7 @@
                 <p class="font-bold bg-white border-2 rounded-t-md text-blue-700 px-5 pt-5 pb-3 flex justify-between">
                     Strategic Concerns for ICT Use
                 <button
-                @click="closeModal()">
+                    @click="closeModal()">
                     <div>
                             <font-awesome-icon 
                                 icon="fa-solid fa-circle-xmark"
@@ -135,9 +135,9 @@
                 </div>
             </div>
             </div>
-            <div class="mt-10 flex flex-row justify-end">
+            <div class="mt-5 flex flex-row justify-end">
                 <div class="flex flex-row gap-3">
-                    <SecondaryButton>Cancel</SecondaryButton>
+                    <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
                     <PrimaryButton type="submit" class="bg-blue-600">
                         Save
                     </PrimaryButton>

@@ -5,7 +5,7 @@
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">CURRENT ANNUAL ICT BUDJET</p>
                 <div class="border-2 border-dotted bg-gray-400">
                     <i><p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
-                        Fill in Instructions: <br>
+                        Fill-in Instructions: <br>
                         - Indicate the Total Annual ICT Budjet for the current fiscal year. Other possible sources of funds should indicated separately
                     </p></i>
                 </div>
@@ -48,7 +48,7 @@
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">FRONTLINE SERVICES</p>
                 <div class="border-2 border-dotted bg-gray-400">
                     <i><p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
-                        Fill in Instructions: <br>
+                        Fill-in Instructions: <br>
                         - Briefly describe in narrative form the current level of computerization of teh agency in terms of: (1) mission critical/frontline services, (2) office automation, and (3) web presence. 
                         Agency should be able to assess the extent of ICT use within the organization, indicate percentage (%) of computer literacy, and computer ratio/density. The narrative description presents 
                         the macro view of business operations and ICT situation e.g inter-agency applications, interoperability, standards, etc.
