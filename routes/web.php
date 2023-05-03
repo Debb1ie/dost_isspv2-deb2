@@ -49,4 +49,5 @@ Route::middleware([
     });
     Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');
     Route::post('/first-login-submit', [DashboardController::class, "firstLoginSubmit"])->name('first-login-submit');
+    Route::get('/fun', [App\Http\Controllers\FunController::class, 'document']);
 });
