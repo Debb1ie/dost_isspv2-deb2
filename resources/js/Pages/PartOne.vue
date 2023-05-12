@@ -1,11 +1,22 @@
 <template>
     <SystemLayout title="Organizational Profile" label="Organizational Profile">
-        
-
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
         <div class="pb-10 bg-gray-100">
-
-              
-                <div class="mx-5">
+            <div class="mx-5 flex justify-between">
+                    <b><p class="mt-5">Organizational Profile</p></b>
                     <SystemBreadCrumbs :navitem="navList" />
                 </div>
                 <div class="mx-5 mt-3">

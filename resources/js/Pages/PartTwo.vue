@@ -1,7 +1,8 @@
 <template>
     <SystemLayout title="IS Strategy" label="IS Strategy">
         <div class="pb-10 bg-gray-100">
-                <div class="mx-5">
+            <div class="mx-5 flex justify-between">
+                    <b><p class="mt-5">IS Strategy</p></b>
                     <SystemBreadCrumbs :navitem="navList" />
                 </div>
                 <div class="mx-5 mt-3">
@@ -26,10 +27,10 @@
                                     @click="setPageOnClick(1)"
                                 >
                                     <font-awesome-icon
-                                                icon="fa-solid fa-circle-info"
+                                                icon="fa-solid fa-desktop"
                                                 class="text-xl"
                                     />
-                                    Detailed Description
+                                    Information Systems
                                 </a>
                             </li>
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
@@ -41,7 +42,7 @@
                                                 icon="fa-solid fa-database"
                                                 class="text-xl"
                                     />
-                                    Database Description
+                                    Databases
                                 </a>
                             </li> 
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
@@ -65,7 +66,7 @@
                 <ConceptualFrameWorkForm />
             </div>
             <div v-if="tabPage === 1">
-                <DetailedInformationForm />
+                <InformationSystemsForm />
             </div>
             <div v-if="tabPage === 2">
                 <DatabaseRequiredForm />
@@ -87,7 +88,7 @@ import PrimaryButton from "../Components/PrimaryButton.vue";
 import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
 import ConceptualFrameWorkForm from "../Components/forms/ConceptualFrameWorkForm.vue";
-import DetailedInformationForm from "../Components/forms/DetailedInformationForm.vue";
+import InformationSystemsForm from "../Components/forms/InformationSystemsForm.vue";
 import DatabaseRequiredForm from "../Components/forms/DatabaseRequiredForm.vue";
 import NetworkLayoutForm from "../Components/forms/NetworkLayoutForm.vue";
 export default {
@@ -102,7 +103,7 @@ export default {
         SecondaryButton,
         TextAreaInput,
         ConceptualFrameWorkForm,
-        DetailedInformationForm,
+        InformationSystemsForm,
         DatabaseRequiredForm,
         NetworkLayoutForm,
     },

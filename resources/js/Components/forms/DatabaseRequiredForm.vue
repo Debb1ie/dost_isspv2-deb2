@@ -1,110 +1,192 @@
 <template>
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
-        <form @submit.prevent="submit">
-            <div class="mx-5">
-                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">Database Required</p>
-                <div class="border-b-2 border-x-2 border-dotted bg-gray-400">
-                    <p class="text-justify bg-gray-200 border-gray-300 text-sm px-3.5 py-3.5">
-                        Fill in Instructions: <br>
-                        C. Describe all databases to created or enhanced as shown in Part II.A, page 7(Diagram of IS Interface) Create a table for each database.<br>
-                        1 - Write the name of Database<br>
-                        2 - Describe each database in terms of its purpose and content in general.<br>
-                        3 - Write whether the identified database is for build-up, for conversion or for migration.<br>
-                        4 - Identify the IS that will make use of the database identified<br>
-                        5 - Identify how or in what form you intend to store/preserve the data. <br>
-                        6 - Indicate the specific office/group/unit within the organization that specifically uses the database (internal user/s). <br>
-                        7 - Indicate all entities that are outside of the organization but make use of the database (external user/s). <br>
-                        8 - Indicate the organizational unit that will manage the database (owner).
-                    </p>
+        <Modal :show="isOpen">
+                <div class="border rounded-lg border-gray-500">
+                    <div>
+                        <div>
+                            <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
+                                Database
+                                <button
+                                    @click="closeModal()">
+                                    <div>
+                                        <font-awesome-icon 
+                                            icon="fa-solid fa-circle-xmark"
+                                            class="text-xl rounded-full"
+                                            style="color:#ffffff"
+                                        />
+                                    </div>
+                                </button>
+                            </p>
+                        </div>
+                        
+                        <i>
+                            <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 mt-5 flex justify-evenly">
+                                Fill-in Instructions:<br>
+                                Describe all databases to be created or enhanced as shown in Conceptual Framework. Create a table for each database.<br>
+                                - Identify the IS that will make use of the database identified.<br>
+                                - Write the name of the database. <br>
+                                - Identify how or in what form you intend to store/preserve the data.
+                            </p>
+                        </i>
+                    </div>
+
+                    <div class="m-5 text-gray-700">
+                        <form @submit.prevent="submit">
+                            <div class="border-b border-gray-400">
+                                <div class="m-5">
+                                    <p class="font-bold">
+                                        Information System(s) Served <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-2">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 block w-11/12 bg-gray-100"
+                                            required
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
+                                </div>
+
+                                <div class="m-5">
+                                    <p class="font-bold">
+                                        Name of Database
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-2 flex justify-between">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 block w-11/12 bg-gray-100"
+                                            required
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                        <button>
+                                            <font-awesome-icon 
+                                                icon="fa-solid fa-circle-plus"
+                                                class="bg-green-500 p-1 ml-6 rounded-full"
+                                                style="color:#ffffff"
+                                            />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="m-5">
+                                    <p class="font-bold">
+                                        Data Archiving / Storage Media <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-2 flex justify-between">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 block w-11/12 bg-gray-100"
+                                            required
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
+                                </div>
+                                </div>
+                                <div class="mt-5 flex flex-row justify-end">
+                                    <div class="flex flex-row gap-3">
+                                        <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
+                                        <PrimaryButton type="submit" class="bg-blue-600">
+                                            Save
+                                        </PrimaryButton>
+                                    </div>
+                                </div>
+                        </form>
+                    </div>
+                </div>              
+            </Modal>
+        <div class="mx-5">
+                <div class="flex flex-row justify-between p-5">
+                    <PrimaryButton type="submit" style="color: none" @click="openModal(true)">
+                        <div class="flex flex-row justify-center items-center gap-2">
+                            <font-awesome-icon icon="fa-solid fa-square-plus"/>
+                            <span>Add New</span>
+                        </div>
+                    </PrimaryButton>
+
+                    <div class="relative text-gray-600">
+                        <input type="search" name="search" placeholder="Search" class="bg-white h-10 px-5 pr-10 rounded-full text-sm focus:outline-none">
+                        <button type="submit" class="absolute right-0 top-0 mt-3 mr-4">
+                        <svg class="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px" viewBox="0 0 56.966 56.966" style="enable-background:new 0 0 56.966 56.966;" xml:space="preserve" width="512px" height="512px">
+                            <path d="M55.146,51.887L41.588,37.786c3.486-4.144,5.396-9.358,5.396-14.786c0-12.682-10.318-23-23-23s-23,10.318-23,23  s10.318,23,23,23c4.761,0,9.298-1.436,13.177-4.162l13.661,14.208c0.571,0.593,1.339,0.92,2.162,0.92  c0.779,0,1.518-0.297,2.079-0.837C56.255,54.982,56.293,53.08,55.146,51.887z M23.984,6c9.374,0,17,7.626,17,17s-7.626,17-17,17  s-17-7.626-17-17S14.61,6,23.984,6z"/>
+                        </svg>
+                        </button>
+                    </div>
                 </div>
-                <div class="border-b-2 border-x-2 pb-5 pt-5">
-                    <table class="border-2 border-solid border-black w-11/12 mx-10 mt-5">
-                        <thead>
-                            <tr class="border-2 border-solid border-black ml-3">
-                                <th class="w-2/5 text-left pl-3">Name of Information System/Sub-system</th>
-                                <td class="border-2 border-solid border-black ml-3 w-9/12">
-                                    <TextAreaInput
-                                        id="nameInformationSystem"
-                                        type="text"
-                                        class="block h-12 w-full"
-                                        required
-                                    />   
-                                </td>
-                            </tr>
-                            <tr class="border-2 border-solid border-black ml-3">
-                                <th class="w-2/5 text-left pl-3">General Description</th>
-                                <td class="border-2 border-solid border-black ml-3 w-9/12">
-                                    <TextAreaInput
-                                        id="description"
-                                        type="text"
-                                        class="block h-12 w-full"
-                                        required
-                                    />   
-                                </td>
-                            </tr>
-                            <tr class="border-2 border-solid border-black ml-3">
-                                <th class="w-2/5 text-left pl-3">Status</th>
-                                <td class="border-2 border-solid border-black ml-3 w-9/12">
-                                    <TextAreaInput
-                                        id="nameInformationSystem"
-                                        type="text"
-                                        class="block h-10 w-full"
-                                        required
-                                    />   
-                                </td>
-                            </tr>
-                            <tr class="border-2 border-solid border-black ml-3">
-                                <th class="w-2/5 text-left pl-3">Data Archiving/Storage Media</th>
-                                <td class="border-2 border-solid border-black ml-3 w-9/12">
-                                    <TextAreaInput
-                                        id="nameInformationSystem"
-                                        type="text"
-                                        class="block h-10 w-full"
-                                        required
-                                    />   
-                                </td>
-                            </tr>
-                            <tr class="grid grid-rows grid-flow-col border-1 border-black">
-                                <th class="row-span-3 border-r-2 border-black text-left ml-3">Users</th>
-                                <th class="col-span-2 border-b-2 border-solid border-black">Internal</th>
-                                <th class="row-span-2 col-span-2 border-solid border-black">External</th>
-                            </tr>
-                            <td class="border-2 border-solid border-black ml-3 w-9/12">
-                                <TextAreaInput
-                                    id="nameInformationSystem"
-                                        type="text"
-                                        class="block h-6 w-full"
-                                        required
-                                    />
-                                    <TextAreaInput
-                                    id="nameInformationSystem"
-                                        type="text"
-                                        class="block h-6 w-full"
-                                        required
-                                    />    
-                            </td>   
-                            <tr class="border-2 border-solid border-black ml-3">
-                                <th class="w-2/5 text-left pl-3">Owner</th>
-                                <td class="border-2 border-solid border-black ml-3 w-9/12">
-                                    <TextAreaInput
-                                        id="nameInformationSystem"
-                                        type="text"
-                                        class="block h-10 w-full"
-                                        required
-                                    />   
-                                </td>
-                            </tr>
-                        </thead>
-                    </table>
+            </div> 
+
+            <table class="table-auto border-2 m-5 border-collapse">
+                <thead class="border-2 mx-5 text-white bg-blue-700">
+                    <tr class="border-2 mx-5 p-3 text-left text-white">
+                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Database Name</b></td>
+                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Status</b></td>
+                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Information Systems Served</b></td>
+                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Data Archiving / Storage Media</b></td>
+                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Users</b></td>
+                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Owner</b></td>
+                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Action</b></td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="border-2 mx-5 text-left align-text-top">
+                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                            HDRP Database
+                        </td>
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            For Build-up
+                        </td>
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            <li>HDRP Online Portal</li>
+                        </td>
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            MySQL Database
+                        </td>
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            DOST Personnel
+                        </td>
+                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                            DOST Central Office
+                        </td>
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            <div class="flex flex-row justify-between p-5 align-text-top">
+                                <button>
+                                <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon 
+                                            icon="fa-solid fa-pen"
+                                            class="bg-blue-500 p-1 m-2 rounded-full"
+                                            style="color: #ffffff"/>
+                                    </div>
+                                </button>
+                                <button>
+                                <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon 
+                                            icon="fa-solid fa-trash-can"
+                                            class="bg-red-500 p-1 m-2 rounded-full"
+                                            style="color: #ffffff"/>
+                                    </div>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="m-5 pb-5 text-gray-700 flex justify-between">
+                <div>
+                    Showing 1 to 1 of 1 entries
+                </div>
+                <div>
+                <button class="mx-5 border-2 bg-gray-200">
+                    Previous
+                </button>
+                <button class="mx-5 border-2 bg-gray-200">
+                    Next
+                </button>
                 </div>
             </div>
-            <div class="flex flex-row justify-end mt-5">
-                <div class="flex flex-row gap-3">
-                    <SecondaryButton>Cancel</SecondaryButton>
-                    <PrimaryButton type="submit"> Save </PrimaryButton>
-                </div>
-            </div>
-        </form>
     </div>
 </template>
 <script>
@@ -130,6 +212,9 @@ export default {
     methods: {
         openModal: function(value){
             this.isOpen=value;
+        },
+        closeModal: function(){
+            this.isOpen = false;
         }
     },
 };

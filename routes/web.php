@@ -43,20 +43,32 @@ Route::middleware([
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
         //  Part 1
-
         Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
         Route::resource('/part-one', OrganizationProfileController::class);
 
         Route::get('/store-org', [OrganizationProfileController::class, "store"])->name('store-org');
         Route::resource('/store-org', OrganizationProfileController::class);
 
-        Route::get('/store-annual', [OrganizationProfileController::class, "storePresentICT"])->name('store-annual');
-        Route::resource('/store-annual', OrganizationProfileController::class);
+        //Route::get('/store-annual', [OrganizationProfileController::class, "storePresentICT"])->name('store-annual');
+        Route::post('/store-annual', [OrganizationProfileController::class,"storePresentICT"]);
+
+        Route::get('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"])->name('store-services');
+        Route::post('/store-services', [OrganizationProfileController::class,"storeFrontlineServices"]);
+
+        Route::get('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"])->name('store-orgstruct');
+        Route::post('/store-orgstruct', [OrganizationProfileController::class,"storeOrgStruct"]);
+
+        Route::get('/store-isplanner', [OrganizationProfileController::class, "storeISPlanner"])->name('store-isplanner');
+        Route::post('/store-isplanner', [OrganizationProfileController::class,"storeISPlanner"]);
+
+        Route::get('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"])->name('store-stratConcern');
+        Route::post('/store-stratConcern', [OrganizationProfileController::class,"storeStratConcern"]);
+
         // Part 2
         Route::get('/part-two', [IsStrategyController::class, "partTwoPage"])->name('part-two');
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
-
     });
     Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');
     Route::post('/first-login-submit', [DashboardController::class, "firstLoginSubmit"])->name('first-login-submit');
+    Route::get('/fun', [App\Http\Controllers\FunController::class, 'document']);
 });
