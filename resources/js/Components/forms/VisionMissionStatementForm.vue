@@ -14,39 +14,44 @@
                 <div class="border-b-2 border-x-2 pb-5 pt-5 mx-5">
                     <div class="mt-2 mx-5">
                         <span class="flex flex-row gap-2">
-                            <InputLabel for="legal-basis" value="Legal Basis" />
+                            <InputLabel for="legal_basis" value="Legal Basis" />
                             <span class="text-red-700">*</span>
                         </span>
-
                         <TextAreaInput
                             id="legal-basis"
                             type="text"
                             class="mt-1 block w-full"
                             required
+                            v-model="form.legal_basis"
                         />
+                       
                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     </div>
                     <div class="mt-2 mx-5">
                         <span class="flex flex-row gap-2">
-                            <InputLabel for="function" value="Functions" />
+                            <InputLabel for="function_prof" value="Functions" />
                             <span class="text-red-700">*</span>
                         </span>
 
                         <TextAreaInput
-                            id="function"
+                            id="function_prof"
                             type="text"
                             class="mt-1 block w-full"
                             required
+                            v-model="form.function_prof"
                         />
                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     </div>
                    
                     <div class="mt-2 mx-5">
                         <span class="flex flex-row gap-2">
-                            <InputLabel for="functional-interface-chart" value="Functional Interface chart" />
+                            <InputLabel for="functional_interaface" value="Functional Interface chart" />
                             <span class="text-red-700">*</span>
                         </span>
-                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
+                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5"
+                               id="functional_interaface"
+                               ref="photo"
+                               @change="previewImage">
                     </div>
                 </div>
                 
@@ -67,10 +72,11 @@
 
                     <div class="mt-2 mx-5">
                         <TextAreaInput
-                            id="vsn_statement"
+                            id="vision"
                             type="text"
                             class="mt-1 block w-full"
                             required
+                            v-model="form.vision"
                         />
                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     </div>
@@ -92,10 +98,11 @@
                     </span>
                     <div class="mt-2 mx-5">
                         <TextAreaInput
-                            id="msn-statement"
+                            id="mission"
                             type="text"
                             class="mt-1 block w-full"
                             required
+                            v-model="form.mission"
                         />
                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     </div>
@@ -105,7 +112,12 @@
             <div class="flex flex-row justify-end">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton>Cancel</SecondaryButton>
-                    <PrimaryButton type="submit"> Save </PrimaryButton>
+                    <button type="submit" 
+                            class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                            wire:click.prevent="store()"
+                            @click="save(form)"> Save 
+                    </button>
+                   
                 </div>
             </div>
         </form>
@@ -123,25 +135,53 @@ import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
-import Modal from "../Modal.vue";
+
 export default {
     components: {
         InputLabel,
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        Modal
     },
     props: ["data", "errors", "title"],
+    
     data() {
         return {
-            isOpen:false
+            form: {
+                legal_basis: null,
+                function_prof: null,
+                functional_interaface: null,
+                mission: null,
+                vision: null,
+            },
         }
     },
     methods: {
-        openModal: function(value){
-            this.isOpen=value;
-        }
-    },
+        reset: function () {
+            this.form = {
+                legal_basis: null,
+                function_prof: null,
+                functional_interaface: null,
+                mission: null,
+                vision: null,
+            };
+        },
+        previewImage:function (e){
+            console.log(e.target.value)
+            this.form.functional_interaface = e.target.files[0]
+        },
+        save: function (data) {
+            
+            this.$inertia.post("/store-org", data, {
+                onSuccess: () => {
+                    this.reset();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        },
+    }
+    
 };
 </script>

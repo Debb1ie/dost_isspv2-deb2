@@ -1,5 +1,19 @@
 <template>
     <SystemLayout title="Organizational Profile" label="Organizational Profile">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
         <div class="pb-10 bg-gray-100">
             <div class="mx-5 flex justify-between">
                     <b><p class="mt-5">Organizational Profile</p></b>
@@ -43,8 +57,8 @@
                             </li> -->
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
                                 <a
-                                    :class="activeClassTab(3)"
-                                    @click="setPageOnClick(3)"
+                                    :class="activeClassTab(2)"
+                                    @click="setPageOnClick(2)"
                                 >
                                     <font-awesome-icon icon="fa-solid fa-computer-mouse"
                                                        class="text-xl"
@@ -54,8 +68,8 @@
                             </li>
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
                                 <p
-                                    :class="activeClassTab(4)"
-                                    @click="setPageOnClick(4)"
+                                    :class="activeClassTab(3)"
+                                    @click="setPageOnClick(3)"
                                 >
                                     <font-awesome-icon
                                                 icon="fa-solid fa-chart-line"
@@ -75,10 +89,10 @@
             <div v-if="tabPage === 1">
                 <AgencyProfileForm />
             </div>
-            <div v-if="tabPage === 3">
+            <div v-if="tabPage === 2">
                 <PresentICTSituationForm />
             </div>
-            <div v-if="tabPage === 4">
+            <div v-if="tabPage === 3">
                 <StrategicConcerns />
             </div>
             </div>
