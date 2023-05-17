@@ -105,8 +105,8 @@ export default {
                 {
                     label: "Library",
                     icon: "fa-solid fa-book",
-                    link: "#",
-                    more: "",
+                    link: "/part-four",
+                    
                 },
             ],
         };
