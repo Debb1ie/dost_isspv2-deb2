@@ -19651,6 +19651,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     InputLabel: _InputLabel_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
@@ -19662,12 +19663,44 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data", "errors", "title"],
   data: function data() {
     return {
-      isOpen: false
+      form: {
+        conceptual_diagram: null
+      }
     };
   },
   methods: {
     openModal: function openModal(value) {
       this.isOpen = value;
+    },
+    previewImage: function previewImage(e) {
+      console.log(e.target.value);
+      this.form.conceptual_diagram = e.target.files[0];
+    },
+    reset: function reset() {
+      this.form = {
+        conceptual_diagram: null
+      };
+    },
+    // save: function (data) {
+    //     let form = new FormData();
+    //     form.append('conceptual_diagram',this.form.conceptual_diagram);
+    //     axios.post('http://127.0.0.1:8000/store-conceptualDiagram',form).then((res)=>{
+    //         console.log(res);
+    //         this.reset();
+    //     }).catch((err) => {
+    //         console.log(err);
+    //     })
+    // },    
+    save: function save(data) {
+      var _this = this;
+      this.$inertia.post("/store-conceptualDiagram", data, {
+        onSuccess: function onSuccess() {
+          _this.reset();
+        },
+        onError: function onError(err) {
+          console.log(err);
+        }
+      });
     }
   }
 });
@@ -20093,12 +20126,43 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data", "errors", "title"],
   data: function data() {
     return {
-      isOpen: false
+      isOpen: false,
+      form: {
+        network_layout: null
+      }
     };
   },
   methods: {
     openModal: function openModal(value) {
       this.isOpen = value;
+    },
+    previewImage: function previewImage(e) {
+      console.log(e.target.value);
+      this.form.network_layout = e.target.files[0];
+    },
+    reset: function reset() {
+      this.form = {
+        network_layout: null
+      };
+    },
+    // save: function (data) {
+    //     this.$inertia.post("/store-network", data, {
+    //         onSuccess: () => {
+    //             this.reset();
+    //         },
+    //         onError: (err) => {
+    //             console.log(err);
+    //         },
+    //     });
+    // },
+    save: function save(data) {
+      var form = new FormData();
+      form.append('network_layout', this.form.network_layout);
+      axios.post('http://127.0.0.1:8000/store-network', form).then(function (res) {
+        console.log(res);
+      })["catch"](function (err) {
+        console.log(err);
+      });
     }
   }
 });
@@ -20182,17 +20246,7 @@ __webpack_require__.r(__webpack_exports__);
       })["catch"](function (err) {
         console.log(err);
       });
-      // this.$inertia.post("/store-annual", data, {
-      //     onSuccess: (res) => {
-      //         console.log(res);
-      //         // this.reset();
-      //     },
-      //     onError: (err) => {
-      //         console.log(err);
-      //     },
-      // });
     },
-
     reset2: function reset2() {
       this.setup = {
         frontlineServices: null,
@@ -20234,6 +20288,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../TextAreaInput.vue */ "./resources/js/Components/TextAreaInput.vue");
 /* harmony import */ var _Modal_vue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Modal.vue */ "./resources/js/Components/Modal.vue");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i]; return arr2; }
 
 
 
@@ -20253,8 +20310,33 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       isOpen: false,
-      major: null
+      major: null,
+      tableData: []
     };
+  },
+  beforeMount: function beforeMount() {
+    this.getStrategicConcerns();
+  },
+  computed: {
+    groupedRows: function groupedRows() {
+      var grouped = {};
+      var _iterator = _createForOfIteratorHelper(this.tableData),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var row = _step.value;
+          if (!grouped[row.major_final_input]) {
+            grouped[row.major_final_input] = [];
+          }
+          grouped[row.major_final_input].push(row);
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      return grouped;
+    }
   },
   setup: function setup() {
     var critical = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
@@ -20309,6 +20391,24 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   methods: {
+    getStrategicConcerns: function getStrategicConcerns() {
+      var _this = this;
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get('http://127.0.0.1:8000/get-strategic-concerns').then(function (res) {
+        _this.tableData = res.data;
+        console.log(_this.tableData);
+        console.log(res.data);
+      })["catch"]();
+    },
+    hasStratConcernType: function hasStratConcernType(rows, type) {
+      return rows.some(function (row) {
+        return row.strat_concern_type === type;
+      });
+    },
+    getRowsByStratConcernType: function getRowsByStratConcernType(rows, type) {
+      return rows.filter(function (row) {
+        return row.strat_concern_type === type;
+      });
+    },
     openModal: function openModal(value) {
       this.isOpen = value;
     },
@@ -20330,7 +20430,7 @@ __webpack_require__.r(__webpack_exports__);
       };
     },
     save: function save(major, critical, problem, intended) {
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].post('http://127.0.0.1:8000/store-major', {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].post('http://127.0.0.1:8000/store-stratConcern', {
         major: major,
         critical: critical,
         problem: problem,
@@ -23732,27 +23832,55 @@ __webpack_require__.r(__webpack_exports__);
 var _hoisted_1 = {
   "class": "mx-5 pt-5 pb-10 text-gray-700 bg-white"
 };
-var _hoisted_2 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"mx-5\"><p class=\"font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5\">CONCEPTUAL FRAMEWORK FOR INFORMATION SYSTEMS (DIAGRAM OF IS INTERFACE)</p><div class=\"border-2 border-dotted bg-gray-400\"><p class=\"text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5\"><i>Fill-in Instructions: <br> - Present the general design of all ISs showing subsystems, linkages, source of data or information and databases. Use red symbols for ISs that are for development, blue symbols for ISs that are for enhancement, black symbols for ISs that are operational and continuing and green symbols for ISs/applications that will be availed from iGovPhil Program and other cross-agency ICT projects. </i></p></div><div class=\"border-b-2 border-x-2 pb-5 pt-5\"><div class=\"mt-2 mx-5\"><input type=\"file\" class=\"mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5\"></div></div></div>", 1);
-var _hoisted_3 = {
+var _hoisted_2 = {
+  "class": "mx-5"
+};
+var _hoisted_3 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5"
+}, "CONCEPTUAL FRAMEWORK FOR INFORMATION SYSTEMS (DIAGRAM OF IS INTERFACE)", -1 /* HOISTED */);
+var _hoisted_4 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "border-2 border-dotted bg-gray-400"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", null, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Fill-in Instructions: "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" - Present the general design of all ISs showing subsystems, linkages, source of data or information and databases. Use red symbols for ISs that are for development, blue symbols for ISs that are for enhancement, black symbols for ISs that are operational and continuing and green symbols for ISs/applications that will be availed from iGovPhil Program and other cross-agency ICT projects. ")])])], -1 /* HOISTED */);
+var _hoisted_5 = {
+  "class": "border-b-2 border-x-2 pb-5 pt-5"
+};
+var _hoisted_6 = {
+  "class": "mt-2 mx-5"
+};
+var _hoisted_7 = {
   "class": "flex flex-row justify-end mt-5"
 };
-var _hoisted_4 = {
+var _hoisted_8 = {
   "class": "flex flex-row gap-3"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    onSubmit: _cache[0] || (_cache[0] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+    onSubmit: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
     }, ["prevent"]))
-  }, [_hoisted_2, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, null, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_hoisted_3, _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    type: "file",
+    "class": "mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5",
+    id: "conceptual_diagram",
+    ref: "photo",
+    onChange: _cache[0] || (_cache[0] = function () {
+      return $options.previewImage && $options.previewImage.apply($options, arguments);
+    })
+  }, null, 544 /* HYDRATE_EVENTS, NEED_PATCH */)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, null, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
     }),
     _: 1 /* STABLE */
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
-    type: "submit"
+    type: "submit",
+    "wire:click.prevent": "store();",
+    onClick: _cache[1] || (_cache[1] = function ($event) {
+      $options.save($data.form);
+    })
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")];
@@ -25546,27 +25674,55 @@ __webpack_require__.r(__webpack_exports__);
 var _hoisted_1 = {
   "class": "mx-5 pt-5 pb-5 text-gray-700 bg-white"
 };
-var _hoisted_2 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"mx-5\"><p class=\"font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5\">NETWORK LAYOUT</p><div class=\"border-2 border-dotted bg-gray-400\"><p class=\"text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5\"><i>Fill-in Instructions: <br> - Present the general design of proposed network achitecture showing the retained and proposed infrastructure including the number of data centers, servers and capacity requirements (e.g bandwidth requirement per site). Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-agency ICT projects. </i></p></div><div class=\"border-b-2 border-x-2 pb-5 pt-5\"><div class=\"mt-2 mx-5\"><input type=\"file\" class=\"mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5\"></div></div></div>", 1);
-var _hoisted_3 = {
+var _hoisted_2 = {
+  "class": "mx-5"
+};
+var _hoisted_3 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5"
+}, "NETWORK LAYOUT", -1 /* HOISTED */);
+var _hoisted_4 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "border-2 border-dotted bg-gray-400"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", null, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Fill-in Instructions: "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" - Present the general design of proposed network achitecture showing the retained and proposed infrastructure including the number of data centers, servers and capacity requirements (e.g bandwidth requirement per site). Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-agency ICT projects. ")])])], -1 /* HOISTED */);
+var _hoisted_5 = {
+  "class": "border-b-2 border-x-2 pb-5 pt-5"
+};
+var _hoisted_6 = {
+  "class": "mt-2 mx-5"
+};
+var _hoisted_7 = {
   "class": "flex flex-row justify-end mt-5"
 };
-var _hoisted_4 = {
+var _hoisted_8 = {
   "class": "flex flex-row gap-3"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    onSubmit: _cache[0] || (_cache[0] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+    onSubmit: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
     }, ["prevent"]))
-  }, [_hoisted_2, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, null, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_hoisted_3, _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    type: "file",
+    "class": "mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5",
+    id: "network_layout",
+    ref: "photo",
+    onChange: _cache[0] || (_cache[0] = function () {
+      return $options.previewImage && $options.previewImage.apply($options, arguments);
+    })
+  }, null, 544 /* HYDRATE_EVENTS, NEED_PATCH */)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, null, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
     }),
     _: 1 /* STABLE */
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
-    type: "submit"
+    type: "submit",
+    "wire:click.prevent": "storeNetwork();",
+    onClick: _cache[1] || (_cache[1] = function ($event) {
+      $options.save($data.form);
+    })
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")];
@@ -25920,62 +26076,47 @@ var _hoisted_32 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
   "class": "border-2 mx-5 p-3 text-left text-blue-700"
 }, "Intended Use of ICT"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
   "class": "border-2 mx-5 p-3 text-left text-blue-700"
-}, "Action")])], -1 /* HOISTED */);
+}, "Action ")])], -1 /* HOISTED */);
 var _hoisted_33 = {
-  "class": "border-2 mx-5 text-left align-text-top"
+  "class": "border px-4 py-2"
 };
-var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
-}, "Assessment Service", -1 /* HOISTED */);
-var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
-}, "Tax Audit", -1 /* HOISTED */);
-var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-5 text-left align-text-top"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Difficulty in objective audit selection due to lack of tax and information returns data within ITS (arising from limited data encoding, backlog in encoding, lack of data processors in the RDOs)"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, " Difficulty in monitoring the level of taxpayer compliance")], -1 /* HOISTED */);
-var _hoisted_37 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Case Management System"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "OCR"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Business Intelligence"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "eReport Card - Provides taxpayers with information on their company's tax payment performance"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "eRaffle (Premyo sa Resibo)"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Computer-Assisted Audit Tools & Techniques System (CAATTS)"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Geographic Information System (GIS)")], -1 /* HOISTED */);
+var _hoisted_34 = {
+  key: 0,
+  "class": "border px-4 py-2"
+};
+var _hoisted_35 = {
+  key: 1,
+  "class": "border px-4 py-2"
+};
+var _hoisted_36 = {
+  key: 2,
+  "class": "border px-4 py-2"
+};
+var _hoisted_37 = {
+  key: 3,
+  "class": "border px-4 py-2"
+};
 var _hoisted_38 = {
-  "class": "border-2 mx-5 px-5 text-left"
+  key: 4,
+  "class": "border px-4 py-2"
 };
 var _hoisted_39 = {
-  "class": "flex flex-row justify-between p-5 align-text-top"
+  key: 5,
+  "class": "border px-4 py-2"
 };
 var _hoisted_40 = {
-  "class": "flex flex-row items-center gap-2"
+  "class": "border-2 mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_41 = {
-  "class": "flex flex-row items-center gap-2"
+  "class": "flex flex-row justify-between p-5 align-text-top"
 };
 var _hoisted_42 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "flex flex-row items-center gap-2"
 };
-var _hoisted_43 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
-}, "Collection Service", -1 /* HOISTED */);
-var _hoisted_44 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
-}, "Returns Processing", -1 /* HOISTED */);
-var _hoisted_45 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Difficulty in filing tax declarations")], -1 /* HOISTED */);
-var _hoisted_46 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "eFPS - An online facility to receive electronic tax returns and payments")], -1 /* HOISTED */);
-var _hoisted_47 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+var _hoisted_43 = {
+  "class": "flex flex-row items-center gap-2"
 };
-var _hoisted_48 = {
-  "class": "flex flex-row justify-between p-5 align-text-top text-left"
-};
-var _hoisted_49 = {
-  "class": "flex flex-row justify-center items-center gap-2"
-};
-var _hoisted_50 = {
-  "class": "flex flex-row justify-center items-center gap-2"
-};
-var _hoisted_51 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_44 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "m-5 pb-5 text-gray-700 flex justify-between"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, " Showing 1 to 1 of 1 entries "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
   "class": "mx-5 border-2 bg-gray-200"
@@ -26158,31 +26299,35 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }), _hoisted_24])];
     }),
     _: 1 /* STABLE */
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [_hoisted_26, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_27, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_28, _hoisted_30))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_31, [_hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_33, [_hoisted_34, _hoisted_35, _hoisted_36, _hoisted_37, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-    icon: "fa-solid fa-pen",
-    "class": "bg-blue-500 p-1 m-2 rounded-full",
-    style: {
-      "color": "#ffffff"
-    }
-  })])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-    icon: "fa-solid fa-trash-can",
-    "class": "bg-red-500 p-1 m-2 rounded-full",
-    style: {
-      "color": "#ffffff"
-    }
-  })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_42, [_hoisted_43, _hoisted_44, _hoisted_45, _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-    icon: "fa-solid fa-pen",
-    "class": "bg-blue-500 p-1 m-2 rounded-full",
-    style: {
-      "color": "#ffffff"
-    }
-  })])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-    icon: "fa-solid fa-trash-can",
-    "class": "bg-red-500 p-1 m-2 rounded-full",
-    style: {
-      "color": "#ffffff"
-    }
-  })])])])])])])]), _hoisted_51])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [_hoisted_26, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_27, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_28, _hoisted_30))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_31, [_hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.groupedRows, function (rows, input) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
+      key: input
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(input), 1 /* TEXT */), $options.hasStratConcernType(rows, 'critical') ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.getRowsByStratConcernType(rows, 'critical'), function (row) {
+      return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
+        key: row.id
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.description), 1 /* TEXT */)]);
+    }), 128 /* KEYED_FRAGMENT */))])])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_35, "-")), $options.hasStratConcernType(rows, 'problem') ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.getRowsByStratConcernType(rows, 'problem'), function (row) {
+      return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
+        key: row.id
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "•" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.description), 1 /* TEXT */)]);
+    }), 128 /* KEYED_FRAGMENT */))])])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_37, "-")), $options.hasStratConcernType(rows, 'intended') ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.getRowsByStratConcernType(rows, 'intended'), function (row) {
+      return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
+        key: row.id
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "•" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.description), 1 /* TEXT */)]);
+    }), 128 /* KEYED_FRAGMENT */))])])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_39, "-")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      icon: "fa-solid fa-pen",
+      "class": "bg-blue-500 p-1 m-2 rounded-full",
+      style: {
+        "color": "#ffffff"
+      }
+    })])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      icon: "fa-solid fa-trash-can",
+      "class": "bg-red-500 p-1 m-2 rounded-full",
+      style: {
+        "color": "#ffffff"
+      }
+    })])])])])]);
+  }), 128 /* KEYED_FRAGMENT */))])]), _hoisted_44])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
 }
 
 /***/ }),

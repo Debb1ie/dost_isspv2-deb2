@@ -188,79 +188,68 @@
     </div>
     
     <table class="table-auto border-2 m-5 border-collapse">
-        <thead class="border-2 mx-5">
-            <tr class="border-2 mx-5 p-3 text-left text-blue-700">
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Major Final Output</th>
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Critical Management / Operating / Business Systems</th>
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Problems</th>
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Intended Use of ICT</th>
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr class="border-2 mx-5 text-left align-text-top">
-            <td class="border-2 mx-5 px-5 text-left align-text-top">Assessment Service</td>
-            <td class="border-2 mx-5 px-5 text-left align-text-top">Tax Audit</td>
-            <td class="border-2 mx-5 p-5 text-left align-text-top"><li>Difficulty in objective audit selection due to lack of tax and information returns data within ITS 
-                (arising from limited data encoding, backlog in encoding, lack of data processors in the RDOs)</li>
-            <li> Difficulty in monitoring the level of taxpayer compliance</li></td>
-            <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top"><li>Case Management System</li>
-                <li>OCR</li>
-                <li>Business Intelligence</li>
-                <li>eReport Card - Provides taxpayers with information on their company's tax payment performance</li>
-                <li>eRaffle (Premyo sa Resibo)</li>
-                <li>Computer-Assisted Audit Tools & Techniques System (CAATTS)</li>
-                <li>Geographic Information System (GIS)</li>
+      <thead class="border-2 mx-5">
+        <tr class="border-2 mx-5 p-3 text-left text-blue-700">
+          <th class="border-2 mx-5 p-3 text-left text-blue-700">Major Final Output</th>
+          <th class="border-2 mx-5 p-3 text-left text-blue-700">Critical Management / Operating / Business Systems</th>
+          <th class="border-2 mx-5 p-3 text-left text-blue-700">Problems</th>
+          <th class="border-2 mx-5 p-3 text-left text-blue-700">Intended Use of ICT</th>
+          <th class="border-2 mx-5 p-3 text-left text-blue-700">Action </th>
+        </tr>
+      </thead>
+      <tbody>
+        <template v-for="(rows, input) in groupedRows" :key="input" >
+          <tr>
+            <td class="border px-4 py-2">{{ input }}</td>
+            <td class="border px-4 py-2" v-if="hasStratConcernType(rows, 'critical')">
+              <ul>
+                <li v-for="row in getRowsByStratConcernType(rows, 'critical')" :key="row.id">
+                    <p>{{ row.description }}</p>
+                </li>
+              </ul>
             </td>
-            <td class="border-2 mx-5 px-5 text-left">
-                <div class="flex flex-row justify-between p-5 align-text-top">
-                    <button>
-                    <div class="flex flex-row items-center gap-2">
-                            <font-awesome-icon 
-                                icon="fa-solid fa-pen"
-                                class="bg-blue-500 p-1 m-2 rounded-full"
-                                style="color: #ffffff"/>
-                        </div>
-                    </button>
-                    <button>
-                    <div class="flex flex-row items-center gap-2">
-                            <font-awesome-icon 
-                                icon="fa-solid fa-trash-can"
-                                class="bg-red-500 p-1 m-2 rounded-full"
-                                style="color: #ffffff"/>
-                        </div>
-                    </button>
-                </div>
+            <td class="border px-4 py-2" v-else>-</td>
+            <td class="border px-4 py-2" v-if="hasStratConcernType(rows, 'problem')">
+              <ul>
+                <li v-for="row in getRowsByStratConcernType(rows, 'problem')" :key="row.id">
+                    <p>&bull;{{ row.description }}</p>
+                </li>
+              </ul>
             </td>
-            </tr>
-            <tr class="border-2 mx-5 px-5 text-left align-text-top">
-            <td class="border-2 mx-5 px-5 text-left align-text-top">Collection Service</td>
-            <td class="border-2 mx-5 px-5 text-left align-text-top">Returns Processing</td>
-            <td class="border-2 mx-5 px-5 text-left align-text-top"><li>Difficulty in filing tax declarations</li></td>
-            <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top"><li>eFPS - An online facility to receive electronic tax returns and payments</li></td>
+            <td class="border px-4 py-2" v-else>-</td>
+            <td class="border px-4 py-2" v-if="hasStratConcernType(rows, 'intended')">
+              <ul>
+                <li v-for="row in getRowsByStratConcernType(rows, 'intended')" :key="row.id">
+                    <p>&bull;{{ row.description }}</p>
+                </li>
+              </ul>
+            </td>
+            <td class="border px-4 py-2" v-else>-</td>
             <td class="border-2 mx-5 px-5 text-left align-text-top">
-                <div class="flex flex-row justify-between p-5 align-text-top text-left">
-                    <button>
-                    <div class="flex flex-row justify-center items-center gap-2">
-                            <font-awesome-icon 
-                                icon="fa-solid fa-pen"
-                                class="bg-blue-500 p-1 m-2 rounded-full"
-                                style="color: #ffffff"/>
-                        </div>
-                    </button>
-                    <button>
-                    <div class="flex flex-row justify-center items-center gap-2">
-                            <font-awesome-icon 
-                                icon="fa-solid fa-trash-can"
-                                class="bg-red-500 p-1 m-2 rounded-full"
-                                style="color: #ffffff"/>
-                        </div>
-                    </button>
-                </div>
-            </td>
-            </tr>
-        </tbody>
+                            <div class="flex flex-row justify-between p-5 align-text-top">
+                                <button>
+                                <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon 
+                                            icon="fa-solid fa-pen"
+                                            class="bg-blue-500 p-1 m-2 rounded-full"
+                                            style="color: #ffffff"/>
+                                    </div>
+                                </button>
+                                <button>
+                                <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon 
+                                            icon="fa-solid fa-trash-can"
+                                            class="bg-red-500 p-1 m-2 rounded-full"
+                                            style="color: #ffffff"/>
+                                    </div>
+                                </button>
+                            </div>
+                        </td>
+          </tr>
+        </template>
+      </tbody>
     </table>
+
 
     <div class="m-5 pb-5 text-gray-700 flex justify-between">
         <div>
@@ -301,9 +290,24 @@ export default {
         return{
             isOpen:false,
             major: null,
+            tableData:[]
         }
     },
-
+    beforeMount(){
+        this.getStrategicConcerns();
+    },
+    computed: {
+    groupedRows() {
+      const grouped = {};
+      for (const row of this.tableData) {
+        if (!grouped[row.major_final_input]) {
+          grouped[row.major_final_input] = [];
+        }
+        grouped[row.major_final_input].push(row);
+      }
+      return grouped;
+    }
+  },
     setup(){
         const critical = reactive([
             {critical: ""},
@@ -354,9 +358,20 @@ export default {
         }
     },
 
-
-
     methods: {
+        getStrategicConcerns: function(){
+            axios.get('http://127.0.0.1:8000/get-strategic-concerns').then((res)=>{
+                this.tableData = res.data;
+                console.log(this.tableData);
+                console.log(res.data);
+            }).catch();
+        },
+        hasStratConcernType(rows, type) {
+            return rows.some(row => row.strat_concern_type === type);
+            },
+        getRowsByStratConcernType(rows, type) {
+            return rows.filter(row => row.strat_concern_type === type);
+            },
         openModal: function(value){
             this.isOpen=value;
         },
@@ -380,7 +395,7 @@ export default {
         },
         save: function (major,critical,problem,intended) {
 
-            axios.post('http://127.0.0.1:8000/store-major',{
+            axios.post('http://127.0.0.1:8000/store-stratConcern',{
                     major,
                     critical,
                     problem,

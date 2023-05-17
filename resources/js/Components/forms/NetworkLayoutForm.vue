@@ -13,7 +13,11 @@
                 </div>
                 <div class="border-b-2 border-x-2 pb-5 pt-5">
                     <div class="mt-2 mx-5">
-                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
+                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5"
+                               id="network_layout"
+                               ref="photo"
+                               @change="previewImage"
+                        >
                     </div>
                 </div>
             </div>
@@ -21,7 +25,11 @@
             <div class="flex flex-row justify-end mt-5">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton>Cancel</SecondaryButton>
-                    <PrimaryButton type="submit"> Save </PrimaryButton>
+                    <PrimaryButton type="submit"
+                        wire:click.prevent="storeNetwork();"
+                        @click="save(form);"> 
+                        Save 
+                    </PrimaryButton>
                 </div>
             </div>
         </form>
@@ -44,13 +52,46 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            isOpen:false
+            isOpen:false,
+            
+            form:{
+                network_layout: null,
+            }
         }
     },
     methods: {
         openModal: function(value){
             this.isOpen=value;
-        }
+        },
+        previewImage:function (e){
+            console.log(e.target.value)
+            this.form.network_layout = e.target.files[0]
+        },
+        reset: function () {
+            this.form = {
+                network_layout: null,
+            };
+        },
+
+        // save: function (data) {
+        //     this.$inertia.post("/store-network", data, {
+        //         onSuccess: () => {
+        //             this.reset();
+        //         },
+        //         onError: (err) => {
+        //             console.log(err);
+        //         },
+        //     });
+        // },
+        save: function (data) {
+            let form = new FormData();
+            form.append('network_layout',this.form.network_layout);
+            axios.post('http://127.0.0.1:8000/store-network',form).then((res)=>{
+                console.log(res);
+            }).catch((err) => {
+                console.log(err);
+            })
+        },
     },
 };
 </script>

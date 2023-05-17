@@ -84,6 +84,11 @@ class OrganizationProfileController extends Controller
         }
     }
 
+    public function getStrategicConcerns(){
+        $query = StratConcernModel::get();
+        return $query;
+    }
+
     public function storeOrgStruct(Request $request)
     {
         $messages = [
@@ -126,7 +131,7 @@ class OrganizationProfileController extends Controller
         }
     }
 
-    public function storeMajorInput(Request $request)
+    public function storeStratConcern(Request $request)
     {
         $messages = [
             'required' => 'This field is required.',

@@ -64,8 +64,19 @@ Route::middleware([
         Route::get('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"])->name('store-stratConcern');
         Route::post('/store-stratConcern', [OrganizationProfileController::class,"storeStratConcern"]);
 
+        Route::get('get-strategic-concerns',[OrganizationProfileController::class,'getStrategicConcerns']);
+
         // Part 2
-        Route::get('/part-two', [IsStrategyController::class, "partTwoPage"])->name('part-two');
+        Route::get('/part-two', [IsStrategyController::class, "index"])->name('part-two');
+        Route::resource('/part-two', IsStrategyController::class);
+        
+        Route::get('/store-conceptualDiagram', [IsStrategyController::class, "store"])->name('store-conceptualDiagram');
+        Route::post('/store-conceptualDiagram', [IsStrategyController::class,"store"]);
+
+        Route::get('/store-network', [IsStrategyController::class, "storeNetwork"])->name('store-network');
+        Route::post('/store-network', [IsStrategyController::class,"storeNetwork"]);
+
+        //part 3
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
     });
     Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');

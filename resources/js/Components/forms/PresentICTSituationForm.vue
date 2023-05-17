@@ -251,15 +251,6 @@ export default {
             }).catch((err) => {
                 console.log(err);
             })
-            // this.$inertia.post("/store-annual", data, {
-            //     onSuccess: (res) => {
-            //         console.log(res);
-            //         // this.reset();
-            //     },
-            //     onError: (err) => {
-            //         console.log(err);
-            //     },
-            // });
         },
 
         reset2: function () {
