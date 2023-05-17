@@ -39,78 +39,131 @@
                     <div class="m-5 text-gray-700">
                         <form @submit.prevent="submit">
                             <div class="border-b border-gray-400">
-                                <div class="m-5">
+                                <div class="m-3">
                                     <p class="font-bold">
                                         Name of Information System <span class="text-red-700">*</span>
                                     </p>
-                                    <div class="mt-2">
+                                    <div class="mt-0">
                                         <TextAreaInput
                                             id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 bg-gray-100"
+                                            class="my-1 block w-4/6 h-10 bg-gray-100"
                                             required
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                        
                                     </div>
                                 </div>
 
-                                <div class="m-5">
-                                    <p class="font-bold">
-                                        Objectives
+                                <div class="m-3">
+                                    <p class="font-bold ml-12">
+                                        Name of Sub-System
                                         <span class="text-red-700">*</span>
                                     </p>
-                                    <div class="mt-2 flex justify-between">
+                                    <div class="mt-0 flex justify-between">
                                         <TextAreaInput
                                             id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 bg-gray-100"
+                                            class="my-1 ml-12 block w-7/12 h-10 bg-gray-100"
                                             required
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
                                 </div>
 
-                                <div class="m-5">
+                                <div class="m-3">
                                     <p class="font-bold">
-                                        Deliverables <span class="text-red-700">*</span>
+                                        Description <span class="text-red-700">*</span>
                                     </p>
-                                    <div class="mt-2 flex justify-between">
+                                    <div class="mt-0 flex justify-between">
                                         <TextAreaInput
                                             id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-full bg-gray-100"
+                                            class="my-1 block w-full h-14 bg-gray-100"
                                             required
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                                        <button>
-                                            <font-awesome-icon 
-                                                icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 ml-6 rounded-full"
-                                                style="color:#ffffff"
-                                            />
-                                        </button>
                                     </div>
                                 </div>
-
-                                <div class="m-5">
+                                <div class="m-3">
+                                    <div class="flex justify-between mb-2">
+                                        <p class="font-bold">
+                                        Status <span class="text-red-700">*</span>
+                                        </p>
+                                        <p class="pl-16 ml-14 font-bold">
+                                        Development Strategy <span class="text-red-700">*</span>
+                                        </p>
+                                        <p class="pr-4 mr-4 font-bold">
+                                        Computing Scheme <span class="text-red-700">*</span>
+                                        </p>
+                                    </div>
+                                    <div class="flex justify-between">
+                                    <select name="status" id="status" class="block w-4/12">
+                                    <option value="For Enhancement">For Enhancement</option>
+                                    <option value="For Development">For Development</option>
+                                    </select>
+                                    
+                                    <select name="status" id="status" class="mx-2 block w-4/12">
+                                    <option value="In-house">In-house</option>
+                                    <option value="Outsourced">Outsourced</option>
+                                    </select>
+                                    
+                                    <select name="status" id="status" class="block w-4/12">
+                                    <option value="Web-based">Web-based</option>
+                                    <option value="Client-Server">Client-Server</option>
+                                    </select>
+                                    </div>
+                                </div>
+                                <div class="m-3">
                                     <p class="font-bold">
-                                        Duration <span class="text-red-700">*</span>
+                                        Internal Users <span class="text-red-700">*</span>
                                     </p>
-                                    <div class="mt-2">
-                                        <label for="from" class="pr-2">From: </label>
-                                        <input type="date" id="from" name="from" class="pr-7">
-                                        <label for="to" class="pl-24 pr-2">To: </label>
-                                        <input type="date" id="to" name="to" class="pr-5">
+                                    <div class="mt-0 flex justify-between">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 block w-full h-10 bg-gray-100"
+                                            required
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
+                                </div>
+                                <div class="m-3">
+                                    <p class="font-bold">
+                                        External Users <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-0 flex justify-between">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 block w-full h-10 bg-gray-100"
+                                            required
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
+                                </div>
+                                <div class="m-3">
+                                    <p class="font-bold">
+                                        Owners <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-0 flex justify-between">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 mb-3 block w-full h-10 bg-gray-100"
+                                            required
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-end pr-7 pt-5 text-orange-500">
-                                <i><a href = "http://127.0.0.1:8000/part-two">continuation...
-                                    <font-awesome-icon 
-                                        icon="fa-solid fa-arrow-right-long"
-                                        class="pl-2"
-                                        style="color:#cd7018"/>
-                                </a></i>
+                            <div class="mt-5 flex flex-row justify-end">
+                                    <div class="flex flex-row gap-3">
+                                        <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
+                                        <PrimaryButton type="submit" class="bg-blue-600">
+                                            Save
+                                        </PrimaryButton>
+                                    </div>
                             </div>
                         </form>
                     </div>
@@ -192,7 +245,14 @@
                     </tr>
                 </tbody>
             </table>
-            
+            <div class="mt-5 flex flex-row justify-end">
+                                <div class="flex flex-row gap-3">
+                                    <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
+                                    <PrimaryButton type="submit" class="bg-blue-600">
+                                        Save
+                                    </PrimaryButton>
+                                </div>
+            </div>
             <div class="m-5 pb-5 text-gray-700 flex justify-between">
                 <div>
                     Showing 1 to 1 of 1 entries
@@ -214,6 +274,7 @@ import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
+import Stepper from "../Stepper.vue";
 
 export default {
     components: {
@@ -221,12 +282,14 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        Modal
+        Modal,
+        Stepper,
     },
     props: ["data", "errors", "title"],
     data() {
         return {
-            isOpen:false
+            isOpen:false,
+            step: 3,
         }
     },
     methods: {
@@ -235,7 +298,10 @@ export default {
         },
         closeModal: function(){
             this.isOpen = false;
-        }
+        },
+        doSomething: function() {
+            this.step = 1;
+            }
     },
 };
 </script>

@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IsStrategyController;
 use App\Http\Controllers\OrganizationProfileController;
 use App\Http\Controllers\IctProjectController;
+use App\Http\Controllers\LibraryController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 
@@ -45,9 +46,10 @@ Route::middleware([
         Route::get('/part-one', [OrganizationProfileController::class, "partOnePage"])->name('part-one');
         Route::get('/part-two', [IsStrategyController::class, "partTwoPage"])->name('part-two');
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
+        Route::get('/part-four', [LibraryController::class, "partFourPage"])->name('part-four');
 
     });
     Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');
     Route::post('/first-login-submit', [DashboardController::class, "firstLoginSubmit"])->name('first-login-submit');
-    Route::get('/fun', [App\Http\Controllers\FunController::class, 'document']);
+    
 });

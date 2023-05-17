@@ -39,6 +39,9 @@ import {
     faFolderTree,
     faArrowRightLong,
     faDesktop,
+    faBuildingColumns,
+    faSackDollar,
+    faBoxOpen,
 } from "@fortawesome/free-solid-svg-icons";
     
 //   import{
@@ -71,6 +74,9 @@ library.add(
     faPen,
     faArrowRightLong,
     faDesktop,
+    faBuildingColumns,
+    faSackDollar,
+    faBoxOpen,
 );
 
 const appName =
