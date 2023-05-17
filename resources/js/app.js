@@ -40,6 +40,9 @@ import {
     faArrowRightLong,
     faDesktop,
     faCircleCheck,
+    faBuildingColumns,
+    faSackDollar,
+    faBoxOpen,
 } from "@fortawesome/free-solid-svg-icons";
     
 //   import{
@@ -73,6 +76,9 @@ library.add(
     faArrowRightLong,
     faDesktop,
     faCircleCheck,
+    faBuildingColumns,
+    faSackDollar,
+    faBoxOpen,
 );
 
 const appName =

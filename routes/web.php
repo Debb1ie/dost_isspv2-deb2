@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IsStrategyController;
 use App\Http\Controllers\OrganizationProfileController;
 use App\Http\Controllers\IctProjectController;
+use App\Http\Controllers\LibraryController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 
@@ -81,5 +82,5 @@ Route::middleware([
     });
     Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');
     Route::post('/first-login-submit', [DashboardController::class, "firstLoginSubmit"])->name('first-login-submit');
-    Route::get('/fun', [App\Http\Controllers\FunController::class, 'document']);
+    
 });
