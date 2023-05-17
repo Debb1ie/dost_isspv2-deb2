@@ -1,8 +1,6 @@
 <template>
     <SystemLayout title="ICT Projects" label="ICT Projects">
         <div class="pb-10 bg-gray-100">
-
-              
                 <div class="mx-5 flex justify-between">
                     <b><p class="mt-5">ICT Projects</p></b>
                     <SystemBreadCrumbs :navitem="navList" />
