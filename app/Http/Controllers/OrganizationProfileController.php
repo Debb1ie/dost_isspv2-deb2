@@ -59,7 +59,6 @@ class OrganizationProfileController extends Controller
             $user->current_annual_budget = $request->current_annual_budget;
             $user->other_source_fund = $request->other_source_fund;
             $user->save();
-            return $request;
             return redirect('/part-one')->with('message', 'Successfully added.');
         }
     }
@@ -69,10 +68,10 @@ class OrganizationProfileController extends Controller
         $messages = [
             'required' => 'This field is required.',
         ];
-        // Validator::make($request->all(), [
-        //     'frontlineServices' => ['required'],
-        //     'description' => ['required'],
-        // ], $messages)->validate();
+        Validator::make($request->all(), [
+            'frontlineServices' => ['required'],
+            'description' => ['required'],
+        ], $messages)->validate();
         if (auth()->id()) {
             foreach ($request->setup as $service) {
                 $user = new frontlineServicesModel();
