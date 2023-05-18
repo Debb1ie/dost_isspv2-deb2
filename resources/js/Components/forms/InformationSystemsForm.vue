@@ -40,18 +40,30 @@
                         <form @submit.prevent="submit">
                             <div class="border-b border-gray-400">
                                 <div class="m-3">
-                                    <p class="font-bold">
-                                        Name of Information System <span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-0">
+                                    <div class="flex justify-between mb-2">
+                                        <p class="font-bold">
+                                            Name of Information System <span class="text-red-700">*</span>
+                                        </p>
+                                        <p class="font-bold">
+                                            Implementation Schedule <span class="text-red-700">*</span>
+                                        </p>
+                                    </div>
+                                    <div class="mt-0 flex items-center">
                                         <TextAreaInput
                                             id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-4/6 h-10 bg-gray-100"
+                                            class="my-1 block w-4/6 h-10 bg-gray-100 mr-3"
                                             required
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                                        
+                                        <Stepper/>
+                                        <button>
+                                            <font-awesome-icon 
+                                                icon="fa-solid fa-circle-plus"
+                                                class="bg-green-500 p-1 ml-4 rounded-full"
+                                                style="color:#ffffff"
+                                            />
+                                        </button>
                                     </div>
                                 </div>
 

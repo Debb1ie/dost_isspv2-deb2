@@ -7,6 +7,7 @@
         :class="['step', { 'is-active': isActiveStep(index) }]"
         @click="toggleStep(index)">
       </div>
+      <div class="line"></div>
     </div>
     <div class="labels">
       <div v-for="(step, index) in steps" :key="index" class="step-label">
@@ -60,24 +61,40 @@ export default {
 .steps {
   display: flex;
   justify-content: center;
-  margin-bottom: 1rem;
+  position: relative;
 }
 
 .step {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 0.5rem;
-  width: 32px;
-  height: 32px;
+  margin: 0 14px;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
-  background-color: #ddd;
+  background-color: #fff;
+  border-style: solid;
+  border-width: 2px;
+  border-color: #002db3;
   cursor: pointer;
 }
 
 .step.is-active {
-  background-color: #3366ff;
+  background-color: #002db3;
   color: #fff;
+}
+
+.line {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  width: 100px;
+  margin-left: 15px;
+  background-color: #ddd;
+  z-index: -1;
+}
+
+.step.is-active ~ .line {
+  background-color: #002db3;
 }
 
 .labels {
@@ -89,7 +106,7 @@ export default {
 
 .step-label {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   color: #666;
 }
 </style>

@@ -23075,7 +23075,10 @@ var _hoisted_2 = {
   "class": "steps"
 };
 var _hoisted_3 = ["onClick"];
-var _hoisted_4 = {
+var _hoisted_4 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "line"
+}, null, -1 /* HOISTED */);
+var _hoisted_5 = {
   "class": "labels"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -23089,7 +23092,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $options.toggleStep(index);
       }
     }, null, 10 /* CLASS, PROPS */, _hoisted_3);
-  }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.steps, function (step, index) {
+  }), 128 /* KEYED_FRAGMENT */)), _hoisted_4]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.steps, function (step, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
       key: index,
       "class": "step-label"
@@ -24913,13 +24916,19 @@ var _hoisted_6 = {
 var _hoisted_7 = {
   "class": "m-3"
 };
-var _hoisted_8 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+var _hoisted_8 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "flex justify-between mb-2"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "font-bold"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Name of Information System "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "text-red-700"
-}, "*")], -1 /* HOISTED */);
+}, "*")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "font-bold"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Implementation Schedule "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "text-red-700"
+}, "*")])], -1 /* HOISTED */);
 var _hoisted_9 = {
-  "class": "mt-0"
+  "class": "mt-0 flex items-center"
 };
 var _hoisted_10 = {
   "class": "m-3"
@@ -25140,6 +25149,7 @@ var _hoisted_53 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_TextAreaInput = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("TextAreaInput");
+  var _component_Stepper = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Stepper");
   var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   var _component_Modal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Modal");
@@ -25164,9 +25174,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [_hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
         id: "legal-basis",
         type: "text",
-        "class": "my-1 block w-4/6 h-10 bg-gray-100",
+        "class": "my-1 block w-4/6 h-10 bg-gray-100 mr-3",
         required: ""
-      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <InputError class=\"mt-2\" :message=\"form.errors.password\" /> ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <InputError class=\"mt-2\" :message=\"form.errors.password\" /> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Stepper), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        icon: "fa-solid fa-circle-plus",
+        "class": "bg-green-500 p-1 ml-4 rounded-full",
+        style: {
+          "color": "#ffffff"
+        }
+      })])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
         id: "legal-basis",
         type: "text",
         "class": "my-1 ml-12 block w-7/12 h-10 bg-gray-100",
@@ -32087,7 +32103,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.stepper {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\n}\n.steps {\r\n  display: flex;\r\n  justify-content: center;\r\n  margin-bottom: 1rem;\n}\n.step {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  margin: 0 0.5rem;\r\n  width: 32px;\r\n  height: 32px;\r\n  border-radius: 9999px;\r\n  background-color: #ddd;\r\n  cursor: pointer;\n}\n.step.is-active {\r\n  background-color: #3366ff;\r\n  color: #fff;\n}\n.labels {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  width: 125px;\r\n  margin-top: 0.5rem;\n}\n.step-label {\r\n  text-align: center;\r\n  font-size: 0.8rem;\r\n  color: #666;\n}\r\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.stepper {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\n}\n.steps {\r\n  display: flex;\r\n  justify-content: center;\r\n  position: relative;\n}\n.step {\r\n  margin: 0 14px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 9999px;\r\n  background-color: #fff;\r\n  border-style: solid;\r\n  border-width: 2px;\r\n  border-color: #002db3;\r\n  cursor: pointer;\n}\n.step.is-active {\r\n  background-color: #002db3;\r\n  color: #fff;\n}\n.line {\r\n  position: absolute;\r\n  top: 9px;\r\n  left: 0;\r\n  right: 0;\r\n  height: 4px;\r\n  width: 100px;\r\n  margin-left: 15px;\r\n  background-color: #ddd;\r\n  z-index: -1;\n}\n.step.is-active ~ .line {\r\n  background-color: #002db3;\n}\n.labels {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  width: 125px;\r\n  margin-top: 0.5rem;\n}\n.step-label {\r\n  text-align: center;\r\n  font-size: 0.7rem;\r\n  color: #666;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
