@@ -113,12 +113,12 @@
                 </div>
             </div> 
 
-            <table class="table-auto border-2 m-5 border-collapse w-11/12"> 
-                <thead class="border-2 mx-5 text-white bg-blue-700">
-                    <tr class="border-2 mx-5 p-3 text-left text-white">
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Funding Source Code</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Funding Source</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Action</b></td>
+            <table class="ml-11 table-auto border m-5 border-collapse w-11/12"> 
+                <thead class="border mx-5 text-white bg-blue-900">
+                    <tr class="border mx-5 p-3 text-left text-white">
+                        <td class="mx-5 p-3 text-left text-white"><b>Funding Source Code</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Funding Source</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Action</b></td>
                     </tr>
                     </thead>
                         <tbody>

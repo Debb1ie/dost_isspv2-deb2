@@ -54,10 +54,15 @@
                         <form @submit.prevent="submit">
                             <div class="border-b border-gray-400">
                                 <div class="m-3">
-                                    <p class="font-bold">
-                                        Name of Information System <span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-0">
+                                    <div class="flex justify-between">
+                                        <p class="font-bold">
+                                            Name of Information System <span class="text-red-700">*</span>
+                                        </p>
+                                        <p class="font-bold mr-36">
+                                            Implementation Schedule <span class="text-red-700">*</span>
+                                        </p>
+                                    </div>
+                                    <div class="mt-0 flex items-center">
                                         <TextAreaInput
                                             id="name_info_system"
                                             type="text"
@@ -66,20 +71,27 @@
                                             v-model="form.name_info_system"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                                        
+                                        <Stepper/>
+                                        <button>
+                                            <font-awesome-icon 
+                                                icon="fa-solid fa-circle-plus"
+                                                class="bg-green-500 p-1 rounded-full"
+                                                style="color:#ffffff"
+                                            />
+                                        </button>
                                     </div>
                                 </div>
 
                                 <div class="m-3">
-                                    <p class="font-bold ml-12">
+                                    <p class="font-bold ml-5">
                                         Name of Sub-System
                                         <span class="text-red-700">*</span>
                                     </p>
-                                    <div class="mt-0 flex justify-between">
+                                    <div class="mt-0 mr-4 flex justify-between">
                                         <TextAreaInput
                                             id="name_sub_system"
                                             type="text"
-                                            class="my-1 ml-12 block w-7/12 h-10 bg-gray-100"
+                                            class="my-1 ml-5 block w-7/12 h-10 bg-gray-100"
                                             required
                                             v-model="form.name_sub_system"
                                         />
@@ -110,7 +122,7 @@
                                         <p class="pl-16 ml-14 font-bold">
                                         Development Strategy <span class="text-red-700">*</span>
                                         </p>
-                                        <p class="pr-4 mr-4 font-bold">
+                                        <p class="pr-4 mr-10 font-bold">
                                         Computing Scheme <span class="text-red-700">*</span>
                                         </p>
                                     </div>
@@ -220,16 +232,16 @@
                 </div>
             </div> 
 
-            <table class="table-auto border-2 m-5 border-collapse">
-                <thead class="border-2 mx-5 text-white bg-blue-700">
-                    <tr class="border-2 mx-5 p-3 text-left text-white">
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Name of IS / Sub-System</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Status</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Development Strategy</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Computing Scheme</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Users</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Owner</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Action</b></td>
+            <table class="table-auto border m-5 border-collapse">
+                <thead class="border mx-5 text-white bg-blue-900">
+                    <tr class="border mx-5 p-3 text-left text-white">
+                        <td class="mx-5 p-3 text-left text-white"><b>Name of IS / Sub-System</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Status</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Development Strategy</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Computing Scheme</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Users</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Owner</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Action</b></td>
                     </tr>
                     </thead>
                     <tbody>
@@ -253,7 +265,7 @@
                         <td class="border-2 mx-5 px-5 text-left align-text-top">
                             {{ row.owners }}
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-between p-5 align-text-top">
                                 <button
                                         type="button"
@@ -313,6 +325,7 @@ export default {
         SecondaryButton,
         TextAreaInput,
         Modal,
+        Stepper,
     },
     props: ["data", "errors", "title"],
     beforeMount(){

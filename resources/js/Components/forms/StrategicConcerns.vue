@@ -202,44 +202,44 @@
     </div>
     
     <table class="table-auto border-2 m-5 border-collapse">
-      <thead class="border-2 mx-5">
-        <tr class="border-2 mx-5 p-3 text-left text-blue-700">
-          <th class="border-2 mx-5 p-3 text-left text-blue-700">Major Final Output</th>
-          <th class="border-2 mx-5 p-3 text-left text-blue-700">Critical Management / Operating / Business Systems</th>
-          <th class="border-2 mx-5 p-3 text-left text-blue-700">Problems</th>
-          <th class="border-2 mx-5 p-3 text-left text-blue-700">Intended Use of ICT</th>
-          <th class="border-2 mx-5 p-3 text-left text-blue-700">Action </th>
+      <thead class="border mx-5 text-white bg-blue-900">
+        <tr class="border mx-5 p-3 text-left text-white">
+          <th class="mx-5 p-3 text-left text-white">Major Final Output</th>
+          <th class="mx-5 p-3 text-left text-white">Critical Management / Operating / Business Systems</th>
+          <th class="mx-5 p-3 text-left text-white">Problems</th>
+          <th class="mx-5 p-3 text-left text-white">Intended Use of ICT</th>
+          <th class="mx-5 p-3 text-left text-white">Action </th>
         </tr>
       </thead>
       <tbody>
         <template v-for="(rows, input) in groupedRows" :key="input" >
-          <tr>
-            <td class="border px-4 py-2">{{ input }}</td>
-            <td class="border px-4 py-2" v-if="hasStratConcernType(rows, 'critical')">
+          <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+            <td class="px-4 py-2">{{ input }}</td>
+            <td class="px-4 py-2" v-if="hasStratConcernType(rows, 'critical')">
               <ul>
                 <li v-for="row in getRowsByStratConcernType(rows, 'critical')" :key="row.id">
                     <p>{{ row.description }}</p>
                 </li>
               </ul>
             </td>
-            <td class="border px-4 py-2" v-else>-</td>
-            <td class="border px-4 py-2" v-if="hasStratConcernType(rows, 'problem')">
+            <td class="px-4 py-2" v-else>-</td>
+            <td class="px-4 py-2" v-if="hasStratConcernType(rows, 'problem')">
               <ul>
                 <li v-for="row in getRowsByStratConcernType(rows, 'problem')" :key="row.id">
                     <p>&bull;{{ row.description }}</p>
                 </li>
               </ul>
             </td>
-            <td class="border px-4 py-2" v-else>-</td>
-            <td class="border px-4 py-2" v-if="hasStratConcernType(rows, 'intended')">
+            <td class="px-4 py-2" v-else>-</td>
+            <td class="px-4 py-2" v-if="hasStratConcernType(rows, 'intended')">
               <ul>
                 <li v-for="row in getRowsByStratConcernType(rows, 'intended')" :key="row.id">
                     <p>&bull;{{ row.description }}</p>
                 </li>
               </ul>
             </td>
-            <td class="border px-4 py-2" v-else>-</td>
-            <td class="border-2 mx-5 px-5 text-left align-text-top">
+            <td class="px-4 py-2" v-else>-</td>
+            <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-between p-5 align-text-top">
                                 <button>
                                 <div class="flex flex-row items-center gap-2">

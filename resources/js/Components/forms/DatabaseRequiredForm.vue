@@ -118,39 +118,39 @@
                 </div>
             </div> 
 
-            <table class="table-auto border-2 m-5 border-collapse">
-                <thead class="border-2 mx-5 text-white bg-blue-700">
-                    <tr class="border-2 mx-5 p-3 text-left text-white">
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Database Name</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Status</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Information Systems Served</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Data Archiving / Storage Media</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Users</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Owner</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Action</b></td>
+            <table class="table-auto border m-5 border-collapse">
+                <thead class="border mx-5 text-white bg-blue-900">
+                    <tr class="border mx-5 p-3 text-left text-white">
+                        <td class="mx-5 p-3 text-left text-white"><b>Database Name</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Status</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Information Systems Served</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Data Archiving / Storage Media</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Users</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Owner</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Action</b></td>
                     </tr>
                     </thead>
                     <tbody>
-                    <tr class="border-2 mx-5 text-left align-text-top">
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             HDRP Database
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             For Build-up
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <li>HDRP Online Portal</li>
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             MySQL Database
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             DOST Personnel
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             DOST Central Office
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-between p-5 align-text-top">
                                 <button>
                                 <div class="flex flex-row items-center gap-2">
