@@ -303,7 +303,7 @@ export default {
     data() {
         return{
             isOpen:false,
-            major: null,
+            major: "",
             tableData:[]
         }
     },

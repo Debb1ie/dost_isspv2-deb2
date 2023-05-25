@@ -13,7 +13,8 @@
                 </div>
                 <div class="border-b-2 border-x-2 pb-10 pt-5">
                     <div class="mt-2 mx-5">
-                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
+                        <input type="file" id="exist_ict" ref="photo" @change="previewImage"
+                               class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
                     </div>
                 </div>
 
@@ -27,7 +28,8 @@
                 </div>
                 <div class="border-b-2 border-x-2 pb-10 pt-5">
                     <div class="mt-2 mx-5">
-                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
+                        <input type="file" id="proposed_ict" ref="photo" @change="previewImage"
+                               class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
                     </div>
                 </div>
 
@@ -41,7 +43,8 @@
                 </div>
                 <div class="border-b-2 border-x-2 pb-10 pt-5">
                     <div class="mt-2 mx-5">
-                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
+                        <input type="file" id="placement_ict" ref="photo" @change="previewImage"
+                               class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
                     </div>
                 </div>
             </div>
@@ -49,7 +52,11 @@
             <div class="flex flex-row justify-end mt-5">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton>Cancel</SecondaryButton>
-                    <PrimaryButton type="submit"> Save </PrimaryButton>
+                    <PrimaryButton type="submit"
+                        wire:click.prevent="storeICTStruct();"
+                        @click="save(form);"> 
+                        Save 
+                    </PrimaryButton>
                 </div>
             </div>
         </form>
@@ -72,16 +79,46 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            isOpen:false
+            isOpen:false,
+            form:{
+                exist_ict: null,
+                proposed_ict: null,
+                placement_ict: null,
+            }
         }
     },
     methods: {
+        previewImage:function (e){
+            console.log(e.target.value)
+            this.form.exist_ict = e.target.files[0]
+            this.form.proposed_ict = e.target.files[0]
+            this.form.placement_ict = e.target.files[0]
+        },
         openModal: function(value){
             this.isOpen=value;
         },
         closeModal: function(){
             this.isOpen = false;
-        }
+        },
+
+        reset: function () {
+            this.form = {
+                exist_ict: null,
+                proposed_ict: null,
+                placement_ict: null,
+            };
+        },
+
+        save: function (data) {
+            this.$inertia.post("/store-ict", data, {
+                onSuccess: () => {
+                    this.reset();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        },
     },
 };
 </script>

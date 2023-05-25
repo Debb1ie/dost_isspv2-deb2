@@ -139,7 +139,10 @@
                                                         
                                             </div>
                                         </button>
-                                        <button>
+                                        <button 
+                                                type="button"
+                                                @click="deleteRow(row)" 
+                                        >
                                         <div class="flex flex-row items-center">
                                                 <font-awesome-icon 
                                                     icon="fa-solid fa-trash-can"
@@ -169,6 +172,7 @@
             </div>
     </div>
 </template>
+
 <script>
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -251,6 +255,14 @@ export default {
                     this.getFundingSource();
                 },
             });
+        },
+        deleteRow: function (data) {
+            if (!confirm("Are you sure want to remove?")) return;
+            data.delete = true;
+            this.$inertia.post("/store-funding", data);
+            this.reset();
+            this.closeModal();
+            this.getFundingSource();
         },
     },
     

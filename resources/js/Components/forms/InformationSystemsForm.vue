@@ -178,12 +178,20 @@
                                 </div>
                             </div>
                             <div class="mt-5 flex flex-row justify-end">
-                                    <div class="flex flex-row gap-3">
+                                    <div class="flex flex-row gap-3" v-show="!editMode">
                                         <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
                                         <PrimaryButton type="submit" class="bg-blue-600" 
-                                        wire:click.prevent="storeInfoSystem()"
-                                        @click="save(form)">
-                                            Save
+                                                        wire:click.prevent="storeInfoSystem()"
+                                                        @click="save(form)">
+                                         Save
+                                        </PrimaryButton>
+                                    </div>
+                                    <div class="flex flex-row gap-3" v-show="editMode">
+                                        <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
+                                        <PrimaryButton type="submit" class="bg-blue-600"
+                                                        wire:click.prevent="storeInfoSystem()"
+                                                       @click="update(form)">
+                                            Update
                                         </PrimaryButton>
                                     </div>
                             </div>
@@ -247,7 +255,10 @@
                         </td>
                         <td class="border-2 mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-between p-5 align-text-top">
-                                <button>
+                                <button
+                                        type="button"
+                                        @click="edit(row)" 
+                                >
                                 <div class="flex flex-row items-center gap-2">
                                         <font-awesome-icon 
                                             icon="fa-solid fa-pen"
@@ -255,7 +266,10 @@
                                             style="color: #ffffff"/>
                                     </div>
                                 </button>
-                                <button>
+                                <button
+                                         type="button"
+                                         @click="deleteRow(row)" 
+                                >
                                 <div class="flex flex-row items-center gap-2">
                                         <font-awesome-icon 
                                             icon="fa-solid fa-trash-can"
@@ -299,7 +313,6 @@ export default {
         SecondaryButton,
         TextAreaInput,
         Modal,
-        Stepper,
     },
     props: ["data", "errors", "title"],
     beforeMount(){
@@ -307,19 +320,19 @@ export default {
     },
     data() {
         return {
+            editMode: false,
             isOpen:false,
-            step: 3,
             tableData:[],
             form: {
-                name_info_system: null,
-                name_sub_system: null,
-                description: null,
-                status: null,
-                dev_strategy: null,
-                com_scheme: null,
-                internal_user: null,
-                external_user: null,
-                owners: null,
+                name_info_system: "",
+                name_sub_system: "",
+                description: "",
+                status: "",
+                dev_strategy: "",
+                com_scheme: "",
+                internal_user: "",
+                external_user: "",
+                owners: "",
             },
         }
     },
@@ -331,39 +344,61 @@ export default {
                 console.log(res.data);
             }).catch();
         },
-        reset: function () {
-            this.form = {
-                name_info_system: null,
-                name_sub_system: null,
-                description: null,
-                status: null,
-                dev_strategy: null,
-                com_scheme: null,
-                internal_user: null,
-                external_user: null,
-                owners: null,
-            };
-        },
-        openModal: function(value){
-            this.isOpen=value;
+        openModal: function(){
+            this.isOpen=true;
         },
         closeModal: function(){
             this.isOpen = false;
+            this.reset();
+            this.editMode = false;
         },
-        doSomething: function() {
-            this.step = 1;
-            },
+        reset: function () {
+            this.form = {
+                name_info_system: "",
+                name_sub_system: "",
+                description: "",
+                status: "",
+                dev_strategy: "",
+                com_scheme: "",
+                internal_user: "",
+                external_user: "",
+                owners: "",
+            };
+        },
         save: function (data) {
             this.$inertia.post("/store-infoSystem", data, {
                 onSuccess: () => {
                     this.reset();
                     this.closeModal();
+                    this.editMode = false;
                     this.getInfoSystem();
                 },
                 onError: (err) => {
                     console.log(err);
                 },
             });
+        },
+        edit: function (data) {
+            this.form = Object.assign({}, data);
+            this.editMode = true;
+            this.openModal();
+        },
+        update: function (data) {
+            this.$inertia.post("store-infoSystem", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.getInfoSystem();
+                },
+            });
+        },
+        deleteRow: function (data) {
+            if (!confirm("Are you sure want to remove?")) return;
+            data.delete = true;
+            this.$inertia.post("/store-infoSystem", data);
+            this.reset();
+            this.closeModal();
+            this.getInfoSystem();
         },
     },
 };

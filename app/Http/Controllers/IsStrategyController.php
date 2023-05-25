@@ -70,7 +70,7 @@ class IsStrategyController extends Controller
         ], $messages)->validate();
 
         if (auth()->id()) {
-            $user = new informationSystemModel();
+            $user = informationSystemModel::firstOrNew(['information_system_id' => $request->information_system_id]);
             $user->name_info_system = $request->name_info_system;
             $user->name_sub_system = $request->name_sub_system;
             $user->description = $request->description;
@@ -82,7 +82,14 @@ class IsStrategyController extends Controller
             $user->owners = $request->owners;
             $user->save();
             return redirect('/part-two')->with('message', 'Successfully added.');
+
+            if ($request->has('delete')) {
+                $user->delete();
+                return redirect('/part-two')->with('message', 'Successfully deleted.');
+            }
+            return redirect('/part-two')->with('message', 'Successfully added.');
         }
+        
     }
 
     public function storeDatabase(Request $request)

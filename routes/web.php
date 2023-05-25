@@ -87,6 +87,9 @@ Route::middleware([
 
         //part 3
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
+        
+        Route::get('/store-ict', [IsStrategyController::class, "storeICTStruct"])->name('store-ict');
+        Route::post('/store-ict', [IsStrategyController::class,"storeICTStruct"]);
 
         //part 4
         Route::get('/part-four', [LibraryController::class, "partFourPage"])->name('part-four');
@@ -94,10 +97,11 @@ Route::middleware([
         Route::get('/store-funding', [LibraryController::class, "storeFunding"])->name('store-funding');
         Route::post('/store-funding', [LibraryController::class,"storeFunding"]);
 
-        Route::get('/update-funding', [LibraryController::class, "updateFunding"])->name('update-funding');
-        Route::post('/update-funding', [LibraryController::class,"updateFunding"]);
+        Route::get('/store-item', [LibraryController::class, "storeItem"])->name('store-item');
+        Route::post('/store-item', [LibraryController::class,"storeItem"]);
 
         Route::get('get-funding',[LibraryController::class,'getFundingSource']);
+        Route::get('get-item',[LibraryController::class,'getItem']);
 
 
     });
