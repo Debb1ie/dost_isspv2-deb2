@@ -161,39 +161,39 @@
                     </div>
                 </div>
     
-                <table class="table-auto border-2 m-5 border-collapse">
-                    <thead class="border-2 mx-5 text-white bg-blue-700">
-                        <tr class="border-2 mx-5 p-3 text-left ">
-                        <th class="border-2 mx-5 p-3 text-left border-gray-400">Name / Title</th>
-                        <th class="border-2 mx-5 p-3 text-left border-gray-400">Objectives</th>
-                        <th class="border-2 mx-5 p-3 text-left border-gray-400">Duration</th>
-                        <th class="border-2 mx-5 p-3 text-left border-gray-400">Deliverables</th>
-                        <th class="border-2 mx-5 p-3 text-left border-gray-400">Agency(ies)</th>
-                        <th class="border-2 mx-5 p-3 text-left border-gray-400">Total Cost</th>
-                        <th class="border-2 mx-5 p-3 text-left border-gray-400">Action</th>
+                <table class="table-auto border m-5 border-collapse">
+                    <thead class="border mx-5 text-white bg-blue-900">
+                        <tr class="border mx-5 p-3 text-left ">
+                        <th class="mx-5 p-3 text-left">Name / Title</th>
+                        <th class="mx-5 p-3 text-left">Objectives</th>
+                        <th class="mx-5 p-3 text-left">Duration</th>
+                        <th class="mx-5 p-3 text-left">Deliverables</th>
+                        <th class="mx-5 p-3 text-left">Agency(ies)</th>
+                        <th class="mx-5 p-3 text-left">Total Cost</th>
+                        <th class="mx-5 p-3 text-left">Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr class="border-2 mx-5 text-left align-text-top">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">Tax Computerization Project</td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">Tax Computerization Project</td>
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             <p>To establish an integrated tax system designed to provide a standard processing framework for the Bureau's 
                                 functions related to tax collection and administration
                             </p>
                         </td>
-                        <td class="border-2 mx-5 p-5 text-left align-text-top">2022-2024</td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 p-5 text-left align-text-top">2022-2024</td>
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             <li>Integrated Tax System</li>
                             <li>Integrated Tax Database</li>
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             &nbsp;
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             942,500.75
                         </td>
                         
-                        <td class="border-2 mx-5 px-5 text-left">
+                        <td class="mx-5 px-5 text-left">
                             <div class="flex flex-row justify-between p-5 align-text-top">
                                 <button>
                                 <div class="flex flex-row items-center gap-2">
@@ -214,14 +214,14 @@
                             </div>
                         </td>
                         </tr>
-                        <tr class="border-2 mx-5 px-5 text-left align-text-top">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">Asset Information Management Program</td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <tr class="border mx-5 px-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">Asset Information Management Program</td>
+                        <td class="mx-5 px-5 text-left align-text-top">
                             To establish a systematic, strategic and integrated revenue management system for assets-related transactions 
                             for enhanced fiscal policy formulation and improved revenue collection.
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">2022-2023</td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">2022-2023</td>
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             <li>
                                 Build-up of a taxpayer database management system of asset-related and other relevant 
                                 information from processed tax amnesty returns, SALNs, TPI, and other existing internal information
@@ -230,14 +230,14 @@
                                 Development of business intelligence solutions for administration and decision-making process
                             </li>
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top"> 
+                        <td class="mx-5 px-5 text-left align-text-top"> 
                             <li>DOF</li>
                             <li>DBM</li>
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             1,028,317.00
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-between p-5 align-text-top text-left">
                                 <button>
                                 <div class="flex flex-row justify-center items-center gap-2">

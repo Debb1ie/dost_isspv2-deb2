@@ -23489,30 +23489,30 @@ var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, null, -1 /* HOISTED */);
 var _hoisted_23 = [_hoisted_22];
 var _hoisted_24 = {
-  "class": "table-auto border-2 m-5 border-collapse w-11/12"
+  "class": "ml-11 table-auto border m-5 w-11/12"
 };
 var _hoisted_25 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
-  "class": "border-2 mx-5 text-white bg-blue-700"
+  "class": "border mx-5 text-white bg-blue-900"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "border mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Code")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Agency Name")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Action")])])], -1 /* HOISTED */);
 var _hoisted_26 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_27 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ASTI ", -1 /* HOISTED */);
 var _hoisted_28 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " Advanced Science and Technology Institute ", -1 /* HOISTED */);
 var _hoisted_29 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_30 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -23524,16 +23524,16 @@ var _hoisted_32 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_33 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " FNRI ", -1 /* HOISTED */);
 var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " Food and Nutrition Research Institute ", -1 /* HOISTED */);
 var _hoisted_36 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_37 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -23545,16 +23545,16 @@ var _hoisted_39 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_40 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_41 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " FPRDI ", -1 /* HOISTED */);
 var _hoisted_42 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " Forest Products Research and Development Institute ", -1 /* HOISTED */);
 var _hoisted_43 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_44 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -24008,50 +24008,50 @@ var _hoisted_26 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, null, -1 /* HOISTED */);
 var _hoisted_27 = [_hoisted_26];
 var _hoisted_28 = {
-  "class": "table-auto border-2 m-5 border-collapse"
+  "class": "table-auto border m-5 border-collapse"
 };
 var _hoisted_29 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
-  "class": "border-2 mx-5 text-white bg-blue-700"
+  "class": "border mx-5 text-white bg-blue-900"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "border mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Database Name")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Status")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Information Systems Served")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Data Archiving / Storage Media")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Users")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Owner")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Action")])])], -1 /* HOISTED */);
 var _hoisted_30 = {
-  "class": "border-2 mx-5 text-left align-text-top"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_31 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " HDRP Database ", -1 /* HOISTED */);
 var _hoisted_32 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " For Build-up ", -1 /* HOISTED */);
 var _hoisted_33 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "HDRP Online Portal")], -1 /* HOISTED */);
 var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " MySQL Database ", -1 /* HOISTED */);
 var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " DOST Personnel ", -1 /* HOISTED */);
 var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " DOST Central Office ", -1 /* HOISTED */);
 var _hoisted_37 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_38 = {
   "class": "flex flex-row justify-between p-5 align-text-top"
@@ -24268,30 +24268,30 @@ var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, null, -1 /* HOISTED */);
 var _hoisted_23 = [_hoisted_22];
 var _hoisted_24 = {
-  "class": "table-auto border-2 m-5 border-collapse w-11/12"
+  "class": "ml-11 table-auto border m-5 border-collapse w-11/12"
 };
 var _hoisted_25 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
-  "class": "border-2 mx-5 text-white bg-blue-700"
+  "class": "border mx-5 text-white bg-blue-900"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "border mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Funding Source Code")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Funding Source")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Action")])])], -1 /* HOISTED */);
 var _hoisted_26 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_27 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " GIA ", -1 /* HOISTED */);
 var _hoisted_28 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " Grants-In-Aid ", -1 /* HOISTED */);
 var _hoisted_29 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_30 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -24303,16 +24303,16 @@ var _hoisted_32 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_33 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " GAA (MITHI) ", -1 /* HOISTED */);
 var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " General Appropriations Act (MITHI) ", -1 /* HOISTED */);
 var _hoisted_36 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_37 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -24324,16 +24324,16 @@ var _hoisted_39 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_40 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_41 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " GAA (NON-MITHI) ", -1 /* HOISTED */);
 var _hoisted_42 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " General Appropriations Act (NON-MITHI) ", -1 /* HOISTED */);
 var _hoisted_43 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_44 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -24619,50 +24619,50 @@ var _hoisted_32 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, null, -1 /* HOISTED */);
 var _hoisted_33 = [_hoisted_32];
 var _hoisted_34 = {
-  "class": "table-auto border-2 m-5 border-collapse"
+  "class": "table-auto border m-5 border-collapse"
 };
 var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
-  "class": "border-2 mx-5 text-white bg-blue-700"
+  "class": "border mx-5 text-white bg-blue-900"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-  "class": "border-2 mx-5 p-3 text-left"
+  "class": "border mx-5 p-3 text-left"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left border-gray-400"
+  "class": "mx-5 p-3 text-left"
 }, "Name / Title"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left border-gray-400"
+  "class": "mx-5 p-3 text-left"
 }, "Objectives"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left border-gray-400"
+  "class": "mx-5 p-3 text-left"
 }, "Duration"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left border-gray-400"
+  "class": "mx-5 p-3 text-left"
 }, "Deliverables"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left border-gray-400"
+  "class": "mx-5 p-3 text-left"
 }, "Agency(ies)"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left border-gray-400"
+  "class": "mx-5 p-3 text-left"
 }, "Total Cost"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left border-gray-400"
+  "class": "mx-5 p-3 text-left"
 }, "Action")])], -1 /* HOISTED */);
 var _hoisted_36 = {
-  "class": "border-2 mx-5 text-left align-text-top"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_37 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, "Tax Computerization Project", -1 /* HOISTED */);
 var _hoisted_38 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "To establish an integrated tax system designed to provide a standard processing framework for the Bureau's functions related to tax collection and administration ")], -1 /* HOISTED */);
 var _hoisted_39 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-5 text-left align-text-top"
+  "class": "mx-5 p-5 text-left align-text-top"
 }, "2022-2024", -1 /* HOISTED */);
 var _hoisted_40 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Integrated Tax System"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Integrated Tax Database")], -1 /* HOISTED */);
 var _hoisted_41 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, "   ", -1 /* HOISTED */);
 var _hoisted_42 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " 942,500.75 ", -1 /* HOISTED */);
 var _hoisted_43 = {
-  "class": "border-2 mx-5 px-5 text-left"
+  "class": "mx-5 px-5 text-left"
 };
 var _hoisted_44 = {
   "class": "flex flex-row justify-between p-5 align-text-top"
@@ -24674,28 +24674,28 @@ var _hoisted_46 = {
   "class": "flex flex-row items-center gap-2"
 };
 var _hoisted_47 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "border mx-5 px-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_48 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, "Asset Information Management Program", -1 /* HOISTED */);
 var _hoisted_49 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " To establish a systematic, strategic and integrated revenue management system for assets-related transactions for enhanced fiscal policy formulation and improved revenue collection. ", -1 /* HOISTED */);
 var _hoisted_50 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, "2022-2023", -1 /* HOISTED */);
 var _hoisted_51 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, " Build-up of a taxpayer database management system of asset-related and other relevant information from processed tax amnesty returns, SALNs, TPI, and other existing internal information "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, " Development of business intelligence solutions for administration and decision-making process ")], -1 /* HOISTED */);
 var _hoisted_52 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "DOF"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "DBM")], -1 /* HOISTED */);
 var _hoisted_53 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " 1,028,317.00 ", -1 /* HOISTED */);
 var _hoisted_54 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_55 = {
   "class": "flex flex-row justify-between p-5 align-text-top text-left"
@@ -25078,50 +25078,50 @@ var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, null, -1 /* HOISTED */);
 var _hoisted_37 = [_hoisted_36];
 var _hoisted_38 = {
-  "class": "table-auto border-2 m-5 border-collapse"
+  "class": "table-auto border m-5 border-collapse"
 };
 var _hoisted_39 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
-  "class": "border-2 mx-5 text-white bg-blue-700"
+  "class": "border mx-5 text-white bg-blue-900"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "border mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Name of IS / Sub-System")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Status")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Development Strategy")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Computing Scheme")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Users")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Owner")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Action")])])], -1 /* HOISTED */);
 var _hoisted_40 = {
-  "class": "border-2 mx-5 text-left align-text-top"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_41 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " Human Resource Development Program (HDRP) Online Application System ", -1 /* HOISTED */);
 var _hoisted_42 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " For Development ", -1 /* HOISTED */);
 var _hoisted_43 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " Outsourced ", -1 /* HOISTED */);
 var _hoisted_44 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " Client-Server ", -1 /* HOISTED */);
 var _hoisted_45 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " DOST Personnel ", -1 /* HOISTED */);
 var _hoisted_46 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " Information Technology Division ", -1 /* HOISTED */);
 var _hoisted_47 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_48 = {
   "class": "flex flex-row justify-between p-5 align-text-top"
@@ -25412,35 +25412,35 @@ var _hoisted_21 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, null, -1 /* HOISTED */);
 var _hoisted_22 = [_hoisted_21];
 var _hoisted_23 = {
-  "class": "table-auto border-2 m-5 border-collapse w-11/12"
+  "class": "ml-11 table-auto border m-5 border-collapse w-11/12"
 };
 var _hoisted_24 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
-  "class": "border-2 mx-5 text-white bg-blue-700"
+  "class": "border mx-5 text-white bg-blue-900"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "border mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Item Type")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "ICT Project / Office Productivity")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "CO / MOOE")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-3 text-left text-white"
+  "class": "mx-5 p-3 text-left text-white"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Action")])])], -1 /* HOISTED */);
 var _hoisted_25 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_26 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " Communication Equipment ", -1 /* HOISTED */);
 var _hoisted_27 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project / Office Productivity ", -1 /* HOISTED */);
 var _hoisted_28 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " CO / MOOE ", -1 /* HOISTED */);
 var _hoisted_29 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_30 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25452,19 +25452,19 @@ var _hoisted_32 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_33 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ICT Consultancy Services ", -1 /* HOISTED */);
 var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project ", -1 /* HOISTED */);
 var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " MOOE ", -1 /* HOISTED */);
 var _hoisted_37 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_38 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25476,19 +25476,19 @@ var _hoisted_40 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_41 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_42 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ICT Equipment ", -1 /* HOISTED */);
 var _hoisted_43 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project / Office Productivity ", -1 /* HOISTED */);
 var _hoisted_44 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " CO ", -1 /* HOISTED */);
 var _hoisted_45 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_46 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25500,19 +25500,19 @@ var _hoisted_48 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_49 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_50 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ICT Equipment (Semi-Expendable) ", -1 /* HOISTED */);
 var _hoisted_51 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project / Office Productivity ", -1 /* HOISTED */);
 var _hoisted_52 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " MOOE ", -1 /* HOISTED */);
 var _hoisted_53 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_54 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25524,19 +25524,19 @@ var _hoisted_56 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_57 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_58 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ICT Internet Subscription ", -1 /* HOISTED */);
 var _hoisted_59 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project / Office Productivity ", -1 /* HOISTED */);
 var _hoisted_60 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " MOOE ", -1 /* HOISTED */);
 var _hoisted_61 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_62 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25548,19 +25548,19 @@ var _hoisted_64 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_65 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_66 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ICT Software ", -1 /* HOISTED */);
 var _hoisted_67 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project / Office Productivity ", -1 /* HOISTED */);
 var _hoisted_68 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " CO / MOOE ", -1 /* HOISTED */);
 var _hoisted_69 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_70 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25572,19 +25572,19 @@ var _hoisted_72 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_73 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_74 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ICT Software Subscription ", -1 /* HOISTED */);
 var _hoisted_75 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project / Office Productivity ", -1 /* HOISTED */);
 var _hoisted_76 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " MOOE ", -1 /* HOISTED */);
 var _hoisted_77 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_78 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25596,19 +25596,19 @@ var _hoisted_80 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_81 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_82 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ICT Supplies & Materials ", -1 /* HOISTED */);
 var _hoisted_83 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project / Office Productivity ", -1 /* HOISTED */);
 var _hoisted_84 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " MOOE ", -1 /* HOISTED */);
 var _hoisted_85 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_86 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25620,19 +25620,19 @@ var _hoisted_88 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_89 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_90 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " ICT Training ", -1 /* HOISTED */);
 var _hoisted_91 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project ", -1 /* HOISTED */);
 var _hoisted_92 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " MOOE ", -1 /* HOISTED */);
 var _hoisted_93 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_94 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25644,19 +25644,19 @@ var _hoisted_96 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_97 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_98 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " Printing Equipment ", -1 /* HOISTED */);
 var _hoisted_99 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project / Office Productivity ", -1 /* HOISTED */);
 var _hoisted_100 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " CO / MOOE ", -1 /* HOISTED */);
 var _hoisted_101 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_102 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -25668,19 +25668,19 @@ var _hoisted_104 = {
   "class": "flex flex-row items-center"
 };
 var _hoisted_105 = {
-  "class": "border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_106 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, " Professional Services ", -1 /* HOISTED */);
 var _hoisted_107 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " ICT Project ", -1 /* HOISTED */);
 var _hoisted_108 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, " MOOE ", -1 /* HOISTED */);
 var _hoisted_109 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_110 = {
   "class": "flex flex-row justify-center align-text-top mt-2"
@@ -26280,40 +26280,40 @@ var _hoisted_30 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, null, -1 /* HOISTED */);
 var _hoisted_31 = [_hoisted_30];
 var _hoisted_32 = {
-  "class": "table-auto border-2 m-5 border-collapse"
+  "class": "table-auto border m-5 border-collapse"
 };
 var _hoisted_33 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
-  "class": "border-2 mx-5"
+  "class": "border mx-5 text-white bg-blue-900"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-  "class": "border-2 mx-5 p-3 text-left text-blue-700"
+  "class": "border mx-5 p-3"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left text-blue-700"
+  "class": "mx-5 p-3 text-left text-white"
 }, "Major Final Output"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left text-blue-700"
+  "class": "mx-5 p-3 text-left text-white"
 }, "Critical Management / Operating / Business Systems"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left text-blue-700"
+  "class": "mx-5 p-3 text-left text-white"
 }, "Problems"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left text-blue-700"
+  "class": "mx-5 p-3 text-left text-white"
 }, "Intended Use of ICT"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-  "class": "border-2 mx-5 p-3 text-left text-blue-700"
+  "class": "mx-5 p-3 text-left text-white"
 }, "Action")])], -1 /* HOISTED */);
 var _hoisted_34 = {
-  "class": "border-2 mx-5 text-left align-text-top"
+  "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, "Assessment Service", -1 /* HOISTED */);
 var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, "Tax Audit", -1 /* HOISTED */);
 var _hoisted_37 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 p-5 text-left align-text-top"
+  "class": "mx-5 p-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Difficulty in objective audit selection due to lack of tax and information returns data within ITS (arising from limited data encoding, backlog in encoding, lack of data processors in the RDOs)"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, " Difficulty in monitoring the level of taxpayer compliance")], -1 /* HOISTED */);
 var _hoisted_38 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Case Management System"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "OCR"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Business Intelligence"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "eReport Card - Provides taxpayers with information on their company's tax payment performance"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "eRaffle (Premyo sa Resibo)"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Computer-Assisted Audit Tools & Techniques System (CAATTS)"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Geographic Information System (GIS)")], -1 /* HOISTED */);
 var _hoisted_39 = {
-  "class": "border-2 mx-5 px-5 text-left"
+  "class": "mx-5 px-5 text-left"
 };
 var _hoisted_40 = {
   "class": "flex flex-row justify-between p-5 align-text-top"
@@ -26325,22 +26325,22 @@ var _hoisted_42 = {
   "class": "flex flex-row items-center gap-2"
 };
 var _hoisted_43 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "border mx-5 px-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
 };
 var _hoisted_44 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, "Collection Service", -1 /* HOISTED */);
 var _hoisted_45 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, "Returns Processing", -1 /* HOISTED */);
 var _hoisted_46 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "Difficulty in filing tax declarations")], -1 /* HOISTED */);
 var _hoisted_47 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "border-2 mx-5 px-5 pb-5 text-left align-text-top"
+  "class": "mx-5 px-5 pb-5 text-left align-text-top"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, "eFPS - An online facility to receive electronic tax returns and payments")], -1 /* HOISTED */);
 var _hoisted_48 = {
-  "class": "border-2 mx-5 px-5 text-left align-text-top"
+  "class": "mx-5 px-5 text-left align-text-top"
 };
 var _hoisted_49 = {
   "class": "flex flex-row justify-between p-5 align-text-top text-left"

@@ -102,27 +102,27 @@
                 </div>
             </div> 
 
-            <table class="table-auto border-2 m-5 border-collapse w-11/12"> 
-                <thead class="border-2 mx-5 text-white bg-blue-700">
-                    <tr class="border-2 mx-5 p-3 text-left text-white">
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Item Type</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>ICT Project / Office Productivity</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>CO / MOOE</b></td>
-                        <td class="border-2 mx-5 p-3 text-left text-white"><b>Action</b></td>
+            <table class="ml-11 table-auto border m-5 border-collapse w-11/12"> 
+                <thead class="border mx-5 text-white bg-blue-900">
+                    <tr class="border mx-5 p-3 text-left text-white">
+                        <td class="mx-5 p-3 text-left text-white"><b>Item Type</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>ICT Project / Office Productivity</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>CO / MOOE</b></td>
+                        <td class="mx-5 p-3 text-left text-white"><b>Action</b></td>
                     </tr>
                     </thead>
                     <tbody>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             Communication Equipment
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project / Office Productivity
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             CO / MOOE
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -143,17 +143,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class=" mx-5 px-5 text-left align-text-top">
                             ICT Consultancy Services
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             MOOE
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -174,17 +174,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             ICT Equipment
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project / Office Productivity
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             CO  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -205,17 +205,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             ICT Equipment (Semi-Expendable)
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project / Office Productivity
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             MOOE  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -236,17 +236,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             ICT Internet Subscription
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project / Office Productivity
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             MOOE  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -267,17 +267,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             ICT Software
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project / Office Productivity
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             CO / MOOE  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -298,17 +298,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             ICT Software Subscription
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project / Office Productivity
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             MOOE  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -329,17 +329,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             ICT Supplies & Materials 
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project / Office Productivity
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             MOOE  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -360,17 +360,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             ICT Training 
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             MOOE  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -391,17 +391,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             Printing Equipment
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project / Office Productivity
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             CO / MOOE  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">
@@ -422,17 +422,17 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             Professional Services
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             ICT Project
                         </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             MOOE  
                         </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                        <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
                                 <button>
                                 <div class="flex flex-row items-center">

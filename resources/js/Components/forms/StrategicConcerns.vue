@@ -166,24 +166,24 @@
         </div>
     </div>
     
-    <table class="table-auto border-2 m-5 border-collapse">
-        <thead class="border-2 mx-5">
-            <tr class="border-2 mx-5 p-3 text-left text-blue-700">
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Major Final Output</th>
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Critical Management / Operating / Business Systems</th>
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Problems</th>
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Intended Use of ICT</th>
-            <th class="border-2 mx-5 p-3 text-left text-blue-700">Action</th>
+    <table class="table-auto border m-5 border-collapse">
+        <thead class="border mx-5 text-white bg-blue-900">
+            <tr class="border mx-5 p-3">
+            <th class="mx-5 p-3 text-left text-white">Major Final Output</th>
+            <th class="mx-5 p-3 text-left text-white">Critical Management / Operating / Business Systems</th>
+            <th class="mx-5 p-3 text-left text-white">Problems</th>
+            <th class="mx-5 p-3 text-left text-white">Intended Use of ICT</th>
+            <th class="mx-5 p-3 text-left text-white">Action</th>
             </tr>
         </thead>
         <tbody>
-            <tr class="border-2 mx-5 text-left align-text-top">
-            <td class="border-2 mx-5 px-5 text-left align-text-top">Assessment Service</td>
-            <td class="border-2 mx-5 px-5 text-left align-text-top">Tax Audit</td>
-            <td class="border-2 mx-5 p-5 text-left align-text-top"><li>Difficulty in objective audit selection due to lack of tax and information returns data within ITS 
+            <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+            <td class="mx-5 px-5 text-left align-text-top">Assessment Service</td>
+            <td class="mx-5 px-5 text-left align-text-top">Tax Audit</td>
+            <td class="mx-5 p-5 text-left align-text-top"><li>Difficulty in objective audit selection due to lack of tax and information returns data within ITS 
                 (arising from limited data encoding, backlog in encoding, lack of data processors in the RDOs)</li>
             <li> Difficulty in monitoring the level of taxpayer compliance</li></td>
-            <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top"><li>Case Management System</li>
+            <td class="mx-5 px-5 pb-5 text-left align-text-top"><li>Case Management System</li>
                 <li>OCR</li>
                 <li>Business Intelligence</li>
                 <li>eReport Card - Provides taxpayers with information on their company's tax payment performance</li>
@@ -191,7 +191,7 @@
                 <li>Computer-Assisted Audit Tools & Techniques System (CAATTS)</li>
                 <li>Geographic Information System (GIS)</li>
             </td>
-            <td class="border-2 mx-5 px-5 text-left">
+            <td class="mx-5 px-5 text-left">
                 <div class="flex flex-row justify-between p-5 align-text-top">
                     <button>
                     <div class="flex flex-row items-center gap-2">
@@ -212,12 +212,12 @@
                 </div>
             </td>
             </tr>
-            <tr class="border-2 mx-5 px-5 text-left align-text-top">
-            <td class="border-2 mx-5 px-5 text-left align-text-top">Collection Service</td>
-            <td class="border-2 mx-5 px-5 text-left align-text-top">Returns Processing</td>
-            <td class="border-2 mx-5 px-5 text-left align-text-top"><li>Difficulty in filing tax declarations</li></td>
-            <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top"><li>eFPS - An online facility to receive electronic tax returns and payments</li></td>
-            <td class="border-2 mx-5 px-5 text-left align-text-top">
+            <tr class="border mx-5 px-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+            <td class="mx-5 px-5 text-left align-text-top">Collection Service</td>
+            <td class="mx-5 px-5 text-left align-text-top">Returns Processing</td>
+            <td class="mx-5 px-5 text-left align-text-top"><li>Difficulty in filing tax declarations</li></td>
+            <td class="mx-5 px-5 pb-5 text-left align-text-top"><li>eFPS - An online facility to receive electronic tax returns and payments</li></td>
+            <td class="mx-5 px-5 text-left align-text-top">
                 <div class="flex flex-row justify-between p-5 align-text-top text-left">
                     <button>
                     <div class="flex flex-row justify-center items-center gap-2">
