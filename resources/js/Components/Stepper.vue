@@ -65,9 +65,10 @@ export default {
 }
 
 .step {
-  margin: 0 14px;
-  width: 20px;
-  height: 20px;
+  margin: 0 50px;
+  margin-top: 16px;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
   background-color: #fff;
   border-style: solid;
@@ -83,12 +84,12 @@ export default {
 
 .line {
   position: absolute;
-  top: 9px;
+  top: 26px;
   left: 0;
   right: 0;
   height: 4px;
-  width: 100px;
-  margin-left: 15px;
+  width: 250px;
+  margin-left: 50px;
   background-color: #ddd;
   z-index: -1;
 }
@@ -100,7 +101,7 @@ export default {
 .labels {
   display: flex;
   justify-content: space-between;
-  width: 125px;
+  width: 270px;
   margin-top: 0.5rem;
 }
 

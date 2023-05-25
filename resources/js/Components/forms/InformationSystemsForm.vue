@@ -1,5 +1,19 @@
 <template>
         <div class="mx-5 pt-5 text-gray-700 bg-white">
+            <div
+                class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+                role="alert"
+                v-bind="$page"
+                v-if="$page.props.flash.message"
+            >
+                <div class="flex">
+                    <div>
+                        <p class="text-sm">
+                            {{ $page.props.flash.message }}
+                        </p>
+                    </div>
+                </div>
+            </div>
             <Modal :show="isOpen">
                 <div class="border rounded-lg border-gray-500">
                     <div>
@@ -40,27 +54,28 @@
                         <form @submit.prevent="submit">
                             <div class="border-b border-gray-400">
                                 <div class="m-3">
-                                    <div class="flex justify-between mb-2">
+                                    <div class="flex justify-between">
                                         <p class="font-bold">
                                             Name of Information System <span class="text-red-700">*</span>
                                         </p>
-                                        <p class="font-bold">
+                                        <p class="font-bold mr-36">
                                             Implementation Schedule <span class="text-red-700">*</span>
                                         </p>
                                     </div>
                                     <div class="mt-0 flex items-center">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="name_info_system"
                                             type="text"
-                                            class="my-1 block w-4/6 h-10 bg-gray-100 mr-3"
+                                            class="my-1 block w-4/6 h-10 bg-gray-100"
                                             required
+                                            v-model="form.name_info_system"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                         <Stepper/>
                                         <button>
                                             <font-awesome-icon 
                                                 icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 ml-4 rounded-full"
+                                                class="bg-green-500 p-1 rounded-full"
                                                 style="color:#ffffff"
                                             />
                                         </button>
@@ -68,16 +83,17 @@
                                 </div>
 
                                 <div class="m-3">
-                                    <p class="font-bold ml-12">
+                                    <p class="font-bold ml-5">
                                         Name of Sub-System
                                         <span class="text-red-700">*</span>
                                     </p>
-                                    <div class="mt-0 flex justify-between">
+                                    <div class="mt-0 mr-4 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="name_sub_system"
                                             type="text"
-                                            class="my-1 ml-12 block w-7/12 h-10 bg-gray-100"
+                                            class="my-1 ml-5 block w-7/12 h-10 bg-gray-100"
                                             required
+                                            v-model="form.name_sub_system"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
@@ -89,10 +105,11 @@
                                     </p>
                                     <div class="mt-0 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="description"
                                             type="text"
                                             class="my-1 block w-full h-14 bg-gray-100"
                                             required
+                                            v-model="form.description"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
@@ -105,22 +122,22 @@
                                         <p class="pl-16 ml-14 font-bold">
                                         Development Strategy <span class="text-red-700">*</span>
                                         </p>
-                                        <p class="pr-4 mr-4 font-bold">
+                                        <p class="pr-4 mr-10 font-bold">
                                         Computing Scheme <span class="text-red-700">*</span>
                                         </p>
                                     </div>
                                     <div class="flex justify-between">
-                                    <select name="status" id="status" class="block w-4/12">
+                                    <select name="status" id="status" class="block w-4/12" v-model="form.status">
                                     <option value="For Enhancement">For Enhancement</option>
                                     <option value="For Development">For Development</option>
                                     </select>
                                     
-                                    <select name="status" id="status" class="mx-2 block w-4/12">
+                                    <select name="dev_strategy" id="dev_strategy" class="mx-2 block w-4/12" v-model="form.dev_strategy">
                                     <option value="In-house">In-house</option>
                                     <option value="Outsourced">Outsourced</option>
                                     </select>
                                     
-                                    <select name="status" id="status" class="block w-4/12">
+                                    <select name="com_scheme" id="com_scheme" class="block w-4/12 " v-model="form.com_scheme">
                                     <option value="Web-based">Web-based</option>
                                     <option value="Client-Server">Client-Server</option>
                                     </select>
@@ -132,10 +149,11 @@
                                     </p>
                                     <div class="mt-0 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="internal_user"
                                             type="text"
                                             class="my-1 block w-full h-10 bg-gray-100"
                                             required
+                                            v-model="form.internal_user"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
@@ -146,10 +164,11 @@
                                     </p>
                                     <div class="mt-0 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="external_user"
                                             type="text"
                                             class="my-1 block w-full h-10 bg-gray-100"
                                             required
+                                            v-model="form.external_user"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
@@ -160,20 +179,31 @@
                                     </p>
                                     <div class="mt-0 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="owners"
                                             type="text"
                                             class="my-1 mb-3 block w-full h-10 bg-gray-100"
                                             required
+                                            v-model="form.owners"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
                                 </div>
                             </div>
                             <div class="mt-5 flex flex-row justify-end">
-                                    <div class="flex flex-row gap-3">
+                                    <div class="flex flex-row gap-3" v-show="!editMode">
                                         <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                                        <PrimaryButton type="submit" class="bg-blue-600">
-                                            Save
+                                        <PrimaryButton type="submit" class="bg-blue-600" 
+                                                        wire:click.prevent="storeInfoSystem()"
+                                                        @click="save(form)">
+                                         Save
+                                        </PrimaryButton>
+                                    </div>
+                                    <div class="flex flex-row gap-3" v-show="editMode">
+                                        <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
+                                        <PrimaryButton type="submit" class="bg-blue-600"
+                                                        wire:click.prevent="storeInfoSystem()"
+                                                       @click="update(form)">
+                                            Update
                                         </PrimaryButton>
                                     </div>
                             </div>
@@ -215,28 +245,32 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            Human Resource Development Program (HDRP) Online Application System
+                    <tr class="border-2 mx-5 text-left align-text-top" v-for="row in tableData" :key="row.id">
+                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
+                            {{ row.name_info_system}}
+                            {{ row.name_sub_system}}
                         </td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            For Development
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            {{ row.status}}
                         </td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            Outsourced
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            {{ row.	dev_strategy}}
                         </td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            Client-Server
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            {{ row.com_scheme}}
                         </td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            DOST Personnel
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            {{ row.internal_user }}
                         </td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            Information Technology Division
+                        <td class="border-2 mx-5 px-5 text-left align-text-top">
+                            {{ row.owners }}
                         </td>
                         <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-between p-5 align-text-top">
-                                <button>
+                                <button
+                                        type="button"
+                                        @click="edit(row)" 
+                                >
                                 <div class="flex flex-row items-center gap-2">
                                         <font-awesome-icon 
                                             icon="fa-solid fa-pen"
@@ -244,7 +278,10 @@
                                             style="color: #ffffff"/>
                                     </div>
                                 </button>
-                                <button>
+                                <button
+                                         type="button"
+                                         @click="deleteRow(row)" 
+                                >
                                 <div class="flex flex-row items-center gap-2">
                                         <font-awesome-icon 
                                             icon="fa-solid fa-trash-can"
@@ -257,14 +294,7 @@
                     </tr>
                 </tbody>
             </table>
-            <div class="mt-5 flex flex-row justify-end">
-                                <div class="flex flex-row gap-3">
-                                    <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                                    <PrimaryButton type="submit" class="bg-blue-600">
-                                        Save
-                                    </PrimaryButton>
-                                </div>
-            </div>
+          
             <div class="m-5 pb-5 text-gray-700 flex justify-between">
                 <div>
                     Showing 1 to 1 of 1 entries
@@ -298,22 +328,91 @@ export default {
         Stepper,
     },
     props: ["data", "errors", "title"],
+    beforeMount(){
+        this.getInfoSystem();
+    },
     data() {
         return {
+            editMode: false,
             isOpen:false,
-            step: 3,
+            tableData:[],
+            form: {
+                name_info_system: "",
+                name_sub_system: "",
+                description: "",
+                status: "",
+                dev_strategy: "",
+                com_scheme: "",
+                internal_user: "",
+                external_user: "",
+                owners: "",
+            },
         }
     },
     methods: {
-        openModal: function(value){
-            this.isOpen=value;
+        getInfoSystem: function(){
+            axios.get('http://127.0.0.1:8000/get-infosystem').then((res)=>{
+                this.tableData = res.data;
+                console.log(this.tableData);
+                console.log(res.data);
+            }).catch();
+        },
+        openModal: function(){
+            this.isOpen=true;
         },
         closeModal: function(){
             this.isOpen = false;
+            this.reset();
+            this.editMode = false;
         },
-        doSomething: function() {
-            this.step = 1;
-            }
+        reset: function () {
+            this.form = {
+                name_info_system: "",
+                name_sub_system: "",
+                description: "",
+                status: "",
+                dev_strategy: "",
+                com_scheme: "",
+                internal_user: "",
+                external_user: "",
+                owners: "",
+            };
+        },
+        save: function (data) {
+            this.$inertia.post("/store-infoSystem", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.editMode = false;
+                    this.getInfoSystem();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        },
+        edit: function (data) {
+            this.form = Object.assign({}, data);
+            this.editMode = true;
+            this.openModal();
+        },
+        update: function (data) {
+            this.$inertia.post("store-infoSystem", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.getInfoSystem();
+                },
+            });
+        },
+        deleteRow: function (data) {
+            if (!confirm("Are you sure want to remove?")) return;
+            data.delete = true;
+            this.$inertia.post("/store-infoSystem", data);
+            this.reset();
+            this.closeModal();
+            this.getInfoSystem();
+        },
     },
 };
 </script>

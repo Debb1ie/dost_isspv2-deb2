@@ -5,6 +5,20 @@
         </div>
     </div> -->
     <div class="mx-5 pt-5 text-gray-700 bg-white">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
     <Modal :show="isOpen">
         <div class="border rounded-lg border-gray-500">
             <div>
@@ -43,10 +57,12 @@
                 </p>
                 <div class="mt-2">
                     <TextAreaInput
-                        id="legal-basis"
+                        id="majorFinalOutput"
                         type="text"
                         class="my-1 block w-11/12 bg-gray-100"
+                        v-model="major"
                         required
+                        
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                 </div>
@@ -57,19 +73,30 @@
                     Critical Management / Operating / Business Systems
                     <span class="text-red-700">*</span>
                 </p>
-                <div class="mt-2 flex justify-between">
+                <div v-for="item,index in critical" :key="item" class="mt-2 flex justify-between">
+                    <input type="hidden" id="stratType" class="form-control" :value="critical">
                     <TextAreaInput
-                        id="legal-basis"
+                        id="critical"
                         type="text"
-                        class="my-1 block w-full bg-gray-100"
+                        class="my-1 block w-full pr-5 bg-gray-100"
                         required
+                        v-model="item.critical"
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     <button>
                         <font-awesome-icon 
                             icon="fa-solid fa-circle-plus"
-                            class="bg-green-500 p-1 ml-6 rounded-full"
+                            class="bg-green-500 p-1 ml-5 rounded-full"
                             style="color:#ffffff"
+                            @click="addRow"
+                        />
+                    </button>
+                    <button>
+                        <font-awesome-icon 
+                            icon="fa-solid fa-circle-minus"
+                            class="bg-red-500 p-1 ml-1 rounded-full"
+                            style="color:#ffffff"
+                            @click="removeRow1(index)"
                         />
                     </button>
                 </div>
@@ -78,36 +105,31 @@
             <div class="m-5">
                 <p class="font-bold">
                     Problems <span class="text-red-700">*</span>
-                </p>
-                <div class="mt-2 flex justify-between">
+                </p>       
+                <div v-for="item,index in problem" :key="item " class="mt-2 flex justify-between">
+                    <input type="hidden" id="stratType" class="form-control" :value="problem">
                     <TextAreaInput
-                        id="legal-basis"
+                        id="problem"
                         type="text"
                         class="my-1 block w-full bg-gray-100"
                         required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                    <button>
-                        <font-awesome-icon 
-                            icon="fa-solid fa-circle-minus"
-                            class="bg-red-500 p-1 ml-6 rounded-full"
-                            style="color:#ffffff"
-                        />
-                    </button>
-                </div>
-                <div class="mt-2 flex justify-between">
-                    <TextAreaInput
-                        id="legal-basis"
-                        type="text"
-                        class="my-1 block w-full bg-gray-100"
-                        required
+                        v-model="item.problem"
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     <button>
                         <font-awesome-icon 
                             icon="fa-solid fa-circle-plus"
-                            class="bg-green-500 p-1 ml-6 rounded-full"
+                            class="bg-green-500 p-1 ml-5 rounded-full"
                             style="color:#ffffff"
+                            @click="addRow2"
+                        />
+                    </button>
+                    <button>
+                        <font-awesome-icon 
+                            icon="fa-solid fa-circle-minus"
+                            class="bg-red-500 p-1 ml-1 rounded-full"
+                            style="color:#ffffff"
+                            @click="removeRow2(index)"
                         />
                     </button>
                 </div>
@@ -117,19 +139,30 @@
                 <p class="font-bold">
                     Intended Use of ICT <span class="text-red-700">*</span>
                 </p>
-                <div class="mt-2 flex justify-between">
+                <div v-for="item,index in intended" :key="item " class="mt-2 flex justify-between">
+                    <input type="hidden" id="stratType" class="form-control" :value="intended">
                     <TextAreaInput
-                        id="legal-basis"
+                        id="intended"
                         type="text"
                         class="my-1 block w-full bg-gray-100"
                         required
+                        v-model="item.intended"
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     <button>
                         <font-awesome-icon 
                             icon="fa-solid fa-circle-plus"
-                            class="bg-green-500 p-1 ml-6 rounded-full"
+                            class="bg-green-500 p-1 ml-5 rounded-full"
                             style="color:#ffffff"
+                            @click="addRow3"
+                        />
+                    </button>
+                    <button>
+                        <font-awesome-icon 
+                            icon="fa-solid fa-circle-minus"
+                            class="bg-red-500 p-1 ml-1 rounded-full"
+                            style="color:#ffffff"
+                            @click="removeRow3(index)"
                         />
                     </button>
                 </div>
@@ -138,7 +171,9 @@
             <div class="mt-5 flex flex-row justify-end">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                    <PrimaryButton type="submit" class="bg-blue-600">
+                    <PrimaryButton type="submit" class="bg-blue-600"
+                        wire:click.prevent="storeMajorInput(); storeCriticalManagement(); storeProblem();storeIntended()"
+                        @click="save(major,critical,problem,intended);">
                         Save
                     </PrimaryButton>
                 </div>
@@ -166,80 +201,69 @@
         </div>
     </div>
     
-    <table class="table-auto border m-5 border-collapse">
-        <thead class="border mx-5 text-white bg-blue-900">
-            <tr class="border mx-5 p-3">
-            <th class="mx-5 p-3 text-left text-white">Major Final Output</th>
-            <th class="mx-5 p-3 text-left text-white">Critical Management / Operating / Business Systems</th>
-            <th class="mx-5 p-3 text-left text-white">Problems</th>
-            <th class="mx-5 p-3 text-left text-white">Intended Use of ICT</th>
-            <th class="mx-5 p-3 text-left text-white">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
-            <td class="mx-5 px-5 text-left align-text-top">Assessment Service</td>
-            <td class="mx-5 px-5 text-left align-text-top">Tax Audit</td>
-            <td class="mx-5 p-5 text-left align-text-top"><li>Difficulty in objective audit selection due to lack of tax and information returns data within ITS 
-                (arising from limited data encoding, backlog in encoding, lack of data processors in the RDOs)</li>
-            <li> Difficulty in monitoring the level of taxpayer compliance</li></td>
-            <td class="mx-5 px-5 pb-5 text-left align-text-top"><li>Case Management System</li>
-                <li>OCR</li>
-                <li>Business Intelligence</li>
-                <li>eReport Card - Provides taxpayers with information on their company's tax payment performance</li>
-                <li>eRaffle (Premyo sa Resibo)</li>
-                <li>Computer-Assisted Audit Tools & Techniques System (CAATTS)</li>
-                <li>Geographic Information System (GIS)</li>
+    <table class="table-auto border-2 m-5 border-collapse">
+      <thead class="border mx-5 text-white bg-blue-900">
+        <tr class="border mx-5 p-3 text-left text-white">
+          <th class="mx-5 p-3 text-left text-white">Major Final Output</th>
+          <th class="mx-5 p-3 text-left text-white">Critical Management / Operating / Business Systems</th>
+          <th class="mx-5 p-3 text-left text-white">Problems</th>
+          <th class="mx-5 p-3 text-left text-white">Intended Use of ICT</th>
+          <th class="mx-5 p-3 text-left text-white">Action </th>
+        </tr>
+      </thead>
+      <tbody>
+        <template v-for="(rows, input) in groupedRows" :key="input" >
+          <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+            <td class="px-4 py-2">{{ input }}</td>
+            <td class="px-4 py-2" v-if="hasStratConcernType(rows, 'critical')">
+              <ul>
+                <li v-for="row in getRowsByStratConcernType(rows, 'critical')" :key="row.id">
+                    <p>{{ row.description }}</p>
+                </li>
+              </ul>
             </td>
-            <td class="mx-5 px-5 text-left">
-                <div class="flex flex-row justify-between p-5 align-text-top">
-                    <button>
-                    <div class="flex flex-row items-center gap-2">
-                            <font-awesome-icon 
-                                icon="fa-solid fa-pen"
-                                class="bg-blue-500 p-1 m-2 rounded-full"
-                                style="color: #ffffff"/>
-                        </div>
-                    </button>
-                    <button>
-                    <div class="flex flex-row items-center gap-2">
-                            <font-awesome-icon 
-                                icon="fa-solid fa-trash-can"
-                                class="bg-red-500 p-1 m-2 rounded-full"
-                                style="color: #ffffff"/>
-                        </div>
-                    </button>
-                </div>
+            <td class="px-4 py-2" v-else>-</td>
+            <td class="px-4 py-2" v-if="hasStratConcernType(rows, 'problem')">
+              <ul>
+                <li v-for="row in getRowsByStratConcernType(rows, 'problem')" :key="row.id">
+                    <p>&bull;{{ row.description }}</p>
+                </li>
+              </ul>
             </td>
-            </tr>
-            <tr class="border mx-5 px-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
-            <td class="mx-5 px-5 text-left align-text-top">Collection Service</td>
-            <td class="mx-5 px-5 text-left align-text-top">Returns Processing</td>
-            <td class="mx-5 px-5 text-left align-text-top"><li>Difficulty in filing tax declarations</li></td>
-            <td class="mx-5 px-5 pb-5 text-left align-text-top"><li>eFPS - An online facility to receive electronic tax returns and payments</li></td>
+            <td class="px-4 py-2" v-else>-</td>
+            <td class="px-4 py-2" v-if="hasStratConcernType(rows, 'intended')">
+              <ul>
+                <li v-for="row in getRowsByStratConcernType(rows, 'intended')" :key="row.id">
+                    <p>&bull;{{ row.description }}</p>
+                </li>
+              </ul>
+            </td>
+            <td class="px-4 py-2" v-else>-</td>
             <td class="mx-5 px-5 text-left align-text-top">
-                <div class="flex flex-row justify-between p-5 align-text-top text-left">
-                    <button>
-                    <div class="flex flex-row justify-center items-center gap-2">
-                            <font-awesome-icon 
-                                icon="fa-solid fa-pen"
-                                class="bg-blue-500 p-1 m-2 rounded-full"
-                                style="color: #ffffff"/>
-                        </div>
-                    </button>
-                    <button>
-                    <div class="flex flex-row justify-center items-center gap-2">
-                            <font-awesome-icon 
-                                icon="fa-solid fa-trash-can"
-                                class="bg-red-500 p-1 m-2 rounded-full"
-                                style="color: #ffffff"/>
-                        </div>
-                    </button>
-                </div>
-            </td>
-            </tr>
-        </tbody>
+                            <div class="flex flex-row justify-between p-5 align-text-top">
+                                <button>
+                                <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon 
+                                            icon="fa-solid fa-pen"
+                                            class="bg-blue-500 p-1 m-2 rounded-full"
+                                            style="color: #ffffff"/>
+                                    </div>
+                                </button>
+                                <button>
+                                <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon 
+                                            icon="fa-solid fa-trash-can"
+                                            class="bg-red-500 p-1 m-2 rounded-full"
+                                            style="color: #ffffff"/>
+                                    </div>
+                                </button>
+                            </div>
+                        </td>
+          </tr>
+        </template>
+      </tbody>
     </table>
+
 
     <div class="m-5 pb-5 text-gray-700 flex justify-between">
         <div>
@@ -259,11 +283,14 @@
 </template>
 
 <script>
+import { reactive } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
+import axios from "axios";
+
 export default {
     components: {
         InputLabel,
@@ -275,16 +302,126 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return{
-            isOpen:false
+            isOpen:false,
+            major: "",
+            tableData:[]
         }
     },
+    beforeMount(){
+        this.getStrategicConcerns();
+    },
+    computed: {
+    groupedRows() {
+      const grouped = {};
+      for (const row of this.tableData) {
+        if (!grouped[row.major_final_input]) {
+          grouped[row.major_final_input] = [];
+        }
+        grouped[row.major_final_input].push(row);
+      }
+      return grouped;
+    }
+  },
+    setup(){
+        const critical = reactive([
+            {critical: ""},
+        ])
+        const problem = reactive([
+            { problem:" "},
+        ])
+        const intended = reactive([
+            { intended:" "},
+        ])
+        const addRow = () =>{
+            critical.push({critical:""});
+        }
+        const addRow2 = () =>{
+            problem.push({problem:""});
+        }
+        
+        const addRow3 = () =>{
+            intended.push({intended:""});
+        }
+        const removeRow1 = (index) =>{
+            if(critical.length > 1){
+                critical.splice(index,1)
+            }
+        }
+        const removeRow2 = (index) =>{
+            if(problem.length > 1){
+                problem.splice(index,1)
+            }
+            
+        }
+        const removeRow3 = (index) =>{
+            if(intended.length > 1){
+                intended.splice(index,1)
+            }
+            
+        }
+        return{
+            critical,
+            problem,
+            intended,
+            addRow,
+            addRow2,
+            addRow3,
+            removeRow1,
+            removeRow2,
+            removeRow3,
+        }
+    },
+
     methods: {
+        getStrategicConcerns: function(){
+            axios.get('http://127.0.0.1:8000/get-strategic-concerns').then((res)=>{
+                this.tableData = res.data;
+                console.log(this.tableData);
+                console.log(res.data);
+            }).catch();
+        },
+        hasStratConcernType(rows, type) {
+            return rows.some(row => row.strat_concern_type === type);
+            },
+        getRowsByStratConcernType(rows, type) {
+            return rows.filter(row => row.strat_concern_type === type);
+            },
         openModal: function(value){
             this.isOpen=value;
         },
         closeModal: function(){
             this.isOpen = false;
-        }
+        },
+
+        reset: function () {
+            this.major = {
+                major: "",
+            };
+            this.critical={
+                critical: "",
+            };
+            this.problem ={
+                problem: "",
+            }
+            this.intended = {
+                intended: "",
+            }
+        },
+        save: function (major,critical,problem,intended) {
+            axios.post('http://127.0.0.1:8000/store-stratConcern',{
+                    major,
+                    critical,
+                    problem,
+                    intended,
+            }).then((res)=>{
+                console.log(res);
+                this.reset();
+                this.closeModal();
+                this.getStrategicConcerns();
+            }).catch((err) => {
+                console.log(err);
+            })
+        },
     },
 };
 </script>

@@ -1,6 +1,6 @@
 <template>
     <Modal :show="isOpen">
-        <div class="border rounded-lg border-gray-500">
+        <div class="">
             <div>
                 <div>
                     <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
@@ -27,7 +27,10 @@
                                 id="InternalICTProject"
                                 value="InternalICTProject"
                                 v-model="checkedValue"
-                                @click="checkedValue()"
+                                @click="setPageOnClick(0)"
+                                
+                                :class="activeClassTab(0)"
+                                
                             />
                             <label for="InternalICTProject" class="pl-0 m-1">
                                 Internal ICT Project
@@ -40,105 +43,24 @@
                                 id="Cross-Agency ICT Project"
                                 value="Cross-Agency ICT Project"
                                 v-model="checkedValue"
-                                @click="checkedValue()"
+                                @click="setPageOnClick(1)"
+                                :class="activeClassTab(1)"
+                                
                             />
                             <label for="InternalICTProject" class="pl-0 m-1">
                                 Cross-Agency ICT Project
-                            </label>
-                                
-                          
+                            </label>         
                         </span>
                     </p>
                 </div>
-                <i>
-                    <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 flex justify-evenly">
-                        Fill-in Instructions:<br>
-                        - Write the name/title of the ICT project to be described.<br>
-                        - List specific objectives.<br>
-                        - Indication duration of project. <br>
-                        - List deliverables (e.g. for issuance, trainings to be conducted, covered ISs and DBs identified in IS strategy, infrastructure, etc.)
-                    </p>
-                </i>
+                
             </div>
-
-            <div class="m-5 text-gray-700">
-                <form @submit.prevent="submit">
-                    <div class="border-b border-gray-400">
-                        <div class="m-5">
-                            <p class="font-bold">
-                                Name/Title <span class="text-red-700">*</span>
-                            </p>
-                            <div class="mt-2">
-                                <TextAreaInput
-                                    id="legal-basis"
-                                    type="text"
-                                    class="my-1 block w-11/12 bg-gray-100"
-                                    required
-                                />
-                                <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                            </div>
-                        </div>
-
-                        <div class="m-5">
-                            <p class="font-bold">
-                                Objectives
-                                <span class="text-red-700">*</span>
-                            </p>
-                            <div class="mt-2 flex justify-between">
-                                <TextAreaInput
-                                    id="legal-basis"
-                                    type="text"
-                                    class="my-1 block w-11/12 bg-gray-100"
-                                    required
-                                />
-                                <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                            </div>
-                        </div>
-
-                        <div class="m-5">
-                            <p class="font-bold">
-                                Deliverables <span class="text-red-700">*</span>
-                            </p>
-                            <div class="mt-2 flex justify-between">
-                                <TextAreaInput
-                                    id="legal-basis"
-                                    type="text"
-                                    class="my-1 block w-full bg-gray-100"
-                                    required
-                                />
-                                <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                                <button>
-                                    <font-awesome-icon 
-                                        icon="fa-solid fa-circle-plus"
-                                        class="bg-green-500 p-1 ml-6 rounded-full"
-                                        style="color:#ffffff"
-                                    />
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="m-5">
-                            <p class="font-bold">
-                                Duration <span class="text-red-700">*</span>
-                            </p>
-                            <div class="mt-2">
-                                <label for="from" class="pr-2">From: </label>
-                                <input type="date" id="from" name="from" class="pr-7">
-                                <label for="to" class="pl-24 pr-2">To: </label>
-                                <input type="date" id="to" name="to" class="pr-5">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex justify-end pr-7 pt-5 text-orange-500">
-                        <i><a href = "http://127.0.0.1:8000/part-three">continuation...
-                            <font-awesome-icon 
-                                icon="fa-solid fa-arrow-right-long"
-                                class="pl-2"
-                                style="color:#cd7018"/>
-                        </a></i>
-                    </div>
-                </form>
-            </div>
+        </div>
+        <div class="" v-if="tabPage === 0">
+                <InternalICTModal />
+        </div>  
+        <div class="" v-if="tabPage === 1">
+                <CrossICTProject />
         </div>  
     </Modal>
 
@@ -275,6 +197,7 @@
                     </div>
                 </div>
     </div>
+    
 </template>
 <script>
 import InputLabel from "../InputLabel.vue";
@@ -282,18 +205,23 @@ import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
+import InternalICTModal from "../forms/InternalICTModal.vue";
+import CrossICTProject from "../forms/CrossICTProject.vue";
 export default {
     components: {
         InputLabel,
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        Modal
+        Modal,
+        InternalICTModal,
+        CrossICTProject,
     },
     props: ["data", "errors", "title"],
     data() {
         return {
-            isOpen:false
+            isOpen:false,
+            tabPage: 0,
         }
     },
     methods: {
@@ -302,7 +230,16 @@ export default {
         },
         closeModal: function(){
             this.isOpen = false;
-        }
+        },
+        activeClassTab(page) {
+            if (page === this.tabPage) {
+                return "inline-block p-2 text-blue-800 bg-blue-700 rounded-full active cursor-pointer";
+            }
+            return "inline-block p-2 border-blue-700 rounded-full hover:text-gray-600 hover:border-blue-300 cursor-pointer";
+        },
+        setPageOnClick: function (page = 0) {
+            this.tabPage = page;
+        },
     },
 };
 </script>

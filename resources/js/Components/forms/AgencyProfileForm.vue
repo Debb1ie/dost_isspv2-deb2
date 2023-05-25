@@ -1,6 +1,36 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-white">
+
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
         <form @submit.prevent="submit">
+            <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+            </div>
             <div>
                 <div>
                     <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
@@ -23,12 +53,17 @@
                             type="number"
                             class="mt-1 mb-3 block w-full bg-gray-100"
                             required
+                            v-model="form.numEmployees"
                         /></div>
 
                     <div class="mt-2">
                         <span class ="flex flex-row gap-2">Organizational Chart
                         <span class="text-red-700">*</span></span>
-                        <input type="file" class="mt-1 mb-3 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5">
+                        <input type="file" class="mt-1 mb-3 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5"
+                               id="orgChart"
+                               ref="photo"
+                               @change="previewImage"
+                               >                        
                     </div>
                     </div>
                 </div></div>
@@ -47,16 +82,17 @@
                     <span class ="flex flex-row gap-2">Name of Designated IS Planner
                         <span class="text-red-700">*</span></span>
                         <TextAreaInput
-                            id="legal-basis"
+                            id="nameIsPlanner"
                             type="text"
                             class="mt-1 mb-1 block w-full"
                             required
+                            v-model="planner.nameIsPlanner"
                     /></div>
 
                 <div class="mt-6">
                     <span class="flex flex-row gap-2">
                         <InputLabel
-                            for="plt-position"
+                            for="plantillaPosition"
                             value="Plantilla Position"
                         />
                         <span class="text-red-700">*</span>
@@ -67,6 +103,7 @@
                         type="text"
                         class="mt-1 mb-1 block w-full bg-gray-100"
                         required
+                        v-model="planner.plantillaPosition"
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                 </div>
@@ -78,10 +115,11 @@
                     </span>
 
                     <TextAreaInput
-                        id="email"
+                        id="emailAdd"
                         type="email"
                         class="mt-1 mb-6 block w-full bg-gray-100"
                         required
+                        v-model="planner.emailAdd"
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                 </div>
@@ -93,20 +131,29 @@
                     </span>
 
                     <TextAreaInput
-                        id="contact"
+                        id="contactNum"
                         type="text"
                         class="mt-1 mb-6 block w-full bg-gray-100"
                         required
+                        v-model="planner.contactNum"
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                 </div></div></div>
             </div>
 
     
-            <div class="mt-10 flex flex-row justify-end">
+            <div class="flex flex-row justify-end">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton>Cancel</SecondaryButton>
-                    <PrimaryButton type="submit"> Save </PrimaryButton>
+                    <button
+                        type="submit"
+                        class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                        wire:click.prevent="storeOrgStruct(); storeISPlanner()"
+                        @click="save(form); save2(planner)"
+                    
+                    >
+                        Save
+                    </button>
                 </div>
             </div>
         </form>
@@ -123,6 +170,7 @@ import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import TextInput from "../TextInput.vue";
+import axios from "axios";
 export default {
     components: {
         InputLabel,
@@ -132,7 +180,61 @@ export default {
         TextInput,
     },
     props: ["data", "errors", "title"],
-    // data() {},
-    methods: {},
+    data() {
+        return{
+            form: {
+                    numEmployees: "",
+                    orgChart: "",
+                },
+            planner:{
+                    nameIsPlanner:"",
+                    emailAdd:"",
+                    plantillaPosition:"",
+                    contactNum:"",	
+                }
+        }
+    },
+        
+   
+    methods: {
+        reset: function () {
+            this.form = {
+                numEmployees: "",
+                orgChart: "",
+            };
+        },
+        previewImage:function (e){
+            console.log(e.target.value)
+            this.form.orgChart = e.target.files[0]
+        },
+        save: function (data) {
+            let form = new FormData();
+            form.append('numEmployees',this.form.numEmployees);
+            form.append('orgChart',this.form.orgChart);
+            axios.post('http://127.0.0.1:8000/store-orgstruct',form).then((res)=>{
+                console.log(res);
+                this.reset();
+            }).catch((err) => {
+                console.log(err);
+            })
+        },
+        reset2: function () {
+            this.planner = {
+                nameIsPlanner: "",
+                emailAdd: "",
+                plantillaPosition: "",
+                contactNum: "",
+            };
+        },
+    
+        save2: function (data) {
+            axios.post('/store-isplanner',data).then((res)=>{
+                console.log(res);
+                this.reset2();
+            }).catch((err) => {
+                console.log(err);
+            })
+        },
+    },
 };
 </script>

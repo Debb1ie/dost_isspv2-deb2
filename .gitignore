@@ -19,3 +19,5 @@ yarn-error.log
 /bootstrap/ssr
 /public/build
 /backup
+/public/js
+/public/css
