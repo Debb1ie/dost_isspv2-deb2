@@ -13,9 +13,8 @@
                     </p>
                 </div>
             </div>
-            </div>
+        </div>
         <form @submit.prevent="submit">
-            
             <div class="pt-5 mx-5">
                 <p
                     class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5"
@@ -71,20 +70,23 @@
                                 id="other_source_fund"
                                 v-model="form.other_source_fund"
                             >
-                                <option value="GIA">GIA</option>
-                                <option value="GAA (MITHI)">GAA (MITHI)</option>
-                                <option value="GAA (NON-MITHI)">
-                                    GAA (NON-MITHI)
+                                <option
+                                    v-for="row in funding_source"
+                                    :key="row.id"
+                                    :value="row.funding_code"
+                                >
+                                    {{ row.funding_code }}
                                 </option>
-                                <option value="Trust Funds">Trust Funds</option>
                             </select>
+
+                           
 
                             <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                         </div>
                     </div>
                 </div>
             </div>
-            
+
             <div class="mt-10 mx-5">
                 <p
                     class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5"
@@ -175,7 +177,10 @@
                         type="submit"
                         class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
                         wire:click.prevent="storePresentICT(); storeFrontlineServices()"
-                        @click="save(form); save2(services)"      
+                        @click="
+                            save(form);
+                            save2(services);
+                        "
                     >
                         Save
                     </button>
@@ -202,7 +207,9 @@ export default {
     },
     props: ["data", "errors", "title"],
     name: "AddRemove",
-
+    beforeMount() {
+        this.getFundingSource();
+    },
     setup() {
         const services = reactive([
             {
@@ -210,7 +217,6 @@ export default {
                 description: "",
             },
         ]);
-
 
         const addRow = () => {
             services.push({ frontlineServices: "", description: "" });
@@ -233,24 +239,38 @@ export default {
                 current_annual_budget: "",
                 other_source_fund: "",
             },
-        }
+            funding_source: [],
+        };
     },
 
     methods: {
+        getFundingSource: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-funding")
+                .then((res) => {
+                    this.funding_source = res.data;
+                    console.log(this.tableData);
+                    console.log(res.data);
+                })
+                .catch();
+        },
+
         reset: function () {
             this.form = {
                 current_annual_budget: null,
                 other_source_fund: null,
             };
-
         },
         save: function (data) {
-            axios.post('http://127.0.0.1:8000/store-annual',data).then((res)=>{
-                console.log(res);
-                this.reset();
-            }).catch((err) => {
-                console.log(err);
-            })
+            axios
+                .post("http://127.0.0.1:8000/store-annual", data)
+                .then((res) => {
+                    console.log(res);
+                    this.reset();
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
         },
 
         reset2: function () {
@@ -259,15 +279,18 @@ export default {
                 description: null,
             };
         },
-    
+
         save2: function (setup) {
-            let test = {setup}
-            axios.post('/store-services',test).then((res)=>{
-                console.log(res);
-                this.reset2();
-            }).catch((err) => {
-                console.log(err);
-            })
+            let test = { setup };
+            axios
+                .post("/store-services", test)
+                .then((res) => {
+                    console.log(res);
+                    this.reset2();
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
         },
     },
 };

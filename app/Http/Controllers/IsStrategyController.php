@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\conceptualFrameworkModel;
 use App\Models\conceptualNetworkModel;
+use App\Models\databaseModel;
+use App\Models\informationSystemModel;
 use Illuminate\Support\Facades\Validator;
 
 class IsStrategyController extends Controller
@@ -47,5 +49,78 @@ class IsStrategyController extends Controller
             $user->save();
             return redirect('/part-two')->with('message', 'Successfully added.');
         }
+    }
+
+    public function storeInfoSystem(Request $request)
+    {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
+        Validator::make($request->all(), [
+            'name_info_system' => ['required'],
+            'name_sub_system' => ['required'],
+            'description' => ['required'],
+            'status' => ['required'],
+            'dev_strategy' => ['required'],
+            'com_scheme' => ['required'],
+            'internal_user' => ['required'],
+            'external_user' => ['required'],
+            'owners' => ['required'],
+
+        ], $messages)->validate();
+
+        if (auth()->id()) {
+            $user = informationSystemModel::firstOrNew(['information_system_id' => $request->information_system_id]);
+            $user->name_info_system = $request->name_info_system;
+            $user->name_sub_system = $request->name_sub_system;
+            $user->description = $request->description;
+            $user->status = $request->status;
+            $user->dev_strategy = $request->dev_strategy;
+            $user->com_scheme = $request->com_scheme;
+            $user->internal_user = $request->internal_user;
+            $user->external_user = $request->external_user;
+            $user->owners = $request->owners;
+            $user->save();
+            return redirect('/part-two')->with('message', 'Successfully added.');
+
+            if ($request->has('delete')) {
+                $user->delete();
+                return redirect('/part-two')->with('message', 'Successfully deleted.');
+            }
+            return redirect('/part-two')->with('message', 'Successfully added.');
+        }
+        
+    }
+
+    public function storeDatabase(Request $request)
+    {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
+        Validator::make($request->all(), [
+            'dbname' => ['required'],
+            'status' => ['required'],
+            'info_system_serve' => ['required'],
+            'data_archiving' => ['required'],
+            'users' => ['required'],
+            'owner' => ['required'],
+
+        ], $messages)->validate();
+
+        if (auth()->id()) {
+            $user = new databaseModel();
+            $user->dbname = $request->dbname;
+            $user->status = $request->status;
+            $user->info_system_serve = $request->info_system_serve;
+            $user->data_archiving = $request->data_archiving;
+            $user->users = $request->users;
+            $user->owner = $request->owner;
+            $user->save();
+            return redirect('/part-two')->with('message', 'Successfully added.');
+        }
+    }
+    public function getInfoSystem(){
+        $query = informationSystemModel::get();
+        return $query;
     }
 }

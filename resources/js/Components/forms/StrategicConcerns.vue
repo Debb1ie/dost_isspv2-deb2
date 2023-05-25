@@ -5,6 +5,20 @@
         </div>
     </div> -->
     <div class="mx-5 pt-5 text-gray-700 bg-white">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
     <Modal :show="isOpen">
         <div class="border rounded-lg border-gray-500">
             <div>
@@ -289,7 +303,7 @@ export default {
     data() {
         return{
             isOpen:false,
-            major: null,
+            major: "",
             tableData:[]
         }
     },
@@ -381,20 +395,19 @@ export default {
 
         reset: function () {
             this.major = {
-                major: null,
+                major: "",
             };
             this.critical={
-                critical: null,
+                critical: "",
             };
             this.problem ={
-                problem: null,
+                problem: "",
             }
             this.intended = {
-                intended: null,
+                intended: "",
             }
         },
         save: function (major,critical,problem,intended) {
-
             axios.post('http://127.0.0.1:8000/store-stratConcern',{
                     major,
                     critical,
@@ -402,6 +415,9 @@ export default {
                     intended,
             }).then((res)=>{
                 console.log(res);
+                this.reset();
+                this.closeModal();
+                this.getStrategicConcerns();
             }).catch((err) => {
                 console.log(err);
             })

@@ -1,5 +1,20 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-white">
+
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
         
         <form @submit.prevent="submit">
             <div
@@ -168,14 +183,14 @@ export default {
     data() {
         return{
             form: {
-                    numEmployees: null,
-                    orgChart: null,
+                    numEmployees: "",
+                    orgChart: "",
                 },
             planner:{
-                    nameIsPlanner:null,
-                    emailAdd:null,
-                    plantillaPosition:null,
-                    contactNum:null	
+                    nameIsPlanner:"",
+                    emailAdd:"",
+                    plantillaPosition:"",
+                    contactNum:"",	
                 }
         }
     },
@@ -184,8 +199,8 @@ export default {
     methods: {
         reset: function () {
             this.form = {
-                numEmployees: null,
-                orgChart: null,
+                numEmployees: "",
+                orgChart: "",
             };
         },
         previewImage:function (e){
@@ -198,22 +213,24 @@ export default {
             form.append('orgChart',this.form.orgChart);
             axios.post('http://127.0.0.1:8000/store-orgstruct',form).then((res)=>{
                 console.log(res);
+                this.reset();
             }).catch((err) => {
                 console.log(err);
             })
         },
         reset2: function () {
             this.planner = {
-                nameIsPlanner: null,
-                emailAdd: null,
-                plantillaPosition: null,
-                contactNum: null,
+                nameIsPlanner: "",
+                emailAdd: "",
+                plantillaPosition: "",
+                contactNum: "",
             };
         },
     
         save2: function (data) {
             axios.post('/store-isplanner',data).then((res)=>{
                 console.log(res);
+                this.reset2();
             }).catch((err) => {
                 console.log(err);
             })

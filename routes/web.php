@@ -77,8 +77,33 @@ Route::middleware([
         Route::get('/store-network', [IsStrategyController::class, "storeNetwork"])->name('store-network');
         Route::post('/store-network', [IsStrategyController::class,"storeNetwork"]);
 
+        Route::get('/store-infoSystem', [IsStrategyController::class, "storeInfoSystem"])->name('store-infoSystem');
+        Route::post('/store-infoSystem', [IsStrategyController::class,"storeInfoSystem"]);
+
+        Route::get('/store-database', [IsStrategyController::class, "storeDatabase"])->name('store-database');
+        Route::post('/store-database', [IsStrategyController::class,"storeDatabase"]);
+
+        Route::get('get-infosystem',[IsStrategyController::class,'getInfoSystem']);
+
         //part 3
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
+        
+        Route::get('/store-ict', [IsStrategyController::class, "storeICTStruct"])->name('store-ict');
+        Route::post('/store-ict', [IsStrategyController::class,"storeICTStruct"]);
+
+        //part 4
+        Route::get('/part-four', [LibraryController::class, "partFourPage"])->name('part-four');
+
+        Route::get('/store-funding', [LibraryController::class, "storeFunding"])->name('store-funding');
+        Route::post('/store-funding', [LibraryController::class,"storeFunding"]);
+
+        Route::get('/store-item', [LibraryController::class, "storeItem"])->name('store-item');
+        Route::post('/store-item', [LibraryController::class,"storeItem"]);
+
+        Route::get('get-funding',[LibraryController::class,'getFundingSource']);
+        Route::get('get-item',[LibraryController::class,'getItem']);
+
+
     });
     Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');
     Route::post('/first-login-submit', [DashboardController::class, "firstLoginSubmit"])->name('first-login-submit');
