@@ -1,5 +1,19 @@
 <template>
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
         <Modal :show="isOpen">
                 <div class="border rounded-lg border-gray-500">
                     <div>
@@ -29,10 +43,11 @@
                                     </p>
                                     <div class="mt-2">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="funding_code"
                                             type="text"
                                             class="my-1 block w-full bg-gray-100"
                                             required
+                                            v-model="form.funding_code"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
@@ -44,10 +59,11 @@
                                     </p>
                                     <div class="mt-2">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="funding_source"
                                             type="text"
                                             class="my-1 block w-full bg-gray-100"
                                             required
+                                            v-model="form.funding_source"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
@@ -55,10 +71,20 @@
 
                                 </div>
                                 <div class="mt-5 flex flex-row justify-end">
-                                    <div class="flex flex-row gap-3">
+                                    <div class="flex flex-row gap-3" v-show="!editMode">
                                         <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                                        <PrimaryButton type="submit" class="bg-blue-600">
+                                        <PrimaryButton type="submit" class="bg-blue-600"
+                                                        wire:click.prevent="storeFunding()"                                                   
+                                                       @click="save(form)">
                                             Save
+                                        </PrimaryButton>
+                                    </div>
+                                    <div class="flex flex-row gap-3" v-show="editMode">
+                                        <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
+                                        <PrimaryButton type="submit" class="bg-blue-600"
+                                                        wire:click.prevent="storeFunding()"
+                                                       @click="update(form)">
+                                            Update
                                         </PrimaryButton>
                                     </div>
                                 </div>
@@ -95,92 +121,40 @@
                         <td class="border-2 mx-5 p-3 text-left text-white"><b>Action</b></td>
                     </tr>
                     </thead>
-                    <tbody>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
-                            GIA
-                        </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
-                            Grants-In-Aid
-                        </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
-                            <div class="flex flex-row justify-center align-text-top mt-2">
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-pen"
-                                            class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
+                        <tbody>
+                            <tr v-for="row in tableData" :key="row.id">
+                                <td class="border px-4 py-2">{{ row.funding_code}}</td>
+                                <td class="border px-4 py-2">{{ row.funding_source}}</td> 
+                                <td class="border-2 mx-5 px-5 text-left align-text-top">
+                                    <div class="flex flex-row justify-center align-text-top mt-2">
+                                        <button
+                                                type="button"
+                                                @click="edit(row)" 
+                                        >
+                                            <div class="flex flex-row items-center">
+                                                    <font-awesome-icon 
+                                                        icon="fa-solid fa-pen"
+                                                        class="bg-blue-500 p-1 m-2 rounded-full"
+                                                        style="color: #ffffff"/>
+                                                        
+                                            </div>
+                                        </button>
+                                        <button 
+                                                type="button"
+                                                @click="deleteRow(row)" 
+                                        >
+                                        <div class="flex flex-row items-center">
+                                                <font-awesome-icon 
+                                                    icon="fa-solid fa-trash-can"
+                                                    class="bg-red-500 p-1 m-2 rounded-full"
+                                                    style="color: #ffffff"/>
+                                            </div>
+                                        </button>
                                     </div>
-                                </button>
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
-                            GAA (MITHI)
-                        </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
-                            General Appropriations Act (MITHI)
-                        </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
-                            <div class="flex flex-row justify-center align-text-top mt-2">
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-pen"
-                                            class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr class="border-2 mx-5 text-left align-text-top odd:white even:bg-gray-100">
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
-                            GAA (NON-MITHI)
-                        </td>
-                        <td class="border-2 mx-5 px-5 pb-5 text-left align-text-top">
-                            General Appropriations Act (NON-MITHI)
-                        </td>
-                        <td class="border-2 mx-5 px-5 text-left align-text-top">
-                            <div class="flex flex-row justify-center align-text-top mt-2">
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-pen"
-                                            class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
+                                </td>
+                            </tr>
+                       </tbody>
+                  
             </table>
             
             <div class="m-5 pb-5 text-gray-700 flex justify-between">
@@ -198,12 +172,15 @@
             </div>
     </div>
 </template>
+
 <script>
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
+import axios from "axios";
+
 export default {
     components: {
         InputLabel,
@@ -213,18 +190,81 @@ export default {
         Modal
     },
     props: ["data", "errors", "title"],
+
+    beforeMount(){
+        this.getFundingSource();
+    },
+
     data() {
         return {
-            isOpen:false
+            editMode: false,
+            isOpen:false,
+            tableData:[],
+            form: {
+                funding_code: null,
+                funding_source: null,
+            },
         }
     },
     methods: {
-        openModal: function(value){
-            this.isOpen=value;
+        getFundingSource: function(){
+            axios.get('http://127.0.0.1:8000/get-funding').then((res)=>{
+                this.tableData = res.data;
+                console.log(this.tableData);
+                console.log(res.data);
+            }).catch();
+        },
+        openModal: function(){
+            this.isOpen=true;
         },
         closeModal: function(){
             this.isOpen = false;
-        }
+            this.reset();
+            this.editMode = false;
+        },
+        reset: function () {
+            this.form = {
+                funding_code: null,
+                funding_source: null,
+            };
+        },
+        save: function (data) {
+            this.$inertia.post("/store-funding", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.editMode = false;
+                    this.getFundingSource();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        },
+        edit: function (data) {
+            this.form = Object.assign({}, data);
+            this.editMode = true;
+            this.openModal();
+        },
+
+        update: function (data) {
+            this.$inertia.post("store-funding", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.getFundingSource();
+                },
+            });
+        },
+        deleteRow: function (data) {
+            if (!confirm("Are you sure want to remove?")) return;
+            data.delete = true;
+            this.$inertia.post("/store-funding", data);
+            this.reset();
+            this.closeModal();
+            this.getFundingSource();
+        },
     },
+    
 };
 </script>
