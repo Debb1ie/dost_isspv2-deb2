@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div class="">
         <Head :title="title" />
         <div class="w-full flex flex-row h-screen">
             <SystemSideBar :isHidden="isHiddenSidebar" :label="label" />

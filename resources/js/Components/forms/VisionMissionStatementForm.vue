@@ -1,81 +1,147 @@
 <template>
-    <div class="m-5 text-gray-700">
-        <form @submit.prevent="submit">
-            <div>
-                <p class="font-bold">A.1 Mandate</p>
-                <div class="mt-2">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel for="legal-basis" value="Legal Basis" />
-                        <span class="text-red-700">*</span>
+  
+    <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <form @submit.prevent="submit">      
+                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5 mx-5">MANDATE</p>
+                <div class="border-2 border-dotted mx-5 bg-gray-400">
+                    <i><p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
+                        Fill-in Instructions: <br>
+                        - State the legal basis for the creation of the organization and should likewise describe the major as indicated/mandated in the legal basis.<br>
+                        - Illustrate the agency and its linkages with its clientele, stakeholders, beneficiaries and other organizations/institutions whether in goverment, private or non-government institutions that greatly
+                         help/contribute in the attainment of the agency's MFOs.
+                    </p></i>
+                </div>
+                <div class="border-b-2 border-x-2 pb-5 pt-5 mx-5">
+                    <div class="mt-2 mx-5">
+                        <span class="flex flex-row gap-2">
+                            <InputLabel for="legal_basis" value="Legal Basis" />
+                            <span class="text-red-700">*</span>
+                        </span>
+                        <TextAreaInput
+                            id="legal-basis"
+                            type="text"
+                            class="mt-1 block w-full"
+                            required
+                            v-model="form.legal_basis"
+                        />
+                       
+                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                    </div>
+                    <div class="mt-2 mx-5">
+                        <span class="flex flex-row gap-2">
+                            <InputLabel for="function_prof" value="Functions" />
+                            <span class="text-red-700">*</span>
+                        </span>
+
+                        <TextAreaInput
+                            id="function_prof"
+                            type="text"
+                            class="mt-1 block w-full"
+                            required
+                            v-model="form.function_prof"
+                        />
+                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                    </div>
+                   
+                    <div class="mt-2 mx-5">
+                        <span class="flex flex-row gap-2">
+                            <InputLabel for="functional_interaface" value="Functional Interface chart" />
+                            <span class="text-red-700">*</span>
+                        </span>
+                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5"
+                               id="functional_interaface"
+                               ref="photo"
+                               @change="previewImage">
+                    </div>
+                </div>
+                
+        
+            <div class="mt-7 mx-5">
+                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">VISION</p>
+                <div class="border-2 border-dotted bg-gray-400">
+                    <i><p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
+                        Fill-in Instructions: <br>
+                        - State the wishful projection of the organizatin into the future; a statement of what your organization wants to become; an intuitive picture of an end state
+                    </p></i>
+                </div>
+                <div class="border-b-2 border-x-2 pb-5 pt-5">
+                    <span class="flex flex-row gap-2 mt-2 mx-5">
+                            <InputLabel for="vision" value="Vision Statement" />
+                            <span class="text-red-700">*</span>
                     </span>
 
-                    <TextAreaInput
-                        id="legal-basis"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                    <div class="mt-2 mx-5">
+                        <TextAreaInput
+                            id="vision"
+                            type="text"
+                            class="mt-1 block w-full"
+                            required
+                            v-model="form.vision"
+                        />
+                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                    </div>
                 </div>
-                <div class="mt-2">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel for="function" value="Functions" />
-                        <span class="text-red-700">*</span>
-                    </span>
+            </div>
 
-                    <TextAreaInput
-                        id="function"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+            <div class="mt-7 mx-5 mb-5">
+                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">MISSION</p>
+                <div class="border-2 border-dotted bg-gray-400">
+                    <i><p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
+                        Fill-in Instructions: <br>
+                        - State the organization's scope and operations that assert its basic purpose, specify its principal products/services that set it apart/distinguish it from others
+                    </p></i>
+                </div>
+                <div class="border-b-2 border-x-2 pb-5 pt-5">
+                    <span class="flex flex-row gap-2 mt-2 ml-5">
+                            <InputLabel for="mission" value="Mission Statement" />
+                            <span class="text-red-700">*</span>
+                    </span>
+                    <div class="mt-2 mx-5">
+                        <TextAreaInput
+                            id="mission"
+                            type="text"
+                            class="mt-1 block w-full"
+                            required
+                            v-model="form.mission"
+                        />
+                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                    </div>
                 </div>
             </div>
-            <div class="mt-5">
-                <p class="font-bold">A.2 Vision Statement</p>
-                <div class="mt-2">
-                    <TextAreaInput
-                        id="vsn_statement"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-            </div>
-            <div class="mt-5">
-                <p class="font-bold">A.3 Mission Statement</p>
-                <div class="mt-2">
-                    <TextAreaInput
-                        id="msn-statement"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-            </div>
-            <div class="mt-5">
-                <p class="font-bold">A.4 Major Final Outputs</p>
-                <div class="mt-2">
-                    <TextAreaInput
-                        id="mjr-final-output"
-                        type="text"
-                        class="mt-1 block w-full"
-                        required
-                    />
-                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                </div>
-            </div>
-            <div class="mt-10 flex flex-row justify-end">
+            
+            <div class="flex flex-row justify-end">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton>Cancel</SecondaryButton>
-                    <PrimaryButton type="submit"> Save </PrimaryButton>
+                    <button type="submit" 
+                            class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                            wire:click.prevent="store()"
+                            @click="save(form)"> Save 
+                    </button>
+                   
                 </div>
             </div>
         </form>
     </div>
+    <!-- <Modal :show="isOpen">
+        HelloWorld
+    </Modal>
+    <button @click="openModal(true)">
+        Anybutton
+    </button> -->
 </template>
 
 <script>
@@ -83,6 +149,7 @@ import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
+
 export default {
     components: {
         InputLabel,
@@ -91,7 +158,44 @@ export default {
         TextAreaInput,
     },
     props: ["data", "errors", "title"],
-    // data() {},
-    methods: {},
+    
+    data() {
+        return {
+            form: {
+                legal_basis: null,
+                function_prof: null,
+                functional_interaface: null,
+                mission: null,
+                vision: null,
+            },
+        }
+    },
+    methods: {
+        reset: function () {
+            this.form = {
+                legal_basis: null,
+                function_prof: null,
+                functional_interaface: null,
+                mission: null,
+                vision: null,
+            };
+        },
+        previewImage:function (e){
+            console.log(e.target.value)
+            this.form.functional_interaface = e.target.files[0]
+        },
+        save: function (data) {
+            
+            this.$inertia.post("/store-org", data, {
+                onSuccess: () => {
+                    this.reset();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        },
+    }
+    
 };
 </script>

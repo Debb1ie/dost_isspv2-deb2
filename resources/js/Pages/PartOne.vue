@@ -1,69 +1,101 @@
 <template>
-    <SystemLayout title="Part1" label="Part I">
-        <div class="mx-5">
-            <SystemBreadCrumbs :navitem="navList" />
-        </div>
-        <div class="mx-5 mt-3">
-            <div
-                class="text-sm font-medium text-center text-gray-500 border-b border-gray-200"
-            >
-                <ul class="flex flex-wrap -mb-px">
-                    <li class="mr-2">
-                        <p
-                            :class="activeClassTab(0)"
-                            @click="setPageOnClick(0)"
-                        >
-                            Vision/Mission Statement
-                        </p>
-                    </li>
-                    <li class="mr-2">
-                        <a
-                            :class="activeClassTab(1)"
-                            @click="setPageOnClick(1)"
-                        >
-                            Agency Profile
-                        </a>
-                    </li>
-                    <li class="mr-2">
-                        <a
-                            :class="activeClassTab(2)"
-                            @click="setPageOnClick(2)"
-                        >
-                            Agency Environment
-                        </a>
-                    </li>
-                    <li class="mr-2">
-                        <a
-                            :class="activeClassTab(3)"
-                            @click="setPageOnClick(3)"
-                        >
-                            Present ICT Situation
-                        </a>
-                    </li>
-                    <li class="mr-2">
-                        <a
-                            :class="activeClassTab(4)"
-                            @click="setPageOnClick(4)"
-                        >
-                            Strategic Concerns
-                        </a>
-                    </li>
-                </ul>
+    <SystemLayout title="Organizational Profile" label="Organizational Profile">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
             </div>
         </div>
+        <div class="pb-10 bg-gray-100">
+            <div class="mx-5 flex justify-between">
+                    <b><p class="mt-5">Organizational Profile</p></b>
+                    <SystemBreadCrumbs :navitem="navList" />
+                </div>
+                <div class="mx-5 mt-3">
+                    <div
+                        class="text-sm font-medium text-center text-black-500"
+                    >
+                        <ul class="flex flex-wrap -mb-px">
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <p
+                                    :class="activeClassTab(0)"
+                                    @click="setPageOnClick(0)"
+                                >   <font-awesome-icon
+                                                icon="fa-solid fa-circle-user"
+                                                class="text-xl"
+                                    />
+                                    Profile
+                                </p>
+                            </li>
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <a
+                                    :class="activeClassTab(1)"
+                                    @click="setPageOnClick(1)"
+                                >
+                                    <font-awesome-icon
+                                                icon="fa-solid fa-people-line"
+                                                class="text-xl"
+                                    />
+                                    Organizational Structure
+                                </a>
+                            </li>
+                            <!-- <li class="mr-2">
+                                <a
+                                    :class="activeClassTab(2)"
+                                    @click="setPageOnClick(2)"
+                                >
+                                    Agency Environment
+                                </a>
+                            </li> -->
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <a
+                                    :class="activeClassTab(2)"
+                                    @click="setPageOnClick(2)"
+                                >
+                                    <font-awesome-icon icon="fa-solid fa-computer-mouse"
+                                                       class="text-xl"
+                                    />
+                                    Present ICT Situation
+                                </a>
+                            </li>
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <p
+                                    :class="activeClassTab(3)"
+                                    @click="setPageOnClick(3)"
+                                >
+                                    <font-awesome-icon
+                                                icon="fa-solid fa-chart-line"
+                                                class="text-xl"
+                                    />
+                                    Strategic Concerns
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+         
 
-        <div v-if="tabPage === 0">
-            <VisionMissionStatementForm />
-        </div>
-        <div v-if="tabPage === 1">
-            <AgencyProfileForm />
-        </div>
-        <div v-if="tabPage === 3">
-            <PresentICTSituationForm />
-        </div>
-        <div v-if="tabPage === 4">
-            <StrategicConcerns />
-        </div>
+            <div class="" v-if="tabPage === 0">
+                <VisionMissionStatementForm />
+            </div>
+            <div v-if="tabPage === 1">
+                <AgencyProfileForm />
+            </div>
+            <div v-if="tabPage === 2">
+                <PresentICTSituationForm />
+            </div>
+            <div v-if="tabPage === 3">
+                <StrategicConcerns />
+            </div>
+            </div>
     </SystemLayout>
 </template>
 
@@ -106,7 +138,7 @@ export default {
                     link: "/dashboard",
                 },
                 {
-                    label: "Part 1",
+                    label: "Organizational Profile",
                     link: "|",
                 },
             ],
@@ -119,9 +151,9 @@ export default {
     methods: {
         activeClassTab(page) {
             if (page === this.tabPage) {
-                return "inline-block p-4 text-blue-800 border-b-2 border-blue-800 rounded-t-lg active cursor-pointer";
+                return "inline-block p-4 text-blue-800 bg-white rounded-t-lg active cursor-pointer";
             }
-            return "inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 cursor-pointer";
+            return "inline-block p-4 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 cursor-pointer";
         },
         setPageOnClick: function (page = 0) {
             this.tabPage = page;

@@ -45,7 +45,8 @@ class DashboardController extends Controller
             $mainUserTable->name = $user->usr_nm_first . " " . $user->usr_nm_middle . " " . $user->usr_nm_last;
             $mainUserTable->save();
 
-            return redirect()->route('dashboard')->with("message", "Welcome " . $user->usr_nm_last);
+             return redirect()->route('dashboard')->with("message", "Welcome " . $user->usr_nm_last);
+            
         }
 
         return redirect()->route('logout');
