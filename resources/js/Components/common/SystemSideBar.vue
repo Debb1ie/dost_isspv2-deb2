@@ -83,15 +83,30 @@ export default {
                     link: "/dashboard",
                 },
                 {
-                    label: "Part I",
-                    icon: "fa-solid fa-file",
+                    label: "Organizational Profile",
+                    icon: "fa-solid fa-file-lines",
                     link: "/part-one",
+                },
+                {
+                    label: "IS Strategy",
+                    icon: "fa-solid fa-file-lines",
+                    link: "/part-two",
+                },
+                {
+                    label: "ICT Projects",
+                    icon: "fa-solid fa-file-lines",
+                    link: "/part-three",
+                },
+                {
+                    label: "Resource Requirements",
+                    icon: "fa-solid fa-file-lines",
+                    link: "#",
                 },
                 {
                     label: "Library",
                     icon: "fa-solid fa-book",
-                    link: "#",
-                    more: "",
+                    link: "/part-four",
+                    
                 },
             ],
         };
