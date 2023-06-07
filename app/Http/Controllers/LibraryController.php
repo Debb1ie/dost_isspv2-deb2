@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\fundingSourceModel;
 use App\Models\itemTypeModel;
+use App\Models\LibraryAgencyProfileModal;
 use Illuminate\Support\Facades\Validator;
 class LibraryController extends Controller
 {
@@ -13,6 +14,35 @@ class LibraryController extends Controller
     {
         return Inertia::render('PartFour');
     }
+
+    public function storeAgency(Request $request)
+    {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
+        Validator::make($request->all(), [
+            'agency_code' => ['required'],
+            'agency_name' => ['required'],
+        ], $messages)->validate();
+    
+        if (auth()->id()) {
+            $user = LibraryAgencyProfileModal::firstOrNew(['agency_id' => $request->agency_id]);
+            $user->agency_code = $request->agency_code;
+            $user->agency_name = $request->agency_name;
+            $user->save();
+    
+            if ($request->has('delete')) {
+                $user->delete();
+                return redirect('/part-four')->with('message', 'Successfully deleted.');
+            }
+            return redirect('/part-four')->with('message', 'Successfully added.');
+        }
+    }
+    public function getAgency(){
+        $query = LibraryAgencyProfileModal::get();
+        return $query;
+    }
+
     public function storeFunding(Request $request)
     {
         $messages = [

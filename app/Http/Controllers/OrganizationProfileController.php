@@ -50,7 +50,7 @@ class OrganizationProfileController extends Controller
             'required' => 'This field is required.',
         ];
         Validator::make($request->all(), [
-            'current_annual_budget' => ['required'],
+            'current_annual_budget' => ['required','numeric'],
             'other_source_fund' => ['required'],
         ], $messages)->validate();
 

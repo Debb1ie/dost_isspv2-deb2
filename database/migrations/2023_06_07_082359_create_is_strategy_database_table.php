@@ -8,11 +8,13 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * @return void
      */
-    public function up(): void
+    public function up()
     {
         Schema::create('is_strategy_database', function (Blueprint $table) {
-            $table->increments('databaseID');
+            $table->integer('databaseID', true);
             $table->string('dbname');
             $table->string('status');
             $table->string('info_system_serve');
@@ -24,8 +26,10 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
+     *
+     * @return void
      */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('is_strategy_database');
     }
