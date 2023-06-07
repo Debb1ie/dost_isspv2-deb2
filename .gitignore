@@ -21,3 +21,4 @@ yarn-error.log
 /backup
 /public/js
 /public/css
+/database/backup

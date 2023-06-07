@@ -8,11 +8,13 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * @return void
      */
-    public function up(): void
+    public function up()
     {
         Schema::create('item_type', function (Blueprint $table) {
-            $table->increments('item_ID');
+            $table->integer('item_ID', true);
             $table->string('item_types');
             $table->string('ict_proj_office_prod');
             $table->string('co_mooe');
@@ -21,8 +23,10 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
+     *
+     * @return void
      */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('item_type');
     }

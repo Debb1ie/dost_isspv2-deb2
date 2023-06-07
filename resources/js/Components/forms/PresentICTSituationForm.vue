@@ -39,15 +39,16 @@
                             <InputLabel
                                 for="current_annual_budget"
                                 value="Current Annual ICT Budjet (Amount(₱))"
+                    
                             />
                             <span class="text-red-700">*</span>
                         </span>
 
                         <div class="mt-2 mx-5">
-                            <TextAreaInput
+                            <input
                                 id="current_annual_budget"
                                 type="number"
-                                class="mt-1 block w-full h-10"
+                                class="mt-1 block w-full h-10 bg-gray-200"
                                 pattern="0-9"
                                 required
                                 v-model="form.current_annual_budget"
