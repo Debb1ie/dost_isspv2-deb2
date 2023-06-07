@@ -1,5 +1,19 @@
 <template>
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            v-bind="$page"
+            v-if="$page.props.flash.message"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ $page.props.flash.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
         <Modal :show="isOpen">
                 <div class="border rounded-lg border-gray-500">
                     <div>
@@ -33,6 +47,7 @@
                                             type="text"
                                             class="my-1 block w-full bg-gray-100"
                                             required
+                                            v-model="form.agency_code"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
@@ -48,6 +63,7 @@
                                             type="text"
                                             class="my-1 block w-full bg-gray-100"
                                             required
+                                            v-model="form.agency_name"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                     </div>
@@ -55,10 +71,20 @@
 
                                 </div>
                                 <div class="mt-5 flex flex-row justify-end">
-                                    <div class="flex flex-row gap-3">
+                                    <div class="flex flex-row gap-3" v-show="!editMode">
                                         <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                                        <PrimaryButton type="submit" class="bg-blue-600">
+                                        <PrimaryButton type="submit" class="bg-blue-600"
+                                                        wire:click.prevent="storeAgency()"                                                   
+                                                       @click="save(form)">
                                             Save
+                                        </PrimaryButton>
+                                    </div>
+                                    <div class="flex flex-row gap-3" v-show="editMode">
+                                        <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
+                                        <PrimaryButton type="submit" class="bg-blue-600"
+                                                        wire:click.prevent="storeAgency()"
+                                                       @click="update(form)">
+                                            Update
                                         </PrimaryButton>
                                     </div>
                                 </div>
@@ -96,16 +122,17 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
+                    <tr v-for="row in tableData" :key="row.id" class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200" >
                         <td class="mx-5 px-5 text-left align-text-top">
-                            ASTI
+                            {{ row.agency_code}}
                         </td>
                         <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            Advanced Science and Technology Institute
+                            {{ row.agency_name}}
                         </td>
                         <td class="mx-5 px-5 text-left align-text-top">
                             <div class="flex flex-row justify-center align-text-top mt-2">
-                                <button>
+                                <button type="button"
+                                        @click="edit(row)">
                                 <div class="flex flex-row items-center">
                                         <font-awesome-icon 
                                             icon="fa-solid fa-pen"
@@ -113,63 +140,8 @@
                                             style="color: #ffffff"/>
                                     </div>
                                 </button>
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            FNRI
-                        </td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            Food and Nutrition Research Institute
-                        </td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            <div class="flex flex-row justify-center align-text-top mt-2">
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-pen"
-                                            class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            FPRDI
-                        </td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            Forest Products Research and Development Institute
-                        </td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            <div class="flex flex-row justify-center align-text-top mt-2">
-                                <button>
-                                <div class="flex flex-row items-center">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-pen"
-                                            class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                                <button>
+                                <button type="button"
+                                        @click="deleteRow(row)" >
                                 <div class="flex flex-row items-center">
                                         <font-awesome-icon 
                                             icon="fa-solid fa-trash-can"
@@ -213,18 +185,80 @@ export default {
         Modal
     },
     props: ["data", "errors", "title"],
+
+    beforeMount(){
+        this.getAgency();
+    },
+
     data() {
         return {
-            isOpen:false
+            editMode: false,
+            isOpen:false,
+            tableData:[],
+            form:{
+                agency_code: null,
+                agency_name: null,
+            },
         }
     },
     methods: {
-        openModal: function(value){
-            this.isOpen=value;
+        getAgency: function(){
+            axios.get('http://127.0.0.1:8000/get-agency').then((res)=>{
+                this.tableData = res.data;
+                console.log(this.tableData);
+                console.log(res.data);
+            }).catch();
+        },
+        openModal: function(){
+            this.isOpen=true;
         },
         closeModal: function(){
             this.isOpen = false;
-        }
+            this.reset();
+            this.editMode = false;
+        },
+        reset: function () {
+            this.form = {
+                agency_code: null,
+                agency_name: null,
+            };
+        },
+        save: function (data) {
+            this.$inertia.post("/store-agency", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.editMode = false;
+                    this.getAgency();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        },
+        edit: function (data) {
+            this.form = Object.assign({}, data);
+            this.editMode = true;
+            this.openModal();
+        },
+
+        update: function (data) {
+            this.$inertia.post("store-agency", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.getAgency();
+                },
+            });
+        },
+        deleteRow: function (data) {
+            if (!confirm("Are you sure want to remove?")) return;
+            data.delete = true;
+            this.$inertia.post("/store-agency", data);
+            this.reset();
+            this.closeModal();
+            this.getAgency();
+        },
     },
 };
 </script>

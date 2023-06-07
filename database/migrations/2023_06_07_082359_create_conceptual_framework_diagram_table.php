@@ -8,20 +8,23 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * @return void
      */
-    public function up(): void
+    public function up()
     {
         Schema::create('conceptual_framework_diagram', function (Blueprint $table) {
-            $table->increments('con_frame_diagram_id');
+            $table->integer('con_frame_diagram_id', true);
             $table->longText('conceptual_diagram');
-            $table->timestamps();
         });
     }
 
     /**
      * Reverse the migrations.
+     *
+     * @return void
      */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('conceptual_framework_diagram');
     }

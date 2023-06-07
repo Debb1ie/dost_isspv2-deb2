@@ -8,19 +8,23 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * @return void
      */
-    public function up(): void
+    public function up()
     {
         Schema::create('conceptual_network_layout', function (Blueprint $table) {
-            $table->increments('con_net_layoutID');
+            $table->integer('con_net_layoutID', true);
             $table->longText('network_layout');
         });
     }
 
     /**
      * Reverse the migrations.
+     *
+     * @return void
      */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('conceptual_network_layout');
     }

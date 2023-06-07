@@ -8,11 +8,13 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * @return void
      */
-    public function up(): void
+    public function up()
     {
         Schema::create('frontline_services', function (Blueprint $table) {
-            $table->increments('serviceID');
+            $table->integer('serviceID', true);
             $table->string('serviceTitle');
             $table->longText('serviceDescription');
         });
@@ -20,8 +22,10 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
+     *
+     * @return void
      */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('frontline_services');
     }
