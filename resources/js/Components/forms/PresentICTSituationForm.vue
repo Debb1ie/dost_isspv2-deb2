@@ -1,5 +1,5 @@
 <template>
-    <div class="mx-5 pb-5 p text-gray-700 bg-white">
+    <div class="mx-5 pb-5 text-gray-700 bg-white">
         <div
             class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
             role="alert"
@@ -15,11 +15,11 @@
             </div>
         </div>
         <form @submit.prevent="submit">
-            <div class="pt-5 mx-5">
+            <!-- <div class="pt-5 mx-5">
                 <p
                     class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5"
                 >
-                    CURRENT ANNUAL ICT BUDJET
+                    D.1. FRONTLINE SERVICES
                 </p>
                 <div class="border-2 border-dotted bg-gray-400">
                     <i
@@ -27,9 +27,16 @@
                             class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5"
                         >
                             Fill-in Instructions: <br />
-                            - Indicate the Total Annual ICT Budjet for the
-                            current fiscal year. Other possible sources of funds
-                            should indicated separately
+                            - Briefly describe in narrative form the current
+                            level of computerization of the agency in terms of:
+                            (1) mission critical/frontline services, (2) office
+                            automation, and (3) web presence. Agency should be
+                            able to assess the extent of ICT use within the
+                            organization, indicate percentage (%) of computer
+                            literacy, and computer ratio/density. The narrative
+                            description presents the macro view of business
+                            operations and ICT situation e.g. inter-agency
+                            applications, interoperability, standards, etc.
                         </p></i
                     >
                 </div>
@@ -39,7 +46,6 @@
                             <InputLabel
                                 for="current_annual_budget"
                                 value="Current Annual ICT Budjet (Amount(₱))"
-                    
                             />
                             <span class="text-red-700">*</span>
                         </span>
@@ -53,7 +59,7 @@
                                 required
                                 v-model="form.current_annual_budget"
                             />
-                            <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                            
                         </div>
                     </div>
                     <div class="grow w-full">
@@ -81,14 +87,12 @@
                             </select>
 
                            
-
-                            <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
-            <div class="mt-10 mx-5">
+            <div class="pt-5 mx-5">
                 <p
                     class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5"
                 >
@@ -115,7 +119,7 @@
                 </div>
 
                 <div v-for="(item, index) in services" :key="item">
-                    <div class="flex flex-row border-b-2 border-x-2 pb-5 pt-5">
+                    <div class="flex flex-row border-b-2 border-x-2 pb-8 pt-5 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                         <div class="grow w-13">
                             <span class="flex flex-row mt-2 mx-5">
                                 <InputLabel
@@ -126,17 +130,17 @@
                             </span>
 
                             <div class="mt-2 mx-5">
-                                <TextAreaInput
+                                <TextInput
                                     id="legal-basis"
                                     type="text"
                                     class="mt-1 block w-full"
                                     required
                                     v-model="item.frontlineServices"
                                 />
-                                <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                             </div>
                         </div>
-                        <div class="grow w-3/6">
+
+                        <div class="w-3/6">
                             <span class="flex flex-row mt-2 mx-5">
                                 <InputLabel
                                     for="description"
@@ -145,32 +149,33 @@
                                 <span class="text-red-700">*</span>
                             </span>
 
-                            <div class="flex mt-1 mx-5">
-                                <TextAreaInput
+                            <div class="flex mt-2 mx-5">
+                                <TextInput
                                     id="description"
                                     type="text"
-                                    class="mt-1 block w-full"
+                                    class=" block w-full"
                                     required
                                     v-model="item.description"
                                 />
 
                                 <font-awesome-icon
                                     icon="fa-solid fa-circle-plus"
-                                    class="ml-4 mx-2 my-5 text-2xl rounded-full"
-                                    @click="addRow"
-                                />
-                                <font-awesome-icon
-                                    icon="fa-solid fa-circle-minus"
-                                    class="mx-2 my-5 text-2xl rounded-full"
-                                    @click="removeRow(index)"
+                                    class="bg-green-500 p-1 rounded-full ml-3 mt-2 cursor-pointer"
+                                    style="color: #ffffff"
+                                    @click="addRow(index)"
                                 />
 
-                                <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                <font-awesome-icon
+                                    icon="fa-solid fa-circle-minus"
+                                    class="mx-2  text-2xl rounded-full ml-3 mt-2 cursor-pointer"
+                                    @click="removeRow(index)"
+                                />
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
             <div class="flex flex-row justify-end">
                 <div class="flex flex-row gap-3 pt-5">
                     <SecondaryButton>Cancel</SecondaryButton>
@@ -197,6 +202,7 @@ import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
+import TextInput from "../TextInput.vue";
 import axios from "axios";
 
 export default {
@@ -205,6 +211,7 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
+        TextInput,
     },
     props: ["data", "errors", "title"],
     name: "AddRemove",
