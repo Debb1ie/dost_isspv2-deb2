@@ -66,7 +66,7 @@
                                         <TextAreaInput
                                             id="name_info_system"
                                             type="text"
-                                            class="my-1 block w-4/6 h-10 bg-gray-100"
+                                            class="my-1 block w-4/6 h-10 "
                                             required
                                             v-model="form.name_info_system"
                                         />
@@ -83,7 +83,7 @@
                                 </div>
 
                                 <div class="m-3">
-                                    <p class="font-bold ml-5">
+                                    <p class="font-bold">
                                         Name of Sub-System
                                         <span class="text-red-700">*</span>
                                     </p>
@@ -91,7 +91,8 @@
                                         <TextAreaInput
                                             id="name_sub_system"
                                             type="text"
-                                            class="my-1 ml-5 block w-7/12 h-10 bg-gray-100"
+                                            style="width: 35.5rem"
+                                            class="my-1 block  h-10 "
                                             required
                                             v-model="form.name_sub_system"
                                         />
@@ -107,7 +108,7 @@
                                         <TextAreaInput
                                             id="description"
                                             type="text"
-                                            class="my-1 block w-full h-14 bg-gray-100"
+                                            class="my-1 block w-full h-14 "
                                             required
                                             v-model="form.description"
                                         />
@@ -151,7 +152,7 @@
                                         <TextAreaInput
                                             id="internal_user"
                                             type="text"
-                                            class="my-1 block w-full h-10 bg-gray-100"
+                                            class="my-1 block w-full h-10 "
                                             required
                                             v-model="form.internal_user"
                                         />
@@ -166,7 +167,7 @@
                                         <TextAreaInput
                                             id="external_user"
                                             type="text"
-                                            class="my-1 block w-full h-10 bg-gray-100"
+                                            class="my-1 block w-full h-10 "
                                             required
                                             v-model="form.external_user"
                                         />
@@ -181,7 +182,7 @@
                                         <TextAreaInput
                                             id="owners"
                                             type="text"
-                                            class="my-1 mb-3 block w-full h-10 bg-gray-100"
+                                            class="my-1 mb-3 block w-full h-10 "
                                             required
                                             v-model="form.owners"
                                         />

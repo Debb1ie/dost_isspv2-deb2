@@ -30,7 +30,7 @@
                         @click="logout()"
                         class="cursor-pointer hover:text-blue-800"
                     >
-                        logout
+                        Logout
                     </li>
                 </ul>
             </div>
