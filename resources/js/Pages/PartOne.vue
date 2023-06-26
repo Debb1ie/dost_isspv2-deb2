@@ -32,7 +32,7 @@
                                                 icon="fa-solid fa-circle-user"
                                                 class="text-xl"
                                     />
-                                    Profile
+                                    Vision And Mission Statement
                                 </p>
                             </li>
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
@@ -44,21 +44,24 @@
                                                 icon="fa-solid fa-people-line"
                                                 class="text-xl"
                                     />
-                                    Organizational Structure
+                                    Agency Profile
                                 </a>
                             </li>
-                            <!-- <li class="mr-2">
-                                <a
-                                    :class="activeClassTab(2)"
-                                    @click="setPageOnClick(2)"
-                                >
-                                    Agency Environment
-                                </a>
-                            </li> -->
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
                                 <a
                                     :class="activeClassTab(2)"
                                     @click="setPageOnClick(2)"
+                                >
+                                    <font-awesome-icon icon="fa-solid fa-computer-mouse"
+                                                       class="text-xl"
+                                    />
+                                    Agency Environment
+                                </a>
+                            </li>
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <a
+                                    :class="activeClassTab(3)"
+                                    @click="setPageOnClick(3)"
                                 >
                                     <font-awesome-icon icon="fa-solid fa-computer-mouse"
                                                        class="text-xl"
@@ -68,8 +71,8 @@
                             </li>
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
                                 <p
-                                    :class="activeClassTab(3)"
-                                    @click="setPageOnClick(3)"
+                                    :class="activeClassTab(4)"
+                                    @click="setPageOnClick(4)"
                                 >
                                     <font-awesome-icon
                                                 icon="fa-solid fa-chart-line"
@@ -78,6 +81,7 @@
                                     Strategic Concerns
                                 </p>
                             </li>
+                            
                         </ul>
                     </div>
                 </div>
@@ -90,9 +94,12 @@
                 <AgencyProfileForm />
             </div>
             <div v-if="tabPage === 2">
-                <PresentICTSituationForm />
+                <AgencyEnvironment />
             </div>
             <div v-if="tabPage === 3">
+                <PresentICTSituationForm />
+            </div>
+            <div v-if="tabPage === 4">
                 <StrategicConcerns />
             </div>
             </div>
@@ -109,9 +116,10 @@ import PrimaryButton from "../Components/PrimaryButton.vue";
 import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
 import VisionMissionStatementForm from "../Components/forms/VisionMissionStatementForm.vue";
-import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
 import StrategicConcerns from "../Components/forms/StrategicConcerns.vue";
 import PresentICTSituationForm from "../Components/forms/PresentICTSituationForm.vue";
+import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
+import AgencyEnvironment from "../Components/forms/AgencyEnvironment.vue";
 
 export default {
     components: {
@@ -126,8 +134,9 @@ export default {
         TextAreaInput,
         VisionMissionStatementForm,
         AgencyProfileForm,
-        StrategicConcerns,
         PresentICTSituationForm,
+        StrategicConcerns,
+        AgencyEnvironment,
     },
     props: ["data", "errors"],
     data() {

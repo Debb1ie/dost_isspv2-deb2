@@ -10,6 +10,7 @@
                         class="text-sm font-medium text-center text-black-500"
                     >
                         <ul class="flex flex-wrap -mb-px">
+                            
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
                                 <p
                                     :class="activeClassTab(0)"
@@ -60,18 +61,17 @@
                         </ul>
                     </div>
                 </div>
-         
 
-            <div class="" v-if="tabPage === 0">
+            <div v-if="tabPage === 0">
                 <ConceptualFrameWorkForm />
             </div>
-            <div v-if="tabPage === 1">
+            <div v-if="tabPage === 2">
                 <InformationSystemsForm />
             </div>
-            <div v-if="tabPage === 2">
+            <div v-if="tabPage === 3">
                 <DatabaseRequiredForm />
             </div>
-            <div v-if="tabPage === 3">
+            <div v-if="tabPage === 4">
                 <NetworkLayoutForm />
             </div>
             <div class="pb-20 bg-gray-100"></div>
@@ -91,22 +91,24 @@ import ConceptualFrameWorkForm from "../Components/forms/ConceptualFrameWorkForm
 import InformationSystemsForm from "../Components/forms/InformationSystemsForm.vue";
 import DatabaseRequiredForm from "../Components/forms/DatabaseRequiredForm.vue";
 import NetworkLayoutForm from "../Components/forms/NetworkLayoutForm.vue";
+
 export default {
     components: {
-        SystemLayout,
-        SystemLayout,
-        SystemBreadCrumbs,
-        InputError,
-        InputLabel,
-        TextInput,
-        PrimaryButton,
-        SecondaryButton,
-        TextAreaInput,
-        ConceptualFrameWorkForm,
-        InformationSystemsForm,
-        DatabaseRequiredForm,
-        NetworkLayoutForm,
-    },
+    SystemLayout,
+    SystemLayout,
+    SystemBreadCrumbs,
+    InputError,
+    InputLabel,
+    TextInput,
+    PrimaryButton,
+    SecondaryButton,
+    TextAreaInput,
+    ConceptualFrameWorkForm,
+    InformationSystemsForm,
+    DatabaseRequiredForm,
+    NetworkLayoutForm,
+
+},
     props: ["data", "errors"],
     data() {
         return {
