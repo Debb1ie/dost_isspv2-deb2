@@ -10,6 +10,7 @@ use App\Models\frontlineServicesModel;
 use App\Models\OrganizationStructureModel;
 use App\Models\ISPlannerModel;
 use App\Models\StratConcernModel;
+use App\Models\MajorInputModel;
 use Illuminate\Support\Facades\Validator;
 
 class OrganizationProfileController extends Controller
@@ -126,6 +127,25 @@ class OrganizationProfileController extends Controller
             $user->plantillaPosition = $request->plantillaPosition;
             $user->contactNum = $request->contactNum;
             $user->save();
+            return redirect('/part-one')->with('message', 'Successfully added.');
+        }
+    }
+
+    public function storeMajor(Request $request)
+    {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
+        Validator::make($request->all(), [
+            'majorDescription' => ['required'],
+        ], $messages)->validate();
+
+        if (auth()->id()) {
+            foreach ($request->setup as $major) {
+                $user = new MajorInputModel();
+                $user->majorDescription = $major['majorDescription'];
+                $user->save();
+            }
             return redirect('/part-one')->with('message', 'Successfully added.');
         }
     }

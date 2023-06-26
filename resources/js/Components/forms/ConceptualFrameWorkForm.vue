@@ -1,5 +1,5 @@
 <template>
-    <div class="mx-5 pt-5 pb-10 text-gray-700 bg-white">
+    <div class="mx-5 pt-5 pb-10 text-gray-700 bg-white shadow-xl">
         <form @submit.prevent="submit">
             <div class=" mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">CONCEPTUAL FRAMEWORK FOR INFORMATION SYSTEMS (DIAGRAM OF IS INTERFACE)</p>
@@ -11,9 +11,9 @@
                         and continuing and green symbols for ISs/applications that will be availed from iGovPhil Program and other cross-agency ICT projects.
                         </i></p>
                 </div>
-                <div class="border-b-2 border-x-2 pb-5 pt-5">
+                <div class="border-b-2 border-x-2 pb-5 pt-5 shadow-lg">
                     <div class="mt-2 mx-5">
-                        <input type="file" class="mt-1 block w-full bg-gray-100 file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5"
+                        <input type="file" class="border-2 mt-1 block w-full shadow-lg bg-white file:text-sm file:bg-blue-900 file:text-white hover:file:bg-blue-600 file:py-1.5 file:px-3.5"
                                id="conceptual_diagram"
                                ref="photo"
                                @change="previewImage"

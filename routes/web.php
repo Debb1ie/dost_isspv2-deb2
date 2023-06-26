@@ -62,6 +62,9 @@ Route::middleware([
         Route::get('/store-isplanner', [OrganizationProfileController::class, "storeISPlanner"])->name('store-isplanner');
         Route::post('/store-isplanner', [OrganizationProfileController::class,"storeISPlanner"]);
 
+        Route::get('/store-major', [OrganizationProfileController::class, "storeMajor"])->name('store-major');
+        Route::post('/store-major', [OrganizationProfileController::class,"storeMajor"]);
+
         Route::get('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"])->name('store-stratConcern');
         Route::post('/store-stratConcern', [OrganizationProfileController::class,"storeStratConcern"]);
 

@@ -2,7 +2,7 @@
     <SystemLayout title="IS Strategy" label="IS Strategy">
         <div class="pb-10 bg-gray-100">
             <div class="mx-5 flex justify-between">
-                    <b><p class="mt-5">IS Strategy</p></b>
+                    <h2><b><p class="mt-5">Information System Strategy</p></b></h2>
                     <SystemBreadCrumbs :navitem="navList" />
                 </div>
                 <div class="mx-5 mt-3">
@@ -31,7 +31,7 @@
                                                 icon="fa-solid fa-desktop"
                                                 class="text-xl"
                                     />
-                                    Information Systems
+                                    Detailed IS
                                 </a>
                             </li>
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
@@ -57,21 +57,23 @@
                                     />
                                     Network Layout
                                 </a>
-                            </li>                  
+                            </li>
+                    \           
                         </ul>
+                        
                     </div>
                 </div>
 
             <div v-if="tabPage === 0">
                 <ConceptualFrameWorkForm />
             </div>
-            <div v-if="tabPage === 2">
+            <div v-if="tabPage === 1">
                 <InformationSystemsForm />
             </div>
-            <div v-if="tabPage === 3">
+            <div v-if="tabPage === 2">
                 <DatabaseRequiredForm />
             </div>
-            <div v-if="tabPage === 4">
+            <div v-if="tabPage === 3">
                 <NetworkLayoutForm />
             </div>
             <div class="pb-20 bg-gray-100"></div>
@@ -91,7 +93,7 @@ import ConceptualFrameWorkForm from "../Components/forms/ConceptualFrameWorkForm
 import InformationSystemsForm from "../Components/forms/InformationSystemsForm.vue";
 import DatabaseRequiredForm from "../Components/forms/DatabaseRequiredForm.vue";
 import NetworkLayoutForm from "../Components/forms/NetworkLayoutForm.vue";
-
+import Stepper from "@/Components/Stepper.vue";
 export default {
     components: {
     SystemLayout,
@@ -107,7 +109,7 @@ export default {
     InformationSystemsForm,
     DatabaseRequiredForm,
     NetworkLayoutForm,
-
+    Stepper,
 },
     props: ["data", "errors"],
     data() {

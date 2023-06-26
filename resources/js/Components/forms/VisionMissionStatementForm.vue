@@ -16,8 +16,8 @@
             </div>
         </div>
         <form @submit.prevent="submit">      
-                <p class="font-bold bg-blue-700 border-t-2 border-x-2 border-black text-white indent-3.5 py-3.5 px-3.5 mx-5">A.1. MANDATE</p>
-                <div class="border-2 border-black border-dotted mx-5 bg-gray-400">
+                <p class="font-bold rounded-t-md bg-blue-700 border-t-2 text-white indent-3.5 py-3.5 px-3.5 mx-5">A.1. MANDATE</p>
+                <div class="border-2 border-dotted mx-5 bg-gray-400">
                     <i><p class="text-justify bg-gray-300 text-sm px-3.5 py-3.5">
                         Fill-in Instructions: <br>
                         - State the legal basis for the creation of the organization and should likewise describe the major as indicated/mandated in the legal basis.<br>
@@ -142,7 +142,7 @@
                         type="text"
                         class="mt-1 block w-full border-1 border-gray-300 bg-white shadow-2xl"
                         required
-                        v-model="form.major"
+                        v-model="item.majorDescription"
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                 </div>
@@ -174,8 +174,13 @@
                     <SecondaryButton>Cancel</SecondaryButton>
                     <button type="submit" 
                             class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                            wire:click.prevent="store()"
-                            @click="save(form)"> Save 
+                            wire:click.prevent="store(); storeMajor()"
+                            @click="
+                            save(form);
+                            save2(major);
+                        "
+                    >
+                        Save
                     </button>
                    
                 </div>
@@ -196,7 +201,7 @@ import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
-
+import axios from "axios";
 export default {
     components: {
         InputLabel,
@@ -210,7 +215,6 @@ export default {
         return {
             form: {
                 legal_basis: null,
-                major: null,
                 mission: null,
                 vision: null,
             },
@@ -218,10 +222,10 @@ export default {
     },
     setup(){
         const major = reactive([
-            {major: ""},
+            {majorDescription: ""},
         ])
         const addRow = () =>{
-            major.push({major:""});
+            major.push({majorDescription:""});
         }
         const removeRow1 = (index) =>{
             if(major.length > 1){
@@ -244,10 +248,10 @@ export default {
                 vision: null,
             };
         },
-        previewImage:function (e){
-            console.log(e.target.value)
-            this.form.functional_interaface = e.target.files[0]
-        },
+        // previewImage:function (e){
+        //     console.log(e.target.value)
+        //     this.form.functional_interaface = e.target.files[0]
+        // },
         save: function (data) {
             
             this.$inertia.post("/store-org", data, {
@@ -259,6 +263,26 @@ export default {
                 },
             });
         },
+
+        reset2: function () {
+            this.setup = {
+                majorDescription: null,
+            };
+        },
+
+        save2: function (setup) {
+            let test = { setup };
+            axios
+                .post("/store-major", test)
+                .then((res) => {
+                    console.log(res);
+                    this.reset2();
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        
     }
     
 };
