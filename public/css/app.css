@@ -1635,11 +1635,18 @@ select {
 .border-t {
   border-top-width: 1px;
 }
+.border-t-2 {
+  border-top-width: 2px;
+}
 .border-t-4 {
   border-top-width: 4px;
 }
 .border-dotted {
   border-style: dotted;
+}
+.border-black {
+  --tw-border-opacity: 1;
+  border-color: rgb(0 0 0 / var(--tw-border-opacity));
 }
 .border-blue-700 {
   --tw-border-opacity: 1;
