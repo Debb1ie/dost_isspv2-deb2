@@ -24,11 +24,13 @@ class IsStrategyController extends Controller
         ];
         Validator::make($request->all(), [
             'conceptual_diagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'conceptDesc' => 'required'
         ], $messages)->validate();
 
         if (auth()->id()) {
             $user = new conceptualFrameworkModel();
             $user->conceptual_diagram = $request->file('conceptual_diagram')->getClientOriginalName();
+            $user->conceptual_descript = $request->conceptDesc;
             $user->save();
             return redirect('/part-two')->with('message', 'Successfully added.');
         }
@@ -41,11 +43,13 @@ class IsStrategyController extends Controller
         ];
         Validator::make($request->all(), [
             'network_layout' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'networkDesc' => 'required'
         ], $messages)->validate();
 
         if (auth()->id()) {
             $user = new conceptualNetworkModel();
             $user->network_layout = $request->file('network_layout')->getClientOriginalName();
+            $user->network_descript = $request->networkDesc;
             $user->save();
             return redirect('/part-two')->with('message', 'Successfully added.');
         }

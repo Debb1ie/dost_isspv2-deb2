@@ -1,124 +1,197 @@
 <template>
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
         <Modal :show="isOpen">
-                <div class="border rounded-lg border-gray-500">
+            <div class="border rounded-lg border-gray-500">
+                <div>
                     <div>
-                        <div>
-                            <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
-                                Database
-                                <button
-                                    @click="closeModal()">
-                                    <div>
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-circle-xmark"
-                                            class="text-xl rounded-full"
-                                            style="color:#ffffff"
-                                        />
-                                    </div>
-                                </button>
-                            </p>
-                        </div>
-                        
-                        <i>
-                            <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 mt-5 flex justify-evenly">
-                                Fill-in Instructions:<br>
-                                Describe all databases to be created or enhanced as shown in Conceptual Framework. Create a table for each database.<br>
-                                - Identify the IS that will make use of the database identified.<br>
-                                - Write the name of the database. <br>
-                                - Identify how or in what form you intend to store/preserve the data.
-                            </p>
-                        </i>
+                        <p
+                            class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between"
+                        >
+                            Database
+                            <button @click="closeModal()">
+                                <div>
+                                    <font-awesome-icon
+                                        icon="fa-solid fa-circle-xmark"
+                                        class="text-xl rounded-full"
+                                        style="color: #ffffff"
+                                    />
+                                </div>
+                            </button>
+                        </p>
                     </div>
 
-                    <div class="m-5 text-gray-700">
-                        <form @submit.prevent="submit">
-                            <div class="border-b border-gray-400">
-                                <div class="m-5">
-                                    <p class="font-bold">
-                                        Information System(s) Served <span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <TextAreaInput
-                                            id="legal-basis"
-                                            type="text"
-                                            class="my-1 block w-11/12 bg-gray-100"
-                                            required
-                                        />
-                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                                    </div>
-                                </div>
-
-                                <div class="m-5">
-                                    <p class="font-bold">
-                                        Name of Database
-                                        <span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2 flex justify-between">
-                                        <TextAreaInput
-                                            id="legal-basis"
-                                            type="text"
-                                            class="my-1 block w-11/12 bg-gray-100"
-                                            required
-                                        />
-                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                                        <button>
-                                            <font-awesome-icon 
-                                                icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 ml-6 rounded-full"
-                                                style="color:#ffffff"
-                                            />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="m-5">
-                                    <p class="font-bold">
-                                        Data Archiving / Storage Media <span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2 flex justify-between">
-                                        <TextAreaInput
-                                            id="legal-basis"
-                                            type="text"
-                                            class="my-1 block w-11/12 bg-gray-100"
-                                            required
-                                        />
-                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                                    </div>
-                                </div>
-                                </div>
-                                <div class="mt-5 flex flex-row justify-end">
-                                    <div class="flex flex-row gap-3">
-                                        <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                                        <PrimaryButton type="submit" class="bg-blue-600">
-                                            Save
-                                        </PrimaryButton>
-                                    </div>
-                                </div>
-                        </form>
-                    </div>
-                </div>              
-            </Modal>
-        <div class="mx-5">
-                <div class="flex flex-row justify-between p-5">
-                    <PrimaryButton type="submit" style="color: none" @click="openModal(true)">
-                        <div class="flex flex-row justify-center items-center gap-2">
-                            <font-awesome-icon icon="fa-solid fa-square-plus"/>
-                            <span>Add New</span>
-                        </div>
-                    </PrimaryButton>
-
-                    <div class="relative text-gray-600">
-                        <input type="search" name="search" placeholder="Search" class="bg-white h-10 px-5 pr-10 rounded-full text-sm focus:outline-none">
-                        <button type="submit" class="absolute right-0 top-0 mt-3 mr-4">
-                        <svg class="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px" viewBox="0 0 56.966 56.966" style="enable-background:new 0 0 56.966 56.966;" xml:space="preserve" width="512px" height="512px">
-                            <path d="M55.146,51.887L41.588,37.786c3.486-4.144,5.396-9.358,5.396-14.786c0-12.682-10.318-23-23-23s-23,10.318-23,23  s10.318,23,23,23c4.761,0,9.298-1.436,13.177-4.162l13.661,14.208c0.571,0.593,1.339,0.92,2.162,0.92  c0.779,0,1.518-0.297,2.079-0.837C56.255,54.982,56.293,53.08,55.146,51.887z M23.984,6c9.374,0,17,7.626,17,17s-7.626,17-17,17  s-17-7.626-17-17S14.61,6,23.984,6z"/>
-                        </svg>
-                        </button>
-                    </div>
+                    <i>
+                        <p
+                            class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 flex text-left"
+                        >
+                            Fill-in Instructions:<br />
+                            Describe all databases to be created or enhanced as
+                            shown in Conceptual Framework. Create a table for
+                            each database.<br />
+                            - Identify the IS that will make use of the database
+                            identified.<br />
+                            - Write the name of the database. <br />
+                            - Identify how or in what form you intend to
+                            store/preserve the data.
+                        </p>
+                    </i>
                 </div>
-            </div> 
 
-            <table class="table-auto border m-5 border-collapse">
+                <div class="m-5 text-gray-700">
+                    <form @submit.prevent="submit">
+                        <div class="border-b border-gray-400  ">
+                            <!-- <div class="m-5">
+                                <p class="font-bold">
+                                    Information System(s) Served
+                                    <span class="text-red-700">*</span>
+                                </p>
+                                <div class="mt-2">
+                                    <TextAreaInput
+                                        id="legal-basis"
+                                        type="text"
+                                        class="my-1 block w-11/12 bg-gray-100"
+                                        required
+                                    />
+                                </div>
+                            </div> -->
+                            <div class="m-8">
+                                <p class="font-bold my-1">
+                                    Information System(s) Served
+                                    <span class="text-red-700">*</span>
+                                </p>
+                                <select
+                                    name="status"
+                                    id="status"
+                                    class="block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
+                                    style="width: 54rem"
+                                >
+                                    <option value=""></option>
+                                    <option value="For Enhancement">
+                                        For Enhancement
+                                    </option>
+                                    <option value="For Development">
+                                        For Development
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="m-8">
+                                <p class="font-bold">
+                                    Name of Database
+                                    <span class="text-red-700">*</span>
+                                </p>
+                                <div class="mt-2 flex justify-between">
+                                    <TextAreaInput
+                                        id="legal-basis"
+                                        type="text"
+                                        class="mt-1 block w-11/12 border-1 border-gray-300 bg-white"
+                                        required
+                                    />
+                                    <!-- <button>
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-circle-plus"
+                                            class="bg-green-500 p-1 ml-6 rounded-full"
+                                            style="color: #ffffff"
+                                        />
+                                    </button> -->
+                                </div>
+                            </div>
+                            <div class="mt-2 m-8">
+                                <span class="flex flex-row font-bold"
+                                    >Description
+                                    <span class="text-red-700">*</span></span
+                                >
+                                <TextAreaInput
+                                    id="legal-basis"
+                                    type="text"
+                                    class="mt-1 block w-11/12 border-1 border-gray-300 bg-white "
+                                    required
+                                />
+                            </div>
+
+                            <div class="m-8">
+                                <p class="font-bold">
+                                    Data Archiving / Storage Media
+                                    <span class="text-red-700">*</span>
+                                </p>
+                                <div class="mt-2 flex justify-between">
+                                    <TextAreaInput
+                                        id="legal-basis"
+                                        type="text"
+                                        class="mt-1 block w-11/12 border-1 border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                        required
+                                    />
+                                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-5 flex flex-row justify-end">
+                            <div class="flex flex-row gap-3">
+                                <SecondaryButton @click="closeModal()"
+                                    >Cancel</SecondaryButton
+                                >
+                                <PrimaryButton
+                                    type="submit"
+                                    class="bg-blue-600"
+                                >
+                                    Save
+                                </PrimaryButton>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </Modal>
+        <div class="mx-5">
+            <div class="flex flex-row justify-between p-5">
+                <PrimaryButton
+                    type="submit"
+                    style="color: none"
+                    @click="openModal(true)"
+                >
+                    <div
+                        class="flex flex-row justify-center items-center gap-2"
+                    >
+                        <font-awesome-icon icon="fa-solid fa-square-plus" />
+                        <span>Add New</span>
+                    </div>
+                </PrimaryButton>
+
+                <div class="relative text-gray-600">
+                    <input
+                        type="search"
+                        name="search"
+                        placeholder="Search"
+                        class="bg-white h-10 px-5 pr-10 rounded-full text-sm focus:outline-none"
+                    />
+                    <button
+                        type="submit"
+                        class="absolute right-0 top-0 mt-3 mr-4"
+                    >
+                        <svg
+                            class="h-4 w-4 fill-current"
+                            xmlns="http://www.w3.org/2000/svg"
+                            xmlns:xlink="http://www.w3.org/1999/xlink"
+                            version="1.1"
+                            id="Capa_1"
+                            x="0px"
+                            y="0px"
+                            viewBox="0 0 56.966 56.966"
+                            style="enable-background: new 0 0 56.966 56.966"
+                            xml:space="preserve"
+                            width="512px"
+                            height="512px"
+                        >
+                            <path
+                                d="M55.146,51.887L41.588,37.786c3.486-4.144,5.396-9.358,5.396-14.786c0-12.682-10.318-23-23-23s-23,10.318-23,23  s10.318,23,23,23c4.761,0,9.298-1.436,13.177-4.162l13.661,14.208c0.571,0.593,1.339,0.92,2.162,0.92  c0.779,0,1.518-0.297,2.079-0.837C56.255,54.982,56.293,53.08,55.146,51.887z M23.984,6c9.374,0,17,7.626,17,17s-7.626,17-17,17  s-17-7.626-17-17S14.61,6,23.984,6z"
+                            />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- <table class="table-auto border m-5 border-collapse">
                 <thead class="border mx-5 text-white bg-blue-900">
                     <tr class="border mx-5 p-3 text-left text-white">
                         <td class="mx-5 p-3 text-left text-white"><b>Database Name</b></td>
@@ -172,21 +245,136 @@
                         </td>
                     </tr>
                 </tbody>
-            </table>
-            
-            <div class="m-5 pb-5 text-gray-700 flex justify-between">
-                <div>
-                    Showing 1 to 1 of 1 entries
-                </div>
-                <div>
-                <button class="mx-5 border-2 bg-gray-200">
-                    Previous
-                </button>
-                <button class="mx-5 border-2 bg-gray-200">
-                    Next
-                </button>
-                </div>
+            </table> -->
+
+        <table class="table-auto border m-5 border-collapse">
+            <col />
+            <colgroup span="2"></colgroup>
+            <colgroup span="2"></colgroup>
+            <thead class="border mx-5 text-white bg-blue-900">
+                <tr class="border mx-5 p-3 text-white">
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-10 text-center"
+                    >
+                        NAME OF DATABASE
+                    </th>
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-10"
+                    >
+                        DESCRIPTION
+                    </th>
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-10"
+                    >
+                        STATUS
+                    </th>
+
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-10"
+                    >
+                        INFORMATION SYSTEMS SERVED
+                    </th>
+
+                    <th
+                        colspan="2"
+                        scope="colgroup"
+                        class="border-r-2 border-white px-5"
+                    >
+                        USERS
+                    </th>
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-8"
+                    >
+                        OWNER
+                    </th>
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-8"
+                    >
+                        ACTION
+                    </th>
+                </tr>
+                <tr>
+                    <th scope="col" class="border-r-2 border-white p-2">
+                        INTERNAL
+                    </th>
+                    <th scope="col" class="border-r-2 border-white p-2">
+                        EXTERNAL
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- <tr
+                    class="mx-5 text-left"
+                    v-for="row in tableData"
+                    :key="row.id"
+                >
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.name_info_system }}
+                        {{ row.name_sub_system }}
+                    </td>
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.description }}
+                    </td>
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.status }}
+                    </td>
+
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.internal_user }}
+                    </td>
+
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.external_user }}
+                    </td>
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.owners }}
+                    </td>
+
+                    <td class="mx-5 px-5 text-left">
+                        <div class="flex flex-row justify-between p-5">
+                            <button type="button" @click="edit(row)">
+                                <div class="flex flex-row items-center gap-2">
+                                    <font-awesome-icon
+                                        icon="fa-solid fa-pen"
+                                        class="bg-blue-500 p-1 m-2 rounded-full"
+                                        style="color: #ffffff"
+                                    />
+                                </div>
+                            </button>
+                            <button type="button" @click="deleteRow(row)">
+                                <div class="flex flex-row items-center gap-2">
+                                    <font-awesome-icon
+                                        icon="fa-solid fa-trash-can"
+                                        class="bg-red-500 p-1 m-2 rounded-full"
+                                        style="color: #ffffff"
+                                    />
+                                </div>
+                            </button>
+                        </div>
+                    </td>
+                </tr> -->
+            </tbody>
+        </table>
+
+        <div class="m-5 pb-5 text-gray-700 flex justify-between">
+            <div>Showing 1 to 1 of 1 entries</div>
+            <div>
+                <button class="mx-5 border-2 bg-gray-200">Previous</button>
+                <button class="mx-5 border-2 bg-gray-200">Next</button>
             </div>
+        </div>
     </div>
 </template>
 <script>
@@ -201,21 +389,21 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        Modal
+        Modal,
     },
     props: ["data", "errors", "title"],
     data() {
         return {
-            isOpen:false
-        }
+            isOpen: false,
+        };
     },
     methods: {
-        openModal: function(value){
-            this.isOpen=value;
+        openModal: function (value) {
+            this.isOpen = value;
         },
-        closeModal: function(){
+        closeModal: function () {
             this.isOpen = false;
-        }
+        },
     },
 };
 </script>
