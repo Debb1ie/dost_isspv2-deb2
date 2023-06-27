@@ -85,8 +85,9 @@ class OrganizationProfileController extends Controller
     }
 
     public function getStrategicConcerns(){
-        $query = StratConcernModel::get();
+        $query = StratConcernModel::orderBy('strat_concern_id', 'desc')->get();
         return $query;
+        
     }
 
     public function storeOrgStruct(Request $request)
@@ -131,24 +132,49 @@ class OrganizationProfileController extends Controller
         }
     }
 
-    public function storeMajor(Request $request)
-    {
-        $messages = [
-            'required' => 'This field is required.',
-        ];
-        Validator::make($request->all(), [
-            'majorDescription' => ['required'],
-        ], $messages)->validate();
+    // public function storeMajor(Request $request)
+    // {
+    //     $messages = [
+    //         'required' => 'This field is required.',
+    //     ];
+    //     Validator::make($request->all(), [
+    //         'majorDescription' => ['required'],
+    //     ], $messages)->validate();
 
-        if (auth()->id()) {
-            foreach ($request->setup as $major) {
+    //     if (auth()->id()) {
+    //         foreach ($request->setup as $major) {
+    //             $user = new MajorInputModel();
+    //             $user->majorDescription = $major['majorDescription'];
+    //             $user->save();
+    //         }
+    //         return redirect('/part-one')->with('message', 'Successfully added.');
+    //     }
+    // }
+
+    public function storeMajor(Request $request)
+        {
+            $messages = [
+                'required' => 'This field is required.',
+            ];
+
+            foreach ($request->setup as $key => $major) {
+                $validator = Validator::make($major, [
+                    'majorDescription' => ['required'],
+                ], $messages);
+
+                if ($validator->fails()) {
+                    // Handle the validation errors here, such as returning an error response or redirecting back with errors.
+                    return back()->withErrors($validator)->withInput();
+                }
+
                 $user = new MajorInputModel();
                 $user->majorDescription = $major['majorDescription'];
                 $user->save();
             }
+
             return redirect('/part-one')->with('message', 'Successfully added.');
         }
-    }
+
 
     public function storeStratConcern(Request $request)
     {
@@ -189,5 +215,8 @@ class OrganizationProfileController extends Controller
         }
     }
 
-    
+    public function getMajorInput(){
+        $query = MajorInputModel::get();
+        return $query;
+    }
 }

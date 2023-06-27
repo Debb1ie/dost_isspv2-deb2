@@ -69,6 +69,7 @@ Route::middleware([
         Route::post('/store-stratConcern', [OrganizationProfileController::class,"storeStratConcern"]);
 
         Route::get('get-strategic-concerns',[OrganizationProfileController::class,'getStrategicConcerns']);
+        Route::get('get-major',[OrganizationProfileController::class,'getMajorInput']);
 
         // Part 2
         Route::get('/part-two', [IsStrategyController::class, "index"])->name('part-two');
