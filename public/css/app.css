@@ -1064,6 +1064,9 @@ select {
 .m-5 {
   margin: 1.25rem;
 }
+.m-8 {
+  margin: 2rem;
+}
 .mx-1 {
   margin-left: 0.25rem;
   margin-right: 0.25rem;
@@ -1104,6 +1107,14 @@ select {
   margin-top: 1rem;
   margin-bottom: 1rem;
 }
+.my-5 {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.mx-10 {
+  margin-left: 2.5rem;
+  margin-right: 2.5rem;
+}
 .-mb-1 {
   margin-bottom: -0.25rem;
 }
@@ -1131,8 +1142,8 @@ select {
 .mb-1 {
   margin-bottom: 0.25rem;
 }
-.mb-2 {
-  margin-bottom: 0.5rem;
+.mb-10 {
+  margin-bottom: 2.5rem;
 }
 .mb-3 {
   margin-bottom: 0.75rem;
@@ -1157,9 +1168,6 @@ select {
 }
 .ml-12 {
   margin-left: 3rem;
-}
-.ml-14 {
-  margin-left: 3.5rem;
 }
 .ml-2 {
   margin-left: 0.5rem;
@@ -1193,9 +1201,6 @@ select {
 }
 .mr-3 {
   margin-right: 0.75rem;
-}
-.mr-36 {
-  margin-right: 9rem;
 }
 .mr-4 {
   margin-right: 1rem;
@@ -1239,8 +1244,11 @@ select {
 .mt-8 {
   margin-top: 2rem;
 }
-.mb-10 {
-  margin-bottom: 2.5rem;
+.ml-10 {
+  margin-left: 2.5rem;
+}
+.ml-9 {
+  margin-left: 2.25rem;
 }
 .block {
   display: block;
@@ -1290,6 +1298,9 @@ select {
 .h-24 {
   height: 6rem;
 }
+.h-3 {
+  height: 0.75rem;
+}
 .h-4 {
   height: 1rem;
 }
@@ -1319,6 +1330,9 @@ select {
 }
 .h-screen {
   height: 100vh;
+}
+.h-2 {
+  height: 0.5rem;
 }
 .min-h-screen {
   min-height: 100vh;
@@ -1350,6 +1364,9 @@ select {
 .w-24 {
   width: 6rem;
 }
+.w-3 {
+  width: 0.75rem;
+}
 .w-3\/12 {
   width: 25%;
 }
@@ -1362,17 +1379,14 @@ select {
 .w-4 {
   width: 1rem;
 }
-.w-4\/12 {
-  width: 33.333333%;
-}
-.w-4\/6 {
-  width: 66.666667%;
-}
 .w-48 {
   width: 12rem;
 }
 .w-5 {
   width: 1.25rem;
+}
+.w-56 {
+  width: 14rem;
 }
 .w-6 {
   width: 1.5rem;
@@ -1400,6 +1414,9 @@ select {
 }
 .w-full {
   width: 100%;
+}
+.w-2 {
+  width: 0.5rem;
 }
 .min-w-0 {
   min-width: 0px;
@@ -1649,18 +1666,11 @@ select {
 .border-t {
   border-top-width: 1px;
 }
-.border-t-2 {
-  border-top-width: 2px;
-}
 .border-t-4 {
   border-top-width: 4px;
 }
 .border-dotted {
   border-style: dotted;
-}
-.border-black {
-  --tw-border-opacity: 1;
-  border-color: rgb(0 0 0 / var(--tw-border-opacity));
 }
 .border-blue-700 {
   --tw-border-opacity: 1;
@@ -1700,10 +1710,6 @@ select {
 .border-white {
   --tw-border-opacity: 1;
   border-color: rgb(255 255 255 / var(--tw-border-opacity));
-}
-.border-gray-700 {
-  --tw-border-opacity: 1;
-  border-color: rgb(55 65 81 / var(--tw-border-opacity));
 }
 .bg-blue-500 {
   --tw-bg-opacity: 1;
@@ -1873,9 +1879,17 @@ select {
   padding-left: 2.5rem;
   padding-right: 2.5rem;
 }
+.px-16 {
+  padding-left: 4rem;
+  padding-right: 4rem;
+}
 .px-2 {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
+}
+.px-20 {
+  padding-left: 5rem;
+  padding-right: 5rem;
 }
 .px-3 {
   padding-left: 0.75rem;
@@ -1900,6 +1914,10 @@ select {
 .px-7 {
   padding-left: 1.75rem;
   padding-right: 1.75rem;
+}
+.px-8 {
+  padding-left: 2rem;
+  padding-right: 2rem;
 }
 .py-1 {
   padding-top: 0.25rem;
@@ -1959,6 +1977,9 @@ select {
 .pb-5 {
   padding-bottom: 1.25rem;
 }
+.pb-8 {
+  padding-bottom: 2rem;
+}
 .pl-0 {
   padding-left: 0px;
 }
@@ -1970,9 +1991,6 @@ select {
 }
 .pl-14 {
   padding-left: 3.5rem;
-}
-.pl-16 {
-  padding-left: 4rem;
 }
 .pl-2 {
   padding-left: 0.5rem;
@@ -2025,9 +2043,6 @@ select {
 .pt-8 {
   padding-top: 2rem;
 }
-.pb-8 {
-  padding-bottom: 2rem;
-}
 .text-left {
   text-align: left;
 }
@@ -2045,6 +2060,9 @@ select {
 }
 .indent-3\.5 {
   text-indent: 0.875rem;
+}
+.align-middle {
+  vertical-align: middle;
 }
 .align-text-top {
   vertical-align: text-top;
@@ -2606,6 +2624,10 @@ select {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(239 68 68 / var(--tw-ring-opacity));
 }
+.focus\:ring-blue-500:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(59 130 246 / var(--tw-ring-opacity));
+}
 .focus\:ring-offset-2:focus {
   --tw-ring-offset-width: 2px;
 }
@@ -2802,6 +2824,10 @@ select {
     --tw-ring-color: rgb(255 255 255 / 0.05);
   }
 
+  .dark\:ring-offset-gray-800 {
+    --tw-ring-offset-color: #1f2937;
+  }
+
   .dark\:hover\:border-gray-600:hover {
     --tw-border-opacity: 1;
     border-color: rgb(75 85 99 / var(--tw-border-opacity));
@@ -2925,6 +2951,11 @@ select {
   .dark\:focus\:ring-indigo-600:focus {
     --tw-ring-opacity: 1;
     --tw-ring-color: rgb(79 70 229 / var(--tw-ring-opacity));
+  }
+
+  .dark\:focus\:ring-blue-600:focus {
+    --tw-ring-opacity: 1;
+    --tw-ring-color: rgb(37 99 235 / var(--tw-ring-opacity));
   }
 
   .dark\:focus\:ring-offset-gray-800:focus {
