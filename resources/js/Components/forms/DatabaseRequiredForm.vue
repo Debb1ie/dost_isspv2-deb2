@@ -39,7 +39,7 @@
 
                 <div class="m-5 text-gray-700">
                     <form @submit.prevent="submit">
-                        <div class="border-b border-gray-400  ">
+                        <div class="border-b border-gray-400">
                             <!-- <div class="m-5">
                                 <p class="font-bold">
                                     Information System(s) Served
@@ -104,7 +104,7 @@
                                 <TextAreaInput
                                     id="legal-basis"
                                     type="text"
-                                    class="mt-1 block w-11/12 border-1 border-gray-300 bg-white "
+                                    class="mt-1 block w-11/12 border-1 border-gray-300 bg-white"
                                     required
                                 />
                             </div>
@@ -252,7 +252,10 @@
             <colgroup span="2"></colgroup>
             <colgroup span="2"></colgroup>
             <thead class="border mx-5 text-white bg-blue-900">
-                <tr class="border mx-5 p-3 text-white">
+                <tr
+                   
+                    class="border mx-5 p-3 text-white"
+                >
                     <th
                         rowspan="2"
                         scope="col"
@@ -368,13 +371,58 @@
             </tbody>
         </table>
 
-        <div class="m-5 pb-5 text-gray-700 flex justify-between">
-            <div>Showing 1 to 1 of 1 entries</div>
-            <div>
-                <button class="mx-5 border-2 bg-gray-200">Previous</button>
-                <button class="mx-5 border-2 bg-gray-200">Next</button>
-            </div>
-        </div>
+        <!-- <div class="mt-6 flex justify-between p-5">
+            <p class="text-center ml-6">
+                Showing
+                {{
+                    Math.min(
+                        paginatedData.length,
+                        pageSize * (currentPage - 1) + 1
+                    )
+                }}
+                to
+                {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
+                {{ paginatedData.length }} entries
+            </p>
+            <nav>
+                <ul class="pagination">
+                    <div class="flex justify-end px-6">
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === 1 }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="prevPage"
+                                >Previous</a
+                            >
+                        </li>
+                        <li
+                            class="page-item"
+                            v-for="pageNumber in totalPages"
+                            :key="pageNumber"
+                            :class="{ active: pageNumber === currentPage }"
+                        >
+                            <a
+                                class="page-link bg-blue-600 text-white p-2 border-black border cursor-pointer"
+                                @click="changePage(pageNumber)"
+                                >{{ pageNumber }}</a
+                            >
+                        </li>
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === totalPages }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="nextPage"
+                                >Next</a
+                            >
+                        </li>
+                    </div>
+                </ul>
+            </nav>
+        </div> -->
     </div>
 </template>
 <script>
@@ -395,9 +443,39 @@ export default {
     data() {
         return {
             isOpen: false,
+            // pageSize: 10, // Number of rows per page
+            // currentPage: 1, // Current page number
         };
     },
+    // computed: {
+    //     isSelectDisabled() {
+    //         return this.form.calendar === "";
+    //     },
+
+    //     totalPages() {
+    //         return Math.ceil(this.tableData.length / this.pageSize);
+    //     },
+    //     paginatedData() {
+    //         const startIndex = (this.currentPage - 1) * this.pageSize;
+    //         const endIndex = startIndex + this.pageSize;
+    //         return this.tableData.slice(startIndex, endIndex);
+    //     },
+    // },
     methods: {
+        // changePage(pageNumber) {
+        //     this.currentPage = pageNumber;
+        // },
+        // prevPage() {
+        //     if (this.currentPage > 1) {
+        //         this.currentPage--;
+        //     }
+        // },
+        // nextPage() {
+        //     if (this.currentPage < this.totalPages) {
+        //         this.currentPage++;
+        //     }
+        // },
+
         openModal: function (value) {
             this.isOpen = value;
         },
