@@ -163,7 +163,7 @@
                     <div class="bg-white text-sm">
                         <div class="flex justify-left px-10 gap-5 py-8">
                             <div class="">
-                                <span class="flex flex-row mt-2 mx-5">
+                                <span class="flex flex-row mx-5">
                                     <InputLabel
                                         for="status"
                                         value="Status"
@@ -187,7 +187,7 @@
                             </div>
 
                             <div>
-                                <span class="flex flex-row mt-2 mx-5">
+                                <span class="flex flex-row mx-5">
                                     <InputLabel
                                         for="calendar"
                                         value="Calendar Year"

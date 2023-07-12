@@ -18,7 +18,7 @@
                                                 icon="fa-solid fa-file-lines"
                                                 class="text-xl"
                                     />
-                                    ICT Deployment
+                                    Internal ICT Projects
                                 </p>
                             </li>
                             <li class="mr-0.5 rounded-t-lg bg-gray-200">
@@ -30,7 +30,19 @@
                                                 icon="fa-solid fa-people-line"
                                                 class="text-xl"
                                     />
-                                    ICT Organizational Structure
+                                    Cross-Agency ICT Projects
+                                </a>
+                            </li>
+                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                                <a
+                                    :class="activeClassTab(2)"
+                                    @click="setPageOnClick(2)"
+                                >
+                                    <font-awesome-icon
+                                                icon="fa-solid fa-people-line"
+                                                class="text-xl"
+                                    />
+                                    Perfomance Measurement Framework
                                 </a>
                             </li>
                         </ul>
@@ -42,7 +54,10 @@
                 <ICTDeploymentForm />
             </div>
             <div v-if="tabPage === 1">
-                <ICTOrganizationalStructureForm />
+                <CrossICTProject />
+            </div>
+            <div v-if="tabPage === 2">
+                <PmfForm />
             </div>
             </div>
     </SystemLayout>
@@ -58,7 +73,9 @@ import PrimaryButton from "../Components/PrimaryButton.vue";
 import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
 import ICTDeploymentForm from "../Components/forms/ICTDeploymentForm.vue";
+import PmfForm from "../Components/forms/PmfForm.vue";
 import ICTOrganizationalStructureForm from "../Components/forms/ICTOrganizationalStructureForm.vue";
+import CrossICTProject from "../Components/forms/CrossICTProject.vue";
 
 export default {
     components: {
@@ -72,7 +89,9 @@ export default {
         SecondaryButton,
         TextAreaInput,
         ICTDeploymentForm,
-        ICTOrganizationalStructureForm
+        ICTOrganizationalStructureForm,
+        PmfForm,
+        CrossICTProject,
     },
     props: ["data", "errors"],
     data() {

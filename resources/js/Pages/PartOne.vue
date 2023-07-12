@@ -52,7 +52,7 @@
                                     :class="activeClassTab(2)"
                                     @click="setPageOnClick(2)"
                                 >
-                                    <font-awesome-icon icon="fa-solid fa-computer-mouse"
+                                    <font-awesome-icon icon="fa-solid fa-people-group"
                                                        class="text-xl"
                                     />
                                     Agency Environment

@@ -88,13 +88,27 @@ Route::middleware([
         Route::post('/store-database', [IsStrategyController::class,"storeDatabase"]);
 
         Route::get('get-infosystem',[IsStrategyController::class,'getInfoSystem']);
+        Route::get('get-database',[IsStrategyController::class,'getDatabase']);
 
         //part 3
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
-        
         Route::get('/store-ict', [IctProjectController::class, "storeICTStruct"])->name('store-ict');
         Route::post('/store-ict', [IctProjectController::class,"storeICTStruct"]);
 
+        Route::get('/store-internal', [IctProjectController::class, "storeInternalICT"])->name('store-internal');
+        Route::post('/store-internal', [IctProjectController::class,"storeInternalICT"]);
+
+        Route::get('/store-cross-agency', [IctProjectController::class, "storeCrossAgency"])->name('store-cross-agency');
+        Route::post('/store-cross-agency', [IctProjectController::class,"storeCrossAgency"]);
+        
+        Route::get('/store-deliverables', [IctProjectController::class, "storeDeliverablesICT"])->name('store-deliverables');
+        Route::post('/store-deliverables', [IctProjectController::class,"storeDeliverablesICT"]);
+
+        Route::get('/store-cross-deliverables', [IctProjectController::class, "storeAgencyDeliverables"])->name('store-cross-deliverables');
+        Route::post('/store-cross-deliverables', [IctProjectController::class,"storeAgencyDeliverables"]);
+
+        Route::get('get-internal',[IctProjectController::class,'getInternal']);
+        Route::get('get-cross',[IctProjectController::class,'getCrossAgency']);
         //part 4
         Route::get('/part-four', [LibraryController::class, "partFourPage"])->name('part-four');
 

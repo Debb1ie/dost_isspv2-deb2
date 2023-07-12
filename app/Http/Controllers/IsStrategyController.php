@@ -24,11 +24,13 @@ class IsStrategyController extends Controller
         ];
         Validator::make($request->all(), [
             'conceptual_diagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'conceptDesc' => 'required'
         ], $messages)->validate();
 
         if (auth()->id()) {
             $user = new conceptualFrameworkModel();
             $user->conceptual_diagram = $request->file('conceptual_diagram')->getClientOriginalName();
+            $user->conceptual_descript = $request->conceptDesc;
             $user->save();
             return redirect('/part-two')->with('message', 'Successfully added.');
         }
@@ -41,11 +43,13 @@ class IsStrategyController extends Controller
         ];
         Validator::make($request->all(), [
             'network_layout' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'networkDesc' => 'required'
         ], $messages)->validate();
 
         if (auth()->id()) {
             $user = new conceptualNetworkModel();
             $user->network_layout = $request->file('network_layout')->getClientOriginalName();
+            $user->network_descript = $request->networkDesc;
             $user->save();
             return redirect('/part-two')->with('message', 'Successfully added.');
         }
@@ -99,22 +103,17 @@ class IsStrategyController extends Controller
         ];
         Validator::make($request->all(), [
             'dbname' => ['required'],
-            'status' => ['required'],
-            'info_system_serve' => ['required'],
+            'description' => ['required'],
             'data_archiving' => ['required'],
-            'users' => ['required'],
-            'owner' => ['required'],
-
+            'information_id' => ['required'],
         ], $messages)->validate();
 
         if (auth()->id()) {
             $user = new databaseModel();
             $user->dbname = $request->dbname;
-            $user->status = $request->status;
-            $user->info_system_serve = $request->info_system_serve;
+            $user->description = $request->description;
             $user->data_archiving = $request->data_archiving;
-            $user->users = $request->users;
-            $user->owner = $request->owner;
+            $user->information_id = $request->information_id;
             $user->save();
             return redirect('/part-two')->with('message', 'Successfully added.');
         }
@@ -123,4 +122,18 @@ class IsStrategyController extends Controller
         $query = informationSystemModel::get();
         return $query;
     }
+
+    public function getDatabase()
+        {
+            try {
+                $query = databaseModel::join('information_system', 'is_strategy_database.information_id', '=', 'information_system.information_system_id')
+                    ->get();
+
+                return $query;
+            } catch (\Exception $e) {
+                // Display the error message
+                return $e->getMessage();
+            }
+        }
+
 }

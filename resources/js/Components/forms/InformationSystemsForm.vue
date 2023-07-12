@@ -21,7 +21,7 @@
                         <p
                             class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between"
                         >
-                            Proposed Information System
+                            PROPOSED INFORMATION SYSTEM
                             <button @click="closeModal()">
                                 <div>
                                     <font-awesome-icon
@@ -36,7 +36,7 @@
 
                     <i>
                         <p
-                            class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 mt-5 flex justify-evenly"
+                            class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 flex justify-evenly"
                         >
                             Fill-in Instructions:<br />
                             Fill out this form as many as there are ISs,
@@ -70,37 +70,74 @@
                     <form @submit.prevent="submit">
                         <div class="border-b border-gray-400">
                             <div class="m-3">
-                                <div class="flex justify-between">
+                                <!-- <div class="flex justify-between">
                                     <p class="font-bold">
                                         Name of Information System
                                         <span class="text-red-700">*</span>
                                     </p>
-                                    <p class="font-bold mr-36">
-                                        Implementation Schedule
+                                    <p class="font-bold">
+                                        Sub-System
                                         <span class="text-red-700">*</span>
                                     </p>
-                                </div>
-                                <div class="mt-0 flex items-center">
-                                    <TextAreaInput
-                                        id="name_info_system"
-                                        type="text"
-                                        class="my-1 block w-4/6 h-10"
-                                        required
-                                        v-model="form.name_info_system"
-                                    />
-                                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                                    <Stepper />
-                                    <button>
-                                        <font-awesome-icon
-                                            icon="fa-solid fa-circle-plus"
-                                            class="bg-green-500 p-1 rounded-full"
-                                            style="color: #ffffff"
+                                    <p class="font-bold ">
+                                        Parent Information System
+                                        <span class="text-red-700">*</span>
+                                    </p>
+
+                                </div> -->
+                                <div class="mt-0 flex items-center gap-5">
+                                    <div>
+                                        <p class="font-bold">
+                                            Name of Information System
+                                            <span class="text-red-700">*</span>
+                                            <span class="ml-9 ">
+                                                <input
+                                                    id="checked-checkbox"
+                                                    type="checkbox"
+                                                    value=""
+                                                    class="rounded-full w-4 h-4 mb-1 mr-2 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                                />
+                                                <label for="web-based" class=""
+                                                    >Sub System</label
+                                                >
+                                            </span>
+                                        </p>
+                                        <TextAreaInput
+                                            id="name_info_system"
+                                            type="text"
+                                            class="my-1 block h-10 border border-gray-300"
+                                            style="width: 35.5rem"
+                                            required
+                                            v-model="form.name_info_system"
                                         />
-                                    </button>
+                                    </div>
+
+                                    <div>
+                                        <p class="font-bold">
+                                            Parent Information System
+                                            <span class="text-red-700">*</span>
+                                        </p>
+
+                                        <select
+                                            name="calendar"
+                                            id="calendar"
+                                            style="width: 23rem"
+                                            class="bg-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
+                                            disabled
+                                            v-model="form.calendar"
+                                        >
+                                            <option value="For Enhancement">
+                                                For Enhancement
+                                            </option>
+                                            <option value="For Development">
+                                                For Development
+                                            </option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="m-3">
+                            <!-- <div class="m-3">
                                 <p class="font-bold">
                                     Name of Sub-System
                                     <span class="text-red-700">*</span>
@@ -114,9 +151,8 @@
                                         required
                                         v-model="form.name_sub_system"
                                     />
-                                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                 </div>
-                            </div>
+                            </div> -->
 
                             <div class="m-3">
                                 <p class="font-bold">
@@ -127,122 +163,181 @@
                                     <TextAreaInput
                                         id="description"
                                         type="text"
-                                        class="my-1 block w-full h-14"
+                                        class="my-1 block w-full h-14 border-gray-300"
                                         required
                                         v-model="form.description"
                                     />
-                                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                 </div>
                             </div>
                             <div class="m-3">
-                                <div class="flex justify-between mb-2">
-                                    <p class="font-bold">
-                                        Status
-                                        <span class="text-red-700">*</span>
-                                    </p>
-                                    <p class="pl-16 ml-14 font-bold">
-                                        Development Strategy
-                                        <span class="text-red-700">*</span>
-                                    </p>
-                                    <p class="pr-4 mr-10 font-bold">
-                                        Computing Scheme
-                                        <span class="text-red-700">*</span>
-                                    </p>
-                                </div>
                                 <div class="flex justify-between">
-                                    <select
-                                        name="status"
-                                        id="status"
-                                        class="block w-4/12"
-                                        v-model="form.status"
-                                    >
-                                        <option value="For Enhancement">
-                                            For Enhancement
-                                        </option>
-                                        <option value="For Development">
-                                            For Development
-                                        </option>
-                                    </select>
+                                    <div>
+                                        <p class="font-bold my-1">
+                                            Status
+                                            <span class="text-red-700">*</span>
+                                        </p>
+                                        <select
+                                            name="status"
+                                            id="status"
+                                            class="block w-56 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
+                                            v-model="form.status"
+                                        >
+                                            <option value="For Enhancement">
+                                                For Enhancement
+                                            </option>
+                                            <option value="For Development">
+                                                For Development
+                                            </option>
+                                        </select>
+                                    </div>
 
-                                    <select
-                                        name="dev_strategy"
-                                        id="dev_strategy"
-                                        class="mx-2 block w-4/12"
-                                        v-model="form.dev_strategy"
-                                    >
-                                           <option value="In-house">
-                                            In-house
-                                        </option>
-                                        <option value="Outsourced">
-                                            Outsourced
-                                        </option>
-                                    </select>
+                                    <div>
+                                        <p class="font-bold my-1">
+                                            Status Color Picker
+                                            <span class="text-red-700">*</span>
+                                        </p>
 
-                                    <select
-                                        name="com_scheme"
-                                        id="com_scheme"
-                                        class="block w-4/12"
-                                        v-model="form.com_scheme"
-                                    >
-                                        <option value="Web-based">
-                                            Web-based
-                                        </option>
-                                        <option value="Client-Server">
-                                            Client-Server
-                                        </option>
-                                    </select>
+                                        <div
+                                            class="border-2 border-gray-300 flex justify-between shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                        >
+                                            <input type="text" class="border-none">
+                                            <span
+                                                class="color-picker-icon mt-2 mr-2"
+                                                @click="openColorPicker"
+                                            >
+                                                <font-awesome-icon
+                                                    icon="fa-solid fa-pen-nib"
+                                                    class="text-lg"
+                                                />
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p class="font-bold my-1">
+                                            Development Strategy
+                                            <span class="text-red-700">*</span>
+                                        </p>
+                                        <select
+                                            name="dev_strategy"
+                                            id="dev_strategy"
+                                            class="block w-56 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
+                                            v-model="form.dev_strategy"
+                                        >
+                                            <option value="In-house">
+                                                In-house
+                                            </option>
+                                            <option value="Outsourced">
+                                                Outsourced
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <p class="font-bold my-1">
+                                            Computing Scheme
+                                            <span class="text-red-700">*</span>
+                                        </p>
+                                        <div
+                                            class="flex flex-row gap-4 align-middle justify-center my-3"
+                                        >
+                                            <div class="">
+                                                <input
+                                                    type="radio"
+                                                    class="h-3 w-3 mb-1"
+                                                    name="com_scheme"
+                                                    id="com_scheme"
+                                                    value="Web Based"
+                                                />
+                                                <label for="web-based" class="">
+                                                    Web Based</label
+                                                >
+                                            </div>
+                                            <div class="">
+                                                <input
+                                                    type="radio"
+                                                    class="h-3 w-3 mb-1"
+                                                    name="com_scheme"
+                                                    id="com_scheme"
+                                                    value="Client Server"
+                                                />
+                                                <label
+                                                    for="client-server"
+                                                    class=""
+                                                >
+                                                    Client Server</label
+                                                >
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="m-3">
-                                <p class="font-bold">
-                                    Internal Users
-                                    <span class="text-red-700">*</span>
-                                </p>
-                                <div class="mt-0 flex justify-between">
-                                    <TextAreaInput
-                                        id="internal_user"
-                                        type="text"
-                                        class="my-1 block w-full h-10"
-                                        required
-                                        v-model="form.internal_user"
-                                    />
-                                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+
+                            <div class="flex justify-between">
+                                <div class="m-3">
+                                    <p class="font-bold">
+                                        Internal Users
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-0 flex justify-between">
+                                        <TextAreaInput
+                                            id="internal_user"
+                                            type="text"
+                                            class="my-1 block w-72 h-10 border-gray-300"
+                                            required
+                                            v-model="form.internal_user"
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="m-3">
-                                <p class="font-bold">
-                                    External Users
-                                    <span class="text-red-700">*</span>
-                                </p>
-                                <div class="mt-0 flex justify-between">
-                                    <TextAreaInput
-                                        id="external_user"
-                                        type="text"
-                                        class="my-1 block w-full h-10"
-                                        required
-                                        v-model="form.external_user"
-                                    />
-                                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                <div class="m-3">
+                                    <p class="font-bold">
+                                        External Users
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-0 flex justify-between">
+                                        <TextAreaInput
+                                            id="external_user"
+                                            type="text"
+                                            class="my-1 block w-72 h-10 border-gray-300"
+                                            required
+                                            v-model="form.external_user"
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="m-3">
-                                <p class="font-bold">
-                                    Owners <span class="text-red-700">*</span>
-                                </p>
-                                <div class="mt-0 flex justify-between">
-                                    <TextAreaInput
-                                        id="owners"
-                                        type="text"
-                                        class="my-1 mb-3 block w-full h-10"
-                                        required
-                                        v-model="form.owners"
-                                    />
-                                    <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                <div class="m-3">
+                                    <p class="font-bold">
+                                        Owners
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-0 flex justify-between">
+                                        <TextAreaInput
+                                            id="owners"
+                                            type="text"
+                                            class="my-1 mb-3 block w-72 h-10 border-gray-300"
+                                            required
+                                            v-model="form.owners"
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-5 flex flex-row justify-end">
-                            <div class="flex flex-row gap-3" v-show="!editMode">
+
+                        <div class="mt-5 flex flex-row justify-between">
+                            <div>
+                                <p class="font-bold">
+                                    Implementation Schedule
+                                    <span class="text-red-700">*</span>
+                                </p>
+                                <Stepper />
+                            </div>
+
+                            <div
+                                class="flex flex-row gap-3 my-5"
+                                v-show="!editMode"
+                            >
                                 <SecondaryButton @click="closeModal()"
                                     >Cancel</SecondaryButton
                                 >
@@ -324,54 +419,95 @@
         </div>
 
         <table class="table-auto border m-5 border-collapse">
+            <col />
+            <colgroup span="2"></colgroup>
+            <colgroup span="2"></colgroup>
             <thead class="border mx-5 text-white bg-blue-900">
-                <tr class="border mx-5 p-3 text-left text-white">
-                    <td class="mx-5 p-3 text-left text-white">
-                        <b>Name of IS / Sub-System</b>
-                    </td>
-                    <td class="mx-5 p-3 text-left text-white"><b>Status</b></td>
-                    <td class="mx-5 p-3 text-left text-white">
-                        <b>Development Strategy</b>
-                    </td>
-                    <td class="mx-5 p-3 text-left text-white">
-                        <b>Computing Scheme</b>
-                    </td>
-                    <td class="mx-5 p-3 text-left text-white"><b>Users</b></td>
-                    <td class="mx-5 p-3 text-left text-white"><b>Owner</b></td>
-                    <td class="mx-5 p-3 text-left text-white"><b>Action</b></td>
+                <tr class="border mx-5 p-3 text-white">
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-20 text-center"
+                    >
+                        NAME OF IS/SUB-SYSTEM
+                    </th>
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-16"
+                    >
+                        DESCRIPTION
+                    </th>
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-10"
+                    >
+                        STATUS
+                    </th>
+
+                    <!-- <td rowspan="2"></td> -->
+                    <th
+                        colspan="2"
+                        scope="colgroup"
+                        class="border-r-2 border-white px-5"
+                    >
+                        USERS
+                    </th>
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-8"
+                    >
+                        OWNER
+                    </th>
+                    <th
+                        rowspan="2"
+                        scope="col"
+                        class="border-r-2 border-white px-8"
+                    >
+                        ACTION
+                    </th>
+                </tr>
+                <tr>
+                    <th scope="col" class="border-r-2 border-white p-2">
+                        INTERNAL
+                    </th>
+                    <th scope="col" class="border-r-2 border-white p-2">
+                        EXTERNAL
+                    </th>
                 </tr>
             </thead>
             <tbody>
                 <tr
-                    class="border-2 mx-5 text-left align-text-top"
+                    class="mx-5 text-left"
                     v-for="row in tableData"
                     :key="row.id"
                 >
-                    <td
-                        class="border-2 mx-5 px-5 pb-5 text-left align-text-top"
-                    >
+                    <td class="mx-5 px-5 text-left">
                         {{ row.name_info_system }}
                         {{ row.name_sub_system }}
                     </td>
-                    <td class="border-2 mx-5 px-5 text-left align-text-top">
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.description }}
+                    </td>
+                    <td class="mx-5 px-5 text-left">
                         {{ row.status }}
                     </td>
-                    <td class="border-2 mx-5 px-5 text-left align-text-top">
-                        {{ row.dev_strategy }}
-                    </td>
-                    <td class="border-2 mx-5 px-5 text-left align-text-top">
-                        {{ row.com_scheme }}
-                    </td>
-                    <td class="border-2 mx-5 px-5 text-left align-text-top">
+
+                    <td class="mx-5 px-5 text-left">
                         {{ row.internal_user }}
                     </td>
-                    <td class="border-2 mx-5 px-5 text-left align-text-top">
+
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.external_user }}
+                    </td>
+                    <td class="mx-5 px-5 text-left">
                         {{ row.owners }}
                     </td>
-                    <td class="mx-5 px-5 text-left align-text-top">
-                        <div
-                            class="flex flex-row justify-between p-5 align-text-top"
-                        >
+
+                    <td class="mx-5 px-5 text-left">
+                        <div class="flex flex-row justify-between p-5">
                             <button type="button" @click="edit(row)">
                                 <div class="flex flex-row items-center gap-2">
                                     <font-awesome-icon
@@ -412,6 +548,7 @@ import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import Stepper from "../Stepper.vue";
+// import verte from "verte";
 
 export default {
     components: {
@@ -421,6 +558,7 @@ export default {
         TextAreaInput,
         Modal,
         Stepper,
+        // verte,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -441,10 +579,26 @@ export default {
                 internal_user: "",
                 external_user: "",
                 owners: "",
+                calendar: "",
             },
+            selectedColor: "#000000", // Initial color value
         };
     },
+    computed: {
+        isSelectDisabled() {
+            return this.form.calendar === "";
+        },
+    },
+
     methods: {
+        handleCheckboxChange(event) {
+            if (event.target.checked) {
+                this.form.calendar = ""; // Reset the select value
+            }
+        },
+        updateColor(event) {
+            this.selectedColor = event.target.value;
+        },
         getInfoSystem: function () {
             axios
                 .get("http://127.0.0.1:8000/get-infosystem")
@@ -514,3 +668,5 @@ export default {
     },
 };
 </script>
+
+

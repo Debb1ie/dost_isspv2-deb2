@@ -12,11 +12,9 @@ class databaseModel extends Model
     protected $primaryKey = 'databaseID';
     protected $fillable = [
         'dbname',
-        'status',
-        'info_system_serve',
+        'description',
         'data_archiving',
-        'users',
-        'owner',
+        'information_id',
     ];
     public $timestamps = false;
 }

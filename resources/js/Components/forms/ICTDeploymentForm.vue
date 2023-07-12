@@ -1,10 +1,11 @@
 <template>
     <Modal :show="isOpen">
+
         <div class="">
             <div>
                 <div>
                     <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
-                        ICT Project
+                        INTERNAL ICT PROJECTS
                         <button
                             @click="closeModal()">
                             <div>
@@ -16,52 +17,136 @@
                             </div>
                         </button>
                     </p>
-                </div>
-                <div>
-                    <p class="p-5">
-                        Type of ICT Project
-                        <span class="text-red-700">*</span>
-                        <span class="pl-14">
-                            <Checkbox
-                                type="checkbox"
-                                id="InternalICTProject"
-                                value="InternalICTProject"
-                                v-model="checkedValue"
-                                @click="setPageOnClick(0)"
+                    <i>
+                            <p
+                                class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5"
+                            >
+                                Fill-in Instructions:<br />
+                                - Write the name/title of the ICT project to be described.<br />
+                                - List specific objectives.<br />
+                                - Indication duration of project. <br />
+                                - List deliverables (e.g. for issuance, trainings to be conducted,
+                                covered ISs and DBs identified in IS strategy, infrastructure, etc.)
+                            </p>
+                        </i>
+                    <div class="m-5 text-gray-700">
+                        <form @submit.prevent="submit">
+                            <div class="">
+                                <div class="m-5">
+                                    <p class="font-bold">
+                                        Name/Title <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-2">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 block w-full"
+                                            required
+                                            v-model="form.internal_name"
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
+                                </div>
                                 
-                                :class="activeClassTab(0)"
-                                
-                            />
-                            <label for="InternalICTProject" class="pl-0 m-1">
-                                Internal ICT Project
-                            </label>
+                                <div class="m-5">
+                                    <p class="font-bold">
+                                        Objectives
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-2 flex justify-between">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 block w-full "
+                                            required
+                                            v-model="form.internal_objectives"
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
+                                </div>
+                                <div class="m-5">
+                                    <p class="font-bold">
+                                        Duration <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-2" >
+                                        <label for="from" class="pr-2">From: </label>
+                                        <input type="date" id="from"  name="from" class="shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" style="width: 25rem" v-model="form.internal_from" />
+                                        <label for="to" class="pl-12 pr-2">To: </label>
+                                        <input type="date" id="to"  name="to" class="shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" style="width: 25rem" v-model="form.internal_to" />
+                                    </div>
+                                </div>
+                                <div class="m-5">
+                                    <p class="font-bold">
+                                        Deliverables <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-2 flex justify-between" 
+                                        v-for="(item, index) in deliverables"
+                                        :key="item">
+                                        <TextAreaInput
+                                            id="legal-basis"
+                                            type="text"
+                                            class="my-1 block w-11/12 "
+                                            required
+                                            v-model="item.deliverables"
+                                        />
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                        <button>
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-circle-plus"
+                                                class="bg-green-500 p-1 mr-5 2xl rounded-full"
+                                                style="color: #ffffff"
+                                                @click="addRow"
+                                            />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="m-5">
+                                    <p class="font-bold">
+                                        Funding Source
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="mt-2 flex justify-between">
+                                        <select
+                                                class="w-full bg-gray-200"
+                                                v-model="form.funding_source_ID"
+                                            >
+                                                <option
+                                                    v-for="row in funding_source"
+                                                    :key="row.id"
+                                                    :value="row.funding_source_ID"
+                                                >
+                                                    {{ row.funding_code }}
+                                                </option>
+                                            </select>
+                                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
+                                    </div>
+                                </div>
+                            </div>
                             
-                        </span>
-                        <span class="pl-5">
-                            <Checkbox
-                                type="checkbox"
-                                id="Cross-Agency ICT Project"
-                                value="Cross-Agency ICT Project"
-                                v-model="checkedValue"
-                                @click="setPageOnClick(1)"
-                                :class="activeClassTab(1)"
-                                
-                            />
-                            <label for="InternalICTProject" class="pl-0 m-1">
-                                Cross-Agency ICT Project
-                            </label>         
-                        </span>
-                    </p>
+                        </form>
+                    </div>
                 </div>
-                
+            <div class="flex justify-end gap-2 p-5">
+                <SecondaryButton
+                    @click="
+                        closeModal();
+                    "
+                    >Cancel</SecondaryButton
+                >
+                <button
+                    type="submit"
+                    class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                    wire:click.prevent="storeInternalICT(); storeDeliverablesICT()"
+                    @click="
+                        save(form);
+                        save2(deliverables);
+                    "
+                >
+                    Save
+                </button>
             </div>
         </div>
-        <div class="" v-if="tabPage === 0">
-                <InternalICTModal />
-        </div>  
-        <div class="" v-if="tabPage === 1">
-                <CrossICTProject />
-        </div>  
+        </div>     
     </Modal>
 
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
@@ -90,31 +175,26 @@
                         <th class="mx-5 p-3 text-left">Objectives</th>
                         <th class="mx-5 p-3 text-left">Duration</th>
                         <th class="mx-5 p-3 text-left">Deliverables</th>
-                        <th class="mx-5 p-3 text-left">Agency(ies)</th>
-                        <th class="mx-5 p-3 text-left">Total Cost</th>
+              
                         <th class="mx-5 p-3 text-left">Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
-                        <td class="mx-5 px-5 text-left align-text-top">Tax Computerization Project</td>
+                        <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200" 
+                        v-for="row in mergedTableData"
+                        :key="row.internal_ictID">
+                        <td class="mx-5 px-5 text-left align-text-top">{{ row.internal_name }}</td>
                         <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            <p>To establish an integrated tax system designed to provide a standard processing framework for the Bureau's 
-                                functions related to tax collection and administration
-                            </p>
+                            {{ row.internal_objectives }}
                         </td>
-                        <td class="mx-5 p-5 text-left align-text-top">2022-2024</td>
+                        <td class="mx-5 p-5 text-left align-text-top">{{ getYear(row.internal_from) }} - {{ getYear(row.internal_to) }}</td>
                         <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            <li>Integrated Tax System</li>
-                            <li>Integrated Tax Database</li>
+                            <ul style="list-style-type: disc; padding-left: 1em;">
+                                <li v-for="deliverable in row.deliverables" :key="deliverable.content">
+                                {{ deliverable.content }}
+                                </li>
+                            </ul>
                         </td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            &nbsp;
-                        </td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            942,500.75
-                        </td>
-                        
                         <td class="mx-5 px-5 text-left">
                             <div class="flex flex-row justify-between p-5 align-text-top">
                                 <button>
@@ -127,50 +207,6 @@
                                 </button>
                                 <button>
                                 <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                            </div>
-                        </td>
-                        </tr>
-                        <tr class="border mx-5 px-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
-                        <td class="mx-5 px-5 text-left align-text-top">Asset Information Management Program</td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            To establish a systematic, strategic and integrated revenue management system for assets-related transactions 
-                            for enhanced fiscal policy formulation and improved revenue collection.
-                        </td>
-                        <td class="mx-5 px-5 text-left align-text-top">2022-2023</td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            <li>
-                                Build-up of a taxpayer database management system of asset-related and other relevant 
-                                information from processed tax amnesty returns, SALNs, TPI, and other existing internal information
-                            </li>
-                            <li>
-                                Development of business intelligence solutions for administration and decision-making process
-                            </li>
-                        </td>
-                        <td class="mx-5 px-5 text-left align-text-top"> 
-                            <li>DOF</li>
-                            <li>DBM</li>
-                        </td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            1,028,317.00
-                        </td>
-                        <td class="mx-5 px-5 text-left align-text-top">
-                            <div class="flex flex-row justify-between p-5 align-text-top text-left">
-                                <button>
-                                <div class="flex flex-row justify-center items-center gap-2">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-pen"
-                                            class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                                <button>
-                                <div class="flex flex-row justify-center items-center gap-2">
                                         <font-awesome-icon 
                                             icon="fa-solid fa-trash-can"
                                             class="bg-red-500 p-1 m-2 rounded-full"
@@ -200,13 +236,13 @@
     
 </template>
 <script>
+import { reactive } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
-import InternalICTModal from "../forms/InternalICTModal.vue";
-import CrossICTProject from "../forms/CrossICTProject.vue";
+
 export default {
     components: {
         InputLabel,
@@ -214,32 +250,143 @@ export default {
         SecondaryButton,
         TextAreaInput,
         Modal,
-        InternalICTModal,
-        CrossICTProject,
+
     },
     props: ["data", "errors", "title"],
+    beforeMount() {
+        this.getFundingSource();
+        this.getInternal();
+    },
     data() {
         return {
-            isOpen:false,
+            isOpen: false,
             tabPage: 0,
+            funding_source: [],
+            internal_ict:[],
+            tableData: [],
+            form: {
+                internal_from: "",
+                internal_to: "",
+                internal_objectives: "",
+                internal_name: "",
+                funding_source_ID: "",
+            },
         }
     },
+    setup(){
+        const deliverables = reactive([
+            {deliverables: ""},
+        ])
+        const addRow = () =>{
+            deliverables.push({deliverables:""});
+        }
+        const removeRow1 = (index) =>{
+            if(deliverables.length > 1){
+                deliverables.splice(index,1)
+            }
+        };
+        return {
+            deliverables,
+            addRow,
+            removeRow1,
+        };
+    },
+    computed: {
+        mergedTableData() {
+            const mergedData = [];
+
+            const groupedData = this.tableData.reduce((result, row) => {
+            if (!result[row.internal_ictID]) {
+                result[row.internal_ictID] = {
+                internal_ictID: row.internal_ictID,
+                internal_name: row.internal_name,
+                internal_objectives: row.internal_objectives,
+                internal_from: row.internal_from,
+                internal_to: row.internal_to,
+                deliverables: []
+                };
+            }
+            result[row.internal_ictID].deliverables.push(row.deliverables);
+            return result;
+            }, {});
+
+            for (const internalICTID in groupedData) {
+            const mergedRow = groupedData[internalICTID];
+            mergedRow.deliverables = mergedRow.deliverables.map(deliverable => ({
+                content: deliverable
+            }));
+            mergedData.push(mergedRow);
+            }
+
+            return mergedData;
+        }
+    },
+
     methods: {
-        openModal: function(value){
-            this.isOpen=value;
+        getYear(date) {
+            return date.substring(0, 4);
+        },
+        getInternal: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-internal")
+                .then((res) => {
+                    this.tableData = res.data;
+                    console.log(this.tableData);
+                    console.log(res.data);
+                })
+                .catch();
+        },
+      
+        getFundingSource: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-funding")
+                .then((res) => {
+                    this.funding_source = res.data;
+                    console.log(this.tableData);
+                    console.log(res.data);
+                })
+                .catch();
+        },
+        
+        openModal: function(){
+            this.isOpen=true;
         },
         closeModal: function(){
             this.isOpen = false;
         },
-        activeClassTab(page) {
-            if (page === this.tabPage) {
-                return "inline-block p-2 text-blue-800 bg-blue-700 rounded-full active cursor-pointer";
-            }
-            return "inline-block p-2 border-blue-700 rounded-full hover:text-gray-600 hover:border-blue-300 cursor-pointer";
+        reset: function () {
+            this.form = {
+                internal_from: "",
+                internal_to: "",
+                internal_objectives: "",
+                internal_name: "",
+            };
         },
-        setPageOnClick: function (page = 0) {
-            this.tabPage = page;
+        save: function (data) {
+            this.$inertia.post("/store-internal", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.getInternal();                    
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
         },
+        save2: function(setup){
+            let test = { setup };
+            this.$inertia.post("/store-deliverables", test, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.getInternal();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        }
     },
 };
 </script>
