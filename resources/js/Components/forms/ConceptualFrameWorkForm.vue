@@ -3,7 +3,6 @@
         <div
             class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
             role="alert"
-           
             v-if="$page.props.flash.message"
         >
             <div class="flex">
@@ -96,6 +95,7 @@ export default {
         SecondaryButton,
         TextAreaInput,
         Modal,
+      
     },
     props: ["data", "errors", "title"],
     data() {
