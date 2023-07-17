@@ -31,7 +31,7 @@
                                     icon="fa-solid fa-desktop"
                                     class="text-xl"
                                 />
-                                Information Systems
+                                Detailed IS
                             </a>
                         </li>
                         <li class="mr-0.5 rounded-t-lg bg-gray-200">

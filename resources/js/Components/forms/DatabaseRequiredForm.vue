@@ -59,7 +59,7 @@
                                     Information System(s) Served
                                     <span class="text-red-700">*</span>
                                 </p>
-                                <select
+                                <!-- <select
                                     name="status"
                                     id="status"
                                     class="block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
@@ -72,7 +72,20 @@
                                     <option value="For Development">
                                         For Development
                                     </option>
-                                </select>
+                                </select> -->
+                                <select
+                                        id = "information_id"
+                                        class="w-full bg-gray-200"
+                                        v-model="form.information_id"
+                                    >
+                                        <option
+                                            v-for="row in information_system"
+                                            :key="row.id"
+                                            :value="row.information_system_id"
+                                        >
+                                            {{ row.name_info_system }}
+                                        </option>
+                                    </select>
                             </div>
 
                             <div class="m-8">
@@ -82,10 +95,11 @@
                                 </p>
                                 <div class="mt-2 flex justify-between">
                                     <TextAreaInput
-                                        id="legal-basis"
+                                        id="dbname"
                                         type="text"
                                         class="mt-1 block w-11/12 border-1 border-gray-300 bg-white"
                                         required
+                                        v-model="form.dbname"
                                     />
                                     <!-- <button>
                                         <font-awesome-icon
@@ -102,10 +116,11 @@
                                     <span class="text-red-700">*</span></span
                                 >
                                 <TextAreaInput
-                                    id="legal-basis"
+                                    id="description"
                                     type="text"
                                     class="mt-1 block w-11/12 border-1 border-gray-300 bg-white"
                                     required
+                                    v-model="form.description"
                                 />
                             </div>
 
@@ -116,25 +131,44 @@
                                 </p>
                                 <div class="mt-2 flex justify-between">
                                     <TextAreaInput
-                                        id="legal-basis"
+                                        id="data_archiving"
                                         type="text"
                                         class="mt-1 block w-11/12 border-1 border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                         required
+                                        v-model="form.data_archiving"
                                     />
                                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                 </div>
                             </div>
                         </div>
                         <div class="mt-5 flex flex-row justify-end">
-                            <div class="flex flex-row gap-3">
+                            <div
+                                class="flex flex-row gap-3 my-5"
+                                v-show="!editMode"
+                            >
                                 <SecondaryButton @click="closeModal()"
                                     >Cancel</SecondaryButton
                                 >
                                 <PrimaryButton
                                     type="submit"
                                     class="bg-blue-600"
+                                    wire:click.prevent="storeDatabase()"
+                                    @click="save(form)"
                                 >
                                     Save
+                                </PrimaryButton>
+                            </div>
+                            <div class="flex flex-row gap-3" v-show="editMode">
+                                <SecondaryButton @click="closeModal()"
+                                    >Cancel</SecondaryButton
+                                >
+                                <PrimaryButton
+                                    type="submit"
+                                    class="bg-blue-600"
+                                    wire:click.prevent="storeDatabase()"
+                                    @click="update(form)"
+                                >
+                                    Update
                                 </PrimaryButton>
                             </div>
                         </div>
@@ -318,14 +352,13 @@
                 </tr>
             </thead>
             <tbody>
-                <!-- <tr
+                <tr
                     class="mx-5 text-left"
                     v-for="row in tableData"
                     :key="row.id"
                 >
                     <td class="mx-5 px-5 text-left">
-                        {{ row.name_info_system }}
-                        {{ row.name_sub_system }}
+                        {{ row.dbname }}
                     </td>
                     <td class="mx-5 px-5 text-left">
                         {{ row.description }}
@@ -333,7 +366,9 @@
                     <td class="mx-5 px-5 text-left">
                         {{ row.status }}
                     </td>
-
+                    <td class="mx-5 px-5 text-left">
+                        {{ row.name_info_system }}
+                    </td>
                     <td class="mx-5 px-5 text-left">
                         {{ row.internal_user }}
                     </td>
@@ -367,7 +402,7 @@
                             </button>
                         </div>
                     </td>
-                </tr> -->
+                </tr>
             </tbody>
         </table>
 
@@ -440,11 +475,23 @@ export default {
         Modal,
     },
     props: ["data", "errors", "title"],
+    beforeMount() {
+        this.getInfoSystem();
+        this.getDatabase();
+    },
     data() {
         return {
+            editMode: false,
             isOpen: false,
-            // pageSize: 10, // Number of rows per page
-            // currentPage: 1, // Current page number
+            information_system: [], // Define the information_system variable as an empty array
+            is_strategy_database:[],
+            tableData: [],
+            form:{
+                dbname: "",
+                description: "",
+                data_archiving: "",
+                information_id:"",
+            },
         };
     },
     // computed: {
@@ -462,26 +509,84 @@ export default {
     //     },
     // },
     methods: {
-        // changePage(pageNumber) {
-        //     this.currentPage = pageNumber;
-        // },
-        // prevPage() {
-        //     if (this.currentPage > 1) {
-        //         this.currentPage--;
-        //     }
-        // },
-        // nextPage() {
-        //     if (this.currentPage < this.totalPages) {
-        //         this.currentPage++;
-        //     }
-        // },
+        getInfoSystem() {
+            axios
+            .get("http://127.0.0.1:8000/get-infosystem")
+            .then((res) => {
+                this.information_system = res.data; // Assign the fetched data to the information_system variable
+                console.log(this.tableData);
+                console.log(res.data);
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
 
-        openModal: function (value) {
-            this.isOpen = value;
+        getDatabase: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-database")
+                .then((res) => {
+                    this.tableData = res.data;
+                    console.log(this.tableData);
+                    console.log(res.data);
+                })
+                .catch();
+        },
+        openModal: function () {
+            this.isOpen = true;
         },
         closeModal: function () {
             this.isOpen = false;
+            this.reset();
+            this.editMode = false;
         },
+        reset: function () {
+            this.form = {
+                dbname: "",
+                description: "",
+                data_archiving: "",
+                information_id:"",
+            };
+        },
+        save: function (data) {
+            this.$inertia.post("/store-database", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.editMode = false;
+                    this.getInfoSystem();
+                    this.getDatabase();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        },
+        edit: function (data) {
+            this.form = Object.assign({}, data);
+            this.editMode = true;
+            this.openModal();
+        },
+        update: function (data) {
+            this.$inertia.post("store-database", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.getInfoSystem();
+                    this.getDatabase();
+                },
+            });
+        },
+        deleteRow: function (data) {
+            if (!confirm("Are you sure want to remove?")) return;
+            data.delete = true;
+            this.$inertia.post("/store-database", data);
+            this.reset();
+            this.closeModal();
+            this.getInfoSystem();
+            this.getDatabase();
+        },
+
     },
 };
 </script>

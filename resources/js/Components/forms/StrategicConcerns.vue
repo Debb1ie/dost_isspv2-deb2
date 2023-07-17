@@ -67,13 +67,26 @@
                                     <span class="text-red-700">*</span>
                                 </p>
                                 <div class="mt-2">
-                                    <TextAreaInput
+                                    <!-- <TextAreaInput
                                         id="majorFinalOutput"
                                         type="text"
                                         class="my-1 block w-11/12 bg-gray-100"
                                         v-model="major"
                                         required
-                                    />
+                                    /> -->
+                                    <select
+                                        class="w-full bg-gray-200"
+                                        id="other_source_fund"
+                                        v-model="major"
+                                    >
+                                        <option
+                                            v-for="row in major_final_input"
+                                            :key="row.id"
+                                            :value="row.majorDescription"
+                                        >
+                                            {{ row.majorDescription }}
+                                        </option>
+                                    </select>
                                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                 </div>
                             </div>
@@ -457,6 +470,7 @@ export default {
     data() {
         return {
             isOpen: false,
+            major_final_input:[],
             major: "",
             tableData: [],
             pageSize: 10, // Number of rows per page
@@ -465,6 +479,7 @@ export default {
     },
     beforeMount() {
         this.getStrategicConcerns();
+        this.getMajorInput();
     },
     computed: {
         groupedRows() {
@@ -530,19 +545,17 @@ export default {
     },
 
     methods: {
-        changePage(pageNumber) {
-            this.currentPage = pageNumber;
+        getMajorInput: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-major")
+                .then((res) => {
+                    this.major_final_input = res.data;
+                    console.log(this.tableData);
+                    console.log(res.data);
+                })
+                .catch();
         },
-        prevPage() {
-            if (this.currentPage > 1) {
-                this.currentPage--;
-            }
-        },
-        nextPage() {
-            if (this.currentPage < this.totalPages) {
-                this.currentPage++;
-            }
-        },
+
         getStrategicConcerns: function () {
             axios
                 .get("http://127.0.0.1:8000/get-strategic-concerns")
