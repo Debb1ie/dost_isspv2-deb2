@@ -6,8 +6,10 @@
                 <SystemBreadCrumbs :navitem="navList" />
             </div>
             <div class="mx-5 mt-3">
-                <div class="text-sm font-medium text-center text-black-500">
-                    <ul class="flex flex-wrap">
+                <div
+                    class="text-sm font-medium text-center text-black-500 flex justify-between"
+                >
+                    <ul class="flex">
                         <li class="mr-0.5 rounded-t-lg bg-gray-200">
                             <p
                                 :class="activeClassTab(0)"
@@ -56,10 +58,10 @@
                                 Network Layout
                             </a>
                         </li>
-                        <!-- <li class="mr-0.5 rounded-t-lg bg-gray-200 flex">
-                            <Stepper class="bg-white" />
-                        </li> -->
                     </ul>
+                    <div id="stepper-id" v-if="showStepper" class="z-10">
+                        <StepperOutside />
+                    </div>
                 </div>
             </div>
 
@@ -75,9 +77,6 @@
             <div v-if="tabPage === 3">
                 <NetworkLayoutForm />
             </div>
-            <!-- <div class="pb-20 bg-gray-100">
-                <Stepper class="bg-white" />
-            </div> -->
         </div>
     </SystemLayout>
 </template>
@@ -94,7 +93,7 @@ import ConceptualFrameWorkForm from "../Components/forms/ConceptualFrameWorkForm
 import InformationSystemsForm from "../Components/forms/InformationSystemsForm.vue";
 import DatabaseRequiredForm from "../Components/forms/DatabaseRequiredForm.vue";
 import NetworkLayoutForm from "../Components/forms/NetworkLayoutForm.vue";
-import Stepper from "../Components/Stepper.vue";
+import StepperOutside from "../Components/StepperOutside.vue";
 
 export default {
     components: {
@@ -111,7 +110,7 @@ export default {
         InformationSystemsForm,
         DatabaseRequiredForm,
         NetworkLayoutForm,
-        Stepper,
+        StepperOutside,
     },
     props: ["data", "errors"],
     data() {
@@ -126,13 +125,10 @@ export default {
                     link: "|",
                 },
             ],
-            tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
-            // showStepper: false, // Add this line
+            tabPage: 0, 
+            showStepper: false,
         };
     },
-    // created: function () {
-    //     console.log(this.user);
-    // },
     methods: {
         activeClassTab(page) {
             if (page === this.tabPage) {
@@ -142,6 +138,11 @@ export default {
         },
         setPageOnClick: function (page = 0) {
             this.tabPage = page;
+            if (page === 1 || page === 2 || page === 3) {
+                this.showStepper = true;
+            } else {
+                this.showStepper = false;
+            }
         },
     },
 };

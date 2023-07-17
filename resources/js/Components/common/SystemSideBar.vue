@@ -100,12 +100,23 @@ export default {
                 {
                     label: "Resource Requirements",
                     icon: "fa-solid fa-file-lines",
+                    link: "/part-four",
+                },
+                {
+                    label: "Investments",
+                    icon: "fa-solid fa-file-lines",
                     link: "#",
                 },
                 {
                     label: "Library",
                     icon: "fa-solid fa-book",
-                    link: "/part-four",
+                    link: "/part-six",
+                    
+                },
+                {
+                    label: "Reports",
+                    icon: "fa-solid fa-file-lines",
+                    link: "#",
                     
                 },
             ],

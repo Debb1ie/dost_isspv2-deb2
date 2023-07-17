@@ -85,8 +85,6 @@ class IsStrategyController extends Controller
             $user->external_user = $request->external_user;
             $user->owners = $request->owners;
             $user->save();
-            return redirect('/part-two')->with('message', 'Successfully added.');
-
             if ($request->has('delete')) {
                 $user->delete();
                 return redirect('/part-two')->with('message', 'Successfully deleted.');
@@ -110,12 +108,17 @@ class IsStrategyController extends Controller
 
         if (auth()->id()) {
             $user = new databaseModel();
+            $user = databaseModel::firstOrNew(['databaseID' => $request->databaseID]);
             $user->dbname = $request->dbname;
             $user->description = $request->description;
             $user->data_archiving = $request->data_archiving;
             $user->information_id = $request->information_id;
             $user->save();
-            return redirect('/part-two')->with('message', 'Successfully added.');
+            if ($request->has('delete')) {
+                $user->delete();
+                return redirect('/part-two')->with('message', 'Successfully deleted.');
+            }
+            return redirect('/part-two')->with('message', 'Successfully added.');    
         }
     }
     public function getInfoSystem(){

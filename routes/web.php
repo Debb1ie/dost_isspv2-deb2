@@ -5,6 +5,7 @@ use App\Http\Controllers\IsStrategyController;
 use App\Http\Controllers\OrganizationProfileController;
 use App\Http\Controllers\IctProjectController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\ResourceRequirementsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 
@@ -51,49 +52,51 @@ Route::middleware([
         Route::resource('/store-org', OrganizationProfileController::class);
 
         //Route::get('/store-annual', [OrganizationProfileController::class, "storePresentICT"])->name('store-annual');
-        Route::post('/store-annual', [OrganizationProfileController::class,"storePresentICT"]);
+        Route::post('/store-annual', [OrganizationProfileController::class, "storePresentICT"]);
 
         Route::get('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"])->name('store-services');
-        Route::post('/store-services', [OrganizationProfileController::class,"storeFrontlineServices"]);
+        Route::post('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"]);
 
         Route::get('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"])->name('store-orgstruct');
-        Route::post('/store-orgstruct', [OrganizationProfileController::class,"storeOrgStruct"]);
+        Route::post('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"]);
 
         Route::get('/store-isplanner', [OrganizationProfileController::class, "storeISPlanner"])->name('store-isplanner');
-        Route::post('/store-isplanner', [OrganizationProfileController::class,"storeISPlanner"]);
+        Route::post('/store-isplanner', [OrganizationProfileController::class, "storeISPlanner"]);
 
         Route::get('/store-major', [OrganizationProfileController::class, "storeMajor"])->name('store-major');
         Route::post('/store-major', [OrganizationProfileController::class,"storeMajor"]);
 
         Route::get('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"])->name('store-stratConcern');
-        Route::post('/store-stratConcern', [OrganizationProfileController::class,"storeStratConcern"]);
+        Route::post('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"]);
 
-        Route::get('get-strategic-concerns',[OrganizationProfileController::class,'getStrategicConcerns']);
-        Route::get('get-major',[OrganizationProfileController::class,'getMajorInput']);
+        Route::get('get-strategic-concerns', [OrganizationProfileController::class, 'getStrategicConcerns']);
+        Route::get('get-major', [OrganizationProfileController::class, 'getMajorInput']);
 
         // Part 2
         Route::get('/part-two', [IsStrategyController::class, "index"])->name('part-two');
         Route::resource('/part-two', IsStrategyController::class);
-        
+
         Route::get('/store-conceptualDiagram', [IsStrategyController::class, "store"])->name('store-conceptualDiagram');
-        Route::post('/store-conceptualDiagram', [IsStrategyController::class,"store"]);
+        Route::post('/store-conceptualDiagram', [IsStrategyController::class, "store"]);
 
         Route::get('/store-network', [IsStrategyController::class, "storeNetwork"])->name('store-network');
-        Route::post('/store-network', [IsStrategyController::class,"storeNetwork"]);
+        Route::post('/store-network', [IsStrategyController::class, "storeNetwork"]);
 
         Route::get('/store-infoSystem', [IsStrategyController::class, "storeInfoSystem"])->name('store-infoSystem');
-        Route::post('/store-infoSystem', [IsStrategyController::class,"storeInfoSystem"]);
+        Route::post('/store-infoSystem', [IsStrategyController::class, "storeInfoSystem"]);
 
         Route::get('/store-database', [IsStrategyController::class, "storeDatabase"])->name('store-database');
-        Route::post('/store-database', [IsStrategyController::class,"storeDatabase"]);
+        Route::post('/store-database', [IsStrategyController::class, "storeDatabase"]);
 
-        Route::get('get-infosystem',[IsStrategyController::class,'getInfoSystem']);
-        Route::get('get-database',[IsStrategyController::class,'getDatabase']);
+        Route::get('get-infosystem', [IsStrategyController::class, 'getInfoSystem']);
+        Route::get('get-database', [IsStrategyController::class, 'getDatabase']);
 
         //part 3
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
+
         Route::get('/store-ict', [IctProjectController::class, "storeICTStruct"])->name('store-ict');
-        Route::post('/store-ict', [IctProjectController::class,"storeICTStruct"]);
+        Route::post('/store-ict', [IctProjectController::class, "storeICTStruct"]);
+
 
         Route::get('/store-internal', [IctProjectController::class, "storeInternalICT"])->name('store-internal');
         Route::post('/store-internal', [IctProjectController::class,"storeInternalICT"]);
@@ -110,24 +113,48 @@ Route::middleware([
         Route::get('get-internal',[IctProjectController::class,'getInternal']);
         Route::get('get-cross',[IctProjectController::class,'getCrossAgency']);
         //part 4
-        Route::get('/part-four', [LibraryController::class, "partFourPage"])->name('part-four');
+        Route::get('/part-four', [ResourceRequirementsController::class, "partFourPage"])->name('part-four');
+
+        Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
+        Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
+        Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
+
+
+
+
+
+
+
+        //part 6
+        Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');
+
+        Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
+        Route::post('/store-offices', [LibraryController::class, "storeOffices"]);
+        Route::get('get-office', [LibraryController::class, 'getOffice']);
+
+
+
+        Route::get('/store-offices-users', [LibraryController::class, "storeOfficeUsers"])->name('store-offices-users');
+        Route::post('/store-offices-users', [LibraryController::class, "storeOfficeUsers"]);
+        Route::get('get-office-user', [LibraryController::class, 'getOfficeUsers']);
+
+
+
+
 
         Route::get('/store-funding', [LibraryController::class, "storeFunding"])->name('store-funding');
-        Route::post('/store-funding', [LibraryController::class,"storeFunding"]);
+        Route::post('/store-funding', [LibraryController::class, "storeFunding"]);
 
         Route::get('/store-agency', [LibraryController::class, "storeAgency"])->name('store-agency');
-        Route::post('/store-agency', [LibraryController::class,"storeAgency"]);
+        Route::post('/store-agency', [LibraryController::class, "storeAgency"]);
 
         Route::get('/store-item', [LibraryController::class, "storeItem"])->name('store-item');
-        Route::post('/store-item', [LibraryController::class,"storeItem"]);
+        Route::post('/store-item', [LibraryController::class, "storeItem"]);
 
-        Route::get('get-agency',[LibraryController::class,'getAgency']);
-        Route::get('get-funding',[LibraryController::class,'getFundingSource']);
-        Route::get('get-item',[LibraryController::class,'getItem']);
-
-
+        Route::get('get-agency', [LibraryController::class, 'getAgency']);
+        Route::get('get-funding', [LibraryController::class, 'getFundingSource']);
+        Route::get('get-item', [LibraryController::class, 'getItem']);
     });
     Route::get('/first-login', [DashboardController::class, "firstLoginPage"])->name('first-login');
     Route::post('/first-login-submit', [DashboardController::class, "firstLoginSubmit"])->name('first-login-submit');
-    
 });

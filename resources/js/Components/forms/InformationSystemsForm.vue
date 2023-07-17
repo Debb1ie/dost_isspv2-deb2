@@ -90,7 +90,7 @@
                                         <p class="font-bold">
                                             Name of Information System
                                             <span class="text-red-700">*</span>
-                                            <span class="ml-9 ">
+                                            <span class="ml-9">
                                                 <input
                                                     id="checked-checkbox"
                                                     type="checkbox"
@@ -179,7 +179,7 @@
                                         <select
                                             name="status"
                                             id="status"
-                                            class="block w-56 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
+                                            class="block w-80 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
                                             v-model="form.status"
                                         >
                                             <option value="For Enhancement">
@@ -193,35 +193,13 @@
 
                                     <div>
                                         <p class="font-bold my-1">
-                                            Status Color Picker
-                                            <span class="text-red-700">*</span>
-                                        </p>
-
-                                        <div
-                                            class="border-2 border-gray-300 flex justify-between shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                        >
-                                            <input type="text" class="border-none">
-                                            <span
-                                                class="color-picker-icon mt-2 mr-2"
-                                                @click="openColorPicker"
-                                            >
-                                                <font-awesome-icon
-                                                    icon="fa-solid fa-pen-nib"
-                                                    class="text-lg"
-                                                />
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <p class="font-bold my-1">
                                             Development Strategy
                                             <span class="text-red-700">*</span>
                                         </p>
                                         <select
                                             name="dev_strategy"
                                             id="dev_strategy"
-                                            class="block w-56 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
+                                            class="block w-80 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
                                             v-model="form.dev_strategy"
                                         >
                                             <option value="In-house">
@@ -331,7 +309,7 @@
                                     Implementation Schedule
                                     <span class="text-red-700">*</span>
                                 </p>
-                                <Stepper />
+                                <StepperOutside class="mt-5" />
                             </div>
 
                             <div
@@ -481,7 +459,7 @@
             <tbody>
                 <tr
                     class="mx-5 text-left"
-                    v-for="row in tableData"
+                    v-for="row in paginatedData"
                     :key="row.id"
                 >
                     <td class="mx-5 px-5 text-left">
@@ -532,12 +510,57 @@
             </tbody>
         </table>
 
-        <div class="m-5 pb-5 text-gray-700 flex justify-between">
-            <div>Showing 1 to 1 of 1 entries</div>
-            <div>
-                <button class="mx-5 border-2 bg-gray-200">Previous</button>
-                <button class="mx-5 border-2 bg-gray-200">Next</button>
-            </div>
+        <div class="mt-6 flex justify-between p-5">
+            <p class="text-center ml-6">
+                Showing
+                {{
+                    Math.min(
+                        paginatedData.length,
+                        pageSize * (currentPage - 1) + 1
+                    )
+                }}
+                to
+                {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
+                {{ paginatedData.length }} entries
+            </p>
+            <nav>
+                <ul class="pagination">
+                    <div class="flex justify-end px-6">
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === 1 }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="prevPage"
+                                >Previous</a
+                            >
+                        </li>
+                        <li
+                            class="page-item"
+                            v-for="pageNumber in totalPages"
+                            :key="pageNumber"
+                            :class="{ active: pageNumber === currentPage }"
+                        >
+                            <a
+                                class="page-link bg-blue-600 text-white p-2 border-black border cursor-pointer"
+                                @click="changePage(pageNumber)"
+                                >{{ pageNumber }}</a
+                            >
+                        </li>
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === totalPages }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="nextPage"
+                                >Next</a
+                            >
+                        </li>
+                    </div>
+                </ul>
+            </nav>
         </div>
     </div>
 </template>
@@ -548,6 +571,8 @@ import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import Stepper from "../Stepper.vue";
+import StepperOutside from "../StepperOutside.vue";
+
 // import verte from "verte";
 
 export default {
@@ -558,6 +583,7 @@ export default {
         TextAreaInput,
         Modal,
         Stepper,
+        StepperOutside,
         // verte,
     },
     props: ["data", "errors", "title"],
@@ -569,6 +595,8 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
+            pageSize: 10, // Number of rows per page
+            currentPage: 1, // Current page number
             form: {
                 name_info_system: "",
                 name_sub_system: "",
@@ -588,9 +616,43 @@ export default {
         isSelectDisabled() {
             return this.form.calendar === "";
         },
+
+        totalPages() {
+            return Math.ceil(this.tableData.length / this.pageSize);
+        },
+        paginatedData() {
+            const startIndex = (this.currentPage - 1) * this.pageSize;
+            const endIndex = startIndex + this.pageSize;
+            return this.tableData.slice(startIndex, endIndex);
+        },
     },
 
     methods: {
+        changePage(pageNumber) {
+            this.currentPage = pageNumber;
+        },
+        prevPage() {
+            if (this.currentPage > 1) {
+                this.currentPage--;
+            }
+        },
+        nextPage() {
+            if (this.currentPage < this.totalPages) {
+                this.currentPage++;
+            }
+        },
+
+        getOffice: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-office")
+                .then((res) => {
+                    this.tbl_library_offices = res.data;
+                    console.log(this.tableData);
+                    console.log(res.data);
+                })
+                .catch();
+        },
+
         handleCheckboxChange(event) {
             if (event.target.checked) {
                 this.form.calendar = ""; // Reset the select value

@@ -52,6 +52,7 @@ import {
 //   } from "@fortawesome/free-regular-svg-icons";
 
 library.add(
+  
     faCircleArrowLeft,
     faBars,
     faGaugeHigh,

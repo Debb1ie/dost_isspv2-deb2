@@ -285,29 +285,29 @@
         </div>
 
         <table class="table-auto border-2 m-5 border-collapse">
-            <thead class="border mx-5 text-white bg-blue-900 ">
+            <thead class="border mx-5 text-white bg-blue-900">
                 <tr class="border mx-5 p-3 text-center text-white">
-                    <th class="mx-5 p-3  text-white">
-                        MAJOR FINAL OUTPUT
-                    </th>
-                    <th class="mx-5 p-3 text-white ">
+                    <th class="mx-5 p-3 text-white">MAJOR FINAL OUTPUT</th>
+                    <th class="mx-5 p-3 text-white">
                         CRITICAL MANAGEMENT/OPERATING/BUSINESS SYSTEMS
                     </th>
-                    <th class="mx-5 p-3  text-white">PROBLEMS</th>
-                    <th class="mx-5 p-3  text-white">
-                        INTENDED USE OF ICT
-                    </th>
-                    <th class="mx-5 p-3  text-white">ACTION</th>
+                    <th class="mx-5 p-3 text-white">PROBLEMS</th>
+                    <th class="mx-5 p-3 text-white">INTENDED USE OF ICT</th>
+                    <th class="mx-5 p-3 text-white">ACTION</th>
                 </tr>
             </thead>
+            <!-- v-for="row in paginatedData"
+                        :key="row.id" -->
             <tbody>
                 <template v-for="(rows, input) in groupedRows" :key="input">
                     <tr
-                        class="border mx-5 py-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200"
+                        class="border mx-5 py-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200"
                     >
-                        <td class="px-4  border-gray-300 border-r-2">{{ input }}</td>
+                        <td class="px-4 border-gray-300 border-r-2">
+                            {{ input }}
+                        </td>
                         <td
-                            class="px-4  border-gray-300 border-r-2"
+                            class="px-4 border-gray-300 border-r-2"
                             v-if="hasStratConcernType(rows, 'critical')"
                         >
                             <ul>
@@ -322,9 +322,11 @@
                                 </li>
                             </ul>
                         </td>
-                        <td class="px-4  border-gray-300 border-r-2" v-else>-</td>
+                        <td class="px-4 border-gray-300 border-r-2" v-else>
+                            -
+                        </td>
                         <td
-                            class="px-4  border-gray-300 border-r-2"
+                            class="px-4 border-gray-300 border-r-2"
                             v-if="hasStratConcernType(rows, 'problem')"
                         >
                             <ul>
@@ -339,9 +341,11 @@
                                 </li>
                             </ul>
                         </td>
-                        <td class="px-4  border-gray-300 border-r-2" v-else>-</td>
+                        <td class="px-4 border-gray-300 border-r-2" v-else>
+                            -
+                        </td>
                         <td
-                            class="px-4  border-gray-300 border-r-2"
+                            class="px-4 border-gray-300 border-r-2"
                             v-if="hasStratConcernType(rows, 'intended')"
                         >
                             <ul>
@@ -356,7 +360,7 @@
                                 </li>
                             </ul>
                         </td>
-                        <td class="px-4 " v-else>-</td>
+                        <td class="px-4" v-else>-</td>
                         <td class="mx-5 px-5 text-left align-text-top">
                             <div
                                 class="flex flex-row justify-between p-5 align-text-top"
@@ -390,12 +394,57 @@
             </tbody>
         </table>
 
-        <div class="m-5 pb-5 text-gray-700 flex justify-between">
-            <div>Showing 1 to 1 of 1 entries</div>
-            <div>
-                <button class="mx-5 border-2 bg-gray-200">Previous</button>
-                <button class="mx-5 border-2 bg-gray-200">Next</button>
-            </div>
+        <div class="mt-6 flex justify-between p-5">
+            <p class="text-center ml-6">
+                Showing
+                {{
+                    Math.min(
+                        paginatedData.length,
+                        pageSize * (currentPage - 1) + 1
+                    )
+                }}
+                to
+                {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
+                {{ paginatedData.length }} entries
+            </p>
+            <nav>
+                <ul class="pagination">
+                    <div class="flex justify-end px-6">
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === 1 }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="prevPage"
+                                >Previous</a
+                            >
+                        </li>
+                        <li
+                            class="page-item"
+                            v-for="pageNumber in totalPages"
+                            :key="pageNumber"
+                            :class="{ active: pageNumber === currentPage }"
+                        >
+                            <a
+                                class="page-link bg-blue-600 text-white p-2 border-black border cursor-pointer"
+                                @click="changePage(pageNumber)"
+                                >{{ pageNumber }}</a
+                            >
+                        </li>
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === totalPages }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="nextPage"
+                                >Next</a
+                            >
+                        </li>
+                    </div>
+                </ul>
+            </nav>
         </div>
     </div>
 </template>
@@ -421,8 +470,11 @@ export default {
     data() {
         return {
             isOpen: false,
+            major_final_input:[],
             major: "",
             tableData: [],
+            pageSize: 10, // Number of rows per page
+            currentPage: 1, // Current page number
         };
     },
     beforeMount() {
@@ -439,6 +491,15 @@ export default {
                 grouped[row.major_final_input].push(row);
             }
             return grouped;
+        },
+
+        totalPages() {
+            return Math.ceil(this.tableData.length / this.pageSize);
+        },
+        paginatedData() {
+            const startIndex = (this.currentPage - 1) * this.pageSize;
+            const endIndex = startIndex + this.pageSize;
+            return this.tableData.slice(startIndex, endIndex);
         },
     },
     setup() {

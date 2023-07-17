@@ -1,6 +1,6 @@
 <template>
     <div
-        class="w-full bg-blue-600 p-3 sticky top-0 flex flex-row justify-between items-center text-white"
+        class="w-full bg-blue-600 p-3 sticky top-0 flex flex-row justify-between items-center text-white z-20"
     >
         <!--<div @click="logout">Logout</div>-->
         <div
