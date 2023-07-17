@@ -1040,17 +1040,17 @@ select {
 .z-0 {
   z-index: 0;
 }
-.z-40 {
-  z-index: 40;
-}
-.z-50 {
-  z-index: 50;
-}
 .z-10 {
   z-index: 10;
 }
 .z-20 {
   z-index: 20;
+}
+.z-40 {
+  z-index: 40;
+}
+.z-50 {
+  z-index: 50;
 }
 .col-span-6 {
   grid-column: span 6 / span 6;
