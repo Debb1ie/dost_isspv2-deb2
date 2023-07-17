@@ -729,22 +729,6 @@ export default {
         },
     },
 };
-
-// const checkbox = document.getElementById("checked-checkbox");
-// const select = document.getElementById("calendar");
-
-// checkbox.addEventListener("change", function () {
-//     if (checkbox.checked) {
-//         select.disabled = true;
-//     } else {
-//         select.disabled = false;
-//     }
-// });
 </script>
 
-<style scoped>
-.color-preview {
-    width: 50px;
-    height: 50px;
-}
-</style>
+

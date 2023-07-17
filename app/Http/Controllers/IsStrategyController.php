@@ -85,8 +85,6 @@ class IsStrategyController extends Controller
             $user->external_user = $request->external_user;
             $user->owners = $request->owners;
             $user->save();
-            return redirect('/part-two')->with('message', 'Successfully added.');
-
             if ($request->has('delete')) {
                 $user->delete();
                 return redirect('/part-two')->with('message', 'Successfully deleted.');
@@ -103,28 +101,42 @@ class IsStrategyController extends Controller
         ];
         Validator::make($request->all(), [
             'dbname' => ['required'],
-            'status' => ['required'],
-            'info_system_serve' => ['required'],
+            'description' => ['required'],
             'data_archiving' => ['required'],
-            'users' => ['required'],
-            'owner' => ['required'],
-
+            'information_id' => ['required'],
         ], $messages)->validate();
 
         if (auth()->id()) {
             $user = new databaseModel();
+            $user = databaseModel::firstOrNew(['databaseID' => $request->databaseID]);
             $user->dbname = $request->dbname;
-            $user->status = $request->status;
-            $user->info_system_serve = $request->info_system_serve;
+            $user->description = $request->description;
             $user->data_archiving = $request->data_archiving;
-            $user->users = $request->users;
-            $user->owner = $request->owner;
+            $user->information_id = $request->information_id;
             $user->save();
-            return redirect('/part-two')->with('message', 'Successfully added.');
+            if ($request->has('delete')) {
+                $user->delete();
+                return redirect('/part-two')->with('message', 'Successfully deleted.');
+            }
+            return redirect('/part-two')->with('message', 'Successfully added.');    
         }
     }
     public function getInfoSystem(){
         $query = informationSystemModel::get();
         return $query;
     }
+
+    public function getDatabase()
+        {
+            try {
+                $query = databaseModel::join('information_system', 'is_strategy_database.information_id', '=', 'information_system.information_system_id')
+                    ->get();
+
+                return $query;
+            } catch (\Exception $e) {
+                // Display the error message
+                return $e->getMessage();
+            }
+        }
+
 }

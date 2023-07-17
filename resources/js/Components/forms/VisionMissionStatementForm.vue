@@ -202,7 +202,7 @@
                                 type="text"
                                 class="mt-1 block w-full border-1 border-gray-300 bg-white "
                                 required
-                                v-model="form.major"
+                                v-model="item.majorDescription"
                             />
                             <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                         </div>
@@ -231,11 +231,13 @@
             <div class="flex flex-row justify-end">
                 <div class="flex flex-row gap-3">
                     <SecondaryButton>Cancel</SecondaryButton>
-                    <button
-                        type="submit"
-                        class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                        wire:click.prevent="store()"
-                        @click="save(form)"
+                    <button type="submit" 
+                            class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                            wire:click.prevent="store(); storeMajor()"
+                            @click="
+                            save(form);
+                            save2(major);
+                        "
                     >
                         Save
                     </button>
@@ -257,7 +259,7 @@ import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
-
+import axios from "axios";
 export default {
     components: {
         InputLabel,
@@ -271,20 +273,21 @@ export default {
         return {
             form: {
                 legal_basis: null,
-                major: null,
                 mission: null,
                 vision: null,
             },
         };
     },
-    setup() {
-        const major = reactive([{ major: "" }]);
-        const addRow = () => {
-            major.push({ major: "" });
-        };
-        const removeRow1 = (index) => {
-            if (major.length > 1) {
-                major.splice(index, 1);
+    setup(){
+        const major = reactive([
+            {majorDescription: ""},
+        ])
+        const addRow = () =>{
+            major.push({majorDescription:""});
+        }
+        const removeRow1 = (index) =>{
+            if(major.length > 1){
+                major.splice(index,1)
             }
         };
         return {
@@ -295,21 +298,23 @@ export default {
     },
 
     methods: {
+        
+
         reset: function () {
             this.form = {
                 legal_basis: null,
-                function_prof: null,
                 mission: null,
                 vision: null,
             };
         },
-        previewImage: function (e) {
-            console.log(e.target.value);
-            this.form.functional_interaface = e.target.files[0];
-        },
+        // previewImage:function (e){
+        //     console.log(e.target.value)
+        //     this.form.functional_interaface = e.target.files[0]
+        // },
         save: function (data) {
             this.$inertia.post("/store-org", data, {
                 onSuccess: () => {
+                    console.log(res);
                     this.reset();
                 },
                 onError: (err) => {
@@ -317,6 +322,28 @@ export default {
                 },
             });
         },
-    },
+
+        reset2: function () {
+            this.setup = {
+                majorDescription: ""
+            };
+        },
+
+
+        save2: function (setup) {
+            let test = { setup };
+            this.$inertia.post("/store-major", test, {
+                onSuccess: () => {
+         
+                    this.reset2();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+        },
+        
+    }
+    
 };
 </script>

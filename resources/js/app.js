@@ -43,9 +43,8 @@ import {
     faBuildingColumns,
     faSackDollar,
     faBoxOpen,
-    faBriefcase,
-    faLayerGroup,
-    faUser,
+    faPenNib,
+    faPeopleGroup,
 } from "@fortawesome/free-solid-svg-icons";
     
 //   import{
@@ -83,9 +82,8 @@ library.add(
     faBuildingColumns,
     faSackDollar,
     faBoxOpen,
-    faBriefcase,
-    faLayerGroup,
-    faUser,
+    faPenNib,
+    faPeopleGroup,
 );
 
 const appName =

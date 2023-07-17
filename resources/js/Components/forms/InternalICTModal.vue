@@ -1,10 +1,10 @@
 <template>
-    <div>
+    <!-- <div>
         <p class="text-black px-5 pt-3 pb-3">
             Implementation Schedule
             <span class="text-red-700">*</span>
         </p>
-    </div>
+    </div> -->
     <Modal :show="isOpen">
         <!-- <div>
                 <div class="">
@@ -352,7 +352,7 @@
                 </button>
             </div>
         </div> -->
-    </Modal>
+</Modal>
     <i>
         <p
             class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5"
@@ -383,21 +383,7 @@
                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     </div>
                 </div>
-                <div class="m-5">
-                    <p class="font-bold">
-                        Funding Source
-                        <span class="text-red-700">*</span>
-                    </p>
-                    <div class="mt-2 flex justify-between">
-                        <select class="w-11/12 " id="fundingSource">
-                            <option value=""></option>
-                            <option value=""></option>
-                            <option value=""></option>
-                            <option value=""></option>
-                        </select>
-                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                    </div>
-                </div>
+                
                 <div class="m-5">
                     <p class="font-bold">
                         Objectives
@@ -414,6 +400,19 @@
                     </div>
                 </div>
 
+                
+
+                <div class="m-5">
+                    <p class="font-bold">
+                        Duration <span class="text-red-700">*</span>
+                    </p>
+                    <div class="mt-2" >
+                        <label for="from" class="pr-2">From: </label>
+                        <input type="date" id="from"  name="from" class="pr-7" style="width: 23rem"  />
+                        <label for="to" class="pl-12 pr-2">To: </label>
+                        <input type="date" id="to"  name="to" class="pr-5" style="width: 23rem" />
+                    </div>
+                </div>
                 <div class="m-5">
                     <p class="font-bold">
                         Deliverables <span class="text-red-700">*</span>
@@ -435,19 +434,30 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="m-5">
                     <p class="font-bold">
-                        Duration <span class="text-red-700">*</span>
+                        Funding Source
+                        <span class="text-red-700">*</span>
                     </p>
-                    <div class="mt-2" >
-                        <label for="from" class="pr-2">From: </label>
-                        <input type="date" id="from"  name="from" class="pr-7" style="width: 23rem"  />
-                        <label for="to" class="pl-12 pr-2">To: </label>
-                        <input type="date" id="to"  name="to" class="pr-5" style="width: 23rem" />
+                    <div class="mt-2 flex justify-between">
+                        <select
+                                class="w-full bg-gray-200"
+                                id="other_source_fund"
+                                v-model="form.other_source_fund"
+                            >
+                                <option
+                                    v-for="row in funding_source"
+                                    :key="row.id"
+                                    :value="row.id"
+                                >
+                                    {{ row.funding_code }}
+                                </option>
+                            </select>
+                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                     </div>
                 </div>
             </div>
+            
             <!-- <div class="flex justify-end pr-7 pt-5 text-orange-500">
                     <i @click="openModal(true)">continuation...
                         <font-awesome-icon 
@@ -460,23 +470,23 @@
     </div>
 
     <div>
-        <div class="">
+        <!-- <div class="">
             <p
                 class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between"
             >
                 Performance Measurement Framework
                 <button @click="closeModal()">
-                    <!-- <div>
+                    <div>
                         <font-awesome-icon
                             icon="fa-solid fa-circle-xmark"
                             class="text-xl rounded-full"
                             style="color: #ffffff"
                         />
-                    </div> -->
+                    </div>
                 </button>
             </p>
-        </div>
-        <i>
+        </div> -->
+        <!-- <i>
             <p
                 class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 flex justify-evenly"
             >
@@ -497,9 +507,9 @@
                 responsible for collecting the data. Information will have to be
                 analyzed and submitted by M&E Teams to ICTO.
             </p>
-        </i>
+        </i> -->
 
-        <div class="flex row-span-1 border-b border-gray-400">
+        <!-- <div class="flex row-span-1 border-b border-gray-400">
             <table class="table-auto border-2 m-3 border-collapse">
                 <thead class="border-2 mx-5 text-white bg-blue-500">
                     <tr class="border-2 mx-5 p-3 text-center">
@@ -594,7 +604,7 @@
                     />
                 </button>
             </div>
-        </div>
+        </div> -->
         <!-- <div class="flex justify-end pr-7 pt-5 pb-5 text-orange-500">
             <i @click="openModal2(true)"
                 >continuation....
@@ -654,9 +664,12 @@ export default {
         return {
             isOpen: false,
             isOpen2: false,
+            funding_source: [],
         };
     },
-
+    beforeMount() {
+        this.getFundingSource();
+    },
     setup() {
         const form = reactive([
             {
@@ -703,6 +716,16 @@ export default {
     },
 
     methods: {
+        getFundingSource: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-funding")
+                .then((res) => {
+                    this.funding_source = res.data;
+                    console.log(this.tableData);
+                    console.log(res.data);
+                })
+                .catch();
+        },
         openModal: function (value) {
             this.isOpen = value;
         },
