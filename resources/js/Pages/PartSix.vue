@@ -7,7 +7,7 @@
             </div>
             <div class="mx-5 mt-3">
                 <div class="text-sm font-medium text-center text-black-500">
-                    <ul class="flex flex-wrap -mb-px">
+                    <ul class="flex flex-wrap ">
                         <li class="mr-0.5 rounded-t-lg bg-gray-200">
                             <p
                                 :class="activeClassTab(0)"

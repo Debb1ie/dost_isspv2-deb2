@@ -1,20 +1,5 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-white">
-        <div
-            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
-            role="alert"
-            v-bind="$page"
-            v-if="$page.props.flash.message"
-        >
-            <div class="flex">
-                <div>
-                    <p class="text-sm">
-                        {{ $page.props.flash.message }}
-                    </p>
-                </div>
-            </div>
-        </div>
-
         <form @submit.prevent="submit">
             <div
                 class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
@@ -173,7 +158,8 @@
                         indicated separately.
                     </p>
                 </i>
-                <div class="border-gray-300 border-b-2 border-x-2 mb-6">
+                <div v-for="(item, index) in services"
+                        :key="item" class="border-gray-300 border-b-2 border-x-2 mb-6">
                     <div class="bg-white text-sm">
                         <div class="flex justify-left px-10 gap-5 py-8">
                             <div class="">
@@ -189,7 +175,7 @@
                                     name="status"
                                     id="status"
                                     class="border-gray-300 block w-72 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                    v-model="form.status"
+                                    v-model="item.status"
                                 >
                                     <option value="For Enhancement">
                                         For Enhancement
@@ -212,7 +198,7 @@
                                     name="calendar"
                                     id="calendar"
                                     class="border-gray-300 block w-72 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                    v-model="form.calendar"
+                                    v-model="item.calendar"
                                 >
                                     <option value="For Enhancement">
                                         For Enhancement
@@ -232,11 +218,11 @@
                                     <span class="text-red-700">*</span>
                                 </span>
                                 <TextInput
-                                    id="nameIsPlanner"
+                                    id="amount"
                                     type="text"
                                     class="border-gray-300 bg-white block w-96"
                                      
-                                    v-model="planner.nameIsPlanner"
+                                    v-model="item.amount"
                                 />
                             </div>
                             <button>
@@ -530,6 +516,7 @@ export default {
             {
                 status: "",
                 calendar: "",
+
             },
         ]);
 
