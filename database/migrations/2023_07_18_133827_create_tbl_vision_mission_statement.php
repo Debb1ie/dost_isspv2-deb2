@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('internal_ict', function (Blueprint $table) {
-            $table->id();
+        Schema::create('tbl_vision_mission_statement', function (Blueprint $table) {
+            $table->integer('org_id', true);
+            $table->longText('legal_basis');
+            $table->longText('functions');
+            $table->longText('mission');
+            $table->longText('vision');
             $table->timestamps();
         });
     }
@@ -22,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('internal_ict');
+        Schema::dropIfExists('tbl_vision_mission_statement');
     }
 };

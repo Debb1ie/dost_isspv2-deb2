@@ -234,7 +234,7 @@
                         <th class="mx-5 p-3 text-left">TARGETS</th>
                         <th class="mx-5 p-3 text-left">DATA COLLECTION METHODS</th>
                         <th class="mx-5 p-3 text-left">RESPONSIBILITY TO COLLECT DATA</th>
-                        <th class="mx-5 p-3 text-left">Action</th>
+                        <th class="mx-5 p-3 text-left">ACTION</th>
                         </tr>
                     </thead>
                     <tbody>

@@ -59,8 +59,16 @@
                             </a>
                         </li>
                     </ul>
-                    <div id="stepper-id" v-if="showStepper" class="z-10">
-                        <StepperOutside />
+                    <div class="flex justify-between">
+                        <div id="stepper-id" v-if="showStepper" class="z-10">
+                            <StepperOutside />
+                        </div>
+                        <div class="px-2 mt-4">
+                            <font-awesome-icon
+                                icon="fa-solid fa-print"
+                                class="text-2xl text-blue-900 cursor-pointer"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -125,7 +133,7 @@ export default {
                     link: "|",
                 },
             ],
-            tabPage: 0, 
+            tabPage: 0,
             showStepper: false,
         };
     },
