@@ -1,5 +1,5 @@
 <template>
-    <div class="stepperout mt-1">
+    <div class="stepperout">
         <div class="flex gap-12 mx-5 justify-center align-center">
             <div
                 v-for="(step, index1) in stepsout"

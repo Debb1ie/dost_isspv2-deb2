@@ -51,6 +51,9 @@ Route::middleware([
         Route::get('/store-org', [OrganizationProfileController::class, "store"])->name('store-org');
         Route::resource('/store-org', OrganizationProfileController::class);
 
+        Route::get('get-vis-mission', [OrganizationProfileController::class, 'getVisMission']);
+
+
         //Route::get('/store-annual', [OrganizationProfileController::class, "storePresentICT"])->name('store-annual');
         Route::post('/store-annual', [OrganizationProfileController::class, "storePresentICT"]);
 

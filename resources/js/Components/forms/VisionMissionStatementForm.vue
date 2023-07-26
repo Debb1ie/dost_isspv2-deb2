@@ -55,16 +55,16 @@
                 </div>
                 <div class="mt-2 mx-5">
                     <span class="flex flex-row gap-2">
-                        <InputLabel for="function_prof" value="Functions" />
+                        <InputLabel for="functions" value="Functions" />
                         <span class="text-red-700">*</span>
                     </span>
 
                     <TextAreaInput
-                        id="function_prof"
+                        id="functions"
                         type="text"
                         class="mt-1 block w-full border-1 border-gray-300 bg-white"
                         required
-                        v-model="form.function_prof"
+                        v-model="form.functions"
                     />
                     <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                 </div>
@@ -108,11 +108,11 @@
                         <span class="text-red-700">*</span>
                     </span>
 
-                    <div class="mt-2 mx-5 ">
+                    <div class="mt-2 mx-5">
                         <TextAreaInput
                             id="vision"
                             type="text"
-                            class="mt-1 block w-full border-1 border-gray-300 bg-white "
+                            class="mt-1 block w-full border-1 border-gray-300 bg-white"
                             required
                             v-model="form.vision"
                         />
@@ -147,11 +147,11 @@
                         <InputLabel for="mission" value="Mission Statement" />
                         <span class="text-red-700">*</span>
                     </span>
-                    <div class="mt-2 mx-5 ">
+                    <div class="mt-2 mx-5">
                         <TextAreaInput
                             id="mission"
                             type="text"
-                            class="mt-1 block w-full border-1 border-gray-300 bg-white "
+                            class="mt-1 block w-full border-1 border-gray-300 bg-white"
                             required
                             v-model="form.mission"
                         />
@@ -196,11 +196,11 @@
                         :key="item"
                         class="flex justify-between"
                     >
-                        <div class="mt-2 mx-5  flex-1">
+                        <div class="mt-2 mx-5 flex-1">
                             <TextAreaInput
                                 id="mission"
                                 type="text"
-                                class="mt-1 block w-full border-1 border-gray-300 bg-white "
+                                class="mt-1 block w-full border-1 border-gray-300 bg-white"
                                 required
                                 v-model="item.majorDescription"
                             />
@@ -210,7 +210,7 @@
                             <button>
                                 <font-awesome-icon
                                     icon="fa-solid fa-circle-plus"
-                                    class="bg-green-500 p-1  rounded-full"
+                                    class="bg-green-500 p-1 rounded-full"
                                     style="color: #ffffff"
                                     @click="addRow"
                                 />
@@ -218,7 +218,7 @@
                             <button>
                                 <font-awesome-icon
                                     icon="fa-solid fa-circle-minus"
-                                    class="bg-red-500 p-1  rounded-full"
+                                    class="bg-red-500 p-1 rounded-full"
                                     style="color: #ffffff"
                                     @click="removeRow1(index)"
                                 />
@@ -230,14 +230,13 @@
 
             <div class="flex flex-row justify-end">
                 <div class="flex flex-row gap-3">
-                    <SecondaryButton>Cancel</SecondaryButton>
-                    <button type="submit" 
-                            class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                            wire:click.prevent="store(); storeMajor()"
-                            @click="
-                            save(form);
-                            save2(major);
-                        "
+                    <!-- <SecondaryButton>Cancel</SecondaryButton> -->
+                    <!-- save2(major); -->
+                    <button
+                        type="submit"
+                        class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                        wire:click.prevent="store(); storeMajor()"
+                        @click="save(form), save2(major)"
                     >
                         Save
                     </button>
@@ -271,23 +270,23 @@ export default {
 
     data() {
         return {
+            formData: [],
             form: {
                 legal_basis: null,
+                functions: null,
                 mission: null,
                 vision: null,
             },
         };
     },
-    setup(){
-        const major = reactive([
-            {majorDescription: ""},
-        ])
-        const addRow = () =>{
-            major.push({majorDescription:""});
-        }
-        const removeRow1 = (index) =>{
-            if(major.length > 1){
-                major.splice(index,1)
+    setup() {
+        const major = reactive([{ majorDescription: "" }]);
+        const addRow = () => {
+            major.push({ majorDescription: "" });
+        };
+        const removeRow1 = (index) => {
+            if (major.length > 1) {
+                major.splice(index, 1);
             }
         };
         return {
@@ -298,24 +297,33 @@ export default {
     },
 
     methods: {
-        
-
-        reset: function () {
-            this.form = {
-                legal_basis: null,
-                mission: null,
-                vision: null,
-            };
-        },
-        // previewImage:function (e){
-        //     console.log(e.target.value)
-        //     this.form.functional_interaface = e.target.files[0]
+        // reset: function () {
+        //     this.form = {
+        //         legal_basis: null,
+        //         functions: null,
+        //         mission: null,
+        //         vision: null,
+        //     };
         // },
+
+        getVisMission: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-vis-mission")
+                .then((res) => {
+                    this.formData = res.data;
+                    console.log(this.formData);
+                    console.log(res.data);
+                })
+                .catch();
+        },
+
         save: function (data) {
             this.$inertia.post("/store-org", data, {
                 onSuccess: () => {
+                    this.form = Object.assign({}, data);
                     console.log(res);
-                    this.reset();
+                    getVisMission();
+                    // this.reset();
                 },
                 onError: (err) => {
                     console.log(err);
@@ -325,25 +333,22 @@ export default {
 
         reset2: function () {
             this.setup = {
-                majorDescription: ""
+                majorDescription: "",
             };
         },
-
 
         save2: function (setup) {
             let test = { setup };
             this.$inertia.post("/store-major", test, {
                 onSuccess: () => {
-         
-                    this.reset2();
+                    // this.reset2();
+                    getVisMission();
                 },
                 onError: (err) => {
                     console.log(err);
                 },
             });
         },
-        
-    }
-    
+    },
 };
 </script>

@@ -9,7 +9,7 @@
                 <div
                     class="text-sm font-medium text-center text-black-500 flex justify-between"
                 >
-                    <ul class="flex flex-wrap -mb-px">
+                    <ul class="flex flex-wrap">
                         <li class="mr-0.5 rounded-t-lg bg-gray-200">
                             <p
                                 :class="activeClassTab(0)"
@@ -77,7 +77,7 @@
             <div v-if="tabPage === 3">
                 <ResourceOrganizationalStructureForm />
             </div>
-            <div class="pb-20 bg-gray-100"></div>
+            <!-- <div class="pb-20 bg-gray-100"></div> -->
         </div>
     </SystemLayout>
 </template>

@@ -11,6 +11,7 @@ use App\Models\OrganizationStructureModel;
 use App\Models\ISPlannerModel;
 use App\Models\StratConcernModel;
 use App\Models\MajorInputModel;
+use App\Models\VisionMissionStatement;
 use Illuminate\Support\Facades\Validator;
 
 class OrganizationProfileController extends Controller
@@ -27,22 +28,27 @@ class OrganizationProfileController extends Controller
         ];
         Validator::make($request->all(), [
             'legal_basis' => ['required'],
-            'function_prof' => ['required'],
-            'functional_interaface' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'functions' => ['required'],
             'mission' => ['required'],
             'vision' => ['required'],
         ], $messages)->validate();
 
         if (auth()->id()) {
-            $user = new OrganizationProfileModel();
+            $user = new VisionMissionStatement();
             $user->legal_basis = $request->legal_basis;
-            $user->function_prof = $request->function_prof;
-            $user->functional_interaface = $request->file('functional_interaface')->getClientOriginalName();
+            $user->functions = $request->functions;
             $user->mission = $request->mission;
             $user->vision = $request->vision;
             $user->save();
             return redirect('/part-one')->with('message', 'Successfully added.');
         }
+    }
+
+    public function getVisMission()
+    {
+
+        $query = VisionMissionStatement::get();
+        return $query;
     }
 
     public function storePresentICT(Request $request)
@@ -51,7 +57,7 @@ class OrganizationProfileController extends Controller
             'required' => 'This field is required.',
         ];
         Validator::make($request->all(), [
-            'current_annual_budget' => ['required','numeric'],
+            'current_annual_budget' => ['required', 'numeric'],
             'other_source_fund' => ['required'],
         ], $messages)->validate();
 
@@ -84,10 +90,10 @@ class OrganizationProfileController extends Controller
         }
     }
 
-    public function getStrategicConcerns(){
+    public function getStrategicConcerns()
+    {
         $query = StratConcernModel::orderBy('strat_concern_id', 'desc')->get();
         return $query;
-        
     }
 
     public function storeOrgStruct(Request $request)
@@ -152,28 +158,28 @@ class OrganizationProfileController extends Controller
     // }
 
     public function storeMajor(Request $request)
-        {
-            $messages = [
-                'required' => 'This field is required.',
-            ];
+    {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
 
-            foreach ($request->setup as $key => $major) {
-                $validator = Validator::make($major, [
-                    'majorDescription' => ['required'],
-                ], $messages);
+        foreach ($request->setup as $key => $major) {
+            $validator = Validator::make($major, [
+                'majorDescription' => ['required'],
+            ], $messages);
 
-                if ($validator->fails()) {
-                    // Handle the validation errors here, such as returning an error response or redirecting back with errors.
-                    return back()->withErrors($validator)->withInput();
-                }
-
-                $user = new MajorInputModel();
-                $user->majorDescription = $major['majorDescription'];
-                $user->save();
+            if ($validator->fails()) {
+                // Handle the validation errors here, such as returning an error response or redirecting back with errors.
+                return back()->withErrors($validator)->withInput();
             }
 
-            return redirect('/part-one')->with('message', 'Successfully added.');
+            $user = new MajorInputModel();
+            $user->majorDescription = $major['majorDescription'];
+            $user->save();
         }
+
+        return redirect('/part-one')->with('message', 'Successfully added.');
+    }
 
 
     public function storeStratConcern(Request $request)
@@ -215,7 +221,8 @@ class OrganizationProfileController extends Controller
         }
     }
 
-    public function getMajorInput(){
+    public function getMajorInput()
+    {
         $query = MajorInputModel::get();
         return $query;
     }
