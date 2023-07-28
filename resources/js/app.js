@@ -4,21 +4,102 @@ import { createApp, h } from "vue";
 import { createInertiaApp } from "@inertiajs/vue3";
 import { ZiggyVue } from "../../vendor/tightenco/ziggy/dist/vue.m";
 
+/* import the fontawesome core */
+import { library } from "@fortawesome/fontawesome-svg-core";
+
+/* import font awesome icon component */
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+/* import specific icons */
+// import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
+
+import {
+    faCircleArrowLeft,
+    faBars,
+    faGaugeHigh,
+    faFile,
+    faBook,
+    faCaretDown,
+    faSquarePlus,
+    faMagnifyingGlass,
+    faPen,
+    faTrashCan,
+    faCircleXmark,
+    faCirclePlus,
+    faCheck,
+    faCircleUser,
+    faFileLines,
+    faChartLine,
+    faComputerMouse,
+    faPeopleLine,
+    faCircleMinus,
+    faGears,
+    faCircleInfo,
+    faDatabase,
+    faFolderTree,
+    faArrowRightLong,
+    faDesktop,
+    faCircleCheck,
+    faBuildingColumns,
+    faSackDollar,
+    faBoxOpen,
+    faPenNib,
+    faPeopleGroup,
+    faPrint,
+} from "@fortawesome/free-solid-svg-icons";
+    
+//   import{
+//     faSquarePlus
+//   } from "@fortawesome/free-regular-svg-icons";
+
+library.add(
+  
+    faCircleArrowLeft,
+    faBars,
+    faGaugeHigh,
+    faFile,
+    faBook,
+    faCaretDown,
+    faSquarePlus,
+    faMagnifyingGlass,
+    faTrashCan,
+    faCircleXmark,
+    faCheck,
+    faCircleUser,
+    faFileLines,
+    faChartLine,
+    faComputerMouse,
+    faPeopleLine,
+    faCircleMinus,
+    faCirclePlus,
+    faGears,
+    faCircleInfo,
+    faDatabase,
+    faFolderTree,
+    faPen,
+    faArrowRightLong,
+    faDesktop,
+    faCircleCheck,
+    faBuildingColumns,
+    faSackDollar,
+    faBoxOpen,
+    faPenNib,
+    faPeopleGroup,
+    faPrint,
+);
+
 const appName =
-    window.document.getElementsByTagName("title")[0]?.innerText || "Laravel";
+    window.document.getElementsByTagName("title")[0]?.innerText || "ISSP";
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
-    // resolve: (name) =>
-    //     resolvePageComponent(
-    //         `./Pages/${name}.vue`,
-    //         import.meta.glob("./Pages/**/*.vue")
-    //     ),
+
     resolve: (name) => require(`./Pages/${name}.vue`),
     setup({ el, App, props, plugin }) {
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue, Ziggy)
+            .component("font-awesome-icon", FontAwesomeIcon)
             .mount(el);
     },
     progress: {

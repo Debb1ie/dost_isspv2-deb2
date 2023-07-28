@@ -3,8 +3,6 @@
 /public/build
 /public/hot
 /public/storage
-/storage/framework
-/storage/logs
 /vendor
 .env
 .env.backup
@@ -20,3 +18,7 @@ yarn-error.log
 /.vscode
 /bootstrap/ssr
 /public/build
+/backup
+/public/js
+/public/css
+/database/backup
