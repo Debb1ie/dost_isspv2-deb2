@@ -4,7 +4,7 @@
         class="hidden md:block w-3/12 bg-blue-900 transition delay-300 duration-300 ease-in-out"
     >
         <div class="mx-6 my-4 w-70">
-            <img src="/storage/assets/ISSP_Banner.png" />
+            <img src="http://10.10.99.39:8082/ISSP_Banner.PNG" />
         </div>
         <hr class="h-0.5 bg-white sm:m-1" />
         <div class="text-white text-sm my-4 text-center">

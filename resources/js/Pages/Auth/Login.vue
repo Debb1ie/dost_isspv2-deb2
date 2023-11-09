@@ -43,7 +43,7 @@ const submit = () => {
 
         <form @submit.prevent="submit">
             <div class="py-10 text-center text-2xl font-bold">
-                Information System Strategic Planning
+                Information System Strategic Plan
             </div>
             <div>
                 <InputLabel for="email" value="Email" />
