@@ -555,6 +555,7 @@ export default {
             deep: true
         },
     },
+
     // === END === For Show Message
     computed: {
         groupedRows() {
@@ -629,6 +630,11 @@ export default {
         },
         openModal: function () {
             this.isOpen = true;
+            if(this.editMode == false){
+                this.critical = reactive([{critical: ''}]);
+                this.problem = reactive([{problem: ''}]);
+                this.intended = reactive([{intended: ''}]);
+            }
         },
         editModal: function () {
             this.isOpen = true;
