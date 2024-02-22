@@ -518,23 +518,6 @@ export default {
             return this.tableData.slice(startIndex, endIndex);
         },
     },
-    setup(){
-        const Newhierarchy_targeted = reactive([{hierarchy_targeted: ""}]);
-        const Newovi = reactive([{ovi: ""}]);
-        const Newbaseline_data = reactive([{baseline_data: ""}]);
-        const Newtargets = reactive([{targets: ""}]);
-        const Newdata_collection_method = reactive([{data_collection_method: ""}]);
-        const Newres_collect_data = reactive([{res_collect_data: ""}]);
-        return {
-            Newhierarchy_targeted,
-            Newovi,
-            Newbaseline_data,
-            Newtargets,
-            Newdata_collection_method,
-            Newres_collect_data,
-        };
-    },
-
     methods: {
         getFundingSource: function () {
             axios
@@ -565,7 +548,14 @@ export default {
         },
         openModal: function(){
             this.isOpen=true;
-            this.editMode = false;
+            if(this.editMode == false){
+                this.hierarchy_targeted = reactive([{hierarchy_targeted: ""}]);
+                this.ovi = reactive([{ovi: ""}]);
+                this.baseline_data = reactive([{baseline_data: ""}]);
+                this.targets = reactive([{targets: ""}]);
+                this.data_collection_method = reactive([{data_collection_method: ""}]);
+                this.res_collect_data = reactive([{res_collect_data: ""}]);
+            }
         },
         editModal: function () {
             this.isOpen = true;
