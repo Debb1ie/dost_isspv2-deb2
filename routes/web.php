@@ -59,6 +59,9 @@ Route::middleware([
 
         Route::get('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"])->name('store-services');
         Route::post('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"]);
+        
+        Route::get('/store-functionalChart', [OrganizationProfileController::class, "storeFunctional"])->name('store-functionalChart');
+        Route::post('/store-functionalChart', [OrganizationProfileController::class, "storeFunctional"]);
 
         Route::get('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"])->name('store-orgstruct');
         Route::post('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"]);

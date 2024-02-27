@@ -120,16 +120,6 @@ export default {
                 conceptDesc: null,
             };
         },
-        // save: function (data) {
-        //     let form = new FormData();
-        //     form.append('conceptual_diagram',this.form.conceptual_diagram);
-        //     axios.post('http://127.0.0.1:8000/store-conceptualDiagram',form).then((res)=>{
-        //         console.log(res);
-        //         this.reset();
-        //     }).catch((err) => {
-        //         console.log(err);
-        //     })
-        // },
         save: function (data) {
             this.$inertia.post("/store-conceptualDiagram", data, {
                 onSuccess: () => {

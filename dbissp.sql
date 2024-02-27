@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.0
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jan 18, 2024 at 09:23 AM
--- Server version: 10.4.27-MariaDB
--- PHP Version: 8.2.0
+-- Generation Time: Feb 27, 2024 at 08:28 AM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.1.25
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -126,13 +126,6 @@ CREATE TABLE `cross_agency` (
   `funding_source_ID` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `cross_agency`
---
-
-INSERT INTO `cross_agency` (`cross_agency_ID`, `cross_name`, `cross_objectives`, `cross_from`, `cross_to`, `cross_lead`, `cross_implementing`, `funding_source_ID`) VALUES
-(1, 'dasdsa', 'asdas', '2024-01-01', '2025-01-01', 'dasdas', 'adsads', 1);
-
 -- --------------------------------------------------------
 
 --
@@ -144,14 +137,6 @@ CREATE TABLE `cross_deliverables` (
   `cross_deliverables` varchar(255) NOT NULL,
   `cross_agency_ID` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `cross_deliverables`
---
-
-INSERT INTO `cross_deliverables` (`cross_deliverablesID`, `cross_deliverables`, `cross_agency_ID`) VALUES
-(1, 'dadas', 1),
-(2, 'dsadsaasda', 1);
 
 -- --------------------------------------------------------
 
@@ -179,6 +164,18 @@ CREATE TABLE `frontline_services` (
   `serviceID` int(11) NOT NULL,
   `serviceTitle` varchar(255) NOT NULL,
   `serviceDescription` longtext NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `functional_interface`
+--
+
+CREATE TABLE `functional_interface` (
+  `chart_id` bigint(20) UNSIGNED NOT NULL,
+  `chart_name` longtext NOT NULL,
+  `chart_description` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -237,7 +234,8 @@ CREATE TABLE `information_system` (
 --
 
 INSERT INTO `information_system` (`information_system_id`, `name_info_system`, `name_sub_system`, `description`, `status`, `dev_strategy`, `com_scheme`, `internal_user`, `external_user`, `owners`) VALUES
-(5, 'RANK 1', '', 'Example', 'For Enhancement', 'In-house', '', 'PERSONNEL', 'TAXPAYERS', 'Information System Group');
+(5, 'RANK 1', '', 'Example', 'For Enhancement', 'In-house', '', 'PERSONNEL', 'TAXPAYERS', 'Information System Group'),
+(7, 'sample', '', 'sample', 'For Enhancement', 'Outsourced', '', 'sample', 'sample', 'sample');
 
 -- --------------------------------------------------------
 
@@ -259,7 +257,7 @@ CREATE TABLE `internal_ict` (
 --
 
 INSERT INTO `internal_ict` (`internal_ictID`, `internal_name`, `internal_objectives`, `internal_from`, `internal_to`, `funding_source_ID`) VALUES
-(8, 'dsa', 'adsdas', '2024-01-01', '2025-01-01', 1);
+(23, 'sample2', 'sample2', '2024-01-01', '2025-01-01', 1);
 
 -- --------------------------------------------------------
 
@@ -285,7 +283,20 @@ INSERT INTO `internal_ict_deliverables` (`deliverables_id`, `deliverables`, `int
 (5, 'dsadsa', 7),
 (6, 'asdasd', 7),
 (7, 'Example', 8),
-(8, 'Example2', 8);
+(8, 'Example2', 8),
+(9, 'Example', 9),
+(10, 'Example', 10),
+(11, 'Example', 11),
+(12, 'Example', 12),
+(13, 'aaaa', 13),
+(14, 'asasasasa', 14),
+(17, 'ris', 17),
+(18, 'rizzz', 18),
+(19, 'asasasas', 19),
+(20, 'aaaa', 23),
+(21, 'aaaa', 24),
+(22, 'qw', 25),
+(23, 'aaaa', 26);
 
 -- --------------------------------------------------------
 
@@ -337,7 +348,10 @@ INSERT INTO `is_planner` (`is_planner_id`, `nameIsPlanner`, `emailAdd`, `plantil
 (29, 'test', 'test@gmail.com', 'test', '09123456789'),
 (30, 'C', 'C', 'C', 'C'),
 (31, 'test', 'test@gmail.com', 'test', '09123456789'),
-(32, 'Example', 'emailexample@gmail.com', 'Position Example', '097392813727');
+(32, 'Example', 'emailexample@gmail.com', 'Position Example', '097392813727'),
+(33, 'aa', 'aa', 'aa', 'aa'),
+(34, 'bb', 'bb', 'bb', 'bb'),
+(35, 'aaa', 'aaa@gmail.com', 'aaa', 'aaa');
 
 -- --------------------------------------------------------
 
@@ -361,8 +375,8 @@ CREATE TABLE `is_strategy_database` (
 --
 
 INSERT INTO `is_strategy_database` (`databaseID`, `information_id`, `dbname`, `status`, `info_system_serve`, `data_archiving`, `users`, `owner`) VALUES
-(2, 5, 'dsads', 'For Enhancement', 'sadsads', 'adssadasas', 'PERSONNEL | TAXPAYERS', 'Information System Group'),
-(5, 5, 'ASdasdas', 'For Enhancement', '321321', 'dasdasdas', 'PERSONNEL | TAXPAYERS', 'Information System Group');
+(2, 5, 'dsads', 'For Enhancement', 'aaaa', 'adssadasas', 'PERSONNEL | TAXPAYERS', 'Information System Group'),
+(6, 7, 'aaa', 'For Enhancement', 'describe', 'sasasa', 'sample | sample', 'sample');
 
 -- --------------------------------------------------------
 
@@ -424,7 +438,12 @@ INSERT INTO `major_final_input` (`majorInputID`, `majorDescription`) VALUES
 (17, 'Example789'),
 (18, 'example3444'),
 (19, 'example113344'),
-(20, '123Example');
+(20, '123Example'),
+(21, 'aa'),
+(22, 'qqq'),
+(23, 'zzz'),
+(24, 'aaa'),
+(25, 'aa');
 
 -- --------------------------------------------------------
 
@@ -474,7 +493,10 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (30, '2023_07_11_125502_create_tbl_ict_structure', 4),
 (31, '2023_07_18_133827_create_tbl_vision_mission_statement', 4),
 (32, '2023_06_07_082359_create_conceptual_network_layout_table', 5),
-(34, '2024_01_05_024557_create_performance_measurement_framework', 6);
+(34, '2024_01_05_024557_create_performance_measurement_framework', 6),
+(35, '2024_02_26_055054_create_functional_interface_chart', 7),
+(36, '2024_02_27_011753_create_functional_interface', 8),
+(37, '2024_02_27_071718_drop_functional_interface_chart', 9);
 
 -- --------------------------------------------------------
 
@@ -529,9 +551,11 @@ CREATE TABLE `performance_measurement_framework` (
 --
 
 INSERT INTO `performance_measurement_framework` (`pmf_id`, `hierarchy_targeted`, `ovi`, `baseline_data`, `targets`, `data_collection_method`, `res_collect_data`) VALUES
-(111, 'dsa', 'dasdas', 'asdasd', 'dsa', 'asd', 'dsadsa'),
-(112, 'Example1', 'Example1', 'Example1', 'Example1', 'Example1', 'Example1'),
-(113, 'Example2', 'Example2', 'Example2', 'Example2', 'Example2', 'Example2');
+(123, 'ye', 'ye', 'ye', 'ye', 'ye', 'ye'),
+(124, 'maybe', 'maybe', 'maybe', 'maybe', 'maybe', 'maybe'),
+(125, 'no', 'no', 'no', 'no', 'no', 'no'),
+(132, 'dd', 'dd', 'dd', 'dd', 'dd', 'dd'),
+(133, 'ee', 'ee', 'ee', 'ee', 'ee', 'ee');
 
 -- --------------------------------------------------------
 
@@ -572,7 +596,7 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('NJDGSNL3zFpkkN1ygbv2ShWwFCJr2sdisBUM9FPE', 23, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36', 'YTo2OntzOjY6Il90b2tlbiI7czo0MDoidEZnREJkUEdCNzlsaU5ZZHJneUZRREFLb1lDbTFDWnJONFFEeHR6NSI7czozOiJ1cmwiO2E6MDp7fXM6OToiX3ByZXZpb3VzIjthOjE6e3M6MzoidXJsIjtzOjMwOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvcGFydC1vbmUiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToyMztzOjIxOiJwYXNzd29yZF9oYXNoX3NhbmN0dW0iO3M6NjA6IiQyeSQxMCRHTFJVWGx3cll0L2RxNVJENFJHTXh1ZEQuc0ZvT2xtV21jMWtZM0wuZldOZUw3d0ZXRTFCdSI7fQ==', 1705563482);
+('oFoV0ZzEP6TpbwQSmobLh2Rkh5qANeis2Rt4qqRe', 24, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiZXdOM3M3cUFsMmduMDZTNUI1UEtPdVh5SlI0cU85RDJLaU45cmZoTiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MzA6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9wYXJ0LW9uZSI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fXM6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjI0O3M6MjE6InBhc3N3b3JkX2hhc2hfc2FuY3R1bSI7czo2MDoiJDJ5JDEwJDMyRFp2SDRuaW05WkJhazRZbWxTdnUuamZULy40cFpuSTU0dW1hemxCRklIMkZtWlRsNXVDIjt9', 1709018705);
 
 -- --------------------------------------------------------
 
@@ -592,12 +616,12 @@ CREATE TABLE `strat_concern` (
 --
 
 INSERT INTO `strat_concern` (`strat_concern_id`, `major_final_input`, `description`, `strat_concern_type`) VALUES
-(1100, 'First Input', 'dsa', 'critical'),
-(1101, 'First Input', 'dsa', 'problem'),
-(1102, 'First Input', 'dsa', 'intended'),
-(1103, 'First Input', 'dsa', 'critical'),
-(1104, 'First Input', 'dsa', 'problem'),
-(1105, 'First Input', 'dsa', 'intended');
+(1109, 'zzz', 'cc', 'critical'),
+(1110, 'zzz', 'cc', 'problem'),
+(1111, 'zzz', 'cc', 'intended'),
+(1118, 'example3444', 'qq', 'critical'),
+(1119, 'example3444', 'er', 'problem'),
+(1120, 'example3444', 'er', 'intended');
 
 -- --------------------------------------------------------
 
@@ -656,7 +680,8 @@ INSERT INTO `tbluser_profile` (`usr_id`, `usr_nm_first`, `usr_nm_middle`, `usr_n
 (20, 'This123@', 'isa123@', 'Test123@', 0, '2023-09-01 02:50:05', '2023-09-01 02:50:05'),
 (21, 'Aren Dred', 'C', 'Santos', 0, '2023-11-07 23:52:56', '2023-11-07 23:52:56'),
 (22, 'Sheena', 'D', 'Canega', 0, '2023-11-07 23:57:35', '2023-11-07 23:57:35'),
-(23, 'Norlito', 'Pabuya', 'Seña Jr.', 0, '2023-11-15 23:11:03', '2023-11-15 23:11:03');
+(23, 'Norlito', 'Pabuya', 'Seña Jr.', 0, '2023-11-15 23:11:03', '2023-11-15 23:11:03'),
+(24, 'Maria Clarisse', 'Consebido', 'Macapallag', 0, '2024-02-21 23:22:40', '2024-02-21 23:22:40');
 
 -- --------------------------------------------------------
 
@@ -699,7 +724,8 @@ INSERT INTO `tbl_ict_structure` (`resource_ict_struct_id`, `exist_ict_diagram`, 
 (2, 'test.png', '123_', 'test.png', '123_', 'test.png', '123_', '2023-08-31 19:41:36', '2023-08-31 19:41:36'),
 (3, '1.jpg', 'asdasd', '1.jpg', 'aasdasd', '1.jpg', 'dsadsaasd', '2023-12-20 19:11:31', '2023-12-20 19:11:31'),
 (4, '3278529.jpg', 'dasdsa', '3278529.jpg', 'asdasd', '3278529.jpg', 'ss11', '2024-01-01 23:11:14', '2024-01-01 23:11:14'),
-(5, '3278529.jpg', 'Example1', '3278529.jpg', 'Example2', '3278529.jpg', 'Example3', '2024-01-01 23:20:02', '2024-01-01 23:20:02');
+(5, '3278529.jpg', 'Example1', '3278529.jpg', 'Example2', '3278529.jpg', 'Example3', '2024-01-01 23:20:02', '2024-01-01 23:20:02'),
+(6, '274465518_718879022609724_4833086767722337642_n.jpg', 'aa', '274465518_718879022609724_4833086767722337642_n.jpg', 'aa', '274465518_718879022609724_4833086767722337642_n.jpg', 'aa', '2024-02-22 21:15:29', '2024-02-22 21:15:29');
 
 -- --------------------------------------------------------
 
@@ -720,7 +746,8 @@ CREATE TABLE `tbl_library_offices` (
 --
 
 INSERT INTO `tbl_library_offices` (`off_id`, `offc_code`, `offc_name`, `created_at`, `updated_at`) VALUES
-(123, 'ds', 'adadsa', NULL, NULL);
+(123, '0124', 'DOST', NULL, NULL),
+(124, '0123', 'DOST SEI', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -751,7 +778,9 @@ CREATE TABLE `tbl_library_office_users` (
 
 INSERT INTO `tbl_library_office_users` (`offc_user_id`, `created_at`, `updated_at`, `off_id`, `access_lvl`, `designation`, `fn_name`, `md_name`, `ln_name`, `sx_name`, `username`, `contact_no`, `email`, `password`) VALUES
 (1, '2023-11-29 23:57:58', '2023-11-30 00:23:32', 20, 'Super Admin', 'Letter', 'Jabes', 'Alzona', 'Padilla', NULL, 'japadilla', '09427913723', 'japadilla231@gmail.com', '$2y$10$4JLziElKoq4sfg6DJbxlW.X.aR5od2VvTRe2UrHoaeBe4B5T1JlVS'),
-(6, '2023-11-30 00:23:27', '2023-11-30 00:23:42', 20, 'Admin', 'Letter', 'Jabes', NULL, 'Padilla', NULL, 'japadilla', '09427913723', 'japadilla@gmail.com', '$2y$10$JGMDcjUOQt9keGTOfwOmVOFTPg05ierJKnTRoSTYph6Eq76IP4sp6');
+(6, '2023-11-30 00:23:27', '2023-11-30 00:23:42', 20, 'Admin', 'Letter', 'Jabes', NULL, 'Padilla', NULL, 'japadilla', '09427913723', 'japadilla@gmail.com', '$2y$10$JGMDcjUOQt9keGTOfwOmVOFTPg05ierJKnTRoSTYph6Eq76IP4sp6'),
+(15, '2024-02-22 21:56:17', '2024-02-22 21:56:17', 123, 'Admin', 'aa', 'aa', NULL, 'aa', NULL, 'mariaclarisse', '09123456789', 'risscm12@gmail.com', '$2y$10$5MY7aGvDNHtHzwQXc/4DFeB3urdB8HjtSOWY8eH/VBwrZXBL80zqa'),
+(16, '2024-02-22 21:57:08', '2024-02-22 21:57:08', 123, 'Agency/Office', 'bb', 'bb', NULL, 'bb', NULL, 'admin', '09876543213', 'macapallagclarisse@gmail.com', '$2y$10$wCdpWBfNLb8z7F9qWVREj.oB.xsutBsUjO0sfS7DAa0x2NvEYG4/q');
 
 -- --------------------------------------------------------
 
@@ -833,7 +862,8 @@ INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `tw
 (20, 'This123@ isa123@ Test123@', 'camilletest.123@gmail.com', NULL, '$2y$10$afyZCPMDqwH7GRrlOMdw0OaIVYw8/LcFo8jTeGjw5uFfAnEMIW1FO', NULL, NULL, NULL, NULL, NULL, NULL, '2023-09-01 02:27:26', '2023-09-01 02:50:05'),
 (21, 'Aren Dred C Santos', 'adcsantos@dost.gov.ph', NULL, '$2y$10$KxEe4j8KPc89pv8MvcM7QeD8nXtcWz3x2T8FvdM8DNt/CfIAQQpPq', NULL, NULL, NULL, NULL, NULL, NULL, '2023-11-07 23:52:47', '2023-11-07 23:52:56'),
 (22, 'Sheena D Canega', 'smdcanega@gmail.com', NULL, '$2y$10$Es3mu/PdNVSPNZ9Dwutrx.haI7I.dAjffUaqv896s41AzzBTuN9Mq', NULL, NULL, NULL, NULL, NULL, NULL, '2023-11-07 23:57:21', '2023-11-07 23:57:35'),
-(23, 'Norlito Pabuya Seña Jr.', 'senanorlitoi@gmail.com', NULL, '$2y$10$GLRUXlwrYt/dq5RD4RGMxudD.sFoOlmWmc1kY3L.fWNeL7wFWE1Bu', NULL, NULL, NULL, 'lZ7vGllKF29ZwZc7NSf4jhD2p0FRcSwK3fyE20MRfZbVj1rzS6Jkoq04XdN3', NULL, NULL, '2023-11-15 23:10:51', '2023-11-15 23:11:03');
+(23, 'Norlito Pabuya Seña Jr.', 'senanorlitoi@gmail.com', NULL, '$2y$10$GLRUXlwrYt/dq5RD4RGMxudD.sFoOlmWmc1kY3L.fWNeL7wFWE1Bu', NULL, NULL, NULL, 'lZ7vGllKF29ZwZc7NSf4jhD2p0FRcSwK3fyE20MRfZbVj1rzS6Jkoq04XdN3', NULL, NULL, '2023-11-15 23:10:51', '2023-11-15 23:11:03'),
+(24, 'Maria Clarisse Consebido Macapallag', 'risscm12@gmail.com', NULL, '$2y$10$32DZvH4nim9ZBak4YmlSvu.jfT/.4pZnI54umazlBFIH2FmZTl5uC', NULL, NULL, NULL, NULL, NULL, NULL, '2024-02-21 23:22:26', '2024-02-21 23:22:40');
 
 --
 -- Indexes for dumped tables
@@ -895,6 +925,12 @@ ALTER TABLE `failed_jobs`
 --
 ALTER TABLE `frontline_services`
   ADD PRIMARY KEY (`serviceID`);
+
+--
+-- Indexes for table `functional_interface`
+--
+ALTER TABLE `functional_interface`
+  ADD PRIMARY KEY (`chart_id`);
 
 --
 -- Indexes for table `funding_source`
@@ -1072,13 +1108,13 @@ ALTER TABLE `audit_trail`
 -- AUTO_INCREMENT for table `conceptual_framework_diagram`
 --
 ALTER TABLE `conceptual_framework_diagram`
-  MODIFY `con_frame_diagram_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `con_frame_diagram_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `conceptual_network_layout`
 --
 ALTER TABLE `conceptual_network_layout`
-  MODIFY `con_net_layoutID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `con_net_layoutID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `cross_agency`
@@ -1090,7 +1126,7 @@ ALTER TABLE `cross_agency`
 -- AUTO_INCREMENT for table `cross_deliverables`
 --
 ALTER TABLE `cross_deliverables`
-  MODIFY `cross_deliverablesID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `cross_deliverablesID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -1103,6 +1139,12 @@ ALTER TABLE `failed_jobs`
 --
 ALTER TABLE `frontline_services`
   MODIFY `serviceID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `functional_interface`
+--
+ALTER TABLE `functional_interface`
+  MODIFY `chart_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `funding_source`
@@ -1120,31 +1162,31 @@ ALTER TABLE `ict_structure`
 -- AUTO_INCREMENT for table `information_system`
 --
 ALTER TABLE `information_system`
-  MODIFY `information_system_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `information_system_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `internal_ict`
 --
 ALTER TABLE `internal_ict`
-  MODIFY `internal_ictID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `internal_ictID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `internal_ict_deliverables`
 --
 ALTER TABLE `internal_ict_deliverables`
-  MODIFY `deliverables_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `deliverables_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- AUTO_INCREMENT for table `is_planner`
 --
 ALTER TABLE `is_planner`
-  MODIFY `is_planner_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `is_planner_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT for table `is_strategy_database`
 --
 ALTER TABLE `is_strategy_database`
-  MODIFY `databaseID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `databaseID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `item_type`
@@ -1162,13 +1204,13 @@ ALTER TABLE `library_agency`
 -- AUTO_INCREMENT for table `major_final_input`
 --
 ALTER TABLE `major_final_input`
-  MODIFY `majorInputID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `majorInputID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
 
 --
 -- AUTO_INCREMENT for table `organizational_structure`
@@ -1180,7 +1222,7 @@ ALTER TABLE `organizational_structure`
 -- AUTO_INCREMENT for table `performance_measurement_framework`
 --
 ALTER TABLE `performance_measurement_framework`
-  MODIFY `pmf_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=114;
+  MODIFY `pmf_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=136;
 
 --
 -- AUTO_INCREMENT for table `personal_access_tokens`
@@ -1192,7 +1234,7 @@ ALTER TABLE `personal_access_tokens`
 -- AUTO_INCREMENT for table `strat_concern`
 --
 ALTER TABLE `strat_concern`
-  MODIFY `strat_concern_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1106;
+  MODIFY `strat_concern_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1121;
 
 --
 -- AUTO_INCREMENT for table `tblorganization`
@@ -1204,19 +1246,19 @@ ALTER TABLE `tblorganization`
 -- AUTO_INCREMENT for table `tbl_ict_structure`
 --
 ALTER TABLE `tbl_ict_structure`
-  MODIFY `resource_ict_struct_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `resource_ict_struct_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `tbl_library_offices`
 --
 ALTER TABLE `tbl_library_offices`
-  MODIFY `off_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=124;
+  MODIFY `off_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=125;
 
 --
 -- AUTO_INCREMENT for table `tbl_library_office_users`
 --
 ALTER TABLE `tbl_library_office_users`
-  MODIFY `offc_user_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `offc_user_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `tbl_vision_mission_statement`
@@ -1228,7 +1270,7 @@ ALTER TABLE `tbl_vision_mission_statement`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
 -- Constraints for dumped tables
