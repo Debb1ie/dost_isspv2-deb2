@@ -73,10 +73,6 @@ class OrganizationProfileController extends Controller
             $user->majorDescription = $major['majorDescription'];
             $user->save();
         }
-        if ($request->has('delete')) {
-            $user->delete();
-            return redirect('/part-one')->with('delete', 'Data deleted successfully.');
-        }
         return redirect('/part-one')->with('message', 'Successfully added.');
     }
 
@@ -178,8 +174,8 @@ class OrganizationProfileController extends Controller
             'required' => 'This field is required.',
         ];
         Validator::make($request->all(), [
-            'frontlineServices' => ['required'],
-            'description' => ['required'],
+            'setup.*.frontlineServices' => ['required'],
+            'setup.*.description' => ['required'],
         ], $messages)->validate();
         if (auth()->id()) {
             foreach ($request->setup as $service) {
@@ -195,7 +191,7 @@ class OrganizationProfileController extends Controller
     # E. Strategic Concern
     public function storeStratConcern(Request $request)
     {
-        Log::info('Request Data: ' . json_encode($request->all()));
+        \Log::info('Request Data: ' . json_encode($request->all()));
 
         if ($request->has('delete')) {
             // If 'delete' is present, perform delete operation
