@@ -132,7 +132,6 @@
                                 </div>
                             </div> -->
 
-
                             <!-- description -->
                             <div class="m-3">
                                 <p class="font-bold">
@@ -145,108 +144,111 @@
                                         v-model="form.description" />
                                 </div>
                             </div>
-                            <div class="m-3">
-                                <div class="flex justify-between">
+                            <div class="flex justify-between">
 
-                                    <!-- status -->
-                                    <div>
-                                        <p class="font-bold my-1">
-                                            Status
-                                            <span class="text-red-700">*</span>
-                                        </p>
-                                        <select name="status" id="status"
-                                            class="block w-80 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
-                                            v-model="form.status" required>
-                                            <option value="For Enhancement">
-                                                For Enhancement
-                                            </option>
-                                            <option value="For Development">
-                                                For Development
-                                            </option>
-                                        </select>
-                                    </div>
+                                <!-- status -->
+                                <div class="w-full md:w-1/3 md:pl-3">
+                                    <p class="font-bold my-1">
+                                        Status
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <select name="status" id="status"
+                                        class="block w-80 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 w-full"
+                                        v-model="form.status" required>
+                                        <option value="For Enhancement">
+                                            For Enhancement
+                                        </option>
+                                        <option value="For Development">
+                                            For Development
+                                        </option>
+                                    </select>
+                                    <div class="mt-5"></div>
+                                </div>
 
-                                    <!-- dev strategy -->
-                                    <div>
-                                        <p class="font-bold my-1">
-                                            Development Strategy
-                                            <span class="text-red-700">*</span>
-                                        </p>
-                                        <select name="dev_strategy" id="dev_strategy"
-                                            class="block w-80 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
-                                            v-model="form.dev_strategy" required>
-                                            <option value="In-house">
-                                                In-house
-                                            </option>
-                                            <option value="Outsourced">
-                                                Outsourced
-                                            </option>
-                                        </select>
-                                    </div>
+                                <!-- dev strategy -->
+                                <div class="w-full md:w-1/3 md:pl-3">
+                                    <p class="font-bold my-1">
+                                        Development Strategy
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <select name="dev_strategy" id="dev_strategy"
+                                        class="block w-80 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 w-full"
+                                        v-model="form.dev_strategy" required>
+                                        <option value="In-house">
+                                            In-house
+                                        </option>
+                                        <option value="Outsourced">
+                                            Outsourced
+                                        </option>
+                                    </select>
+                                    <div class="mt-5"></div>
+                                </div>
 
-                                    <!-- computing scheme -->
-                                    <div>
-                                        <p class="font-bold my-1">
-                                            Computing Scheme
-                                            <span class="text-red-700">*</span>
-                                        </p>
-                                        <div class="flex flex-row gap-4 align-middle justify-center my-3">
-                                            <div class="">
-                                                <input type="radio" class="h-3 w-3 mb-1" name="com_scheme" id="com_scheme"
-                                                    value="Web Based" />
-                                                <label for="web-based" class="">
-                                                    Web Based</label>
-                                            </div>
-                                            <div class="">
-                                                <input type="radio" class="h-3 w-3 mb-1" name="com_scheme" id="com_scheme"
-                                                    value="Client Server" />
-                                                <label for="client-server" class="">
-                                                    Client Server</label>
-                                            </div>
+                                <!-- computing scheme -->
+                                <div class="w-full md:w-1/3 md:pl-3">
+                                    <p class="font-bold my-1">
+                                        Computing Scheme
+                                        <span class="text-red-700">*</span>
+                                    </p>
+                                    <div class="flex flex-row gap-4 align-middle justify-left my-3 ml-5">
+                                        <div class="">
+                                            <input type="radio" class="h-3 w-3 mb-1" name="com_scheme" id="com_scheme"
+                                                value="Web Based" v-model="form.com_scheme" required />
+                                            <label for="web-based" class="">
+                                                Web Based</label>
+                                        </div>
+                                        <div class="">
+                                            <input type="radio" class="h-3 w-3 mb-1" name="com_scheme" id="com_scheme"
+                                                value="Client Server" v-model="form.com_scheme" required />
+                                            <label for="client-server" class="">
+                                                Client Server</label>
                                         </div>
                                     </div>
+                                    <div class="mt-5"></div>
                                 </div>
                             </div>
 
                             <div class="flex justify-between">
-
                                 <!-- internal users -->
-                                <div class="m-3">
+                                <div class="w-full md:w-1/3 md:pl-3">
                                     <p class="font-bold">
                                         Internal Users
                                         <span class="text-red-700">*</span>
                                     </p>
                                     <div class="mt-0 flex justify-between">
                                         <TextInput id="internal_user" type="text"
-                                            class="my-1 block w-72 h-10 border-gray-300" required
+                                            class="my-1 block w-72 h-10 border-gray-300 w-full" required
                                             v-model="form.internal_user" />
                                     </div>
+                                    <div class="mt-5"></div>
                                 </div>
 
                                 <!-- external users -->
-                                <div class="m-3">
+                                <div class="w-full md:w-1/3 md:pl-2">
                                     <p class="font-bold">
                                         External Users
                                         <span class="text-red-700">*</span>
                                     </p>
                                     <div class="mt-0 flex justify-between">
                                         <TextInput id="external_user" type="text"
-                                            class="my-1 block w-72 h-10 border-gray-300" required
+                                            class="my-1 block w-72 h-10 border-gray-300 w-full" required
                                             v-model="form.external_user" />
                                     </div>
+                                    <div class="mt-5"></div>
                                 </div>
 
                                 <!-- owners -->
-                                <div class="m-3">
+                                <div class="w-full md:w-1/3 md:pl-2">
                                     <p class="font-bold">
                                         Owners
                                         <span class="text-red-700">*</span>
                                     </p>
                                     <div class="mt-0 flex justify-between">
                                         <TextInput id="owners" type="text"
-                                            class="my-1 mb-3 block w-72 h-10 border-gray-300" required
+                                            class="my-1 mb-3 block w-72 h-10 border-gray-300 w-full" required
                                             v-model="form.owners" />
                                     </div>
+                                    <div class="mt-5"></div>
                                 </div>
                             </div>
                         </div>
@@ -259,7 +261,7 @@
                                     Implementation Schedule
                                     <span class="text-red-700">*</span>
                                 </p>
-                                <StepperOutside class="mt-5" />
+                                <StepperOutside class="mt-5" :years="2024" />
                             </div>
 
                             <!-- save and update -->
@@ -348,7 +350,8 @@
                 </tr>
             </thead>
             <tbody>
-                <tr class="mx-5 text-left" v-for="row in paginatedData" :key="row.id">
+                <tr class="mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200" v-for="row in paginatedData"
+                    :key="row.id" @click="if (!deleteButtonClicked) showDetailsModal(row); unclick();">
                     <td class="mx-5 px-5 text-left">
                         {{ row.name_info_system }}
                         {{ row.name_sub_system }}
@@ -356,7 +359,7 @@
                     <td class="mx-5 px-5 text-left">
                         {{ row.description }}
                     </td>
-                    <td class="mx-5 px-5 text-left">
+                    <td class="mx-5 px-5 text-left" style="color:red">
                         {{ row.status }}
                     </td>
 
@@ -379,7 +382,7 @@
                                         style="color: #ffffff" />
                                 </div>
                             </button>
-                            <button type="button" @click="deleteRow(row)">
+                            <button type="button" @click="deleteButtonClicked = true; deleteRow(row)">
                                 <div class="flex flex-row items-center gap-2">
                                     <font-awesome-icon icon="fa-solid fa-trash-can" class="bg-red-500 p-1 m-2 rounded-full"
                                         style="color: #ffffff" />
@@ -391,14 +394,15 @@
             </tbody>
         </table>
 
+        <!-- pagination -->
         <div class="mt-6 flex justify-between p-5">
             <p class="text-center ml-6">
                 Showing
                 {{
-                    Math.min(
-                        paginatedData.length,
-                        pageSize * (currentPage - 1) + 1
-                    )
+                        Math.min(
+                            paginatedData.length,
+                            pageSize * (currentPage - 1) + 1
+                        )
                 }}
                 to
                 {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
@@ -424,8 +428,122 @@
                 </ul>
             </nav>
         </div>
+
+        <!-- Modal for detailed description of proposed information system -->
+        <Modal :show="isDetailsModalOpen">
+            <div class="border rounded-lg border-gray-500">
+                <!-- Modal content -->
+                <div>
+                    <!-- Modal header -->
+                    <div>
+                        <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
+                            DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEM
+                            <button @click="closeDetailsModal">
+                                <div>
+                                    <font-awesome-icon icon="fa-solid fa-circle-xmark" class="text-xl rounded-full"
+                                        style="color: #ffffff" />
+                                </div>
+                            </button>
+                        </p>
+                    </div>
+
+                    <!-- Modal body -->
+                    <div class="m-5 text-gray-700">
+                        <div>
+                            <!-- Name of Information System -->
+                            <p class="font-bold">Name of Information System</p>
+                            <TextInput id="detailed_name_info_system" type="text"
+                                class="my-1 block h-10 border border-gray-300 w-full" :value="selectedRow.name_info_system"
+                                disabled />
+                            <div class="mt-5"></div>
+
+                            <!-- Description -->
+                            <p class="font-bold">Description</p>
+                            <TextAreaInput id="detailed_description" type="text"
+                                class="my-1 block w-full h-14 border-gray-300" :value="selectedRow.description" disabled />
+                            <div class="mt-5"></div>
+
+                            <div class="flex flex-wrap">
+                                <!-- Implementation Schedule -->
+                                <div class="w-full md:w-1/4">
+                                    <p class="font-bold">Implementation Schedule</p>
+                                    <StepperOutside class="mt-5" />
+                                </div>
+
+                                <!-- Status -->
+                                <div class="w-full md:w-1/4 md:pl-2">
+                                    <p class="font-bold ">Status</p>
+                                    <TextInput id="detailed_status" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full" :value="selectedRow.status"
+                                        style="color:red" disabled />
+                                </div>
+
+                                <!-- Development Strategy -->
+                                <div class="w-full md:w-1/4 md:pl-2">
+                                    <p class="font-bold">Development Strategy</p>
+                                    <TextInput id="detailed_dev_strategy" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full"
+                                        :value="selectedRow.dev_strategy" disabled />
+                                </div>
+
+                                <!-- Computing Scheme -->
+                                <div class="w-full md:w-1/4 md:pl-8">
+                                    <p class="font-bold ">Computing Scheme</p>
+                                    <div class="my-1">
+                                        <div class="flex items-center">
+                                            <input type="radio" class="h-3 w-3 mb-1 mr-2" name="detailed_com_scheme"
+                                                id="detailed_com_scheme_web_based" value="Web Based"
+                                                :checked="selectedRow.com_scheme === 'Web Based'" disabled />
+                                            <label for="detailed_com_scheme_web_based">Web Based</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="radio" class="h-3 w-3 mb-1 mr-2" name="detailed_com_scheme"
+                                                id="detailed_com_scheme_client_server" value="Client Server"
+                                                :checked="selectedRow.com_scheme === 'Client Server'" disabled />
+                                            <label for="detailed_com_scheme_client_server">Client Server</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap">
+                                <!-- Internal Users -->
+                                <div class="w-full md:w-1/3 md-2">
+                                    <p class="font-bold mt-8">Internal Users</p>
+                                    <TextInput id="internal_user" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full"
+                                        :value="selectedRow.internal_user" disabled />
+                                </div>
+
+                                <!-- External Users -->
+                                <div class="w-full md:w-1/3 md:pl-2">
+                                    <p class="font-bold mt-8">External Users</p>
+                                    <TextInput id="external_user" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full"
+                                        :value="selectedRow.external_user" disabled />
+                                </div>
+
+                                <!-- Owners -->
+                                <div class="w-full md:w-1/3 md:pl-2">
+                                    <p class="font-bold mt-8">Development Strategy</p>
+                                    <TextInput id="owners" type="text" class="my-1 block h-10 border border-gray-300 w-full"
+                                        :value="selectedRow.owners" disabled />
+                                </div>
+                            </div>
+
+
+                            <!-- Close button -->
+                            <div class="flex justify-end mt-4">
+                                <SecondaryButton @click="closeDetailsModal()">Close</SecondaryButton>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Modal>
     </div>
 </template>
+
 <script>
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -460,6 +578,7 @@ export default {
             // === END === For Show Message
             editMode: false,
             isOpen: false,
+            deleteButtonClicked: false,
             tableData: [],
             pageSize: 10, // Number of rows per page
             currentPage: 1, // Current page number
@@ -476,6 +595,11 @@ export default {
                 calendar: "",
             },
             selectedColor: "#000000", // Initial color value
+
+            // Boolean to track if details modal is open
+            isDetailsModalOpen: false,
+            // Data of selected row
+            selectedRow: null
         };
     },
     // For Show Message
@@ -590,6 +714,13 @@ export default {
             };
         },
         save: function (data) {
+            // Custom validation
+            if (!data.com_scheme) {
+                // Display an error message or prevent form submission
+                console.error('Please select a computing scheme.');
+                return;
+            }
+
             this.$inertia.post("store-infoSystem", data, {
                 onSuccess: () => {
                     this.reset();
@@ -625,12 +756,29 @@ export default {
                     this.reset();
                     this.closeModal();
                     this.getInfoSystem();
+                    this.unclick();
                 },
             });
+        },
 
+        // Method to open details modal and set selected row data
+        showDetailsModal(row) {
+            if (!this.editMode) {
+                this.selectedRow = row;
+                this.isDetailsModalOpen = true;
+            }
+        },
+
+        // method to unflag delete button 
+        unclick() {
+            this.deleteButtonClicked = false;
+        },
+
+        // Method to close details modal
+        closeDetailsModal() {
+            this.isDetailsModalOpen = false;
+            this.selectedRow = null;
         },
     },
 };
 </script>
-
-

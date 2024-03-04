@@ -16,7 +16,7 @@
         <form @submit.prevent="submit">
             <div class="mx-5">
                 <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
-                    NETWORK LAYOUT
+                    D. NETWORK LAYOUT
                 </p>
                 <div class="border-2 border-dotted bg-gray-400">
                     <p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">

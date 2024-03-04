@@ -17,6 +17,7 @@ class IsStrategyController extends Controller
         return Inertia::render('PartTwo');
     }
 
+    # A. Conceptual Framework
     public function store(Request $request)
     {
         $messages = [
@@ -36,6 +37,7 @@ class IsStrategyController extends Controller
         }
     }
 
+    # D. Network Layout
     public function storeNetwork(Request $request)
     {
         $messages = [
@@ -55,6 +57,7 @@ class IsStrategyController extends Controller
         }
     }
 
+    # B. Detailed Information System
     public function storeInfoSystem(Request $request)
     {
         $messages = [
@@ -99,9 +102,9 @@ class IsStrategyController extends Controller
             $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
             return redirect('/part-two')->with('message', $showMessage);
         }
-        
     }
 
+    # C. Databases
     public function storeDatabase(Request $request)
     {
         $messages = [
@@ -114,20 +117,7 @@ class IsStrategyController extends Controller
             'information_id' => ['required'],
         ], $messages)->validate();
 
-        if (auth()->id()) {
-            /*$user = new databaseModel();
-            $user = databaseModel::firstOrNew(['databaseID' => $request->databaseID]);
-            $user->dbname = $request->dbname;
-            $user->info_system_serve = $request->info_system_serve;
-            $user->data_archiving = $request->data_archiving;
-            $user->information_id = $request->information_id;
-            $user->save();
-            if ($request->has('delete')) {
-                $user->delete();
-                return redirect('/part-two')->with('message', 'Successfully deleted.');
-            }
-            return redirect('/part-two')->with('message', 'Successfully added.'); */
-        
+        if (auth()->id()) {        
             // Find the record based on information_id
             $informationSystem = InformationSystemModel::where('information_system_id', $request->information_id)->first();
 
@@ -170,10 +160,9 @@ class IsStrategyController extends Controller
 
             // Handle the case when the query result is empty
             return redirect('/part-two')->with('error', 'No records found.');
-
         }
-        
     }
+
     public function getInfoSystem(){
         $query = informationSystemModel::get();
         return $query;
@@ -191,5 +180,4 @@ class IsStrategyController extends Controller
                 return $e->getMessage();
             }
         }
-
 }

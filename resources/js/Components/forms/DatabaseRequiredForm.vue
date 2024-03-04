@@ -67,7 +67,9 @@
                                     Information System(s) Served
                                     <span class="text-red-700">*</span>
                                 </p>
-                                <select id="information_id" class="w-full bg-gray-200" v-model="form.information_id" required>
+                                <select id="information_id"
+                                    class="w-full border-gray-300 block w-72 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                    v-model="form.information_id" required>
                                     <option v-for="row in information_system" :key="row.id"
                                         :value="row.information_system_id">
                                         {{ row.name_info_system }}
@@ -83,7 +85,7 @@
                                 </p>
                                 <div class="mt-2 flex justify-between">
                                     <TextInput id="dbname" type="text"
-                                        class="mt-1 block w-11/12 border-1 border-gray-300 bg-white" required
+                                        class="mt-1 block w-11/12 border-1 border-gray-300 bg-white w-full" required
                                         v-model="form.dbname" />
                                 </div>
                             </div>
@@ -93,7 +95,7 @@
                                 <span class="flex flex-row font-bold">Description
                                     <span class="text-red-700">*</span></span>
                                 <TextInput id="info_system_serve" type="text"
-                                    class="mt-1 block w-11/12 border-1 border-gray-300 bg-white" required
+                                    class="mt-1 block w-11/12 border-1 border-gray-300 bg-white w-full" required
                                     v-model="form.info_system_serve" />
                             </div>
 
@@ -105,11 +107,13 @@
                                 </p>
                                 <div class="mt-2 flex justify-between">
                                     <TextInput id="data_archiving" type="text"
-                                        class="mt-1 block w-11/12 border-1 border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                        class="mt-1 block w-11/12 border-1 border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] w-full"
                                         required v-model="form.data_archiving" />
                                 </div>
                             </div>
                         </div>
+
+                        <!-- save and update buttons -->
                         <div class="mt-5 flex flex-row justify-end">
                             <div class="flex flex-row gap-3 my-5" v-show="!editMode">
                                 <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
@@ -199,14 +203,15 @@
                 </tr>
             </thead>
             <tbody>
-                <tr class="mx-5 text-left" v-for="row in tableData" :key="row.id">
+                <tr class="mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200" v-for="row in tableData"
+                    :key="row.id" @click="if (!deleteButtonClicked) showDetailsModal(row); unclick();">
                     <td class="mx-5 px-5 text-left">
                         {{ row.dbname }}
                     </td>
                     <td class="mx-5 px-5 text-left">
                         {{ row.info_system_serve }}
                     </td>
-                    <td class="mx-5 px-5 text-left">
+                    <td class="mx-5 px-5 text-left"  style="color:red">
                         {{ row.status }}
                     </td>
                     <td class="mx-5 px-5 text-left">
@@ -231,7 +236,7 @@
                                         style="color: #ffffff" />
                                 </div>
                             </button>
-                            <button type="button" @click="deleteRow(row)">
+                            <button type="button" @click="deleteButtonClicked = true; deleteRow(row)">
                                 <div class="flex flex-row items-center gap-2">
                                     <font-awesome-icon icon="fa-solid fa-trash-can" class="bg-red-500 p-1 m-2 rounded-full"
                                         style="color: #ffffff" />
@@ -243,14 +248,15 @@
             </tbody>
         </table>
 
+        <!-- pagination -->
         <div class="mt-6 flex justify-between p-5">
             <p class="text-center ml-6">
                 Showing
                 {{
-                    Math.min(
-                        paginatedData.length,
-                        pageSize * (currentPage - 1) + 1
-                    )
+                        Math.min(
+                            paginatedData.length,
+                            pageSize * (currentPage - 1) + 1
+                        )
                 }}
                 to
                 {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
@@ -276,6 +282,108 @@
                 </ul>
             </nav>
         </div>
+
+
+        <!-- Modal for detailed description of proposed information system -->
+        <Modal :show="isDetailsModalOpen">
+            <div class="border rounded-lg border-gray-500">
+                <!-- Modal content -->
+                <div>
+                    <!-- Modal header -->
+                    <div>
+                        <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
+                            DATABASE
+                            <button @click="closeDetailsModal">
+                                <div>
+                                    <font-awesome-icon icon="fa-solid fa-circle-xmark" class="text-xl rounded-full"
+                                        style="color: #ffffff" />
+                                </div>
+                            </button>
+                        </p>
+                    </div>
+
+                    <!-- Modal body -->
+                    <div class="m-5 text-gray-700">
+                        <div>
+                            <!-- Name of Information System -->
+                            <p class="font-bold">Information System Served</p>
+                            <TextInput id="detailed_name_info_system" type="text"
+                                class="my-1 block h-10 border border-gray-300 w-full" :value="selectedRow.name_info_system"
+                                disabled />
+                            <div class="mt-5"></div>
+
+                            <!-- Name of Database -->
+                            <p class="font-bold">Name of Database</p>
+                            <TextInput id="detailed_dbname" type="text"
+                                class="my-1 block h-10 border border-gray-300 w-full" :value="selectedRow.dbname"
+                                disabled />
+                            <div class="mt-5"></div>
+
+                            <!-- Description -->
+                            <p class="font-bold">Description</p>
+                            <TextInput id="detailed_description" type="text"
+                                class="my-1 block h-10 border border-gray-300 w-full" :value="selectedRow.info_system_serve"
+                                disabled />
+                            <div class="mt-5"></div>
+
+                            <div class="flex flex-wrap">
+                                <!-- Data Archiving / Storage Media -->
+                                <div class="w-full md:w-2/3 md-2">
+                                    <p class="font-bold">Data Archiving / Storage Media</p>
+                                    <TextInput id="detailed_data_archiving" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full"
+                                        :value="selectedRow.data_archiving" disabled />
+                                    <div class="mt-5"></div>
+                                </div>
+
+                                <!-- status -->
+                                <div class="w-full md:w-1/3 md:pl-2">
+                                    <p class="font-bold">Status</p>
+                                    <TextInput id="detailed_status" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full" :value="selectedRow.status"
+                                        style="color:red" disabled />
+                                    <div class="mt-5"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap">
+                                <!-- Internal Users -->
+                                <div class="w-full md:w-1/3 md-2">
+                                    <p class="font-bold">Internal Users</p>
+                                    <TextInput id="detailed_internal_users" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full"
+                                        :value="selectedRow.internal_user" disabled />
+                                    <div class="mt-5"></div>
+                                </div>
+
+                                <!-- External Users -->
+                                <div class="w-full md:w-1/3 md:pl-2">
+                                    <p class="font-bold">External Users</p>
+                                    <TextInput id="detailed_external_users" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full"
+                                        :value="selectedRow.external_user" disabled />
+                                    <div class="mt-5"></div>
+                                </div>
+
+                                <!-- Owners -->
+                                <div class="w-full md:w-1/3 md:pl-2">
+                                    <p class="font-bold">Owners</p>
+                                    <TextInput id="detailed_owners" type="text"
+                                        class="my-1 block h-10 border border-gray-300 w-full" :value="selectedRow.owners"
+                                        disabled />
+                                    <div class="mt-5"></div>
+                                </div>
+                            </div>
+
+                            <!-- Close button -->
+                            <div class="flex justify-end mt-4">
+                                <SecondaryButton @click="closeDetailsModal()">Close</SecondaryButton>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Modal>
     </div>
 </template>
 
@@ -309,6 +417,7 @@ export default {
             // === END === For Show Message
             editMode: false,
             isOpen: false,
+            deleteButtonClicked: false,
             information_system: [], // Define the information_system variable as an empty array
             is_strategy_database: [],
             tableData: [],
@@ -321,6 +430,12 @@ export default {
                 information_id: "",
             },
             selectedColor: "#000000",
+
+
+            // Boolean to track if details modal is open
+            isDetailsModalOpen: false,
+            // Data of selected row
+            selectedRow: null
         };
     },
     // For Show Message
@@ -464,6 +579,25 @@ export default {
                     this.getDatabase();
                 }
             });
+        },
+
+        // Method to open details modal and set selected row data
+        showDetailsModal(row) {
+            if (!this.editMode) {
+                this.selectedRow = row;
+                this.isDetailsModalOpen = true;
+            }
+        },
+
+        // method to unflag delete button 
+        unclick() {
+            this.deleteButtonClicked = false;
+        },
+
+        // Method to close details modal
+        closeDetailsModal() {
+            this.isDetailsModalOpen = false;
+            this.selectedRow = null;
         },
     },
 };
