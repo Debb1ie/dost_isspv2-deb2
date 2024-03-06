@@ -11,6 +11,7 @@ class MajorInputModel extends Model
     protected $table = 'major_final_input';
     protected $primaryKey = 'majorInputID';
     protected $fillable = [
+        'major_fi',
         'majorDescription',
     ];
     public $timestamps = false;

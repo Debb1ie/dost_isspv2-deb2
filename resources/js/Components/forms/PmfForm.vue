@@ -5,7 +5,7 @@
             <div>
                 <div>
                     <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
-                        CROSS-AGENCY ICT PROJECTS 
+                        PERFORMANCE MEASUREMENT FRAMEWORK
                         <button
                             @click="closeModal()">
                             <div>
@@ -29,7 +29,7 @@
                                 covered ISs and DBs identified in IS strategy, infrastructure, etc.)
                             </p>
                         </i>
-                    <div class="m-5 text-gray-700">
+                    <div class="m-5 text-gray-700"> 
                         <form @submit.prevent="submit">
                             <div class="">
                                 <div class="m-5">
@@ -37,22 +37,29 @@
                                         Hierarchy of Targeted Results <span class="text-red-700">*</span>
                                     </p>
                                     <div class="mt-2 flex justify-between" 
-                                        v-for="(item, index) in hierarchy"
+                                        v-for="(item, index) in hierarchy_targeted"
                                         :key="item">
                                         <TextAreaInput
-                                            id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 "
+                                            class="hierarchy_targeted my-1 block w-full pr-5 bg-gray-100"
                                             required
-                                            v-model="item.hierarchy"
+                                            v-model="item.hierarchy_targeted"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                         <button>
                                             <font-awesome-icon
                                                 icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 mr-5 2xl rounded-full"
+                                                class="bg-green-500 p-1 ml-5 rounded-full"
                                                 style="color: #ffffff"
                                                 @click="addRow"
+                                            />
+                                        </button>
+                                        <button>
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-circle-minus"
+                                                class="bg-red-500 p-1 ml-1 rounded-full"
+                                                style="color: #ffffff"
+                                                @click="removeRow(index)"
                                             />
                                         </button>
                                     </div>
@@ -65,9 +72,8 @@
                                         v-for="(item, index) in ovi"
                                         :key="item">
                                         <TextAreaInput
-                                            id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 "
+                                            class="ovi my-1 block w-full bg-gray-100"
                                             required
                                             v-model="item.ovi"
                                         />
@@ -75,9 +81,17 @@
                                         <button>
                                             <font-awesome-icon
                                                 icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 mr-5 2xl rounded-full"
+                                                class="bg-green-500 p-1 ml-5 rounded-full"
                                                 style="color: #ffffff"
                                                 @click="addRow1"
+                                            />
+                                        </button>
+                                        <button>
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-circle-minus"
+                                                class="bg-red-500 p-1 ml-1 rounded-full"
+                                                style="color: #ffffff"
+                                                @click="removeRow1(index)"
                                             />
                                         </button>
                                     </div>
@@ -87,26 +101,34 @@
                                         Baseline Data <span class="text-red-700">*</span>
                                     </p>
                                     <div class="mt-2 flex justify-between" 
-                                        v-for="(item, index) in baseline"
+                                        v-for="(item, index) in baseline_data"
                                         :key="item">
                                         <TextAreaInput
-                                            id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 "
+                                            class="baseline_data my-1 block w-full bg-gray-100"
                                             required
-                                            v-model="item.baseline"
+                                            v-model="item.baseline_data"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                         <button>
                                             <font-awesome-icon
                                                 icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 mr-5 2xl rounded-full"
+                                                class="bg-green-500 p-1 ml-5 rounded-full"
                                                 style="color: #ffffff"
                                                 @click="addRow2"
                                             />
                                         </button>
+                                        <button>
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-circle-minus"
+                                                class="bg-red-500 p-1 ml-1 rounded-full"
+                                                style="color: #ffffff"
+                                                @click="removeRow2(index)"
+                                            />
+                                        </button>
                                     </div>
-                                </div> <div class="m-5">
+                                </div>
+                                <div class="m-5">
                                     <p class="font-bold">
                                         Targets <span class="text-red-700">*</span>
                                     </p>
@@ -114,9 +136,8 @@
                                         v-for="(item, index) in targets"
                                         :key="item">
                                         <TextAreaInput
-                                            id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 "
+                                            class="targets my-1 block w-full bg-gray-100"
                                             required
                                             v-model="item.targets"
                                         />
@@ -124,88 +145,136 @@
                                         <button>
                                             <font-awesome-icon
                                                 icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 mr-5 2xl rounded-full"
+                                                class="bg-green-500 p-1 ml-5 rounded-full"
                                                 style="color: #ffffff"
                                                 @click="addRow3"
                                             />
                                         </button>
+                                        <button>
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-circle-minus"
+                                                class="bg-red-500 p-1 ml-1 rounded-full"
+                                                style="color: #ffffff"
+                                                @click="removeRow3(index)"
+                                            />
+                                        </button>
                                     </div>
-                                </div> <div class="m-5">
+                                </div>
+                                <div class="m-5">
                                     <p class="font-bold">
                                         Data Collection Method <span class="text-red-700">*</span>
                                     </p>
                                     <div class="mt-2 flex justify-between" 
-                                        v-for="(item, index) in collection"
+                                        v-for="(item, index) in data_collection_method"
                                         :key="item">
                                         <TextAreaInput
-                                            id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 "
+                                            class="data_collection_method my-1 block w-full bg-gray-100"
                                             required
-                                            v-model="item.collection"
+                                            v-model="item.data_collection_method"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                         <button>
                                             <font-awesome-icon
                                                 icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 mr-5 2xl rounded-full"
+                                                class="bg-green-500 p-1 ml-5 rounded-full"
                                                 style="color: #ffffff"
                                                 @click="addRow4"
                                             />
                                         </button>
+                                        <button>
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-circle-minus"
+                                                class="bg-red-500 p-1 ml-1 rounded-full"
+                                                style="color: #ffffff"
+                                                @click="removeRow4(index)"
+                                            />
+                                        </button>
                                     </div>
-                                </div> <div class="m-5">
+                                </div>
+                                <div class="m-5">
                                     <p class="font-bold">
                                         Responsibility to Collect Data <span class="text-red-700">*</span>
                                     </p>
                                     <div class="mt-2 flex justify-between" 
-                                        v-for="(item, index) in responsibility"
+                                        v-for="(item, index) in res_collect_data"
                                         :key="item">
                                         <TextAreaInput
-                                            id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 "
+                                            class="res_collect_data my-1 block w-full bg-gray-100"
                                             required
-                                            v-model="item.responsibility"
+                                            v-model="item.res_collect_data"
                                         />
                                         <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
                                         <button>
                                             <font-awesome-icon
                                                 icon="fa-solid fa-circle-plus"
-                                                class="bg-green-500 p-1 mr-5 2xl rounded-full"
+                                                class="bg-green-500 p-1 ml-5 rounded-full"
                                                 style="color: #ffffff"
                                                 @click="addRow5"
                                             />
                                         </button>
+                                        <button>
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-circle-minus"
+                                                class="bg-red-500 p-1 ml-1 rounded-full"
+                                                style="color: #ffffff"
+                                                @click="removeRow5(index)"
+                                            />
+                                        </button>
                                     </div>
-                                </div>       
+                                </div>
                             </div>
-                            
+                            <div class="flex justify-end gap-2 p-5">
+                                <div class="flex flex-row gap-3" v-show="!editMode">
+                                    <SecondaryButton @click="closeModal()"
+                                        >Cancel</SecondaryButton
+                                    >
+                                    <PrimaryButton
+                                        type="submit"
+                                        class="bg-blue-600"
+                                        wire:click.prevent="storeAgencyDeliverables(); storeCrossAgency(); storeDeliverablesICT(); storeInternalICT(); storeICTStruct()"
+                                        @click="save(pmf_id, hierarchy_targeted, ovi, baseline_data, targets, data_collection_method, res_collect_data)"
+                                    >
+                                        Saves
+                                    </PrimaryButton>
+                                </div>
+                                <div class="flex flex-row gap-3" v-show="editMode">
+                                    <SecondaryButton @click="closeModal()"
+                                        >Cancel</SecondaryButton
+                                    >
+                                    <PrimaryButton
+                                        type="submit"
+                                        class="bg-blue-600"
+                                        wire:click.prevent="storeAgencyDeliverables(); storeCrossAgency(); storeDeliverablesICT(); storeInternalICT(); storeICTStruct()"
+                                        @click="
+                                            update(pmf_id, hierarchy_targeted, ovi, baseline_data, targets, data_collection_method, res_collect_data)
+                                        "
+                                    >
+                                        Update
+                                    </PrimaryButton>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
-            <div class="flex justify-end gap-2 p-5">
-                <SecondaryButton
-                    @click="
-                        closeModal();
-                    "
-                    >Cancel</SecondaryButton
-                >
-                <button
-                    type="submit"
-                    class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    wire:click.prevent="storeOrgStruct(); storeISPlanner()"
-                    @click="
-                        save(form);
-                    "
-                >
-                    Save
-                </button>
             </div>
-        </div>
         </div>     
     </Modal>
-
+    <div
+                            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+                            role="alert"
+                            v-bind="$page"
+                            v-if="$page.props.flash.message"
+                        >
+                            <div class="flex">
+                                <div>
+                                    <p class="text-sm">
+                                        {{ $page.props.flash.message }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
         <div class="flex flex-row justify-between p-5">
                     <PrimaryButton type="submit" style="color: none" @click="openModal(true)">
@@ -238,63 +307,103 @@
                         </tr>
                     </thead>
                     <tbody>
-                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200">
-                        <td class="mx-5 px-5 text-left align-text-top">Intermediate outcome of ICT project refers to changes in behavior of targeted stakeholders as a results of the implementation of ICT project. Example: Enhanced access to collection services</td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            <p>% of delinquent taxpayers % taxpayers filing online
-                            </p>
-                        </td>
-                        <td class="mx-5 p-5 text-left align-text-top">Current % of delinquent taxpayers Current % of filing online to total taxpayers</td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            % decrease in delinquent taxpayers  % increase on taxpayers filing online 
-                        </td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            <p>Mandatory reporting, Business Intelligence module
-                            </p>
-                        </td>
-                        <td class="mx-5 px-5 pb-5 text-left align-text-top">
-                            <p>ISG, Project M&E Group
-                            </p>
-                        </td>
-                        
-                        <td class="mx-5 px-5 text-left">
-                            <div class="flex flex-row justify-between p-5 align-text-top">
-                                <button>
-                                <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-pen"
-                                            class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                                <button>
-                                <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon 
-                                            icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
-                                    </div>
-                                </button>
-                            </div>
-                        </td>
+                        <tr v-for="rows in paginatedData" :key="rows.pmf_id" class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200" @click="displayId(rows.pmf_id)" >
+                            <td class="mx-5 px-5 text-left align-text-top">{{ rows.hierarchy_targeted }}</td>
+                            <td class="mx-5 px-5 pb-5 text-left align-text-top">
+                                <p>{{ rows.ovi }}
+                                </p>
+                            </td>
+                            <td class="mx-5 p-5 text-left align-text-top">{{ rows.baseline_data }}</td>
+                            <td class="mx-5 px-5 pb-5 text-left align-text-top">
+                                {{ rows.targets }}
+                            </td>
+                            <td class="mx-5 px-5 pb-5 text-left align-text-top">
+                                <p>{{ rows.data_collection_method }}
+                                </p>
+                            </td>
+                            <td class="mx-5 px-5 pb-5 text-left align-text-top">
+                                <p>{{ rows.res_collect_data }}
+                                </p>
+                            </td>
+                            
+                            <td class="mx-5 px-5 text-left">
+                                <div class="flex flex-row justify-between p-5 align-text-top">
+                                    <button type="button" @click="edit(rows)">
+                                        <div class="flex flex-row items-center gap-2">
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-pen"
+                                                class="bg-blue-500 p-1 m-2 rounded-full"
+                                                style="color: #ffffff"
+                                            />
+                                        </div>
+                                    </button>
+                                    <button type="button" @click="deleteRow(rows)">
+                                        <div class="flex flex-row items-center gap-2">
+                                            <font-awesome-icon
+                                                icon="fa-solid fa-trash-can"
+                                                class="bg-red-500 p-1 m-2 rounded-full"
+                                                style="color: #ffffff"
+                                            />
+                                        </div>
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
-                        
                     </tbody>
                 </table>
 
-                <div class="m-5 text-gray-700 flex justify-between">
-                    <div>
-                        Showing 1 to 1 of 1 entries
+                <div class="mt-6 flex justify-between p-5">
+            <p class="text-center ml-6">
+                Showing
+                {{
+                    Math.min(
+                        paginatedData.length,
+                        pageSize * (currentPage - 1) + 1
+                    )
+                }}
+                to
+                {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
+                {{ paginatedData.length }} entries
+            </p>
+            <nav>
+                <ul class="pagination">
+                    <div class="flex justify-end px-6">
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === 1 }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="prevPage"
+                                >Previous</a
+                            >
+                        </li>
+                        <li
+                            class="page-item"
+                            v-for="pageNumber in totalPages"
+                            :key="pageNumber"
+                            :class="{ active: pageNumber === currentPage }"
+                        >
+                            <a
+                                class="page-link bg-blue-600 text-white p-2 border-black border cursor-pointer"
+                                @click="changePage(pageNumber)"
+                                >{{ pageNumber }}</a
+                            >
+                        </li>
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === totalPages }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="nextPage"
+                                >Next</a
+                            >
+                        </li>
                     </div>
-                    <div>
-                    <button class="mx-5 border-2 bg-gray-200">
-                        Previous
-                    </button>
-                    <button class="mx-5 border-2 bg-gray-200">
-                        Next
-                    </button>
-                    </div>
-                </div>
+                </ul>
+            </nav>
+        </div>
     </div>
     
 </template>
@@ -305,6 +414,8 @@ import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
+import TextInput from "../TextInput.vue";
+import axios from "axios";
 
 export default {
     components: {
@@ -312,62 +423,100 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
+        TextInput,
         Modal,
     },
     props: ["data", "errors", "title"],
-    beforeMount() {
-        this.getFundingSource();
-    },
     data() {
         return {
+            editMode: false,
             isOpen: false,
             tabPage: 0,
+            pmf_id: [],
             funding_source: [],
+            hierarchy_targeted: [],
+            ovi: [],
+            baseline_data: [],
+            targets: [],
+            data_collection_method: [],
+            res_collect_data: [],
+            tableData: [],
+            pageSize: 10,
+            currentPage: 1,
+            addRow: () => {
+                this.hierarchy_targeted.push({hierarchy_targeted:""});
+            },
+            addRow1: () => {
+                this.ovi.push({ovi:""});
+            },
+            addRow2: () => {
+                this.baseline_data.push({baseline_data:""});
+            },
+            addRow3: () => {
+                this.targets.push({targets:""});
+            },
+            addRow4: () => {
+                this.data_collection_method.push({data_collection_method:""});
+            },
+            addRow5: () => {
+                this.res_collect_data.push({res_collect_data:""});
+            },
+            removeRow: (index) => {
+                if(this.hierarchy_targeted.length > 1){
+                    this.hierarchy_targeted.splice(index,1);
+                }
+            },
+            removeRow1: (index) => {
+                if(this.ovi.length > 1){
+                    this.ovi.splice(index,1);
+                }
+            },
+            removeRow2: (index) => {
+                if(this.baseline_data.length > 1){
+                    this.baseline_data.splice(index,1);
+                }
+            },
+            removeRow3: (index) => {
+                if(this.targets.length > 1){
+                    this.targets.splice(index,1);
+                }
+            },
+            removeRow4: (index) => {
+                if(this.data_collection_method.length > 1){
+                    this.data_collection_method.splice(index,1);
+                }
+            },
+            removeRow5: (index) => {
+                if(this.res_collect_data.length > 1){
+                    this.res_collect_data.splice(index,1);
+                }
+            },
         }
     },
-    setup(){
-        const hierarchy = reactive([{hierarchy: ""},])
-        const addRow = () =>{hierarchy.push({hierarchy:""});}
-        const removeRow = (index) =>{if(hierarchy.length > 1){hierarchy.splice(index,1)}};
-        const ovi = reactive([{ovi: ""},])
-        const addRow1 = () =>{ovi.push({ovi:""});}
-        const removeRow1 = (index) =>{if(ovi.length > 1){ovi.splice(index,1)}};
+    beforeMount() {
+        this.getPmf();
+        this.getFundingSource();
+    },
+    computed: {
+        groupedRows() {
+            const grouped = {};
+            for (const row of this.tableData) {
+                if (!grouped[row.hierarchy_targeted]) {
+                    grouped[row.hierarchy_targeted] = [];
+                }
+                grouped[row.hierarchy_targeted].push(row);
+            }
+            return grouped;
+        },
 
-        const baseline = reactive([{baseline: ""},])
-        const addRow2 = () =>{baseline.push({baseline:""});}
-        const removeRow2 = (index) =>{if(baseline.length > 1){baseline.splice(index,1)}};
-
-        const targets = reactive([{targets: ""},])
-        const addRow3 = () =>{targets.push({targets:""});}
-        const removeRow3 = (index) =>{if(targets.length > 1){targets.splice(index,1)}};
-
-        const collection = reactive([{collection: ""},])
-        const addRow4 = () =>{collection.push({collection:""});}
-        const removeRow4 = (index) =>{if(collection.length > 1){collection.splice(index,1)}};
-
-        const responsibility = reactive([{responsibility: ""},])
-        const addRow5 = () =>{responsibility.push({responsibility:""});}
-        const removeRow5 = (index) =>{if(responsibility.length > 1){responsibility.splice(index,1)}};
-        return {
-            hierarchy,
-            ovi,
-            baseline,
-            targets,
-            collection,
-            responsibility,
-            addRow,
-            addRow1,
-            addRow2,
-            addRow3,
-            addRow4,
-            addRow5,
-            removeRow,
-            removeRow1,
-            removeRow2,
-            removeRow3,
-            removeRow4,
-            removeRow5,
-        };
+        totalPages() {
+            return Math.ceil(this.tableData.length / this.pageSize);
+        },
+        paginatedData() {
+            const startIndex = (this.currentPage - 1) * this.pageSize;
+            const endIndex = startIndex + this.pageSize;
+            return this.tableData.slice(startIndex, endIndex);
+        },
     },
     methods: {
         getFundingSource: function () {
@@ -380,12 +529,104 @@ export default {
                 })
                 .catch();
         },
+        getPmf: function () {
+            axios
+                .get("http://127.0.0.1:8000/get-pmf")
+                .then((res) => {
+                    this.tableData = res.data;
+                    //console.log(this.tableData);
+                    //console.log(res.data);
+                });
+        },
+        reset: function () {
+            this.hierarchy_targeted = reactive([{hierarchy_targeted: ''}]);
+            this.ovi = reactive([{ovi: ''}]);
+            this.baseline_data = reactive([{baseline_data: ''}]);
+            this.targets = reactive([{targets: ''}]);
+            this.data_collection_method = reactive([{data_collection_method: ''}]);
+            this.res_collect_data = reactive([{res_collect_data: ''}]);
+        },
         openModal: function(){
             this.isOpen=true;
+            if(this.editMode == false){
+                this.hierarchy_targeted = reactive([{hierarchy_targeted: ""}]);
+                this.ovi = reactive([{ovi: ""}]);
+                this.baseline_data = reactive([{baseline_data: ""}]);
+                this.targets = reactive([{targets: ""}]);
+                this.data_collection_method = reactive([{data_collection_method: ""}]);
+                this.res_collect_data = reactive([{res_collect_data: ""}]);
+            }
+        },
+        editModal: function () {
+            this.isOpen = true;
         },
         closeModal: function(){
+            this.editMode = false;
             this.isOpen = false;
+            this.reset();
         },
+        save: function (pmf_id, hierarchy_targeted, ovi, baseline_data, targets, data_collection_method, res_collect_data){
+            const data = [pmf_id, hierarchy_targeted, ovi, baseline_data, targets, data_collection_method, res_collect_data];
+            console.log(data);
+            axios
+                .post("http://127.0.0.1:8000/store-pmf", {
+                    pmf_id,hierarchy_targeted,ovi,baseline_data,targets,data_collection_method,res_collect_data
+                })
+                .then((res) => {
+                    console.log(res);
+                    this.reset();
+                    this.editMode = false;
+                    this.closeModal();
+                    this.getPmf();
+                })
+                .catch((err) => {
+                    console.log(err);
+                })
+                
+        },
+        edit: function(rows) {
+            this.pmf_id = { pmf_id: rows.pmf_id };
+            this.hierarchy_targeted = reactive([{hierarchy_targeted: rows.hierarchy_targeted}]);
+            this.ovi = reactive([{ovi: rows.ovi}]);
+            this.baseline_data = reactive([{baseline_data: rows.baseline_data}]);
+            this.targets = reactive([{targets: rows.targets}]);
+            this.data_collection_method = reactive([{data_collection_method: rows.data_collection_method}]);
+            this.res_collect_data = reactive([{res_collect_data: rows.res_collect_data}]);
+            this.editMode = true;
+            this.openModal(true);
+            console.log(rows.hierarchy_targeted);
+        },
+        update: function (pmf_id, hierarchy_targeted, ovi, baseline_data, targets, data_collection_method, res_collect_data){
+            const data = [pmf_id, hierarchy_targeted, ovi, baseline_data, targets, data_collection_method, res_collect_data];
+            console.log(data);
+            axios
+                .post("http://127.0.0.1:8000/store-pmf", {
+                    pmf_id,hierarchy_targeted,ovi,baseline_data,targets,data_collection_method,res_collect_data
+                })
+                .then((res) => {
+                    console.log(res);
+                    this.reset();
+                    this.editMode = false;
+                    this.closeModal();
+                    this.getPmf();
+                })
+                .catch((err) => {
+                    console.log(err);
+                })
+                
+        },
+        deleteRow: function (data) {
+            if (!confirm("Are you sure want to remove?")) return;
+            data.delete = true;
+            this.$inertia.post("store-pmf", data);
+            this.reset();
+            this.closeModal();
+            this.getPmf();
+            console.log(data);
+        },
+        displayId(data){
+            console.log(data);
+        }
     },
 };
 </script>

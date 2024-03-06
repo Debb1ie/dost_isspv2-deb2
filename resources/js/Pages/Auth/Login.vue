@@ -52,6 +52,7 @@ const submit = () => {
                     v-model="form.email"
                     type="email"
                     class="mt-1 block w-full"
+                    maxlength="50"
                     required
                     autofocus
                     autocomplete="username"
@@ -66,6 +67,7 @@ const submit = () => {
                     v-model="form.password"
                     type="password"
                     class="mt-1 block w-full"
+                    maxlength="50"
                     required
                     autocomplete="current-password"
                 />

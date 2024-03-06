@@ -12,7 +12,7 @@ class databaseModel extends Model
     protected $primaryKey = 'databaseID';
     protected $fillable = [
         'dbname',
-        'description',
+        'info_system_serve',
         'data_archiving',
         'information_id',
     ];

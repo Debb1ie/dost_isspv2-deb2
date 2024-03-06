@@ -38,7 +38,7 @@
                                     </p>
                                     <div class="mt-2">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="cross_name"
                                             type="text"
                                             class="my-1 block w-full "
                                             required
@@ -55,7 +55,7 @@
                                     </p>
                                     <div class="mt-2 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="cross_objectives"
                                             type="text"
                                             class="my-1 block w-full "
                                             required
@@ -88,7 +88,7 @@
                                         v-for="(item, index) in deliverables"
                                         :key="item">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="cross_deliverables"
                                             type="text"
                                             class="my-1 block w-11/12 "
                                             required
@@ -112,6 +112,7 @@
                                     </p>
                                     <div class="mt-2 flex justify-between">
                                         <select
+                                                id="funding_source_ID"
                                                 class="w-full bg-gray-200"
                                                 v-model="form.funding_source_ID"
                                             >
@@ -133,7 +134,7 @@
                                     </p>
                                     <div class="mt-2 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="cross_lead"
                                             type="text"
                                             class="my-1 block w-full "
                                             required
@@ -149,7 +150,7 @@
                                     </p>
                                     <div class="mt-2 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="cross_implementing"
                                             type="text"
                                             class="my-1 block w-full "
                                             required
@@ -164,29 +165,76 @@
                     </div>
                 </div>
             <div class="flex justify-end gap-2 p-5">
-                <SecondaryButton
-                    @click="
-                        closeModal();
-                    "
-                    >Cancel</SecondaryButton
-                >
-                <button
-                    type="submit"
-                    class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    wire:click.prevent="storeCrossAgency(); storeAgencyDeliverables()"
-                    @click="
+                <div class="flex flex-row gap-3" v-show="!editMode">
+                    <SecondaryButton @click="closeModal()"
+                        >Cancel</SecondaryButton
+                    >
+                    <PrimaryButton
+                        type="submit"
+                        class="bg-blue-600"
+                        wire:click.prevent="storeAgencyDeliverables(); storeCrossAgency(); storeICTStruct()"
+                        @click="
                         save(form);
-                        save2(deliverables)
-                    "
-                >
-                    Save
-                </button>
+                        save2(deliverables);
+                        "
+                    >
+                        Saves
+                    </PrimaryButton>
+                </div>
+                <div class="flex flex-row gap-3" v-show="editMode">
+                    <SecondaryButton @click="closeModal()"
+                        >Cancel</SecondaryButton
+                    >
+                    <PrimaryButton
+                        type="submit"
+                        class="bg-blue-600"
+                        wire:click.prevent="storeAgencyDeliverables(); storeCrossAgency(); storeICTStruct()"
+                        @click="
+                            update(form);
+                            update2(deliverables);
+                        "
+                    >
+                        Update
+                    </PrimaryButton>
+                </div>
             </div>
         </div>
-        </div>     
+        </div>
     </Modal>
 
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            id="successMessage"
+            v-if="$page.props.flash.message && show"
+            x-data="{shown: false, timeout: null}"
+					x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);"
+        >   
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ showMessage.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div
+            class="bg-red-100 border-t-4 border-red-500 rounded-b text-red-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            id="deleteMessage"
+            v-if="$page.props.flash.delete && show"
+            x-data="{shown: false, timeout: null}"
+            x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ showMessage.delete }}
+                    </p>
+                </div>
+            </div>
+        </div>
         <div class="flex flex-row justify-between p-5">
                     <PrimaryButton type="submit" style="color: none" @click="openModal(true)">
                         <div class="flex flex-row justify-center items-center gap-2">
@@ -218,8 +266,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200" v-for="row in mergedTableData"
-                        :key="row.cross_agency_ID">
+                    <tr class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200" v-for="(row, input) in mergedTableData" :key="row.cross_agency_ID">
                         <td class="mx-5 px-5 text-left align-text-top">{{ row.cross_name }}</td>
                         <td class="mx-5 px-5 pb-5 text-left align-text-top">
                             {{ row.cross_objectives }}
@@ -241,20 +288,22 @@
                         
                         <td class="mx-5 px-5 text-left">
                             <div class="flex flex-row justify-between p-5 align-text-top">
-                                <button>
-                                <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon 
+                                <button type="button" @click="edit(row)">
+                                    <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon
                                             icon="fa-solid fa-pen"
                                             class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
+                                            style="color: #ffffff"
+                                        />
                                     </div>
                                 </button>
-                                <button>
-                                <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon 
+                                <button type="button" @click="deleteRow(row)">
+                                    <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon
                                             icon="fa-solid fa-trash-can"
                                             class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
+                                            style="color: #ffffff"
+                                        />
                                     </div>
                                 </button>
                             </div>
@@ -348,8 +397,13 @@ export default {
   },
     data() {
         return {
+            // For Show Message
+            show: false,
+            editMode: false,
+            // === END === For Show Message
             isOpen: false,
             tabPage: 0,
+            cross_deliverables: [],
             funding_source: [],
             cross_agency:[],
             tableData:[],
@@ -364,6 +418,22 @@ export default {
             },
         }
     },
+    // For Show Message
+    watch: {
+        '$page.props.flash': {
+            handler() {
+                this.show = true
+				// this.success = this.$page.props.flash.success
+				// this.error = this.$page.props.flash.error
+                if (this.timeOut) {
+                    clearTimeout(this.timeOut)
+                }
+                this.hide()
+            },
+            deep: true
+        },
+    },
+    // === END === For Show Message
     setup(){
         const deliverables = reactive([
             {deliverables: ""},
@@ -384,6 +454,11 @@ export default {
     },
 
     computed: {
+        // For Show Message
+        showMessage() {
+            return this.$page.props.flash
+        },
+        // === END === For Show Message
         mergedTableData() {
             const mergedData = [];
 
@@ -397,6 +472,7 @@ export default {
                 cross_to: row.cross_to,
                 cross_lead: row.cross_lead,
                 cross_implementing: row.cross_implementing,
+                funding_source_ID: row.funding_source_ID,
                 cross_deliverables: []
                 };
             }
@@ -417,6 +493,16 @@ export default {
     },
 
     methods: {
+        // For Show Message
+        showData() {
+            this.show = true;
+        },
+        hide() {
+            this.timeOut = setTimeout(() => {
+                this.show = false
+            }, 3000)
+        },
+        // === END === For Show Message
         getYear(date) {
             return date.substring(0, 4);
         },
@@ -445,6 +531,7 @@ export default {
         },
         closeModal: function(){
             this.isOpen = false;
+            this.editMode = false;
         },
         reset: function () {
             this.form = {
@@ -462,7 +549,8 @@ export default {
                 onSuccess: () => {
                     this.reset();
                     this.closeModal();
-                    this.getCrossAgency()                   
+                    this.getCrossAgency();
+                    this.editMode = false;            
                 },
                 onError: (err) => {
                     console.log(err);
@@ -476,11 +564,43 @@ export default {
                     this.reset();
                     this.closeModal();
                     this.getCrossAgency();
+                    this.editMode = false;
                 },
                 onError: (err) => {
                     console.log(err);
                 },
             });
+        },
+        edit: function (row) {
+            this.form['cross_name'] = row.cross_name;
+            this.form['cross_lead'] = row.cross_lead;
+            this.form['cross_objectives'] = row.cross_objectives;
+            this.form['cross_from'] = row.cross_from;
+            this.form['cross_to'] = row.cross_to;
+            this.form['cross_implementing'] = row.cross_implementing;
+            this.form['funding_source_ID'] = row.funding_source_ID;
+            this.cross_deliverables = reactive(row.cross_deliverables.map(cross_deliverables => ({ cross_deliverables: cross_deliverables.content })));
+           // this.deliverables = reactive(row.deliverables.map(deliverable => ({ deliverables: deliverable.content })));
+
+            this.editMode = true;
+            this.openModal(true);
+            console.log(row);
+
+        },
+        deleteRow: function(data){
+            data.delete = true;
+            if (!confirm("Are you sure want to remove?")) return;
+            this.$inertia.post("store-cross-agency", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.getCrossAgency();
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+            console.log(data);
         },
     },
 };

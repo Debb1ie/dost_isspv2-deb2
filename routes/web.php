@@ -59,6 +59,9 @@ Route::middleware([
 
         Route::get('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"])->name('store-services');
         Route::post('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"]);
+        
+        Route::get('/store-functionalChart', [OrganizationProfileController::class, "storeFunctional"])->name('store-functionalChart');
+        Route::post('/store-functionalChart', [OrganizationProfileController::class, "storeFunctional"]);
 
         Route::get('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"])->name('store-orgstruct');
         Route::post('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"]);
@@ -100,7 +103,6 @@ Route::middleware([
         Route::get('/store-ict', [IctProjectController::class, "storeICTStruct"])->name('store-ict');
         Route::post('/store-ict', [IctProjectController::class, "storeICTStruct"]);
 
-
         Route::get('/store-internal', [IctProjectController::class, "storeInternalICT"])->name('store-internal');
         Route::post('/store-internal', [IctProjectController::class,"storeInternalICT"]);
 
@@ -113,8 +115,12 @@ Route::middleware([
         Route::get('/store-cross-deliverables', [IctProjectController::class, "storeAgencyDeliverables"])->name('store-cross-deliverables');
         Route::post('/store-cross-deliverables', [IctProjectController::class,"storeAgencyDeliverables"]);
 
+        Route::get('/store-pmf', [IctProjectController::class, "storePmf"])->name('store-pmf');
+        Route::post('/store-pmf', [IctProjectController::class,"storePmf"]);
+
         Route::get('get-internal',[IctProjectController::class,'getInternal']);
         Route::get('get-cross',[IctProjectController::class,'getCrossAgency']);
+        Route::get('get-pmf',[IctProjectController::class,'getPmf']);
         //part 4
         Route::get('/part-four', [ResourceRequirementsController::class, "partFourPage"])->name('part-four');
 

@@ -1,4 +1,5 @@
 <template>
+    
     <Modal :show="isOpen">
 
         <div class="">
@@ -38,7 +39,7 @@
                                     </p>
                                     <div class="mt-2">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="internal_name"
                                             type="text"
                                             class="my-1 block w-full"
                                             required
@@ -55,7 +56,7 @@
                                     </p>
                                     <div class="mt-2 flex justify-between">
                                         <TextAreaInput
-                                            id="legal-basis"
+                                            id="internal_objectives"
                                             type="text"
                                             class="my-1 block w-full "
                                             required
@@ -83,9 +84,8 @@
                                         v-for="(item, index) in deliverables"
                                         :key="item">
                                         <TextAreaInput
-                                            id="legal-basis"
                                             type="text"
-                                            class="my-1 block w-11/12 "
+                                            class="deliverables my-1 block w-11/12 "
                                             required
                                             v-model="item.deliverables"
                                         />
@@ -107,6 +107,7 @@
                                     </p>
                                     <div class="mt-2 flex justify-between">
                                         <select
+                                                id="funding_source_ID"
                                                 class="w-full bg-gray-200"
                                                 v-model="form.funding_source_ID"
                                             >
@@ -122,34 +123,80 @@
                                     </div>
                                 </div>
                             </div>
-                            
+                            <div class="flex justify-end gap-2 p-5">
+                                <div class="flex flex-row gap-3" v-show="!editMode">
+                                    <SecondaryButton @click="closeModal()"
+                                        >Cancel</SecondaryButton
+                                    >
+                                    <PrimaryButton
+                                        type="submit"
+                                        class="bg-blue-600"
+                                        wire:click.prevent="storeAgencyDeliverables(); storeCrossAgency(); storeICTStruct()"
+                                        @click="
+                                        save(form);
+                                        save2(deliverables);
+                                        "
+                                    >
+                                        Saves
+                                    </PrimaryButton>
+                                </div>
+                                <div class="flex flex-row gap-3" v-show="editMode">
+                                    <SecondaryButton @click="closeModal()"
+                                        >Cancel</SecondaryButton
+                                    >
+                                    <PrimaryButton
+                                        type="submit"
+                                        class="bg-blue-600"
+                                        wire:click.prevent="storeAgencyDeliverables(); storeCrossAgency(); storeICTStruct()"
+                                        @click="
+                                            update(form);
+                                            update2(deliverables);
+                                        "
+                                    >
+                                        Update
+                                    </PrimaryButton>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
-            <div class="flex justify-end gap-2 p-5">
-                <SecondaryButton
-                    @click="
-                        closeModal();
-                    "
-                    >Cancel</SecondaryButton
-                >
-                <button
-                    type="submit"
-                    class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    wire:click.prevent="storeInternalICT(); storeDeliverablesICT()"
-                    @click="
-                        save(form);
-                        save2(deliverables);
-                    "
-                >
-                    Save
-                </button>
             </div>
-        </div>
         </div>     
     </Modal>
 
     <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            id="successMessage"
+            v-if="$page.props.flash.message && show"
+            x-data="{shown: false, timeout: null}"
+					x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);"
+        >   
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ showMessage.message }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div
+            class="bg-red-100 border-t-4 border-red-500 rounded-b text-red-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            id="deleteMessage"
+            v-if="$page.props.flash.delete && show"
+            x-data="{shown: false, timeout: null}"
+            x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ showMessage.delete }}
+                    </p>
+                </div>
+            </div>
+        </div>
         <div class="flex flex-row justify-between p-5">
                     <PrimaryButton type="submit" style="color: none" @click="openModal(true)">
                         <div class="flex flex-row justify-center items-center gap-2">
@@ -168,7 +215,7 @@
                     </div>
                 </div>
     
-                <table class="table-auto border m-5 border-collapse">
+                <table class="table-auto border m-5 w-11/12 border-collapse">
                     <thead class="border mx-5 text-white bg-blue-900">
                         <tr class="border mx-5 p-3 text-left ">
                         <th class="mx-5 p-3 text-left">Name / Title</th>
@@ -197,20 +244,22 @@
                         </td>
                         <td class="mx-5 px-5 text-left">
                             <div class="flex flex-row justify-between p-5 align-text-top">
-                                <button>
-                                <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon 
+                                <button type="button" @click="edit(row)">
+                                    <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon
                                             icon="fa-solid fa-pen"
                                             class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
+                                            style="color: #ffffff"
+                                        />
                                     </div>
                                 </button>
-                                <button>
-                                <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon 
+                                <button type="button" @click="deleteRow(row); deleteRow2(row);">
+                                    <div class="flex flex-row items-center gap-2">
+                                        <font-awesome-icon
                                             icon="fa-solid fa-trash-can"
                                             class="bg-red-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff"/>
+                                            style="color: #ffffff"
+                                        />
                                     </div>
                                 </button>
                             </div>
@@ -219,18 +268,57 @@
                     </tbody>
                 </table>
 
-                <div class="m-5 text-gray-700 flex justify-between">
-                    <div>
-                        Showing 1 to 1 of 1 entries
-                    </div>
-                    <div>
-                    <button class="mx-5 border-2 bg-gray-200">
-                        Previous
-                    </button>
-                    <button class="mx-5 border-2 bg-gray-200">
-                        Next
-                    </button>
-                    </div>
+                <div class="mt-6 flex justify-between p-5">
+                    <p class="text-center ml-6">
+                        Showing
+                        {{
+                            Math.min(
+                                paginatedData.length,
+                                pageSize * (currentPage - 1) + 1
+                            )
+                        }}
+                        to
+                        {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
+                        {{ paginatedData.length }} entries
+                    </p>
+                    <nav>
+                        <ul class="pagination">
+                            <div class="flex justify-end px-6">
+                                <li
+                                    class="page-item"
+                                    :class="{ disabled: currentPage === 1 }"
+                                >
+                                    <a
+                                        class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                        @click="prevPage"
+                                        >Previous</a
+                                    >
+                                </li>
+                                <li
+                                    class="page-item"
+                                    v-for="pageNumber in totalPages"
+                                    :key="pageNumber"
+                                    :class="{ active: pageNumber === currentPage }"
+                                >
+                                    <a
+                                        class="page-link bg-blue-600 text-white p-2 border-black border cursor-pointer"
+                                        @click="changePage(pageNumber)"
+                                        >{{ pageNumber }}</a
+                                    >
+                                </li>
+                                <li
+                                    class="page-item"
+                                    :class="{ disabled: currentPage === totalPages }"
+                                >
+                                    <a
+                                        class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                        @click="nextPage"
+                                        >Next</a
+                                    >
+                                </li>
+                            </div>
+                        </ul>
+                    </nav>
                 </div>
     </div>
     
@@ -242,6 +330,8 @@ import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
+import TextInput from "../TextInput.vue";
+import axios from "axios";
 
 export default {
     components: {
@@ -249,6 +339,7 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
+        TextInput,
         Modal,
 
     },
@@ -259,8 +350,13 @@ export default {
     },
     data() {
         return {
+            // For Show Message
+            show: false,
+            // === END === For Show Message
             isOpen: false,
+            editMode: false,
             tabPage: 0,
+            deliverables: [],
             funding_source: [],
             internal_ict:[],
             tableData: [],
@@ -271,8 +367,34 @@ export default {
                 internal_name: "",
                 funding_source_ID: "",
             },
+            pageSize: 10,
+            currentPage: 1,
+            addRow: () =>{
+                deliverables.push({deliverables:""});
+            },
+            removeRow1: (index) =>{
+                if(deliverables.length > 1){
+                    deliverables.splice(index,1)
+                }
+            },
         }
     },
+    // For Show Message
+    watch: {
+        '$page.props.flash': {
+            handler() {
+                this.show = true
+				// this.success = this.$page.props.flash.success
+				// this.error = this.$page.props.flash.error
+                if (this.timeOut) {
+                    clearTimeout(this.timeOut)
+                }
+                this.hide()
+            },
+            deep: true
+        },
+    },
+    // === END === For Show Message
     setup(){
         const deliverables = reactive([
             {deliverables: ""},
@@ -292,6 +414,11 @@ export default {
         };
     },
     computed: {
+        // For Show Message
+        showMessage() {
+            return this.$page.props.flash
+        },
+        // === END === For Show Message
         mergedTableData() {
             const mergedData = [];
 
@@ -303,6 +430,7 @@ export default {
                 internal_objectives: row.internal_objectives,
                 internal_from: row.internal_from,
                 internal_to: row.internal_to,
+                funding_source_ID: row.funding_source_ID,
                 deliverables: []
                 };
             }
@@ -319,10 +447,32 @@ export default {
             }
 
             return mergedData;
-        }
+        },
+
+        totalPages() {
+            
+            return Math.ceil(this.mergedTableData.length / this.pageSize);
+        },
+
+        
+        paginatedData() {
+            const startIndex = (this.currentPage - 1) * this.pageSize;
+            const endIndex = startIndex + this.pageSize;
+            return this.tableData.slice(startIndex, endIndex);
+        },
     },
 
     methods: {
+        // For Show Message
+        showData() {
+            this.show = true;
+        },
+        hide() {
+            this.timeOut = setTimeout(() => {
+                this.show = false
+            }, 3000)
+        },
+        // === END === For Show Message
         getYear(date) {
             return date.substring(0, 4);
         },
@@ -349,10 +499,12 @@ export default {
         },
         
         openModal: function(){
-            this.isOpen=true;
+            this.isOpen = true;
         },
         closeModal: function(){
+            this.reset();
             this.isOpen = false;
+            this.editMode = false;
         },
         reset: function () {
             this.form = {
@@ -361,11 +513,14 @@ export default {
                 internal_objectives: "",
                 internal_name: "",
             };
+
+            this.deliverables = reactive([{ deliverables: '' }]);
         },
         save: function (data) {
-            this.$inertia.post("/store-internal", data, {
+            this.$inertia.post("store-internal", data, {
                 onSuccess: () => {
                     this.reset();
+                    this.editMode = false;
                     this.closeModal();
                     this.getInternal();                    
                 },
@@ -375,17 +530,84 @@ export default {
             });
         },
         save2: function(setup){
-            let test = { setup };
-            this.$inertia.post("/store-deliverables", test, {
+            setTimeout(() => { 
+                let test = { setup };
+                this.$inertia.post("store-deliverables", test, {
+                    onSuccess: () => {
+                        this.reset();
+                        this.editMode = false;
+                        this.closeModal();
+                        this.getInternal();
+                    },
+                    onError: (err) => {
+                        console.log(err);
+                    },
+                });
+            }, 10);
+        },
+        edit: function (row) {
+            this.form['internal_name'] = row.internal_name;
+            this.form['internal_objectives'] = row.internal_objectives;
+            this.form['internal_from'] = row.internal_from;
+            this.form['internal_to'] = row.internal_to;
+            this.form['funding_source_ID'] = row.funding_source_ID;
+            this.deliverables = reactive(row.deliverables.map(deliverable => ({ deliverables: deliverable.content })));
+           // this.deliverables = reactive(row.deliverables.map(deliverable => ({ deliverables: deliverable.content })));
+
+            this.editMode = true;
+            this.openModal(true);
+
+        },
+        update: function (data) {
+            data.updates = true;
+            this.$inertia.post("store-internal", data, {
                 onSuccess: () => {
                     this.reset();
                     this.closeModal();
+                    this.getInternal();                    
+                },
+                onError: (err) => {
+                    console.log(err);
+                },
+            });
+            console.log(data);
+        },
+        update2: function(setup){
+            setTimeout(() => {
+                let test = { setup };
+                test.updates = true;
+                this.$inertia.post("store-deliverables", test, {
+                    onSuccess: () => {
+                        this.reset();
+                        this.closeModal();
+                        this.getInternal();
+                    },
+                    onError: (err) => {
+                        console.log(err);
+                    },
+                });
+                console.log(test);
+            }, 10);
+        },
+        deleteRow: function(data){
+            if(!confirm("Are you sure you want to delete it?")) return;
+            data.delete = true;
+            this.$inertia.post("store-internal", data, {
+                onSuccess: () => {
+                    this.reset();
+                    this.closeModal();
+                    this.editMode = false;
                     this.getInternal();
                 },
                 onError: (err) => {
                     console.log(err);
                 },
             });
+        },
+        deleteRow2: function(setup){
+            let test = { internal_ictID: setup.internal_ictID, deliverables: setup.deliverables }
+            test.delete = true;
+            console.log(test);
         }
     },
 };

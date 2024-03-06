@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::create('conceptual_network_layout', function (Blueprint $table) {
             $table->integer('con_net_layoutID', true);
             $table->longText('network_layout');
+            $table->string('network_descript');
         });
     }
 

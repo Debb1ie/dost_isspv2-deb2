@@ -17,6 +17,7 @@ class IsStrategyController extends Controller
         return Inertia::render('PartTwo');
     }
 
+    # A. Conceptual Framework
     public function store(Request $request)
     {
         $messages = [
@@ -36,6 +37,7 @@ class IsStrategyController extends Controller
         }
     }
 
+    # D. Network Layout
     public function storeNetwork(Request $request)
     {
         $messages = [
@@ -55,6 +57,7 @@ class IsStrategyController extends Controller
         }
     }
 
+    # B. Detailed Information System
     public function storeInfoSystem(Request $request)
     {
         $messages = [
@@ -62,11 +65,9 @@ class IsStrategyController extends Controller
         ];
         Validator::make($request->all(), [
             'name_info_system' => ['required'],
-            'name_sub_system' => ['required'],
             'description' => ['required'],
             'status' => ['required'],
             'dev_strategy' => ['required'],
-            'com_scheme' => ['required'],
             'internal_user' => ['required'],
             'external_user' => ['required'],
             'owners' => ['required'],
@@ -77,23 +78,33 @@ class IsStrategyController extends Controller
             $user = informationSystemModel::firstOrNew(['information_system_id' => $request->information_system_id]);
             $user->name_info_system = $request->name_info_system;
             $user->name_sub_system = $request->name_sub_system;
+            if($request['name_sub_system'] == ''){
+                $user->name_sub_system = '';
+            }else{
+                $user->name_sub_system = $request->name_sub_system;
+            }
             $user->description = $request->description;
             $user->status = $request->status;
             $user->dev_strategy = $request->dev_strategy;
-            $user->com_scheme = $request->com_scheme;
+            if($request['com_scheme'] == ''){
+                $user->com_scheme = '';
+            }else{
+                $user->com_scheme = $request->com_scheme;
+            }
             $user->internal_user = $request->internal_user;
             $user->external_user = $request->external_user;
             $user->owners = $request->owners;
             $user->save();
             if ($request->has('delete')) {
                 $user->delete();
-                return redirect('/part-two')->with('message', 'Successfully deleted.');
+                return redirect('/part-two')->with('delete', 'Data deleted successfully.');
             }
-            return redirect('/part-two')->with('message', 'Successfully added.');
+            $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
+            return redirect('/part-two')->with('message', $showMessage);
         }
-        
     }
 
+    # C. Databases
     public function storeDatabase(Request $request)
     {
         $messages = [
@@ -101,26 +112,57 @@ class IsStrategyController extends Controller
         ];
         Validator::make($request->all(), [
             'dbname' => ['required'],
-            'description' => ['required'],
+            'info_system_serve' => ['required'],
             'data_archiving' => ['required'],
             'information_id' => ['required'],
         ], $messages)->validate();
 
-        if (auth()->id()) {
-            $user = new databaseModel();
-            $user = databaseModel::firstOrNew(['databaseID' => $request->databaseID]);
-            $user->dbname = $request->dbname;
-            $user->description = $request->description;
-            $user->data_archiving = $request->data_archiving;
-            $user->information_id = $request->information_id;
-            $user->save();
-            if ($request->has('delete')) {
-                $user->delete();
-                return redirect('/part-two')->with('message', 'Successfully deleted.');
+        if (auth()->id()) {        
+            // Find the record based on information_id
+            $informationSystem = InformationSystemModel::where('information_system_id', $request->information_id)->first();
+
+            if ($informationSystem) {
+                $database = DatabaseModel::firstOrNew(['databaseID' => $request->databaseID]);
+                
+                // Populate fields from the request
+                $database->information_id = $request->information_id;
+                $database->dbname = $request->dbname;
+                $database->info_system_serve = $request->info_system_serve;
+                $database->data_archiving = $request->data_archiving;
+                
+                // Check if the informationSystem has the 'status' attribute
+                if ($informationSystem->status) {
+                    $database->status = $informationSystem->status;
+                }
+                
+                // Check if the informationSystem has the 'internal_user' and 'external_user' attributes
+                if ($informationSystem->internal_user && $informationSystem->external_user) {
+                    $database->users = $informationSystem->internal_user . ' | ' . $informationSystem->external_user;
+                }
+
+                // Check if the informationSystem has the 'owners' attribute
+                if ($informationSystem->owners) {
+                    $database->owner = $informationSystem->owners;
+                }
+
+                $database->save();
+
+                // Check if 'delete' parameter is present in the request
+                if ($request->has('delete')) {
+                    $database->delete();
+                    return redirect('/part-two')->with('delete', 'Data deleted successfully.');
+                }
+
+                $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
+
+                return redirect('/part-two')->with('message', $showMessage);
             }
-            return redirect('/part-two')->with('message', 'Successfully added.');    
+
+            // Handle the case when the query result is empty
+            return redirect('/part-two')->with('error', 'No records found.');
         }
     }
+
     public function getInfoSystem(){
         $query = informationSystemModel::get();
         return $query;
@@ -138,5 +180,4 @@ class IsStrategyController extends Controller
                 return $e->getMessage();
             }
         }
-
 }

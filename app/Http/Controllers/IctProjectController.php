@@ -5,6 +5,7 @@ use App\Models\deliverablesModel;
 use App\Models\ICT_StructureModal;
 use App\Models\InternalICTModel;
 use App\Models\crossAgencyModel;
+use App\Models\PmfModel;
 use App\Models\crossAgencyDeliverables;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -51,14 +52,19 @@ class IctProjectController extends Controller
         ], $messages)->validate();
 
         if (auth()->id()) {
-            $user = new InternalICTModel();
+            $user = InternalICTModel::firstOrNew(['internal_ictID' => $request->internal_ictID]);
             $user->internal_name = $request->internal_name;
             $user->internal_objectives = $request->internal_objectives;
             $user->internal_from = $request->internal_from;
             $user->internal_to = $request->internal_to;
             $user->funding_source_ID = $request ->funding_source_ID;
             $user->save();
-            return redirect('/part-three')->with('message', 'Successfully added.');
+
+            if($request->has('delete')){
+                $user = InternalICTModel::where(['internal_ictID' => $request->internal_ictID]);
+                $user->delete();
+                return redirect('/part-three')->with('delete', 'Data deleted successfully.');
+            }
         }
         
     }
@@ -81,10 +87,20 @@ class IctProjectController extends Controller
                 return back()->withErrors($validator)->withInput();
             }
     
-            $deliverable = new DeliverablesModel();
-            $deliverable->deliverables = $deliverables['deliverables'];
-            $deliverable->internal_ictID = $internalICT->internal_ictID; // Set the foreign key to the highest id of internal_ict
-            $deliverable->save();
+            $deliverable = deliverablesModel::updateOrCreate(
+                ['internal_ictID' => $internalICT->internal_ictID],
+                [
+                    'deliverables' => $deliverables['deliverables'],
+                    'internal_ictID' => $internalICT->internal_ictID, // Set the foreign key to the highest id of internal_ict
+                ]
+            );
+
+            if($request->has('delete')){
+                $deliverable = deliverablesModel::where(['internal_ictID' => $internalICT->internal_ict_ID]);
+                $deliverable->delete();
+            }
+            $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
+            return redirect('/part-three')->with('message', $showMessage);
         }
     }
 
@@ -100,8 +116,16 @@ class IctProjectController extends Controller
             }
     }
     
-        public function storeCrossAgency(Request $request)
-        {
+    public function storeCrossAgency(Request $request)
+    {
+        
+        if($request->has('delete')){
+            $user = crossAgencyModel::where(['cross_name' => $request['cross_name']]);
+            $user->delete();
+            return redirect('/part-three')->with('delete', 'Data deleted successfully!');
+        }
+        else{
+            
             $messages = [
                 'required' => 'This field is required.',
             ];
@@ -114,8 +138,8 @@ class IctProjectController extends Controller
                 'cross_implementing' => ['required'],
                 'funding_source_ID' => ['required'],
             ], $messages)->validate();
-    
-            if (auth()->id()) {
+
+            if(auth()->id()) {
                 $user = new crossAgencyModel();
                 $user->cross_name = $request->cross_name;
                 $user->cross_objectives = $request->cross_objectives;
@@ -127,8 +151,9 @@ class IctProjectController extends Controller
                 $user->save();
                 return redirect('/part-three')->with('message', 'Successfully added.');
             }
-            
         }
+        
+    }
 
     public function storeAgencyDeliverables(Request $request)
     {
@@ -152,6 +177,55 @@ class IctProjectController extends Controller
             $deliverable->cross_deliverables = $deliverables['deliverables'];
             $deliverable->cross_agency_ID = $crossAgency->cross_agency_ID; // Set the foreign key to the highest id of internal_ict
             $deliverable->save();
+        }
+    }
+
+    public function getPmf()
+    {
+        $query = PmfModel::orderBy('hierarchy_targeted', 'asc')->get();
+        return $query;
+    }
+
+    public function storePmf(Request $request)
+    {
+
+        if ($request->has('delete')) {
+            $user = PmfModel::where(['pmf_id' => $request['pmf_id']]);
+            $user->delete();
+            return redirect('/part-three')->with('message', 'Successfully deleted.');
+        }else{
+            $messages = [
+                'required' => 'This field is required.',
+            ];
+
+            $rules = [
+                'hierarchy_targeted' => ['required'],
+                'ovi' => ['required'],
+                'baseline_data' => ['required'],
+                'targets' => ['required'],
+                'data_collection_method' => ['required'],
+                'res_collect_data' => ['required'],
+            ];
+
+            if (!$request->has('delete')){
+                Validator::make($request->all(), $rules, $messages)->validate();
+            }
+
+            if (auth()->id()) {
+
+                foreach($request['hierarchy_targeted'] as $index => $h_t){
+                    $user = PmfModel::firstOrNew(['pmf_id' => $request['pmf_id']]);
+                    $user->hierarchy_targeted = $h_t['hierarchy_targeted'];
+                    $user->ovi = $request['ovi'][$index]['ovi'];
+                    $user->baseline_data = $request['baseline_data'][$index]['baseline_data'];
+                    $user->targets = $request['targets'][$index]['targets'];
+                    $user->data_collection_method = $request['data_collection_method'][$index]['data_collection_method'];
+                    $user->res_collect_data = $request['res_collect_data'][$index]['res_collect_data'];
+                    $user->save();
+                }
+            
+                return redirect('/part-three')->with('message', 'Successfully added or updated.');
+            }
         }
     }
 

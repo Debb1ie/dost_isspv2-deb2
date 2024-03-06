@@ -70,9 +70,11 @@ class LibraryController extends Controller
 
             if ($request->has('delete')) {
                 $user->delete();
-                return redirect('/part-six')->with('message', 'Successfully deleted.');
+                $deleteMsg = 'Data deleted successfully.';
+                return redirect('/part-six')->with('delete', $deleteMsg);
             }
-            return redirect('/part-six')->with('message', 'Successfully added.');
+            $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
+            return redirect('/part-six')->with('message', $showMessage);
         }
     }
 

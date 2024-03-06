@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\FunctionalInterfaceModel;
 use App\Models\OrganizationProfileModel;
 use App\Models\PresentIctSolutionModel;
 use App\Models\frontlineServicesModel;
@@ -21,6 +22,7 @@ class OrganizationProfileController extends Controller
         return Inertia::render('PartOne');
     }
 
+    # A.1, A.2, A.3 Mandate, Vision, Mission
     public function store(Request $request)
     {
         $messages = [
@@ -46,75 +48,41 @@ class OrganizationProfileController extends Controller
 
     public function getVisMission()
     {
-
         $query = VisionMissionStatement::get();
         return $query;
     }
 
-    public function storePresentICT(Request $request)
+    # A.4 Major Final Input
+    public function storeMajor(Request $request)
     {
         $messages = [
             'required' => 'This field is required.',
         ];
-        Validator::make($request->all(), [
-            'current_annual_budget' => ['required', 'numeric'],
-            'other_source_fund' => ['required'],
-        ], $messages)->validate();
 
-        if (auth()->id()) {
-            $user = new PresentIctSolutionModel();
-            $user->current_annual_budget = $request->current_annual_budget;
-            $user->other_source_fund = $request->other_source_fund;
-            $user->save();
-            return redirect('/part-one')->with('message', 'Successfully added.');
-        }
-    }
+        foreach ($request->setup as $key => $major) {
+            $validator = Validator::make($major, [
+                'majorDescription' => ['required'],
+            ], $messages);
 
-    public function storeFrontlineServices(Request $request)
-    {
-        $messages = [
-            'required' => 'This field is required.',
-        ];
-        Validator::make($request->all(), [
-            'frontlineServices' => ['required'],
-            'description' => ['required'],
-        ], $messages)->validate();
-        if (auth()->id()) {
-            foreach ($request->setup as $service) {
-                $user = new frontlineServicesModel();
-                $user->serviceTitle = $service['frontlineServices'];
-                $user->serviceDescription = $service['description'];
-                $user->save();
+            if ($validator->fails()) {
+                // Handle the validation errors here, such as returning an error response or redirecting back with errors.
+                return back()->withErrors($validator)->withInput();
             }
-            return redirect('/part-one')->with('message', 'Successfully added.');
+
+            $user = new MajorInputModel();
+            $user->majorDescription = $major['majorDescription'];
+            $user->save();
         }
+        return redirect('/part-one')->with('message', 'Successfully added.');
     }
 
-    public function getStrategicConcerns()
+    public function getMajorInput()
     {
-        $query = StratConcernModel::orderBy('strat_concern_id', 'desc')->get();
+        $query = MajorInputModel::get();
         return $query;
     }
 
-    public function storeOrgStruct(Request $request)
-    {
-        $messages = [
-            'required' => 'This field is required.',
-        ];
-        Validator::make($request->all(), [
-            'numEmployees' => ['required'],
-            'orgChart' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:4096'],
-        ], $messages)->validate();
-
-        if (auth()->id()) {
-            $user = new OrganizationStructureModel();
-            $user->numEmployees = $request->numEmployees;
-            $user->orgChart = $request->file('orgChart')->getClientOriginalName();
-            $user->save();
-            return redirect('/part-one')->with('message', 'Successfully added.');
-        }
-    }
-
+    # B.1 IS Planner
     public function storeISPlanner(Request $request)
     {
         $messages = [
@@ -138,92 +106,155 @@ class OrganizationProfileController extends Controller
         }
     }
 
-    // public function storeMajor(Request $request)
-    // {
-    //     $messages = [
-    //         'required' => 'This field is required.',
-    //     ];
-    //     Validator::make($request->all(), [
-    //         'majorDescription' => ['required'],
-    //     ], $messages)->validate();
-
-    //     if (auth()->id()) {
-    //         foreach ($request->setup as $major) {
-    //             $user = new MajorInputModel();
-    //             $user->majorDescription = $major['majorDescription'];
-    //             $user->save();
-    //         }
-    //         return redirect('/part-one')->with('message', 'Successfully added.');
-    //     }
-    // }
-
-    public function storeMajor(Request $request)
-    {
-        $messages = [
-            'required' => 'This field is required.',
-        ];
-
-        foreach ($request->setup as $key => $major) {
-            $validator = Validator::make($major, [
-                'majorDescription' => ['required'],
-            ], $messages);
-
-            if ($validator->fails()) {
-                // Handle the validation errors here, such as returning an error response or redirecting back with errors.
-                return back()->withErrors($validator)->withInput();
-            }
-
-            $user = new MajorInputModel();
-            $user->majorDescription = $major['majorDescription'];
-            $user->save();
-        }
-
-        return redirect('/part-one')->with('message', 'Successfully added.');
-    }
-
-
-    public function storeStratConcern(Request $request)
+    # B.2 Annual ICT Project
+    public function storePresentICT(Request $request)
     {
         $messages = [
             'required' => 'This field is required.',
         ];
         Validator::make($request->all(), [
-            'major' => ['required'],
-            'critical' => ['required', "array", "min:1"],
-            'problem' => ['required', "array", "min:1"],
-            'intended' => ['required', "array", "min:1"],
-
+            'current_annual_budget' => ['required', 'numeric'],
+            'other_source_fund' => ['required'],
         ], $messages)->validate();
 
         if (auth()->id()) {
-            foreach ($request['critical'] as $critical) {
-                $user = new StratConcernModel();
-                $user->major_final_input = $request['major'];
-                $user->description = $critical['critical'];
-                $user->strat_concern_type = 'critical';
-                $user->save();
-            }
-            foreach ($request['problem'] as $critical) {
-                $user = new StratConcernModel();
-                $user->major_final_input = $request['major'];
-                $user->description = $critical['problem'];
-                $user->strat_concern_type = 'problem';
-                $user->save();
-            }
-            foreach ($request['intended'] as $critical) {
-                $user = new StratConcernModel();
-                $user->major_final_input = $request['major'];
-                $user->description = $critical['intended'];
-                $user->strat_concern_type = 'intended';
+            $user = new PresentIctSolutionModel();
+            $user->current_annual_budget = $request->current_annual_budget;
+            $user->other_source_fund = $request->other_source_fund;
+            $user->save();
+            return redirect('/part-one')->with('message', 'Successfully added.');
+        }
+    }
+
+    # B.3 Org Structure
+    public function storeOrgStruct(Request $request)
+    {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
+        Validator::make($request->all(), [
+            'numEmployees' => ['required'],
+            'orgChart' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:4096'],
+        ], $messages)->validate();
+
+        if (auth()->id()) {
+            $user = new OrganizationStructureModel();
+            $user->numEmployees = $request->numEmployees;
+            $user->orgChart = $request->file('orgChart')->getClientOriginalName();
+            $user->save();
+            return redirect('/part-one')->with('message', 'Successfully added.');
+        }
+    }
+
+    # C.1 Functional Interface Chart
+    public function storeFunctional(Request $request)
+    {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
+        Validator::make($request->all(), [
+            'chart_name' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'chartDesc' => 'required'
+        ], $messages)->validate();
+
+        if (auth()->id()) {
+            $user = new FunctionalInterfaceModel();
+            $user->chart_name = $request->file('chart_name')->getClientOriginalName();
+            $user->chart_description = $request['chartDesc'];
+            $user->save();
+            
+            return redirect('/part-one')->with('message', 'Successfully added.');
+        }
+    }
+    
+    # D.1 Frontline Services
+    public function storeFrontlineServices(Request $request)
+    {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
+        Validator::make($request->all(), [
+            'setup.*.frontlineServices' => ['required'],
+            'setup.*.description' => ['required'],
+        ], $messages)->validate();
+        if (auth()->id()) {
+            foreach ($request->setup as $service) {
+                $user = new frontlineServicesModel();
+                $user->serviceTitle = $service['frontlineServices'];
+                $user->serviceDescription = $service['description'];
                 $user->save();
             }
             return redirect('/part-one')->with('message', 'Successfully added.');
         }
     }
 
-    public function getMajorInput()
+    # E. Strategic Concern
+    public function storeStratConcern(Request $request)
     {
-        $query = MajorInputModel::get();
+        \Log::info('Request Data: ' . json_encode($request->all()));
+
+        if ($request->has('delete')) {
+            // If 'delete' is present, perform delete operation
+            $user = StratConcernModel::where(['major_final_input' => $request['major']]);
+            $user->delete();
+            return redirect('/part-one')->with('delete', 'Data deleted successfully.');
+            
+        } else {
+            $messages = [
+                'required' => 'This field is required.',
+            ];
+            
+            Validator::make($request->all(), [
+                'major' => ['required'],
+                'critical' => ['required', "array", "min:1"],
+                'problem' => ['required', "array", "min:1"],
+                'intended' => ['required', "array", "min:1"],
+            ], $messages)->validate();
+
+            if (auth()->id()) {
+                if($request->has('updates')){
+                    $existingUser = StratConcernModel::where('major_final_input', $request['major'])->first();
+                    if($existingUser){
+                        foreach($existingUser as $existingUsers){
+                            StratConcernModel::where('major_final_input', $request['major'])->delete();
+                        }
+                    }
+                }
+                // Loop through new data and create new records
+                foreach ($request['critical'] as $critical) {
+                    $user = StratConcernModel::firstOrNew(['strat_concern_id' => $request['strat_concern_id']]);
+                    $user->major_final_input = $request['major'];
+                    $user->description = $critical['critical'];
+                    $user->strat_concern_type = 'critical';
+                    $user->save();
+                }
+            
+                foreach ($request['problem'] as $problem) {
+                    $user = StratConcernModel::firstOrNew(['strat_concern_id' => $request['strat_concern_id']]);
+                    $user->major_final_input = $request['major'];
+                    $user->description = $problem['problem'];
+                    $user->strat_concern_type = 'problem';
+                    $user->save();
+                }
+            
+                foreach ($request['intended'] as $intended) {
+                    $user = StratConcernModel::firstOrNew(['strat_concern_id' => $request['strat_concern_id']]);
+                    $user->major_final_input = $request['major'];
+                    $user->description = $intended['intended'];
+                    $user->strat_concern_type = 'intended';
+                    $user->save();
+                }
+
+                $message = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
+            
+                return redirect('/part-one')->with('message', $message);
+            }
+        }
+    }
+
+    public function getStrategicConcerns()
+    {
+        $query = StratConcernModel::orderBy('strat_concern_id', 'desc')->get();
         return $query;
     }
 }

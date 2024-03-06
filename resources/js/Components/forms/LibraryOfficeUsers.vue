@@ -18,9 +18,7 @@
             <div class="border rounded-lg border-gray-500">
                 <div>
                     <div>
-                        <p
-                            class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between"
-                        >
+                        <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
                             USER
                             <button @click="closeModal()">
                                 <div>
@@ -48,6 +46,7 @@
                                         <select
                                             class="w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
                                             id="lib_office"
+                                            required
                                             v-model="form.off_id"
                                         >
                                             <option
@@ -69,6 +68,7 @@
                                     <div class="mt-2">
                                         <select
                                             class="w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
+                                            required
                                             v-model="form.access_lvl"
                                         >
                                             <option></option>
@@ -167,7 +167,7 @@
                                     <div class="mt-2">
                                         <TextInput
                                             id="email"
-                                            type="text"
+                                            type="email"
                                             class="my-1 block w-full"
                                             required
                                             v-model="form.email"
@@ -187,6 +187,7 @@
                                             id="contact_no"
                                             type="text"
                                             class="my-1 block w-full"
+                                            maxlength="11"
                                             required
                                             v-model="form.contact_no"
                                         />

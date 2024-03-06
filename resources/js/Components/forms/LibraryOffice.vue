@@ -3,17 +3,36 @@
         <div
             class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
             role="alert"
-            v-bind="$page"
-            v-if="$page.props.flash.message"
-        >
+            id="successMessage"
+            v-if="$page.props.flash.message && show"
+            x-data="{shown: false, timeout: null}"
+					x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);"
+        >   
             <div class="flex">
                 <div>
                     <p class="text-sm">
-                        {{ $page.props.flash.message }}
+                        {{ showMessage.message }}
                     </p>
                 </div>
             </div>
         </div>
+        <div
+            class="bg-red-100 border-t-4 border-red-500 rounded-b text-red-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            id="deleteMessage"
+            v-if="$page.props.flash.delete && show"
+            x-data="{shown: false, timeout: null}"
+            x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);"
+        >
+            <div class="flex">
+                <div>
+                    <p class="text-sm">
+                        {{ showMessage.delete }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
         <Modal :show="isOpen">
             <div class="border rounded-lg border-gray-500">
                 <div>
@@ -72,7 +91,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-5 flex flex-row justify-end">
+                        <div class="mt-5 flex flex-row jtify-end">
                             <div class="flex flex-row gap-3" v-show="!editMode">
                                 <!-- <SecondaryButton @click="closeModal()"
                                     >Cancel</SecondaryButton
@@ -285,6 +304,9 @@ export default {
 
     data() {
         return {
+            // For Show Message
+            show: false,
+            // === END === For Show Message
             editMode: false,
             isOpen: false,
             tableData: [],
@@ -296,6 +318,23 @@ export default {
             },
         };
     },
+    // For Show Message
+    watch: {
+        '$page.props.flash': {
+            handler() {
+                this.show = true
+				// this.success = this.$page.props.flash.success
+				// this.error = this.$page.props.flash.error
+                if (this.timeOut) {
+                    clearTimeout(this.timeOut)
+                }
+                this.hide()
+            },
+            deep: true
+        },
+    },
+    // === END === For Show Message
+
     computed: {
         totalPages() {
             return Math.ceil(this.tableData.length / this.pageSize);
@@ -305,8 +344,23 @@ export default {
             const endIndex = startIndex + this.pageSize;
             return this.tableData.slice(startIndex, endIndex);
         },
+        // For Show Message
+        showMessage() {
+            return this.$page.props.flash
+        },
+        // === END === For Show Message
     },
     methods: {
+        // For Show Message
+        showData() {
+            this.show = true;
+        },
+        hide() {
+            this.timeOut = setTimeout(() => {
+                this.show = false
+            }, 3000)
+        },
+        // === END === For Show Message
         changePage(pageNumber) {
             this.currentPage = pageNumber;
         },
@@ -325,8 +379,8 @@ export default {
                 .get("http://127.0.0.1:8000/get-office")
                 .then((res) => {
                     this.tableData = res.data;
-                    console.log(this.tableData);
-                    console.log(res.data);
+                    //console.log(this.tableData);
+                    //console.log(res.data);
                 })
                 .catch();
         },
@@ -364,6 +418,7 @@ export default {
         },
 
         update: function (data) {
+            data.updates = true;
             this.$inertia.post("store-offices", data, {
                 onSuccess: () => {
                     this.reset();
@@ -383,10 +438,17 @@ export default {
         deleteRow: function (data) {
             if (!confirm("Are you sure want to remove?")) return;
             data.delete = true;
-            this.$inertia.post("store-offices", data);
-            this.reset();
-            this.closeModal();
-            this.getOffice();
+            this.$inertia.post("store-offices", data, {
+                onSuccess: (res) => {
+                    this.reset();
+                    this.closeModal();
+                    this.getOffice();
+                    console.log(res);
+                },
+                onError: (err) => {
+                    console.log(err);
+                }
+            });
         },
         displayId(id) {
             console.log(id);
