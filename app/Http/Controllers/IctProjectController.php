@@ -16,28 +16,8 @@ class IctProjectController extends Controller
     {
         return Inertia::render('PartThree');
     }
-
-    public function storeICTStruct(Request $request)
-    {
-        $messages = [
-            'required' => 'This field is required.',
-        ];
-        Validator::make($request->all(), [
-            'exist_ict' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'proposed_ict' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'placement_ict' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-        ], $messages)->validate();
-
-        if (auth()->id()) {
-            $user = new ICT_StructureModal();
-            $user->exist_ict = $request->file('exist_ict')->getClientOriginalName();
-            $user->proposed_ict = $request->file('proposed_ict')->getClientOriginalName();
-            $user->placement_ict = $request->file('placement_ict')->getClientOriginalName();
-            $user->save();
-            return redirect('/part-three')->with('message', 'Successfully added.');
-        }
-    }
     
+    # A. Internal ICT
     public function storeInternalICT(Request $request)
     {
         $messages = [
@@ -65,10 +45,12 @@ class IctProjectController extends Controller
                 $user->delete();
                 return redirect('/part-three')->with('delete', 'Data deleted successfully.');
             }
+            $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
+            return redirect('/part-three')->with('message', $showMessage);
         }
-        
     }
 
+    # Internal ICT Deliverables
     public function storeDeliverablesICT(Request $request)
     {
         $messages = [
@@ -96,12 +78,13 @@ class IctProjectController extends Controller
             );
 
             if($request->has('delete')){
-                $deliverable = deliverablesModel::where(['internal_ictID' => $internalICT->internal_ict_ID]);
+                $deliverable = deliverablesModel::where(['internal_ictID' => $internalICT->internal_ictID]);
                 $deliverable->delete();
             }
-            $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
-            return redirect('/part-three')->with('message', $showMessage);
+
         }
+        $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
+        return redirect('/part-three')->with('message', $showMessage);
     }
 
     public function getInternal()
@@ -114,8 +97,9 @@ class IctProjectController extends Controller
                 // Display the error message
                 return $e->getMessage();
             }
-    }
+        }
     
+    # B. Cross Agency
     public function storeCrossAgency(Request $request)
     {
         
@@ -155,6 +139,7 @@ class IctProjectController extends Controller
         
     }
 
+    # Cross Agency Deliverables
     public function storeAgencyDeliverables(Request $request)
     {
         $messages = [
@@ -173,11 +158,18 @@ class IctProjectController extends Controller
                 return back()->withErrors($validator)->withInput();
             }
     
-            $deliverable = new crossAgencyDeliverables();
-            $deliverable->cross_deliverables = $deliverables['deliverables'];
-            $deliverable->cross_agency_ID = $crossAgency->cross_agency_ID; // Set the foreign key to the highest id of internal_ict
-            $deliverable->save();
+            // Create or update cross agency deliverables
+            crossAgencyDeliverables::updateOrCreate(
+                ['cross_agency_ID' => $crossAgency->cross_agency_ID],
+                [
+                    'cross_deliverables' => $deliverables['deliverables'],
+                    'cross_agency_ID' => $crossAgency->cross_agency_ID,
+                ]
+            );
         }
+
+        // Redirect to the appropriate page with a success message
+        return redirect('/part-three')->with('message', 'Cross agency deliverables added or updated successfully.');
     }
 
     public function getPmf()
@@ -186,9 +178,9 @@ class IctProjectController extends Controller
         return $query;
     }
 
+    # C. Performance Measurement Framework
     public function storePmf(Request $request)
     {
-
         if ($request->has('delete')) {
             $user = PmfModel::where(['pmf_id' => $request['pmf_id']]);
             $user->delete();
@@ -212,8 +204,12 @@ class IctProjectController extends Controller
             }
 
             if (auth()->id()) {
-
+                // delete if exists
+                if ($request->has('pmf_id')) {
+                    PmfModel::where('pmf_id', $request->input('pmf_id'))->delete();
+                }
                 foreach($request['hierarchy_targeted'] as $index => $h_t){
+                    
                     $user = PmfModel::firstOrNew(['pmf_id' => $request['pmf_id']]);
                     $user->hierarchy_targeted = $h_t['hierarchy_targeted'];
                     $user->ovi = $request['ovi'][$index]['ovi'];
@@ -224,20 +220,22 @@ class IctProjectController extends Controller
                     $user->save();
                 }
             
-                return redirect('/part-three')->with('message', 'Successfully added or updated.');
+                $message = $request->has('pmf_id') ? 'Successfully updated.' : 'Successfully added.';
+
+                return redirect('/part-three')->with('message', $message);
             }
         }
     }
 
     public function getCrossAgency()
-        {
-            try {
-                $query = crossAgencyModel::join('cross_deliverables', 'cross_deliverables.cross_agency_ID', '=', 'cross_agency.cross_agency_ID')    
-                ->get();
-                return $query;
-            } catch (\Exception $e) {
-                // Display the error message
-                return $e->getMessage();
-            }
+    {
+        try {
+            $query = crossAgencyModel::join('cross_deliverables', 'cross_deliverables.cross_agency_ID', '=', 'cross_agency.cross_agency_ID')    
+            ->get();
+            return $query;
+        } catch (\Exception $e) {
+            // Display the error message
+            return $e->getMessage();
+        }
     }
 }
