@@ -9,7 +9,7 @@ class InternalICTModel extends Model
 {
     use HasFactory;
     protected $table = 'internal_ict';
-    protected $primaryKey = 'internal_ictID	';
+    protected $primaryKey = 'internal_ictID';
     protected $fillable = [
         'internal_name',
         'internal_objectives',
