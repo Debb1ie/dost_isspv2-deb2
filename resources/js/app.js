@@ -49,6 +49,11 @@ import {
     faBriefcase,
     faLayerGroup,
     faUser,
+    faWallet,
+    faClock,
+    faCube,
+    faToggleOn,
+    faToggleOff,
 } from "@fortawesome/free-solid-svg-icons";
     
 //   import{
@@ -92,6 +97,11 @@ library.add(
     faBriefcase,
     faLayerGroup,
     faUser,
+    faWallet,
+    faClock,
+    faCube,
+    faToggleOn,
+    faToggleOff,
 );
 
 const appName =
