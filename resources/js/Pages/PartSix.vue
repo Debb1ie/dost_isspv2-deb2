@@ -2,93 +2,99 @@
     <SystemLayout title="Library" label="Library">
         <div class="pb-10 bg-gray-100">
             <div class="mx-5 flex justify-between">
-                <b><p class="mt-5">Library</p></b>
+                <b>
+                    <p class="mt-5">Library</p>
+                </b>
                 <SystemBreadCrumbs :navitem="navList" />
             </div>
             <div class="mx-5 mt-3">
                 <div class="text-sm font-medium text-center text-black-500">
                     <ul class="flex flex-wrap ">
+                        <!-- Offices Tab -->
                         <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                            <p
-                                :class="activeClassTab(0)"
-                                @click="setPageOnClick(0)"
-                            >
-                                <font-awesome-icon
-                                    icon="fa-solid fa-building-columns"
-                                    class="text-xl"
-                                />
+                            <p :class="activeClassTab(0)" @click="setPageOnClick(0)">
+                                <font-awesome-icon icon="fa-solid fa-building-columns" class="text-xl" />
                                 Offices
                             </p>
                         </li>
+                        <!-- Office Users Tab -->
                         <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                            <p
-                                :class="activeClassTab(1)"
-                                @click="setPageOnClick(1)"
-                            >
-                                <font-awesome-icon
-                                    icon="fa-solid fa-user"
-                                    class="text-xl"
-                                />
+                            <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
+                                <font-awesome-icon icon="fa-solid fa-user" class="text-xl" />
                                 Office Users
                             </p>
                         </li>
-
-                        <!-- <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                                <p
-                                    :class="activeClassTab(0)"
-                                    @click="setPageOnClick(0)"
-                                >   <font-awesome-icon
-                                                icon="fa-solid fa-building-columns"
-                                                class="text-xl"
-                                    />
-                                    Agency
-                                </p>
-                            </li>
-                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                                <a
-                                    :class="activeClassTab(1)"
-                                    @click="setPageOnClick(1)"
-                                >
-                                    <font-awesome-icon
-                                                icon="fa-solid fa-sack-dollar"
-                                                class="text-xl"
-                                    />
-                                    Funding Source
-                                </a>
-                            </li>
-                            <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                                <a
-                                    :class="activeClassTab(2)"
-                                    @click="setPageOnClick(2)"
-                                >
-                                    <font-awesome-icon
-                                                icon="fa-solid fa-box-open"
-                                                class="text-xl"
-                                    />
-                                    Item Type
-                                </a>
-                            </li>                    -->
+                        <!-- Cycle Year Tab -->
+                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                            <p :class="activeClassTab(2)" @click="setPageOnClick(2)">
+                                <font-awesome-icon :icon="['fas', 'clock']" class="text-xl" />
+                                Cycle Year
+                            </p>
+                        </li>
+                        <!-- Agency Users Tab -->
+                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                            <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
+                                <font-awesome-icon icon="fa-solid fa-user" class="text-xl" />
+                                Agency Users
+                            </p>
+                        </li>
+                        <!-- Item Expenses Tab -->
+                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                            <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
+                                <font-awesome-icon icon="fa-solid fa-box-open" class="text-xl" />
+                                Item Expenses
+                            </p>
+                        </li>
+                        <!-- Item Tab -->
+                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                            <p :class="activeClassTab(5)" @click="setPageOnClick(5)">
+                                <font-awesome-icon icon="fa-solid fa-cube" class="text-xl" />
+                                Item
+                            </p>
+                        </li>
+                        <!-- Status Tab -->
+                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                            <p :class="activeClassTab(6)" @click="setPageOnClick(6)">
+                                <font-awesome-icon icon="fa-solid fa-circle-check" class="text-xl" />
+                                Status
+                            </p>
+                        </li>
+                        <!-- Funding Source Tab -->
+                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                            <p :class="activeClassTab(7)" @click="setPageOnClick(7)">
+                                <font-awesome-icon icon="fa-solid fa-wallet" class="text-xl" />
+                                Funding Source
+                            </p>
+                        </li>
                     </ul>
                 </div>
             </div>
 
+            <!-- Content for each tab -->
             <div class="" v-if="tabPage === 0">
-                <LibraryOffice/>
+                <LibraryOffice />
             </div>
             <div v-if="tabPage === 1">
                 <LibraryOfficeUsers />
             </div>
-
-            <!-- <div class="" v-if="tabPage === 0">
-                <AgencyForm />
-            </div>
-            <div v-if="tabPage === 1">
-                <FundingSourceForm />
-            </div>
             <div v-if="tabPage === 2">
-                <ItemTypeForm />
-            </div> -->
-            <!-- <div class="pb-20 bg-gray-100"></div> -->
+                <LibraryCycleYear />
+            </div>
+            <div v-if="tabPage === 3">
+                <LibraryAgencyUsers />
+            </div>
+            <div v-if="tabPage === 4">
+                <LibraryItemExpenses />
+            </div>
+            <div v-if="tabPage === 5">
+                <LibraryItem />
+            </div>
+            <div v-if="tabPage === 6">
+                <LibraryStatus />
+            </div>
+            <div v-if="tabPage === 7">
+                <LibraryFundingSource />
+            </div>
         </div>
     </SystemLayout>
 </template>
@@ -106,6 +112,12 @@ import FundingSourceForm from "../Components/forms/FundingSourceForm.vue";
 import ItemTypeForm from "../Components/forms/ItemTypeForm.vue";
 import LibraryOffice from "../Components/forms/LibraryOffice.vue";
 import LibraryOfficeUsers from "../Components/forms/LibraryOfficeUsers.vue";
+import LibraryCycleYear from "../Components/forms/LibraryCycleYear.vue";
+import LibraryAgencyUsers from "../Components/forms/LibraryAgencyUsers.vue";
+import LibraryItemExpenses from "../Components/forms/LibraryItemExpenses.vue";
+import LibraryItem from "../Components/forms/LibraryItem.vue";
+import LibraryStatus from "../Components/forms/LibraryStatus.vue";
+import LibraryFundingSource from "../Components/forms/LibraryFundingSource.vue";
 
 export default {
     components: {
@@ -123,6 +135,12 @@ export default {
         ItemTypeForm,
         LibraryOffice,
         LibraryOfficeUsers,
+        LibraryCycleYear,
+        LibraryAgencyUsers,
+        LibraryItemExpenses,
+        LibraryItem,
+        LibraryStatus,
+        LibraryFundingSource,
     },
     props: ["data", "errors"],
     data() {

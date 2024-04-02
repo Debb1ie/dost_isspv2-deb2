@@ -46,6 +46,14 @@ import {
     faPenNib,
     faPeopleGroup,
     faPrint,
+    faBriefcase,
+    faLayerGroup,
+    faUser,
+    faWallet,
+    faClock,
+    faCube,
+    faToggleOn,
+    faToggleOff,
 } from "@fortawesome/free-solid-svg-icons";
     
 //   import{
@@ -86,6 +94,14 @@ library.add(
     faPenNib,
     faPeopleGroup,
     faPrint,
+    faBriefcase,
+    faLayerGroup,
+    faUser,
+    faWallet,
+    faClock,
+    faCube,
+    faToggleOn,
+    faToggleOff,
 );
 
 const appName =
