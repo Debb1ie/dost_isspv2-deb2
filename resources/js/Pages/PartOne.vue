@@ -14,7 +14,7 @@
                 </div>
             </div>
         </div> -->
-        <div class="pb-10 bg-gray-100">
+        <div class="pb-10 bg-container">
             <div class="mx-5 flex justify-between">
                 <b><p class="mt-5">Organizational Profile</p></b>
                 <SystemBreadCrumbs :navitem="navList" />

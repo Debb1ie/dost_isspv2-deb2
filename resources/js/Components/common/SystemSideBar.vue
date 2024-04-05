@@ -1,18 +1,29 @@
 <template>
     <div
         v-if="!isHidden"
-        class="hidden md:block w-3/12 bg-blue-900 transition delay-300 duration-300 ease-in-out"
+        class="hidden md:block w-3/10 bg-sidebar transition delay-300 duration-300 ease-in-out"
     >
-        <div class="mx-6 my-4 w-70">
-            <img src="http://10.10.99.39:8082/ISSP_Banner.PNG" />
+        <div class="mx-6 my-4 w-70 text-center">
+            <img src="/storage/assets/dost_logo.png" class="sidebar_logo" alt="Logo">
         </div>
-        <hr class="h-0.5 bg-white sm:m-1" />
         <div class="text-white text-sm my-4 text-center">
-            <!-- Thursday 04 April 2023 | 01:57:00 PM -->
-            {{ timestamp }}
+            <label class="lbl_sidebar">D O S T</label>
+            <br>
+            <label class="lbl_sidebar_mini">ISSP Integrated System</label>
         </div>
-        <hr class="h-px bg-white w-90 mx-4" />
-        <div class="mt-4">
+        <div class="">
+            <select for="cy" name="cy" id="cy"
+                class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy">
+                <option value="" selected>Select CY</option>
+            </select>
+        </div>
+        <!-- <hr class="h-0.5 bg-white sm:m-1" /> -->
+        <!-- <div class="text-white text-sm my-4 text-center">
+             Thursday 04 April 2023 | 01:57:00 PM 
+            {{ timestamp }}
+        </div> -->
+        <!-- <hr class="h-px bg-white w-90 mx-4" /> -->
+        <div class="mt-12">
             <ul
                 class="text-sm text-white flex flex-col mx-8 gap-2 cursor-pointer"
             >
@@ -29,9 +40,10 @@
                         >
                             <font-awesome-icon
                                 :icon="item.icon"
+                                color="#1FF3E2"
                                 class="text-xl"
                             />
-                            <p>{{ item.label }}</p>
+                            <p :class="{ 'sidebar-font': true }">{{ item.label }}</p>
                         </a>
                     </li>
                     <li
@@ -75,37 +87,45 @@ export default {
     data() {
         return {
             isdropdown: false,
-            timestamp: "",
             sidebarLinks: [
                 {
                     label: "Dashboard",
-                    icon: "fa-solid fa-gauge-high",
+                    icon: "fa-solid fa-chart-line",
                     link: "/dashboard",
+                    style: {
+                        fontFamily: "Rubik, sans-serif" 
+                    }
                 },
                 {
-                    label: "Organizational Profile",
-                    icon: "fa-solid fa-file-lines",
+                    label: "Agency Profile",
+                    icon: "fa-solid fa-user-group",
                     link: "/part-one",
                 },
                 {
-                    label: "IS Strategy",
-                    icon: "fa-solid fa-file-lines",
+                    label: "Strategic Plan",
+                    icon: "fa-solid fa-bullseye",
                     link: "/part-two",
                 },
+                // {
+                //     label: "ICT Projects",
+                //     icon: "fa-solid fa-file-lines",
+                //     link: "/part-three",
+                // },
+                // {
+                //     label: "Resource Requirements",
+                //     icon: "fa-solid fa-file-lines",
+                //     link: "/part-four",
+                // },
+                // {
+                //     label: "Investments",
+                //     icon: "fa-solid fa-file-lines",
+                //     link: "#",
+                // },
                 {
-                    label: "ICT Projects",
-                    icon: "fa-solid fa-file-lines",
-                    link: "/part-three",
-                },
-                {
-                    label: "Resource Requirements",
-                    icon: "fa-solid fa-file-lines",
-                    link: "/part-four",
-                },
-                {
-                    label: "Investments",
+                    label: "Report",
                     icon: "fa-solid fa-file-lines",
                     link: "#",
+                    
                 },
                 {
                     label: "Library",
@@ -113,64 +133,29 @@ export default {
                     link: "/part-six",
                     
                 },
-                {
-                    label: "Reports",
-                    icon: "fa-solid fa-file-lines",
-                    link: "#",
-                    
-                },
             ],
         };
     },
     created: function () {
-        setInterval(() => {
-            this.getTimeNow();
-        }, 1000);
+        //
     },
     methods: {
         // Tailwind class logics
         dropdownClassHover() {
             if (this.isdropdown === true) {
-                return "text-black w-full px-3 py-2 flex flex-row gap-2 justify-between bg-white rounded-t";
+                return "text-white w-full px-3 py-2 flex flex-row gap-2 justify-between bg-gradient-menu rounded-t";
             }
-            return "hover:bg-white hover:rounded hover:text-black w-full px-3 py-2 flex flex-row gap-2 justify-between ";
+            return "hover:bg-gradient-menu hover:rounded hover:text-white w-full px-3 py-2 flex flex-row gap-2 justify-between ";
         },
         activeLink(label, activeLabel) {
             if (label !== activeLabel)
-                return "hover:bg-white hover:rounded hover:text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2";
+                return "hover:bg-gradient-menu hover:rounded hover:text-white w-full flex justify-start items-center px-3 py-2 flex-row gap-2";
 
-            return "bg-white rounded text-black w-full flex justify-start items-center px-3 py-2 flex-row gap-2";
+            return "bg-gradient-menu rounded text-white w-full flex justify-start items-center px-3 py-2 flex-row gap-2";
         },
         // Events
         setdropdown: function (value = false) {
             this.isdropdown = value;
-        },
-        getTimeNow: function () {
-            const today =
-                this.getDateLocale("weekday", "long") +
-                " " +
-                this.getDateLocale("day", "numeric") +
-                " " +
-                this.getDateLocale("month", "long") +
-                " " +
-                this.getDateLocale("year", "numeric") +
-                " | " +
-                this.getDateLocale(null, null, {
-                    hour: "numeric",
-                    minute: "numeric",
-                    second: "numeric",
-                    hour12: true,
-                });
-
-            // const dateTime = date + " " + time;
-            this.timestamp = today;
-        },
-        // reusable function
-        getDateLocale: function (type, valueType, setTypes) {
-            if (setTypes) return new Date().toLocaleString("en-US", setTypes);
-            return new Date().toLocaleDateString("en-US", {
-                [type]: valueType,
-            });
         },
     },
 };
