@@ -1,5 +1,5 @@
 <template>
-    <SystemLayout title="Organizational Profile" label="Organizational Profile">
+    <SystemLayout title="Agency Profile" label="Agency Profile">
         <!-- <div
             class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
             role="alert"
@@ -14,41 +14,41 @@
                 </div>
             </div>
         </div> -->
-        <div class="pb-10 bg-container">
+        <div class="pb-10 bg-container border-container">
             <div class="mx-5 flex justify-between">
-                <b><p class="mt-5">Organizational Profile</p></b>
-                <SystemBreadCrumbs :navitem="navList" />
+                <b><p class="mt-5 page-title">Agency Profile</p></b>
+                <!-- <SystemBreadCrumbs :navitem="navList" /> -->
             </div>
             <div class="mx-5 mt-3">
                 <div
                     class="text-sm font-medium text-center text-black-500 flex justify-between"
                 >
                     <ul class="flex flex-wrap -mb-px">
-                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                        <li class="mr-0.5 rounded-t-lg tab-border">
                             <p
                                 :class="activeClassTab(0)"
                                 @click="setPageOnClick(0)"
                             >
                                 <font-awesome-icon
-                                    icon="fa-solid fa-circle-user"
+                                    icon="fa-solid fa-users"
                                     class="text-xl"
                                 />
-                                Vision And Mission Statement
+                                Agency Profile
                             </p>
                         </li>
-                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                        <li class="mr-0.5 rounded-t-lg tab-border">
                             <a
                                 :class="activeClassTab(1)"
                                 @click="setPageOnClick(1)"
                             >
                                 <font-awesome-icon
-                                    icon="fa-solid fa-people-line"
+                                    icon="fa-solid fa-rectangle-list"
                                     class="text-xl"
                                 />
-                                Agency Profile
+                                Vision / Mission Statement
                             </a>
                         </li>
-                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
+                        <!-- <li class="mr-0.5 rounded-t-lg bg-gray-200">
                             <a
                                 :class="activeClassTab(2)"
                                 @click="setPageOnClick(2)"
@@ -83,32 +83,23 @@
                                 />
                                 Strategic Concerns
                             </p>
-                        </li>
+                        </li>-->
                     </ul>
-                    <div class="px-2 mt-4 pdf">
+                    <!-- <div class="px-2 mt-4 pdf">
                         <font-awesome-icon
                             @click="viewPDF"
                             icon="fa-solid fa-print"
                             class="text-2xl text-blue-900 cursor-pointer"
                         />
-                    </div>
+                    </div>  -->
                 </div>
             </div>
 
             <div class="" v-if="tabPage === 0">
-                <VisionMissionStatementForm />
-            </div>
-            <div v-if="tabPage === 1">
                 <AgencyProfileForm />
             </div>
-            <div v-if="tabPage === 2">
-                <AgencyEnvironment />
-            </div>
-            <div v-if="tabPage === 3">
-                <PresentICTSituationForm />
-            </div>
-            <div v-if="tabPage === 4">
-                <StrategicConcerns />
+            <div v-if="tabPage === 1">
+                <VisionMissionStatementForm />
             </div>
         </div>
     </SystemLayout>
@@ -228,9 +219,9 @@ export default {
 
         activeClassTab(page) {
             if (page === this.tabPage) {
-                return "inline-block p-4 text-blue-800 bg-white rounded-t-lg active cursor-pointer";
+                return "inline-block p-4 text-white bg-content rounded-t-lg active cursor-pointer";
             }
-            return "inline-block p-4 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 cursor-pointer";
+            return "inline-block p-4 border-transparent rounded-t-lg hover:text-blue-800 hover:border-gray-300 cursor-pointer";
         },
         setPageOnClick: function (page = 0) {
             this.tabPage = page;

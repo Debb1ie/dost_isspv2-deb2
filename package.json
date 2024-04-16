@@ -31,6 +31,8 @@
         "@fortawesome/vue-fontawesome": "^3.0.3",
         "jspdf": "^2.5.1",
         "mdvue": "0.0.1",
-        "verte": "^0.0.12"
+        "sweetalert2": "^11.10.7",
+        "verte": "^0.0.12",
+        "vue-quill-editor": "^3.0.6"
     }
 }

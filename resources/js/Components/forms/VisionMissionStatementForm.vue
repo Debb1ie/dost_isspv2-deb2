@@ -1,175 +1,76 @@
 <template>
     <!-- flash message -->
-    <div class="mx-5 pt-5 pb-5 text-gray-700 bg-white">
-        <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
-            role="alert" v-if="$page.props.flash.message">
-            <div class="flex">
-                <div>
-                    <p class="text-sm">
-                        {{ $page.props.flash.message }}
-                    </p>
-                </div>
-            </div>
-        </div>
-
+    <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <!-- form -->
         <form @submit.prevent="submit">
-
-            <!-- a.1 mandate -->
-            <p class="font-bold bg-blue-700 text-white indent-3.5 py-3.5 px-3.5 mx-5 rounded-t-md">
-                A.1. MANDATE
-            </p>
-            <div class="border-2 border-dotted mx-5 bg-gray-400">
-                <i>
-                    <p class="text-justify bg-gray-300 text-sm px-3.5 py-3.5">
-                        Fill-in Instructions: <br />
-                        - State the legal basis for the creation of the
-                        organization and should likewise describe the major as
-                        indicated/mandated in the legal basis.<br />
-                        - Illustrate the agency and its linkages with its
-                        clientele, stakeholders, beneficiaries and other
-                        organizations/institutions whether in goverment, private
-                        or non-government institutions that greatly
-                        help/contribute in the attainment of the agency's MFOs.
-                    </p>
-                </i>
-            </div>
-
-            <div class="border-b-2 border-x-2 border-gray-300 pb-10 pt-5 mx-5 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                
-                <!-- legal basis -->
-                <div class="mt-2 mx-5">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel for="legal_basis" value="Legal Basis" />
-                        <span class="text-red-700">*</span>
-                    </span>
-                    <TextAreaInput id="legal_basis" type="text" class="mt-1 block w-full border-1 border-gray-300 bg-white"
+            <!-- A. Mandate -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                    Mandate
+                    <hr class="title-hr" />
+                </p>
+                <p class="note-lbl mt-5 ml-5">
+                    State the legal basis for the creation of the organization and should likewise describe the major functions as indicated/mandated in the legal basis.
+                </p>
+                <div class="mt-8 mx-5">
+                    <span class="flex flex-row label-text">Legal Basis
+                        &nbsp;<span class="text-red-500">*</span></span>
+                    <TextAreaInput id="legal_basis" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                         required v-model="form.legal_basis" />
                 </div>
-
-                <!-- functions -->
-                <div class="mt-2 mx-5">
-                    <span class="flex flex-row gap-2">
-                        <InputLabel for="functions" value="Functions" />
-                        <span class="text-red-700">*</span>
-                    </span>
-
-                    <TextAreaInput id="functions" type="text" class="mt-1 block w-full border-1 border-gray-300 bg-white"
-                        required v-model="form.functions" />
+                <div class="mt-8 mx-5">
+                    <span class="flex flex-row label-text">Functions
+                        &nbsp;<span class="text-red-500">*</span></span>
+                    <TextAreaInput id="md_functions" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        required v-model="form.md_functions" />
                 </div>
+                <div class="mb-8"></div>
             </div>
-
-            <!-- a.2 vision -->
-            <div class="mt-7 mx-5">
-                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
-                    A.2. VISION
+            <!-- B. Vision Statement -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                    Vision Statement
+                    <hr class="title-hr" />
                 </p>
-                <div class="border-2 border-dotted bg-gray-400">
-                    <i>
-                        <p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
-                            Fill-in Instructions: <br />
-                            - State the wishful projection of the organizatin
-                            into the future; a statement of what your
-                            organization wants to become; an intuitive picture
-                            of an end state.
-                        </p>
-                    </i>
-                </div>
-                <div class="border-b-2 border-x-2 border-gray-300 pt-5 pb-10 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                    <span class="flex flex-row gap-2 mt-2 mx-5">
-                        <InputLabel for="vision" value="Vision Statement" />
-                        <span class="text-red-700">*</span>
-                    </span>
-
-                    <div class="mt-2 mx-5">
-                        <TextAreaInput id="vision" type="text" class="mt-1 block w-full border-1 border-gray-300 bg-white"
-                            required v-model="form.vision" />
-                    </div>
-                </div>
-            </div>
-
-            <!-- a.3 mission -->
-            <div class="mt-7 mx-5 mb-5">
-                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
-                    A.3. MISSION
+                <p class="note-lbl mt-5 ml-5">
+                    State the wishful projection of the organization into the future; a statement of what your organization wants to become; an intuitive picture of an end state.
                 </p>
-                <div class="border-2 border-dotted bg-gray-400">
-                    <i>
-                        <p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
-                            Fill-in Instructions: <br />
-                            - State the organization's scope and operations that
-                            assert its basic purpose, specify its principal
-                            products/services that set it apart/distinguish it
-                            from others.
-                        </p>
-                    </i>
+                <div class="mt-8 mx-5">
+                    <span class="flex flex-row label-text">Vision Statement
+                        &nbsp;<span class="text-red-500">*</span></span>
+                    <TextAreaInput id="vision_statement" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        required v-model="form.vision_statement" />
                 </div>
-                <div class="border-b-2 border-x-2 pt-5 border-gray-300 pb-10 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                    <span class="flex flex-row gap-2 mt-2 ml-5">
-                        <InputLabel for="mission" value="Mission Statement" />
-                        <span class="text-red-700">*</span>
-                    </span>
-                    <div class="mt-2 mx-5">
-                        <TextAreaInput id="mission" type="text" class="mt-1 block w-full border-1 border-gray-300 bg-white"
-                            required v-model="form.mission" />
-                        <!-- <InputError class="mt-2" :message="form.errors.password" /> -->
-                    </div>
-                </div>
+                <div class="mb-8"></div>
             </div>
-
-            <!-- a.4 major final input -->
-            <div class="mt-7 mx-5 mb-5">
-                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
-                    A.4. Major Final Input
+            <!-- C. Mission Statement -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                    Mission Statement
+                    <hr class="title-hr" />
                 </p>
-                <div class="border-2 border-dotted bg-gray-400">
-                    <i>
-                        <p class="text-justify bg-gray-300 border-gray-500 text-sm px-3.5 py-3.5">
-                            Fill-in Instructions: <br />
-                            - Enumerate the MFOs as prescribed in the
-                            Organizational Perfomance Indicator Framework
-                            (OPIF). An MFO is a good or service that a
-                            department/agency is mandated to deliver to external
-                            through the implementation of programs, activities,
-                            and projects. Emphasis should be on the MFOs that
-                            are aligned with the Philippines Development Plan's
-                            Key Result Areas and the critical indicators and
-                            results presented in the PDP Result Matrices.
-                        </p>
-                    </i>
+                <p class="note-lbl mt-5 ml-5">
+                    State the organization’s scope and operations that assert its basic purpose, specify its principal products/services that set it apart/distinguish it from others.
+                </p>
+                <div class="mt-8 mx-5">
+                    <span class="flex flex-row label-text">Mission Statement
+                        &nbsp;<span class="text-red-500">*</span></span>
+                    <TextAreaInput id="mission_statement" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        required v-model="form.mission_statement" />
                 </div>
-                <div class="border-b-2 border-x-2 pt-5 border-gray-300 pb-10 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                    <span class="flex flex-row gap-2 mt-2 ml-5">
-                        <InputLabel for="majorDescription" value="Major Final Input" />
-                        <span class="text-red-700">*</span>
-                    </span>
-                    <div v-for="(item, index) in major" :key="item" class="flex justify-between">
-                        <div class="mt-2 mx-5 flex-1 mr-3">
-                            <TextAreaInput id="majorDescription" type="text"
-                                class="mt-1 block w-full border-1 border-gray-300 bg-white" required
-                                v-model="item.majorDescription" />
-                        </div>
-                        <div class="flex gap-2 mx-2 mt-2 ml-0">
-                            <button>
-                                <font-awesome-icon icon="fa-solid fa-circle-plus" class="bg-green-500 p-1 rounded-full"
-                                    style="color: #ffffff" @click="addRow" />
-                            </button>
-                            <button>
-                                <font-awesome-icon icon="fa-solid fa-circle-minus" class="bg-red-500 p-1 rounded-full"
-                                    style="color: #ffffff" @click="removeRow1(index)" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <div class="mb-8"></div>
             </div>
-
-            <div class="flex flex-row justify-end">
+            <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
-                    <!-- <SecondaryButton>Cancel</SecondaryButton> -->
-                    <!-- save2(major); -->
+                    <button type="button"
+                        class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
+                        @click=" cancel(); ">
+                        Cancel
+                    </button>
                     <button type="submit"
-                        class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                        wire:click.prevent="store(); storeMajor()" @click="save(form), save2(major)">
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        wire:click.prevent="saveVisionMission()" 
+                        @click=" saveVisionMission(form); ">
                         Save
                     </button>
                 </div>
@@ -185,12 +86,14 @@ import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import axios from "axios";
+import { quillEditor } from 'vue-quill-editor';
 export default {
     components: {
         InputLabel,
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
+        quillEditor,
     },
     props: ["data", "errors", "title"],
 

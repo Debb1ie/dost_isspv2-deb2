@@ -1,5 +1,5 @@
 <template>
-    <div class="w-full bg-container p-3 sticky top-0">
+    <div class="bg-container sys-navbar border-navbar">
         <!--<div @click="logout">Logout</div>-->
         <div class="flex flex-row justify-between items-center text-white z-20">
             <div
@@ -14,7 +14,7 @@
                     <div class="flex flex-row gap-2">
                         <span class="text-black" v-bind="$page">Hello {{ $page.props.auth.user.name }}!</span>
                         <span>
-                            <font-awesome-icon icon="fa-solid fa-caret-down" />
+                            <font-awesome-icon icon="fa-solid fa-caret-down" color="black"/>
                         </span>
                     </div>
                 </div>
@@ -23,14 +23,23 @@
                     class="absolute bg-white text-gray-800 w-full mt-1 rounded p-3 shadow-lg"
                 >
                     <ul class="text-center flex flex-col gap-2">
-                        <li class="cursor-pointer hover:text-blue-800">
-                            Other Options
+                        <li class="cursor-pointer hover:bg-container hover:text-white">
+                            <font-awesome-icon icon="fa-solid fa-clipboard-user" /> Profile
+                        </li>
+                        <li class="cursor-pointer hover:bg-container hover:text-white">
+                            <font-awesome-icon icon="fa-solid fa-calendar-days" /> Calendar
+                        </li>
+                        <li class="cursor-pointer hover:bg-container hover:text-white">
+                            <font-awesome-icon icon="fa-solid fa-circle-question" /> FAQ
+                        </li>
+                        <li class="cursor-pointer hover:bg-container hover:text-white">
+                            <font-awesome-icon icon="fa-solid fa-circle-info" /> Online Help
                         </li>
                         <li
                             @click="logout()"
-                            class="cursor-pointer hover:text-blue-800"
+                            class="cursor-pointer hover:bg-container hover:text-white"
                         >
-                            Logout
+                            <font-awesome-icon icon="fa-solid fa-right-from-bracket" /> Log Out
                         </li>
                     </ul>
                 </div>
@@ -64,9 +73,9 @@ export default {
         // Tailwind class logic
         dropdownClassHover() {
             if (this.isOpen === true) {
-                return "px-3 py-1 bg-gradient-menu rounded text-white cursor-pointer duration-200";
+                return "px-3 py-1 bg-white rounded text-white cursor-pointer duration-200";
             }
-            return "px-3 py-1 hover:bg-gradient-menu rounded text-white cursor-pointer duration-200";
+            return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
         },
         // Events
         logout: () => {

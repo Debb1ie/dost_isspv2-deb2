@@ -1,8 +1,8 @@
 <template>
     <!-- flash message -->
-    <div class="mx-5 p-5 text-gray-700 bg-white">
+    <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <form @submit.prevent="submit">
-            <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            <!-- <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
                 role="alert" v-bind="$page" v-if="$page.props.flash.message">
                 <div class="flex">
                     <div>
@@ -11,295 +11,360 @@
                         </p>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
-            <!-- b.1 is planner -->
-            <div>
-                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
-                    B.1. IS PLANNER
+            <!-- A. Regional Office Details -->
+            <div class="mt-8 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                    *Name of Agency*
+                    <hr class="title-hr" />
                 </p>
-                <i>
-                    <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-3.5 px-3.5">
-                        Fill-in Instructions:<br />
-                        - Indicate the complete name of the designated IS
-                        Planner, their respective plantilla position, e-mail
-                        address, and contact number/s.
-                    </p>
-                </i>
-
-                <div class="border-gray-300 border-b-2 border-x-2 py-4 w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                    <!-- name of planner -->
-                    <div class="mt-2 mx-5">
-                        <span class="flex flex-row gap-2">
-                            <InputLabel for="namePlanner" value="Name of Designated IS Planner" />
-                            <span class="text-red-700">*</span>
-                        </span>
-                        <TextInput id="nameIsPlanner" type="text" class="mt-1 border-gray-300 block w-full"
-                            v-model="planner.nameIsPlanner" />
+                <div class="flex justify-between mt-10 mx-5">
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">Name of Agency Head
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_head_fname" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            required v-model="frmAgency.agn_head_fname" @input="clearError('agn_head_fname')" placeholder="First Name *"/>
+                        </div>
+                        <p v-if="errors.agn_head_fname" class="text-red-500 text-xs text-error">{{ errors.agn_head_fname[0] }}</p>
                     </div>
-
-                    <div class="grid grid-cols-2 gap-4 place-content-center h-48 bg-white px-6 text-sm mt-6">
-                        <!-- plantilla position -->
-                        <div class="">
-                            <span class="flex flex-row gap-2">
-                                <InputLabel for="plantillaPosition" value="Plantilla Position" />
-                                <span class="text-red-700">*</span>
-                            </span>
-                            <TextInput id="plt-position" type="text" class="mt-1 block w-full"
-                                v-model="planner.plantillaPosition" />
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_head_mi" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            v-model="frmAgency.agn_head_mi" placeholder="Middle Initial"/>
                         </div>
-
-                        <!-- org unit -->
-                        <div class="">
-                            <span class="flex flex-row gap-2">
-                                <InputLabel for="organizational-unit" value="Organization Unit" />
-                                <span class="text-red-700">*</span>
-                            </span>
-                            <TextInput id="orgUnit" type="text" class="mt-1 mb-5 block w-full"
-                                v-model="planner.organiUnit" />
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_head_lname" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            required v-model="frmAgency.agn_head_lname" @input="clearError('agn_head_lname')" placeholder="Surname *"/>
                         </div>
-
-                        <!-- email -->
-                        <div class="">
-                            <span class="flex flex-row gap-2">
-                                <InputLabel for="email" value="Email Address" />
-                                <span class="text-red-700">*</span>
-                            </span>
-                            <TextInput id="emailAdd" type="email" class="mt-1 block w-full" v-model="planner.emailAdd" />
+                        <p v-if="errors.agn_head_lname" class="text-red-500 text-xs text-error">{{ errors.agn_head_lname[0] }}</p>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_head_sfx" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            v-model="frmAgency.agn_head_sfx" placeholder="Suffix"/>
                         </div>
-
-                        <!-- contact num -->
-                        <div class="">
-                            <span class="flex flex-row gap-2">
-                                <InputLabel for="contact" value="Contact Number/s" />
-                                <span class="text-red-700">*</span>
-                            </span>
-                            <TextInput id="contactNum" type="text" class="mt-1 mb-5 block w-full"
-                                v-model="planner.contactNum" />
+                    </div>
+                </div>
+                <div class="flex justify-between mt-10 mx-5">
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">Name of Contact Person
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_cntct_fname" type="text"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full" required
+                                v-model="frmAgency.agn_cntct_fname" @input="clearError('agn_cntct_fname')" placeholder="First Name *"/>
                         </div>
+                        <p v-if="errors.agn_cntct_fname" class="text-red-500 text-xs text-error">{{ errors.agn_cntct_fname[0] }}</p>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_cntct_mi" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            v-model="frmAgency.agn_cntct_mi" placeholder="Middle Initial"/>
+                        </div>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_cntct_lname" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            required v-model="frmAgency.agn_cntct_lname" @input="clearError('agn_cntct_lname')" placeholder="Surname *"/>
+                        </div>
+                        <p v-if="errors.agn_cntct_lname" class="text-red-500 text-xs text-error">{{ errors.agn_cntct_lname[0] }}</p>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_cntct_sfx" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            v-model="frmAgency.agn_cntct_sfx" placeholder="Suffix"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-10 mx-5">
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">Email Address
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_cntct_email" type="email"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full" required
+                                v-model="frmAgency.agn_cntct_email" @input="validateEmail('agn_cntct_email')" placeholder="Contact Person Email Address *" />
+                        </div>
+                        <p v-if="errors.agn_cntct_email" class="text-red-500 text-xs text-error">{{ errors.agn_cntct_email[0] }}</p>
+                    </div>
+                    <div class="w-12"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">Contact Number/s
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <input id="agn_cntct_no" v-model="frmAgency.agn_cntct_no" @input="validateNumber($event, 'agn_cntct_no')" placeholder="Contact Person Phone Number/s *"
+                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full" required />
+                        </div>
+                        <p v-if="errors.agn_cntct_no" class="text-red-500 text-xs text-error">{{ errors.agn_cntct_no[0] }}</p>
+                    </div>
+                    <div class="w-12"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">Agency Official Website Link
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="agn_web_link" type="text"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full" required
+                                v-model="frmAgency.agn_web_link" @input="clearError('agn_web_link')" />
+                        </div>
+                        <p v-if="errors.agn_web_link" class="text-red-500 text-xs text-error">{{ errors.agn_web_link[0] }}</p>
+                        <div class="mb-8"></div>
+                    </div>
+                </div>
+            </div>
+             <!-- B. IS Planner -->
+             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                    IS Planner
+                    <hr class="title-hr" />
+                </p>
+                <p class="note-lbl mt-5 ml-5">
+                    Indicate the complete name of the designated IS Planner, their respective plantilla position, e-mail address/es, and contact number/s.
+                </p>
+                <div class="flex justify-between mt-10 mx-5">
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">Name of Designated IS Planner
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="isp_des_fname" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            required v-model="frmAgency.isp_des_fname" @input="clearError('isp_des_fname')" placeholder="First Name *"/>
+                        </div>
+                        <p v-if="errors.isp_des_fname" class="text-red-500 text-xs text-error">{{ errors.isp_des_fname[0] }}</p>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="isp_des_mi" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            v-model="frmAgency.isp_des_mi" placeholder="Middle Initial"/>
+                        </div>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="isp_des_lname" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            required v-model="frmAgency.isp_des_lname" @input="clearError('isp_des_lname')" placeholder="Surname *"/>
+                        </div>
+                        <p v-if="errors.isp_des_lname" class="text-red-500 text-xs text-error">{{ errors.isp_des_lname[0] }}</p>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row text-white label-text">-</span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="isp_des_sfx" type="text"
+                            class="my-1 block w-72 h-10 border-gray-400 w-full"
+                            v-model="frmAgency.isp_des_sfx" placeholder="Suffix"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 mx-5">
+                    <span class="flex flex-row label-text">Plantilla Position
+                        &nbsp;<span class="text-red-500">*</span></span>
+                        <select name="isp_des_position" id="isp_des_position"
+                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full"
+                            v-model="frmAgency.isp_des_position" required>
+                            <!-- fetch positions from api -->
+                        </select>
+                        <p v-if="errors.isp_des_position" class="text-red-500 text-xs text-error">{{ errors.isp_des_position[0] }}</p>
+                </div>
+                <div class="flex justify-between mt-10 mx-5">
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">Email Address/es
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="isp_des_email" type="text"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full" required
+                                v-model="frmAgency.isp_des_email" @input="validateEmail('isp_des_email')" />
+                        </div>
+                        <p v-if="errors.isp_des_email" class="text-red-500 text-xs text-error">{{ errors.isp_des_email[0] }}</p>
+                    </div>
+                    <div class="w-12"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">Contact Number/s
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <input id="isp_des_cntct_no" v-model="frmAgency.isp_des_cntct_no" @input="validateNumber($event, 'isp_des_cntct_no')" 
+                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full" required />
+                        </div>
+                        <p v-if="errors.isp_des_cntct_no" class="text-red-500 text-xs text-error">{{ errors.isp_des_cntct_no[0] }}</p>
+                        <div class="mb-8"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- b.2. annual ict project -->
-            <div class="mt-8 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
-                    B.2. CURRENT ANNUAL ICT PROJECT
+            <!-- C. Organizational Chart -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                   Organizational Chart
+                    <hr class="title-hr" />
                 </p>
-                <i>
-                    <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-3.5 px-3.5">
-                        Fill-in Instructions:<br />
-                        - Indicate the Total Annual ICT Budget for the current
-                        fiscal year. Other possible sources of funds should be
-                        indicated separately.
-                    </p>
-                </i>
-                <div v-for="(item, index) in services" :key="item" class="border-gray-300 border-b-2 border-x-2 mb-6">
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-left px-10 gap-5 py-8">
-
-                            <!-- source fund  -->
-                            <div class="">
-                                <span class="flex flex-row ">
-                                    <InputLabel for="status" value="Source Fund" />
-                                    <span class="text-red-700">*</span>
-                                </span>
-                                <select for="status" name="status" id="status"
-                                    class="border-gray-300 block w-72 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                    v-model="item.status">
-                                    <option value="For Enhancement">
-                                        For Enhancement
-                                    </option>
-                                    <option value="For Development">
-                                        For Development
-                                    </option>
-                                </select>
-                            </div>
-
-                            <!-- calendar -->
-                            <div>
-                                <span class="flex flex-row ">
-                                    <InputLabel for="calendar" value="Calendar Year" />
-                                    <span class="text-red-700">*</span>
-                                </span>
-                                <select name="calendar" id="calendar"
-                                    class="border-gray-300 block w-72 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                    v-model="item.calendar">
-                                    <option value="For Enhancement">
-                                        For Enhancement
-                                    </option>
-                                    <option value="For Development">
-                                        For Development
-                                    </option>
-                                </select>
-                            </div>
-
-                            <!-- amount -->
-                            <div class="">
-                                <span class="flex flex-row gap-2">
-                                    <InputLabel for="amount" value="Amount(P)" />
-                                    <span class="text-red-700">*</span>
-                                </span>
-                                <TextInput id="amount" type="text" class="border-gray-300 bg-white block w-96"
-                                    v-model="item.amount" />
-                            </div>
-                            <button>
-                                <font-awesome-icon icon="fa-solid fa-circle-plus" class="bg-green-500 p-1 rounded-full mt-5"
-                                    style="color: #ffffff" @click="addRow(index)" />
-                            </button>
+                <p class="note-lbl mt-5 ml-5">
+                    Indicate the total number of employees including those on part-time or full-time basis, regular, contractual, and casual employees and those assigned to regional/extension, provincial, and other offices. Indicate the number of regional offices,
+                    provincial offices, and other offices, if any.
+                </p>
+                <div class="mt-8 mx-5">
+                    <div class="image-upload rounded-lg">
+                        <div
+                            class="drop-zone rounded-lg"
+                            @drop="dropHandler_oc"
+                            @dragover.prevent
+                            :class="{ 'drag-over': isDragOver_oc }"
+                        >
+                            <center><div v-if="image_oc" class="image-preview"> 
+                                <span class="delete-icon" @click="deleteImage('img_oc');">&#10006;</span>
+                                <img :src="image_oc" alt="Uploaded Image" />
+                                <hr class="mt-5 img-hr">
+                            </div></center>
+                            <font-awesome-icon
+                                icon="fa-solid fa-cloud-arrow-up"
+                                class="icon-large mt-4" color="#0C6787"
+                            /><br>
+                            <p class="mt-4">Drag and drop your file here<br> or</p><br>
+                            <!-- <input type="file" @change="fileSelected" /> -->
+                            <button type="button" @click="openFileInputOC">Browse</button>
+                            <input
+                                ref="fileInput_oc"
+                                type="file"
+                                name="file_org_chart"
+                                id="file_org_chart"
+                                style="display: none;"
+                                @change="fileSelected_oc"
+                                accept="image/*"
+                                required
+                            />
+                            <p class="mt-4 text-gray-400">Maximum file size: 10 MB</p>
                         </div>
+                    </div>
+                    <p v-if="errors.file_org_chart" class="text-red-500 text-xs text-error">{{ errors.file_org_chart[0] }}</p>
+                </div>
+                <div class="flex justify-between mt-10 mx-5">
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">No. of Regional/Extension Offices
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="oc_no_reg_offices" type="number"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper" required
+                                v-model="frmAgency.oc_no_reg_offices" placeholder="0" @input="clearError('oc_no_reg_offices')"/>
+                        </div>
+                        <p v-if="errors.oc_no_reg_offices" class="text-red-500 text-xs text-error">{{ errors.oc_no_reg_offices[0] }}</p>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">No. of Provincial Offices
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="oc_no_prov_offices" type="number"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper" required
+                                v-model="frmAgency.oc_no_prov_offices" placeholder="0" @input="clearError('oc_no_prov_offices')"/>
+                        </div>
+                        <p v-if="errors.oc_no_prov_offices" class="text-red-500 text-xs text-error">{{ errors.oc_no_prov_offices[0] }}</p>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">No. of Other Offices
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="oc_no_other_offices" type="number"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper" required
+                                v-model="frmAgency.oc_no_other_offices" placeholder="e.g. District, Field, etc." @input="clearError('oc_no_other_offices')" />
+                        </div>
+                        <p v-if="errors.oc_no_other_offices" class="text-red-500 text-xs text-error">{{ errors.oc_no_other_offices[0] }}</p>
+                    </div>
+                    <div class="w-16"></div>
+                    <div class="w-full md:w-3\/6">
+                        <span class="flex flex-row label-text">No. of Actual Plantilla Positions
+                            &nbsp;<span class="text-red-500">*</span></span>
+                        <div class="mt-0 flex justify-between">
+                            <TextInput id="oc_no_actual_plntlla_pos" type="number"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper" required
+                                v-model="frmAgency.oc_no_actual_plntlla_pos" placeholder="0" @input="clearError('oc_no_actual_plntlla_pos')"/>
+                        </div>
+                        <p v-if="errors.oc_no_actual_plntlla_pos" class="text-red-500 text-xs text-error">{{ errors.oc_no_actual_plntlla_pos[0] }}</p>
+                        <div class="mb-8"></div>
                     </div>
                 </div>
             </div>
-
-            <!-- b.3 org structure -->
-            <div class="mt-8 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                <p class="font-bold bg-blue-700 rounded-t-md text-white indent-3.5 py-3.5 px-3.5">
-                    B.3. ORGANIZATIONAL STRUCTURE
+             <!-- D. Functional Interface Chart -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                   Agency and its Environment (Functional Interface Chart)
+                    <hr class="title-hr" />
                 </p>
-                <i>
-                    <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-3.5 px-3.5">
-                        Fill-in Instructions:<br />
-                        - Indicate the total number of employees including thos
-                        on part-time or full-time basis, regular, contractual,
-                        and casual employees and those assigned to
-                        regional/extension, provincial, and other offices.
-                    </p>
-                </i>
-                <div class="border-gray-300 border-b-2 border-x-2 mb-6">
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-center py-5 px-4">
-                            <!-- table -->
-                            <table class="border-2 border-collapse border-gray-300">
-                                <thead class="border mx-5 text-white bg-blue-900">
-                                    <!-- columns (head) -->
-                                    <tr class="border mx-5 p-3 text-center text-white">
-                                        <td class="mx-5 p-3 text-white border-white border-r-2 border-b-2"
-                                            style="width: 800px">
-                                            <b>AGENCY/OFFICE</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-white border-r-2 border-white" style="width: 150px">
-                                            <b>MALE</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-white border-r-2 border-white" style="width: 150px">
-                                            <b>FEMALE</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-white" style="width: 150px">
-                                            <b>TOTAL</b>
-                                        </td>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <tr>
-                                        <td class="bg-blue-900 border-2 py-3 px-5 text-left text-white font-bold">
-                                            ACTUAL PLANTILLA POSITIONS
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                        </td>
-                                        <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2">
-                                            185
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="bg-blue-900 border-2 py-3 px-5 text-left text-white font-bold">
-                                            FILLED-UP PLANTILLA POSITIONS
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                            96
-                                        </td>
-                                        <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2">
-                                            96
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="bg-blue-900 border-2 py-3 px-5 text-left text-white font-bold">
-                                            CONTRACTUAL
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                            41
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                        </td>
-                                        <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2">
-                                            41
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="bg-blue-900 border-2 py-3 px-5 text-left text-white font-bold">
-                                            NON-PERMANENT
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                            7
-                                        </td>
-                                        <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2">
-                                            7
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="bg-blue-900 border-2 py-3 px-5 text-center text-white font-bold">
-                                            TOTAL NUMBER OF EMPLOYEES
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                            41
-                                        </td>
-                                        <td class="px-5 text-right align-text-top border-gray-300 border-r-2 border-b-2">
-                                            103
-                                        </td>
-                                        <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2">
-                                            329
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div class="flex justify-left px-10 gap-5 mb-8">
-                            <div class="">
-                                <span class="flex flex-row gap-2">
-                                    <InputLabel for="namePlanner" value="No. of Regional/Extension Offices (if any)" />
-                                </span>
-                                <TextInput id="nameIsPlanner" type="text" class="border-gray-300 bg-white block w-80"
-                                    v-model="planner.nameIsPlanner" />
-                            </div>
-
-                            <div class="">
-                                <span class="flex flex-row gap-2">
-                                    <InputLabel for="namePlanner" value="No. of Provincial Offices (if any)" />
-                                </span>
-                                <TextInput id="nameIsPlanner" type="text" class="border-gray-300 bg-white block w-80"
-                                    v-model="planner.nameIsPlanner" />
-                            </div>
-
-                            <div class="">
-                                <span class="flex flex-row gap-2">
-                                    <InputLabel for="namePlanner"
-                                        value="No. of Other Offices (e.g. District, Field, etc.)" />
-                                </span>
-                                <TextInput id="nameIsPlanner" type="text" class="border-gray-300 bg-white block w-80"
-                                    v-model="planner.nameIsPlanner" />
-                            </div>
+                <p class="note-lbl mt-5 ml-5">
+                    Illustrate the agency and its clientele, stakeholders, beneficiaries, and other organizations/institutions whether in government , private or non-government institutions that greatly help/contribute in the attainment of the agency’s MFOs.
+                </p>
+                <div class="mt-8 mx-5">
+                    <div class="image-upload rounded-lg">
+                        <div
+                            class="drop-zone rounded-lg"
+                            @drop="dropHandler_fic"
+                            @dragover.prevent
+                            :class="{ 'drag-over': isDragOver_fic }"
+                        >
+                            <center><div v-if="image_fic" class="image-preview"> 
+                                <span class="delete-icon" @click="deleteImage('img_fic');" color="red">&#10006;</span>
+                                <img :src="image_fic" alt="Uploaded Image" />
+                                <hr class="mt-5 img-hr">
+                            </div></center>
+                            <font-awesome-icon
+                                icon="fa-solid fa-cloud-arrow-up"
+                                class="icon-large mt-4" color="#0C6787"
+                            /><br>
+                            <p class="mt-4">Drag and drop your file here<br> or</p><br>
+                            <button type="button" @click="openFileInputFic">Browse</button>
+                            <input
+                                ref="fileInput_fic"
+                                type="file"
+                                id="file_func_chart"
+                                name="file_func_chart"
+                                style="display: none;"
+                                @change="fileSelected_fic"
+                                accept="image/*"
+                                required
+                            />
+                            <p class="mt-4 text-gray-400">Maximum file size: 10 MB</p>
                         </div>
                     </div>
+                    <p v-if="errors.file_func_chart" class="text-red-500 text-xs text-error">{{ errors.file_func_chart[0] }}</p>
+                    <div class="mb-8"></div>
                 </div>
             </div>
-
-            <div class="flex flex-row justify-end">
+            <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
-                    <button type="submit"
-                        class="inline-flex items-center px-10 py-3 ml-5 mr-10 bg-blue-900 border border-transparent rounded-md font-semibold text-sm text-white capitalize tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                        wire:click.prevent="storeOrgStruct(); storeISPlanner()" 
-                        @click=" save(form); save2(planner); ">
+                    <button type="button"
+                        class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
+                        @click=" reset(); ">
+                        Cancel
+                    </button>
+                    <button type="button"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        @click="saveAgencyProfile">
                         Save
                     </button>
                 </div>
@@ -316,6 +381,7 @@ import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import TextInput from "../TextInput.vue";
 import axios from "axios";
+import Swal from 'sweetalert2';
 export default {
     components: {
         InputLabel,
@@ -327,96 +393,255 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            form: {
-                numEmployees: "",
-                orgChart: "",
+            frmAgency: {
+                agn_head_fname : "",
+                agn_head_mi : "",
+                agn_head_lname : "",
+                agn_head_sfx : "",
+                agn_cntct_fname: "",
+                agn_cntct_mi: "",
+                agn_cntct_lname: "",
+                agn_cntct_sfx: "",
+                agn_cntct_no: "",
+                agn_cntct_email: "",
+                agn_web_link: "",
+                isp_des_fname: "",
+                isp_des_mi: "",
+                isp_des_lname: "",
+                isp_des_sfx: "",
+                isp_des_position: "",
+                isp_des_email: "",
+                isp_des_cntct_no: "",
+                oc_no_reg_offices : "",
+                oc_no_prov_offices : "",
+                oc_no_other_offices : "",
+                oc_no_actual_plntlla_pos : "",
             },
-            planner: {
-                nameIsPlanner: "",
-                emailAdd: "",
-                plantillaPosition: "",
-                contactNum: "",
-            },
+            file_org_chart: "",
+            file_func_chart: "",
+            image_oc: null,
+            image_fic: null,
+            isDragOver_oc: false,
+            isDragOver_fic: false,
+            errors: {},
         };
     },
+    // setup() {
+    //     const services = reactive([
+    //         {
+    //             status: "",
+    //             calendar: "",
 
-    setup() {
-        const services = reactive([
-            {
-                status: "",
-                calendar: "",
+    //         },
+    //     ]);
 
-            },
-        ]);
-
-        const addRow = () => {
-            services.push({ status: "", calendar: "" });
-        };
-        const removeRow = (index) => {
-            if (services.length > 1) {
-                services.splice(index, 1);
-            }
-        };
-        return {
-            services,
-            addRow,
-            removeRow,
-        };
-    },
-
+    //     const addRow = () => {
+    //         services.push({ status: "", calendar: "" });
+    //     };
+    //     const removeRow = (index) => {
+    //         if (services.length > 1) {
+    //             services.splice(index, 1);
+    //         }
+    //     };
+    //     return {
+    //         services,
+    //         addRow,
+    //         removeRow,
+    //     };
+    // },
     methods: {
-        reset: function () {
-            this.form = {
-                numEmployees: "",
-                orgChart: "",
+        //Org Chart Methods
+        dropHandler_oc(event) {
+            event.preventDefault();
+            this.isDragOver_oc = false;
+            this.handleFiles_oc(event.dataTransfer.files);
+        },
+        openFileInputOC() {
+            this.$refs.fileInput_oc.click();
+        },
+        fileSelected_oc(event) {
+            this.handleFiles_oc(event.target.files);
+            this.errors.file_org_chart = [''];
+        },
+        handleFiles_oc(files) {
+            if (!files.length) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                this.image_oc = e.target.result;
             };
+            reader.readAsDataURL(files[0]);
+        },
+        //Functional Interface Chart Methods
+        dropHandler_fic(event) {
+            event.preventDefault();
+            this.isDragOver_fic = false;
+            this.handleFiles_fic(event.dataTransfer.files);
+        },
+        openFileInputFic() {
+            this.$refs.fileInput_fic.click();
+        },
+        fileSelected_fic(event) {
+            this.handleFiles_fic(event.target.files);
+            this.errors.file_func_chart = [''];
+        },
+        handleFiles_fic(files) {
+            if (!files.length) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                this.image_fic = e.target.result;
+            };
+            reader.readAsDataURL(files[0]);
+        },
+        //Delete Image file/s
+        deleteImage(type) {
+            if (type == 'img_oc'){
+                this.image_oc = null;
+                this.file_org_chart = "";
+                this.$refs.fileInput_oc.value = null;
+                this.errors.file_org_chart = ['This field is required.'];
+            }else{
+                this.image_fic = null;
+                this.file_func_chart = "";
+                this.$refs.fileInput_fic.value = null;
+                this.errors.file_func_chart = ['This field is required.'];
+            }
         },
         previewImage: function (e) {
             console.log(e.target.value);
             this.form.orgChart = e.target.files[0];
         },
-        save: function (data) {
-            let form = new FormData();
-            form.append("numEmployees", this.form.numEmployees);
-            form.append("orgChart", this.form.orgChart);
-            axios
-                .post("http://127.0.0.1:8000/store-orgstruct", form)
-                .then((res) => {
-                    console.log(res);
-                    this.reset();
-                    this.$page.props.flash.message = "Successfully added!";
-                    setTimeout(() => {
-                        this.$page.props.flash.message = '';
-                    }, 7000);
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
+        //Validations
+        validateNumber: function(event, field) {
+            // Check if the input contains letters
+            if (!this.frmAgency[field]) {
+                this.errors[field] = ['This field is required.'];
+            } else {
+                if (isNaN(this.frmAgency[field])) {
+                    // Handle the case where a non-numeric character is entered
+                    this.errors[field] = ['This field only accepts numeric values.'];
+                } else {
+                    this.errors[field] = [''];
+                }
+            }
+   	        this.frmAgency[field] = event.target.value.replace(/[^0-9.]/g, '');
         },
-        reset2: function () {
-            this.planner = {
-                nameIsPlanner: "",
-                emailAdd: "",
-                plantillaPosition: "",
-                contactNum: "",
-                organiUnit: "",
-            };
+        validateEmail(field) {
+            if (!this.frmAgency[field]) {
+                this.errors[field] = ['This field is required.'];
+            } else {
+                // Clear previous error message
+                this.errors[field] = null;
+                // Validate email format
+                if (!this.isValidEmail(this.frmAgency[field])) {
+                    this.errors[field] = ['Please input a valid email address.'];
+                }
+            }
         },
+        isValidEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
+            return regex.test(email);
+        },
+        //Save Agency Profile Information  
+        async saveAgencyProfile() {
+            try {
+                //append the 2 image files
+                // Create a FormData object
+                const formData = new FormData();
+                
+                // Append additional fields from frmAgency object
+                for (const key in this.frmAgency) {
+                    formData.append(key, this.frmAgency[key]);
+                }
+                // // Append the file from the file input field if it's not empty
+                // if (this.$refs.fileInput_oc.files.length > 0) {
+                //     const fileInput1 = this.$refs.fileInput_oc;
+                //     const file_org_chart = fileInput1.files[0];
+                //     formData.append('file_org_chart', file_org_chart);
+                // }
+                // // Append the file from the file input field if it's not empty
+                // if (this.$refs.fileInput_fic.files.length > 0) {
+                //     const fileInput2 = this.$refs.fileInput_fic;
+                //     const file_func_chart = fileInput2.files[0];
+                //     formData.append('file_func_chart', file_func_chart);
+                // }
+                const fileInput1 = document.getElementById('file_org_chart');
+                const file1 = fileInput1.files[0];
 
-        save2: function (data) {
-            axios
-                .post("/store-isplanner", data)
-                .then((res) => {
-                    console.log(res);
-                    this.reset2();
-                    this.$page.props.flash.message = "Successfully added!";
-                    setTimeout(() => {
-                        this.$page.props.flash.message = '';
-                    }, 7000);
-                })
-                .catch((err) => {
-                    console.log(err);
+                // Append the file to the FormData object
+                formData.append('file_org_chart', file1);
+                const response = await axios.post('/store-agency-profile', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    }
                 });
+                console.log(response.data);
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Saved Agency Profile.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        clearError(field) {
+            // Check if the field is not empty
+            if (this.frmAgency[field]) {
+                // Clear error for a specific field
+                this.errors[field] = null;
+            } else {
+                // If the field is empty, show the error message again
+                this.errors[field] = ['This field is required.'];
+            }
+        },
+        reset: function () {
+            this.frmAgency = {
+                agn_head_fname : "",
+                agn_head_mi : "",
+                agn_head_lname : "",
+                agn_head_sfx : "",
+                agn_cntct_fname: "",
+                agn_cntct_mi: "",
+                agn_cntct_lname: "",
+                agn_cntct_sfx: "",
+                agn_cntct_no: "",
+                agn_cntct_email: "",
+                agn_web_link: "",
+                isp_des_fname: "",
+                isp_des_mi: "",
+                isp_des_lname: "",
+                isp_des_sfx: "",
+                isp_des_position: "",
+                isp_des_email: "",
+                isp_des_cntct_no: "",
+                oc_no_reg_offices : "",
+                oc_no_prov_offices : "",
+                oc_no_other_offices : "",
+                oc_no_actual_plntlla_pos : "",
+            };
+            this.deleteImage('img_oc');
+            this.deleteImage('img_fic');
         },
     },
 };

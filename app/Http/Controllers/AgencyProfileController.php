@@ -1,0 +1,122 @@
+<?php
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
+use App\Models\AgencyProfileModel;
+use App\Models\VisionMissionStatement;
+use Carbon\Carbon;
+
+class AgencyProfileController extends Controller
+{
+    public function index()
+    {
+        //return Inertia::render('Dashboard', ['userData' => $userData]); 
+        return Inertia::render('PartOne');
+    }
+
+    public function saveAgencyProfile(Request $request) {
+        try {   
+            $messages = [
+                'required' => 'This field is required.',
+                'agn_cntct_email.email' => 'Please input a valid email address.',
+                'isp_des_email.email' => 'Please input a valid email address.',
+            ];
+            $validator = Validator::make($request->all(), [
+                'agn_head_fname' => 'required',
+                'agn_head_lname' => 'required',
+                'agn_cntct_fname' => 'required',
+                'agn_cntct_lname' => 'required',
+                'agn_cntct_no' => 'required',
+                'agn_cntct_email' => 'required|email',
+                'agn_web_link' => 'required',
+                'isp_des_fname' => 'required',
+                'isp_des_lname' => 'required',
+                //'isp_des_position' => 'required',
+                'isp_des_email' => 'required|email',
+                'isp_des_cntct_no' => 'required',
+                'file_org_chart' => 'required|image',
+                'oc_no_reg_offices' => 'required',
+                'oc_no_prov_offices' => 'required',
+                'oc_no_other_offices' => 'required',
+                'oc_no_actual_plntlla_pos' => 'required',
+                'file_func_chart' => 'required|image',
+            ], $messages);
+    
+    
+            if ($validator->fails()) {
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
+            // Access request data
+            $data = $request->all();
+            if (auth()->id()) {
+                $timestamp = Carbon::now();
+                //Save Agency Profile Part 1
+                $agencyProfile = AgencyProfileModel::create([
+                    'agn_code' => '',
+                    'agn_name' => '',
+                    'agn_head_fname' => $data['agn_head_fname'],
+                    'agn_head_mi' => $data['agn_head_mi'],
+                    'agn_head_lname' => $data['agn_head_lname'],
+                    'agn_head_sfx' => $data['agn_head_sfx'],
+                    'agn_cntct_fname' => $data['agn_cntct_fname'],
+                    'agn_cntct_mi' => $data['agn_cntct_mi'],
+                    'agn_cntct_lname' => $data['agn_cntct_lname'],
+                    'agn_cntct_sfx' => $data['agn_cntct_sfx'],
+                    'agn_cntct_num' => $data['agn_cntct_no'],
+                    'agn_cntct_email' => $data['agn_cntct_email'],
+                    'agn_website' => $data['agn_web_link'],
+                    'agn_group' => '',
+                    'agn_isp_fname' => $data['isp_des_fname'],
+                    'agn_isp_mi' => $data['isp_des_mi'],
+                    'agn_isp_lname' => $data['isp_des_lname'],
+                    'agn_isp_sfx' => $data['isp_des_sfx'],
+                    'agn_isp_position' => $data['isp_des_position'] ?? 'N/A',
+                    'agn_isp_office' => 1,
+                    'agn_isp_email' => $data['isp_des_email'],
+                    'agn_isp_contact' => $data['isp_des_cntct_no'],
+                    'agn_plantilla' => $data['oc_no_actual_plntlla_pos'],
+                    'agn_regional' => $data['oc_no_reg_offices'],
+                    'agn_provincial' => $data['oc_no_prov_offices'],
+                    'agn_other_offices' => $data['oc_no_other_offices'],
+                ]);
+
+                // Get the ID of the last saved record
+                $lastSavedId = $agencyProfile->id;
+
+                //Set Org & Functional charts
+                if ($request->hasFile('file_org_chart')) {
+                    $originalFile1 = $request->file('file_org_chart');
+                    //$modifiedFilename1 = $originalFile1->getClientOriginalName();
+                    $modifiedFilename1 = time(). 'OC-'. $originalFile1->getClientOriginalName();
+                    $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+                    $data['file_org_chart'] = $modifiedFilename1;
+                } else {
+                    $data['file_org_chart'] = "";
+                }
+                if ($request->hasFile('file_func_chart')) {
+                    $originalFile2 = $request->file('file_func_chart');
+                    $modifiedFilename1 = $originalFile1->getClientOriginalName();
+                    $modifiedFilename2 = time(). 'FIC-'. $originalFile2->getClientOriginalName();
+                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                    $data['file_func_chart'] = $modifiedFilename2;
+                } else {
+                    $data['file_func_chart'] = "";
+                }
+
+
+
+                
+                return redirect('/part-one')->with('message', 'Successfully added.');
+            }
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
+}
