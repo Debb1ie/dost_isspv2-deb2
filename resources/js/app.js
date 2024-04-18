@@ -56,12 +56,16 @@ import {
     faCube,
     faToggleOn,
     faToggleOff,
+    faUsersViewfinder,
+    faLaptop,
+    faSquare,
+    faPlus,
+    faTrash,
+    faCloudArrowUp,
+    faXmark,
+    faCaretUp,
 } from "@fortawesome/free-solid-svg-icons";
     
-//   import{
-//     faSquarePlus
-//   } from "@fortawesome/free-regular-svg-icons";
-
 library.add(
   
     faCircleArrowLeft,
@@ -106,6 +110,15 @@ library.add(
     faCube,
     faToggleOn,
     faToggleOff,
+    faUsersViewfinder,
+    faLaptop,
+    faLayerGroup,
+    faSquare,
+    faPlus,
+    faTrash,
+    faCloudArrowUp,
+    faXmark,
+    faCaretUp,
 );
 
 const appName =
