@@ -1139,10 +1139,6 @@ select {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
 }
-.mx-0 {
-  margin-left: 0px;
-  margin-right: 0px;
-}
 .-mb-1 {
   margin-bottom: -0.25rem;
 }
@@ -1187,6 +1183,9 @@ select {
 }
 .mb-8 {
   margin-bottom: 2rem;
+}
+.ml-0 {
+  margin-left: 0px;
 }
 .ml-1 {
   margin-left: 0.25rem;
@@ -1274,9 +1273,6 @@ select {
 }
 .mt-8 {
   margin-top: 2rem;
-}
-.-mr-0 {
-  margin-right: -0px;
 }
 .block {
   display: block;
@@ -1689,12 +1685,6 @@ select {
 .border-2 {
   border-width: 2px;
 }
-.border-4 {
-  border-width: 4px;
-}
-.border-0 {
-  border-width: 0px;
-}
 .border-x {
   border-left-width: 1px;
   border-right-width: 1px;
@@ -2026,6 +2016,9 @@ select {
   padding-top: 2rem;
   padding-bottom: 2rem;
 }
+.pb-0 {
+  padding-bottom: 0px;
+}
 .pb-1 {
   padding-bottom: 0.25rem;
 }
@@ -2109,12 +2102,6 @@ select {
 }
 .pt-8 {
   padding-top: 2rem;
-}
-.pr-0 {
-  padding-right: 0px;
-}
-.pb-0 {
-  padding-bottom: 0px;
 }
 .text-left {
   text-align: left;
