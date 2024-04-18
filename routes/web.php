@@ -6,6 +6,8 @@ use App\Http\Controllers\OrganizationProfileController;
 use App\Http\Controllers\IctProjectController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ResourceRequirementsController;
+use App\Http\Controllers\AgencyProfileController;
+use App\Http\Controllers\ExternalAPIController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 
@@ -44,16 +46,17 @@ Route::middleware([
 
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
+        //Manage Agency Profile
+        Route::get('/agency-profile', [AgencyProfileController::class, "index"])->name('agency-profile');
+        Route::post('/store-agency-profile', [AgencyProfileController::class, "saveAgencyProfile"]);
+        Route::get('/get-positions', [ExternalApiController::class, 'getPositions']);
+
         //  Part 1
         Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
         Route::resource('/part-one', OrganizationProfileController::class);
-
         Route::get('/store-org', [OrganizationProfileController::class, "store"])->name('store-org');
         Route::resource('/store-org', OrganizationProfileController::class);
-
         Route::get('get-vis-mission', [OrganizationProfileController::class, 'getVisMission']);
-
-
         //Route::get('/store-annual', [OrganizationProfileController::class, "storePresentICT"])->name('store-annual');
         Route::post('/store-annual', [OrganizationProfileController::class, "storePresentICT"]);
 
@@ -127,12 +130,6 @@ Route::middleware([
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
         Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
-
-
-
-
-
-
 
         //part 6
         Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');

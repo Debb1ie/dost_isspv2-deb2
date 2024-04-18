@@ -1,16 +1,18 @@
 <template>
     <div
         v-if="!isHidden"
-        class="hidden md:block w-3/10 bg-sidebar transition delay-300 duration-300 ease-in-out"
+        class="hidden md:block w-3/10 bg-sidebar transition delay-300 duration-300 ease-in-out border-sidebar"
     >
-        <div class="mx-6 my-4 w-70 text-center">
-            <img src="/storage/assets/dost_logo.png" class="sidebar_logo" alt="Logo">
-        </div>
-        <div class="text-white text-sm my-4 text-center">
-            <label class="lbl_sidebar">D O S T</label>
-            <br>
-            <label class="lbl_sidebar_mini">ISSP Integrated System</label>
-        </div>
+        <a href="/dashboard">
+            <div class="mx-6 mt-10 w-70 text-center">
+                <img src="/storage/assets/dost_logo.png" class="sidebar_logo" alt="Logo">
+            </div>
+            <div class="text-white text-sm my-4 text-center">
+                <label class="lbl_sidebar">D O S T</label>
+                <br>
+                <label class="lbl_sidebar_mini">ISSP Integrated System</label>
+            </div>
+        </a>
         <div class="">
             <select for="cy" name="cy" id="cy"
                 class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy">
@@ -143,15 +145,15 @@ export default {
         // Tailwind class logics
         dropdownClassHover() {
             if (this.isdropdown === true) {
-                return "text-white w-full px-3 py-2 flex flex-row gap-2 justify-between bg-gradient-menu rounded-t";
+                return "text-white w-full px-3 py-4 flex flex-row gap-2 justify-between bg-gradient-menu rounded-t";
             }
-            return "hover:bg-gradient-menu hover:rounded hover:text-white w-full px-3 py-2 flex flex-row gap-2 justify-between ";
+            return "hover:bg-white hover:rounded hover:text-white w-full px-3 py-4 flex flex-row gap-2 justify-between ";
         },
         activeLink(label, activeLabel) {
             if (label !== activeLabel)
-                return "hover:bg-gradient-menu hover:rounded hover:text-white w-full flex justify-start items-center px-3 py-2 flex-row gap-2";
+                return "hover:bg-gradient-menu hover:rounded hover:text-white w-full flex justify-start items-center px-3 py-3 flex-row gap-2";
 
-            return "bg-gradient-menu rounded text-white w-full flex justify-start items-center px-3 py-2 flex-row gap-2";
+            return "bg-gradient-menu rounded text-beige w-full flex justify-start items-center px-3 py-3 flex-row gap-2";
         },
         // Events
         setdropdown: function (value = false) {

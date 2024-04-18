@@ -1,12 +1,12 @@
 <template>
     <div class="">
         <Head :title="title" />
-        <div class="w-full flex flex-row h-screen">
+        <div class="w-full flex flex-row h-screen bg-main">
             <SystemSideBar :isHidden="isHiddenSidebar" :label="label" />
 
-            <div class="w-full overflow-y-scroll h-full">
+            <div class="w-full h-full overflow-y-hidden flex flex-col">
                 <SystemNavBar :hide-sidebar="hideSidebar" />
-                <div class="">
+                <div class="scroll-adjust">
                     <main>
                         <slot />
                     </main>

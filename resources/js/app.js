@@ -14,6 +14,8 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 // import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
 import {
+    faCloudArrowUp,
+    faUsers,
     faCircleArrowLeft,
     faBars,
     faGaugeHigh,
@@ -64,10 +66,16 @@ import {
     faCloudArrowUp,
     faXmark,
     faCaretUp,
+    faRectangleList,
+    faClipboardUser,
+    faCircleQuestion,
+    faRightFromBracket,
+    faCalendarDays,
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
-  
+    faCloudArrowUp,
+    faUsers,
     faCircleArrowLeft,
     faBars,
     faGaugeHigh,
@@ -119,6 +127,11 @@ library.add(
     faCloudArrowUp,
     faXmark,
     faCaretUp,
+    faRectangleList,
+    faClipboardUser,
+    faCircleQuestion,
+    faRightFromBracket,
+    faCalendarDays,
 );
 
 const appName =

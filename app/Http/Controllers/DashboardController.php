@@ -12,6 +12,7 @@ class DashboardController extends Controller
 {
     public function dashboardPage()
     {
+        //return Inertia::render('Dashboard', ['userData' => $userData]); 
         return Inertia::render('Dashboard');
     }
 

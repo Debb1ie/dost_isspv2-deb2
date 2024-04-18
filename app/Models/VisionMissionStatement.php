@@ -8,12 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 class VisionMissionStatement extends Model
 {
     use HasFactory;
-    protected $table = 'tbl_vision_mission_statement';
-    protected $primaryKey = 'org_id';
+    protected $table = 'tbldost_agency_profiles';
+    //protected $primaryKey = 'org_id';
     protected $fillable = [
-        'legal_basis',
-        'functions',
-        'mission',
-        'vission',
+        'agn_id',
+        'agn_mndt_legal',
+        'agn_mndt_func',
+        'agn_vision',
+        'agn_mission',
+        'agn_func_chart',
+        'agn_org_chart',
+        'agn_ict_orgchart',
     ];
+
+    public $timestamps = false;
 }
