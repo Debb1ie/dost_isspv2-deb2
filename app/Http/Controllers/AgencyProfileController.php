@@ -23,6 +23,7 @@ class AgencyProfileController extends Controller
                 'required' => 'This field is required.',
                 'agn_cntct_email.email' => 'Please input a valid email address.',
                 'isp_des_email.email' => 'Please input a valid email address.',
+                'agn_web_link.url' => 'Please enter a valid website URL.',
             ];
             $validator = Validator::make($request->all(), [
                 'agn_head_fname' => 'required',
@@ -31,10 +32,10 @@ class AgencyProfileController extends Controller
                 'agn_cntct_lname' => 'required',
                 'agn_cntct_no' => 'required',
                 'agn_cntct_email' => 'required|email',
-                'agn_web_link' => 'required',
+                'agn_web_link' => 'required|url',
                 'isp_des_fname' => 'required',
                 'isp_des_lname' => 'required',
-                //'isp_des_position' => 'required',
+                'isp_des_position' => 'required',
                 'isp_des_email' => 'required|email',
                 'isp_des_cntct_no' => 'required',
                 'file_org_chart' => 'required|image',
@@ -53,6 +54,8 @@ class AgencyProfileController extends Controller
             $data = $request->all();
             if (auth()->id()) {
                 $timestamp = Carbon::now();
+                //Check if request is add or edit
+
                 //Save Agency Profile Part 1
                 $agencyProfile = AgencyProfileModel::create([
                     'agn_code' => '',
@@ -73,7 +76,7 @@ class AgencyProfileController extends Controller
                     'agn_isp_mi' => $data['isp_des_mi'],
                     'agn_isp_lname' => $data['isp_des_lname'],
                     'agn_isp_sfx' => $data['isp_des_sfx'],
-                    'agn_isp_position' => $data['isp_des_position'] ?? 'N/A',
+                    'agn_isp_position' => $data['isp_des_position'],
                     'agn_isp_office' => 1,
                     'agn_isp_email' => $data['isp_des_email'],
                     'agn_isp_contact' => $data['isp_des_cntct_no'],
@@ -84,7 +87,7 @@ class AgencyProfileController extends Controller
                 ]);
 
                 // Get the ID of the last saved record
-                $lastSavedId = $agencyProfile->id;
+                $lastSavedId = $agencyProfile->agn_id;
 
                 //Set Org & Functional charts
                 if ($request->hasFile('file_org_chart')) {
@@ -105,8 +108,27 @@ class AgencyProfileController extends Controller
                 } else {
                     $data['file_func_chart'] = "";
                 }
-
-
+                //Save Agency Profile additional information
+                $cnt_rec = VisionMissionStatement::where('agn_id', $lastSavedId)->count();
+                //dd($lastSavedId);
+                if($cnt_rec > 0){
+                    $visMis = VisionMissionStatement::where('agn_id', $lastSavedId)
+                    ->update([
+                        'agn_func_chart' => $data['file_func_chart'],
+                        'agn_org_chart' => $data['file_org_chart'],
+                    ]);
+                }else{
+                    $visMis = VisionMissionStatement::create([
+                        'agn_id' => $lastSavedId,
+                        'agn_mndt_legal' => '',
+                        'agn_mndt_func' => '',
+                        'agn_vision' => '',
+                        'agn_mission' => '',
+                        'agn_func_chart' => $data['file_func_chart'],
+                        'agn_org_chart' => $data['file_org_chart'],
+                        'agn_ict_orgchart' => ''
+                    ]);
+                }
 
                 
                 return redirect('/part-one')->with('message', 'Successfully added.');

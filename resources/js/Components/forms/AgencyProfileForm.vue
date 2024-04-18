@@ -186,11 +186,14 @@
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Plantilla Position
                         &nbsp;<span class="text-red-500">*</span></span>
-                        <select name="isp_des_position" id="isp_des_position"
+                        <!-- <select name="isp_des_position" id="isp_des_position"
                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full"
-                            v-model="frmAgency.isp_des_position" required>
+                            v-model="frmAgency.isp_des_position" required @input="filterOptions"> -->
                             <!-- fetch positions from api -->
-                        </select>
+                            <!-- <option value="" disabled selected>Select Position</option>
+                            <option v-for="position in positionApiArray" :value="position">{{ position }}</option>
+                        </select> -->
+                        <v-select  @update:modelValue="checkSelectedValue" class="border-gray-400 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" id="isp_des_position" v-model="frmAgency.isp_des_position" :options="positionApiArray" label="position" placeholder="Select Position" required></v-select>
                         <p v-if="errors.isp_des_position" class="text-red-500 text-xs text-error">{{ errors.isp_des_position[0] }}</p>
                 </div>
                 <div class="flex justify-between mt-10 mx-5">
@@ -372,16 +375,19 @@
         </form>
     </div>
 </template>
-
+<style>
+@import "vue-select/dist/vue-select.css";
+</style>
 <script>
-import { reactive } from "vue";
+import { reactive, ref, watch } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import TextInput from "../TextInput.vue";
 import axios from "axios";
-import Swal from 'sweetalert2';
+import Swal from "sweetalert2";
+import VueSelect from "vue-select";
 export default {
     components: {
         InputLabel,
@@ -389,6 +395,7 @@ export default {
         SecondaryButton,
         TextAreaInput,
         TextInput,
+        'v-select': VueSelect
     },
     props: ["data", "errors", "title"],
     data() {
@@ -424,9 +431,11 @@ export default {
             isDragOver_oc: false,
             isDragOver_fic: false,
             errors: {},
+            positionApiArray: [],
+            //checkSelectedValue()
         };
     },
-    // setup() {
+    // setup() { or data() & methods()
     //     const services = reactive([
     //         {
     //             status: "",
@@ -450,11 +459,26 @@ export default {
     //     };
     // },
     methods: {
+        checkSelectedValue(value) {
+            if (value === '' || value === null) {
+                this.errors.isp_des_position = ['This field is required.'];
+            } else {
+                this.errors.isp_des_position = [''];
+            }
+        },
         //Org Chart Methods
         dropHandler_oc(event) {
             event.preventDefault();
             this.isDragOver_oc = false;
+             // Handle dropped files
             this.handleFiles_oc(event.dataTransfer.files);
+             // Handle dropped files
+            const droppedFiles_oc = event.dataTransfer.files;
+            // If files are dropped, trigger file input change event with the dropped file
+            if (droppedFiles_oc.length > 0) {
+                this.$refs.fileInput_oc.files = droppedFiles_oc;
+                this.errors.file_org_chart = [''];
+            }
         },
         openFileInputOC() {
             this.$refs.fileInput_oc.click();
@@ -476,6 +500,13 @@ export default {
             event.preventDefault();
             this.isDragOver_fic = false;
             this.handleFiles_fic(event.dataTransfer.files);
+            const droppedFiles_fic = event.dataTransfer.files;
+            // If files are dropped, trigger file input change event with the dropped file
+            if (droppedFiles_fic.length > 0) {
+                this.$refs.fileInput_fic.files = droppedFiles_fic;
+                // Call the fileSelected_oc method to handle the dropped file
+                this.errors.file_func_chart = [''];
+            }
         },
         openFileInputFic() {
             this.$refs.fileInput_fic.click();
@@ -550,25 +581,26 @@ export default {
                 
                 // Append additional fields from frmAgency object
                 for (const key in this.frmAgency) {
-                    formData.append(key, this.frmAgency[key]);
+                    if(key === 'isp_des_position') {
+                        if(this.frmAgency[key] === null){
+                            formData.append(key, '');
+                        }else{
+                            formData.append(key, this.frmAgency[key]);
+                        }
+                    }else{
+                        formData.append(key, this.frmAgency[key]);
+                    }    
                 }
-                // // Append the file from the file input field if it's not empty
-                // if (this.$refs.fileInput_oc.files.length > 0) {
-                //     const fileInput1 = this.$refs.fileInput_oc;
-                //     const file_org_chart = fileInput1.files[0];
-                //     formData.append('file_org_chart', file_org_chart);
-                // }
-                // // Append the file from the file input field if it's not empty
-                // if (this.$refs.fileInput_fic.files.length > 0) {
-                //     const fileInput2 = this.$refs.fileInput_fic;
-                //     const file_func_chart = fileInput2.files[0];
-                //     formData.append('file_func_chart', file_func_chart);
-                // }
                 const fileInput1 = document.getElementById('file_org_chart');
                 const file1 = fileInput1.files[0];
 
                 // Append the file to the FormData object
-                formData.append('file_org_chart', file1);
+                //formData.append('file_org_chart', file1);
+                const fileInput2 = document.getElementById('file_func_chart');
+                const file2 = fileInput2.files[0];
+                //formData.append('file_func_chart', file2);
+                formData.append('file_org_chart', file1 === undefined ? '' : file1);
+                formData.append('file_func_chart', file2 === undefined ? '' : file2);
                 const response = await axios.post('/store-agency-profile', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data'
@@ -603,6 +635,28 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        async checkSelVal(selectedVal) {
+            if (selectedVal == '') {
+                this.errors.isp_des_position = ['This field is required.'];
+            } else {
+                this.errors.isp_des_position = [''];
+            }
+        },
+        async loadPositions() {
+            try {
+                const response = await fetch("/get-positions");
+                const positions = await response.json();
+
+                //this.positionApiArray = positions.map(position => position.positionDesc).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+                // Create a Set to store unique position descriptions
+                const uniquePositions = new Set(positions.map(position => position.positionDesc));
+
+                // Convert the Set back to an array and sort it
+                this.positionApiArray = Array.from(uniquePositions).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+            } catch (error) {
+                console.error(error);
             }
         },
         clearError(field) {
@@ -644,5 +698,8 @@ export default {
             this.deleteImage('img_fic');
         },
     },
+    mounted() {
+        this.loadPositions(); 
+    }
 };
 </script>

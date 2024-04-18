@@ -20,4 +20,6 @@ class VisionMissionStatement extends Model
         'agn_org_chart',
         'agn_ict_orgchart',
     ];
+
+    public $timestamps = false;
 }
