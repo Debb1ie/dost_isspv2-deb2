@@ -12,7 +12,6 @@
                 <p class="note-lbl mt-5 ml-5">
                     State the legal basis for the creation of the organization and should likewise describe the major functions as indicated/mandated in the legal basis.
                 </p>
-                <tiny-mce-editor editor-id="my-editor" :initial-value="initialContent" @input="handleInput"></tiny-mce-editor>
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Legal Basis
                         &nbsp;<span class="text-red-500">*</span></span>
@@ -86,14 +85,12 @@ import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import axios from "axios";
-import TinyMCEEditor from '../TinyMCEEditor.vue';
 export default {
     components: {
         InputLabel,
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        TinyMCEEditor,
     },
     props: ["data", "errors", "title"],
 
