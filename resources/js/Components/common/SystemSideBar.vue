@@ -101,7 +101,7 @@ export default {
                 {
                     label: "Agency Profile",
                     icon: "fa-solid fa-user-group",
-                    link: "/part-one",
+                    link: "/agency-profile",
                 },
                 {
                     label: "Strategic Plan",

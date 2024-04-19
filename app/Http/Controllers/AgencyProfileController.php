@@ -13,8 +13,10 @@ class AgencyProfileController extends Controller
 {
     public function index()
     {
-        //return Inertia::render('Dashboard', ['userData' => $userData]); 
-        return Inertia::render('PartOne');
+        return Inertia::render('AgencyProfilePage'); 
+        //$get_data1 = AgencyProfileModel::where('agn_id', auth()->usr_agn_id())->get();
+        //$get_data2 = VisionMissionStatement::where('agn_id', auth()->usr_agn_id())->get(); 
+        //return Inertia::render('AgencyProfilePage', ['agency_profile1' => $get_data1, 'agency_profile2' => $get_data2]);
     }
 
     public function saveAgencyProfile(Request $request) {

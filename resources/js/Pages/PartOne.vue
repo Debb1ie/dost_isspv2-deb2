@@ -1,19 +1,5 @@
 <template>
     <SystemLayout title="Agency Profile" label="Agency Profile">
-        <!-- <div
-            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
-            role="alert"
-            v-bind="$page"
-            v-if="$page.props.flash.message"
-        >
-            <div class="flex">
-                <div>
-                    <p class="text-sm">
-                        {{ $page.props.flash.message }}
-                    </p>
-                </div>
-            </div>
-        </div> -->
         <div class="pb-10 bg-container border-container">
             <div class="mx-5 flex justify-between">
                 <b><p class="mt-5 page-title">Agency Profile</p></b>

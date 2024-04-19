@@ -48,11 +48,14 @@ Route::middleware([
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
         //Manage Agency Profile
         Route::get('/agency-profile', [AgencyProfileController::class, "index"])->name('agency-profile');
+        Route::resource('/agency-profile', AgencyProfileController::class);
         Route::post('/store-agency-profile', [AgencyProfileController::class, "saveAgencyProfile"]);
         Route::get('/get-positions', [ExternalApiController::class, 'getPositions']);
+        //Manage Vision / Mission Statements
+        Route::post('/store-agency-profile', [AgencyProfileController::class, "saveAgencyProfile"]);
 
         //  Part 1
-        Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
+        //Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
         Route::resource('/part-one', OrganizationProfileController::class);
         Route::get('/store-org', [OrganizationProfileController::class, "store"])->name('store-org');
         Route::resource('/store-org', OrganizationProfileController::class);
