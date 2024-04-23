@@ -12,8 +12,11 @@
             <div class="relative">
                 <div @click="setDropdown(!isOpen)" :class="dropdownClassHover()">
                     <div class="flex flex-row gap-2">
-                        <span class="text-black" v-bind="$page">Hello {{ $page.props.auth.user.name }}!</span>
-                        <span>
+                        <span style="color: black;" class="nb-usr-name mt-3 font-bold" v-bind="$page">Hello <span class="nb-usr-name">{{ $page.props.auth.user.usr_fname }}!</span>
+                            <hr class="nb-hr" style="width:90%" /><hr class="nb-hr mt-2" style="width:60%" />
+                        </span>
+                        <img :src="image_user" alt="Profile Image" class="rounded-full" style="width:50px;height:51.19px" />
+                        <span class="mt-3">
                             <font-awesome-icon icon="fa-solid fa-caret-down" color="black"/>
                         </span>
                     </div>
@@ -57,11 +60,13 @@ export default {
         Head,
         Dropdown,
     },
-    props: ["data", "errors", "title", "hideSidebar"],
+    props: ["data", "errors", "title", "hideSidebar", "usrPhoto"],
     data() {
         return {
             isOpen: false,
             timestamp: "",
+            image_user: this.$page.props.auth.user.usr_photo !== null && this.$page.props.auth.user.usr_photo !== ''
+                            ? '/storage/user_photos/' + this.$page.props.auth.user.usr_photo : '/storage/user_photos/default-avatar.png',
         };
     },
     created: function () {

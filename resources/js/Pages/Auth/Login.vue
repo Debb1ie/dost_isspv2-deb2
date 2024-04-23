@@ -1,23 +1,21 @@
 <script setup>
-import { Head, Link, useForm, defineProps } from "@inertiajs/vue3";
-import Checkbox from "@/Components/Checkbox.vue";
+import { Head, Link, useForm } from "@inertiajs/vue3";
 import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
-import PrimaryButton from "@/Components/PrimaryButton.vue";
-import TextInput from "@/Components/TextInput.vue";
-import ToggleButton from 'vue-js-toggle-button';
 
-const props = defineProps({
+defineProps({
     canResetPassword: Boolean,
     status: String,
+    label: String,
+    checked: Boolean,
 });
 
 const form = useForm({
     email: "",
     password: "",
-    remember: false,
+    remember: false
 });
-
+const showPassword = false;
 const submit = () => {
     form.transform((data) => ({
         ...data,
@@ -26,6 +24,10 @@ const submit = () => {
         onFinish: () => form.reset("password"),
     });
 };
+
+const togglePasswordVisibility = () => {
+      showPassword.value = !showPassword.value;
+    };
 </script>
 <template>
     <Head title="Log in" />
@@ -45,12 +47,12 @@ const submit = () => {
                         <img src="/storage/assets/bagong_pilipinas.png" style="width: 43px;height: 42px" alt="Logo">
                     </div>
                 </div>
-                <ToggleButton @change="onChangeEventHandler"/>
+                <div class="mt-10"></div>
                 <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
                     <form @submit.prevent="submit">
                         <div class="text-2xl font-bold">
                             <p class="page-title">Sign In</p>
-                            <label class="mt-6 lbl_login ml-2 opacity-50">Enter your username and password to sign in</label>
+                            <label class="mt-6 lbl_login ml-2 opacity-50">Enter your username and password to sign in.</label>
                         </div>
                         <div class="ml-2 mt-6">
                             <InputLabel for="email" class="font-bold lbl_login" value="Username" />
@@ -66,53 +68,58 @@ const submit = () => {
                             />
                             <InputError class="mt-2" :message="form.errors.email" />
                         </div>
-                        <div class="mt-6 ml-2">
+                        <div class="mt-6 ml-2 relative">
                             <InputLabel for="password" class="font-bold lbl_login" value="Password" />
+                            <div class="relative">
                             <input
                                 id="password"
                                 v-model="form.password"
-                                type="password"
-                                class="mt-2 block w-full rounded-lg"  
+                                :type="showPassword ? 'text' : 'password'"
+                                class="mt-2 block w-full rounded-lg pr-10"  
                                 maxlength="50"
                                 required
                                 autocomplete="current-password"
                             />
+                            <span @click="togglePasswordVisibility" class="eye-icon absolute inset-y-0 right-0 flex items-center pr-3">
+                                <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12s3 3 5 0m-5 0s3-3 5 0M12 5a7 7 0 0 1 7 7 7 7 0 0 1-14 0 7 7 0 0 1 7-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M18 6a9 9 0 0 1-9 9"></path><path d="M1 1h22v22H1z"></path></svg>
+                            </span>
+                            </div>
                             <InputError class="mt-2" :message="form.errors.password" />
                         </div>
-
-                        <div class="block mt-4">
-                            <toggle-button @change="onChangeEventHandler"/>
-                                <toggle-button v-model="myDataVariable"/>
-                                
-                                <toggle-button :value="false"
-                                            color="#82C7EB"
-                                            :sync="true"
-                                            :labels="true"/>
-                                
-                                <toggle-button :value="true"
-                                            :labels="{checked: 'Foo', unchecked: 'Bar'}"/>
-                            <label class="flex items-center">
-                                <!-- <Checkbox v-model:checked="form.remember" name="remember" /> -->
-                                <span class="ml-2 text-sm text-gray-600">Remember me</span>
-                            </label>
+                        <div>
+                            <div class="flex items-center justify-between mt-8">
+                                <label class="rmb_container w-full">
+                                    <input
+                                        v-bind="$attrs"
+                                        class="input"
+                                        type="checkbox"
+                                        :checked="checked"
+                                        v-model="form.remember" name="remember"
+                                        @change="$emit('update:checked', $event.target.checked)"
+                                    />
+                                    <span class="switch"></span>
+                                    <span class="txt-sm">Remember me</span>
+                                </label>
+                                <div class="text-right w-full">
+                                    <Link
+                                        v-if="canResetPassword"
+                                        :href="route('password.request')"
+                                        class="underline text-sm txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    >
+                                        Forgot your password?
+                                    </Link>
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="flex items-center justify-end mt-4">
-                            <Link
-                                v-if="canResetPassword"
-                                :href="route('password.request')"
-                                class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                                Forgot your password?
-                            </Link>
-
-                            <PrimaryButton
-                                class="ml-4"
+                        <div class="flex mt-10 text-center">
+                            <button
+                                class="w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center"
                                 :class="{ 'opacity-25': form.processing }"
                                 :disabled="form.processing"
                             >
-                                Log in
-                            </PrimaryButton>
+                                Sign in
+                            </button>
                         </div>
                     </form>
                 </div>

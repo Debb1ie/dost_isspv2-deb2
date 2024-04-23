@@ -1,11 +1,7 @@
 <script setup>
-import { Head, useForm } from '@inertiajs/vue3';
-import AuthenticationCard from '@/Components/AuthenticationCard.vue';
-import AuthenticationCardLogo from '@/Components/AuthenticationCardLogo.vue';
+import { Head, useForm, Link } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
 
 defineProps({
     status: String,
@@ -22,40 +18,81 @@ const submit = () => {
 
 <template>
     <Head title="Forgot Password" />
-
-    <AuthenticationCard>
-        <template #logo>
-            <AuthenticationCardLogo />
-        </template>
-
-        <div class="mb-4 text-sm text-gray-600">
-            Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.
-        </div>
-
-        <div v-if="status" class="mb-4 font-medium text-sm text-green-600">
-            {{ status }}
-        </div>
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-                <TextInput
-                    id="email"
-                    v-model="form.email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
-                <InputError class="mt-2" :message="form.errors.email" />
+    <div class="w-full flex flex-row h-screen bg-main">
+        <div class="md:block w-40 bg-gradient-left">
+            <div class="min-h-screen flex flex-col sm:justify-start items-center pt-6 sm:pt-0 bg-gray-100" >
+                <div class="w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow">
+                    <div class="flex items-center">
+                        <img src="/storage/assets/dost_logo.png" style="width: 42px;height: 42px" alt="Logo">
+                        <div class="ml-2">
+                            <p class="header_t1">REPUBLIC OF THE PHILIPPINES</p>
+                            <hr class="border-r-2 border-gray-300 w-full">
+                            <p class="header_t2">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p>
+                        </div>
+                    </div>
+                    <div>
+                        <img src="/storage/assets/bagong_pilipinas.png" style="width: 43px;height: 42px" alt="Logo">
+                    </div>
+                </div>
+                <div class="mt-10"></div>
+                <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
+                    <form @submit.prevent="submit">
+                        <div class="text-2xl font-bold">
+                            <p class="page-title">Forgot Password?</p>
+                            <label class="mt-6 lbl_login ml-2 opacity-50">No problem. Just let us know your email address and we will email you a password reset link that will allow you to enter a new one.</label>
+                        </div>
+                        <div class="ml-2 mt-8">
+                            <InputLabel for="email" value="Email Address" />
+                            <input
+                                id="email"
+                                v-model="form.email"
+                                type="email"
+                                class="mt-2 block w-full rounded-lg"
+                                required
+                                autofocus
+                                autocomplete="username"
+                            />
+                            <InputError class="mt-2" :message="form.errors.email" />
+                        </div>
+                        <div class="flex mt-10 text-center">
+                            <button
+                                class="w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center"
+                                :class="{ 'opacity-25': form.processing }"
+                                :disabled="form.processing"
+                            >
+                                Email Password Reset Link
+                            </button>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <Link
+                                :href="route('login')"
+                                class="w-full underline text-sm txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                                <font-awesome-icon
+                                    icon="fa-solid fa-left-long"
+                                /> Back to Login
+                            </Link>
+                        </div>
+                    </form>
+                </div>
             </div>
-
-            <div class="flex items-center justify-end mt-4">
-                <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    Email Password Reset Link
-                </PrimaryButton>
+            <div class="absolute note-footer bottom-2 ml-10">
+                <p class="">Copyright 2024 DOST. All rights reserved.</p>
             </div>
-        </form>
-    </AuthenticationCard>
+        </div>
+       
+        <div class="md:block w-60 bg-gradient-right relative">
+            <div class="w-full h-full">
+                <div class="absolute top-0 left-0 w-full flex items-start justify-start mt-12">
+                    <img src="/storage/assets/spiral_bg.png" class="h-full" style="max-width: 100%; object-fit: cover;" alt="Overlay Image">
+                </div>
+                <div class="absolute bottom-0 left-0 w-full flex items-end justify-start mb-12">
+                    <img src="/storage/assets/spiral_bg.png" class="h-full" style="max-width: 100%; object-fit: cover;transform: rotate(180deg);" alt="Overlay Image">
+                </div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                    <img src="/storage/assets/dost_dx.png" style="max-width: none !important;object-fit: cover;width: 445px;height: 445px" alt="Middle Image">
+                </div>
+            </div>
+        </div>
+    </div>
 </template>

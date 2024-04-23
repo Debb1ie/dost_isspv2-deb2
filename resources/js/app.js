@@ -70,6 +70,7 @@ import {
     faTrash,
     faXmark,
     faCaretUp,
+    faLeftLong
 } from "@fortawesome/free-solid-svg-icons";
     
 //   import{
@@ -133,6 +134,7 @@ library.add(
     faTrash,
     faXmark,
     faCaretUp,
+    faLeftLong
 );
 
 const appName =

@@ -52,7 +52,7 @@ Route::middleware([
         Route::post('/store-agency-profile', [AgencyProfileController::class, "saveAgencyProfile"]);
         Route::get('/get-positions', [ExternalApiController::class, 'getPositions']);
         //Manage Vision / Mission Statements
-        Route::post('/store-agency-profile', [AgencyProfileController::class, "saveAgencyProfile"]);
+        Route::post('/store-vision-mission', [AgencyProfileController::class, "saveVisionMission"]);
 
         //  Part 1
         //Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');

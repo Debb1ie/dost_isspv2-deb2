@@ -14,9 +14,10 @@
             </div> -->
 
             <!-- A. Regional Office Details -->
-            <div class="mt-8 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+            <div class="mt-8 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" v-if="$page.props.agency_profile1 !== undefined">
                 <p class="font-bold text-black card-title mt-5 ml-5">
-                    *Name of Agency*
+                    <!-- *Name of Agency* -->
+                    {{ $page.props.agency_profile1.agn_name }}
                     <hr class="title-hr" />
                 </p>
                 <div class="flex justify-between mt-10 mx-5">
@@ -26,7 +27,8 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="agn_head_fname" type="text"
                             class="my-1 block w-72 h-10 border-gray-400 w-full"
-                            required v-model="frmAgency.agn_head_fname" @input="clearError('agn_head_fname')" placeholder="First Name *"/>
+                            required v-model="frmAgency.agn_head_fname" @input="clearError('agn_head_fname')" placeholder="First Name *"
+                            />
                         </div>
                         <p v-if="errors.agn_head_fname" class="text-red-500 text-xs text-error">{{ errors.agn_head_fname[0] }}</p>
                     </div>
@@ -106,7 +108,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="agn_cntct_email" type="email"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full" required
-                                v-model="frmAgency.agn_cntct_email" @input="validateEmail('agn_cntct_email')" placeholder="Contact Person Email Address *" />
+                                v-model="frmAgency.agn_cntct_email" @input="validateEmail('agn_cntct_email')" placeholder="Contact Person Email Address *"/>
                         </div>
                         <p v-if="errors.agn_cntct_email" class="text-red-500 text-xs text-error">{{ errors.agn_cntct_email[0] }}</p>
                     </div>
@@ -116,7 +118,7 @@
                             &nbsp;<span class="text-red-500">*</span></span>
                         <div class="mt-0 flex justify-between">
                             <input id="agn_cntct_no" v-model="frmAgency.agn_cntct_no" @input="validateNumber($event, 'agn_cntct_no')" placeholder="Contact Person Phone Number/s *"
-                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full" required />
+                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full" required/>
                         </div>
                         <p v-if="errors.agn_cntct_no" class="text-red-500 text-xs text-error">{{ errors.agn_cntct_no[0] }}</p>
                     </div>
@@ -127,7 +129,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="agn_web_link" type="text"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full" required
-                                v-model="frmAgency.agn_web_link" @input="clearError('agn_web_link')" />
+                                v-model="frmAgency.agn_web_link" @input="clearError('agn_web_link')"/>
                         </div>
                         <p v-if="errors.agn_web_link" class="text-red-500 text-xs text-error">{{ errors.agn_web_link[0] }}</p>
                         <div class="mb-8"></div>
@@ -203,7 +205,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="isp_des_email" type="text"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full" required
-                                v-model="frmAgency.isp_des_email" @input="validateEmail('isp_des_email')" />
+                                v-model="frmAgency.isp_des_email" @input="validateEmail('isp_des_email')"/>
                         </div>
                         <p v-if="errors.isp_des_email" class="text-red-500 text-xs text-error">{{ errors.isp_des_email[0] }}</p>
                     </div>
@@ -213,7 +215,7 @@
                             &nbsp;<span class="text-red-500">*</span></span>
                         <div class="mt-0 flex justify-between">
                             <input id="isp_des_cntct_no" v-model="frmAgency.isp_des_cntct_no" @input="validateNumber($event, 'isp_des_cntct_no')" 
-                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full" required />
+                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full" required/>
                         </div>
                         <p v-if="errors.isp_des_cntct_no" class="text-red-500 text-xs text-error">{{ errors.isp_des_cntct_no[0] }}</p>
                         <div class="mb-8"></div>
@@ -295,7 +297,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_other_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper" required
-                                v-model="frmAgency.oc_no_other_offices" placeholder="e.g. District, Field, etc." @input="clearError('oc_no_other_offices')" />
+                                v-model="frmAgency.oc_no_other_offices" placeholder="e.g. District, Field, etc." @input="clearError('oc_no_other_offices')"/>
                         </div>
                         <p v-if="errors.oc_no_other_offices" class="text-red-500 text-xs text-error">{{ errors.oc_no_other_offices[0] }}</p>
                     </div>
@@ -400,33 +402,35 @@ export default {
     data() {
         return {
             frmAgency: {
-                agn_head_fname : "",
-                agn_head_mi : "",
-                agn_head_lname : "",
-                agn_head_sfx : "",
-                agn_cntct_fname: "",
-                agn_cntct_mi: "",
-                agn_cntct_lname: "",
-                agn_cntct_sfx: "",
-                agn_cntct_no: "",
-                agn_cntct_email: "",
-                agn_web_link: "",
-                isp_des_fname: "",
-                isp_des_mi: "",
-                isp_des_lname: "",
-                isp_des_sfx: "",
-                isp_des_position: "",
-                isp_des_email: "",
-                isp_des_cntct_no: "",
-                oc_no_reg_offices : "",
-                oc_no_prov_offices : "",
-                oc_no_other_offices : "",
-                oc_no_actual_plntlla_pos : "",
+                agn_head_fname : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_fname !== null ? this.$page.props.agency_profile1.agn_head_fname : '',
+                agn_head_mi : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_mi !== null ? this.$page.props.agency_profile1.agn_head_mi: '',
+                agn_head_lname : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_lname !== null ? this.$page.props.agency_profile1.agn_head_lname : '',
+                agn_head_sfx : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_sfx !== null ? this.$page.props.agency_profile1.agn_head_sfx : '',
+                agn_cntct_fname: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_fname !== null ? this.$page.props.agency_profile1.agn_cntct_fname : '',
+                agn_cntct_mi: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_mi !== null ? this.$page.props.agency_profile1.agn_cntct_mi : '',
+                agn_cntct_lname: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_lname !== null ? this.$page.props.agency_profile1.agn_cntct_lname : '',
+                agn_cntct_sfx: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_sfx !== null ? this.$page.props.agency_profile1.agn_cntct_sfx : '',
+                agn_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_num !== null ? this.$page.props.agency_profile1.agn_cntct_num : '',
+                agn_cntct_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_email !== null ? this.$page.props.agency_profile1.agn_cntct_email : '',
+                agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
+                isp_des_fname: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_fname !== null ? this.$page.props.agency_profile1.agn_isp_fname : '',
+                isp_des_mi: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_mi !== null ? this.$page.props.agency_profile1.agn_isp_mi : '',
+                isp_des_lname: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_lname !== null ? this.$page.props.agency_profile1.agn_isp_lname : '',
+                isp_des_sfx: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_sfx !== null ? this.$page.props.agency_profile1.agn_isp_sfx : '',
+                isp_des_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
+                isp_des_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
+                isp_des_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
+                oc_no_reg_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional !== null ? this.$page.props.agency_profile1.agn_regional : '',
+                oc_no_prov_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial !== null ? this.$page.props.agency_profile1.agn_provincial : '',
+                oc_no_other_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices !== null ? this.$page.props.agency_profile1.agn_other_offices : '',
+                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla !== null ? this.$page.props.agency_profile1.agn_plantilla : '',
             },
-            file_org_chart: "",
-            file_func_chart: "",
-            image_oc: null,
-            image_fic: null,
+            file_org_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_org_chart !== null ? this.$page.props.agency_profile2.agn_org_chart : '',
+            file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
+            image_oc: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_org_chart !== null && this.$page.props.agency_profile2.agn_org_chart !== ''
+                            ? '/storage/file_uploads/' + this.$page.props.agency_profile2.agn_org_chart : null,
+            image_fic: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null && this.$page.props.agency_profile2.agn_func_chart !== ''
+                            ? '/storage/file_uploads/' + this.$page.props.agency_profile2.agn_func_chart : null,
             isDragOver_oc: false,
             isDragOver_fic: false,
             errors: {},
