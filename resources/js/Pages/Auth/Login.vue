@@ -87,8 +87,8 @@ const togglePasswordVisibility = () => {
                             </div>
                             <InputError class="mt-2" :message="form.errors.password" />
                         </div>
-                        <div>
-                            <div class="flex items-center justify-between mt-8">
+                        <div class="ml-2">
+                            <div class="flex items-center justify-between mt-9">
                                 <label class="rmb_container w-full">
                                     <input
                                         v-bind="$attrs"
@@ -99,7 +99,7 @@ const togglePasswordVisibility = () => {
                                         @change="$emit('update:checked', $event.target.checked)"
                                     />
                                     <span class="switch"></span>
-                                    <span class="txt-sm">Remember me</span>
+                                    <span class="txt-sm mt-1">Remember me</span>
                                 </label>
                                 <div class="text-right w-full">
                                     <Link

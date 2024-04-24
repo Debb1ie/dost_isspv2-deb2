@@ -1,5 +1,6 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
+         <!-- modal -->
         <Modal :show="isOpen">
             <div class="border rounded-lg border-gray-500">
                 <div>

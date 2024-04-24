@@ -5,32 +5,31 @@
                 <b><p class="mt-5 page-title">Strategic Plan</p></b>
             </div>
             <div class="mx-5 mt-3">
-                <div class="text-m font-m text-center flex justify-between">
-                    <ul class="flex">
-                        <li class="rounded-t-lg bg-container">
-                            <p :class="activeClassTab(0)" @click="setPageOnClick(0)" class="flex items-center">
+                <div class="text-sm font-medium text-center text-black-500 flex justify-between">
+                    <ul class="flex flex-wrap -mb-px">
+                        <li class="mr-0.5 rounded-t-lg tab-border">
+                            <p :class="activeClassTab(0)" @click="setPageOnClick(0)">
                                 <font-awesome-icon icon="fa-solid fa-users-viewfinder" class="text-m mr-1" />
                                 Organizational Structure
                             </p>
                         </li>
-                        <li class="rounded-t-lg bg-container ">
-                            <a :class="activeClassTab(1)" @click="setPageOnClick(1)">
-                                <div class=" bg-gradient-to-t from-gray-200 to-transparent rounded-t-lg"></div>
+                        <li class="mr-0.5 rounded-t-lg tab-border">
+                            <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
                                 <font-awesome-icon icon="fa-solid fa-laptop" class="text-m mr-1" />
                                 IS Strategy
-                            </a>
+                            </p>
                         </li>
-                        <li class="rounded-t-lg bg-container border-">
-                            <a :class="activeClassTab(2)" @click="setPageOnClick(2)">
+                        <li class="mr-0.5 rounded-t-lg tab-border">
+                            <p :class="activeClassTab(2)" @click="setPageOnClick(2)">
                                 <font-awesome-icon icon="fa-solid fa-layer-group" class="text-m mr-1" />
                                 ICT Projects
-                            </a>
+                            </p>
                         </li>
-                        <li class="rounded-t-lg bg-container">
-                            <a :class="activeClassTab(3)" @click="setPageOnClick(3)">
+                        <li class="mr-0.5 rounded-t-lg tab-border">
+                            <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
                                 <font-awesome-icon icon="fa-solid fa-square" class="text-m mr-1" />
                                 Resource Requirements
-                            </a>
+                            </p>
                         </li>
                     </ul>
                 </div>

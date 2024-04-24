@@ -7,6 +7,7 @@ use App\Http\Controllers\IctProjectController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ResourceRequirementsController;
 use App\Http\Controllers\AgencyProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExternalAPIController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -134,7 +135,10 @@ Route::middleware([
         Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
 
-        //part 6
+        //Report
+        Route::get('/report', [ReportController::class, "reportPage"]);
+
+        //Library
         // Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');
         Route::get('/library', [LibraryController::class, "libraryPage"]);
 
