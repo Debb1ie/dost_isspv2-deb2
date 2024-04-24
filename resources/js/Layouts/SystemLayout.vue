@@ -7,7 +7,7 @@
             <div class="w-full h-full overflow-y-hidden flex flex-col">
                 <SystemNavBar :hide-sidebar="hideSidebar" />
                 <div class="scroll-adjust">
-                    <main>
+                    <main class="h-full">
                         <slot />
                     </main>
                 </div>

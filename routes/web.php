@@ -135,7 +135,8 @@ Route::middleware([
         Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
 
         //part 6
-        Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');
+        // Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');
+        Route::get('/library', [LibraryController::class, "libraryPage"]);
 
         Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
         Route::post('/store-offices', [LibraryController::class, "storeOffices"]);

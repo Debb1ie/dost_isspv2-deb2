@@ -1,6 +1,6 @@
 <template>
     <SystemLayout title="Agency Profile" label="Agency Profile">
-        <div class="pb-10 bg-container border-container">
+        <div class="pb-10 bg-container border-container h-tab">
             <div class="mx-5 flex justify-between">
                 <b><p class="mt-5 page-title">Agency Profile</p></b>
                 <!-- <SystemBreadCrumbs :navitem="navList" /> -->
@@ -34,50 +34,7 @@
                                 Vision / Mission Statement
                             </a>
                         </li>
-                        <!-- <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                            <a
-                                :class="activeClassTab(2)"
-                                @click="setPageOnClick(2)"
-                            >
-                                <font-awesome-icon
-                                    icon="fa-solid fa-people-group"
-                                    class="text-xl"
-                                />
-                                Agency Environment
-                            </a>
-                        </li>
-                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                            <a
-                                :class="activeClassTab(3)"
-                                @click="setPageOnClick(3)"
-                            >
-                                <font-awesome-icon
-                                    icon="fa-solid fa-computer-mouse"
-                                    class="text-xl"
-                                />
-                                Present ICT Situation
-                            </a>
-                        </li>
-                        <li class="mr-0.5 rounded-t-lg bg-gray-200">
-                            <p
-                                :class="activeClassTab(4)"
-                                @click="setPageOnClick(4)"
-                            >
-                                <font-awesome-icon
-                                    icon="fa-solid fa-chart-line"
-                                    class="text-xl"
-                                />
-                                Strategic Concerns
-                            </p>
-                        </li>-->
                     </ul>
-                    <!-- <div class="px-2 mt-4 pdf">
-                        <font-awesome-icon
-                            @click="viewPDF"
-                            icon="fa-solid fa-print"
-                            class="text-2xl text-blue-900 cursor-pointer"
-                        />
-                    </div>  -->
                 </div>
             </div>
 

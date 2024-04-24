@@ -48,7 +48,7 @@
                 </div>
             </div>
         </div>
-        <br>
+        <div class="mt-2"></div>
         <hr class="nav-hr" />
     </div>
 </template>

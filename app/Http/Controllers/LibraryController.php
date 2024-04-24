@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use App\Models\fundingSourceModel;
 use App\Models\itemTypeModel;
 use App\Models\LibraryAgencyProfileModal;
+use App\Models\User;
 use App\Models\LibraryOffices;
 use App\Models\LibraryOfficesUsers;
 use Illuminate\Support\Facades\Hash;
@@ -14,9 +15,9 @@ use Illuminate\Support\Facades\Validator;
 
 class LibraryController extends Controller
 {
-    public function partSixPage()
+    public function libraryPage()
     {
-        return Inertia::render('PartSix');
+        return Inertia::render('LibraryPage');
     }
 
     // public function storeAgency(Request $request)
@@ -129,7 +130,7 @@ class LibraryController extends Controller
     public function getOfficeUsers()
     {
 
-        $query = LibraryOfficesUsers::join('tbl_library_offices', 'tbl_library_office_users.off_id', '=', 'tbl_library_offices.off_id')
+        $query = User::join('tbldost_agencies', 'tblusers.usr_agn_id', '=', 'tbldost_agencies.agn_id')->join('tbluser_roles', 'tblusers.usr_level', '=', 'tbluser_roles.role_id')
             ->get();
         return $query;
     }

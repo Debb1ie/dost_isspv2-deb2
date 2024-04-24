@@ -132,7 +132,7 @@ export default {
                 {
                     label: "Library",
                     icon: "fa-solid fa-book",
-                    link: "/part-six",
+                    link: "/library",
                     
                 },
             ],
