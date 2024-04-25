@@ -18,15 +18,27 @@ class User extends Authenticatable
     use Notifiable;
     use TwoFactorAuthenticatable;
 
+    protected $table = 'tblusers';
+    protected $primaryKey = 'usr_id';
+
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
+        'usr_level',
+        'usr_fname',
+        'usr_lname',
+        'usr_mname',
+        'usr_agn_id',
+        'usr_position',
+        'usr_contact',
         'email',
         'password',
+        'usr_photo',
+        'isEncoder',
+        'isApprover',
     ];
 
     /**
@@ -37,8 +49,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
-        'two_factor_recovery_codes',
-        'two_factor_secret',
+        //'two_factor_recovery_codes',
+        //'two_factor_secret',
     ];
 
     /**
@@ -47,7 +59,7 @@ class User extends Authenticatable
      * @var array<string, string>
      */
     protected $casts = [
-        'email_verified_at' => 'datetime',
+        //'email_verified_at' => 'datetime',
     ];
 
     /**
@@ -56,6 +68,6 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $appends = [
-        'profile_photo_url',
+        //'usr_photo',
     ];
 }

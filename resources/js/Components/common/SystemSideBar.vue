@@ -1,7 +1,7 @@
 <template>
     <div
         v-if="!isHidden"
-        class="hidden md:block w-3/10 bg-sidebar transition delay-300 duration-300 ease-in-out border-sidebar"
+        class="hidden md:block w-3/10 bg-sidebar sb transition delay-300 duration-300 ease-in-out border-sidebar relative"
     >
         <a href="/dashboard">
             <div class="mx-6 mt-10 w-70 text-center">
@@ -101,7 +101,7 @@ export default {
                 {
                     label: "Agency Profile",
                     icon: "fa-solid fa-user-group",
-                    link: "/part-one",
+                    link: "/agency-profile",
                 },
                 {
                     label: "Strategic Plan",
@@ -126,13 +126,13 @@ export default {
                 {
                     label: "Report",
                     icon: "fa-solid fa-file-lines",
-                    link: "#",
+                    link: "/report",
                     
                 },
                 {
                     label: "Library",
                     icon: "fa-solid fa-book",
-                    link: "/part-six",
+                    link: "/library",
                     
                 },
             ],

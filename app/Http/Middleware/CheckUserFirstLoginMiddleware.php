@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\UserProfileModel;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,8 +17,9 @@ class CheckUserFirstLoginMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         // checkUserFirstLogin
-        $checkUser = UserProfileModel::find(auth()->id());
+        $checkUser = User::find(auth()->id());
         if ($checkUser) return $next($request);
-        return redirect()->route('first-login');
+        //return redirect()->route('first-login');
+        return redirect()->route('/dashboard');
     }
 }

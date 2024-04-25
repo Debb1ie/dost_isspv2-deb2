@@ -2,24 +2,12 @@
     <!-- flash message -->
     <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
         <form @submit.prevent="submit">
-            <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8 "
-                role="alert" v-bind="$page" v-if="$page.props.flash.message">
-                <div class="flex">
-                    <div>
-                        <p class="text-sm">
-                            {{ $page.props.flash.message }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
             <!-- IS interface -->
             <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
 
                     <!-- shadow inside -->
                     <div class="bg-gradient-to-b from-gray-300 to-transparent h-2 w-full rounded-2xl"></div>
-
                     <p class="font-bold text-blue text-lg pt-5 pb-1 px-5 ">
                         IS INTERFACE
                     </p>

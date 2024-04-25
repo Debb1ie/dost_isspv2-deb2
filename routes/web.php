@@ -7,6 +7,7 @@ use App\Http\Controllers\IctProjectController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ResourceRequirementsController;
 use App\Http\Controllers\AgencyProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExternalAPIController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -48,11 +49,14 @@ Route::middleware([
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
         //Manage Agency Profile
         Route::get('/agency-profile', [AgencyProfileController::class, "index"])->name('agency-profile');
+        Route::resource('/agency-profile', AgencyProfileController::class);
         Route::post('/store-agency-profile', [AgencyProfileController::class, "saveAgencyProfile"]);
         Route::get('/get-positions', [ExternalApiController::class, 'getPositions']);
+        //Manage Vision / Mission Statements
+        Route::post('/store-vision-mission', [AgencyProfileController::class, "saveVisionMission"]);
 
         //  Part 1
-        Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
+        //Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
         Route::resource('/part-one', OrganizationProfileController::class);
         Route::get('/store-org', [OrganizationProfileController::class, "store"])->name('store-org');
         Route::resource('/store-org', OrganizationProfileController::class);
@@ -131,8 +135,12 @@ Route::middleware([
         Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
 
-        //part 6
-        Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');
+        //Report
+        Route::get('/report', [ReportController::class, "reportPage"]);
+
+        //Library
+        // Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');
+        Route::get('/library', [LibraryController::class, "libraryPage"]);
 
         Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
         Route::post('/store-offices', [LibraryController::class, "storeOffices"]);

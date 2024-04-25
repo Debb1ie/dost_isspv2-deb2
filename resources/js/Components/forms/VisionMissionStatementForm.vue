@@ -1,6 +1,6 @@
 <template>
     <!-- flash message -->
-    <div class="mx-5 p-5 text-gray-700 bg-content border-content">
+    <div class="mx-5 p-5 text-gray-700 bg-content border-content" v-if="$page.props.agency_profile2 !== undefined">
         <!-- form -->
         <form @submit.prevent="submit">
             <!-- A. Mandate -->
@@ -15,14 +15,16 @@
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Legal Basis
                         &nbsp;<span class="text-red-500">*</span></span>
-                    <TextAreaInput id="legal_basis" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                        required v-model="form.legal_basis" />
+                    <TextAreaInput id="agn_legal_basis" type="text" rows="4" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        required v-model="form.agn_legal_basis"  @input="clearError('agn_legal_basis')"/>
+                        <p v-if="errors.agn_legal_basis" class="text-red-500 text-xs text-error">{{ errors.agn_legal_basis[0] }}</p>
                 </div>
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Functions
                         &nbsp;<span class="text-red-500">*</span></span>
-                    <TextAreaInput id="md_functions" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                        required v-model="form.md_functions" />
+                    <TextAreaInput id="agn_functions" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        required v-model="form.agn_functions"  @input="clearError('agn_functions')"/>
+                        <p v-if="errors.agn_functions" class="text-red-500 text-xs text-error">{{ errors.agn_functions[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
             </div>
@@ -38,8 +40,9 @@
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Vision Statement
                         &nbsp;<span class="text-red-500">*</span></span>
-                    <TextAreaInput id="vision_statement" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                        required v-model="form.vision_statement" />
+                    <TextAreaInput id="agn_vision" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        required v-model="form.agn_vision"  @input="clearError('agn_vision')"/>
+                        <p v-if="errors.agn_vision" class="text-red-500 text-xs text-error">{{ errors.agn_vision[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
             </div>
@@ -55,8 +58,9 @@
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Mission Statement
                         &nbsp;<span class="text-red-500">*</span></span>
-                    <TextAreaInput id="mission_statement" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                        required v-model="form.mission_statement" />
+                    <TextAreaInput id="agn_mission" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        required v-model="form.agn_mission" @input="clearError('agn_mission')"/>
+                        <p v-if="errors.agn_mission" class="text-red-500 text-xs text-error">{{ errors.agn_mission[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
             </div>
@@ -64,13 +68,12 @@
                 <div class="flex flex-row gap-3">
                     <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
-                        @click=" cancel(); ">
+                        @click=" reset(); ">
                         Cancel
                     </button>
-                    <button type="submit"
+                    <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                        wire:click.prevent="saveVisionMission()" 
-                        @click=" saveVisionMission(form); ">
+                        @click="saveVisionMission">
                         Save
                     </button>
                 </div>
@@ -86,120 +89,113 @@ import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import axios from "axios";
-import { quillEditor } from 'vue-quill-editor';
+import Swal from "sweetalert2";
 export default {
     components: {
         InputLabel,
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        quillEditor,
     },
     props: ["data", "errors", "title"],
 
     data() {
         return {
-            formData: [],
             form: {
-                legal_basis: null,
-                functions: null,
-                mission: null,
-                vision: null,
+                agn_legal_basis: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mndt_legal !== null ? this.$page.props.agency_profile2.agn_mndt_legal : '',
+                agn_functions: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mndt_func !== null ? this.$page.props.agency_profile2.agn_mndt_func : '',
+                agn_mission: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_vision !== null ? this.$page.props.agency_profile2.agn_vision : '',
+                agn_vision: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mission !== null ? this.$page.props.agency_profile2.agn_mission : '',
             },
-            successCount: 0,
+            errors: {},
         };
     },
-    setup() {
-        const major = reactive([{ majorDescription: "" }]);
-        const addRow = () => {
-            major.push({ majorDescription: "" });
-        };
-        const removeRow1 = (index) => {
-            if (major.length > 1) {
-                major.splice(index, 1);
-            }
-        };
-        return {
-            major,
-            addRow,
-            removeRow1,
-        };
-    },
+    // setup() {
+    //     const major = reactive([{ majorDescription: "" }]);
+    //     const addRow = () => {
+    //         major.push({ majorDescription: "" });
+    //     };
+    //     const removeRow1 = (index) => {
+    //         if (major.length > 1) {
+    //             major.splice(index, 1);
+    //         }
+    //     };
+    //     return {
+    //         major,
+    //         addRow,
+    //         removeRow1,
+    //     };
+    // },
 
     methods: {
+        // getVisMission: function () {
+        //     axios
+        //         .get("http://127.0.0.1:8000/get-vis-mission")
+        //         .then((res) => {
+        //             this.formData = res.data;
+        //             console.log(this.formData);
+        //             console.log(res.data);
+        //         })
+        //         .catch((error) => {
+        //             console.error(
+        //                 "Error fetching vision and mission data:",
+        //                 error
+        //             );
+        //         });
+        // },
+        //Save Agency Profile Information  
+        async saveVisionMission() {
+            try {
+                const response = await axios.post('/store-vision-mission', this.form);
+                console.log(response.data);
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Saved Vision / Mission Statement.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        clearError(field) {
+            // Check if the field is not empty
+            if (this.form[field]) {
+                // Clear error for a specific field
+                this.errors[field] = null;
+            } else {
+                // If the field is empty, show the error message again
+                this.errors[field] = ['This field is required.'];
+            }
+        },
         reset: function () {
             this.form = {
-                legal_basis: null,
-                functions: null,
-                mission: null,
-                vision: null,
+                agn_legal_basis: "",
+                agn_functions: '',
+                agn_mission: '',
+                agn_vision: '',
             };
         },
-
-        getVisMission: function () {
-            axios
-                .get("http://127.0.0.1:8000/get-vis-mission")
-                .then((res) => {
-                    this.formData = res.data;
-                    console.log(this.formData);
-                    console.log(res.data);
-                })
-                .catch((error) => {
-                    console.error(
-                        "Error fetching vision and mission data:",
-                        error
-                    );
-                });
-        },
-
-        save: function (data) {
-            axios
-                .post("/store-org", data)
-                .then((res) => {
-                    this.form = { ...data };
-                    this.successCount++; // Increment success counter
-                    this.checkSuccess(); // Check if both operations are successful
-                    this.reset(); // Reset form data
-                })
-                .catch((err) => {
-                    console.error("Error saving form data:", err);
-                });
-        },
-
-        reset2: function () {
-            this.major.splice(0, this.major.length); // Clear the 'major' reactive variable
-            this.major.push({ majorDescription: "" }); // Add an empty description
-        },
-
-        save2: function (setup) {
-            let test = { setup };
-            this.$inertia.post("/store-major", test, {
-                onSuccess: () => {
-                    this.successCount++; // Increment success counter
-                    this.checkSuccess(); // Check if both operations are successful
-                    this.reset2(); // Reset major data
-                },
-                onError: (err) => {
-                    console.log(err);
-                },
-            });
-        },
-
-        checkSuccess: function () {
-            if (this.successCount === 2) { // Check if both save and save2 are successful
-                // Wait for scrolling to complete before displaying the message
-                setTimeout(() => {
-                    // Set flash message for success
-                    this.$page.props.flash.message = "Successfully added!";
-                    // Clear flash message after 3 seconds
-                    setTimeout(() => {
-                        this.$page.props.flash.message = '';
-                    }, 7000);
-                    this.successCount = 0; // Reset success counter
-                }, 500); // Adjust the delay as needed
-            }
-        }
-
     },
 };
 </script>

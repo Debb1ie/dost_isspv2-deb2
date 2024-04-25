@@ -1,7 +1,7 @@
 <script setup>
-import Editor from '@tinymce/tinymce-vue'
+// import Editor from '@tinymce/tinymce-vue'
 </script>
-
+<!-- 
 <template>
     <div class="overflow-hidden">
 
@@ -27,4 +27,4 @@ import Editor from '@tinymce/tinymce-vue'
     /* max-height: 200px; */
     overflow-y: auto;
 }
-</style>
+</style> -->

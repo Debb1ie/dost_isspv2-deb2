@@ -13,8 +13,10 @@ class AgencyProfileController extends Controller
 {
     public function index()
     {
-        //return Inertia::render('Dashboard', ['userData' => $userData]); 
-        return Inertia::render('PartOne');
+        //return Inertia::render('AgencyProfilePage'); 
+        $get_data1 = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
+        $get_data2 = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->first(); 
+        return Inertia::render('AgencyProfilePage', ['agency_profile1' => $get_data1, 'agency_profile2' => $get_data2]);
     }
 
     public function saveAgencyProfile(Request $request) {
@@ -52,14 +54,15 @@ class AgencyProfileController extends Controller
             }
             // Access request data
             $data = $request->all();
-            if (auth()->id()) {
+            if (auth()->user()->usr_id) {
                 $timestamp = Carbon::now();
                 //Check if request is add or edit
 
                 //Save Agency Profile Part 1
-                $agencyProfile = AgencyProfileModel::create([
-                    'agn_code' => '',
-                    'agn_name' => '',
+                $agencyProfile = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)
+                ->update([
+                    //'agn_code' => '',
+                    //'agn_name' => '',
                     'agn_head_fname' => $data['agn_head_fname'],
                     'agn_head_mi' => $data['agn_head_mi'],
                     'agn_head_lname' => $data['agn_head_lname'],
@@ -77,7 +80,7 @@ class AgencyProfileController extends Controller
                     'agn_isp_lname' => $data['isp_des_lname'],
                     'agn_isp_sfx' => $data['isp_des_sfx'],
                     'agn_isp_position' => $data['isp_des_position'],
-                    'agn_isp_office' => 1,
+                    'agn_isp_office' => '',
                     'agn_isp_email' => $data['isp_des_email'],
                     'agn_isp_contact' => $data['isp_des_cntct_no'],
                     'agn_plantilla' => $data['oc_no_actual_plntlla_pos'],
@@ -87,7 +90,7 @@ class AgencyProfileController extends Controller
                 ]);
 
                 // Get the ID of the last saved record
-                $lastSavedId = $agencyProfile->agn_id;
+                //$lastSavedId = $agencyProfile->agn_id;
 
                 //Set Org & Functional charts
                 if ($request->hasFile('file_org_chart')) {
@@ -109,29 +112,82 @@ class AgencyProfileController extends Controller
                     $data['file_func_chart'] = "";
                 }
                 //Save Agency Profile additional information
-                $cnt_rec = VisionMissionStatement::where('agn_id', $lastSavedId)->count();
-                //dd($lastSavedId);
+                $cnt_rec = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->count();
+
                 if($cnt_rec > 0){
-                    $visMis = VisionMissionStatement::where('agn_id', $lastSavedId)
+                    $visMis = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)
                     ->update([
                         'agn_func_chart' => $data['file_func_chart'],
                         'agn_org_chart' => $data['file_org_chart'],
                     ]);
                 }else{
                     $visMis = VisionMissionStatement::create([
-                        'agn_id' => $lastSavedId,
+                        'agn_id' => auth()->user()->usr_agn_id,
                         'agn_mndt_legal' => '',
                         'agn_mndt_func' => '',
                         'agn_vision' => '',
                         'agn_mission' => '',
                         'agn_func_chart' => $data['file_func_chart'],
                         'agn_org_chart' => $data['file_org_chart'],
-                        'agn_ict_orgchart' => ''
+                        'agn_ict_orgchart' => '',
                     ]);
                 }
 
+                return redirect('/part-one');
+            }
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
+
+    public function saveVisionMission(Request $request) {
+        try {   
+            $messages = [
+                'required' => 'This field is required.'
+            ];
+            $validator = Validator::make($request->all(), [
+                'agn_legal_basis' => 'required',
+                'agn_functions' => 'required',
+                'agn_vision' => 'required',
+                'agn_mission' => 'required',
+            ], $messages);
+    
+    
+            if ($validator->fails()) {
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
+            // Access request data
+            $data = $request->all();
+            if (auth()->user()->usr_id) {
+                //Update Agency Profile additional information
+                $cnt_rec = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->count();
+
+                if($cnt_rec > 0){
+                    $visMis = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)
+                    ->update([
+                        'agn_mndt_legal' => $data['agn_legal_basis'],
+                        'agn_mndt_func' => $data['agn_functions'],
+                        'agn_vision' => $data['agn_vision'],
+                        'agn_mission' => $data['agn_mission'],
+                    ]);
+                }else{
+                    $visMis = VisionMissionStatement::create([
+                        'agn_id' => auth()->user()->usr_agn_id,
+                        'agn_mndt_legal' => $data['agn_legal_basis'],
+                        'agn_mndt_func' => $data['agn_functions'],
+                        'agn_vision' => $data['agn_vision'],
+                        'agn_mission' => $data['agn_mission'],
+                        'agn_func_chart' => '',
+                        'agn_org_chart' => '',
+                        'agn_ict_orgchart' => '',
+                    ]);
+                }
                 
-                return redirect('/part-one')->with('message', 'Successfully added.');
+                return redirect('/part-one');
             }
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {

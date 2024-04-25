@@ -51,7 +51,6 @@ import {
     faUserGroup,
     faPrint,
     faBriefcase,
-    faLayerGroup,
     faUser,
     faWallet,
     faClock,
@@ -71,6 +70,15 @@ import {
     faCircleQuestion,
     faRightFromBracket,
     faCalendarDays,
+    faUsersViewfinder,
+    faLaptop,
+    faLayerGroup,
+    faSquare,
+    faPlus,
+    faTrash,
+    faXmark,
+    faCaretUp,
+    faLeftLong
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
@@ -111,7 +119,6 @@ library.add(
     faUserGroup,
     faPrint,
     faBriefcase,
-    faLayerGroup,
     faUser,
     faWallet,
     faClock,
@@ -132,6 +139,15 @@ library.add(
     faCircleQuestion,
     faRightFromBracket,
     faCalendarDays,
+    faUsersViewfinder,
+    faLaptop,
+    faLayerGroup,
+    faSquare,
+    faPlus,
+    faTrash,
+    faXmark,
+    faCaretUp,
+    faLeftLong
 );
 
 const appName =
