@@ -13,18 +13,12 @@
                 <label class="lbl_sidebar_mini">ISSP Integrated System</label>
             </div>
         </a>
-        <div class="">
+        <!-- <div class="">
             <select for="cy" name="cy" id="cy"
                 class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy">
                 <option value="" selected>Select CY</option>
             </select>
-        </div>
-        <!-- <hr class="h-0.5 bg-white sm:m-1" /> -->
-        <!-- <div class="text-white text-sm my-4 text-center">
-             Thursday 04 April 2023 | 01:57:00 PM 
-            {{ timestamp }}
         </div> -->
-        <!-- <hr class="h-px bg-white w-90 mx-4" /> -->
         <div class="mt-12">
             <ul
                 class="text-sm text-white flex flex-col mx-8 gap-2 cursor-pointer"
@@ -78,6 +72,17 @@
                     </li>
                 </template>
             </ul>
+            <div class="absolute bottom-14 flex justify-center ml-6 m4-6 items-center">
+                <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3">
+                    <font-awesome-icon icon="fa-solid fa-circle-question" color="#1FF3E2" class="text-xl"></font-awesome-icon>
+                    <p class="text-white text-xs">Online Help</p>
+                </a>
+                <p class="text-white text-xl ml-4 mr-4">|</p> 
+                <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3">
+                    <font-awesome-icon icon="fa-solid fa-book-bookmark" color="#1FF3E2" class="text-xl"></font-awesome-icon>
+                    <p class="text-white text-xs">FAQs</p>
+                </a>
+            </div>
         </div>
     </div>
 </template>
@@ -94,9 +99,6 @@ export default {
                     label: "Dashboard",
                     icon: "fa-solid fa-chart-line",
                     link: "/dashboard",
-                    style: {
-                        fontFamily: "Rubik, sans-serif" 
-                    }
                 },
                 {
                     label: "Agency Profile",
@@ -108,21 +110,6 @@ export default {
                     icon: "fa-solid fa-bullseye",
                     link: "/part-two",
                 },
-                // {
-                //     label: "ICT Projects",
-                //     icon: "fa-solid fa-file-lines",
-                //     link: "/part-three",
-                // },
-                // {
-                //     label: "Resource Requirements",
-                //     icon: "fa-solid fa-file-lines",
-                //     link: "/part-four",
-                // },
-                // {
-                //     label: "Investments",
-                //     icon: "fa-solid fa-file-lines",
-                //     link: "#",
-                // },
                 {
                     label: "Report",
                     icon: "fa-solid fa-file-lines",
@@ -145,15 +132,15 @@ export default {
         // Tailwind class logics
         dropdownClassHover() {
             if (this.isdropdown === true) {
-                return "text-white w-full px-3 py-4 flex flex-row gap-2 justify-between bg-gradient-menu rounded-t";
+                return "text-white w-full px-3 py-4 flex flex-row gap-2 justify-between bg-gradient-menu rounded-lg";
             }
-            return "hover:bg-white hover:rounded hover:text-white w-full px-3 py-4 flex flex-row gap-2 justify-between ";
+            return "hover:bg-white hover:rounded-lg hover:text-white w-full px-4 py-4 flex flex-row gap-2 justify-between ";
         },
         activeLink(label, activeLabel) {
             if (label !== activeLabel)
-                return "hover:bg-gradient-menu hover:rounded hover:text-white w-full flex justify-start items-center px-3 py-3 flex-row gap-2";
+                return "hover:bg-gradient-menu hover:rounded-2xl hover:text-white w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
 
-            return "bg-gradient-menu rounded text-beige w-full flex justify-start items-center px-3 py-3 flex-row gap-2";
+            return "bg-gradient-menu rounded-2xl text-beige w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
         },
         // Events
         setdropdown: function (value = false) {

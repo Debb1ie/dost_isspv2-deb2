@@ -42,7 +42,7 @@ const submit = () => {
                             <label class="mt-6 lbl_login ml-2 opacity-50">No problem. Just let us know your email address and we will email you a password reset link that will allow you to enter a new one.</label>
                         </div>
                         <div class="ml-2 mt-8">
-                            <InputLabel for="email" value="Email Address" />
+                            <InputLabel for="email" class="font-bold lbl_login" value="Email Address" />
                             <input
                                 id="email"
                                 v-model="form.email"

@@ -14,6 +14,9 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 // import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
 import {
+    faGripVertical, //slider
+    faEye,
+    faEyeSlash,
     faCloudArrowUp,
     faUsers,
     faCircleArrowLeft,
@@ -22,6 +25,7 @@ import {
     faBullseye,
     faFile,
     faBook,
+    faBookBookmark,
     faCaretDown,
     faSquarePlus,
     faMagnifyingGlass,
@@ -78,6 +82,9 @@ import {
 //   } from "@fortawesome/free-regular-svg-icons";
 
 library.add(
+    faGripVertical, //slider
+    faEye,
+    faEyeSlash,
     faCloudArrowUp,
     faUsers,
     faCircleArrowLeft,
@@ -86,6 +93,7 @@ library.add(
     faBullseye,
     faFile,
     faBook,
+    faBookBookmark,
     faCaretDown,
     faSquarePlus,
     faMagnifyingGlass,

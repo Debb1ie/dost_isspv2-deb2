@@ -55,6 +55,10 @@ Route::middleware([
         //Manage Vision / Mission Statements
         Route::post('/store-vision-mission', [AgencyProfileController::class, "saveVisionMission"]);
 
+        //Manage Strategic Plan > IS Strategy
+        Route::get('/get-sel-dbreq', [IsStrategyController::class, 'getDBReqs']);
+        Route::get('/get-sel-is', [IsStrategyController::class, 'getISList']);
+        
         //  Part 1
         //Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
         Route::resource('/part-one', OrganizationProfileController::class);
@@ -146,15 +150,9 @@ Route::middleware([
         Route::post('/store-offices', [LibraryController::class, "storeOffices"]);
         Route::get('get-office', [LibraryController::class, 'getOffice']);
 
-
-
         Route::get('/store-offices-users', [LibraryController::class, "storeOfficeUsers"])->name('store-offices-users');
         Route::post('/store-offices-users', [LibraryController::class, "storeOfficeUsers"]);
         Route::get('get-office-user', [LibraryController::class, 'getOfficeUsers']);
-
-
-
-
 
         Route::get('/store-funding', [LibraryController::class, "storeFunding"])->name('store-funding');
         Route::post('/store-funding', [LibraryController::class, "storeFunding"]);

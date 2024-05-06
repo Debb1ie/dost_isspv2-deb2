@@ -1,36 +1,68 @@
 <template>
-    <div class=" mt-4">
-        <input type="file" ref="fileInput" @change="handleFileInputChange" accept="image/jpeg, image/png"
-            style="display: none;" />
-        <div class="border-2 border-dashed border-blue-500 rounded-lg px-4 py-6 cursor-pointer bg-gray-200 flex flex-col items-center justify-center"
+    <div class="image-upload rounded-lg"> 
+        <input type="file" ref="fileInput" :name="modelName" @change="handleFileInputChange" accept="image/jpeg, image/png"
+            style="display: none;" required />
+        <div class="drop-zone rounded-lg"
             @dragover.prevent="handleDragOver" @drop="handleDrop">
-            <font-awesome-icon icon="fa-solid fa-cloud-upload-alt" class="text-4xl text-gray-500" />
-            <p class="mt-2 text-sm text-gray-500">Drag your file/s here</p>
-            <p class="mt-2 text-sm text-gray-500">or</p>
-            <button @click="openFileInput"
-                class="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg focus:outline-none hover:bg-blue-600">
+            <center><div v-if="imageUrl" class="image-preview"> 
+                <span class="delete-icon" @click="deleteImage" color="red">&#10006;</span>
+                <img :src="imageUrl" alt="Uploaded Image" />
+                <span class="ml-2 text-gray-700">{{ fileName }}</span>
+                <hr class="mt-5 img-hr">
+            </div></center>
+            <font-awesome-icon
+                icon="fa-solid fa-cloud-arrow-up"
+                class="icon-large mt-4" color="#0C6787" />
+            <p class="mt-4 text-base">Drag your file/s here</p>
+            <p class="mt-4 text-base">or</p>
+            <button type="button" @click="openFileInput"
+                class="mt-4 hover:bg-blue-600 text-base">
                 Browse
             </button>
-            <p class="mt-4 text-sm text-gray-500">Maximum File Size: 10 MB</p>
+            <p class="mt-5 text-sm text-gray-400">Maximum file size: 10 MB</p>
         </div>
-        <p v-if="errorMessage" class="text-red-500 mt-2">{{ errorMessage }}</p>
-        <img v-if="imageUrl" :src="imageUrl" class="mt-4 rounded-lg shadow-md"
-            style="max-width: 200px; max-height: 200px;" />
-            <span class="ml-2 text-gray-700">{{ fileName }}</span>
+        <p v-if="errorMessage" class="text-red-500 text-sm mt-1 text-start">{{ errorMessage }}</p>
     </div>
 </template>
 
 <script>
 export default {
+    props: {
+        modelName: {
+            type: String,
+            required: true
+        },
+        initialValue: {
+            type: String,
+            default: ''
+        }
+    },
     data() {
         return {
             imageUrl: null,
+            fileName: '', // Initialize with empty string
             errorMessage: null
         };
+    },
+    mounted() {
+        console.log('Initial value:', this.initialValue);
+        // Set initial value if provided
+        if (this.initialValue) {
+            this.fileName = this.initialValue;
+            // Optional: Load the image preview if needed
+            this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
+            this.$emit('file-selected', this.initialValue, this.modelName);
+        }
     },
     methods: {
         handleFileInputChange(event) {
             const file = event.target.files[0];
+            if (file) {
+                // Do something with the selected file
+                console.log('File selected:', file);
+                // Emit the file along with the modelName to the parent component
+                this.$emit('file-selected', file, this.modelName);
+            }
             this.validateAndDisplayImage(file);
         },
         handleDragOver(event) {
@@ -39,18 +71,26 @@ export default {
         handleDrop(event) {
             event.preventDefault();
             const file = event.dataTransfer.files[0];
+            const droppedFiles = event.dataTransfer.files;
+            // If files are dropped, trigger file input change event with the dropped file
+            if (droppedFiles.length > 0) {
+                this.$refs.fileInput.files = droppedFiles;
+                this.$emit('file-selected', file, this.modelName);
+            }
             this.validateAndDisplayImage(file);
         },
         validateAndDisplayImage(file) {
             if (!file) return;
 
             if (!['image/jpeg', 'image/png'].includes(file.type)) {
-                this.errorMessage = 'Please upload a JPEG or PNG image.';
+                this.errorMessage = 'Please upload a valid image format (JPG|JPEG|PNG).';
+                this.fileName = "";
                 return;
             }
 
             if (file.size > 10 * 1024 * 1024) {
                 this.errorMessage = 'Image size exceeds 10 MB limit.';
+                this.fileName = "";
                 return;
             }
 
@@ -67,8 +107,17 @@ export default {
 
         openFileInput() {
             this.$refs.fileInput.click();
-        }
-    }
+        },
+        //Delete Image file/s
+        deleteImage() {
+            this.imageUrl = null;
+            this.fileName = "";
+            this.$refs.fileInput.value = '';
+            this.$emit('error-message');
+            //this.errorMessage = 'This field is required.';
+            this.$emit('file-selected', '', this.modelName);
+        },
+    },
 };
 </script>
 

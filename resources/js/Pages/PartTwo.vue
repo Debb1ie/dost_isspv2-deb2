@@ -1,8 +1,9 @@
 <template>
     <SystemLayout title="IS Strategy" label="IS Strategy">
-        <div class="pb-10 bg-container">
-            <div class="mx-5 flex justify-between text-2xl">
+        <div class="pb-10 bg-container border-container h-tab">
+            <div class="mx-5 flex justify-between">
                 <b><p class="mt-5 page-title">Strategic Plan</p></b>
+                <!-- <SystemBreadCrumbs :navitem="navList" /> -->
             </div>
             <div class="mx-5 mt-3">
                 <div class="text-sm font-medium text-center text-black-500 flex justify-between">

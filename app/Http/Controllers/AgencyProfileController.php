@@ -40,12 +40,11 @@ class AgencyProfileController extends Controller
                 'isp_des_position' => 'required',
                 'isp_des_email' => 'required|email',
                 'isp_des_cntct_no' => 'required',
-                'file_org_chart' => 'required|image',
+                'file_org_chart' => 'required',
                 'oc_no_reg_offices' => 'required',
                 'oc_no_prov_offices' => 'required',
                 'oc_no_other_offices' => 'required',
                 'oc_no_actual_plntlla_pos' => 'required',
-                'file_func_chart' => 'required|image',
             ], $messages);
     
     
@@ -100,24 +99,19 @@ class AgencyProfileController extends Controller
                     $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
                     $data['file_org_chart'] = $modifiedFilename1;
                 } else {
-                    $data['file_org_chart'] = "";
+                    if($data['file_org_chart'] != ''){
+                        $data['file_org_chart'] = $data['file_org_chart'];
+                    }else{
+                        $data['file_org_chart'] = "";
+                    }
                 }
-                if ($request->hasFile('file_func_chart')) {
-                    $originalFile2 = $request->file('file_func_chart');
-                    $modifiedFilename1 = $originalFile1->getClientOriginalName();
-                    $modifiedFilename2 = time(). 'FIC-'. $originalFile2->getClientOriginalName();
-                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
-                    $data['file_func_chart'] = $modifiedFilename2;
-                } else {
-                    $data['file_func_chart'] = "";
-                }
+                
                 //Save Agency Profile additional information
                 $cnt_rec = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->count();
 
                 if($cnt_rec > 0){
                     $visMis = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)
                     ->update([
-                        'agn_func_chart' => $data['file_func_chart'],
                         'agn_org_chart' => $data['file_org_chart'],
                     ]);
                 }else{
@@ -127,7 +121,7 @@ class AgencyProfileController extends Controller
                         'agn_mndt_func' => '',
                         'agn_vision' => '',
                         'agn_mission' => '',
-                        'agn_func_chart' => $data['file_func_chart'],
+                        'agn_func_chart' => '',
                         'agn_org_chart' => $data['file_org_chart'],
                         'agn_ict_orgchart' => '',
                     ]);
@@ -147,13 +141,14 @@ class AgencyProfileController extends Controller
     public function saveVisionMission(Request $request) {
         try {   
             $messages = [
-                'required' => 'This field is required.'
+                'required' => 'This field is required.',
             ];
             $validator = Validator::make($request->all(), [
                 'agn_legal_basis' => 'required',
                 'agn_functions' => 'required',
                 'agn_vision' => 'required',
                 'agn_mission' => 'required',
+                'file_func_chart' => 'required',
             ], $messages);
     
     
@@ -163,6 +158,19 @@ class AgencyProfileController extends Controller
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
+                if ($request->hasFile('file_func_chart')) {
+                    $originalFile2 = $request->file('file_func_chart');
+                    //$modifiedFilename1 = $originalFile2->getClientOriginalName();
+                    $modifiedFilename2 = time(). 'FIC-'. $originalFile2->getClientOriginalName();
+                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                    $data['file_func_chart'] = $modifiedFilename2;
+                } else {
+                    if($data['file_func_chart'] != ''){
+                        $data['file_func_chart'] = $data['file_func_chart'];
+                    }else{
+                        $data['file_func_chart'] = "";
+                    }
+                }
                 //Update Agency Profile additional information
                 $cnt_rec = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->count();
 
@@ -173,6 +181,7 @@ class AgencyProfileController extends Controller
                         'agn_mndt_func' => $data['agn_functions'],
                         'agn_vision' => $data['agn_vision'],
                         'agn_mission' => $data['agn_mission'],
+                        'agn_func_chart' => $data['file_func_chart'],
                     ]);
                 }else{
                     $visMis = VisionMissionStatement::create([
@@ -181,7 +190,7 @@ class AgencyProfileController extends Controller
                         'agn_mndt_func' => $data['agn_functions'],
                         'agn_vision' => $data['agn_vision'],
                         'agn_mission' => $data['agn_mission'],
-                        'agn_func_chart' => '',
+                        'agn_func_chart' => $data['file_func_chart'],
                         'agn_org_chart' => '',
                         'agn_ict_orgchart' => '',
                     ]);

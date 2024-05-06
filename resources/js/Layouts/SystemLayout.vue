@@ -12,6 +12,9 @@
                     </main>
                 </div>
             </div>
+            <div class="absolute note-footer bottom-2 ml-10">
+                <p class="text-white">Copyright 2024 DOST. All rights reserved.</p>
+            </div>
         </div>
     </div>
 </template>

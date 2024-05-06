@@ -25,11 +25,12 @@
                     v-if="isOpen"
                     class="absolute bg-white text-gray-800 w-full mt-1 rounded p-3 shadow-lg"
                 >
-                    <ul class="text-center flex flex-col gap-2">
+                    <ul class="text-center flex flex-col gap-2 text-sm">
                         <li class="cursor-pointer hover:bg-container hover:text-white">
-                            <font-awesome-icon icon="fa-solid fa-clipboard-user" /> Profile
+                            <font-awesome-icon icon="fa-solid fa-circle-info" color="#1FF3E2" /> Profile
                         </li>
-                        <li class="cursor-pointer hover:bg-container hover:text-white">
+                        <hr>
+                        <!-- <li class="cursor-pointer hover:bg-container hover:text-white">
                             <font-awesome-icon icon="fa-solid fa-calendar-days" /> Calendar
                         </li>
                         <li class="cursor-pointer hover:bg-container hover:text-white">
@@ -37,12 +38,12 @@
                         </li>
                         <li class="cursor-pointer hover:bg-container hover:text-white">
                             <font-awesome-icon icon="fa-solid fa-circle-info" /> Online Help
-                        </li>
+                        </li> -->
                         <li
                             @click="logout()"
                             class="cursor-pointer hover:bg-container hover:text-white"
                         >
-                            <font-awesome-icon icon="fa-solid fa-right-from-bracket" /> Log Out
+                            <font-awesome-icon icon="fa-solid fa-right-from-bracket" color="#1FF3E2" /> Log Out
                         </li>
                     </ul>
                 </div>

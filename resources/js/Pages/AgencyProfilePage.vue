@@ -19,7 +19,7 @@
                                     icon="fa-solid fa-users"
                                     class="text-xl"
                                 />
-                                Agency Profile
+                                Profile
                             </p>
                         </li>
                         <li class="mr-0.5 rounded-t-lg tab-border">
@@ -31,7 +31,7 @@
                                     icon="fa-solid fa-rectangle-list"
                                     class="text-xl"
                                 />
-                                Vision / Mission Statement
+                                Mandate
                             </a>
                         </li>
                     </ul>

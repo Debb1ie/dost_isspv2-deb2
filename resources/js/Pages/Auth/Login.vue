@@ -1,5 +1,6 @@
 <script setup>
 import { Head, Link, useForm } from "@inertiajs/vue3";
+import { ref } from 'vue';
 import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 
@@ -15,7 +16,7 @@ const form = useForm({
     password: "",
     remember: false
 });
-const showPassword = false;
+const showPassword = ref(false);
 const submit = () => {
     form.transform((data) => ({
         ...data,
@@ -26,8 +27,8 @@ const submit = () => {
 };
 
 const togglePasswordVisibility = () => {
-      showPassword.value = !showPassword.value;
-    };
+  showPassword.value = !showPassword.value;
+};
 </script>
 <template>
     <Head title="Log in" />
@@ -60,7 +61,7 @@ const togglePasswordVisibility = () => {
                                 id="email"
                                 v-model="form.email"
                                 type="email"
-                                class="mt-2 block w-full rounded-lg"
+                                class="mt-2 block w-full rounded-xl"
                                 maxlength="50"
                                 required
                                 autofocus
@@ -71,19 +72,20 @@ const togglePasswordVisibility = () => {
                         <div class="mt-6 ml-2 relative">
                             <InputLabel for="password" class="font-bold lbl_login" value="Password" />
                             <div class="relative">
-                            <input
-                                id="password"
-                                v-model="form.password"
-                                :type="showPassword ? 'text' : 'password'"
-                                class="mt-2 block w-full rounded-lg pr-10"  
-                                maxlength="50"
-                                required
-                                autocomplete="current-password"
-                            />
-                            <span @click="togglePasswordVisibility" class="eye-icon absolute inset-y-0 right-0 flex items-center pr-3">
-                                <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12s3 3 5 0m-5 0s3-3 5 0M12 5a7 7 0 0 1 7 7 7 7 0 0 1-14 0 7 7 0 0 1 7-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M18 6a9 9 0 0 1-9 9"></path><path d="M1 1h22v22H1z"></path></svg>
-                            </span>
+                                <input
+                                    id="password"
+                                    v-model="form.password"
+                                    :type="showPassword ? 'text' : 'password'"
+                                    class="mt-2 block w-full rounded-xl pr-10"
+                                    maxlength="50"
+                                    required
+                                    autocomplete="current-password"
+                                />
+                                <!-- Font Awesome icon with absolute positioning -->
+                                <span @click="togglePasswordVisibility" class="absolute inset-y-0 right-0 flex items-center pr-4">
+                                    <font-awesome-icon v-if="showPassword" icon="fa-solid fa-eye-slash" color="#278FA6" />
+                                    <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
+                                </span>
                             </div>
                             <InputError class="mt-2" :message="form.errors.password" />
                         </div>
@@ -101,13 +103,13 @@ const togglePasswordVisibility = () => {
                                     <span class="switch"></span>
                                     <span class="txt-sm mt-1">Remember me</span>
                                 </label>
-                                <div class="text-right w-full">
+                                <div class="text-right w-full mt-1">
                                     <Link
                                         v-if="canResetPassword"
                                         :href="route('password.request')"
                                         class="underline text-sm txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                     >
-                                        Forgot your password?
+                                        Forgot Password?
                                     </Link>
                                 </div>
                             </div>
