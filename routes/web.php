@@ -9,6 +9,7 @@ use App\Http\Controllers\ResourceRequirementsController;
 use App\Http\Controllers\AgencyProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExternalAPIController;
+use App\Http\Controllers\OrgStructureController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 
@@ -86,6 +87,17 @@ Route::middleware([
         Route::get('get-major', [OrganizationProfileController::class, 'getMajorInput']);
 
         // Part 2
+
+        // saving org structure
+        Route::post('/store-org-struct', [OrgStructureController::class, "saveOrgStructure"]);
+
+        Route::get('/store-stratConcern', [OrgStructureController::class, "storeStratConcern"])->name('store-stratConcern');
+        Route::post('/store-stratConcern', [OrgStructureController::class, "storeStratConcern"]);
+
+        Route::get('get-strategic-concerns', [OrgStructureController::class, 'getStrategicConcerns']);
+        Route::get('get-major', [OrgStructureController::class, 'getMajorInput']);
+
+
         Route::get('/part-two', [IsStrategyController::class, "index"])->name('part-two');
         Route::resource('/part-two', IsStrategyController::class);
 

@@ -8,15 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class ResourceOrganizationalStructure extends Model
 {
     use HasFactory;
-    protected $table = 'tbl_ict_structure';
-    protected $primaryKey = 'resource_ict_struct_id';
+    protected $table = 'tblissp_diagrams';
+    protected $primaryKey = 'ssp_id';
     protected $fillable = [
-        'exist_ict_diagram',
-        'proposed_ict_diagram',
-        'placement_ict_diagram',
-        'ict_struct_desc',
-        'proposed_ict_desc',
-        'placement_ict_desc',
+        'ssp_mssn_critical',
+        'ssp_ofc_automation',
+        'ssp_web_presence',
+        'ssp_isdiagram',
+        'ssp_ntwrklayout',
+        'ssp_ict_orgchart',
+        'ssp_ict_orgplcmnt',
     ];
     // public $timestamps = false;
 }
