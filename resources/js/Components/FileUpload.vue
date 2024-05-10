@@ -76,6 +76,7 @@ export default {
             if (droppedFiles.length > 0) {
                 this.$refs.fileInput.files = droppedFiles;
                 this.$emit('file-selected', file, this.modelName);
+                this.$emit('clear-error');
             }
             this.validateAndDisplayImage(file);
         },

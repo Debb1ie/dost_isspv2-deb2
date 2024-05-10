@@ -77,10 +77,6 @@ import {
     faLeftLong
 } from "@fortawesome/free-solid-svg-icons";
     
-//   import{
-//     faSquarePlus
-//   } from "@fortawesome/free-regular-svg-icons";
-
 library.add(
     faGripVertical, //slider
     faEye,

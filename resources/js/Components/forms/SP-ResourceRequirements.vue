@@ -136,8 +136,30 @@
                             outsourced, or project-based manpower by position.
                         </p>
 
-                        <FileUpload class="bg-transparent overflow-hidden" />
+                        <!-- <FileUpload class="bg-transparent overflow-hidden" hidden/> -->
+                        <div class="mt-8 mx-5">
+                            <div class="image-upload rounded-lg">
+                                <div class="drop-zone rounded-lg" @drop="dropHandler_exist" @dragover.prevent
+                                    :class="{ 'drag-over': isDragOver_exist }">
 
+                                    <center>
+                                        <div v-if="image_exist" class="image-preview">
+                                            <span class="delete-icon" @click="deleteImage('img_exist');">&#10006;</span>
+                                            <img :src="image_exist" alt="Uploaded Image">
+                                            <hr class="mt-5 img-hr">
+                                        </div>
+                                    </center>
+                                    <font-awesome-icon icon="fa-solid fa-cloud-arrow-up" class="icon-large mt-4"
+                                        color="#0C6787" /><br>
+                                    <p class="mt-4">Drag and drop your filesss here<br> or</p><br>
+                                    <button type="button" @click="openFileInput_exist">Browse</button>
+                                    <input ref="fileInput_exist" type="file" name="file_existing_structure"
+                                        id="file_existing_structure" style="display: none;" @change="fileSelected_exist"
+                                        accept="image/*" required />
+                                    <p class="mt-4 text-gray-400">Maximum file size: 10 MB</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- proposed ict organizational structure -->
@@ -153,8 +175,32 @@
                             by position.
                         </p>
 
-                        <FileUpload class="bg-transparent overflow-hidden" />
-
+                        <!-- <FileUpload class="bg-transparent overflow-hidden" hidden/> -->
+                        <div class="mt-8 mx-5">
+                            <div class="image-upload rounded-lg">
+                                <div class="drop-zone rounded-lg" @drop="dropHandler_proposed" @dragover.prevent
+                                    :class="{ 'drag-over': isDragOver_proposed }">
+                                    <center>
+                                        <div v-if="image_proposed" class="image-preview">
+                                            <span class="delete-icon"
+                                                @click="deleteImage('img_proposed');">&#10006;</span>
+                                            <img :src="image_proposed" alt="Uploaded Image" />
+                                            <hr class="mt-5 img-hr">
+                                        </div>
+                                    </center>
+                                    <font-awesome-icon icon="fa-solid fa-cloud-arrow-up" class="icon-large mt-4"
+                                        color="#0C6787" /><br>
+                                    <p class="mt-4">Drag and drop your file here<br> or</p><br>
+                                    <button type="button" @click="openFileInput_proposed">Browse</button>
+                                    <input ref="fileInput_proposed" type="file" name="file_proposed_structure"
+                                        id="file_proposed_structure" style="display: none;"
+                                        @change="fileSelected_proposed" accept="image/*" required />
+                                    <p class="mt-4 text-gray-400">Maximum file size: 10 MB</p>
+                                </div>
+                            </div>
+                            <p v-if="errors.file_org_chart" class="text-red-500 text-xs text-error">{{
+            errors.file_org_chart[0] }}</p>
+                        </div>
                     </div>
 
                     <!-- placement of the proposed ict organizational structure in the agency organizational chart -->
@@ -171,8 +217,33 @@
                             supervision and control over it.
                         </p>
 
-                        <FileUpload class="bg-transparent overflow-hidden" />
-
+                        <!-- <FileUpload class="bg-transparent overflow-hidden" hidden/> -->
+                        <div class="mt-8 mx-5">
+                            <div class="image-upload rounded-lg">
+                                <div class="drop-zone rounded-lg" @drop="dropHandler_placement" @dragover.prevent
+                                    :class="{ 'drag-over': isdragOver_placement }">
+                                    <center>
+                                        <div v-if="image_placement" class="image-preview">
+                                            <span class="delete-icon"
+                                                @click="deleteImage('img_placement');">&#10006;</span>
+                                            <img :src="image_placement" alt="Uploaded Image" />
+                                            <hr class="mt-5 img-hr">
+                                        </div>
+                                    </center>
+                                    <font-awesome-icon icon="fa-solid fa-cloud-arrow-up" class="icon-large mt-4"
+                                        color="#0C6787" /><br>
+                                    <p class="mt-4">Drag and drop your file here<br> or</p><br>
+                                    <!-- <input type="file" @change="fileSelected" /> -->
+                                    <button type="button" @click="openFileInputOC">Browse</button>
+                                    <input ref="fileInput_placement" type="file" name="file_placement_structure"
+                                        id="file_placement_structure" style="display: none;" @change="fileSelected_placement"
+                                        accept="image/*" required />
+                                    <p class="mt-4 text-gray-400">Maximum file size: 10 MB</p>
+                                </div>
+                            </div>
+                            <p v-if="errors.file_org_chart" class="text-red-500 text-xs text-error">{{
+            errors.file_org_chart[0] }}</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -208,6 +279,7 @@ import TextInput from "../TextInput.vue";
 import TextEditor from "../TextEditor.vue";
 import FileUpload from "../FileUpload.vue";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 export default {
     components: {
@@ -223,96 +295,212 @@ export default {
     data() {
         return {
             form: {
-                numEmployees: "",
-                orgChart: "",
+
             },
-            network: {
-                nameIsnetwork: "",
-                emailAdd: "",
-                plantillaPosition: "",
-                contactNum: "",
-            },
+
+            existing_org_structure: '',
+            proposed_org_structure: '',
+            placement_org_structure: '',
+
+            image_exist: '',
+            image_proposed: '',
+            image_placement: '',
+
+            errors: {},
         };
     },
 
     setup() {
-        const services = reactive([
-            {
-                status: "",
-                calendar: "",
-
-            },
-        ]);
-
-        const addRow = () => {
-            services.push({ status: "", calendar: "" });
-        };
-        const removeRow = (index) => {
-            if (services.length > 1) {
-                services.splice(index, 1);
-            }
-        };
         return {
-            services,
-            addRow,
-            removeRow,
+
         };
     },
 
     methods: {
-        reset: function () {
-            this.form = {
-                numEmployees: "",
-                orgChart: "",
-            };
+
+        // existing org structure methods
+        dropHandler_exist(event) {
+            event.preventDefault();
+            this.isDragOver_exist = false;
+
+            // handle dropped files
+            this.handleFiles_exist(event.dataTransfer.files);
+
+            // handle dropped files
+            const droppedFiles_exist = event.dataTransfer.files;
+
+            // if files are dropped, trigger file input change event with the dropped file
+            if (droppedFiles_exist.length > 0) {
+                this.$refs.fileInput_exist.files = droppedFiles_exist;
+                this.errors.file_existing_structure = [''];
+            }
         },
+        openFileInput_exist() {
+            this.$refs.fileInput_exist.click();
+        },
+        handleFiles_exist(files) {
+            if (!files.length) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                this.image_exist = e.target.result;
+            };
+            reader.readAsDataURL(files[0]);
+        },
+        fileSelected_exist(event) {
+            this.handleFiles_exist(event.target.files);
+            this.errors.file_existing_structure = [''];
+        },
+
+        // proposed org structure methods
+        dropHandler_proposed(event) {
+            event.preventDefault();
+            this.isDragOver_proposed = false;
+            // handle dropped files
+            this.handleFiles_proposed(event.dataTransfer.files);
+            // handle dropped files
+            const droppedFiles_proposed = event.dataTransfer.files;
+            // if files are dropped, trigger file input change event with the dropped file
+            if (droppedFiles_proposed.length > 0) {
+                this.$refs.fileInput_proposed.files = droppedFiles_proposed;
+                this.errors.file_proposed_structure = [''];
+            }
+        },
+        openFileInput_proposed() {
+            this.$refs.fileInput_proposed.click();
+        },
+        handleFiles_proposed(files) {
+            if (!files.length) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                this.image_proposed = e.target.result;
+            };
+            reader.readAsDataURL(files[0]);
+        },
+        fileSelected_proposed(event) {
+            this.handleFiles_proposed(event.target.files);
+            this.errors.file_proposed_structure = [''];
+        },
+
+        // placement org structure methods
+        dropHandler_placement(event) {
+            event.preventDefault();
+            this.isDragOver_placement = false;
+            // handle dropped files
+            this.handleFiles_placement(event.dataTransfer.files);
+            // handle dropped files
+            const droppedFiles_placement = event.dataTransfer.files;
+            // if files are dropped, trigger file input change event with the dropped file
+            if (droppedFiles_placement.length > 0) {
+                this.$refs.fileInput_placement.files = droppedFiles_placement;
+                this.errors.file_placement_structure = [''];
+            }
+        },
+        openFileInput_placement() {
+            this.$refs.fileInput_placement.click();
+        },
+        handleFiles_placement(files) {
+            if (!files.length) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                this.image_placement = e.target.result;
+            };
+            reader.readAsDataURL(files[0]);
+        },
+        fileSelected_placement(event) {
+            this.handleFiles_placement(event.target.files);
+            this.errors.file_placement_structure = [''];
+        },
+
+        // delete image file/s
+        deleteImage(type) {
+
+            if (type == 'img_exist') {
+                this.image_exist = null;
+                this.existing_org_structure = "";
+                this.$refs.fileInput_exist.value = null;
+                this.errors.file_existing_structure = ['This field is required.'];
+            } else if (type == 'img_proposed') {
+                this.image_proposed = null;
+                this.proposed_org_structure = "";
+                this.$refs.fileInput_proposed.value = null;
+                this.errors.file_proposed_structure = ['This field is required.'];
+            } else if (type == 'img_placement') {
+                this.image_placement = null;
+                this.placement_org_structure = "";
+                this.$refs.fileInput_placement.value = null;
+                this.errors.file_placement_structure = ['This field is required.'];
+            }
+        },
+
+        // preview image file/s
         previewImage: function (e) {
             console.log(e.target.value);
             this.form.orgChart = e.target.files[0];
         },
-        save: function (data) {
-            let form = new FormData();
-            form.append("numEmployees", this.form.numEmployees);
-            form.append("orgChart", this.form.orgChart);
-            axios
-                .post("http://127.0.0.1:8000/store-orgstruct", form)
-                .then((res) => {
-                    console.log(res);
-                    this.reset();
-                    this.$page.props.flash.message = "Successfully added!";
-                    setTimeout(() => {
-                        this.$page.props.flash.message = '';
-                    }, 7000);
-                })
-                .catch((err) => {
-                    console.log(err);
+
+        // save image file/s
+        async saveICTStructure() {
+            try {
+                const formData = new FormData();
+
+                const fileInput_exist = document.getElementById('file_existing_structure');
+                const file_exist = fileInput_exist.files[0];
+                const fileInput_proposed = document.getElementById('file_proposed_structure');
+                const file_proposed = fileInput_proposed.files[0];
+                const fileInput_placement = document.getElementById('file_placement_structure');
+                const file_placement = fileInput_placement.files[0];
+
+                // append the 3 image files
+                formData.append('file_existing_structure', file_exist === undefined ? '' : file_exist);
+                formData.append('file_proposed_structure', file_proposed === undefined ? '' : file_proposed);
+                formData.append('file_placement_structure', file_placement === undefined ? '' : file_placement);
+
+                const response = await axios.post(
+                    '/store-ict-structure', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    }
+                }
+                );
+
+                console.log(response.data);
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Saved Agency Profile.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                }
+
+            } catch (error) {
+                // handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
                 });
-        },
-        reset2: function () {
-            this.network = {
-                nameIsnetwork: "",
-                emailAdd: "",
-                plantillaPosition: "",
-                contactNum: "",
-                organiUnit: "",
-            };
+                console.error('There was a problem with the fetch operation:', error);
+            }
         },
 
-        save2: function (data) {
-            axios
-                .post("/store-isnetwork", data)
-                .then((res) => {
-                    console.log(res);
-                    this.reset2();
-                    this.$page.props.flash.message = "Successfully added!";
-                    setTimeout(() => {
-                        this.$page.props.flash.message = '';
-                    }, 7000);
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
-        },
+        reset: function () {
+            this.deleteImage('img_exist');
+            this.deleteImage('img_proposed');
+            this.deleteImage('img_placement');
+        }
     },
 };
 </script>

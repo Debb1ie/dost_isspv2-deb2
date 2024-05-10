@@ -223,7 +223,7 @@
                     provincial offices, and other offices, if any.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload class="bg-transparent overflow-hidden"  :initial-value="file_org_chart" @file-selected="handleFileSelected"  @error-message="clearError_oc" />
+                    <FileUpload ref="img_file" class="bg-transparent overflow-hidden"  :initial-value="file_org_chart" @file-selected="handleFileSelected"  @error-message="error_msg" @clear-error="clearErrorChart"/>
                     <p v-if="errors.file_org_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_org_chart[0] }}</p>
                 </div>
                 <div class="flex justify-between mt-10 mx-5">
@@ -277,7 +277,7 @@
                 <div class="flex flex-row gap-3">
                     <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
-                        @click=" reset(); ">
+                        @click=" cancel(); ">
                         Cancel
                     </button>
                     <button type="button"
@@ -441,7 +441,7 @@ export default {
                 console.log(response.data);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
-                    this.clearError_oc();
+                    this.error_msg();
                     this.errors = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
@@ -500,11 +500,19 @@ export default {
                 this.errors[field] = ['This field is required.'];
             }
         },
-        clearError_oc() {
-            // Clear the error message for the specified field
+        error_msg() {
             this.errors.file_org_chart = ['This field is required.'];
         },
-        reset: function () {
+        clearErrorChart(){
+            if (this.file_oc instanceof File && this.file_oc.type.startsWith('image/')) {
+                // Valid image file
+                this.errors.file_org_chart = [''];
+            } else {
+                // Not a valid image file
+                this.error_msg();
+            }
+        },
+        cancel: function () {
             this.frmAgency = {
                 agn_head_fname : "",
                 agn_head_mi : "",
@@ -533,7 +541,12 @@ export default {
                 this.file_org_chart = '';
                 this.file_oc = '';
             }
+            this.callDeleteImage();
         },
+        callDeleteImage() {
+            // Call deleteImage() from the imported component FileUpload.vue
+            this.$refs.img_file.deleteImage();
+        }
     },
     mounted() {
         this.loadPositions();

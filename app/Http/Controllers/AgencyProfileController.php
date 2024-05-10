@@ -7,13 +7,13 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
+use App\Http\Controllers\UserLogsController;
 use Carbon\Carbon;
 
 class AgencyProfileController extends Controller
 {
     public function index()
-    {
-        //return Inertia::render('AgencyProfilePage'); 
+    { 
         $get_data1 = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
         $get_data2 = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->first(); 
         return Inertia::render('AgencyProfilePage', ['agency_profile1' => $get_data1, 'agency_profile2' => $get_data2]);
@@ -127,7 +127,7 @@ class AgencyProfileController extends Controller
                     ]);
                 }
 
-                return redirect('/part-one');
+                return redirect('/agency-profile');
             }
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {
@@ -196,7 +196,7 @@ class AgencyProfileController extends Controller
                     ]);
                 }
                 
-                return redirect('/part-one');
+                return redirect('/agency-profile');
             }
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {

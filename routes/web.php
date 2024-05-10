@@ -9,6 +9,7 @@ use App\Http\Controllers\ResourceRequirementsController;
 use App\Http\Controllers\AgencyProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExternalAPIController;
+use App\Http\Controllers\OrgStructureController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 
@@ -57,7 +58,12 @@ Route::middleware([
 
         //Manage Strategic Plan > IS Strategy
         Route::get('/get-sel-dbreq', [IsStrategyController::class, 'getDBReqs']);
-        Route::get('/get-sel-is', [IsStrategyController::class, 'getISList']);
+        Route::get('/get-dbreq-list', [IsStrategyController::class, 'getDBReqList']);
+        Route::get('/get-sel-is', [IsStrategyController::class, 'getPropIS']);
+        Route::get('/get-is-list', [IsStrategyController::class, 'getPropISList']);
+        Route::post('/store-proposed-is', [IsStrategyController::class, 'saveProposedIS']);
+        Route::post('/store-db-req', [IsStrategyController::class, 'saveDBRequired']);
+        Route::post('/store-is-strat', [IsStrategyController::class, 'saveISStrategy']);
         
         //  Part 1
         //Route::get('/part-one', [OrganizationProfileController::class, "index"])->name('part-one');
@@ -90,6 +96,17 @@ Route::middleware([
         Route::get('get-major', [OrganizationProfileController::class, 'getMajorInput']);
 
         // Part 2
+
+        // saving org structure
+        Route::post('/store-org-struct', [OrgStructureController::class, "saveOrgStructure"]);
+
+        Route::get('/store-stratConcern', [OrgStructureController::class, "storeStratConcern"])->name('store-stratConcern');
+        Route::post('/store-stratConcern', [OrgStructureController::class, "storeStratConcern"]);
+
+        Route::get('get-strategic-concerns', [OrgStructureController::class, 'getStrategicConcerns']);
+        Route::get('get-major', [OrgStructureController::class, 'getMajorInput']);
+
+
         Route::get('/part-two', [IsStrategyController::class, "index"])->name('part-two');
         Route::resource('/part-two', IsStrategyController::class);
 

@@ -74,7 +74,7 @@
                     Illustrate the agency and its clientele, stakeholders, beneficiaries, and other organizations/institutions whether in government , private or non-government institutions that greatly help/contribute in the attainment of the agency’s MFOs.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload class="bg-transparent overflow-hidden" :initial-value="file_func_chart" @file-selected="handleFileSelected" @error-message="clearError_oc"/>
+                    <FileUpload ref="img_file" class="bg-transparent overflow-hidden" :initial-value="file_func_chart" @file-selected="handleFileSelected"  @error-message="error_msg" @clear-error="clearErrorChart"/>
                     <p v-if="errors.file_func_chart" class="text-red-500 text-sm text-error">{{ errors.file_func_chart[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -83,7 +83,7 @@
                 <div class="flex flex-row gap-3">
                     <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
-                        @click=" reset(); ">
+                        @click=" cancel(); ">
                         Cancel
                     </button>
                     <button type="button"
@@ -202,22 +202,33 @@ export default {
                 this.errors[field] = ['This field is required.'];
             }
         },
-        clearError_oc() {
-            // Clear the error message for the specified field
+        error_msg() {
             this.errors.file_func_chart = ['This field is required.'];
         },
-        reset: function () {
+        clearErrorChart(){
+            if (this.file_fic instanceof File && this.file_fic.type.startsWith('image/')) {
+                // Valid image file
+                this.errors.file_func_chart = [''];
+            } else {
+                // Not a valid image file
+                this.error_msg();
+            }
+        },
+        cancel: function () {
             this.form = {
                 agn_legal_basis: "",
                 agn_functions: '',
                 agn_mission: '',
                 agn_vision: '',
             };
-            if (this.file_org_chart) {
-                this.file_org_chart = '';
-                this.file_fic = '';
-            }
+            this.file_func_chart = '';
+            this.file_fic = '';
+            this.callDeleteImage();
         },
+        callDeleteImage() {
+            // Call deleteImage() from the imported component FileUpload.vue
+            this.$refs.img_file.deleteImage();
+        }
     },
     mounted() {
         // If there's an initial value, set it to the file property

@@ -4,25 +4,26 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Models\conceptualFrameworkModel;
-use App\Models\conceptualNetworkModel;
-use App\Models\databaseModel;
-use App\Models\informationSystemModel;
+use App\Models\HumanResourceModel;
+use App\Models\ResourceOrganizationalStructure;
+use App\Models\DatabaseRequiredModel;
+use App\Models\ProposedISModel;
 use Illuminate\Support\Facades\Validator;
+use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 
 class IsStrategyController extends Controller
 {
     public function index()
     {
-        return Inertia::render('PartTwo');
+        $get_strat = DB::table('tblissps AS isp')->join('tblissp_diagrams AS diagram','isp.ssp_id', '=', 'diagram.ssp_id')->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)->first(); 
+        return Inertia::render('PartTwo', ['get_strat' => $get_strat]);
     }
 
     //Get list of Databases Required
     public function getDBReqs()
     {
-        $db_reqs = DB::table('tblinfo_system_databases')
-                ->where('db_agn_id', auth()->user()->usr_agn_id)
+        $db_reqs = DatabaseRequiredModel::where('db_agn_id', auth()->user()->usr_agn_id)
                 ->orderBy('db_name', 'ASC')
                 ->get();
 
@@ -30,177 +31,284 @@ class IsStrategyController extends Controller
     }
 
     //Get list of proposed IS
-    public function getISList()
+    public function getPropIS()
     {
-        $is_list = DB::table('tblinfo_systems')
-                ->where('sys_agn_id', auth()->user()->usr_agn_id)
+        $is_list = ProposedISModel::where('sys_agn_id', auth()->user()->usr_agn_id)
                 ->orderBy('sys_name', 'ASC')
                 ->get();
 
         return response()->json($is_list);
     }
 
-    // # A. Conceptual Framework
-    // public function store(Request $request)
-    // {
-    //     $messages = [
-    //         'required' => 'This field is required.',
-    //     ];
-    //     Validator::make($request->all(), [
-    //         'conceptual_diagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-    //         'conceptDesc' => 'required'
-    //     ], $messages)->validate();
+    // # Save Proposed IS Details
+    public function saveProposedIS(Request $request, UserLogsController $log)
+    {
+        try{
+            $id = 0;
+            //Check Database required
+            $existingDB = [];
+            $nonExistingDB = [];
+            $db_req = $request->input('is_db_required');
+            foreach ($db_req as $item) {
+                // Check if the item exists in the database
+                $existingItem = DatabaseRequiredModel::where('db_name', $item)->first();
+        
+                if ($existingItem) {
+                    // If the item exists, push it to the existingItems array
+                    $existingDB[] = $existingItem->db_id;
+                } else {
+                    // If the item doesn't exist, push it to the nonExistingItems array
+                    $nonExistingDB[] = $item;
+                }
+            }
+            // Convert arrays to strings with "|" delimiter
+            $db_id = implode('|', $existingDB);
+            $db_name = implode('|', $nonExistingDB);
+            // Convert the array to a string with "|" delimiter
+            if (auth()->user()->usr_id) {
+                //Update Agency Profile additional information
+                $cnt_rec = ProposedISModel::where('sys_id', $id)->count();
+                if($cnt_rec > 0){
+                    $action = "Updated Existing Proposed IS Entry: " . $request->is_name;
+                    $prop_is = ProposedISModel::where('sys_id', $id)
+                    ->update([
+                        'sys_agn_id' => auth()->user()->usr_agn_id,
+                        'sys_name' => $request->is_name,
+                        'sys_rank' => 0,
+                        'sys_desc' => $request->is_description,
+                        'sys_yr_start' => $request->is_sched_from,
+                        'sys_yr_end' => $request->is_sched_to,
+                        'sys_status' => $request->is_status,
+                        'sys_strategy' => $request->is_dev_strat,
+                        'sys_scheme' => $request->is_comp_scheme,
+                        'sys_int_user' => $request->is_int_users,
+                        'sys_ext_user' => $request->is_ext_users,
+                        'sys_owner' => $request->is_sys_owner,
+                        'sys_dbname' => $db_name,
+                        'sys_dbid' => $db_id,
+                        'sys_parent' => $request->is_parent_name,
+                    ]);
+                }else{
+                    $action = "Addew New Proposed IS Entry: " . $request->is_name;
+                    $prop_is = ProposedISModel::create([
+                        'sys_agn_id' => auth()->user()->usr_agn_id,
+                        'sys_name' => $request->is_name,
+                        'sys_rank' => 0,
+                        'sys_desc' => $request->is_description,
+                        'sys_yr_start' => $request->is_sched_from,
+                        'sys_yr_end' => $request->is_sched_to,
+                        'sys_status' => $request->is_status,
+                        'sys_strategy' => $request->is_dev_strat,
+                        'sys_scheme' => $request->is_comp_scheme,
+                        'sys_int_user' => $request->is_int_users,
+                        'sys_ext_user' => $request->is_ext_users,
+                        'sys_owner' => $request->is_sys_owner,
+                        'sys_dbname' => $db_name,
+                        'sys_dbid' => $db_id,
+                        'sys_parent' => $request->is_parent_name,
+                    ]);
+                }
+                //Save Logs
+                $log->save_logs($action);
 
-    //     if (auth()->id()) {
-    //         $user = new conceptualFrameworkModel();
-    //         $user->conceptual_diagram = $request->file('conceptual_diagram')->getClientOriginalName();
-    //         $user->conceptual_descript = $request->conceptDesc;
-    //         $user->save();
-    //         return redirect('/part-two')->with('message', 'Successfully added.');
-    //     }
-    // }
+                return response()->json(['status' => 'success', 'data' => null]);
+            }
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
 
-    // # D. Network Layout
-    // public function storeNetwork(Request $request)
-    // {
-    //     $messages = [
-    //         'required' => 'This field is required.',
-    //     ];
-    //     Validator::make($request->all(), [
-    //         'network_layout' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-    //         'networkDesc' => 'required'
-    //     ], $messages)->validate();
+    // # Save Required Database
+    public function saveDBRequired(Request $request, UserLogsController $log)
+    {
+        try{
+            $id = 0;
+            $infosys = $request->input('is_db_served');
+            // Convert the array to a string with "|" delimiter
+            $infosys_val = implode('|', $infosys);
+            if (auth()->user()->usr_id) {
+                //Update Agency Profile additional information
+                $cnt_rec = DatabaseRequiredModel::where('db_id', $id)->count();
 
-    //     if (auth()->id()) {
-    //         $user = new conceptualNetworkModel();
-    //         $user->network_layout = $request->file('network_layout')->getClientOriginalName();
-    //         $user->network_descript = $request->networkDesc;
-    //         $user->save();
-    //         return redirect('/part-two')->with('message', 'Successfully added.');
-    //     }
-    // }
+                if($cnt_rec > 0){
+                    $action = "Updated Existing Database Required Entry: " . $request->db_name;
+                    $db_is = DatabaseRequiredModel::where('db_id', $id)
+                    ->update([
+                        'db_agn_id' => auth()->user()->usr_agn_id,
+                        'db_name' => $request->is_db_name,
+                        'db_desc' => $request->is_db_description,
+                        'db_status' => $request->is_db_status,
+                        'db_storage' => $request->is_db_data_archiving,
+                        'db_int_user' => $request->is_db_int_users,
+                        'db_ext_user' => $request->is_db_ext_users,
+                        'db_owner' => $request->is_db_owner,
+                        'db_infosys' => $infosys_val,
+                        'db_yr_start' => $request->db_sched_from,
+                        'db_yr_end' => $request->db_sched_to,
+                    ]);
+                }else{
+                    $action = "Addew New Proposed Database Required Entry: " . $request->db_name;
+                    $db_is = DatabaseRequiredModel::create([
+                        'db_agn_id' => auth()->user()->usr_agn_id,
+                        'db_name' => $request->is_db_name,
+                        'db_desc' => $request->is_db_description,
+                        'db_status' => $request->is_db_status,
+                        'db_storage' => $request->is_db_data_archiving,
+                        'db_int_user' => $request->is_db_int_users,
+                        'db_ext_user' => $request->is_db_ext_users,
+                        'db_owner' => $request->is_db_owner,
+                        'db_infosys' => $infosys_val,
+                        'db_yr_start' => $request->db_sched_from,
+                        'db_yr_end' => $request->db_sched_to,
+                    ]);
+                }
+                //Save Logs
+                $log->save_logs($action);
 
-    // # B. Detailed Information System
-    // public function storeInfoSystem(Request $request)
-    // {
-    //     $messages = [
-    //         'required' => 'This field is required.',
-    //     ];
-    //     Validator::make($request->all(), [
-    //         'name_info_system' => ['required'],
-    //         'description' => ['required'],
-    //         'status' => ['required'],
-    //         'dev_strategy' => ['required'],
-    //         'internal_user' => ['required'],
-    //         'external_user' => ['required'],
-    //         'owners' => ['required'],
+                return response()->json(['status' => 'success', 'data' => null]);
+            }
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
 
-    //     ], $messages)->validate();
+    //Save IS Strategy w/ diagrams
+    public function saveISStrategy(Request $request, UserLogsController $log) {
+        try {   
+            $messages = [
+                'required' => 'This field is required.',
+            ];
+            $validator = Validator::make($request->all(), [
+                'file_is_interface_chart' => 'required',
+                'proposed_ntwrk_layout_chart' => 'required',
+            ], $messages);
+    
+    
+            if ($validator->fails()) {
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
+            // Access request data
+            $data = $request->all();
+            if (auth()->user()->usr_id) {
+                //IS Interface chart
+                if ($request->hasFile('file_is_interface_chart')) {
+                    $originalFile1 = $request->file('file_is_interface_chart');
+                    //$modifiedFilename1 = $originalFile2->getClientOriginalName();
+                    $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+                    $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+                    $data['file_is_interface_chart'] = $modifiedFilename1;
+                } else {
+                    if($data['file_is_interface_chart'] != ''){
+                        $data['file_is_interface_chart'] = $data['file_is_interface_chart'];
+                    }else{
+                        $data['file_is_interface_chart'] = "";
+                    }
+                }
+                //Network layout chart
+                if ($request->hasFile('proposed_ntwrk_layout_chart')) {
+                    $originalFile2 = $request->file('proposed_ntwrk_layout_chart');
+                    //$modifiedFilename1 = $originalFile2->getClientOriginalName();
+                    $modifiedFilename2 = time(). 'NLC-'. $originalFile2->getClientOriginalName();
+                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                    $data['proposed_ntwrk_layout_chart'] = $modifiedFilename2;
+                } else {
+                    if($data['proposed_ntwrk_layout_chart'] != ''){
+                        $data['proposed_ntwrk_layout_chart'] = $data['proposed_ntwrk_layout_chart'];
+                    }else{
+                        $data['proposed_ntwrk_layout_chart'] = "";
+                    }
+                }
+                //Update IS Strat additional information
+                //$cnt_rec = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->count();
+                $ssp_id = $data['ssp_id'];
+                if($ssp_id > 0){
+                   ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
+                    ->update([
+                        'ssp_isdiagram' => $data['file_is_interface_chart'],
+                        'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
+                    ]);
+                }else{
+                    //Save initial value to ISSP table
+                    $ssp = HumanResourceModel::create([
+                        'ssp_agn_id' => auth()->user()->usr_agn_id,
+                        'ssp_date' => date('Y-m-d'),
+                        'ssp_prmnt_male' => 0,
+                        'ssp_prmnt_female' => 0,
+                        'ssp_cos_male' => 0,
+                        'ssp_cos_female' => 0,
+                        'ssp_nprmnt_male' => 0,
+                        'ssp_nprmnt_female' => 0,
+                    ]);
+                    $newlySavedId = $ssp->ssp_id;
+                    //dd($newlySavedId);
+                    //Save SSP Diagrams
+                    ResourceOrganizationalStructure::create([
+                        'ssp_id' => $newlySavedId,
+                        'ssp_mssn_critical' => '',
+                        'ssp_ofc_automation' => '',
+                        'ssp_web_presence' => '',
+                        'ssp_isdiagram' => $data['file_is_interface_chart'],
+                        'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
+                        'ssp_ict_orgchart' => '',
+                        'ssp_ict_orgplcmnt' => '',
+                    ]);
+                }
 
-    //     if (auth()->id()) {
-    //         $user = informationSystemModel::firstOrNew(['information_system_id' => $request->information_system_id]);
-    //         $user->name_info_system = $request->name_info_system;
-    //         $user->name_sub_system = $request->name_sub_system;
-    //         if($request['name_sub_system'] == ''){
-    //             $user->name_sub_system = '';
-    //         }else{
-    //             $user->name_sub_system = $request->name_sub_system;
-    //         }
-    //         $user->description = $request->description;
-    //         $user->status = $request->status;
-    //         $user->dev_strategy = $request->dev_strategy;
-    //         if($request['com_scheme'] == ''){
-    //             $user->com_scheme = '';
-    //         }else{
-    //             $user->com_scheme = $request->com_scheme;
-    //         }
-    //         $user->internal_user = $request->internal_user;
-    //         $user->external_user = $request->external_user;
-    //         $user->owners = $request->owners;
-    //         $user->save();
-    //         if ($request->has('delete')) {
-    //             $user->delete();
-    //             return redirect('/part-two')->with('delete', 'Data deleted successfully.');
-    //         }
-    //         $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
-    //         return redirect('/part-two')->with('message', $showMessage);
-    //     }
-    // }
+                //Update Proposed IS Ranking
+                $tableDataISJSON = $request->input('tableDataIS');
 
-    // # C. Databases
-    // public function storeDatabase(Request $request)
-    // {
-    //     $messages = [
-    //         'required' => 'This field is required.',
-    //     ];
-    //     Validator::make($request->all(), [
-    //         'dbname' => ['required'],
-    //         'info_system_serve' => ['required'],
-    //         'data_archiving' => ['required'],
-    //         'information_id' => ['required'],
-    //     ], $messages)->validate();
+                // Decode the JSON string to an array
+                $tableDataIS = json_decode($tableDataISJSON, true);
+            
+                // Loop through the array and process each item
+                foreach ($tableDataIS as $item) {
+                    // Access each item's properties
+                    $ranking = $item['ranking'];
+                    $sys_id = $item['sys_id'];
+                    
+                    //update each item according to rank
+                    ProposedISModel::where('sys_id', $sys_id)
+                    ->update([
+                        'sys_rank' => $ranking,
+                    ]);
+                }            
 
-    //     if (auth()->id()) {        
-    //         // Find the record based on information_id
-    //         $informationSystem = InformationSystemModel::where('information_system_id', $request->information_id)->first();
+                //Save Logs
+                $log->save_logs('Updated IS Strategy Record with ID number:');
+            }
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
 
-    //         if ($informationSystem) {
-    //             $database = DatabaseModel::firstOrNew(['databaseID' => $request->databaseID]);
-                
-    //             // Populate fields from the request
-    //             $database->information_id = $request->information_id;
-    //             $database->dbname = $request->dbname;
-    //             $database->info_system_serve = $request->info_system_serve;
-    //             $database->data_archiving = $request->data_archiving;
-                
-    //             // Check if the informationSystem has the 'status' attribute
-    //             if ($informationSystem->status) {
-    //                 $database->status = $informationSystem->status;
-    //             }
-                
-    //             // Check if the informationSystem has the 'internal_user' and 'external_user' attributes
-    //             if ($informationSystem->internal_user && $informationSystem->external_user) {
-    //                 $database->users = $informationSystem->internal_user . ' | ' . $informationSystem->external_user;
-    //             }
+    public function getPropISList(){
+        try {
+            $query = ProposedISModel::orderBy('sys_rank', 'ASC')->get();
+            return $query;
+        } catch (\Exception $e) {
+            // Display the error message
+            return $e->getMessage();
+        }
+    }
 
-    //             // Check if the informationSystem has the 'owners' attribute
-    //             if ($informationSystem->owners) {
-    //                 $database->owner = $informationSystem->owners;
-    //             }
-
-    //             $database->save();
-
-    //             // Check if 'delete' parameter is present in the request
-    //             if ($request->has('delete')) {
-    //                 $database->delete();
-    //                 return redirect('/part-two')->with('delete', 'Data deleted successfully.');
-    //             }
-
-    //             $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
-
-    //             return redirect('/part-two')->with('message', $showMessage);
-    //         }
-
-    //         // Handle the case when the query result is empty
-    //         return redirect('/part-two')->with('error', 'No records found.');
-    //     }
-    // }
-
-    // public function getInfoSystem(){
-    //     $query = informationSystemModel::get();
-    //     return $query;
-    // }
-
-    // public function getDatabase()
-    //     {
-    //         try {
-    //             $query = databaseModel::join('information_system', 'is_strategy_database.information_id', '=', 'information_system.information_system_id')
-    //                 ->get();
-
-    //             return $query;
-    //         } catch (\Exception $e) {
-    //             // Display the error message
-    //             return $e->getMessage();
-    //         }
-    //     }
+    public function getDBReqList()
+    {
+        try {
+            $query = DatabaseRequiredModel::orderBy('db_name', 'ASC')->get();
+            return $query;
+        } catch (\Exception $e) {
+            // Display the error message
+            return $e->getMessage();
+        }
+    }
 }

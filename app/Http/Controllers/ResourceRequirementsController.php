@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Validator;
 
 class ResourceRequirementsController extends Controller
 {
-    public function partFourPage()
+    public function index()
     {
-        return Inertia::render('PartFour');
+        return Inertia::render('PartTwo');
     }
 
     public function storeResourceICTStruct(Request $request)
@@ -20,24 +20,27 @@ class ResourceRequirementsController extends Controller
             'required' => 'This field is required.',
         ];
         Validator::make($request->all(), [
-            'exist_ict_diagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'proposed_ict_diagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'placement_ict_diagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ict_struct_desc' => 'required',
-            'proposed_ict_desc' => 'required',
-            'placement_ict_desc' => 'required',
+            'ssp_ntwrklayout' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'ssp_ict_orgchart' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'ssp_ict_orgplcmnt' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'ssp_isdiagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
+            'ssp_mssn_critical' => 'required',
+            'ssp_ofc_automation' => 'required',
+            'ssp_web_presence' => 'required',
         ], $messages)->validate();
 
         if (auth()->id()) {
             $user = new ResourceOrganizationalStructure();
-            $user->exist_ict_diagram = $request->file('exist_ict_diagram')->getClientOriginalName();
-            $user->proposed_ict_diagram = $request->file('proposed_ict_diagram')->getClientOriginalName();
-            $user->placement_ict_diagram = $request->file('placement_ict_diagram')->getClientOriginalName();
-            $user->ict_struct_desc = $request->ict_struct_desc;
-            $user->proposed_ict_desc = $request->proposed_ict_desc;
-            $user->placement_ict_desc = $request->placement_ict_desc;
+            $user->ssp_agn_id = auth()->user()->usr_agn_id;
+            $user->ssp_ntwrklayout = $request->ssp_ntwrklayout;
+            $user->ssp_ict_orgchart = $request->ssp_ict_orgchart;
+            $user->ssp_ict_orgplcmnt = $request->ssp_ict_orgplcmnt;
+            $user->ssp_isdiagram = $request->ssp_isdiagram;
+            $user->ssp_mssn_critical = $request->ssp_mssn_critical;
+            $user->ssp_ofc_automation = $request->ssp_ofc_automation;
+            $user->ssp_web_presence = $request->ssp_web_presence;            
             $user->save();
-            return redirect('/part-four')->with('message', 'Successfully added.');
+            return redirect('/part-two')->with('message', 'Successfully added.');
         }
     }
 
