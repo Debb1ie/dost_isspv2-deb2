@@ -1,527 +1,424 @@
 <template>
-    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
+    <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <form @submit.prevent="submit">
+            <!-- Human resource -->
+            <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
+                <p class="font-bold text-black card-title mt-4 ml-5">
+                    Human Resources
+                    <hr class="title-hr" />
+                </p>
+                <p class="note-lbl mt-4 ml-5">
+                    Indicate the total number of employees including those on part-time or full-time basis, regular, contractual, and casual employees and those assigned to regional/extension, provincial, and other offices.
+                </p>
+                <div class="flex justify-center py-5 px-5">
+                    <!-- table -->
+                    <table class="w-full border-2 border-collapse border-gray-300">
+                        <thead class="border mx-5 text-white bg-sidebar">
+                            <!-- columns (head) -->
+                            <tr class="border mx-5 p-3 text-white">
+                                <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
+                                    <b>DOST REGIONAL OFFICE NO. II</b>
+                                </td>
+                                <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
+                                    <b>MALE</b>
+                                </td>
+                                <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
+                                    <b>FEMALE</b>
+                                </td>
+                                <td class="mx-5 p-3 text-center text-white">
+                                    <b>TOTAL</b>
+                                </td>
+                            </tr>
+                        </thead>
 
-            <!-- human resource -->
-            <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
-                <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <tbody>
+                            <!-- For the input fields -->
+                            <tr>
+                                <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
+                                    FILLED-UP PLANTILLA POSITIONS
+                                </td>
 
-                    <!-- shadow inside -->
-                    <div class="bg-gradient-to-b from-gray-300 to-transparent h-2 w-full rounded-2xl"></div>
+                                <!-- Male Filled Up Input -->
+                                <td class="text-center w-1/6 border-gray-300 border-2">
+                                    <input type="number"
+                                        min="0" @input="onInputChange" v-model="formOrgStructure.male_filled_up"
+                                        class="male-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        placeholder="Number of Employees">
+                                </td>
 
-                    <p class="font-bold text-blue text-lg pt-5 pb-1 px-5 ">
-                        HUMAN RESOURCE
-                    </p>
+                                <!-- Female Filled Up Input -->
+                                <td class="text-center w-1/6 border-gray-300 border-2">
+                                    <input type="number"
+                                        min="0" @input="onInputChange"
+                                        v-model="formOrgStructure.female_filled_up"
+                                        class="female-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        placeholder="Number of Employees">
+                                </td>
 
-                    <div class="bg-white text-sm">
-                        <i>
-                            <p class="py-3 px-5 text-sm py-3 px-3.5 p-3">
-                                Indicate the total number of employees including those
-                                on part-time or full-time basis, regular, contractual,
-                                and casual employees and those assigned to
-                                regional/extension, provincial, and other offices.
-                            </p>
-                        </i>
-                        <div class="flex justify-center py-5 px-5">
-                            <!-- table -->
-                            <table class="w-full border-2 border-collapse border-gray-300">
-                                <thead class="border mx-5 text-white bg-sidebar">
-                                    <!-- columns (head) -->
-                                    <tr class="border mx-5 p-3 text-white">
-                                        <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
-                                            <b>DOST REGIONAL OFFICE NO. II</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
-                                            <b>MALE</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
-                                            <b>FEMALE</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-white">
-                                            <b>TOTAL</b>
-                                        </td>
-                                    </tr>
-                                </thead>
+                                <!-- total filled up -->
+                                <td id="total-filled-up"
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
+                                </td>
+                            </tr>
 
-                                <tbody>
-                                    <!-- For the input fields -->
-                                    <tr>
-                                        <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
-                                            FILLED-UP PLANTILLA POSITIONS
-                                        </td>
+                            <tr>
+                                <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
+                                    CONTRACTUAL
+                                </td>
+                                <!-- Male Contractual Input -->
+                                <td class="text-center w-1/6 border-gray-300 border-2">
+                                    <input type="number"
+                                        min="0" @input="onInputChange"
+                                        v-model="formOrgStructure.male_contractual"
+                                        class="male-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        placeholder="Number of Employees">
+                                </td>
 
-                                        <!-- Male Filled Up Input -->
-                                        <td class="text-center w-1/6 border-gray-300 border-2"><input type="number"
-                                                min="0" @input="onInputChange" v-model="formOrgStructure.male_filled_up"
-                                                class="male-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                                placeholder="Number of Employees"></td>
+                                <!-- Female Contractual Input -->
+                                <td class="text-center w-1/6 border-gray-300 border-2">
+                                    <input type="number"
+                                        min="0" @input="onInputChange"
+                                        v-model="formOrgStructure.female_contractual"
+                                        class="female-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        placeholder="Number of Employees">
+                                </td>
 
-                                        <!-- Female Filled Up Input -->
-                                        <td class="text-center w-1/6 border-gray-300 border-2"><input type="number"
-                                                min="0" @input="onInputChange"
-                                                v-model="formOrgStructure.female_filled_up"
-                                                class="female-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                                placeholder="Number of Employees"></td>
+                                <!-- total contractual -->
+                                <td id="total-contractual"
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
+                                </td>
+                            </tr>
 
-                                        <!-- total filled up -->
-                                        <td id="total-filled-up"
-                                            class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
-                                        </td>
-                                    </tr>
+                            <tr>
+                                <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
+                                    NON-PERMANENT
+                                </td>
+                                <!-- Male NonPermanent Input -->
+                                <td class="text-center w-1/6 border-gray-300 border-2">
+                                    <input type="number"
+                                        min="0" @input="onInputChange"
+                                        v-model="formOrgStructure.male_non_permanent"
+                                        class="male-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        placeholder="Number of Employees">
+                                </td>
 
-                                    <tr>
-                                        <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
-                                            CONTRACTUAL
-                                        </td>
-                                        <!-- Male Contractual Input -->
-                                        <td class="text-center w-1/6 border-gray-300 border-2"><input type="number"
-                                                min="0" @input="onInputChange"
-                                                v-model="formOrgStructure.male_contractual"
-                                                class="male-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                                placeholder="Number of Employees"></td>
+                                <!-- Female Filled Up Input -->
+                                <td class="text-center w-1/6 border-gray-300 border-2">
+                                    <input type="number"
+                                        min="0" @input="onInputChange"
+                                        v-model="formOrgStructure.female_non_permanent"
+                                        class="female-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        placeholder="Number of Employees">
+                                </td>
 
-                                        <!-- Female Contractual Input -->
-                                        <td class="text-center w-1/6 border-gray-300 border-2"><input type="number"
-                                                min="0" @input="onInputChange"
-                                                v-model="formOrgStructure.female_contractual"
-                                                class="female-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                                placeholder="Number of Employees"></td>
-
-                                        <!-- total contractual -->
-                                        <td id="total-contractual"
-                                            class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
-                                            NON-PERMANENT
-                                        </td>
-                                        <!-- Male NonPermanent Input -->
-                                        <td class="text-center w-1/6 border-gray-300 border-2"><input type="number"
-                                                min="0" @input="onInputChange"
-                                                v-model="formOrgStructure.male_non_permanent"
-                                                class="male-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                                placeholder="Number of Employees"></td>
-
-                                        <!-- Female Filled Up Input -->
-                                        <td class="text-center w-1/6 border-gray-300 border-2"><input type="number"
-                                                min="0" @input="onInputChange"
-                                                v-model="formOrgStructure.female_non_permanent"
-                                                class="female-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                                placeholder="Number of Employees"></td>
-
-                                        <!-- total non-permanent -->
-                                        <td id="total-non-permanent"
-                                            class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="bg-sidebar border-2 py-3 px-5 text-white font-bold">
-                                            TOTAL NUMBER OF EMPLOYEES
-                                        </td>
-                                        <!-- total male -->
-                                        <td id="total-male"
-                                            class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-r-2 border-b-2">
-                                        </td>
-                                        <!-- total female -->
-                                        <td id="total-female"
-                                            class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-r-2 border-b-2">
-                                        </td>
-                                        <!-- total overall -->
-                                        <td id="total-employees"
-                                            class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                <!-- total non-permanent -->
+                                <td id="total-non-permanent"
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="bg-sidebar border-2 py-3 px-5 text-white font-bold">
+                                    TOTAL NUMBER OF EMPLOYEES
+                                </td>
+                                <!-- total male -->
+                                <td id="total-male"
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-r-2 border-b-2">
+                                </td>
+                                <!-- total female -->
+                                <td id="total-female"
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-r-2 border-b-2">
+                                </td>
+                                <!-- total overall -->
+                                <td id="total-employees"
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-            </div>
-
-            <!-- current annual ict budget -->
-            <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
-                <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                    <!-- Shadow inside -->
-                    <div class="bg-gradient-to-b from-gray-300 to-transparent h-2 w-full rounded-2xl"></div>
-
-                    <div class="flex items-center justify-between">
-
-                        <!-- Text -->
-                        <p class="font-bold text-blue text-lg pt-5 pb-1 px-5">
-                            CURRENT ANNUAL ICT BUDGET
-                        </p>
-
-                        <!-- Button -->
-                        <button @click="addRowBudget(index)"
-                            class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-xl">
-                            <font-awesome-icon icon="fa-solid fa-plus pr" style="color: #ffffff" /> Add New
-                        </button>
-                    </div>
-
+                <div class="mb-6"></div>
+            </div>  
+            <!-- Current Annual ICT Budget -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                  Current Annual ICT Budget
+                    <hr class="title-hr" />
+                </p>
+                <p class="note-lbl mt-5 ml-5">
+                    Indicate the Total Annual ICT Budget for the current fiscal year. Other possible sources of funds should be indicated separately.
+                </p>
+                <div v-for="(item, index) in budget" :key="index" class="mt-3">
                     <div class="bg-white text-sm">
-                        <i>
-                            <p class="py-3 px-5 text-sm py-3 px-3.5 p-3">
-                                Indicate the Total Annual ICT Budget for the current
-                                fiscal year. Other possible sources of funds should be
-                                indicated separately.
-                            </p>
-                        </i>
-                    </div>
-                    <div v-for="(item, index) in budget" :key="index">
-                        <div class="bg-white text-sm">
-                            <div class="flex justify-left px-5 gap-5 py-5">
-                                <!-- source fund  -->
-                                <div class="flex-grow">
-                                    <span class="flex flex-row gap-2">
-                                        <InputLabel for="status" value="Source Fund " />
-                                        <span class="text-red-700">*</span>
-                                    </span>
-
-                                    <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund"
-                                        class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                                        <option value="GAA"> General Appropriations Act (GAA) </option>
-                                        <option value="GIA"> Grants-In-Aid (GIA) </option>
-                                        <option value="OTH"> Others </option>
-                                    </select>
-                                </div>
-                                <p v-if="errors.budget_src_fund" class="text-red-500 text-xs text-error">{{
-            errors.budget_src_fund[0] }}</p>
-
-                                <!-- amount -->
-                                <div class="flex-grow">
-                                    <span class="flex flex-row gap-2">
-                                        <InputLabel for="amount" value="Amount(P)" />
-                                        <span class="text-red-700">*</span>
-                                    </span>
-                                    <TextInput v-model="item.budget_amount"
-                                        class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full"
-                                        id="budget_amount" type="number" min="0" />
-                                    <p v-if="errors.budget_amount" class="text-red-500 text-xs text-error">{{
-            errors.budget_amount[0] }}</p>
-                                </div>
-
-                                <button>
-                                    <font-awesome-icon icon="fa-solid fa-trash" class="mt-6" style="color: #0B6687"
-                                        @click="removeRow(index)" />
-                                </button>
+                        <div class="flex justify-left px-5 gap-5 py-1">
+                            <!-- source fund  -->
+                            <div class="flex-grow">
+                                <span class="flex flex-row label-text">Source of Funds
+                                 &nbsp;<span class="text-red-500">*</span></span>
+                                <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund"
+                                    class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md">
+                                    <option value="1"> General Appropriations Act (GAA) </option>
+                                    <option value="2"> Grants-In-Aid (GIA) </option>
+                                    <option value="3"> Others </option>
+                                </select>
+                                <p v-if="errors[`budget.${index}.budget_src_fund`]" class="text-red-500 text-sm mt-1 text-error">
+                                    {{ errors[`budget.${index}.budget_src_fund`][0] }} </p>
+                                <!-- <p v-if="errors.budget_src_fund" class="text-red-500 text-sm mt-1 text-error">{{errors.budget_src_fund[0] }}</p> -->
+                            </div>
+                            <!-- amount -->
+                            <div class="flex-grow">
+                                <span class="flex flex-row label-text">Amount
+                                 &nbsp;<span class="text-red-500">*</span></span>
+                                <TextInput v-model="item.budget_amount"
+                                    class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full no-stepper rounded-md"
+                                    id="budget_amount" type="number" min="0" placeholder="Amount in Peso (₱)" />
+                                <!-- <p v-if="errors.budget_amount" class="text-red-500 text-sm mt-1 text-error">{{errors.budget_amount[0] }}</p> -->
+                                <p v-if="errors[`budget.${index}.budget_amount`]" class="text-red-500 text-sm mt-1 text-error">
+                                    {{ errors[`budget.${index}.budget_amount`][0] }} </p>
+                            </div>
+                            <!-- Button add and minus -->
+                            <div class="mt-4" v-if="index === 0">
+                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl" style="color: #0B6687"
+                                    @click="addRowBudget(index)" />
+                            </div>
+                            <div class="mt-4" v-if="index > 0">
+                                <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl" style="color: #0B6687"
+                                    @click="removeRow(index)" />
                             </div>
                         </div>
                     </div>
                 </div>
+                <div class="mb-6"></div>
             </div>
-
-            <!-- present ict situation -->
-            <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
-                <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                    <!-- shadow inside -->
-                    <div class="bg-gradient-to-b from-gray-300 to-transparent h-2 w-full rounded-2xl"></div>
-
-                    <p class="font-bold text-blue text-lg pt-5 pb-1 px-5 ">
-                        PRESENT ICT SITUATION (STRATEGIC CHALLENGES)
-                    </p>
-
-                    <div class="bg-white text-sm">
-                        <i>
-                            <p class="py-3 px-5 text-sm py-3 px-3.5 p-3">
-                                Briefly describe in narrative form the current level of computerization of the agency in
-                                terms of <strong>(1) mission critical/ frontline services, (2) office
-                                    automation,</strong> and <strong>(3) web
-                                    presence.</strong> Agency should be able to assess the ectent of ICT use within the
-                                organization,
-                                indicate percentage (5) of computer literacy and computer ratio. The narrative
-                                descrription presents the macro view of business operations and ICT situation (e.g.
-                                inter-agency applications, interoperability, standards, etc.)
-                            </p>
-                        </i>
-                    </div>
-
-                    <!-- text editor -->
-                    <div class="px-5 static">
-
-                        <!-- <TextEditor class="" /> -->
-
-                        <TextAreaInput id="present_ict_situation" class="w-full" />
-                    </div>
+            <!-- Present ICT Situation -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                    Present ICT Situation (Strategic Challenges)
+                    <hr class="title-hr" />
+                </p>
+                <p class="note-lbl mt-5 ml-5">
+                    Briefly describe in narrative form the current level of computerization of the agency in terms of: <b>(1) mission critical/frontline services</b>, 
+                    <b>(2) office automation</b>, and <b>(3) web presence</b>. Agency should be able to assess the extent of ICT use with-
+                    in the organization, indicate percentage (%) of computer literacy, and computer ratio/density. The narrative description presents the macro 
+                    view of business operations and ICT situation e.g inter-agency applications, interoperability, standards, etc.
+                </p>
+                <!-- text editor -->
+                <div class="px-5 static mt-4">
+                    <TextEditor v-model="formOrgStructure.present_ict_situation" @input="clearError('present_ict_situation','frm')" class="w-full" id="present_ict_situation" ></TextEditor>    
+                    <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
-            </div>
-
-
-            <!-- strategic concerns for ICT use -->
-            <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
-                <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                    <!-- shadow inside -->
-                    <div class="bg-gradient-to-b from-gray-300 to-transparent h-2 w-full rounded-2xl"></div>
-
-                    <div class="flex items-center justify-between">
-
-                        <!-- Text -->
-                        <p class="font-bold text-blue text-lg pt-5 pb-1 px-5">
-                            STRATEGIC CONCERNS FOR ICT USE
-                        </p>
-
-                        <!-- Button -->
-                        <button @click="openModal(true)" type="submit"
-                            class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-xl">
-                            <font-awesome-icon icon="fa-solid fa-plus pr" style="color: #ffffff" /> Add New
+                <div class="mb-8"></div>
+            </div>  
+             <!-- Strategic Concerns for ICt Use -->
+             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <div class="flex items-center justify-between">
+                    <!-- Text -->
+                    <p class="font-bold text-black card-title mt-5 ml-5">
+                        Strategic Concerns for ICT Use
+                    </p>
+                    <!-- Button -->
+                    <div class="flex items-center">
+                        <!-- Input Box -->
+                        <input @input="triggerSearch('is')" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
+                        <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                            <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
-
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-center py-5 px-5">
-                            <!-- table -->
-                            <table class="w-full border-2 border-collapse border-gray-300">
-                                <thead class="border mx-5 bg-container">
-                                    <!-- columns (head) -->
-                                    <tr class="border mx-5 p-3 text-white">
-                                        <td class="mx-5 pl-5 text-center text-black border-r-2 border-white"
-                                            style="width: 250px ">
-                                            <b>MAJOR FINAL OUTPUT (MFO)</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-black border-r-2 border-white"
-                                            style="width: 250px ">
-                                            <b>CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-black border-r-2 border-white"
-                                            style="width: 250px">
-                                            <b>PROBLEMS</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-black" style="width: 250px">
-                                            <b>INTENDED USE OF ICT</b>
-                                        </td>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <tr>
-                                        <td class="bg-white border-2 py-3 px-5 text text-center">
-                                            sample
-                                        </td>
-                                        <td class="py-3 px-5 text-center align-text-top border-2">
-
-                                        </td>
-                                        <td class="py-3 px-5 text-center align-text-top border-2">
-
-                                        </td>
-                                        <td class="py-3 px-5 text-center align-text-top border-2">
-
-                                        </td>
-                                    </tr>
-
-                                    <template v-for="(rows, input) in groupedRows" :key="input">
-                                        <tr class="border mx-5 py-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200"
-                                            @click="displayId(rows)">
-                                            <td class="px-4 border-gray-300 border-r-2">
-                                                {{ input }}
-                                            </td>
-                                            <td class="px-4 border-gray-300 border-r-2"
-                                                v-if="hasStratConcernType(rows, 'critical')">
-                                                <ul>
-                                                    <li v-for="row in getRowsByStratConcernType(rows, 'critical')"
-                                                        :key="row.id">
-                                                        <p>{{ row.description }}</p>
-                                                    </li>
-                                                </ul>
-                                            </td>
-                                            <td class="px-4 border-gray-300 border-r-2" v-else>
-                                                -
-                                            </td>
-                                            <td class="px-4 border-gray-300 border-r-2"
-                                                v-if="hasStratConcernType(rows, 'problem')">
-                                                <ul>
-                                                    <li v-for="row in getRowsByStratConcernType(rows, 'problem')"
-                                                        :key="row.id">
-                                                        <p>&bull;{{ row.description }}</p>
-                                                    </li>
-                                                </ul>
-                                            </td>
-                                            <td class="px-4 border-gray-300 border-r-2" v-else>
-                                                -
-                                            </td>
-                                            <td class="px-4 border-gray-300 border-r-2"
-                                                v-if="hasStratConcernType(rows, 'intended')">
-                                                <ul>
-                                                    <li v-for="row in getRowsByStratConcernType(rows, 'intended')"
-                                                        :key="row.id">
-                                                        <p>&bull;{{ row.description }}</p>
-                                                    </li>
-                                                </ul>
-                                            </td>
-                                            <td class="px-4" v-else>-</td>
-
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
                 </div>
-            </div>
+                <hr class="title-hr ml-5" style="margin-top:-6px" />
+                <table class="w-full border-2 border-collapse border-gray-300 mt-6">
+                    <thead class="border bg-container">
+                        <!-- columns (head) -->
+                        <tr class="border mx-5 p-3 text-white">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('db', 'db_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
+                                </div>
+                            </td>
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
+                            </td>
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                PROBLEMS
+                            </td>
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                INTENDED USE OF ICT
+                            </td>
+                        </tr>
+                    </thead>
+                    <!-- <tbody class="text-sm">
+                        <tr v-for="row in filteredAndPaginatedData" :key="row.db_id"
+                            class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200">
+                            <td class="border px-4 py-2">
+                                {{ row.db_name }}
+                            </td>
+                            <td class="border px-4 py-2">
+                                <ul>
+                                    <li class="li-blt" v-for="item in row.db_infosys.split('|')">{{ item }}</li>
+                                </ul>
+                            </td>
+                            <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
+                            <td class="border px-4 py-2">{{ row.db_owner }}</td>
+                        </tr>
+                    </tbody> -->
+                </table>
+                <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
+                <div class="mt-4 flex justify-between p-5">
+                    <p class="text-center ml-4">
+                        Showing
+                        {{
+                        Math.min(
+                            paginatedData.length,
+                            pageSize * (currentPage - 1) + 1
+                        )
+                    }}
+                        to
+                        {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
+                        {{ paginatedData.length }} entries
+                    </p>
+                    <nav>
+                        <ul class="pagination">
+                            <div class="flex justify-end px-6">
+                                <li class="page-item" :class="{ disabled: currentPage === 1 }">
+                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                        @click="prevPage">Previous</a>
+                                </li>
+                                <li class="page-item" v-for="pageNumber in totalPages" :key="pageNumber"
+                                    :class="{ active: pageNumber === currentPage }">
+                                    <a class="page-link bg-container text-black  p-2 border-black border cursor-pointer"
+                                        @click="changePage(pageNumber)">{{ pageNumber }}</a>
+                                </li>
+                                <li class="page-item" :class="{ disabled: currentPage === totalPages }">
+                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                        @click="nextPage()">Next</a>
+                                </li>
+                            </div>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="mb-6"></div>
+            </div>  
 
-
-            <div class="flex flex-row justify-end">
-
-                <!-- Cancel button -->
-                <button type="button"
-                    class="inline-flex items-center px-10 py-3 mb-5 ml-5 mr-2 bg-container border border-transparent rounded-xl font-semibold text-sm text-black capitalize tracking-widest hover:bg-white focus:bg-white active:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    @click="">
-                    Cancel
-                </button>
-
-                <!-- Save button -->
-                <button type="button"
-                    class="inline-flex items-center px-10 py-3 mb-5 ml-5 mr-5 bg-white border border-transparent rounded-xl font-semibold text-sm text-black capitalize tracking-widest hover:bg-teal-100 focus:bg-white active:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    @click="saveOrgStructure">
-                    Saves
-                </button>
-
+            <div class="flex flex-row justify-end mt-12">
+                <div class="flex flex-row gap-3">
+                    <!-- Cancel button -->
+                    <button type="button"
+                        class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
+                        @click=" cancel(); ">
+                        Cancel
+                    </button>
+                    <!-- Save button -->
+                    <button type="button"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        @click="saveOrgStructure(budget)">
+                        Save
+                    </button>
+                </div>
             </div>
         </form>
 
         <!-- modal -->
         <Modal :show="isOpen">
-            <div class="border rounded-xl p-5">
+            <div class="rounded-pnl sm\:max-w-4xl">
                 <div>
-                    <div class="mb-1">
-                        <p
-                            class="font-bold text-xl bg-white rounded-t-md text-black px-5 pt-5 pb-3 flex justify-between">
+                    <div>
+                        <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             Strategic Concerns for ICT Use
                             <button @click="closeModal()">
                                 <div>
-                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full" />
+                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
+                                        style="color: #000" />
                                 </div>
                             </button>
                         </p>
-                        <hr class="border-gray-400 border-3 rounded-xl mx-5 ">
                     </div>
-                    <p class="bg-white text-sm py-5 px-5 pb-2 flex justify-evenly">
-                        Fill-in Instructions:<br />
-                        - List each MFO which can be enhanced or facilitated
-                        by the adoption of ICT in case the MFO approved by
-                        DBM is too broad, please cite the specific product
-                        or service under each MFO that can be enhanced or
-                        facilitated through ICT. <br />
-                        - Describe the actual business operations/activities
-                        performed by the organization in relation to Item
-                        #1.<br />
-                        - Refer to the barriers/obstacles that hinder or
-                        cause delay in the performance of the business
-                        operations/activities identified in Item #2.<br />
-                        - Indicate the intended ICT solution to address the
-                        problems cited in Item #3.
-                    </p>
                 </div>
-                <div class="text-gray-700">
-                    <form @submit.prevent="onSubmit">
-                        <div class="">
-                            <div class="m-5">
-                                <p class="font-bold">
-                                    Major Final Output
-                                    <span class="text-red-700">*</span>
-                                </p>
-                                <div class="mt-2">
-                                    <select class="w-full" id="major_final_input" v-model="major">
-                                        <!-- <option v-for="row in major_final_input" :key="row.id"
-                                            :value="row.majorDescription">
-                                            {{ row.majorDescription }}
-                                        </option> -->
-                                        
-                                        <option v-for="row in major_final_input" :key="row.id" :value="row.majorDescription">
-                                            option 1
-                                        </option>
-                                    </select>
-                                </div>
+                <div class="m-3 text-gray-700">
+                    <form @submit.prevent="submit">
+                        <div class="border-b border-gray-400"></div>
+                        <p class="note-lbl m-5">
+                            <ul>
+                                <li class="li-blt">List each MFO which can be enhanced or facilitated by the adoption of ICT. If the MFO approved by DBM is too broad, please cite the specific product or service under each MFO that can be enhanced or facilitated through ICT.</li>
+                                <li class="li-blt">Describe the actual business operations/activities performed by the organization in relation to MFO.</li>
+                                <li class="li-blt">Refer to the barriers/obstacles that hinder or cause delay in the performance of the business operations/activities identified.</li>
+                                <li class="li-blt">Indicate the intended ICT solution to address the problems cited.</li>
+                            </ul>
+                        </p>
+                        <div class="mt-6 mx-5">
+                            <span class="flex flex-row label-text">Major Final Output (MFO) / Organizational Outcome
+                                &nbsp;<span class="text-red-500">*</span></span>
+                                <v-select taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="major_final_input" v-model="major_final_input" :options="MFOsArray"
+                                    label="mfo_desc" placeholder="Select MFO"></v-select>
+                                <p v-if="errors_mod.major_final_input" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_input[0] }}</p>
+                        </div>
+                        <div class="mt-6 mx-5">
+                            <span class="flex flex-row label-text">Critical Management / Operating / Business Systems
+                                &nbsp;<span class="text-red-500">*</span></span>
+                            <TextAreaInput id="critical_mngt" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
+                                v-model="critical_mngt" @input="clearError('critical_mngt','mod')"/>
+                                <p v-if="errors_mod.critical_mngt" class="text-red-500 text-sm text-error">{{ errors_mod.critical_mngt[0] }}</p>
+                        </div>
+                        <div v-for="(item, index) in ict_use" :key="index" class="mt-6 mx-5 flex justify-left gap-4 py-1 items-center">
+                            <!-- problems  -->
+                            <div class="flex-grow">
+                                <span class="flex flex-row label-text">Problems
+                                 &nbsp;<span class="text-red-500">*</span></span>
+                                 <TextAreaInput id="problem" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
+                                    v-model="item.problem" @input="clearError('problem','mod')"/>
+                                    <p v-if="errors_mod[`ict_use.${index}.problem`]" class="text-red-500 text-sm mt-1 text-error">
+                                    {{ errors_mod[`ict_use.${index}.problem`][0] }} </p>
                             </div>
-
-                            <!-- Critical Management / Operating / Business Systems  -->
-                            <div class="m-5">
-                                <p class="font-bold">
-                                    Critical Management / Operating / Business
-                                    Systems
-                                    <span class="text-red-700">*</span>
-                                </p>
-                                <div v-for="(item, index) in critical" :key="item" id="critical"
-                                    class="mt-2 flex justify-between">
-                                    <input type="hidden" id="stratType" class="form-control" :value="critical" />
-                                    <TextAreaInput type="text" class="critical my-1 block w-full pr-5 bg-white" required
-                                        v-model="item.critical" />
-                                </div>
+                            <!-- intended use -->
+                            <div class="flex-grow">
+                                <span class="flex flex-row label-text">Intended Use of ICT
+                                 &nbsp;<span class="text-red-500">*</span></span>
+                                 <TextAreaInput id="intended" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
+                                    v-model="item.intended" @input="clearError('intended','mod')"/>
+                                    <p v-if="errors_mod[`ict_use.${index}.intended`]" class="text-red-500 text-sm mt-1 text-error">
+                                    {{ errors_mod[`ict_use.${index}.intended`][0] }} </p>
                             </div>
-
-                            <!-- intended use of ict -->
-                            <div class="m-5">
-                                <p class="font-bold">
-                                    Intended Use of ICT
-                                    <span class="text-red-700">*</span>
-                                </p>
-                                <div v-for="(item, index) in intended" :key="item" class="mt-2 flex justify-between">
-                                    <input type="hidden" id="stratType" class="form-control" :value="intended" />
-                                    <select class="w-full" id="intended" v-model="item.intended">
-                                        <option v-for="row in intended" :key="row.id" :value="row.intended">
-                                            {{ row.intended }}
-                                        </option>
-                                        <option v-for="row in intended" :key="row.id" :value="row.intended">
-                                            option 1
-                                        </option>
-                                    </select>
-                                    <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl ml-5"
-                                            style="color: #0B6687" @click="addRowIntended" />
-                                    </button>
+                            <!-- Button add and minus -->
+                            <div class="flex flex-col justify-center">
+                                <div v-if="index === 0">
+                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl" style="color: #0B6687" @click="addICT_Use(index)" />
                                 </div>
-                            </div>
-
-                            <!-- problems -->
-                            <div class="m-5">
-                                <p class="font-bold">
-                                    Problems <span class="text-red-700">*</span>
-                                </p>
-                                <div v-for="(item, index) in problem" :key="item" class="mt-2 flex justify-between">
-                                    <TextAreaInput type="text" class="problem my-1 block w-full" required
-                                        v-model="item.problem" />
-                                    <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl ml-5"
-                                            style="color: #0B6687" @click="addRowProblems" />
-                                    </button>
+                                <div v-if="index > 0">
+                                    <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl" style="color: #0B6687" @click="removeICT_Use(index)" />
                                 </div>
                             </div>
                         </div>
-
-                        <hr class="border-gray-400 border-3 rounded-xl my-4 mx-5 ">
-
-                        <!-- modal save and update buttons -->
-                        <div class="mt-5 flex flex-row justify-end">
-                            <div class="flex flex-row gap-3">
-                                <SecondaryButton @click="closeModal()" class="border border-sidebar rounded-xl px-10">
-                                    Cancel</SecondaryButton>
-                                <PrimaryButton type="submit" class="bg-sidebar border rounded-xl px-10 ml-0 mr-0"
-                                    wire:click.prevent="storeMajorInput(); storeCriticalManagement(); storeProblem();storeIntended()"
-                                    @click="save(major, critical, problem, intended)">
+                        <div class="border-b border-gray-400 mt-8"></div>
+                        <!-- save and update button -->
+                        <div class="mt-8 flex flex-row justify-end">
+                            <div class="flex flex-row gap-2" v-show="!editMode">
+                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveStratConcerns">
                                     Save
                                 </PrimaryButton>
                             </div>
-                            <div class="flex flex-row gap-3" v-show="editMode">
-                                <SecondaryButton @click="closeModal()" class="border border-sidebar rounded-xl px-10">
-                                    Cancel</SecondaryButton>
-                                <PrimaryButton type="submit" class="bg-sidebar border rounded-xl px-10 ml-0 mr-0"
-                                    wire:click.prevent="storeMajorInput(); storeCriticalManagement(); storeProblem();storeIntended()"
-                                    @click="update(major, critical, problem, intended, updates)">
+                            <div class="flex flex-row gap-2" v-show="editMode">
+                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveStratConcerns">
                                     Update
                                 </PrimaryButton>
                             </div>
                         </div>
                     </form>
-                </div>
+                </div>  
             </div>
         </Modal>
     </div>
 </template>
-
+<style>
+@import "vue-select/dist/vue-select.css";
+</style>
 <script>
 import { reactive } from "vue";
 import InputLabel from "../InputLabel.vue";
@@ -533,6 +430,7 @@ import TextEditor from "../TextEditor.vue";
 import Modal from "../Modal.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
+import VueSelect from "vue-select";
 
 export default {
     components: {
@@ -543,55 +441,44 @@ export default {
         TextInput,
         TextEditor,
         Modal,
+        'v-select': VueSelect,
     },
     props: ["data", "errors", "title"],
     data() {
         return {
-
+            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
             // modal
             isOpen: false,
             editMode: false,
-
-            // strat concerns
-            major_final_input: [],
-            critical: [],
-            problem: [],
-            intended: [],
-            major: "",
-
-            addRowIntended: () => {
-                this.intended.push({ intended: "" });
-            },
-
-            addRowProblems: () => {
-                this.problem.push({ problem: "" });
-            },
-
-            // pagination
-            tableData: [],
-            pageSize: 10, // Number of rows per page
-            currentPage: 1, // Current page number
-
             formOrgStructure: {
-                male_filled_up: null,
-                female_filled_up: null,
-                male_contractual: null,
-                female_contractual: null,
-                male_non_permanent: null,
-                female_non_permanent: null,
+                male_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_male !== null ? this.$page.props.get_strat.ssp_prmnt_male : null,
+                female_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_female !== null ? this.$page.props.get_strat.ssp_prmnt_female : null,
+                male_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_male !== null ? this.$page.props.get_strat.ssp_cos_male : null,
+                female_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_female !== null ? this.$page.props.get_strat.ssp_cos_female : null,
+                male_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_male !== null ? this.$page.props.get_strat.ssp_nprmnt_male : null,
+                female_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_female !== null ? this.$page.props.get_strat.ssp_nprmnt_female : null,
+                present_ict_situation: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_situation !== null ? this.$page.props.get_strat.ssp_ict_situation : '',
             },
-
-            // budget: [
-            //     { budget_src_fund: "", budget_amount: "" }
-            // ],
-
+            //strat concerns modal
+            major_final_input: "",
+            critical_mngt: "",
+            //pagination
+            tableData: [],
+            pageSize: 10, 
+            currentPage: 1, 
+            showNoRecord: false,
+            sortBy: '', 
+            showSearchInput: false,
+            searchInput: '',
+            sortDir: 'asc',
             errors: {},
-
+            errors_mod: {},
+            MFOsArray: []
         };
     },
 
     setup() {
-
+        //Current Annual ICT Budget
         const budget = reactive([{ budget_src_fund: "", budget_amount: "" }]);
 
         const addRowBudget = () => {
@@ -602,25 +489,28 @@ export default {
                 budget.splice(index, 1);
             }
         };
+        //Strategic Concerns
+        const ict_use = reactive([{ problem: "", intended: "" }]);
+
+        const addICT_Use = () => {
+            ict_use.push({ problem: "", intended: "" });
+        };
+        const removeICT_Use = (index) => {
+            if (ict_use.length > 1) {
+                ict_use.splice(index, 1);
+            }
+        };
         return {
             budget,
+            ict_use,
             addRowBudget,
             removeRow,
+            addICT_Use,
+            removeICT_Use
         };
     },
 
     computed: {
-        groupedRows() {
-            const grouped = {};
-            for (const row of this.tableData) {
-                if (!grouped[row.major_final_input]) {
-                    grouped[row.major_final_input] = [];
-                }
-                grouped[row.major_final_input].push(row);
-            }
-            return grouped;
-        },
-
         totalPages() {
             return Math.ceil(this.tableData.length / this.pageSize);
         },
@@ -632,23 +522,54 @@ export default {
     },
 
     methods: {
-
-        submit() {
-            this.saveOrgStructure();
+        changePage(pageNumber) {
+            this.currentPage = pageNumber;
         },
-
-        getMajorInput: function () {
-            axios
-                .get("http://127.0.0.1:8000/get-major")
-                .then((res) => {
-                    this.major_final_input = res.data;
-                })
-                .catch();
+        prevPage() {
+            if (this.currentPage > 1) {
+                this.currentPage--;
+            }
         },
-
+        nextPage(ttl_page) {
+            if (this.currentPage < ttl_page) {
+                this.currentPage++;
+            }
+        },
+        checkSelectedValue(value) {
+            if (value === null || value === '') {
+                this.errors_mod.major_final_input  = ['This field is required.'];
+            } else {
+                this.errors_mod.major_final_input  = [''];
+            }
+        },
+        triggerSearch(field) {
+            this.filteredData();
+            //this.showNoRecord = this.filteredData_prop().length === 0;
+        },
+        clearError(field, frm) {
+            if(frm == 'frm'){
+                // Check if the field is not empty
+                if (this.formOrgStructure[field]) {
+                    // Clear error for a specific field
+                    this.errors[field] = null;
+                } else {
+                    // If the field is empty, show the error message again
+                    this.errors[field] = ['This field is required.'];
+                }
+            }else{
+                // Check if the field is not empty
+                if (this.field) {
+                    // Clear error for a specific field
+                    this.errors_mod[field] = null;
+                } else {
+                    // If the field is empty, show the error message again
+                    this.errors_mod[field] = ['This field is required.'];
+                }
+            }  
+        },
         getStrategicConcerns: function () {
             axios
-                .get("http://127.0.0.1:8000/get-strategic-concerns")
+                .get("/get-strategic-concerns/" + this.ssp_id)
                 .then((res) => {
                     this.tableData = res.data;
                     //console.log(this.tableData);
@@ -664,14 +585,28 @@ export default {
             return rows.filter((row) => row.strat_concern_type === type);
         },
 
-        // save organizational structure
         async saveOrgStructure() {
             try {
-                const response = await axios.post('/store-org-struct', {
-                    formOrgStructure: this.formOrgStructure,
-                    budget: this.budget
+                const formData = new FormData();
+                for (const key in this.formOrgStructure) {
+                    formData.append(key, this.formOrgStructure[key]);  
                 }
-                );
+                // Append budget data
+                this.budget.forEach((budgetItem, index) => {
+                    for (const key in budgetItem) {
+                        if (budgetItem.hasOwnProperty(key)) {
+                            formData.append(`budget[${index}][${key}]`, budgetItem[key]);
+                        }
+                    }
+                });
+                //append ISSP ID
+                formData.append('ssp_id', this.ssp_id);
+                //const response = await axios.post('/store-is-strat', formData);
+                const response = await axios.post('/store-org-struct', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                });
                 console.log(response.data);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
@@ -703,7 +638,75 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
 
             }
+        },
+        async saveStratConcerns() {
+            try {
+                alert(this.major_final_input);
+                const formData = new FormData();
+                // Append ict use data
+                this.ict_use.forEach((ictItem, index) => {
+                    for (const key in ictItem) {
+                        if (ictItem.hasOwnProperty(key)) {
+                            formData.append(`ict_use[${index}][${key}]`, ictItem[key]);
+                        }
+                    }
+                });
+                //append ISSP ID and others
+                formData.append('ssp_id', this.ssp_id);
+                formData.append('major_final_input', this.major_final_input);
+                formData.append('critical_mngt', this.critical_mngt);
 
+                //const response = await axios.post('/store-is-strat', formData);
+                const response = await axios.post('/store-stratConcern', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                });
+                console.log(response.data);
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors_mod = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Saved Strategic Concerns for ICT Use.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                });
+                console.error('There was a problem with the fetch operation:', error);
+
+            }
+
+        },
+         //load database required list
+         async loadMFOs() {
+            try {
+                const response = await fetch("/get-mfos");
+                const mfos = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.MFOsArray = mfos.map(mfo => ({
+                    mfo_desc: mfo.mfo_desc
+                }));
+            } catch (error) {
+                console.error(error);
+            }
         },
 
         calculateTotals: function () {
@@ -802,11 +805,9 @@ export default {
         // modal
         openModal: function () {
             this.isOpen = true;
-            if (this.editMode == false) {
-                this.critical = reactive([{ critical: '' }]);
-                this.problem = reactive([{ problem: '' }]);
-                this.intended = reactive([{ intended: '' }]);
-            }
+            // if (this.editMode == false) {
+            //     this.ict_use = reactive([{ problem: '', intended: ''}]);
+            // }
         },
         editModal: function () {
             this.isOpen = true;
@@ -818,76 +819,55 @@ export default {
         },
 
         reset: function () {
-            this.formOrgStructure = {
-                male_filled_up: null,
-                female_filled_up: null,
-                male_contractual: null,
-                female_contractual: null,
-                male_non_permanent: null,
-                female_non_permanent: null,
-            };
-
-            this.major = {
-                major: "",
-            };
-            this.problem = reactive([{ problem: '' }]);
-            this.intended = reactive([{ intended: '' }]);
+            // this.formOrgStructure = {
+            //     male_filled_up: null,
+            //     female_filled_up: null,
+            //     male_contractual: null,
+            //     female_contractual: null,
+            //     male_non_permanent: null,
+            //     female_non_permanent: null,
+            // };
+            this.ict_use = reactive([{ problem: '', intended: '' }]);
+            //this.intended = reactive([{ intended: '' }]);
         },
 
-        save: function (major, critical, problem, intended) {
-            const data = {
-                major,
-                critical,
-                problem,
-                intended,
-            }
-            this.$inertia.post("store-stratConcern", data, {
-                onSuccess: () => {
-                    this.reset();
-                    this.editMode = false;
-                    this.closeModal();
-                    this.getStrategicConcerns();
-                },
-                onError: (err) => {
-                    console.log(err);
-                }
-            });
-        },
+        // edit: function (rows) {
+        //     this.problem = rows.filter(item => item.strat_concern_type === 'problem').map(item => ({ problem: item.description }));
+        //     this.intended = rows.filter(item => item.strat_concern_type === 'intended').map(item => ({ intended: item.description }));
+        //     this.editMode = true;
+        //     this.openModal(true);
+        // },
 
-        edit: function (rows) {
-            this.major = rows[0].major_final_input;
-            this.critical = rows.filter(item => item.strat_concern_type === 'critical').map(item => ({ critical: item.description }));
-            this.problem = rows.filter(item => item.strat_concern_type === 'problem').map(item => ({ problem: item.description }));
-            this.intended = rows.filter(item => item.strat_concern_type === 'intended').map(item => ({ intended: item.description }));
-            this.editMode = true;
-            this.openModal(true);
-        },
-
-        update: function (major, critical, problem, intended, updates) {
-            const data = {
-                major: major,
-                critical: critical,
-                problem: problem,
-                intended: intended,
-                updates: true,
-            }
-            this.$inertia.post("store-stratConcern", data, {
-                onSuccess: () => {
-                    this.reset();
-                    this.editMode = false;
-                    this.closeModal();
-                    this.getStrategicConcerns();
-                },
-                onError: (err) => {
-                    console.log(err);
-                }
-            });
-            console.log(data);
-        },
+        // update: function (major, critical, problem, intended, updates) {
+        //     const data = {
+        //         major: major,
+        //         critical: critical,
+        //         problem: problem,
+        //         intended: intended,
+        //         updates: true,
+        //     }
+        //     this.$inertia.post("store-stratConcern", data, {
+        //         onSuccess: () => {
+        //             this.reset();
+        //             this.editMode = false;
+        //             this.closeModal();
+        //             this.getStrategicConcerns();
+        //         },
+        //         onError: (err) => {
+        //             console.log(err);
+        //         }
+        //     });
+        //     console.log(data);
+        // },
 
         displayId: function (data) {
             console.log(data[0].major_final_input);
         },
     },
+    mounted() {
+        this.loadMFOs();
+        this.getStrategicConcerns();
+        this.calculateTotals();
+    }
 };
 </script>

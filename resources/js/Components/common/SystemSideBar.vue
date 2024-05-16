@@ -108,7 +108,7 @@ export default {
                 {
                     label: "Strategic Plan",
                     icon: "fa-solid fa-bullseye",
-                    link: "/part-two",
+                    link: "/strategic-plan",
                 },
                 {
                     label: "Report",

@@ -1,5 +1,5 @@
 <template>
-    <SystemLayout title="IS Strategy" label="IS Strategy">
+    <SystemLayout title="Strategic Plan" label="Strategic Plan">
         <div class="pb-10 bg-container border-container h-tab">
             <div class="mx-5 flex justify-between">
                 <b><p class="mt-5 page-title">Strategic Plan</p></b>

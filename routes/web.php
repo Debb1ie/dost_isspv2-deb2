@@ -56,6 +56,15 @@ Route::middleware([
         //Manage Vision / Mission Statements
         Route::post('/store-vision-mission', [AgencyProfileController::class, "saveVisionMission"]);
 
+        //Manage Strategic Plan > Organizational Structure
+        Route::get('/strategic-plan', [OrgStructureController::class, "index"]);
+        Route::get('get-org-structure', [OrgStructureController::class, 'getOrgStructure']);
+        Route::get('get-strat-concerns/{$id}', [OrgStructureController::class, 'getStrategicConcerns']);
+        Route::get('get-ict-budget', [OrgStructureController::class, 'getICTBudget']);
+        Route::get('get-mfos', [OrgStructureController::class, 'getMFOs']);
+        Route::post('/store-org-struct', [OrgStructureController::class, "saveOrgStructure"]);
+        Route::post('/store-stratConcern', [OrgStructureController::class, "saveStratConcern"]);
+
         //Manage Strategic Plan > IS Strategy
         Route::get('/get-sel-dbreq', [IsStrategyController::class, 'getDBReqs']);
         Route::get('/get-dbreq-list', [IsStrategyController::class, 'getDBReqList']);
@@ -89,41 +98,14 @@ Route::middleware([
         Route::get('/store-major', [OrganizationProfileController::class, "storeMajor"])->name('store-major');
         Route::post('/store-major', [OrganizationProfileController::class,"storeMajor"]);
 
-        Route::get('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"])->name('store-stratConcern');
-        Route::post('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"]);
+        //Route::get('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"])->name('store-stratConcern');
+        //Route::post('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"]);
 
-        Route::get('get-strategic-concerns', [OrganizationProfileController::class, 'getStrategicConcerns']);
-        Route::get('get-major', [OrganizationProfileController::class, 'getMajorInput']);
+       
 
         // Part 2
-
-        // saving org structure
-        Route::post('/store-org-struct', [OrgStructureController::class, "saveOrgStructure"]);
-
-        Route::get('/store-stratConcern', [OrgStructureController::class, "storeStratConcern"])->name('store-stratConcern');
-        Route::post('/store-stratConcern', [OrgStructureController::class, "storeStratConcern"]);
-
         Route::get('get-strategic-concerns', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('get-major', [OrgStructureController::class, 'getMajorInput']);
-
-
-        Route::get('/part-two', [IsStrategyController::class, "index"])->name('part-two');
-        Route::resource('/part-two', IsStrategyController::class);
-
-        Route::get('/store-conceptualDiagram', [IsStrategyController::class, "store"])->name('store-conceptualDiagram');
-        Route::post('/store-conceptualDiagram', [IsStrategyController::class, "store"]);
-
-        Route::get('/store-network', [IsStrategyController::class, "storeNetwork"])->name('store-network');
-        Route::post('/store-network', [IsStrategyController::class, "storeNetwork"]);
-
-        Route::get('/store-infoSystem', [IsStrategyController::class, "storeInfoSystem"])->name('store-infoSystem');
-        Route::post('/store-infoSystem', [IsStrategyController::class, "storeInfoSystem"]);
-
-        Route::get('/store-database', [IsStrategyController::class, "storeDatabase"])->name('store-database');
-        Route::post('/store-database', [IsStrategyController::class, "storeDatabase"]);
-
-        Route::get('get-infosystem', [IsStrategyController::class, 'getInfoSystem']);
-        Route::get('get-database', [IsStrategyController::class, 'getDatabase']);
 
         //part 3
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');

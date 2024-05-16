@@ -16,6 +16,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import {
     faGripVertical, //slider
     faEye,
+    faMinus,
     faEyeSlash,
     faCloudArrowUp,
     faUsers,
@@ -80,6 +81,7 @@ import {
 library.add(
     faGripVertical, //slider
     faEye,
+    faMinus,
     faEyeSlash,
     faCloudArrowUp,
     faUsers,

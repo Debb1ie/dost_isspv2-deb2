@@ -129,22 +129,6 @@ export default {
             errors: {},
         };
     },
-    // setup() {
-    //     const major = reactive([{ majorDescription: "" }]);
-    //     const addRow = () => {
-    //         major.push({ majorDescription: "" });
-    //     };
-    //     const removeRow1 = (index) => {
-    //         if (major.length > 1) {
-    //             major.splice(index, 1);
-    //         }
-    //     };
-    //     return {
-    //         major,
-    //         addRow,
-    //         removeRow1,
-    //     };
-    // },
 
     methods: {
         handleFileSelected(file) {

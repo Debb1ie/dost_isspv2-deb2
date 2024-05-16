@@ -305,7 +305,7 @@
                                 &nbsp;<span class="text-red-500">*</span></span>
                             <div class="flex justify-left gap-2">
                                 <v-select multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
-                                    label="db_name" :reduce="db_name => db_name.db_name" placeholder="Select Database" required></v-select>
+                                    label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
                                         style="color: #0B6687" @click="openModal_dr(true)" />
@@ -452,14 +452,14 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-2" v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal_prop()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base" wire:click.prevent="storeOffices()"
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="saveModProp">
                                     Save
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-2" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal_prop()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base" wire:click.prevent="storeOffices()"
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="updateModProp">
                                     Update
                                 </PrimaryButton>
@@ -684,6 +684,7 @@ export default {
     data() {
         return {
             frmModalProp: {
+                sys_id: 0,
                 is_parent_name: "",
                 is_name: "",
                 is_db_required: [],
@@ -698,6 +699,7 @@ export default {
                 is_sys_owner: "",
             },
             frmModalDR: {
+                db_id: 0,
                 is_db_name: "",
                 is_db_description: "",
                 db_sched_from: new Date().getFullYear(),
@@ -736,8 +738,8 @@ export default {
             is_status: '',
             dev_strat: '',
             db_status: '',
-            sortBy: '', // Track the column currently being sorted
-            sortDir: 'asc', // Track the sorting direction (asc or desc)
+            sortBy: '', 
+            sortDir: 'asc', 
             showSearchInput_is: false,
             searchInput_prop: '',
             showSearchInput_db: false,
@@ -746,30 +748,6 @@ export default {
             showNoRecord_db: false
         };
     },
-
-    // setup() {
-    //     //const frmModalProp.is_sched_to = ref(new Date());
-    //     const services = reactive([
-    //         {
-    //             status: "",
-    //             calendar: "",
-
-    //         },
-    //     ]);
-    //     const addRow = () => {
-    //         services.push({ status: "", calendar: "" });
-    //     };
-    //     const removeRow = (index) => {
-    //         if (services.length > 1) {
-    //             services.splice(index, 1);
-    //         }
-    //     };
-    //     return {
-    //         services,
-    //         addRow,
-    //         removeRow,
-    //     };
-    // },
 
     computed: {
         totalPages_prop() {
@@ -998,7 +976,6 @@ export default {
                 // Map sysList to array of objects with label and value properties
                 this.dbreqsArray = dbList.map(db => ({
                     db_name: db.db_name
-                    //db_id: db.db_id
                 }));
             } catch (error) {
                 console.error(error);

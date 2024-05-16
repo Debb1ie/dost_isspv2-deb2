@@ -14,12 +14,6 @@ use Illuminate\Support\Facades\DB;
 
 class IsStrategyController extends Controller
 {
-    public function index()
-    {
-        $get_strat = DB::table('tblissps AS isp')->join('tblissp_diagrams AS diagram','isp.ssp_id', '=', 'diagram.ssp_id')->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)->first(); 
-        return Inertia::render('PartTwo', ['get_strat' => $get_strat]);
-    }
-
     //Get list of Databases Required
     public function getDBReqs()
     {
@@ -227,7 +221,7 @@ class IsStrategyController extends Controller
                 //Update IS Strat additional information
                 //$cnt_rec = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->count();
                 $ssp_id = $data['ssp_id'];
-                if($ssp_id > 0){
+                if($ssp_id){
                    ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
                     ->update([
                         'ssp_isdiagram' => $data['file_is_interface_chart'],
