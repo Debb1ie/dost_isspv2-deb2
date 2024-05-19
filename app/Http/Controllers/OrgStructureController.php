@@ -23,7 +23,15 @@ class OrgStructureController extends Controller
             ->select('isp.ssp_id AS strategy_ssp_id', 'isp.*', 'diagram.*') // Set alias for ssp_id
             ->first();
 
-        $get_funds = CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $get_strat->strategy_ssp_id)->get();
+            // Check if $get_strat is not null before accessing its properties
+        if ($get_strat !== null) {
+            // Access the 'strategy_ssp_id' property of $get_strat and use it in the query
+            $get_funds = CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $get_strat->strategy_ssp_id)->get();
+        } else {
+            // Handle the case where $get_strat is null, for example, set $get_funds to an empty array
+            $get_funds = [];
+        }
+
         return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'get_funds' => $get_funds]);
     }
 
