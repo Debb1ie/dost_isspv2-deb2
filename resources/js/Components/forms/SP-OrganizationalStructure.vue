@@ -40,19 +40,19 @@
 
                                 <!-- Male Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
-                                    <input type="number"
-                                        min="0" @input="onInputChange" v-model="formOrgStructure.male_filled_up"
-                                        class="male-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                    <input @input="validateNumber($event, 'male_filled_up')" v-model="formOrgStructure.male_filled_up"
+                                        class="male-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
+                                        <p v-if="errors.male_filled_up" class="text-red-500 text-xs mt-1 text-error">{{errors.male_filled_up[0] }}</p>
                                 </td>
 
                                 <!-- Female Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
-                                    <input type="number"
-                                        min="0" @input="onInputChange"
+                                    <input @input="validateNumber($event, 'female_filled_up')"
                                         v-model="formOrgStructure.female_filled_up"
-                                        class="female-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        class="female-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
+                                        <p v-if="errors.female_filled_up" class="text-red-500 text-xs mt-1 text-error">{{errors.female_filled_up[0] }}</p>
                                 </td>
 
                                 <!-- total filled up -->
@@ -67,20 +67,20 @@
                                 </td>
                                 <!-- Male Contractual Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
-                                    <input type="number"
-                                        min="0" @input="onInputChange"
+                                    <input @input="validateNumber($event, 'male_contractual')"
                                         v-model="formOrgStructure.male_contractual"
-                                        class="male-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        class="male-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
+                                        <p v-if="errors.male_contractual" class="text-red-500 text-xs mt-1 text-error">{{errors.male_contractual[0] }}</p>
                                 </td>
 
                                 <!-- Female Contractual Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
-                                    <input type="number"
-                                        min="0" @input="onInputChange"
+                                    <input @input="validateNumber($event, 'female_contractual')"
                                         v-model="formOrgStructure.female_contractual"
-                                        class="female-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        class="female-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
+                                        <p v-if="errors.female_contractual" class="text-red-500 text-xs mt-1 text-error">{{errors.female_contractual[0] }}</p>
                                 </td>
 
                                 <!-- total contractual -->
@@ -95,20 +95,20 @@
                                 </td>
                                 <!-- Male NonPermanent Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
-                                    <input type="number"
-                                        min="0" @input="onInputChange"
+                                    <input @input="validateNumber($event, 'male_non_permanent')"
                                         v-model="formOrgStructure.male_non_permanent"
-                                        class="male-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        class="male-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
+                                        <p v-if="errors.male_non_permanent" class="text-red-500 text-xs mt-1 text-error">{{errors.male_non_permanent[0] }}</p>
                                 </td>
 
                                 <!-- Female Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
-                                    <input type="number"
-                                        min="0" @input="onInputChange"
+                                    <input @input="validateNumber($event, 'female_non_permanent')"
                                         v-model="formOrgStructure.female_non_permanent"
-                                        class="female-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm no-stepper"
+                                        class="female-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
+                                        <p v-if="errors.female_non_permanent" class="text-red-500 text-xs mt-1 text-error">{{errors.female_non_permanent[0] }}</p>
                                 </td>
 
                                 <!-- total non-permanent -->
@@ -155,7 +155,8 @@
                                 <span class="flex flex-row label-text">Source of Funds
                                  &nbsp;<span class="text-red-500">*</span></span>
                                 <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund"
-                                    class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md">
+                                    class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
+                                    @change="handleInput($event, item, `budget.${index}.budget_src_fund`, 'budget_src_fund','frm')">
                                     <option value="1"> General Appropriations Act (GAA) </option>
                                     <option value="2"> Grants-In-Aid (GIA) </option>
                                     <option value="3"> Others </option>
@@ -169,9 +170,8 @@
                                 <span class="flex flex-row label-text">Amount
                                  &nbsp;<span class="text-red-500">*</span></span>
                                 <TextInput v-model="item.budget_amount"
-                                    class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full no-stepper rounded-md"
-                                    id="budget_amount" type="number" min="0" placeholder="Amount in Peso (₱)" />
-                                <!-- <p v-if="errors.budget_amount" class="text-red-500 text-sm mt-1 text-error">{{errors.budget_amount[0] }}</p> -->
+                                    class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
+                                    id="budget_amount"  placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `budget.${index}.budget_amount`, 'budget_amount','frm')" @blur="formatAmount(item, 'budget_amount')"/>
                                 <p v-if="errors[`budget.${index}.budget_amount`]" class="text-red-500 text-sm mt-1 text-error">
                                     {{ errors[`budget.${index}.budget_amount`][0] }} </p>
                             </div>
@@ -203,7 +203,7 @@
                 </p>
                 <!-- text editor -->
                 <div class="px-5 static mt-4">
-                    <TextEditor v-model="formOrgStructure.present_ict_situation" @input="clearError('present_ict_situation','frm')" class="w-full" id="present_ict_situation" ></TextEditor>    
+                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="onInputChange($event, 'present_ict_situation','frm')" class="w-full" id="present_ict_situation" ></TextEditor>    
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -218,7 +218,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch('is')" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @input="triggerSearch" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
                         <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
@@ -232,7 +232,7 @@
                         <tr class="border mx-5 p-3 text-white">
                             <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
                                 <div class="flex items-center">
-                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('db', 'db_name')">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('mfo_desc')">
                                         <!-- Render both up and down arrows -->
                                         <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                         <span class="hover:text-gray-500">▼</span>
@@ -251,21 +251,27 @@
                             </td>
                         </tr>
                     </thead>
-                    <!-- <tbody class="text-sm">
-                        <tr v-for="row in filteredAndPaginatedData" :key="row.db_id"
-                            class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200">
+                    <tbody class="text-sm">
+                        <tr v-for="row in filteredAndPaginatedData" :key="row.mfo_id"
+                            class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
                             <td class="border px-4 py-2">
-                                {{ row.db_name }}
+                                {{ row.mfo_desc }}
+                            </td>
+                            <td class="border px-4 py-2">
+                                {{ row.ops_desc }}
                             </td>
                             <td class="border px-4 py-2">
                                 <ul>
-                                    <li class="li-blt" v-for="item in row.db_infosys.split('|')">{{ item }}</li>
+                                    <li class="li-blt" v-for="item1 in row.con_desc.split('|')">{{ item1 }}</li>
                                 </ul>
                             </td>
-                            <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
-                            <td class="border px-4 py-2">{{ row.db_owner }}</td>
+                            <td class="border px-4 py-2">
+                                <ul>
+                                    <li class="li-blt" v-for="item2 in row.use_desc.split('|')">{{ item2 }}</li>
+                                </ul>
+                            </td>
                         </tr>
-                    </tbody> -->
+                    </tbody>
                 </table>
                 <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
                 <div class="mt-4 flex justify-between p-5">
@@ -352,15 +358,15 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Major Final Output (MFO) / Organizational Outcome
                                 &nbsp;<span class="text-red-500">*</span></span>
-                                <v-select taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="major_final_input" v-model="major_final_input" :options="MFOsArray"
+                                <v-select single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>
-                                <p v-if="errors_mod.major_final_input" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_input[0] }}</p>
+                                <p v-if="errors_mod.major_final_output" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_output[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Critical Management / Operating / Business Systems
                                 &nbsp;<span class="text-red-500">*</span></span>
                             <TextAreaInput id="critical_mngt" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
-                                v-model="critical_mngt" @input="clearError('critical_mngt','mod')"/>
+                                v-model="critical_mngt" @input="onInputChange($event, 'critical_mngt','mod')"/>
                                 <p v-if="errors_mod.critical_mngt" class="text-red-500 text-sm text-error">{{ errors_mod.critical_mngt[0] }}</p>
                         </div>
                         <div v-for="(item, index) in ict_use" :key="index" class="mt-6 mx-5 flex justify-left gap-4 py-1 items-center">
@@ -369,7 +375,7 @@
                                 <span class="flex flex-row label-text">Problems
                                  &nbsp;<span class="text-red-500">*</span></span>
                                  <TextAreaInput id="problem" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
-                                    v-model="item.problem" @input="clearError('problem','mod')"/>
+                                    v-model="item.problem"  @input="handleInput($event, item, `ict_use.${index}.problem`, 'problem','mod')"/>
                                     <p v-if="errors_mod[`ict_use.${index}.problem`]" class="text-red-500 text-sm mt-1 text-error">
                                     {{ errors_mod[`ict_use.${index}.problem`][0] }} </p>
                             </div>
@@ -378,7 +384,7 @@
                                 <span class="flex flex-row label-text">Intended Use of ICT
                                  &nbsp;<span class="text-red-500">*</span></span>
                                  <TextAreaInput id="intended" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
-                                    v-model="item.intended" @input="clearError('intended','mod')"/>
+                                    v-model="item.intended"  @input="handleInput($event, item, `ict_use.${index}.intended`, 'intended', 'mod')"/>
                                     <p v-if="errors_mod[`ict_use.${index}.intended`]" class="text-red-500 text-sm mt-1 text-error">
                                     {{ errors_mod[`ict_use.${index}.intended`][0] }} </p>
                             </div>
@@ -420,7 +426,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import { reactive } from "vue";
+import { reactive, toRefs } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -460,7 +466,7 @@ export default {
                 present_ict_situation: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_situation !== null ? this.$page.props.get_strat.ssp_ict_situation : '',
             },
             //strat concerns modal
-            major_final_input: "",
+            major_final_output: "",
             critical_mngt: "",
             //pagination
             tableData: [],
@@ -500,13 +506,14 @@ export default {
                 ict_use.splice(index, 1);
             }
         };
+
         return {
             budget,
             ict_use,
             addRowBudget,
             removeRow,
             addICT_Use,
-            removeICT_Use
+            removeICT_Use,
         };
     },
 
@@ -518,6 +525,9 @@ export default {
             const startIndex = (this.currentPage - 1) * this.pageSize;
             const endIndex = startIndex + this.pageSize;
             return this.tableData.slice(startIndex, endIndex);
+        },
+        filteredAndPaginatedData() {
+            return this.filteredData();
         },
     },
 
@@ -535,54 +545,78 @@ export default {
                 this.currentPage++;
             }
         },
-        checkSelectedValue(value) {
-            if (value === null || value === '') {
-                this.errors_mod.major_final_input  = ['This field is required.'];
+        filteredData() {
+            if (!this.searchInput) {
+                return this.paginatedData;
             } else {
-                this.errors_mod.major_final_input  = [''];
+                const searchLower = this.searchInput.toLowerCase();
+                const filteredData = this.tableData.filter(row =>
+                    row.mfo_desc.toLowerCase().includes(searchLower) ||
+                    row.ops_desc.toLowerCase().includes(searchLower) ||
+                    row.con_desc.toLowerCase().includes(searchLower) ||
+                    row.use_desc.toLowerCase().includes(searchLower)
+                );
+
+                // Calculate pagination for the filtered data
+                const startIndex = (this.currentPage - 1) * this.pageSize;
+                const endIndex = startIndex + this.pageSize;
+                return filteredData.slice(startIndex, endIndex);
+            }
+        },
+        toggleExpanded() {
+            this.showSearchInput = !this.showSearchInput;
+            if (!this.showSearchInput) {
+                this.searchInput = ''; // Clear search input when hiding
+            }
+        },
+        sortColumn(column) {
+            // Toggle sorting direction if sorting the same column
+            if (this.sortBy === column) {
+                this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                // Reset sorting direction when sorting a new column
+                this.sortDir = 'asc';
+            }
+            // Set the column being sorted
+            this.sortBy = column;
+
+            this.tableData.sort((a, b) => {
+                const aValue = a[column] || '';
+                const bValue = b[column] || '';
+                return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+            });
+        },
+        checkSelectedValue(value) {
+            if (typeof value === 'object' && value !== null) {
+                // Extract the relevant property from the object (e.g., id)
+                value = value.mfo_desc; 
             }
         },
         triggerSearch(field) {
             this.filteredData();
-            //this.showNoRecord = this.filteredData_prop().length === 0;
+            this.showNoRecord = this.filteredData().length === 0;
         },
-        clearError(field, frm) {
-            if(frm == 'frm'){
-                // Check if the field is not empty
-                if (this.formOrgStructure[field]) {
-                    // Clear error for a specific field
-                    this.errors[field] = null;
-                } else {
-                    // If the field is empty, show the error message again
-                    this.errors[field] = ['This field is required.'];
-                }
-            }else{
-                // Check if the field is not empty
-                if (this.field) {
-                    // Clear error for a specific field
-                    this.errors_mod[field] = null;
-                } else {
-                    // If the field is empty, show the error message again
-                    this.errors_mod[field] = ['This field is required.'];
-                }
-            }  
+        formatAmount(item, field) {
+            const value = parseFloat(item[field].replace(/,/g, ''));
+            const roundedValue = value.toFixed(2);
+            const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            item[field] = formattedValue;
         },
-        getStrategicConcerns: function () {
-            axios
-                .get("/get-strategic-concerns/" + this.ssp_id)
-                .then((res) => {
-                    this.tableData = res.data;
-                    //console.log(this.tableData);
-                    //console.log(res.data);
-                })
-                .catch();
-        },
-
         hasStratConcernType(rows, type) {
             return rows.some((row) => row.strat_concern_type === type);
         },
         getRowsByStratConcernType(rows, type) {
             return rows.filter((row) => row.strat_concern_type === type);
+        },
+        //Get Strategic Concerns for ICT Use data
+        getStrategicConcerns: function () {
+            axios
+                .get("/get-strat-concerns/" + this.ssp_id)
+                .then((res) => {
+                    this.tableData = res.data;
+                    console.log(this.tableData);
+                })
+                .catch();
         },
 
         async saveOrgStructure() {
@@ -641,7 +675,6 @@ export default {
         },
         async saveStratConcerns() {
             try {
-                alert(this.major_final_input);
                 const formData = new FormData();
                 // Append ict use data
                 this.ict_use.forEach((ictItem, index) => {
@@ -651,9 +684,14 @@ export default {
                         }
                     }
                 });
+                if (typeof this.major_final_output === 'object' && this.major_final_output !== null) {
+                    // Extract the relevant property from the object (e.g., id)
+                    this.major_final_output = this.major_final_output.mfo_desc; 
+                }
+                alert(this.major_final_output);
                 //append ISSP ID and others
                 formData.append('ssp_id', this.ssp_id);
-                formData.append('major_final_input', this.major_final_input);
+                formData.append('major_final_output', this.major_final_output);
                 formData.append('critical_mngt', this.critical_mngt);
 
                 //const response = await axios.post('/store-is-strat', formData);
@@ -680,7 +718,10 @@ export default {
                         title: 'Successfully Saved Strategic Concerns for ICT Use.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        //window.location.reload();
+                        this.closeModal();
+                        this.reset();
+                        this.getStrategicConcerns();
                     });
                 }
             } catch (error) {
@@ -792,8 +833,43 @@ export default {
         },
 
         // call method whenever an input field value changes
-        onInputChange: function () {
+        // onInputChange: function () {
+        //     this.calculateTotals();
+        // },
+
+        onInputChange(event, field, frm) {
+            const value = frm === 'frm' ? this.formOrgStructure[field] : event.target.value;
+            const errorsTarget = frm === 'frm' ? this.errors : this.errors_mod;
+
+            if (value) {
+            errorsTarget[field] = null;
+            } else {
+            errorsTarget[field] = ['This field is required.'];
+            }
+        },
+        //Validations
+        handleInput(event, item, err, field, type) {
+            item[field] = event.target.value; // Ensure v-model binding
+
+            if (type === 'frm') {
+                if (field === 'budget_src_fund' || !item[field]) {
+                    this.errors[err] = item[field] ? null : ['This field is required.'];
+                } else {
+                    this.errors[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
+                    item[field] = event.target.value.replace(/[^0-9.]/g, '');
+                }   
+            } else {
+                this.errors_mod[err] = item[field] ? null : ['This field is required.'];
+            }
+        },
+        validateNumber: function(event, field) {
             this.calculateTotals();
+            if (!this.formOrgStructure[field]) {
+                this.errors[field] = ['This field is required.'];
+            } else {
+                this.errors[field] = isNaN(this.formOrgStructure[field]) ? ['This field only accepts numeric values.'] : [''];
+            }
+            this.formOrgStructure[field] = event.target.value.replace(/[^0-9.]/g, '');
         },
 
         // call method before submitting the form
@@ -827,7 +903,10 @@ export default {
             //     male_non_permanent: null,
             //     female_non_permanent: null,
             // };
+            this.major_final_output = null;
+            this.critical_mngt = null;
             this.ict_use = reactive([{ problem: '', intended: '' }]);
+
             //this.intended = reactive([{ intended: '' }]);
         },
 
@@ -859,10 +938,6 @@ export default {
         //     });
         //     console.log(data);
         // },
-
-        displayId: function (data) {
-            console.log(data[0].major_final_input);
-        },
     },
     mounted() {
         this.loadMFOs();

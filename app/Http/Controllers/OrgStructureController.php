@@ -29,13 +29,49 @@ class OrgStructureController extends Controller
 
     public function getStrategicConcerns($id)
     {
-       $get_ict_use = DB::table('tblissps AS isp')->join('tblagency_mfos AS mfo','isp.ssp_id', '=', 'mfo.mfo_ssp_id')
-        ->join('tblagency_mfo_operations AS ops','ops.ops_mfo_id', '=', 'mfo.mfo_id')
-        ->join('tblagency_mfo_concerns AS con','con.con_ops_id', '=', 'ops.ops_id')
-        ->join('tblagency_mfo_ict_uses AS use','use.use_con_id', '=', 'con.con_id')
-        ->where('isp.ssp_id', $id)
-        ->orderBy('mfo.mfo_desc', 'ASC')->get();
-        return $get_ict_use;
+        $get_ict_use = DB::table('tblagency_mfos AS mfo')
+            ->join('tblagency_mfo_operations AS ops', 'ops.ops_mfo_id', '=', 'mfo.mfo_id')
+            ->join('tblagency_mfo_concerns AS con', 'con.con_ops_id', '=', 'ops.ops_id')
+            ->join('tblagency_mfo_ict_uses AS use', 'use.use_con_id', '=', 'con.con_id')
+            ->select(
+                'mfo.*',
+                'ops.*',
+                'con.*',
+                'use.*'
+            )
+            ->where('mfo.mfo_ssp_id', $id)
+            ->orderBy('mfo.mfo_desc', 'ASC')
+            ->get();
+            $arrayResult = json_decode(json_encode($get_ict_use), true);
+
+        // Grouping the array by mfo_desc and ops_desc
+        $groupedArray = collect($arrayResult)->groupBy([
+            'mfo_desc',
+            'ops_desc',
+        ])->toArray();
+
+        // Combining con_desc and use_desc based on the unique combinations of mfo_desc and ops_desc
+        $tableData = [];
+        foreach ($groupedArray as $mfoDesc => $mfoItems) {
+            foreach ($mfoItems as $opsDesc => $opsItems) {
+                $conDescs = [];
+                $useDescs = [];
+                foreach ($opsItems as $item) {
+                    $conDescs[] = $item['con_desc'];
+                    $useDescs[] = $item['use_desc'];
+                }
+                $combinedConDesc = implode('|', array_unique($conDescs));
+                $combinedUseDesc = implode('|', array_unique($useDescs));
+
+                $tableData[] = [
+                    'mfo_desc' => $mfoDesc,
+                    'ops_desc' => $opsDesc,
+                    'con_desc' => $combinedConDesc,
+                    'use_desc' => $combinedUseDesc,
+                ];
+            }
+        }
+        return $tableData;
     }
 
     // Saving organizational structure
@@ -134,13 +170,13 @@ class OrgStructureController extends Controller
     //Save Strategic concerns
     public function saveStratConcern(Request $request)
     {
-        try{
+        //try{
             $messages = [
                 'required' => 'This field is required.',
             ];
              // Validate the request data
             $validator = Validator::make($request->all(), [
-                'major_final_input' => 'required',
+                'major_final_output' => 'required',
                 'critical_mngt' => 'required',
                 'ict_use.*.problem' => 'required',
                 'ict_use.*.intended' => 'required',
@@ -171,39 +207,45 @@ class OrgStructureController extends Controller
                     $ssp_id = $humanResource->ssp_id; 
                 }
                 //Save / update MFO
-                $mfo_id = 1;//must be actual ID
+                $mfo_id = 0;//must be actual ID
                 $mfo = DB::table('tblagency_mfos')->updateOrInsert(
                     ['mfo_id' => $mfo_id],
                     [
                         'mfo_ssp_id' => $ssp_id,
-                        'mfo_desc' => $data['major_final_input']
+                        'mfo_desc' => $data['major_final_output']
                     ]);
 
-                //Save/ Update MFO Operations
+                //Save / Update MFO Operations
+                $newOrUpdatedMfo = DB::table('tblagency_mfos')->where('mfo_ssp_id', $ssp_id)->where('mfo_desc', $data['major_final_output'])->first();
+                $newOrUpdatedMfoId = $newOrUpdatedMfo->mfo_id;
                 $mfo_ops_id = 1;//must be actual ID
                 $mfo_ops = DB::table('tblagency_mfo_operations')->updateOrInsert(
                     ['ops_id' => $mfo_ops_id],
                     [
-                        'ops_mfo_id' => $mfo->mfo_id,
+                        'ops_mfo_id' => $newOrUpdatedMfoId,
                         'ops_desc' => $data['critical_mngt']
                     ]);
 
                 //Save MFO concerns (problem and intended ict use)
+                $newOrUpdatedMfoOps = DB::table('tblagency_mfo_operations')->where('ops_mfo_id', $newOrUpdatedMfoId)->where('ops_desc', $data['critical_mngt'])->first();
+                $newOrUpdatedMfoOpsId = $newOrUpdatedMfoOps->ops_id;
                 foreach ($request->ict_use as $ict_item) {
                     //Save/ Update MFO Concerns
                     $mfo_con_id = 1;//must be actual ID
                     $mfo_con = DB::table('tblagency_mfo_concerns')->updateOrInsert(
                         ['con_id' => $mfo_con_id],
                         [
-                            'con_ops_id' => $mfo_ops->ops_id,
+                            'con_ops_id' => $newOrUpdatedMfoOpsId,
                             'con_desc' => $ict_item['problem']
                         ]);
-
+                    
                     //Save / update MFO intended use of ICT
+                    $newOrUpdatedMfoCon = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $newOrUpdatedMfoOpsId)->where('con_desc', $ict_item['problem'])->first();
+                    $newOrUpdatedMfoConId = $newOrUpdatedMfoCon->con_id;
                     $mfo_use = DB::table('tblagency_mfo_ict_uses')->updateOrInsert(
-                        ['use_con_id' => $mfo_con->con_id],
+                        ['use_con_id' => $newOrUpdatedMfoConId],
                         [
-                            'use_con_id' => $mfo_con->con_id,
+                            'use_con_id' => $newOrUpdatedMfoConId,
                             'use_time' => date('Y-m-d H:i:s'),
                             'use_desc' => $ict_item['intended']
                         ]); 
@@ -212,12 +254,12 @@ class OrgStructureController extends Controller
             //Save Logs here
 
             return response()->json(['status' => 'success', 'data' => null]);
-        }catch (Exception $e) {
-            // Rollback database changes
-            DB::rollBack();
+        // }catch (Exception $e) {
+        //     // Rollback database changes
+        //     DB::rollBack();
             
-            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
-        }
+        //     return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        // }
     }
 
     //Get list of MFOs
@@ -227,7 +269,6 @@ class OrgStructureController extends Controller
                 ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
                 ->orderBy('mfo.mfo_desc', 'ASC')
                 ->get();
-
         return response()->json($mfos);
     }
 }

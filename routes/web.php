@@ -59,7 +59,7 @@ Route::middleware([
         //Manage Strategic Plan > Organizational Structure
         Route::get('/strategic-plan', [OrgStructureController::class, "index"]);
         Route::get('get-org-structure', [OrgStructureController::class, 'getOrgStructure']);
-        Route::get('get-strat-concerns/{$id}', [OrgStructureController::class, 'getStrategicConcerns']);
+        Route::get('get-strat-concerns/{id}', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('get-ict-budget', [OrgStructureController::class, 'getICTBudget']);
         Route::get('get-mfos', [OrgStructureController::class, 'getMFOs']);
         Route::post('/store-org-struct', [OrgStructureController::class, "saveOrgStructure"]);
@@ -100,13 +100,6 @@ Route::middleware([
 
         //Route::get('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"])->name('store-stratConcern');
         //Route::post('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"]);
-
-       
-
-        // Part 2
-        Route::get('get-strategic-concerns', [OrgStructureController::class, 'getStrategicConcerns']);
-        Route::get('get-major', [OrgStructureController::class, 'getMajorInput']);
-
         //part 3
         Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
 
