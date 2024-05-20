@@ -150,6 +150,8 @@
                 <div v-for="(item, index) in budget" :key="index" class="mt-3">
                     <div class="bg-white text-sm">
                         <div class="flex justify-left px-5 gap-5 py-1">
+                            <!-- budget fund time -->
+                            <input type="hidden" v-model="item.budget_fnd_time"/>
                             <!-- source fund  -->
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Source of Funds
@@ -163,7 +165,6 @@
                                 </select>
                                 <p v-if="errors[`budget.${index}.budget_src_fund`]" class="text-red-500 text-sm mt-1 text-error">
                                     {{ errors[`budget.${index}.budget_src_fund`][0] }} </p>
-                                <!-- <p v-if="errors.budget_src_fund" class="text-red-500 text-sm mt-1 text-error">{{errors.budget_src_fund[0] }}</p> -->
                             </div>
                             <!-- amount -->
                             <div class="flex-grow">
@@ -230,6 +231,12 @@
                     <thead class="border bg-container">
                         <!-- columns (head) -->
                         <tr class="border mx-5 p-3 text-white">
+                            <td class="d-none">
+                                MFO ID
+                            </td>
+                            <td class="d-none">
+                                OPS ID
+                            </td>
                             <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
                                 <div class="flex items-center">
                                     <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('mfo_desc')">
@@ -252,8 +259,14 @@
                         </tr>
                     </thead>
                     <tbody class="text-sm">
-                        <tr v-for="row in filteredAndPaginatedData" :key="row.mfo_id"
+                        <tr v-for="row in filteredAndPaginatedData" :key="row.mfo_id" @click="edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc)"
                             class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
+                            <td class="d-none">
+                                {{ row.mfo_id }}
+                            </td>
+                            <td class="d-none">
+                                {{ row.ops_id }}
+                            </td>
                             <td class="border px-4 py-2">
                                 {{ row.mfo_desc }}
                             </td>
@@ -358,7 +371,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Major Final Output (MFO) / Organizational Outcome
                                 &nbsp;<span class="text-red-500">*</span></span>
-                                <v-select single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
+                                <v-select taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>
                                 <p v-if="errors_mod.major_final_output" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_output[0] }}</p>
                         </div>
@@ -371,6 +384,8 @@
                         </div>
                         <div v-for="(item, index) in ict_use" :key="index" class="mt-6 mx-5 flex justify-left gap-4 py-1 items-center">
                             <!-- problems  -->
+                            <input type="text" v-model="item.con_id"/>
+                            <input type="text" v-model="item.int_time"/>
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Problems
                                  &nbsp;<span class="text-red-500">*</span></span>
@@ -466,6 +481,8 @@ export default {
                 present_ict_situation: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_situation !== null ? this.$page.props.get_strat.ssp_ict_situation : '',
             },
             //strat concerns modal
+            mfo_id: 0,
+            ops_id: 0,
             major_final_output: "",
             critical_mngt: "",
             //pagination
@@ -485,10 +502,10 @@ export default {
 
     setup() {
         //Current Annual ICT Budget
-        const budget = reactive([{ budget_src_fund: "", budget_amount: "" }]);
+        const budget = reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]);
 
         const addRowBudget = () => {
-            budget.push({ budget_src_fund: "", budget_amount: "" });
+            budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
         };
         const removeRow = (index) => {
             if (budget.length > 1) {
@@ -496,10 +513,10 @@ export default {
             }
         };
         //Strategic Concerns
-        const ict_use = reactive([{ problem: "", intended: "" }]);
+        const ict_use = reactive([{ con_id: 0, int_time: "", problem: "", intended: "" }]);
 
         const addICT_Use = () => {
-            ict_use.push({ problem: "", intended: "" });
+            ict_use.push({ con_id: 0, int_time: "", problem: "", intended: "" });
         };
         const removeICT_Use = (index) => {
             if (ict_use.length > 1) {
@@ -551,6 +568,8 @@ export default {
             } else {
                 const searchLower = this.searchInput.toLowerCase();
                 const filteredData = this.tableData.filter(row =>
+                    row.mfo_id.toLowerCase().includes(searchLower) ||
+                    row.ops_id.toLowerCase().includes(searchLower) ||
                     row.mfo_desc.toLowerCase().includes(searchLower) ||
                     row.ops_desc.toLowerCase().includes(searchLower) ||
                     row.con_desc.toLowerCase().includes(searchLower) ||
@@ -590,6 +609,9 @@ export default {
             if (typeof value === 'object' && value !== null) {
                 // Extract the relevant property from the object (e.g., id)
                 value = value.mfo_desc; 
+                this.errors_mod.major_final_output  = [''];
+            }else{
+                this.errors_mod.major_final_output  = ['This field is required.'];
             }
         },
         triggerSearch(field) {
@@ -618,6 +640,29 @@ export default {
                 })
                 .catch();
         },
+        //Get ICT Budget
+        fetchBudgetData: function () {
+            axios
+                .get("/get-ict-budget/" + this.ssp_id)
+                .then((res) => {
+                    this.budget.splice(0); // Clear existing data
+                    res.data.forEach((item, index) => {
+                        // Map each item to a new object with desired property names
+                        const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
+                        const roundedValue = value.toFixed(2);
+                        const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        const newItem = {
+                            budget_fnd_time: item.fnd_time,
+                            budget_src_fund: item.fnd_source,
+                            budget_amount: formattedValue
+                        };
+                        this.budget.push(newItem); // Assign each mapped item to budget using the index
+                    });
+                })
+                .catch((error) => {
+                    console.error('Error fetching budget data:', error);
+                });
+        },
 
         async saveOrgStructure() {
             try {
@@ -635,6 +680,7 @@ export default {
                 });
                 //append ISSP ID
                 formData.append('ssp_id', this.ssp_id);
+                console.log(formData.toString());
                 //const response = await axios.post('/store-is-strat', formData);
                 const response = await axios.post('/store-org-struct', formData, {
                     headers: {
@@ -659,7 +705,7 @@ export default {
                         title: 'Successfully Saved Organizational Structure.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        //window.location.reload();
                     });
                 }
             } catch (error) {
@@ -688,9 +734,11 @@ export default {
                     // Extract the relevant property from the object (e.g., id)
                     this.major_final_output = this.major_final_output.mfo_desc; 
                 }
-                alert(this.major_final_output);
+                //alert(this.major_final_output);
                 //append ISSP ID and others
                 formData.append('ssp_id', this.ssp_id);
+                formData.append('mfo_id', this.mfo_id);
+                formData.append('ops_id', this.ops_id);
                 formData.append('major_final_output', this.major_final_output);
                 formData.append('critical_mngt', this.critical_mngt);
 
@@ -832,19 +880,14 @@ export default {
             totalEmployeesElement.textContent = totalEmployees.toString();
         },
 
-        // call method whenever an input field value changes
-        // onInputChange: function () {
-        //     this.calculateTotals();
-        // },
-
         onInputChange(event, field, frm) {
             const value = frm === 'frm' ? this.formOrgStructure[field] : event.target.value;
             const errorsTarget = frm === 'frm' ? this.errors : this.errors_mod;
 
             if (value) {
-            errorsTarget[field] = null;
+                errorsTarget[field] = null;
             } else {
-            errorsTarget[field] = ['This field is required.'];
+                errorsTarget[field] = ['This field is required.'];
             }
         },
         //Validations
@@ -905,44 +948,47 @@ export default {
             // };
             this.major_final_output = null;
             this.critical_mngt = null;
-            this.ict_use = reactive([{ problem: '', intended: '' }]);
-
+            this.ict_use = reactive([{ con_id: 0, int_time: "", problem: '', intended: '' }]);
+            this.errors_mod = {};
             //this.intended = reactive([{ intended: '' }]);
         },
 
-        // edit: function (rows) {
-        //     this.problem = rows.filter(item => item.strat_concern_type === 'problem').map(item => ({ problem: item.description }));
-        //     this.intended = rows.filter(item => item.strat_concern_type === 'intended').map(item => ({ intended: item.description }));
-        //     this.editMode = true;
-        //     this.openModal(true);
-        // },
-
-        // update: function (major, critical, problem, intended, updates) {
-        //     const data = {
-        //         major: major,
-        //         critical: critical,
-        //         problem: problem,
-        //         intended: intended,
-        //         updates: true,
-        //     }
-        //     this.$inertia.post("store-stratConcern", data, {
-        //         onSuccess: () => {
-        //             this.reset();
-        //             this.editMode = false;
-        //             this.closeModal();
-        //             this.getStrategicConcerns();
-        //         },
-        //         onError: (err) => {
-        //             console.log(err);
-        //         }
-        //     });
-        //     console.log(data);
-        // },
+        edit_strat_con: function (mfo_id, mfo_desc, ops_id, ops_desc) {
+            this.mfo_id = mfo_id;
+            this.ops_id = ops_id;
+            this.major_final_output = mfo_desc;
+            this.critical_mngt = ops_desc;
+            this.editMode = true;
+            this.openModal();
+            this.getICTUses(ops_id);
+        },
+        //load problems and intended ict use
+        getICTUses(ops_id){
+            axios
+                .get("/get-ict-uses/" + ops_id)
+                .then((res) => {
+                    this.ict_use.splice(0); // Clear existing data
+                    res.data.forEach((item, index) => {
+                        // Map each item to a new object with desired property names
+                        const newItem = {
+                            con_id: item.con_id,
+                            problem: item.con_desc,
+                            intended: item.use_desc,
+                            int_time: item.use_time,
+                        };
+                        this.ict_use.push(newItem); // Assign each mapped item to budget using the index
+                    });
+                })
+                .catch((error) => {
+                    console.error('Error fetching budget data:', error);
+                });
+        }
     },
     mounted() {
         this.loadMFOs();
         this.getStrategicConcerns();
         this.calculateTotals();
+        this.fetchBudgetData();
     }
 };
 </script>

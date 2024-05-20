@@ -228,8 +228,7 @@
                 </div>
                 <div class="flex justify-between mt-10 mx-5">
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">No. of Regional/Extension Offices
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <span class="flex flex-row label-text">No. of Regional/Extension Offices</span>
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_reg_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
@@ -239,8 +238,7 @@
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">No. of Provincial Offices
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <span class="flex flex-row label-text">No. of Provincial Offices</span>
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_prov_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
@@ -250,8 +248,7 @@
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">No. of Other Offices
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <span class="flex flex-row label-text">No. of Other Offices</span>
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_other_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
@@ -261,8 +258,7 @@
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">No. of Actual Plantilla Positions
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <span class="flex flex-row label-text">No. of Actual Plantilla Positions</span>
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_actual_plntlla_pos" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
@@ -431,8 +427,7 @@ export default {
                         formData.append(key, this.frmAgency[key]);
                     }    
                 }
-                //formData.append('file_func_chart', file2);
-                formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === 'null' || this.file_oc === '' ? '' : this.file_oc);
+                formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
                 const response = await axios.post('/store-agency-profile', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data'
@@ -441,7 +436,6 @@ export default {
                 console.log(response.data);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
-                    this.error_msg();
                     this.errors = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any

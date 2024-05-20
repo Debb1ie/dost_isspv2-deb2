@@ -15,18 +15,6 @@ use Carbon\Carbon;
 
 class OrgStructureController extends Controller
 {
-    public function index()
-    {
-        $get_strat = DB::table('tblissps AS isp')
-            ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-            ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
-            ->select('isp.ssp_id AS strategy_ssp_id', 'isp.*', 'diagram.*') // Set alias for ssp_id
-            ->first();
-
-        $get_funds = CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $get_strat->strategy_ssp_id)->get();
-        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'get_funds' => $get_funds]);
-    }
-
     public function getStrategicConcerns($id)
     {
         $get_ict_use = DB::table('tblagency_mfos AS mfo')
@@ -64,6 +52,8 @@ class OrgStructureController extends Controller
                 $combinedUseDesc = implode('|', array_unique($useDescs));
 
                 $tableData[] = [
+                    'mfo_id' => $opsItems[0]['mfo_id'], 
+                    'ops_id' => $opsItems[0]['ops_id'],
                     'mfo_desc' => $mfoDesc,
                     'ops_desc' => $opsDesc,
                     'con_desc' => $combinedConDesc,
@@ -72,6 +62,22 @@ class OrgStructureController extends Controller
             }
         }
         return $tableData;
+    }
+
+    //get ICT Budget
+    public function getICTBudget($id){
+        $get_funds = CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $id)->get();
+
+        return response()->json($get_funds);
+    }
+
+     //get ICT Budget
+     public function getICTUses($id){
+        $get_ict_use = DB::table('tblagency_mfo_concerns AS con')
+            ->join('tblagency_mfo_ict_uses AS use', 'use.use_con_id', '=', 'con.con_id')
+            ->where('con.con_ops_id', $id)->get();
+
+        return response()->json($get_ict_use);
     }
 
     // Saving organizational structure
@@ -137,19 +143,22 @@ class OrgStructureController extends Controller
 
                 // Save/update budget data
                 foreach ($request->budget as $ict_budget) {
-                    CurrentAnnualIctBudgetModel::updateOrCreate(
-                        [
-                            'fnd_ssp_id' => $ssp_id,
-                            //'fnd_time' => $ssp_id,
-                            // Add other conditions if needed to uniquely identify the record
-                        ],
-                        [
+                    //print_r($ict_budget['budget_amount']);
+                    $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])->count();
+                    if($cnt_fnd > 0){
+                        CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
+                        ->update([
+                            'fnd_source' => $ict_budget['budget_src_fund'],
+                            'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                        ]);
+                    }else{
+                        CurrentAnnualIctBudgetModel::create([
                             'fnd_ssp_id' => $ssp_id,
                             'fnd_time' => date('Y-m-d H:i:s'),
                             'fnd_source' => $ict_budget['budget_src_fund'],
-                            'fnd_amount' => $ict_budget['budget_amount'],
-                        ]
-                    );
+                            'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                        ]);
+                    }
                 }
             }
             return response()->json(['status' => 'success', 'data' => null]);
@@ -207,7 +216,7 @@ class OrgStructureController extends Controller
                     $ssp_id = $humanResource->ssp_id; 
                 }
                 //Save / update MFO
-                $mfo_id = 0;//must be actual ID
+                $mfo_id = $data['mfo_id'];//must be actual ID
                 $mfo = DB::table('tblagency_mfos')->updateOrInsert(
                     ['mfo_id' => $mfo_id],
                     [
@@ -218,7 +227,7 @@ class OrgStructureController extends Controller
                 //Save / Update MFO Operations
                 $newOrUpdatedMfo = DB::table('tblagency_mfos')->where('mfo_ssp_id', $ssp_id)->where('mfo_desc', $data['major_final_output'])->first();
                 $newOrUpdatedMfoId = $newOrUpdatedMfo->mfo_id;
-                $mfo_ops_id = 1;//must be actual ID
+                $mfo_ops_id = $data['ops_id'];;//must be actual ID
                 $mfo_ops = DB::table('tblagency_mfo_operations')->updateOrInsert(
                     ['ops_id' => $mfo_ops_id],
                     [
@@ -231,7 +240,7 @@ class OrgStructureController extends Controller
                 $newOrUpdatedMfoOpsId = $newOrUpdatedMfoOps->ops_id;
                 foreach ($request->ict_use as $ict_item) {
                     //Save/ Update MFO Concerns
-                    $mfo_con_id = 1;//must be actual ID
+                    $mfo_con_id = $ict_item['con_id'];//must be actual ID
                     $mfo_con = DB::table('tblagency_mfo_concerns')->updateOrInsert(
                         ['con_id' => $mfo_con_id],
                         [
@@ -243,10 +252,9 @@ class OrgStructureController extends Controller
                     $newOrUpdatedMfoCon = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $newOrUpdatedMfoOpsId)->where('con_desc', $ict_item['problem'])->first();
                     $newOrUpdatedMfoConId = $newOrUpdatedMfoCon->con_id;
                     $mfo_use = DB::table('tblagency_mfo_ict_uses')->updateOrInsert(
-                        ['use_con_id' => $newOrUpdatedMfoConId],
+                        ['use_con_id' => $newOrUpdatedMfoConId, 'use_time' => $ict_item['int_time']],
                         [
-                            'use_con_id' => $newOrUpdatedMfoConId,
-                            'use_time' => date('Y-m-d H:i:s'),
+                            'use_time' => $ict_item['int_time'] ?? date('Y-m-d H:i:s'),
                             'use_desc' => $ict_item['intended']
                         ]); 
                 }
