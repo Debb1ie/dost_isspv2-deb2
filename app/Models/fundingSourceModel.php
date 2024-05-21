@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class fundingSourceModel extends Model
 {
     use HasFactory;
-    protected $table = 'funding_source';
-    protected $primaryKey = 'funding_source_ID';
+    protected $table = 'tblagency_fund_sources';
+    protected $primaryKey = 'fnd_ssp_id ';
     protected $fillable = [
-        'funding_code',
-        'funding_source',
+        'fnd_time',
+        'fnd_source',
+        'fnd_amount',
     ];
     public $timestamps = false;
 }

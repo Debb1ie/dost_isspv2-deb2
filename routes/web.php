@@ -12,6 +12,7 @@ use App\Http\Controllers\ExternalAPIController;
 use App\Http\Controllers\OrgStructureController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HumanResourcesController;
 
 use Inertia\Inertia;
 
@@ -48,6 +49,13 @@ Route::middleware([
 
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
+
+        Route::get('/api/total-budget-data', [DashboardController::class, 'getTotalBudgetData']);
+        Route::get('/api/hr-data', [DashboardController::class, 'fetchHRData']);
+        Route::get('/api/info-systems-data', [DashboardController::class, 'getInfoSystemsData']);
+        Route::get('/api/ict-projects-data', [DashboardController::class, 'getICTProjectsData']);
+        Route::get('/api/agency-profiles', [DashboardController::class, 'getAgencyProfiles']);
+
         //Manage Agency Profile
         Route::get('/agency-profile', [AgencyProfileController::class, "index"])->name('agency-profile');
         Route::resource('/agency-profile', AgencyProfileController::class);
