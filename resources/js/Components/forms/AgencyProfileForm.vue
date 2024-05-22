@@ -272,11 +272,6 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
-                        @click=" cancel(); ">
-                        Cancel
-                    </button>
-                    <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveAgencyProfile">
                         Save
@@ -506,37 +501,37 @@ export default {
                 this.error_msg();
             }
         },
-        cancel: function () {
-            this.frmAgency = {
-                agn_head_fname : "",
-                agn_head_mi : "",
-                agn_head_lname : "",
-                agn_head_sfx : "",
-                agn_cntct_fname: "",
-                agn_cntct_mi: "",
-                agn_cntct_lname: "",
-                agn_cntct_sfx: "",
-                agn_cntct_no: "",
-                agn_cntct_email: "",
-                agn_web_link: "",
-                isp_des_fname: "",
-                isp_des_mi: "",
-                isp_des_lname: "",
-                isp_des_sfx: "",
-                isp_des_position: "",
-                isp_des_email: "",
-                isp_des_cntct_no: "",
-                oc_no_reg_offices : "",
-                oc_no_prov_offices : "",
-                oc_no_other_offices : "",
-                oc_no_actual_plntlla_pos : "",
-            };
-            if (this.file_org_chart) {
-                this.file_org_chart = '';
-                this.file_oc = '';
-            }
-            this.callDeleteImage();
-        },
+        // cancel: function () {
+        //     this.frmAgency = {
+        //         agn_head_fname : "",
+        //         agn_head_mi : "",
+        //         agn_head_lname : "",
+        //         agn_head_sfx : "",
+        //         agn_cntct_fname: "",
+        //         agn_cntct_mi: "",
+        //         agn_cntct_lname: "",
+        //         agn_cntct_sfx: "",
+        //         agn_cntct_no: "",
+        //         agn_cntct_email: "",
+        //         agn_web_link: "",
+        //         isp_des_fname: "",
+        //         isp_des_mi: "",
+        //         isp_des_lname: "",
+        //         isp_des_sfx: "",
+        //         isp_des_position: "",
+        //         isp_des_email: "",
+        //         isp_des_cntct_no: "",
+        //         oc_no_reg_offices : "",
+        //         oc_no_prov_offices : "",
+        //         oc_no_other_offices : "",
+        //         oc_no_actual_plntlla_pos : "",
+        //     };
+        //     if (this.file_org_chart) {
+        //         this.file_org_chart = '';
+        //         this.file_oc = '';
+        //     }
+        //     this.callDeleteImage();
+        // },
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file.deleteImage();

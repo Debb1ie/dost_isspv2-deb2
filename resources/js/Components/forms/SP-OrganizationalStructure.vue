@@ -183,7 +183,7 @@
                             </div>
                             <div class="mt-4" v-if="index > 0">
                                 <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl" style="color: #0B6687"
-                                    @click="removeRow(index)" />
+                                    @click="removeRow(index, item.budget_fnd_time,'budget')" />
                             </div>
                         </div>
                     </div>
@@ -231,12 +231,6 @@
                     <thead class="border bg-container">
                         <!-- columns (head) -->
                         <tr class="border mx-5 p-3 text-white">
-                            <td class="d-none">
-                                MFO ID
-                            </td>
-                            <td class="d-none">
-                                OPS ID
-                            </td>
                             <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
                                 <div class="flex items-center">
                                     <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('mfo_desc')">
@@ -261,12 +255,6 @@
                     <tbody class="text-sm">
                         <tr v-for="row in filteredAndPaginatedData" :key="row.mfo_id" @click="edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc)"
                             class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
-                            <td class="d-none">
-                                {{ row.mfo_id }}
-                            </td>
-                            <td class="d-none">
-                                {{ row.ops_id }}
-                            </td>
                             <td class="border px-4 py-2">
                                 {{ row.mfo_desc }}
                             </td>
@@ -325,12 +313,6 @@
 
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
-                    <!-- Cancel button -->
-                    <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
-                        @click=" cancel(); ">
-                        Cancel
-                    </button>
                     <!-- Save button -->
                     <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
@@ -384,8 +366,8 @@
                         </div>
                         <div v-for="(item, index) in ict_use" :key="index" class="mt-6 mx-5 flex justify-left gap-4 py-1 items-center">
                             <!-- problems  -->
-                            <input type="text" v-model="item.con_id"/>
-                            <input type="text" v-model="item.int_time"/>
+                            <input type="hidden" v-model="item.con_id"/>
+                            <input type="hidden" v-model="item.int_time"/>
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Problems
                                  &nbsp;<span class="text-red-500">*</span></span>
@@ -409,22 +391,25 @@
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl" style="color: #0B6687" @click="addICT_Use(index)" />
                                 </div>
                                 <div v-if="index > 0">
-                                    <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl" style="color: #0B6687" @click="removeICT_Use(index)" />
+                                    <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl" style="color: #0B6687" @click="removeICT_Use(index, item.con_id, 'ict_use')" />
                                 </div>
                             </div>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
-                            <div class="flex flex-row gap-2" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                            <SecondaryButton class="border-btn text-base mr-4" @click="closeModal()">Cancel</SecondaryButton>
+                            <div v-show="!editMode">
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveStratConcerns">
+                                    @click="saveStratConcerns" v-show="!editMode">
                                     Save
                                 </PrimaryButton>
                             </div>
-                            <div class="flex flex-row gap-2" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                            <div class="flex flex-row gap-1" v-show="editMode">
+                                <SecondaryButton class="border-del text-base"
+                                    @click="delRecord('strat-concern')">
+                                    Delete
+                                </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="saveStratConcerns">
                                     Update
@@ -485,7 +470,7 @@ export default {
             ops_id: 0,
             major_final_output: "",
             critical_mngt: "",
-            //pagination
+            //pagination and arrays
             tableData: [],
             pageSize: 10, 
             currentPage: 1, 
@@ -507,9 +492,34 @@ export default {
         const addRowBudget = () => {
             budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
         };
-        const removeRow = (index) => {
+        const removeRow = (index, use_time, type) => {
             if (budget.length > 1) {
-                budget.splice(index, 1);
+                Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        //Delete from the database if entry is from existing
+                        if(use_time){
+                            delStratConcern(use_time, type);
+                        }
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully Deleted ICT Budget Item.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            budget.splice(index, 1);
+                        });
+                    }
+                });  
             }
         };
         //Strategic Concerns
@@ -518,11 +528,51 @@ export default {
         const addICT_Use = () => {
             ict_use.push({ con_id: 0, int_time: "", problem: "", intended: "" });
         };
-        const removeICT_Use = (index) => {
+        const removeICT_Use = (index, id, type) => {
             if (ict_use.length > 1) {
-                ict_use.splice(index, 1);
+                Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        //Delete from the database if entry is from existing
+                        if(id){
+                            delStratConcern(id, type);
+                        }
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully Deleted ICT Use Item.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            ict_use.splice(index, 1);
+                        });
+                    }
+                });  
             }
         };
+
+        const delStratConcern = async (id, type) => {
+            try {
+                await axios.delete('/del-strat_concern/' + id + '/' + type);
+            } catch (error) {
+            // Handle network errors or other unexpected errors
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'There was a problem with the form submission.',
+            });
+            console.error('There was a problem with the fetch operation:', error);
+            }
+        };
+
 
         return {
             budget,
@@ -531,6 +581,7 @@ export default {
             removeRow,
             addICT_Use,
             removeICT_Use,
+            delStratConcern
         };
     },
 
@@ -568,8 +619,6 @@ export default {
             } else {
                 const searchLower = this.searchInput.toLowerCase();
                 const filteredData = this.tableData.filter(row =>
-                    row.mfo_id.toLowerCase().includes(searchLower) ||
-                    row.ops_id.toLowerCase().includes(searchLower) ||
                     row.mfo_desc.toLowerCase().includes(searchLower) ||
                     row.ops_desc.toLowerCase().includes(searchLower) ||
                     row.con_desc.toLowerCase().includes(searchLower) ||
@@ -663,7 +712,6 @@ export default {
                     console.error('Error fetching budget data:', error);
                 });
         },
-
         async saveOrgStructure() {
             try {
                 const formData = new FormData();
@@ -705,7 +753,7 @@ export default {
                         title: 'Successfully Saved Organizational Structure.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        //window.location.reload();
+                        window.location.reload();
                     });
                 }
             } catch (error) {
@@ -716,7 +764,6 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
-
             }
         },
         async saveStratConcerns() {
@@ -982,6 +1029,37 @@ export default {
                 .catch((error) => {
                     console.error('Error fetching budget data:', error);
                 });
+        },
+        //Delete entire Strat concerns for ICT USe
+        delRecord(type){
+            Swal.fire({
+                    title: "Are you sure you want to delete this record?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        //Delete from the database if entry is from existing
+                        if(this.mfo_id){
+                            this.delStratConcern(this.mfo_id, type);
+                        }
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully Deleted Strategic Concern Entry.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal();
+                            this.reset();
+                            this.getStrategicConcerns();
+                        });
+                    }
+                });  
         }
     },
     mounted() {

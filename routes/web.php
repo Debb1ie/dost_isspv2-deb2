@@ -44,9 +44,9 @@ Route::middleware([
         
         // Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
+        Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
         Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
         Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
-        Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
 
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
@@ -59,15 +59,19 @@ Route::middleware([
         Route::get('/get-mfos', [OrgStructureController::class, 'getMFOs']);
         Route::post('/store-org-struct', [OrgStructureController::class, 'saveOrgStructure']);
         Route::post('/store-stratConcern', [OrgStructureController::class, 'saveStratConcern']);
+        Route::delete('/del-strat_concern/{id}/{type}', [OrgStructureController::class, 'deleteStratConcern']);
 
         // Manage Strategic Plan > IS Strategy
         Route::get('/get-sel-dbreq', [IsStrategyController::class, 'getDBReqs']);
         Route::get('/get-dbreq-list', [IsStrategyController::class, 'getDBReqList']);
         Route::get('/get-sel-is', [IsStrategyController::class, 'getPropIS']);
         Route::get('/get-is-list', [IsStrategyController::class, 'getPropISList']);
+        Route::get('/get-info-sys/{id}', [IsStrategyController::class, 'getInfoSys']);
+        Route::get('/get-db-req/{id}', [IsStrategyController::class, 'getDBReq']);
         Route::post('/store-proposed-is', [IsStrategyController::class, 'saveProposedIS']);
         Route::post('/store-db-req', [IsStrategyController::class, 'saveDBRequired']);
         Route::post('/store-is-strat', [IsStrategyController::class, 'saveISStrategy']);
+        Route::delete('/del-is_strat/{id}/{type}', [IsStrategyController::class, 'deleteISStrat']);
         
         // Part 1
         Route::resource('/part-one', OrganizationProfileController::class);

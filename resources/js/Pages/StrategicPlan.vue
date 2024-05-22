@@ -28,8 +28,14 @@
                         </li>
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
-                                <font-awesome-icon icon="fa-solid fa-square" class="text-m mr-1" />
+                                <font-awesome-icon icon="fa-solid fa-code-branch" class="text-m mr-1 cust-bg" />
                                 Resource Requirements
+                            </p>
+                        </li>
+                        <li class="mr-0.5 rounded-t-lg tab-border">
+                            <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
+                                <font-awesome-icon icon="fa-solid fa-cart-flatbed" class="text-m mr-1"/>
+                                Infrastructure Inventory
                             </p>
                         </li>
                     </ul>
@@ -49,6 +55,9 @@
             <div v-if="tabPage === 3">
                 <ResourceRequirementsForm />
             </div>
+            <div v-if="tabPage === 3">
+                <InfrastructureInventoryForm />
+            </div>
         </div>
     </SystemLayout>
 </template>
@@ -67,11 +76,8 @@ import OrganizationalStructureForm from "../Components/forms/SP-OrganizationalSt
 import ISStrategyForm from "../Components/forms/SP-ISStrategy.vue";
 import ICTProjectsForm from "../Components/forms/SP-ICTProjects.vue";
 import ResourceRequirementsForm from "../Components/forms/SP-ResourceRequirements.vue";
+import InfrastructureInventoryForm from "../Components/forms/SP-InfrastructureInventory.vue";
 
-import ConceptualFrameWorkForm from "../Components/forms/ConceptualFrameWorkForm.vue";
-import InformationSystemsForm from "../Components/forms/InformationSystemsForm.vue";
-import DatabaseRequiredForm from "../Components/forms/DatabaseRequiredForm.vue";
-import NetworkLayoutForm from "../Components/forms/NetworkLayoutForm.vue";
 
 export default {
     components: {
@@ -84,15 +90,12 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        ConceptualFrameWorkForm,
-        InformationSystemsForm,
-        DatabaseRequiredForm,
-        NetworkLayoutForm,
         StepperOutside,
         OrganizationalStructureForm,
         ISStrategyForm,
         ICTProjectsForm,
         ResourceRequirementsForm,
+        InfrastructureInventoryForm
     },
     props: ["data", "errors"],
     data() {
@@ -112,9 +115,9 @@ export default {
     methods: {
         activeClassTab(page) {
             if (page === this.tabPage) {
-                return "inline-block py-4 px-6 bg-sidebar rounded-t-lg text-white active cursor-pointer border-t border-transparent  shadow-inner"; 
+                return "inline-block py-5 px-6 bg-sidebar rounded-t-lg text-white active cursor-pointer border-t border-transparent  shadow-inner"; 
             }
-            return "inline-block py-4 px-6 rounded-t-lg hover:text-gray-600 hover:border-gray-500 cursor-pointer border-t border-x border-gray-400  shadow-inner";
+            return "inline-block py-5 px-6 rounded-t-lg hover:text-blue-800 hover:border-gray-500 cursor-pointer border-t border-x border-gray-400  shadow-inner";
         },
         setPageOnClick: function (page = 0) {
             this.tabPage = page;

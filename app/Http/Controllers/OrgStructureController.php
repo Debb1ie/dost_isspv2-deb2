@@ -71,8 +71,8 @@ class OrgStructureController extends Controller
         return response()->json($get_funds);
     }
 
-     //get ICT Budget
-     public function getICTUses($id){
+    //get ICT Budget
+    public function getICTUses($id){
         $get_ict_use = DB::table('tblagency_mfo_concerns AS con')
             ->join('tblagency_mfo_ict_uses AS use', 'use.use_con_id', '=', 'con.con_id')
             ->where('con.con_ops_id', $id)->get();
@@ -179,7 +179,7 @@ class OrgStructureController extends Controller
     //Save Strategic concerns
     public function saveStratConcern(Request $request)
     {
-        //try{
+        try{
             $messages = [
                 'required' => 'This field is required.',
             ];
@@ -262,12 +262,12 @@ class OrgStructureController extends Controller
             //Save Logs here
 
             return response()->json(['status' => 'success', 'data' => null]);
-        // }catch (Exception $e) {
-        //     // Rollback database changes
-        //     DB::rollBack();
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
             
-        //     return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
-        // }
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
     }
 
     //Get list of MFOs
@@ -278,5 +278,25 @@ class OrgStructureController extends Controller
                 ->orderBy('mfo.mfo_desc', 'ASC')
                 ->get();
         return response()->json($mfos);
+    }
+
+    //Delete Records
+    public function deleteStratConcern($id, $type){
+        try{
+            if($type == 'budget'){
+                CurrentAnnualIctBudgetModel::where('fnd_time', $id)->delete();
+            }else if($type == 'ict_use'){
+                DB::table('tblagency_mfo_concerns')->where('con_id', $id)->delete();
+            }else{
+                DB::table('tblagency_mfos')->where('mfo_id', $id)->delete();
+            }
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
     }
 }

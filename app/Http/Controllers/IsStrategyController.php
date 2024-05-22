@@ -34,11 +34,49 @@ class IsStrategyController extends Controller
         return response()->json($is_list);
     }
 
+    //Get Information System details
+    public function getInfoSys($id){
+        $get_is = ProposedISModel::where('sys_id', $id)->get();
+        if($get_is->isNotEmpty()){ // Check if the collection is not empty
+            $get_is->each(function ($item) {
+                $ids = $item->sys_dbid;
+                $db_ids = explode('|', $ids);
+                $existingDB = [];
+                foreach ($db_ids as $db_id) {
+                    $db_req = DatabaseRequiredModel::where('db_id', $db_id)->first();
+        
+                    if ($db_req) {
+                        // If the item exists, push it to the existingItems array
+                        $existingDB[] = $db_req->db_name;
+                    }
+                }
+                $db_names = implode('|', $existingDB);
+                // Update the sys_dbid property of the current item
+                $combined_sys_dbname = $item->sys_dbname ? $item->sys_dbname . '|' . $db_names : $db_names;
+                $item->sys_dbname = $combined_sys_dbname;
+            });
+        }  
+        return response()->json($get_is);
+    }
+
+    //Get Database Required details
+    public function getDBReq($id){
+        $get_db = DatabaseRequiredModel::where('db_id', $id)->get();
+
+        $get_is_served = ProposedISModel::select('sys_name')->whereRaw("CONCAT('|', sys_dbid, '|') LIKE '%|". $id ."|%'")->get();
+
+        return response()->json([
+            'database_required' => $get_db,
+            'proposed_is_served' => $get_is_served,
+        ]);
+        //return response()->json($get_db);
+    }
+
     // # Save Proposed IS Details
     public function saveProposedIS(Request $request, UserLogsController $log)
     {
         try{
-            $id = 0;
+            $id = $request->sys_id;
             //Check Database required
             $existingDB = [];
             $nonExistingDB = [];
@@ -61,8 +99,7 @@ class IsStrategyController extends Controller
             // Convert the array to a string with "|" delimiter
             if (auth()->user()->usr_id) {
                 //Update Agency Profile additional information
-                $cnt_rec = ProposedISModel::where('sys_id', $id)->count();
-                if($cnt_rec > 0){
+                if($id){
                     $action = "Updated Existing Proposed IS Entry: " . $request->is_name;
                     $prop_is = ProposedISModel::where('sys_id', $id)
                     ->update([
@@ -119,15 +156,13 @@ class IsStrategyController extends Controller
     public function saveDBRequired(Request $request, UserLogsController $log)
     {
         try{
-            $id = 0;
+            $id = $request->db_id;
             $infosys = $request->input('is_db_served');
             // Convert the array to a string with "|" delimiter
             $infosys_val = implode('|', $infosys);
             if (auth()->user()->usr_id) {
                 //Update Agency Profile additional information
-                $cnt_rec = DatabaseRequiredModel::where('db_id', $id)->count();
-
-                if($cnt_rec > 0){
+                if($id){
                     $action = "Updated Existing Database Required Entry: " . $request->db_name;
                     $db_is = DatabaseRequiredModel::where('db_id', $id)
                     ->update([
@@ -284,7 +319,7 @@ class IsStrategyController extends Controller
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
-
+    //Get Proposed IS records to be displayed in table
     public function getPropISList(){
         try {
             $query = ProposedISModel::orderBy('sys_rank', 'ASC')->get();
@@ -294,7 +329,7 @@ class IsStrategyController extends Controller
             return $e->getMessage();
         }
     }
-
+    //Get Database Required records to be displayed in table
     public function getDBReqList()
     {
         try {
@@ -303,6 +338,24 @@ class IsStrategyController extends Controller
         } catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();
+        }
+    }
+
+    //Delete Records
+    public function deleteISStrat($id, $type){
+        try{
+            if($type == 'is'){
+                ProposedISModel::where('sys_id', $id)->delete();
+            }else{
+                DatabaseRequiredModel::where('db_id', $id)->delete();
+            }
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
 }

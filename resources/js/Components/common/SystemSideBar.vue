@@ -13,13 +13,19 @@
                 <label class="lbl_sidebar_mini">ISSP Integrated System</label>
             </div>
         </a>
-        <!-- <div class="">
+        <div class="">
             <select for="cy" name="cy" id="cy"
-                class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy">
-                <option value="" selected>Select CY</option>
+                class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8">
+                <option class="strong" value="" selected>Select CY</option>
             </select>
-        </div> -->
-        <div class="mt-12">
+        </div>
+        <div class="">
+            <select for="agency" name="agency" id="agency"
+                class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong">
+                <option value="" selected>All Agencies</option>
+            </select>
+        </div>
+        <div class="mt-8">
             <ul
                 class="text-sm text-white flex flex-col mx-8 gap-2 cursor-pointer"
             >
