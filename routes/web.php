@@ -15,6 +15,7 @@ use App\Http\Controllers\{
 };
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+
 use Inertia\Inertia;
 
 /*
@@ -39,10 +40,15 @@ Route::middleware([
 ])->group(function () {
     
     Route::middleware('checkUserFirstLogin')->group(function () {
-        
-        Route::get('/dashboard', [DashboardController::class, 'dashboardPage'])->name('dashboard');
-        
-        // Manage Agency Profile
+        Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
+
+        Route::get('/api/total-budget-data', [DashboardController::class, 'getTotalBudgetData']);
+        Route::get('/api/hr-data', [DashboardController::class, 'fetchHRData']);
+        Route::get('/api/info-systems-data', [DashboardController::class, 'getInfoSystemsData']);
+        Route::get('/api/ict-projects-data', [DashboardController::class, 'getICTProjectsData']);
+        Route::get('/api/agency-profiles', [DashboardController::class, 'getAgencyProfiles']);
+
+        //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
         Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
