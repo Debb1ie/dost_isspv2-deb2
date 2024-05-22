@@ -2,8 +2,8 @@
     <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
         <form @submit.prevent="submit">
 
-            <!-- flash message -->
-            <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8 "
+            <!-- Flash Message -->
+            <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
                 role="alert" v-bind="$page" v-if="$page.props.flash.message">
                 <div class="flex">
                     <div>
@@ -14,7 +14,7 @@
                 </div>
             </div>
 
-            <!-- internal ict projects -->
+            <!-- Internal Ict Projects -->
             <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
 
@@ -29,13 +29,23 @@
                         </p>
 
                         <div class="flex items-end justify-between">
+                            
+                            <!-- Search Bar and Icon -->
+                            <div class="relative flex items-center">
+                                <input
+                                    v-show="searchExpanded"
+                                    v-model="searchQuery"
+                                    @input="filterTable"
+                                    type="text"
+                                    class="rounded-lg px-4 py-2 border border-gray-300 transition-all duration-300 ease-in-out flex-grow"
+                                    placeholder="Search..."
+                                />
+                                <button @click="toggleSearch" class="p-2 rounded-lg">
+                                    <font-awesome-icon :icon="['fas', 'search']" style="color: #0B6687" />
+                                </button>
+                            </div>
 
-                            <!-- search icon -->
-                            <button @click="" type="" class="flex-shrink-0 py-2">
-                                <font-awesome-icon icon="fa-solid fa-magnifying-glass" style="color: #0B6687" />
-                            </button>
-
-                            <!-- add new internal ict projects -->
+                            <!-- Add New Internal ICT Projects -->
                             <button @click="openModal(true)" type="submit"
                                 class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-xl">
                                 <font-awesome-icon icon="fa-solid fa-plus pr" style="color: #ffffff" /> Add New
@@ -46,10 +56,8 @@
 
                     <div class="bg-white text-sm">
                         <div class="flex justify-center py-5 px-5">
-                            <!-- table -->
                             <table class="w-full border-2 border-collapse border-gray-300">
                                 <thead class="border mx-5 text-white bg-sidebar">
-                                    <!-- columns (head) -->
                                     <tr class="border mx-5 p-3 text-white">
                                         <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
                                             <b>NAME / TITLE OF ICT PROJECT</b>
@@ -67,67 +75,35 @@
                                 </thead>
 
                                 <tbody>
-                                    <tr>
-                                        <td
-                                            class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                            sAMPLE
+                                    <tr
+                                        v-for="(item, index) in filteredData"
+                                        :key="index"
+                                        @click="openModal(true, index)"
+                                        class="hover:bg-gray-100 cursor-pointer"
+                                    >
+                                        <td class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                            {{ item.name }}
                                         </td>
-                                        <td
-                                            class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                            sAMPLE
+                                        <td class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                            {{ item.duration }}
                                         </td>
-                                        <td
-                                            class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                            sAMPLE
+                                        <td class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                            <button class="bg-sidebar rounded-full px-3 mx-2" @click.stop="viewResources(item)">
+                                                <font-awesome-icon :icon="['fas', 'toolbox']" class="" style="color: #0B6687" />
+                                            </button>
                                         </td>
-                                        <td
-                                            class="py-3 px-5 text-center text-md align-text-top align-center border-gray-300 border-b-2 border-r-2">
+                                        <td class="py-3 px-5 text-center text-md align-text-top align-center border-gray-300 border-b-2 border-r-2">
                                             <div class="flex justify-center items-center">
-                                                <!-- pmf collapse/expand icon -->
+                                                <!-- PMF Collapse/Expand Icon -->
                                                 <button class="bg-sidebar rounded-full px-3 mx-2">
-                                                    <font-awesome-icon icon="fa-solid fa-caret-up" class=""
-                                                        style="color: #ffffff" @click="addRow(index)" />
+                                                <font-awesome-icon :icon="['fas', 'caret-up']" class="" style="color: #ffffff" @click="addRow(index)" />
                                                 </button>
-
-                                                <!-- add icon -->
+                                                <!-- Add Icon -->
                                                 <button class="text-lg">
-                                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class=""
-                                                        style="color: #0B6687" @click="addRow(index)" />
+                                                <font-awesome-icon :icon="['fas', 'circle-plus']" class="" style="color: #0B6687" @click="addRow(index)" />
                                                 </button>
                                             </div>
                                         </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td
-                                            class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                            sAMPLE
-                                        </td>
-                                        <td
-                                            class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                            sAMPLE
-                                        </td>
-                                        <td
-                                            class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                            sAMPLE
-                                        </td>
-                                        <td
-                                            class="py-3 px-5 text-center text-md align-text-top align-center border-gray-300 border-b-2 border-r-2">
-                                            <div class="flex justify-center items-center">
-                                                <!-- pmf collapse/expand icon -->
-                                                <button class="bg-sidebar rounded-full px-3 mx-2">
-                                                    <font-awesome-icon icon="fa-solid fa-caret-up" class=""
-                                                        style="color: #ffffff" @click="addRow(index)" />
-                                                </button>
-
-                                                <!-- add icon -->
-                                                <button class="text-lg">
-                                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class=""
-                                                        style="color: #0B6687" @click="addRow(index)" />
-                                                </button>
-                                            </div>
-                                        </td>
-
                                     </tr>
                                 </tbody>
                             </table>
@@ -136,10 +112,10 @@
 
                     <div class="bg-white text-sm">
                         <div class="flex justify-center py-5 px-5">
-                            <!-- table -->
+                            <!-- Table -->
                             <table class="w-full border-2 border-collapse border-gray-300">
                                 <thead class="border mx-5 bg-container">
-                                    <!-- columns (head) -->
+                                    <!-- Table Header -->
                                     <tr class="border mx-5 p-3 text-white">
                                         <td class="mx-5 pl-5 text-center text-black border-r-2 border-white">
                                             <b>HIERARCHY OF TARGETED RESULTS</b>
@@ -189,9 +165,10 @@
                         </div>
                     </div>
                 </div>
+                
             </div>
 
-            <!-- grants-in-aid (gia) projects -->
+            <!-- Grants-in-Aid (GIA) Projects -->
             <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
 
@@ -237,7 +214,7 @@
                 </div>
             </div>
 
-            <!-- cross-agency projects -->
+            <!-- Cross-Agency Projects -->
             <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
 
@@ -283,6 +260,7 @@
                 </div>
             </div>
 
+            <!-- Cancel and Save Button -->
             <div class="flex flex-row justify-end">
 
                 <!-- Cancel button -->
@@ -302,283 +280,200 @@
             </div>
         </form>
 
-        <!-- modal -->
+        <!-- Internal ICT Projects Modal -->
         <Modal :show="isOpen">
             <div class="border rounded-xl p-5">
                 <div>
-                    <div class="mb-1">
-                        <p
-                            class="font-bold text-xl bg-white rounded-t-md text-black px-5 pt-5 pb-3 flex justify-between">
-                            Strategic Concerns for ICT Use
-                            <button @click="closeModal()">
-                                <div>
-                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full" />
-                                </div>
-                            </button>
-                        </p>
-                        <hr class="border-gray-400 border-3 rounded-xl mx-5 ">
-                    </div>
-                    <p class="bg-white text-sm py-5 px-5 pb-2 flex justify-evenly">
-                        Fill-in Instructions:<br />
-                        - List each MFO which can be enhanced or facilitated
-                        by the adoption of ICT in case the MFO approved by
-                        DBM is too broad, please cite the specific product
-                        or service under each MFO that can be enhanced or
-                        facilitated through ICT. <br />
-                        - Describe the actual business operations/activities
-                        performed by the organization in relation to Item
-                        #1.<br />
-                        - Refer to the barriers/obstacles that hinder or
-                        cause delay in the performance of the business
-                        operations/activities identified in Item #2.<br />
-                        - Indicate the intended ICT solution to address the
-                        problems cited in Item #3.
+                <div class="mb-1">
+                    <!-- Modal title and close button -->
+                    <p class="font-bold text-xl bg-white rounded-t-md text-black px-5 pt-5 pb-3 flex justify-between">Internal ICT Project
+                    <button @click="closeModal()">
+                        <div>
+                        <font-awesome-icon :icon="['fas', 'xmark']" class="text-xl rounded-full" />
+                        </div>
+                    </button>
                     </p>
+                    <hr class="border-gray-400 border-3 rounded-xl mx-5 ">
+                </div>
                 </div>
                 <div class="text-gray-700">
-                    <form @submit.prevent="submit">
-                        <div class="">
-                            <div class="m-5">
-                                <p class="font-bold">
-                                    Major Final Output
-                                    <span class="text-red-700">*</span>
-                                </p>
-                                <div class="mt-2">
-                                    <select class="w-full" id="major_final_input" v-model="major">
-                                        <option v-for="row in major_final_input" :key="row.id"
-                                            :value="row.majorDescription">
-                                            {{ row.majorDescription }}
-                                        </option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Critical Management / Operating / Business Systems  -->
-                            <div class="m-5">
-                                <p class="font-bold">
-                                    Critical Management / Operating / Business
-                                    Systems
-                                    <span class="text-red-700">*</span>
-                                </p>
-                                <div v-for="(item, index) in critical" :key="item" id="critical"
-                                    class="mt-2 flex justify-between">
-                                    <input type="hidden" id="stratType" class="form-control" :value="critical" />
-                                    <TextAreaInput type="text" class="critical my-1 block w-full pr-5 bg-white" required
-                                        v-model="item.critical" />
-                                </div>
-                            </div>
-
-                            <!-- intended use of ict -->
-                            <div class="m-5">
-                                <p class="font-bold">
-                                    Intended Use of ICT
-                                    <span class="text-red-700">*</span>
-                                </p>
-                                <div v-for="(item, index) in intended" :key="item" class="mt-2 flex justify-between">
-                                    <input type="hidden" id="stratType" class="form-control" :value="intended" />
-                                    <select class="w-full" id="intended" v-model="item.intended">
-                                        <option v-for="row in intended" :key="row.id" :value="row.intended">
-                                            {{ row.intended }}
-                                        </option>
-                                    </select>
-                                    <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl ml-5"
-                                            style="color: #0B6687" @click="addRow3" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- problems -->
-                            <div class="m-5">
-                                <p class="font-bold">
-                                    Problems <span class="text-red-700">*</span>
-                                </p>
-                                <div v-for="(item, index) in problem" :key="item" class="mt-2 flex justify-between">
-                                    <TextAreaInput type="text" class="problem my-1 block w-full" required
-                                        v-model="item.problem" />
-                                    <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl ml-5"
-                                            style="color: #0B6687" @click="addRow2" />
-                                    </button>
-                                </div>
-                            </div>
+                <form @submit.prevent="saveRecord">
+                    <div class="">
+                    <!-- Name/Title of ICT Project -->
+                    <div class="m-5">
+                        <p class="font-bold">Name/Title of ICT Project<span class="text-red-700">*</span></p>
+                        <div class="mt-2">
+                        <TextInput type="text" class="w-full" required v-model="projectName" />
                         </div>
+                    </div>
 
-                        <hr class="border-gray-400 border-3 rounded-xl my-4 mx-5 ">
-
-                        <!-- modal save and update buttons -->
-                        <div class="mt-5 flex flex-row justify-end">
-                            <div class="flex flex-row gap-3">
-                                <SecondaryButton @click="closeModal()" class="border border-sidebar rounded-xl px-10">
-                                    Cancel</SecondaryButton>
-                                <PrimaryButton type="submit" class="bg-sidebar border rounded-xl px-10 ml-0 mr-0"
-                                    wire:click.prevent="storeMajorInput(); storeCriticalManagement(); storeProblem();storeIntended()"
-                                    @click="save(major, critical, problem, intended)">
-                                    Save
-                                </PrimaryButton>
-                            </div>
-                            <div class="flex flex-row gap-3" v-show="editMode">
-                                <SecondaryButton @click="closeModal()" class="border border-sidebar rounded-xl px-10">
-                                    Cancel</SecondaryButton>
-                                <PrimaryButton type="submit" class="bg-sidebar border rounded-xl px-10 ml-0 mr-0"
-                                    wire:click.prevent="storeMajorInput(); storeCriticalManagement(); storeProblem();storeIntended()"
-                                    @click="update(major, critical, problem, intended, updates)">
-                                    Update
-                                </PrimaryButton>
-                            </div>
+                    <!-- Duration -->
+                    <div class="m-5">
+                        <p class="font-bold">Duration<span class="text-red-700">*</span></p>
+                        <div class="flex">
+                        <div class="w-1/2 pr-2">
+                            <p  class="bg-white text-sm py-1 pb-2">From</p>
+                            <input type="date" class="w-full" placeholder="From" v-model="startDate" required />
                         </div>
-                    </form>
+                        <div class="w-1/2 pl-2">
+                            <p  class="bg-white text-sm py-1 pb-2">To</p>
+                            <input type="date" class="w-full" placeholder="To" v-model="endDate" required />
+                        </div>
+                        </div>
+                    </div>
+
+                    <!-- Objectives -->
+                    <div class="m-5">
+                        <p class="font-bold">Objectives<span class="text-red-700">*</span></p>
+                        <p class="bg-white text-sm py-1 pb-2">List specific objectives.</p>
+                        <div class="mt-2">
+                        <TextAreaInput type="text" class="w-full" required v-model="objectives" />
+                        </div>
+                    </div>
+
+                    <!-- Deliverables -->
+                    <div class="m-5">
+                        <p class="font-bold">Deliverables<span class="text-red-700">*</span></p>
+                        <p class="bg-white text-sm py-1 pb-2">List deliverables (e.g. policies for insurance, trainings to be conducted, covered ISs and DBs, intrastructure, etc.)</p>
+                        <div class="mt-2">
+                        <TextAreaInput type="text" class="w-full" required v-model="deliverables" />
+                        </div>
+                    </div>
+
+                    <!-- Save and Cancel buttons -->
+                    <div class="mt-5 flex flex-row justify-end">
+                        <SecondaryButton @click="closeModal()" class="border rounded-xl px-4 py-2 text-sm">Cancel</SecondaryButton>
+                        <PrimaryButton type="submit" class="bg-sidebar border rounded-xl px-4 py-2 text-sm">
+                        {{ editMode ? 'Update' : 'Save' }}
+                        </PrimaryButton>
+                    </div>
+                    </div>
+                </form>
                 </div>
             </div>
         </Modal>
+
     </div>
 </template>
 
 <script>
 import { reactive } from "vue";
-import InputLabel from "../InputLabel.vue";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import { faToolbox, faCaretUp, faCirclePlus, faSearch, faXmark } from "@fortawesome/free-solid-svg-icons";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import TextInput from "../TextInput.vue";
-import TextEditor from "../TextEditor.vue";
 import Modal from "../Modal.vue";
-import axios from "axios";
+
+library.add(faToolbox, faCaretUp, faCirclePlus, faSearch, faXmark);
 
 export default {
-    components: {
-        InputLabel,
-        PrimaryButton,
-        SecondaryButton,
-        TextAreaInput,
-        TextInput,
-        TextEditor,
-        Modal,
+  components: {
+    PrimaryButton,
+    SecondaryButton,
+    TextAreaInput,
+    TextInput,
+    Modal,
+    FontAwesomeIcon,
+  },
+  data() {
+    return {
+      isOpen: false,
+      editMode: false,
+      tableData: [
+        { name: "Project 1", duration: "2024-01-01 to 2024-03-01", objectives: "Objective 1", deliverables: "Deliverable 1" },
+        { name: "Project 2", duration: "2024-03-01 to 2024-06-01", objectives: "Objective 2", deliverables: "Deliverable 2" },
+      ],
+      projectName: "",
+      startDate: "",
+      endDate: "",
+      objectives: "",
+      deliverables: "",
+      editedIndex: -1,
+      searchQuery: "",
+      searchExpanded: false,
+      filteredData: [],
+    };
+  },
+  computed: {
+    filteredData() {
+      if (this.searchQuery.trim() === "") {
+        return this.tableData;
+      }
+      return this.tableData.filter((item) => {
+        return (
+          item.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+          item.duration.toLowerCase().includes(this.searchQuery.toLowerCase())
+        );
+      });
     },
-    props: ["data", "errors", "title"],
-    data() {
-        return {
-            isOpen: false,
-            editMode: false,
-            major_final_input: [],
-            critical: [],
-            problem: [],
-            intended: [],
-            major: "",
-            tableData: [],
-            pageSize: 10, // Number of rows per page
-            currentPage: 1, // Current page number
-
-            form: {
-                numEmployees: "",
-                orgChart: "",
-            },
-            planner: {
-                nameIsPlanner: "",
-                emailAdd: "",
-                plantillaPosition: "",
-                contactNum: "",
-            },
-        };
+  },
+  methods: {
+    openModal(editMode, index = -1) {
+      this.isOpen = true;
+      this.editMode = editMode;
+      if (editMode && index > -1) {
+        const record = this.tableData[index];
+        this.projectName = record.name;
+        this.startDate = record.duration.split(" to ")[0];
+        this.endDate = record.duration.split(" to ")[1];
+        this.objectives = record.objectives;
+        this.deliverables = record.deliverables;
+        this.editedIndex = index;
+      } else {
+        this.resetModalFields();
+      }
     },
-
-    setup() {
-        const services = reactive([
-            {
-                status: "",
-                calendar: "",
-
-            },
-        ]);
-
-        const addRow = () => {
-            services.push({ status: "", calendar: "" });
-        };
-        const removeRow = (index) => {
-            if (services.length > 1) {
-                services.splice(index, 1);
-            }
-        };
-        return {
-            services,
-            addRow,
-            removeRow,
-        };
+    closeModal() {
+      this.isOpen = false;
+      this.resetModalFields();
     },
-
-    methods: {
-
-        // modal
-        openModal: function () {
-            this.isOpen = true;
-            if (this.editMode == false) {
-                this.critical = reactive([{ critical: '' }]);
-                this.problem = reactive([{ problem: '' }]);
-                this.intended = reactive([{ intended: '' }]);
-            }
-        },
-        editModal: function () {
-            this.isOpen = true;
-        },
-        closeModal: function () {
-            this.editMode = false;
-            this.isOpen = false;
-            this.reset();
-        },
-
-        reset: function () {
-            this.form = {
-                numEmployees: "",
-                orgChart: "",
-            };
-        },
-        previewImage: function (e) {
-            console.log(e.target.value);
-            this.form.orgChart = e.target.files[0];
-        },
-        save: function (data) {
-            let form = new FormData();
-            form.append("numEmployees", this.form.numEmployees);
-            form.append("orgChart", this.form.orgChart);
-            axios
-                .post("http://127.0.0.1:8000/store-orgstruct", form)
-                .then((res) => {
-                    console.log(res);
-                    this.reset();
-                    this.$page.props.flash.message = "Successfully added!";
-                    setTimeout(() => {
-                        this.$page.props.flash.message = '';
-                    }, 7000);
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
-        },
-        reset2: function () {
-            this.planner = {
-                nameIsPlanner: "",
-                emailAdd: "",
-                plantillaPosition: "",
-                contactNum: "",
-                organiUnit: "",
-            };
-        },
-
-        save2: function (data) {
-            axios
-                .post("/store-isplanner", data)
-                .then((res) => {
-                    console.log(res);
-                    this.reset2();
-                    this.$page.props.flash.message = "Successfully added!";
-                    setTimeout(() => {
-                        this.$page.props.flash.message = '';
-                    }, 7000);
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
-        },
+    resetModalFields() {
+      this.projectName = "";
+      this.startDate = "";
+      this.endDate = "";
+      this.objectives = "";
+      this.deliverables = "";
+      this.editedIndex = -1;
+      this.editMode = false;
     },
+    saveRecord() {
+        const startYear = this.startDate.split("-")[0];
+        const endYear = this.endDate.split("-")[0];
+        const newRecord = {
+            name: this.projectName,
+            duration: `${startYear} to ${endYear}`,
+            objectives: this.objectives,
+            deliverables: this.deliverables,
+        };
+        if (this.editMode && this.editedIndex > -1) {
+            this.tableData.splice(this.editedIndex, 1, newRecord);
+        } else {
+            this.tableData.push(newRecord);
+        }
+        this.closeModal();
+    },
+    viewResources(item) {
+      console.log("View Resources for:", item);
+    },
+    toggleSearch() {
+      this.searchExpanded = !this.searchExpanded;
+    },
+    filterTable() {
+      const query = this.searchQuery.toLowerCase();
+      this.filteredData = this.tableData.filter((item) => item.name.toLowerCase().includes(query));
+    },
+  },
+  created() {
+    this.filteredData = this.tableData;
+  },
 };
 </script>
+
+<style>
+    .bg-sidebar {
+    background-color: #0B6687;
+    }
+</style>

@@ -82,11 +82,6 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
-                        @click=" cancel(); ">
-                        Cancel
-                    </button>
-                    <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveVisionMission">
                         Save
@@ -129,22 +124,6 @@ export default {
             errors: {},
         };
     },
-    // setup() {
-    //     const major = reactive([{ majorDescription: "" }]);
-    //     const addRow = () => {
-    //         major.push({ majorDescription: "" });
-    //     };
-    //     const removeRow1 = (index) => {
-    //         if (major.length > 1) {
-    //             major.splice(index, 1);
-    //         }
-    //     };
-    //     return {
-    //         major,
-    //         addRow,
-    //         removeRow1,
-    //     };
-    // },
 
     methods: {
         handleFileSelected(file) {
@@ -159,7 +138,7 @@ export default {
                 for (const key in this.form) {
                     formData.append(key, this.form[key]);  
                 }
-                formData.append('file_func_chart', this.file_fic === undefined ? '' : this.file_fic);
+                formData.append('file_func_chart', this.file_fic === undefined || this.file_fic === null || this.file_fic === '' ? '' : this.file_fic);
                 const response = await axios.post('/store-vision-mission', formData);
                 console.log(response.data);
                 if (response.data.status === 'validation') {
@@ -214,17 +193,17 @@ export default {
                 this.error_msg();
             }
         },
-        cancel: function () {
-            this.form = {
-                agn_legal_basis: "",
-                agn_functions: '',
-                agn_mission: '',
-                agn_vision: '',
-            };
-            this.file_func_chart = '';
-            this.file_fic = '';
-            this.callDeleteImage();
-        },
+        // cancel: function () {
+        //     this.form = {
+        //         agn_legal_basis: "",
+        //         agn_functions: '',
+        //         agn_mission: '',
+        //         agn_vision: '',
+        //     };
+        //     this.file_func_chart = '';
+        //     this.file_fic = '';
+        //     this.callDeleteImage();
+        // },
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file.deleteImage();

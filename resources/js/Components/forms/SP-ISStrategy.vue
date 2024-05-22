@@ -69,7 +69,7 @@
                     </thead>
                     <draggable v-model="filteredAndPaginatedData" tag="tbody" item-key="sys_id" ghost-class="ghost-class">
                         <template #item="{ element, index }">
-                            <tr class="border mx-5 text-sm text-left odd:white even:bg-gray-100 hover:bg-gray-200">
+                            <tr class="border mx-5 text-sm text-left odd:white even:bg-gray-100 hover:bg-gray-200" @click="edit_data(element.sys_id, 'is')">
                                 <td class="d-none">{{ element.sys_id }}</td>
                                 <td scope="row" class="text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
                                 <td class="border text-center">{{ index + 1 }}</td>
@@ -164,7 +164,7 @@
                         </tr>
                     </thead>
                     <tbody class="text-sm">
-                        <tr v-for="row in filteredAndPaginatedData2" :key="row.db_id"
+                        <tr v-for="row in filteredAndPaginatedData2" :key="row.db_id" @click="edit_data(row.db_id, 'db')"
                             class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200">
                             <td class="border px-4 py-2">
                                 {{ row.db_name }}
@@ -254,11 +254,6 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
-                        @click=" cancel(); ">
-                        Cancel
-                    </button>
-                    <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveISStrategy">
                         Save
@@ -287,6 +282,7 @@
                     <form @submit.prevent="submit">
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
+                            <input type="hidden" v-model="frmModalProp.sys_id"/>
                             <span class="flex flex-row label-text">Parent Information System</span>
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
                                     label="sys_name" :reduce="sys_name => sys_name.sys_id" placeholder="Select Parent IS"></v-select>
@@ -305,7 +301,7 @@
                                 &nbsp;<span class="text-red-500">*</span></span>
                             <div class="flex justify-left gap-2">
                                 <v-select multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
-                                    label="db_name" :reduce="db_name => db_name.db_name" placeholder="Select Database" required></v-select>
+                                    label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
                                         style="color: #0B6687" @click="openModal_dr(true)" />
@@ -448,19 +444,22 @@
                             <p v-if="errors_prop.is_sys_owner" class="text-red-500 text-sm text-error">{{ errors_prop.is_sys_owner[0] }}</p>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
-                        <!-- save and update button -->
+                        <!-- save, delete and update button -->
                         <div class="mt-8 flex flex-row justify-end">
-                            <div class="flex flex-row gap-2" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal_prop()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base" wire:click.prevent="storeOffices()"
-                                    @click="saveModProp">
+                            <SecondaryButton class="border-btn text-base mr-4" @click="closeModal_prop()">Cancel</SecondaryButton>
+                            <div v-show="!editMode">
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveModProp" v-show="!editMode">
                                     Save
                                 </PrimaryButton>
                             </div>
-                            <div class="flex flex-row gap-2" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal_prop()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base" wire:click.prevent="storeOffices()"
-                                    @click="updateModProp">
+                            <div class="flex flex-row gap-1" v-show="editMode">
+                                <SecondaryButton class="border-del text-base"
+                                    @click="delRecord('is')">
+                                    Delete
+                                </SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveModProp">
                                     Update
                                 </PrimaryButton>
                             </div>
@@ -488,6 +487,7 @@
                 <!-- form -->
                 <div class="m-3 text-gray-700">
                     <form @submit.prevent="submit">
+                        <input type="hidden" v-model="frmModalDR.db_id"/>
                         <div class="border-b border-gray-400"> </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Name of Database
@@ -556,9 +556,11 @@
                                 Identify the IS that will make use of the database identified. Press "Enter" to add record.
                             </p>
                              <!-- Display list of IS under this Database when in Edit Mode  -->
-
+                             <div v-show="editMode" class="mt-2">
+                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
+                            </div>
                             <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                placeholder="Enter IS Served"></v-select> 
+                                label="sys_name" placeholder="Enter IS Served"></v-select> 
                         </div>
                         <div class="mt-6 mx-5">
                             <div class="flex justify-left gap-6 pb-4">
@@ -623,19 +625,22 @@
                                 v-model="frmModalDR.is_db_ext_users" />
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
-                        <!-- save and update button -->
+                        <!-- save, delete and update button -->
                         <div class="mt-8 flex flex-row justify-end">
-                            <div class="flex flex-row gap-2" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal_dr()">Cancel</SecondaryButton>
+                            <SecondaryButton class="border-btn text-base mr-4" @click="closeModal_dr()">Cancel</SecondaryButton>
+                            <div v-show="!editMode">
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveModDR">
+                                    @click="saveModDR" v-show="!editMode">
                                     Save
                                 </PrimaryButton>
                             </div>
-                            <div class="flex flex-row gap-2" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal_dr()">Cancel</SecondaryButton>
+                            <div class="flex flex-row gap-1" v-show="editMode">
+                                <SecondaryButton class="border-del text-base"
+                                    @click="delRecord('db')">
+                                    Delete
+                                </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="updateModDR">
+                                    @click="saveModDR">
                                     Update
                                 </PrimaryButton>
                             </div>
@@ -650,7 +655,6 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import { reactive, ref } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -684,6 +688,7 @@ export default {
     data() {
         return {
             frmModalProp: {
+                sys_id: 0,
                 is_parent_name: "",
                 is_name: "",
                 is_db_required: [],
@@ -698,6 +703,7 @@ export default {
                 is_sys_owner: "",
             },
             frmModalDR: {
+                db_id: 0,
                 is_db_name: "",
                 is_db_description: "",
                 db_sched_from: new Date().getFullYear(),
@@ -732,12 +738,13 @@ export default {
             islistArray: [],
             error_prop: [],
             error_dr : [],
+            db_is_served: [],
             dragging: false,
             is_status: '',
             dev_strat: '',
             db_status: '',
-            sortBy: '', // Track the column currently being sorted
-            sortDir: 'asc', // Track the sorting direction (asc or desc)
+            sortBy: '', 
+            sortDir: 'asc', 
             showSearchInput_is: false,
             searchInput_prop: '',
             showSearchInput_db: false,
@@ -746,30 +753,6 @@ export default {
             showNoRecord_db: false
         };
     },
-
-    // setup() {
-    //     //const frmModalProp.is_sched_to = ref(new Date());
-    //     const services = reactive([
-    //         {
-    //             status: "",
-    //             calendar: "",
-
-    //         },
-    //     ]);
-    //     const addRow = () => {
-    //         services.push({ status: "", calendar: "" });
-    //     };
-    //     const removeRow = (index) => {
-    //         if (services.length > 1) {
-    //             services.splice(index, 1);
-    //         }
-    //     };
-    //     return {
-    //         services,
-    //         addRow,
-    //         removeRow,
-    //     };
-    // },
 
     computed: {
         totalPages_prop() {
@@ -918,6 +901,7 @@ export default {
 
         resetProp: function () {
             this.frmModalProp = {
+                sys_id: 0,
                 is_parent_name: "",
                 is_name: "",
                 is_db_required: [],
@@ -936,6 +920,7 @@ export default {
         },
         resetDR: function () {
             this.frmModalDR = {
+                db_id: 0,
                 is_db_name: "",
                 is_db_description: "",
                 db_sched_from: new Date().getFullYear(),
@@ -998,7 +983,6 @@ export default {
                 // Map sysList to array of objects with label and value properties
                 this.dbreqsArray = dbList.map(db => ({
                     db_name: db.db_name
-                    //db_id: db.db_id
                 }));
             } catch (error) {
                 console.error(error);
@@ -1234,21 +1218,148 @@ export default {
                 this.errors.proposed_ntwrk_layout_chart = ['This field is required.'];
             }
         },
-        cancel: function () {
-            if (this.file_is_interface_chart) {
-                this.file_is_interface_chart = '';
-                this.file_is = '';
-            }
-            if (this.proposed_ntwrk_layout_chart) {
-                this.proposed_ntwrk_layout_chart = '';
-                this.file_nl = '';
-            }
-            this.callDeleteImage();
-        },
+        // cancel: function () {
+        //     if (this.file_is_interface_chart) {
+        //         this.file_is_interface_chart = '';
+        //         this.file_is = '';
+        //     }
+        //     if (this.proposed_ntwrk_layout_chart) {
+        //         this.proposed_ntwrk_layout_chart = '';
+        //         this.file_nl = '';
+        //     }
+        //     this.callDeleteImage();
+        // },
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file1.deleteImage();
             this.$refs.img_file2.deleteImage();
+        },
+        //Update record for Proposed IS and Db required
+        edit_data: function (val_id, type) {
+            this.editMode = true;
+            if(type == 'is'){
+                this.getInfoSys(val_id);
+                this.openModal_prop();
+            }else{
+                this.getDBReqs(val_id);
+                this.openModal_dr();
+            }  
+        },
+        //Fetch details information system to be updated
+        getInfoSys(id){
+            axios
+                .get("/get-info-sys/" + id)
+                .then((res) => {
+                    this.resetProp(); // Clear existing data
+                    res.data.forEach((item) => {
+                        // Map each item to a new object with desired property names
+                        this.frmModalProp = {
+                            sys_id: id,
+                            is_parent_name: item.sys_parent,
+                            is_name: item.sys_name,
+                            is_description: item.sys_desc,
+                            is_sched_from: item.sys_yr_start,
+                            is_sched_to: item.sys_yr_end,
+                            is_status: item.sys_status,
+                            is_dev_strat: item.sys_strategy,
+                            is_comp_scheme: item.sys_scheme,
+                            is_int_users: item.sys_int_user,
+                            is_ext_users: item.sys_ext_user,
+                            is_sys_owner: item.sys_owner,
+                        };
+                        const db_names = item.sys_dbname.split('|');
+                        this.frmModalProp.is_db_required = db_names.map(db => db);
+                    });
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
+        },
+        //Fetch details information system to be updated
+        getDBReqs(id){
+            axios
+                .get("/get-db-req/" + id)
+                .then((res) => {
+                    //Fetch Database required data
+                    this.resetDR(); // Clear existing data
+                    res.data.database_required.forEach((item) => {
+                        // Map each item to a new object with desired property names
+                        this.frmModalDR = {
+                            db_id: id,
+                            is_db_name: item.db_name,
+                            is_db_description: item.db_desc,
+                            db_sched_from: item.db_yr_start,
+                            db_sched_to: item.db_yr_end,
+                            is_db_status: item.db_status,
+                            is_db_data_archiving: item.db_storage,
+                            is_db_owner: item.db_owner,
+                            is_db_int_users: item.db_int_user,
+                            is_db_ext_users: item.db_ext_user,
+                        };
+                        const is_names = item.db_infosys.split('|');
+                        this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
+                    });
+
+                    //Fetch Proposed IS Served
+                    this.db_is_served = res.data.proposed_is_served;
+                    // res.data.proposed_is_served.forEach((item) => {
+                    //     //console.log(item.sys_name);
+                    //     this.db_is_served = item.sys_name;
+                    // });
+                })
+                .catch((error) => {
+                    console.error('Error fetching DB Required data:', error);
+                });
+        },
+        //Delete record for Proposed IS or Database Required
+        delRecord(type){
+            const msg = type === 'is' ? 'Proposed IS' : 'Database Required';
+            const val_id = type === 'is' ? this.frmModalProp.sys_id : this.frmModalDR.db_id;
+            Swal.fire({
+                    title: "Are you sure you want to delete this record?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        //Delete from the database if entry is from existing
+                        if(val_id){
+                            try {
+                                axios.delete('/del-is_strat/' + val_id + '/' + type);
+                                //alert(response.data.status);
+                                // Success case
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Successfully Deleted ' + msg + ' Entry.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    if(type == 'is'){
+                                        this.closeModal_prop();
+                                        this.resetProp();
+                                        this.getPropISList();
+                                    }else{
+                                        this.closeModal_dr();
+                                        this.resetDR();
+                                        this.getDBReqList();
+                                    }
+                                });
+                            } catch (error) {
+                                // Handle network errors or other unexpected errors
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Oops...',
+                                    text: 'There was a problem with the form submission.',
+                                    });
+                                console.error('There was a problem with the fetch operation:', error);
+                            }
+                        }
+                    }
+                });  
         }
     },
     mounted() {

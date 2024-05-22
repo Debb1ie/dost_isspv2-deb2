@@ -228,8 +228,7 @@
                 </div>
                 <div class="flex justify-between mt-10 mx-5">
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">No. of Regional/Extension Offices
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <span class="flex flex-row label-text">No. of Regional/Extension Offices</span>
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_reg_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
@@ -239,8 +238,7 @@
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">No. of Provincial Offices
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <span class="flex flex-row label-text">No. of Provincial Offices</span>
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_prov_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
@@ -250,8 +248,7 @@
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">No. of Other Offices
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <span class="flex flex-row label-text">No. of Other Offices</span>
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_other_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
@@ -261,8 +258,7 @@
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">No. of Actual Plantilla Positions
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <span class="flex flex-row label-text">No. of Actual Plantilla Positions</span>
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_actual_plntlla_pos" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
@@ -275,11 +271,6 @@
             </div>
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
-                    <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-container border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150" 
-                        @click=" cancel(); ">
-                        Cancel
-                    </button>
                     <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveAgencyProfile">
@@ -431,8 +422,7 @@ export default {
                         formData.append(key, this.frmAgency[key]);
                     }    
                 }
-                //formData.append('file_func_chart', file2);
-                formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === 'null' || this.file_oc === '' ? '' : this.file_oc);
+                formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
                 const response = await axios.post('/store-agency-profile', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data'
@@ -441,7 +431,6 @@ export default {
                 console.log(response.data);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
-                    this.error_msg();
                     this.errors = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
@@ -512,37 +501,37 @@ export default {
                 this.error_msg();
             }
         },
-        cancel: function () {
-            this.frmAgency = {
-                agn_head_fname : "",
-                agn_head_mi : "",
-                agn_head_lname : "",
-                agn_head_sfx : "",
-                agn_cntct_fname: "",
-                agn_cntct_mi: "",
-                agn_cntct_lname: "",
-                agn_cntct_sfx: "",
-                agn_cntct_no: "",
-                agn_cntct_email: "",
-                agn_web_link: "",
-                isp_des_fname: "",
-                isp_des_mi: "",
-                isp_des_lname: "",
-                isp_des_sfx: "",
-                isp_des_position: "",
-                isp_des_email: "",
-                isp_des_cntct_no: "",
-                oc_no_reg_offices : "",
-                oc_no_prov_offices : "",
-                oc_no_other_offices : "",
-                oc_no_actual_plntlla_pos : "",
-            };
-            if (this.file_org_chart) {
-                this.file_org_chart = '';
-                this.file_oc = '';
-            }
-            this.callDeleteImage();
-        },
+        // cancel: function () {
+        //     this.frmAgency = {
+        //         agn_head_fname : "",
+        //         agn_head_mi : "",
+        //         agn_head_lname : "",
+        //         agn_head_sfx : "",
+        //         agn_cntct_fname: "",
+        //         agn_cntct_mi: "",
+        //         agn_cntct_lname: "",
+        //         agn_cntct_sfx: "",
+        //         agn_cntct_no: "",
+        //         agn_cntct_email: "",
+        //         agn_web_link: "",
+        //         isp_des_fname: "",
+        //         isp_des_mi: "",
+        //         isp_des_lname: "",
+        //         isp_des_sfx: "",
+        //         isp_des_position: "",
+        //         isp_des_email: "",
+        //         isp_des_cntct_no: "",
+        //         oc_no_reg_offices : "",
+        //         oc_no_prov_offices : "",
+        //         oc_no_other_offices : "",
+        //         oc_no_actual_plntlla_pos : "",
+        //     };
+        //     if (this.file_org_chart) {
+        //         this.file_org_chart = '';
+        //         this.file_oc = '';
+        //     }
+        //     this.callDeleteImage();
+        // },
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file.deleteImage();

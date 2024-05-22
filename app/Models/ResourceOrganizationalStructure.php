@@ -12,9 +12,7 @@ class ResourceOrganizationalStructure extends Model
     protected $primaryKey = 'ssp_id';
     protected $fillable = [
         'ssp_id',
-        'ssp_mssn_critical',
-        'ssp_ofc_automation',
-        'ssp_web_presence',
+        'ssp_ict_situation',
         'ssp_isdiagram',
         'ssp_ntwrklayout',
         'ssp_ict_orgchart',

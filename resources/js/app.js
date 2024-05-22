@@ -16,6 +16,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import {
     faGripVertical, //slider
     faEye,
+    faMinus,
     faEyeSlash,
     faCloudArrowUp,
     faUsers,
@@ -74,12 +75,15 @@ import {
     faTrash,
     faXmark,
     faCaretUp,
-    faLeftLong
+    faLeftLong,
+    faCartFlatbed,
+    faCodeBranch
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
     faGripVertical, //slider
     faEye,
+    faMinus,
     faEyeSlash,
     faCloudArrowUp,
     faUsers,
@@ -138,7 +142,9 @@ library.add(
     faTrash,
     faXmark,
     faCaretUp,
-    faLeftLong
+    faLeftLong,
+    faCartFlatbed,
+    faCodeBranch
 );
 
 const appName =

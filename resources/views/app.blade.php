@@ -13,7 +13,6 @@
         <!-- Scripts -->
         @routes
         <link rel="stylesheet" href="{{ mix('css/app.css') }}">
-        <link href="{{ asset('css/issp.css') }}" rel="stylesheet">
         <script src="{{ mix('js/app.js') }}" defer></script>
         @inertiaHead
         <style>
