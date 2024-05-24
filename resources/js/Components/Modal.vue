@@ -55,7 +55,7 @@ const maxWidthClass = computed(() => {
         '3xl': 'sm:max-w-3xl',
         '4xl': 'sm:max-w-4xl',
         '5xl': 'sm:max-w-5xl',
-    }[props.maxWidth];
+    }[props.maxWidth] || 'max-80';
 });
 </script>
 

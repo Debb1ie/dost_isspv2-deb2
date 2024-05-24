@@ -89,7 +89,8 @@
                                         </td>
                                         <td class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                             <button class="bg-sidebar rounded-full px-3 mx-2" @click.stop="viewResources(item)">
-                                                <font-awesome-icon :icon="['fas', 'toolbox']" class="" style="color: #0B6687" />
+                                                <!-- <font-awesome-icon :icon="['fas', 'toolbox']" class="" style="color: #0B6687" /> -->
+                                                <font-awesome-icon icon="fa-solid fa-code-branch" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
                                         </td>
                                         <td class="py-3 px-5 text-center text-md align-text-top align-center border-gray-300 border-b-2 border-r-2">
@@ -352,6 +353,42 @@
                 </div>
             </div>
         </Modal>
+        <!-- Resource Requirements Modal -->
+        <Modal :show="isOpen_rr" maxWidth="custom">
+            <div class="w-full rounded-lg mx-auto bg-content">
+                <div>
+                    <div>
+                        <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
+                            <span class="flex-grow text-center">Resource Requirements</span>
+                            <button @click="closeModal_rr()">
+                                <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full" color="#fff" />
+                            </button>
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-3 text-gray-700">
+                    <form>
+                        <div class="border-b border-white"></div>
+                        <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12 ml-10 mr-10 mb-8">
+                            <div class="flex items-center justify-between">
+                                <!-- Text -->
+                                <p class="font-bold text-black mt-5 ml-5">
+                                    =Title=
+                                </p>
+                                <!-- Button -->
+                                <div class="flex items-center">
+                                    <!-- Input Box -->
+                                    <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                                        <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
+                                    </button>
+                                </div>
+                            </div>
+                            <span class="flex-grow text-center">Resource Requirements</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </Modal>
 
     </div>
 </template>
@@ -381,6 +418,7 @@ export default {
   data() {
     return {
       isOpen: false,
+      isOpen_rr: false,
       editMode: false,
       tableData: [
         { name: "Project 1", duration: "2024-01-01 to 2024-03-01", objectives: "Objective 1", deliverables: "Deliverable 1" },
@@ -430,6 +468,9 @@ export default {
       this.isOpen = false;
       this.resetModalFields();
     },
+    closeModal_rr() {
+      this.isOpen_rr = false;
+    },
     resetModalFields() {
       this.projectName = "";
       this.startDate = "";
@@ -455,8 +496,10 @@ export default {
         }
         this.closeModal();
     },
+    //View Resources upon click of icon
     viewResources(item) {
-      console.log("View Resources for:", item);
+        //console.log("View Resources for:", item);
+        this.isOpen_rr = true;
     },
     toggleSearch() {
       this.searchExpanded = !this.searchExpanded;
