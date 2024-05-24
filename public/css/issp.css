@@ -524,10 +524,6 @@
   color: white;
   }
   
-  .btn-circular::-moz-placeholder {
-  color: white; /* Set placeholder color to white */
-  }
-  
   .btn-circular::placeholder {
   color: white; /* Set placeholder color to white */
   }
@@ -613,4 +609,8 @@
     background-color: white;
     border-radius: 3px;
     padding: 1px 2px 1px 2px;
-    }
+  }
+
+  .max-80 {
+    max-width: 80%;
+  }

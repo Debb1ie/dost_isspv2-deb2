@@ -17,7 +17,7 @@ mix.js("resources/js/app.js", "public/js")
     .postCss("resources/css/app.css", "public/css", [
         //
     ])
-    .postCss('resources/css/issp.css', 'public/css', [
+    .postCss('public/css/issp.css', 'public/css', [
     ])
     .alias({
         "@": path.join(__dirname, "resources/js"),
