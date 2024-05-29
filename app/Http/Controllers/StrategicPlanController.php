@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use App\Models\CurrentAnnualIctBudgetModel;
+use App\Models\AgencyProfileModel;
 
 class StrategicPlanController extends Controller
 {
@@ -18,10 +19,10 @@ class StrategicPlanController extends Controller
             ->first();
 
         if (!$get_strat) {
-            return Inertia::render('StrategicPlan', ['get_strat' => null]);
-        }else{
-            return Inertia::render('StrategicPlan', ['get_strat' => $get_strat]);
-        } 
+            $get_strat = null;
+        }
+        $get_agn_name = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
+        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agency_profile' => $get_agn_name]);
     }
 
     public function getStrategicConcerns($id)

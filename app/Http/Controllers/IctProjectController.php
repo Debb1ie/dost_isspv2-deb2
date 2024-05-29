@@ -1,241 +1,139 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\deliverablesModel;
-use App\Models\ICT_StructureModal;
-use App\Models\InternalICTModel;
-use App\Models\crossAgencyModel;
-use App\Models\PmfModel;
-use App\Models\crossAgencyDeliverables;
+use App\Models\PMFModel;
+use App\Models\ICTProjectsModel;
+use App\Models\ICTEquipmentServices;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 class IctProjectController extends Controller
-{
-    public function partThreePage()
-    {
-        return Inertia::render('PartThree');
-    }
-    
-    # A. Internal ICT
-    public function storeInternalICT(Request $request)
+{ 
+    # Save ICT Project Entries
+    public function saveICTProject(Request $request)
     {
         $messages = [
             'required' => 'This field is required.',
         ];
-        Validator::make($request->all(), [
-            'internal_name' => ['required'],
-            'internal_objectives' => ['required'],
-            'internal_from' => ['required'],
-            'internal_to' => ['required'],
-            'funding_source_ID' => ['required'],
-        ], $messages)->validate();
 
-        if (auth()->id()) {
-            $user = InternalICTModel::firstOrNew(['internal_ictID' => $request->internal_ictID]);
-            $user->internal_name = $request->internal_name;
-            $user->internal_objectives = $request->internal_objectives;
-            $user->internal_from = $request->internal_from;
-            $user->internal_to = $request->internal_to;
-            $user->funding_source_ID = $request ->funding_source_ID;
-            $user->save();
+        // Define common validation rules
+        $commonRules = [
+            'ict_proj_name' => 'required',
+            'ict_yr_from' => 'required',
+            'ict_yr_to' => 'required',
+            'ict_objectives' => 'required',
+            'ict_deliverables' => [
+                'required',
+                function ($attribute, $value, $fail) {
+                    if (preg_match('/^\s*•\s*$/', $value)) {
+                        $fail('This field is required.');
+                    }
+                }
+            ],
+        ];
 
-            if($request->has('delete')){
-                $user = InternalICTModel::where(['internal_ictID' => $request->internal_ictID]);
-                $user->delete();
-                return redirect('/part-three')->with('delete', 'Data deleted successfully.');
-            }
-            $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
-            return redirect('/part-three')->with('message', $showMessage);
+        // Additional rules for ict_project == 2
+        $additionalRules = $request->ict_project == 2 ? [
+            'ict_lead_agency' => 'required',
+            'ict_imp_agencies' => 'required',
+        ] : [];
+
+        // Merge common rules and additional rules
+        $rules = array_merge($commonRules, $additionalRules);
+        // Create validator instance
+        $validator = Validator::make($request->all(), $rules, $messages);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
-    }
-
-    # Internal ICT Deliverables
-    public function storeDeliverablesICT(Request $request)
-    {
-        $messages = [
-            'required' => 'This field is required.',
-        ];
-    
-        $internalICT = InternalICTModel::orderBy('internal_ictID', 'desc')->first(); // Get the highest id from InternalICTModel
-    
-        foreach ($request->setup as $key => $deliverables) {
-            $validator = Validator::make($deliverables, [
-                'deliverables' => ['required'],
-            ], $messages);
-    
-            if ($validator->fails()) {
-                // Handle the validation errors here, such as returning an error response or redirecting back with errors.
-                return back()->withErrors($validator)->withInput();
-            }
-    
-            $deliverable = deliverablesModel::updateOrCreate(
-                ['internal_ictID' => $internalICT->internal_ictID],
+        // Access request data
+        $data = $request->all();
+        $deliverable = isset($data['ict_deliverables']) && !preg_match('/^\s*•\s*$/', $data['ict_deliverables']) ? $data['ict_deliverables'] : '';
+        if (auth()->user()->usr_id) {
+            $ict_project = ICTProjectsModel::updateOrCreate(
+                ['prj_id' => $data['ict_proj_id']],
                 [
-                    'deliverables' => $deliverables['deliverables'],
-                    'internal_ictID' => $internalICT->internal_ictID, // Set the foreign key to the highest id of internal_ict
+                    'prj_agn_id' => auth()->user()->usr_agn_id,
+                    'prj_name' => $data['ict_proj_name'],
+                    'prj_objectives' => $data['ict_objectives'],
+                    'prj_yr_start' => $data['ict_yr_from'],
+                    'prj_yr_end' => $data['ict_yr_to'],
+                    'prj_deliverables' => $deliverable,
+                    'prj_category' => $data['ict_project'],
+                    'prj_lead_agn_id' => 0,
+                    'prj_implmnt_agncy' => '',
                 ]
             );
-
-            if($request->has('delete')){
-                $deliverable = deliverablesModel::where(['internal_ictID' => $internalICT->internal_ictID]);
-                $deliverable->delete();
+            //Update Lead agencies for Cross agenc ICT Project
+            if($data['ict_project'] == 2){
+                ICTProjectsModel::where('prj_id', '=', $ict_project->prj_id)
+                ->update(
+                    [
+                        'prj_lead_agn_id' => $data['ict_lead_agency'],
+                        'prj_implmnt_agncy' => $data['ict_imp_agencies'],
+                    ]
+                );
             }
-
         }
-        $showMessage = $request->has('updates') ? 'Successfully updated.' : 'Successfully added.';
-        return redirect('/part-three')->with('message', $showMessage);
     }
 
-    public function getInternal()
-        {
-            try {
-                $query = InternalICTModel::join('internal_ict_deliverables', 'internal_ict_deliverables.internal_ictID', '=', 'internal_ict.internal_ictID')    
-                ->get();
-                return $query;
-            } catch (\Exception $e) {
-                // Display the error message
-                return $e->getMessage();
-            }
-        }
-    
-    # B. Cross Agency
-    public function storeCrossAgency(Request $request)
+    #Save Resource Requirements
+    public function saveResourceReq(Request $request)
     {
+        $messages = [
+            'required' => 'This field is required.',
+        ];
         
-        if($request->has('delete')){
-            $user = crossAgencyModel::where(['cross_name' => $request['cross_name']]);
-            $user->delete();
-            return redirect('/part-three')->with('delete', 'Data deleted successfully!');
-        }
-        else{
-            
-            $messages = [
-                'required' => 'This field is required.',
-            ];
-            Validator::make($request->all(), [
-                'cross_name' => ['required'],
-                'cross_objectives' => ['required'],
-                'cross_from' => ['required'],
-                'cross_to' => ['required'],
-                'cross_lead' => ['required'],
-                'cross_implementing' => ['required'],
-                'funding_source_ID' => ['required'],
-            ], $messages)->validate();
-
-            if(auth()->id()) {
-                $user = new crossAgencyModel();
-                $user->cross_name = $request->cross_name;
-                $user->cross_objectives = $request->cross_objectives;
-                $user->cross_from = $request->cross_from;
-                $user->cross_to = $request->cross_to;
-                $user->cross_lead = $request->cross_lead;
-                $user->cross_implementing = $request->cross_implementing;
-                $user->funding_source_ID = $request ->funding_source_ID;
-                $user->save();
-                return redirect('/part-three')->with('message', 'Successfully added.');
-            }
-        }
         
     }
 
-    # Cross Agency Deliverables
-    public function storeAgencyDeliverables(Request $request)
+    //Get List of ICT Projects
+    public function getICTProjects()
     {
-        $messages = [
-            'required' => 'This field is required.',
-        ];
-    
-        $crossAgency = crossAgencyModel::orderBy('cross_agency_ID', 'desc')->first(); // Get the highest id from InternalICTModel
-    
-        foreach ($request->setup as $key => $deliverables) {
-            $validator = Validator::make($deliverables, [
-                'deliverables' => ['required'],
-            ], $messages);
-    
-            if ($validator->fails()) {
-                // Handle the validation errors here, such as returning an error response or redirecting back with errors.
-                return back()->withErrors($validator)->withInput();
-            }
-    
-            // Create or update cross agency deliverables
-            crossAgencyDeliverables::updateOrCreate(
-                ['cross_agency_ID' => $crossAgency->cross_agency_ID],
-                [
-                    'cross_deliverables' => $deliverables['deliverables'],
-                    'cross_agency_ID' => $crossAgency->cross_agency_ID,
-                ]
-            );
+        try {
+            $query = ICTProjectsModel::orderBy('prj_rank', 'ASC')->get();
+            return $query;
+        } catch (\Exception $e) {
+            // Display the error message
+            return $e->getMessage();
         }
-
-        // Redirect to the appropriate page with a success message
-        return redirect('/part-three')->with('message', 'Cross agency deliverables added or updated successfully.');
     }
-
-    public function getPmf()
+    //Get List of Resource Requirements
+    public function getResourceReqsList()
     {
         $query = PmfModel::orderBy('hierarchy_targeted', 'asc')->get();
         return $query;
     }
 
-    # C. Performance Measurement Framework
-    public function storePmf(Request $request)
+    //Get PMF List
+    public function getPMFList()
     {
-        if ($request->has('delete')) {
-            $user = PmfModel::where(['pmf_id' => $request['pmf_id']]);
-            $user->delete();
-            return redirect('/part-three')->with('message', 'Successfully deleted.');
-        }else{
-            $messages = [
-                'required' => 'This field is required.',
-            ];
-
-            $rules = [
-                'hierarchy_targeted' => ['required'],
-                'ovi' => ['required'],
-                'baseline_data' => ['required'],
-                'targets' => ['required'],
-                'data_collection_method' => ['required'],
-                'res_collect_data' => ['required'],
-            ];
-
-            if (!$request->has('delete')){
-                Validator::make($request->all(), $rules, $messages)->validate();
-            }
-
-            if (auth()->id()) {
-                // delete if exists
-                if ($request->has('pmf_id')) {
-                    PmfModel::where('pmf_id', $request->input('pmf_id'))->delete();
-                }
-                foreach($request['hierarchy_targeted'] as $index => $h_t){
-                    
-                    $user = PmfModel::firstOrNew(['pmf_id' => $request['pmf_id']]);
-                    $user->hierarchy_targeted = $h_t['hierarchy_targeted'];
-                    $user->ovi = $request['ovi'][$index]['ovi'];
-                    $user->baseline_data = $request['baseline_data'][$index]['baseline_data'];
-                    $user->targets = $request['targets'][$index]['targets'];
-                    $user->data_collection_method = $request['data_collection_method'][$index]['data_collection_method'];
-                    $user->res_collect_data = $request['res_collect_data'][$index]['res_collect_data'];
-                    $user->save();
-                }
-            
-                $message = $request->has('pmf_id') ? 'Successfully updated.' : 'Successfully added.';
-
-                return redirect('/part-three')->with('message', $message);
-            }
-        }
+        $query = PmfModel::orderBy('hierarchy_targeted', 'asc')->get();
+        return $query;
     }
 
-    public function getCrossAgency()
-    {
-        try {
-            $query = crossAgencyModel::join('cross_deliverables', 'cross_deliverables.cross_agency_ID', '=', 'cross_agency.cross_agency_ID')    
-            ->get();
-            return $query;
-        } catch (\Exception $e) {
-            // Display the error message
-            return $e->getMessage();
+    //Get ICT project details
+    public function getInfoProj($id){
+        $get_proj = ICTProjectsModel::where('prj_id', $id)->get();
+
+        return response()->json($get_proj);
+    }
+
+     //Delete Records
+     public function deleteICTProject($id, $type){
+        try{
+            if($type == 'ict_proj'){
+                ICTProjectsModel::where('prj_id', $id)->delete();
+            }else{
+                // DatabaseRequiredModel::where('db_id', $id)->delete();
+            }
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
 }

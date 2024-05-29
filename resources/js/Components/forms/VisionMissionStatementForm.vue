@@ -155,7 +155,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved Vision / Mission Statement.',
+                        title: 'Mandate saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         window.location.reload();
@@ -193,17 +193,6 @@ export default {
                 this.error_msg();
             }
         },
-        // cancel: function () {
-        //     this.form = {
-        //         agn_legal_basis: "",
-        //         agn_functions: '',
-        //         agn_mission: '',
-        //         agn_vision: '',
-        //     };
-        //     this.file_func_chart = '';
-        //     this.file_fic = '';
-        //     this.callDeleteImage();
-        // },
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file.deleteImage();

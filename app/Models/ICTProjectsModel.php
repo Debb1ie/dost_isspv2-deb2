@@ -12,7 +12,7 @@ class ICTProjectsModel extends Model
     protected $table = 'tblict_projects';
     protected $primaryKey = 'prj_id';
     protected $fillable = [
-        'prj_ssp_id',
+        'prj_agn_id',
         'prj_name',
         'prj_rank',
         'prj_objectives',
