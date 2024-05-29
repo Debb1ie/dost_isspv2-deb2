@@ -19,6 +19,13 @@ class AgencyProfileController extends Controller
         return Inertia::render('AgencyProfilePage', ['agency_profile1' => $get_data1, 'agency_profile2' => $get_data2]);
     }
 
+    public function getAgencies(){
+        //Get list of agencies
+        $agn_list = AgencyProfileModel::orderBy('agn_name', 'ASC')->get();
+
+        return response()->json($agn_list);
+    }
+
     public function saveAgencyProfile(Request $request) {
         try {   
             $messages = [

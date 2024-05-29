@@ -176,22 +176,6 @@
                             </td>
                             <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
                             <td class="border px-4 py-2">{{ row.db_owner }}</td>
-                            <!-- <td class="border px-4 text-left align-text-top">
-                                <div class="flex flex-row justify-center align-text-top mt-2">
-                                    <button type="button" @click="edit(row)">
-                                        <div class="flex flex-row items-center">
-                                            <font-awesome-icon icon="fa-solid fa-pen" class="bg-blue-500 p-1 m-2 rounded-full"
-                                                style="color: #ffffff" />
-                                        </div>
-                                    </button>
-                                    <button type="button" @click="deleteRow(row)">
-                                        <div class="flex flex-row items-center">
-                                            <font-awesome-icon icon="fa-solid fa-trash-can"
-                                                class="bg-red-500 p-1 m-2 rounded-full" style="color: #ffffff" />
-                                        </div>
-                                    </button>
-                                </div>
-                            </td> -->
                         </tr>
                     </tbody>
                 </table>
@@ -509,7 +493,7 @@
                         </div>
                         <div class="mt-5 mx-5">
                             <div class="flex justify-left gap-6 pb-4">
-                                <!-- isp -->
+                                <!-- Year From -->
                                 <div class="flex-grow md:w-3\/8 relative">
                                     <span class="flex flex-row label-text">Implementation Schedule
                                         &nbsp;<span class="text-red-500">*</span></span>
@@ -526,7 +510,7 @@
                                     </div>
                                     <p v-if="errors_dr.db_sched_from" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_from[0] }}</p>
                                 </div>
-                                <!-- internet bandwidth -->
+                                <!-- Year To -->
                                 <div class="flex-grow md:w-3\/6 relative">
                                     <span class="flex flex-row gap-2">
                                         <span class="flex flex-row label-text text-white">-</span>
@@ -739,7 +723,6 @@ export default {
             error_prop: [],
             error_dr : [],
             db_is_served: [],
-            dragging: false,
             is_status: '',
             dev_strat: '',
             db_status: '',
@@ -1218,17 +1201,6 @@ export default {
                 this.errors.proposed_ntwrk_layout_chart = ['This field is required.'];
             }
         },
-        // cancel: function () {
-        //     if (this.file_is_interface_chart) {
-        //         this.file_is_interface_chart = '';
-        //         this.file_is = '';
-        //     }
-        //     if (this.proposed_ntwrk_layout_chart) {
-        //         this.proposed_ntwrk_layout_chart = '';
-        //         this.file_nl = '';
-        //     }
-        //     this.callDeleteImage();
-        // },
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file1.deleteImage();

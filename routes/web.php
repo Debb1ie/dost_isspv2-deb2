@@ -50,6 +50,7 @@ Route::middleware([
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
+        Route::get('/get-agencies', [AgencyProfileController::class, 'getAgencies']);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
         Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
         Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
@@ -79,71 +80,32 @@ Route::middleware([
         Route::post('/store-is-strat', [IsStrategyController::class, 'saveISStrategy']);
         Route::delete('/del-is_strat/{id}/{type}', [IsStrategyController::class, 'deleteISStrat']);
         
-        // Part 1
-        Route::resource('/part-one', OrganizationProfileController::class);
-        Route::get('/store-org', [OrganizationProfileController::class, "store"])->name('store-org');
-        Route::resource('/store-org', OrganizationProfileController::class);
-        Route::get('get-vis-mission', [OrganizationProfileController::class, 'getVisMission']);
-        //Route::get('/store-annual', [OrganizationProfileController::class, "storePresentICT"])->name('store-annual');
-        Route::post('/store-annual', [OrganizationProfileController::class, "storePresentICT"]);
+        //Manage ICT Project
+        Route::get('/get-ict-projects', [IctProjectController::class, 'getICTProjects']);
+        Route::get('/get-resource-reqs', [IctProjectController::class, 'getResourceReqsList']);
+        Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
+        Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
+        Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
+        Route::post('/store-resource-req', [IctProjectController::class, 'saveResourceReq']);
+        Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
+        Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
 
-        Route::get('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"])->name('store-services');
-        Route::post('/store-services', [OrganizationProfileController::class, "storeFrontlineServices"]);
-        
-        Route::get('/store-functionalChart', [OrganizationProfileController::class, "storeFunctional"])->name('store-functionalChart');
-        Route::post('/store-functionalChart', [OrganizationProfileController::class, "storeFunctional"]);
+        //Manage Resource Requirements
 
-        Route::get('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"])->name('store-orgstruct');
-        Route::post('/store-orgstruct', [OrganizationProfileController::class, "storeOrgStruct"]);
+        // Manage Infrastructure Inventory
 
-        Route::get('/store-isplanner', [OrganizationProfileController::class, "storeISPlanner"])->name('store-isplanner');
-        Route::post('/store-isplanner', [OrganizationProfileController::class, "storeISPlanner"]);
-
-        Route::get('/store-major', [OrganizationProfileController::class, "storeMajor"])->name('store-major');
-        Route::post('/store-major', [OrganizationProfileController::class,"storeMajor"]);
-
-        //Route::get('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"])->name('store-stratConcern');
-        //Route::post('/store-stratConcern', [OrganizationProfileController::class, "storeStratConcern"]);
-
-       
+        //Report
+        Route::get('/report', [ReportController::class, "reportPage"]);
 
         // Part 2
         Route::get('get-strategic-concerns', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('get-major', [OrgStructureController::class, 'getMajorInput']);
-
-        //part 3
-        Route::get('/part-three', [IctProjectController::class, "partThreePage"])->name('part-three');
-
-        Route::get('/store-ict', [IctProjectController::class, "storeICTStruct"])->name('store-ict');
-        Route::post('/store-ict', [IctProjectController::class, "storeICTStruct"]);
-
-        Route::get('/store-internal', [IctProjectController::class, "storeInternalICT"])->name('store-internal');
-        Route::post('/store-internal', [IctProjectController::class,"storeInternalICT"]);
-
-        Route::get('/store-cross-agency', [IctProjectController::class, "storeCrossAgency"])->name('store-cross-agency');
-        Route::post('/store-cross-agency', [IctProjectController::class,"storeCrossAgency"]);
-        
-        Route::get('/store-deliverables', [IctProjectController::class, "storeDeliverablesICT"])->name('store-deliverables');
-        Route::post('/store-deliverables', [IctProjectController::class,"storeDeliverablesICT"]);
-
-        Route::get('/store-cross-deliverables', [IctProjectController::class, "storeAgencyDeliverables"])->name('store-cross-deliverables');
-        Route::post('/store-cross-deliverables', [IctProjectController::class,"storeAgencyDeliverables"]);
-
-        Route::get('/store-pmf', [IctProjectController::class, "storePmf"])->name('store-pmf');
-        Route::post('/store-pmf', [IctProjectController::class,"storePmf"]);
-
-        Route::get('get-internal',[IctProjectController::class,'getInternal']);
-        Route::get('get-cross',[IctProjectController::class,'getCrossAgency']);
-        Route::get('get-pmf',[IctProjectController::class,'getPmf']);
         //part 4
         Route::get('/part-four', [ResourceRequirementsController::class, "partFourPage"])->name('part-four');
 
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
         Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
-
-        //Report
-        Route::get('/report', [ReportController::class, "reportPage"]);
 
         //Library
         // Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');

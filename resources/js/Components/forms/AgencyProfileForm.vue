@@ -219,8 +219,7 @@
                     <hr class="title-hr" />
                 </p>
                 <p class="note-lbl mt-5 ml-5">
-                    Indicate the total number of employees including those on part-time or full-time basis, regular, contractual, and casual employees and those assigned to regional/extension, provincial, and other offices. Indicate the number of regional offices,
-                    provincial offices, and other offices, if any.
+                    Indicate the number of regional offices, provincial offices, and other offices, if any. Indicate the total number of actual plantilla positions.
                 </p>
                 <div class="mt-4 mx-5">
                     <FileUpload ref="img_file" class="bg-transparent overflow-hidden"  :initial-value="file_org_chart" @file-selected="handleFileSelected"  @error-message="error_msg" @clear-error="clearErrorChart"/>
