@@ -13,21 +13,22 @@
                 <label class="lbl_sidebar_mini">ISSP Integrated System</label>
             </div>
         </a>
-        <div class="">
-            <select for="cy" name="cy" id="cy"
-                class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8">
-                <option class="strong" value="" selected>Select CY</option>
-            </select>
-        </div>
-        <div class="">
-            <select for="agency" name="agency" id="agency"
-                class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong">
-                <option value="" selected>All Agencies</option>
-            </select>
-        </div>
-        <div class="mt-8">
+        <div class="mt-8 flex flex-col">
+            <div class="">
+                <!-- <select for="cy" name="cy" id="cy"
+                    class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8">
+                    <option class="strong" value="" selected>Select CY</option>
+                </select> -->
+                <YearRange @input="handleCycleYear"></YearRange>
+            </div>
+            <div v-if="this.$page.props.auth.user.usr_level == 0">
+                <select for="agency" name="agency" id="agency"
+                    class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong">
+                    <option value="" selected>All Agencies</option>
+                </select>
+            </div>
             <ul
-                class="text-sm text-white flex flex-col mx-8 gap-2 cursor-pointer"
+                class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer"
             >
                 <template v-for="(item, index) in sidebarLinks" :key="index">
                     <li
@@ -94,8 +95,11 @@
 </template>
 
 <script>
+import YearRange from "../YearRange.vue";
 export default {
-    // components: {},
+    components: {
+        YearRange
+    },
     props: ["data", "errors", "title", "label", "isHidden"],
     data() {
         return {
@@ -122,17 +126,17 @@ export default {
                     link: "/report",
                     
                 },
-                {
-                    label: "Library",
-                    icon: "fa-solid fa-book",
-                    link: "/library",
-                    
-                },
             ],
         };
     },
     created: function () {
-        //
+        if (this.$page.props.auth.user.usr_level === 0) {
+            this.sidebarLinks.push({
+                label: "Library",
+                icon: "fa-solid fa-book",
+                link: "/library",
+            });
+        }
     },
     methods: {
         // Tailwind class logics
@@ -152,6 +156,11 @@ export default {
         setdropdown: function (value = false) {
             this.isdropdown = value;
         },
+
+        handleCycleYear(yearRange) {
+            console.log('Selected Year Range:', yearRange);
+            // Handle the year range value as needed
+        }
     },
 };
 </script>

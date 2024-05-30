@@ -9,7 +9,6 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 
 /* import font awesome icon component */
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-
 /* import specific icons */
 // import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
@@ -20,6 +19,7 @@ import {
     faEyeSlash,
     faCloudArrowUp,
     faUsers,
+    faCircleLeft,
     faCircleArrowLeft,
     faBars,
     faGaugeHigh,
@@ -77,7 +77,9 @@ import {
     faCaretUp,
     faLeftLong,
     faCartFlatbed,
-    faCodeBranch
+    faCodeBranch,
+    faEnvelope,
+    faLock
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
@@ -87,6 +89,7 @@ library.add(
     faEyeSlash,
     faCloudArrowUp,
     faUsers,
+    faCircleLeft,
     faCircleArrowLeft,
     faBars,
     faGaugeHigh,
@@ -144,7 +147,9 @@ library.add(
     faCaretUp,
     faLeftLong,
     faCartFlatbed,
-    faCodeBranch
+    faCodeBranch,
+    faEnvelope,
+    faLock
 );
 
 const appName =

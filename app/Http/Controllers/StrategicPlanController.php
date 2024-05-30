@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use App\Models\CurrentAnnualIctBudgetModel;
+use App\Models\AgencyProfileModel;
+use App\Models\ICTProjectsModel;
+use App\Models\ProposedISModel;
 
 class StrategicPlanController extends Controller
 {
@@ -18,10 +21,10 @@ class StrategicPlanController extends Controller
             ->first();
 
         if (!$get_strat) {
-            return Inertia::render('StrategicPlan', ['get_strat' => null]);
-        }else{
-            return Inertia::render('StrategicPlan', ['get_strat' => $get_strat]);
-        } 
+            $get_strat = null;
+        }
+        $get_agn_name = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
+        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agency_profile' => $get_agn_name]);
     }
 
     public function getStrategicConcerns($id)
@@ -69,5 +72,54 @@ class StrategicPlanController extends Controller
             }
         }
         return $tableData;
+    }
+
+    //Update Ranking from table data
+    public function updateRanking(Request $request){
+        try {
+            if($request->type == 'ict_project'){
+                //Update Proposed ICT ProjectRanking
+                $tableDataProjJSON = $request->input('tableDataProj');
+
+                // Decode the JSON string to an array
+                $tableDataProj = json_decode($tableDataProjJSON, true);
+            
+                // Loop through the array and process each item
+                foreach ($tableDataProj as $item) {
+                    // Access each item's properties
+                    $ranking = $item['ranking'];
+                    $prj_id = $item['prj_id'];
+                    
+                    //update each item according to rank
+                    ICTProjectsModel::where('prj_id', $prj_id)
+                    ->update([
+                        'prj_rank' => $ranking,
+                    ]);
+                }   
+            }else{
+                 //Update Proposed IS Ranking
+                 $tableDataISJSON = $request->input('tableDataIS');
+
+                 // Decode the JSON string to an array
+                 $tableDataIS = json_decode($tableDataISJSON, true);
+             
+                 // Loop through the array and process each item
+                 foreach ($tableDataIS as $item) {
+                     // Access each item's properties
+                     $ranking = $item['ranking'];
+                     $sys_id = $item['sys_id'];
+                     
+                     //update each item according to rank
+                     ProposedISModel::where('sys_id', $sys_id)
+                     ->update([
+                         'sys_rank' => $ranking,
+                     ]);
+                 } 
+            }
+            
+            return response()->json(['status' => 'success']);
+        } catch (Throwable $th) {
+            throw $th;
+        }
     }
 }

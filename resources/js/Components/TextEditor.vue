@@ -1,4 +1,52 @@
 <template>
+  <div>
+    <ckeditor :editor="editor" v-model="internalValue" :config="editorConfig"></ckeditor>
+  </div>
+</template>
+
+<script>
+import CKEditor from '@ckeditor/ckeditor5-vue';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+
+export default {
+  components: {
+    ckeditor: CKEditor.component
+  },
+  props: {
+    modelValue: {
+      type: String,
+      default: ''
+    }
+  },
+  data() {
+    return {
+      editor: ClassicEditor,
+      internalValue: this.modelValue,
+      editorConfig: {
+        // CKEditor configuration options
+        // ckfinder: {
+        //   uploadUrl: 'your-upload-url',
+        // },
+        // toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|', 'undo', 'redo'],
+        // image: {
+        //   toolbar: ['imageTextAlternative', '|', 'imageStyle:full', 'imageStyle:side'],
+        //   styles: ['full', 'side']
+        // },
+        height: '250px' // Set the height here
+      },
+    };
+  },
+  watch: {
+    internalValue(newValue) {
+      this.$emit('update:modelValue', newValue);
+    },
+    modelValue(newValue) {
+      this.internalValue = newValue;
+    }
+  }
+};
+</script>
+<!-- <template>
     <div class="overflow-hidden">
         <main id="txtEditor">
             <div class="text-editor-container overflow-hidden">
@@ -49,4 +97,4 @@
         z-index: 0;
         overflow-y: auto;
     }
-  </style>
+  </style> -->

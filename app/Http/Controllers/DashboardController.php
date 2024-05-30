@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\UserProfileModel;
 use App\Models\HumanResourceModel;
 use App\Models\informationSystemModel;
+use App\Models\ProposedISModel;
 use App\Models\ICTProjectsModel;
 use App\Models\fundingSourceModel;
 use App\Models\AgencyProfileModel;
@@ -61,8 +62,8 @@ class DashboardController extends Controller
 
     public function getInfoSystemsData()
     {
-        $forDevelopment = informationSystemModel::where('sys_status', 1)->count();
-        $forEnhancement = informationSystemModel::where('sys_status', 2)->count();
+        $forDevelopment = ProposedISModel::where('sys_status', 1)->count();
+        $forEnhancement = ProposedISModel::where('sys_status', 2)->count();
 
         $totalIS = $forDevelopment + $forEnhancement;
 

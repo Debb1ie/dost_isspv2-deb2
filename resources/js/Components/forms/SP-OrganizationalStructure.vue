@@ -17,7 +17,7 @@
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
-                                    <b>DOST REGIONAL OFFICE NO. II</b>
+                                    <b class="uppercase">{{ $page.props.agency_profile.agn_name }}</b>
                                 </td>
                                 <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
                                     <b>MALE</b>
@@ -204,7 +204,7 @@
                 </p>
                 <!-- text editor -->
                 <div class="px-5 static mt-4">
-                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="onInputChange($event, 'present_ict_situation','frm')" class="w-full" id="present_ict_situation" ></TextEditor>    
+                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" ></TextEditor>    
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -316,7 +316,7 @@
                     <!-- Save button -->
                     <button type="button"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                        @click="saveOrgStructure(budget)">
+                        @click="saveOrgStructure">
                         Save
                     </button>
                 </div>
@@ -353,7 +353,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Major Final Output (MFO) / Organizational Outcome
                                 &nbsp;<span class="text-red-500">*</span></span>
-                                <v-select taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
+                                <v-select single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>
                                 <p v-if="errors_mod.major_final_output" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_output[0] }}</p>
                         </div>
@@ -457,12 +457,12 @@ export default {
             isOpen: false,
             editMode: false,
             formOrgStructure: {
-                male_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_male !== null ? this.$page.props.get_strat.ssp_prmnt_male : null,
-                female_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_female !== null ? this.$page.props.get_strat.ssp_prmnt_female : null,
-                male_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_male !== null ? this.$page.props.get_strat.ssp_cos_male : null,
-                female_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_female !== null ? this.$page.props.get_strat.ssp_cos_female : null,
-                male_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_male !== null ? this.$page.props.get_strat.ssp_nprmnt_male : null,
-                female_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_female !== null ? this.$page.props.get_strat.ssp_nprmnt_female : null,
+                male_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_male !== null ? this.$page.props.get_strat.ssp_prmnt_male : '',
+                female_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_female !== null ? this.$page.props.get_strat.ssp_prmnt_female : '',
+                male_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_male !== null ? this.$page.props.get_strat.ssp_cos_male : '',
+                female_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_female !== null ? this.$page.props.get_strat.ssp_cos_female : '',
+                male_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_male !== null ? this.$page.props.get_strat.ssp_nprmnt_male : '',
+                female_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_female !== null ? this.$page.props.get_strat.ssp_nprmnt_female : '',
                 present_ict_situation: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_situation !== null ? this.$page.props.get_strat.ssp_ict_situation : '',
             },
             //strat concerns modal
@@ -549,7 +549,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted ICT Use Item.',
+                            title: 'ICT Use Item deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             ict_use.splice(index, 1);
@@ -694,7 +694,9 @@ export default {
             axios
                 .get("/get-ict-budget/" + this.ssp_id)
                 .then((res) => {
-                    this.budget.splice(0); // Clear existing data
+                    if(this.ssp_id > 0){
+                        this.budget.splice(0); // Clear existing data
+                    }
                     res.data.forEach((item, index) => {
                         // Map each item to a new object with desired property names
                         const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
@@ -750,7 +752,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved Organizational Structure.',
+                        title: 'Organizational Structure added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         window.location.reload();
@@ -810,7 +812,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved Strategic Concerns for ICT Use.',
+                        title: 'Strategic Concerns for ICT Use added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //window.location.reload();
@@ -930,7 +932,7 @@ export default {
         onInputChange(event, field, frm) {
             const value = frm === 'frm' ? this.formOrgStructure[field] : event.target.value;
             const errorsTarget = frm === 'frm' ? this.errors : this.errors_mod;
-
+            //alert(value);
             if (value) {
                 errorsTarget[field] = null;
             } else {
@@ -967,7 +969,14 @@ export default {
             this.calculateTotals();
             // submit form data
         },
-
+        getValue(value) {
+            //console.log('Editor Value:', value);
+            if (value) {
+                this.errors.present_ict_situation = null;
+            } else {
+                this.errors.present_ict_situation = ['This field is required.'];
+            }
+        },
         // modal
         openModal: function () {
             this.isOpen = true;
@@ -1051,7 +1060,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted Strategic Concern Entry.',
+                            title: 'Strategic Concern deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal();
@@ -1067,6 +1076,7 @@ export default {
         this.getStrategicConcerns();
         this.calculateTotals();
         this.fetchBudgetData();
+        //console.log(this.formOrgStructure.present_ict_situation);
     }
 };
 </script>

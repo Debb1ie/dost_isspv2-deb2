@@ -1,373 +1,306 @@
 <template>
     <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
-        <form @submit.prevent="submit">
-
-            <!-- Flash Message -->
-            <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
-                role="alert" v-bind="$page" v-if="$page.props.flash.message">
-                <div class="flex">
-                    <div>
-                        <p class="text-sm">
-                            {{ $page.props.flash.message }}
-                        </p>
+        <form>
+            <!-- ICT Projects -->
+            <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8 mb-10">
+                <div class="flex items-center justify-between">
+                    <!-- ICT Project options -->
+                    <select name="ict_project" id="ict_project" @change="changeICTProject"
+                            class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" v-model="ict_project" ref="ictProjectSelect">
+                            <option value="0">
+                                Internal ICT Projects
+                            </option>
+                            <option value="1">
+                                Grants-In-Aid (GIA) Projects
+                            </option>
+                            <option value="2">
+                               Cross-Agency ICT Projects
+                            </option>
+                    </select>
+                    <!-- Button -->
+                    <div class="flex items-center">
+                        <!-- Input Box -->
+                        <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
+                        <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                            <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
+                        </button>
                     </div>
                 </div>
-            </div>
-
-            <!-- Internal Ict Projects -->
-            <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
-                <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                    <!-- shadow inside -->
-                    <div class="bg-gradient-to-b from-gray-300 to-transparent h-2 w-full rounded-2xl"></div>
-
-                    <div class="flex items-center justify-between">
-
-                        <!-- Text -->
-                        <p class="font-bold text-blue text-lg pt-5 pb-1 px-5">
-                            INTERNAL ICT PROJECTS
-                        </p>
-
-                        <div class="flex items-end justify-between">
-                            
-                            <!-- Search Bar and Icon -->
-                            <div class="relative flex items-center">
-                                <input
-                                    v-show="searchExpanded"
-                                    v-model="searchQuery"
-                                    @input="filterTable"
-                                    type="text"
-                                    class="rounded-lg px-4 py-2 border border-gray-300 transition-all duration-300 ease-in-out flex-grow"
-                                    placeholder="Search..."
-                                />
-                                <button @click="toggleSearch" class="p-2 rounded-lg">
-                                    <font-awesome-icon :icon="['fas', 'search']" style="color: #0B6687" />
-                                </button>
-                            </div>
-
-                            <!-- Add New Internal ICT Projects -->
-                            <button @click="openModal(true)" type="submit"
-                                class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-xl">
-                                <font-awesome-icon icon="fa-solid fa-plus pr" style="color: #ffffff" /> Add New
-                            </button>
-
-                        </div>
-                    </div>
-
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-center py-5 px-5">
-                            <table class="w-full border-2 border-collapse border-gray-300">
-                                <thead class="border mx-5 text-white bg-sidebar">
-                                    <tr class="border mx-5 p-3 text-white">
-                                        <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
-                                            <b>NAME / TITLE OF ICT PROJECT</b>
-                                        </td>
-                                        <td class="mx-5 pl-5 text-left text-white border-r-2 border-white">
-                                            <b>DURATION</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
-                                            <b>RESOURCES</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-white">
-                                            <b>PMF</b>
-                                        </td>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <tr
-                                        v-for="(item, index) in filteredData"
-                                        :key="index"
-                                        @click="openModal(true, index)"
-                                        class="hover:bg-gray-100 cursor-pointer"
-                                    >
-                                        <td class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                            {{ item.name }}
-                                        </td>
-                                        <td class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                            {{ item.duration }}
-                                        </td>
-                                        <td class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                            <button class="bg-sidebar rounded-full px-3 mx-2" @click.stop="viewResources(item)">
-                                                <font-awesome-icon :icon="['fas', 'toolbox']" class="" style="color: #0B6687" />
-                                            </button>
-                                        </td>
-                                        <td class="py-3 px-5 text-center text-md align-text-top align-center border-gray-300 border-b-2 border-r-2">
-                                            <div class="flex justify-center items-center">
-                                                <!-- PMF Collapse/Expand Icon -->
-                                                <button class="bg-sidebar rounded-full px-3 mx-2">
-                                                <font-awesome-icon :icon="['fas', 'caret-up']" class="" style="color: #ffffff" @click="addRow(index)" />
-                                                </button>
-                                                <!-- Add Icon -->
-                                                <button class="text-lg">
-                                                <font-awesome-icon :icon="['fas', 'circle-plus']" class="" style="color: #0B6687" @click="addRow(index)" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-center py-5 px-5">
-                            <!-- Table -->
-                            <table class="w-full border-2 border-collapse border-gray-300">
-                                <thead class="border mx-5 bg-container">
-                                    <!-- Table Header -->
-                                    <tr class="border mx-5 p-3 text-white">
-                                        <td class="mx-5 pl-5 text-center text-black border-r-2 border-white">
-                                            <b>HIERARCHY OF TARGETED RESULTS</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-black border-r-2 border-white">
-                                            <b>OBJECTIVELY VERIFIABLE INDICATORS (OVI)</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-black border-r-2 border-white">
-                                            <b>BASELINE DATA</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-black border-r-2 border-white">
-                                            <b>TARGETS</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-black border-r-2 border-white">
-                                            <b>DATA COLLECTION METHODS</b>
-                                        </td>
-                                        <td class="mx-5 p-3 text-center text-black">
-                                            <b>RESPONSIBILITY TO COLLECT DATA</b>
-                                        </td>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <tr>
-                                        <td class="py-3 px-5 text-left align-text-top border-2">
-                                            Intermediate Outcome <br> High System availability of ICT services
-                                        </td>
-                                        <td class="py-3 px-5 text-left align-text-top border-2">
-                                            % online access of ICT services
-                                        </td>
-                                        <td class="py-3 px-5 text-left align-text-top border-2">
-                                            90% service availability
-                                        </td>
-                                        <td class="py-3 px-5 text-left align-text-top border-2">
-                                            90% service availability
-                                        </td>
-                                        <td class="py-3 px-5 text-left align-text-top border-2">
-                                            Mandatory reporting of concerned functional units
-
-                                        </td>
-                                        <td class="py-3 px-5 text-left align-text-top border-2">
-                                            Planning and Evaluation Service - Information Technology Division
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                
-            </div>
-
-            <!-- Grants-in-Aid (GIA) Projects -->
-            <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
-                <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                    <!-- shadow inside -->
-                    <div class="bg-gradient-to-b from-gray-300 to-transparent h-2 w-full rounded-2xl"></div>
-
-                    <div class="flex items-center justify-between">
-
-                        <!-- Text -->
-                        <p class="font-bold text-blue text-lg pt-5 pb-1 px-5">
-                            GRANTS-IN-AID (GIA) PROJECTS
-                        </p>
-
-                        <div class="flex items-end justify-between">
-
-                            <!-- search icon -->
-                            <button @click="" type="" class="flex-shrink-0 py-2">
-                                <font-awesome-icon icon="fa-solid fa-magnifying-glass" style="color: #0B6687" />
-                            </button>
-
-                            <!-- add new internal ict projects -->
-                            <button @click="openModal(true)" type="submit"
-                                class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-xl">
-                                <font-awesome-icon icon="fa-solid fa-plus pr" style="color: #ffffff" /> Add New
-                            </button>
-
-                        </div>
-                    </div>
-
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-center py-5 px-5">
-                            <!-- table -->
-
-                        </div>
-                    </div>
-
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-center py-5 px-5">
-                            <!-- table -->
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Cross-Agency Projects -->
-            <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
-                <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                    <!-- shadow inside -->
-                    <div class="bg-gradient-to-b from-gray-300 to-transparent h-2 w-full rounded-2xl"></div>
-
-                    <div class="flex items-center justify-between">
-
-                        <!-- Text -->
-                        <p class="font-bold text-blue text-lg pt-5 pb-1 px-5">
-                            CROSS-AGENCY PROJECTS
-                        </p>
-
-                        <div class="flex items-end justify-between">
-
-                            <!-- search icon -->
-                            <button @click="" type="" class="flex-shrink-0 py-2">
-                                <font-awesome-icon icon="fa-solid fa-magnifying-glass" style="color: #0B6687" />
-                            </button>
-
-                            <!-- add new internal ict projects -->
-                            <button @click="openModal(true)" type="submit"
-                                class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-xl">
-                                <font-awesome-icon icon="fa-solid fa-plus pr" style="color: #ffffff" /> Add New
-                            </button>
-
-                        </div>
-                    </div>
-
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-center py-5 px-5">
-                            <!-- table -->
-
-                        </div>
-                    </div>
-
-                    <div class="bg-white text-sm">
-                        <div class="flex justify-center py-5 px-5">
-                            <!-- table -->
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Cancel and Save Button -->
-            <div class="flex flex-row justify-end">
-
-                <!-- Cancel button -->
-                <button type="button"
-                    class="inline-flex items-center px-10 py-3 mb-5 ml-5 mr-2 bg-container border border-transparent rounded-xl font-semibold text-sm text-black capitalize tracking-widest hover:bg-white focus:bg-white active:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    @click="cancel">
-                    Cancel
-                </button>
-
-                <!-- Save button -->
-                <button type="submit"
-                    class="inline-flex items-center px-10 py-3 mb-5 ml-5 mr-5 bg-white border border-transparent rounded-xl font-semibold text-sm text-black capitalize tracking-widest hover:bg-teal-100 focus:bg-white active:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    wire:click.prevent="storeOrgStruct(); storeISPlanner()" @click="save(form); save2(planner);">
-                    Save
-                </button>
-
+                <table class="w-full border-2 border-collapse border-gray-300 mt-6 mb-10">
+                    <thead class="border bg-content text-white">
+                        <!-- columns (head) -->
+                        <tr class="border mx-5 p-3 text-white">
+                            <td class="prj_id"></td>          
+                            <td class="d-none"></td>          
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title text-white"
+                                style="width: 65%;color:white !important">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('prj_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-center">NAME / TITLE OF ICT PROJECT</div>
+                                </div>
+                            </td>
+                            <td class="py-2 border-r-2 border-white thead-title text-white text-center"
+                                style="width: 15%;color:white !important">
+                                DURATION
+                            </td>
+                            <td class="py-2 border-r-2 border-white thead-title text-white text-center"
+                                style="width: 10%;color:white !important">
+                                RESOURCES
+                            </td>
+                            <td class="py-2 border-r-2 border-white thead-title text-white text-center"
+                                style="width: 10%;color:white !important">
+                                PMF
+                            </td>
+                        </tr>
+                    </thead>
+                    <draggable v-model="filteredDataProj " tag="tbody" item-key="prj_id" ghost-class="ghost-class" @end="updateProjRank">
+                        <template #item="{ element, index }">
+                            <tr class="border text-sm mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 cursor-pointer mb-10">
+                                <td scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
+                                <td class="d-none">{{ element.prj_category }}</td>
+                                <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
+                                    {{ element.prj_name }}
+                                </td>
+                                <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
+                                    {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_rr(index,true)">
+                                        <font-awesome-icon icon="fa-solid fa-code-branch" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
+                                    </button>
+                                </td>
+                                <td class="border px-4 py-2">
+                                    <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,true)">
+                                        <font-awesome-icon icon="fa-solid fa-gauge-high" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
+                                    </button>
+                                </td>
+                            </tr>
+                        </template>
+                    </draggable>
+                </table> 
+                <p class="text-left text-sm italic d-none" id="msg-rank"></p>
             </div>
         </form>
-
-        <!-- Internal ICT Projects Modal -->
+        <!-- modal -->
         <Modal :show="isOpen">
-            <div class="border rounded-xl p-5">
+            <div class="rounded-pnl sm\:max-w-4xl">
                 <div>
-                <div class="mb-1">
-                    <!-- Modal title and close button -->
-                    <p class="font-bold text-xl bg-white rounded-t-md text-black px-5 pt-5 pb-3 flex justify-between">Internal ICT Project
-                    <button @click="closeModal()">
-                        <div>
-                        <font-awesome-icon :icon="['fas', 'xmark']" class="text-xl rounded-full" />
-                        </div>
-                    </button>
-                    </p>
-                    <hr class="border-gray-400 border-3 rounded-xl mx-5 ">
+                    <div>
+                        <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
+                            <!-- <label id="ict_proj_type"></label>   -->{{ ict_project_name }}
+                            <button @click="closeModal()">
+                                <div>
+                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
+                                        style="color: #000" />
+                                </div>
+                            </button>
+                        </p>
+                    </div>
                 </div>
-                </div>
-                <div class="text-gray-700">
-                <form @submit.prevent="saveRecord">
-                    <div class="">
-                    <!-- Name/Title of ICT Project -->
-                    <div class="m-5">
-                        <p class="font-bold">Name/Title of ICT Project<span class="text-red-700">*</span></p>
-                        <div class="mt-2">
-                        <TextInput type="text" class="w-full" required v-model="projectName" />
+                <div class="m-3 text-gray-700">
+                    <form>
+                        <input type="hidden" v-model="frmModICT.ict_proj_id" />
+                        <div class="border-b border-gray-400"></div>
+                        <div class="mt-6 mx-5">
+                            <span class="flex flex-row label-text">Name / Title of ICT Project
+                                &nbsp;<span class="text-red-500">*</span></span>
+                                <TextInput id="ict_proj_name" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    required v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name','ict_proj')"/>
+                                <p v-if="errors_ict.ict_proj_name" class="text-red-500 text-sm text-error">{{ errors_ict.ict_proj_name[0] }}</p>
                         </div>
-                    </div>
-
-                    <!-- Duration -->
-                    <div class="m-5">
-                        <p class="font-bold">Duration<span class="text-red-700">*</span></p>
-                        <div class="flex">
-                        <div class="w-1/2 pr-2">
-                            <p  class="bg-white text-sm py-1 pb-2">From</p>
-                            <input type="date" class="w-full" placeholder="From" v-model="startDate" required />
+                        <div class="mt-5 mx-5">
+                            <div class="flex justify-left gap-6 pb-4">
+                                <!-- Year From -->
+                                <div class="flex-grow md:w-3\/8 relative">
+                                    <span class="flex flex-row label-text">Duration
+                                        &nbsp;<span class="text-red-500">*</span></span>
+                                    <div class="relative">
+                                        <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                        ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')">
+                                            <template #clear-icon="">
+                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
+                                            </template>
+                                        </VueDatePicker>
+                                    </div>
+                                    <p v-if="errors_ict.ict_yr_from" class="text-red-500 text-sm text-error">{{ errors_ict.ict_yr_from[0] }}</p>
+                                </div>
+                                <!-- Year To -->
+                                <div class="flex-grow md:w-3\/6 relative">
+                                    <span class="flex flex-row gap-2">
+                                        <span class="flex flex-row label-text text-white">-</span>
+                                    </span>
+                                    <div class="relative">
+                                        <VueDatePicker text-input
+                                            v-model="frmModICT.ict_yr_to" 
+                                            year-picker 
+                                            hide-input-icon 
+                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                            ref="datepicker" 
+                                            @closed="checkDateTo('ict_yr_from','ict_yr_to')"
+                                        >
+                                            <template #clear-icon="">
+                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
+                                            </template>
+                                        </VueDatePicker>
+                                    </div>
+                                    <p v-if="errors_ict.ict_yr_to" class="text-red-500 text-sm text-error">{{ errors_ict.ict_yr_to[0] }}</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="w-1/2 pl-2">
-                            <p  class="bg-white text-sm py-1 pb-2">To</p>
-                            <input type="date" class="w-full" placeholder="To" v-model="endDate" required />
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Objectives
+                                &nbsp;<span class="text-red-500">*</span></span>
+                                <p class="note-lbl mt-2">
+                                    List specific objectives.
+                                </p>
+                            <TextAreaInput id="ict_objectives" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                required v-model="frmModICT.ict_objectives" @input="clearError('ict_objectives','ict_proj')"/>
+                                <p v-if="errors_ict.ict_objectives" class="text-red-500 text-sm text-error">{{ errors_ict.ict_objectives[0] }}</p>
                         </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Deliverables
+                                &nbsp;<span class="text-red-500">*</span></span>
+                                <p class="note-lbl mt-2">
+                                  List deliverables (e.g. policies for issuance, trainings to be conducted, covered ISs and DBs, infrastructure, etc.)
+                                </p>
+                            <TextAreaInput id="ict_deliverables" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                required v-model="frmModICT.ict_deliverables" @input="clearError('ict_deliverables','ict_proj')" @keydown.enter.prevent="addBullet"/>
+                                <p v-if="errors_ict.ict_deliverables" class="text-red-500 text-sm text-error">{{ errors_ict.ict_deliverables[0] }}</p>
                         </div>
-                    </div>
-
-                    <!-- Objectives -->
-                    <div class="m-5">
-                        <p class="font-bold">Objectives<span class="text-red-700">*</span></p>
-                        <p class="bg-white text-sm py-1 pb-2">List specific objectives.</p>
-                        <div class="mt-2">
-                        <TextAreaInput type="text" class="w-full" required v-model="objectives" />
+                        <div v-show="isCrossAgency">
+                           <!-- Lead Agency -->
+                          <div class="mt-6 mx-5">
+                            <span class="flex flex-row label-text">Lead Agency&nbsp;<span class="text-red-500">*</span></span>
+                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency" v-model="frmModICT.ict_lead_agency" :options="agenciesArray"
+                                    label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency" @update:modelValue="clearError('ict_lead_agency', 'ict_proj')"></v-select>
+                                <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{ errors_ict.ict_lead_agency[0] }}</p>
+                          </div>
+                          <!-- Implementing Agencies -->
+                          <div class="mt-6 mx-5">
+                              <span class="flex flex-row label-text">Implementing Agencies&nbsp;<span class="text-red-500">*</span></span>
+                                  <v-select multiple class="my-1 block border-gray-400 w-full rounded-md" id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
+                                      label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Implementing Agency" @update:modelValue="checkSelectedValue"></v-select>
+                              <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{ errors_ict.ict_imp_agencies[0] }}</p>
+                          </div>
                         </div>
-                    </div>
-
-                    <!-- Deliverables -->
-                    <div class="m-5">
-                        <p class="font-bold">Deliverables<span class="text-red-700">*</span></p>
-                        <p class="bg-white text-sm py-1 pb-2">List deliverables (e.g. policies for insurance, trainings to be conducted, covered ISs and DBs, intrastructure, etc.)</p>
-                        <div class="mt-2">
-                        <TextAreaInput type="text" class="w-full" required v-model="deliverables" />
+                        <div class="border-b border-gray-400 mt-8"></div>
+                        <!-- save and update button -->
+                        <div class="mt-8 flex flex-row justify-end">
+                            <SecondaryButton class="border-btn text-base mr-4" @click="closeModal()">Cancel</SecondaryButton>
+                            <div v-show="!editMode">
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveICTProject" v-show="!editMode">
+                                    Save
+                                </PrimaryButton>
+                            </div>
+                            <div class="flex flex-row gap-1" v-show="editMode">
+                                <SecondaryButton class="border-del text-base"
+                                    @click="delRecord('ict_proj')">
+                                    Delete
+                                </SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveICTProject">
+                                    Update
+                                </PrimaryButton>
+                            </div>
                         </div>
-                    </div>
-
-                    <!-- Save and Cancel buttons -->
-                    <div class="mt-5 flex flex-row justify-end">
-                        <SecondaryButton @click="closeModal()" class="border rounded-xl px-4 py-2 text-sm">Cancel</SecondaryButton>
-                        <PrimaryButton type="submit" class="bg-sidebar border rounded-xl px-4 py-2 text-sm">
-                        {{ editMode ? 'Update' : 'Save' }}
-                        </PrimaryButton>
-                    </div>
-                    </div>
-                </form>
-                </div>
+                    </form>
+                </div>  
             </div>
         </Modal>
 
+         <!-- Resource Requirements Modal -->
+         <Modal :show="isOpen_rr" maxWidth="custom" bgColor="custom">
+            <div class="w-full rounded-lg mx-auto">
+                <div>
+                    <div>
+                        <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
+                            <span class="flex-grow text-center">Resource Requirements</span>
+                            <button @click="closeModal_rr()">
+                                <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full" color="#fff" />
+                            </button>
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-3 text-gray-700">
+                    <form>
+                        <div class="border-b border-white"></div>
+                        <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12 ml-10 mr-10 mb-8">
+                            <div class="flex items-center justify-between">
+                                <!-- Text -->
+                                <p class="font-bold text-black mt-5 ml-5">
+                                    {{ ict_proj_name_rr }}
+                                </p>
+                                <!-- Button -->
+                                <div class="flex items-center">
+                                    <!-- Input Box -->
+                                    <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                                        <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>  
+            </div>
+        </Modal>
+        <!-- Performance Measurement Framework Modal -->
+        <Modal :show="isOpen_pmf" maxWidth="custom" bgColor="custom">
+            <div class="w-full rounded-lg mx-auto">
+                <div>
+                    <div>
+                        <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
+                            <span class="flex-grow text-center">Performance Measurement Framework</span>
+                            <button @click="closeModal_pmf()">
+                                <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full" color="#fff" />
+                            </button>
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-3 text-gray-700">
+                    <form>
+                        <div class="border-b border-white"></div>
+                        <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12 ml-10 mr-10 mb-8">
+                            <div class="flex items-center justify-between">
+                                <!-- Text -->
+                                <p class="font-bold text-black mt-5 ml-5">
+                                   {{ ict_proj_name_pmf }}
+                                </p>
+                                <!-- Button -->
+                                <div class="flex items-center">
+                                    <!-- Input Box -->
+                                    <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                                        <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>  
+            </div>
+        </Modal>
     </div>
 </template>
-
+<style>
+@import "vue-select/dist/vue-select.css";
+</style>
 <script>
-import { reactive } from "vue";
-import { library } from "@fortawesome/fontawesome-svg-core";
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import { faToolbox, faCaretUp, faCirclePlus, faSearch, faXmark } from "@fortawesome/free-solid-svg-icons";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import TextInput from "../TextInput.vue";
 import Modal from "../Modal.vue";
-
-library.add(faToolbox, faCaretUp, faCirclePlus, faSearch, faXmark);
+import Swal from "sweetalert2";
+import VueSelect from "vue-select";
+import VueDatePicker from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css'
+import draggable from "vuedraggable";
 
 export default {
   components: {
@@ -376,104 +309,432 @@ export default {
     TextAreaInput,
     TextInput,
     Modal,
-    FontAwesomeIcon,
+    'v-select': VueSelect,
+    VueDatePicker,
+    draggable
   },
+  props: ["data", "errors", "title"],
   data() {
     return {
-      isOpen: false,
-      editMode: false,
-      tableData: [
-        { name: "Project 1", duration: "2024-01-01 to 2024-03-01", objectives: "Objective 1", deliverables: "Deliverable 1" },
-        { name: "Project 2", duration: "2024-03-01 to 2024-06-01", objectives: "Objective 2", deliverables: "Deliverable 2" },
-      ],
-      projectName: "",
-      startDate: "",
-      endDate: "",
-      objectives: "",
-      deliverables: "",
-      editedIndex: -1,
-      searchQuery: "",
-      searchExpanded: false,
-      filteredData: [],
+        ict_project: 0,
+        ict_project_name: "Internal ICT Projects",
+        ict_proj_name_rr: "",
+        ict_proj_name_pmf: "",
+        frmModICT: {
+          ict_proj_id: 0,
+          ict_proj_name: "",
+          ict_yr_from: new Date().getFullYear(),
+          ict_yr_to: new Date().getFullYear(),
+          ict_objectives: "",
+          ict_deliverables: "",
+          ict_lead_agency: "",
+          ict_imp_agencies: [],
+        },
+        //Modal and validations
+        isOpen: false,
+        isOpen_rr: false,
+        isOpen_pmf: false,
+        editMode: false,
+        isCrossAgency: false,
+        tableData: [],
+        editedIndex: -1,
+        searchQuery: "",
+        searchExpanded: false,
+        filteredDataProj: [],
+        filteredData: [],
+        errors_ict: {},
+        agenciesArray: [],
+        sortBy: '', 
+        sortDir: 'asc', 
     };
   },
   computed: {
-    filteredData() {
-      if (this.searchQuery.trim() === "") {
-        return this.tableData;
-      }
-      return this.tableData.filter((item) => {
-        return (
-          item.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-          item.duration.toLowerCase().includes(this.searchQuery.toLowerCase())
-        );
-      });
+    filteredDataComp() {
+        if (!this.searchQuery) {
+            return this.tableData;
+            //return this.getICTProjects();
+        } else {
+            const searchLower = this.searchQuery.toLowerCase();
+            return this.tableData.filter(row =>
+                row.prj_name.toLowerCase().includes(searchLower) ||
+                row.prj_yr_start.toLowerCase().includes(searchLower) ||
+                row.prj_yr_end.toLowerCase().includes(searchLower) ||
+                row.prj_category == this.ict_project
+            );
+        }
     },
+    filterbyType(){
+        return this.tableData.filter(item => item.prj_category == this.ict_project);
+    }
   },
   methods: {
-    openModal(editMode, index = -1) {
-      this.isOpen = true;
-      this.editMode = editMode;
-      if (editMode && index > -1) {
+    updateFilteredDataProj() {
+        this.filteredDataProj = this.filteredDataComp;
+    },
+    checkDateFrom(start, end) {
+        if (this.frmModICT[start] > this.frmModICT[end]) {
+          this.errors_ict[start] = ['Start Year must be earlier than End Year.'];
+        } else {
+          this.errors_ict[start] = [''];
+          this.errors_ict[end] = [''];
+        }
+    },
+    checkDateTo(start, end) {
+        if (this.frmModICT[end] < this.frmModICT[start]) {
+          this.errors_ict[end] = ['End Year must be later than Start Year.'];
+        } else {
+          this.errors_ict[start] = [''];
+          this.errors_ict[end] = [''];
+        }
+    },
+    changeICTProject(e){
+        var name = e.target.options[e.target.options.selectedIndex].text;
+        var value = e.target.options[e.target.options.selectedIndex].value;
+        this.ict_project_name = name;
+        this.filteredDataProj = this.filterbyType;
+        //this.filterbyType;
+    },
+    triggerSelectChange() {
+        const selectElement = this.$refs.ictProjectSelect;
+        // Create a mock event object to pass to the method
+        const event = {
+            target: selectElement
+        };
+        // Call the changeICTProject method directly
+        this.changeICTProject(event);
+    },
+    openModal: function () {
+        this.def_del();
+        this.showHiddenFields(this.ict_project);
+        this.isOpen = true;
+    },
+    //Fetch details of ICT project to be updated
+    edit_data: function (id) {
+        this.editMode = true;
+        axios
+        .get("/get-info-proj/" + id)
+        .then((res) => {
+            res.data.forEach((item) => {
+                // Map each item to a new object with desired property names
+                this.frmModICT = {
+                    ict_proj_id: id,
+                    ict_proj_name: item.prj_name,
+                    ict_yr_from: item.prj_yr_start,
+                    ict_yr_to: item.prj_yr_end,
+                    ict_objectives: item.prj_objectives,
+                    ict_deliverables: item.prj_deliverables,
+                    ict_lead_agency: item.prj_lead_agn_id,
+                };
+                const imp_agns = item.prj_implmnt_agncy.split(',');
+                const imp_agns_with_names = imp_agns.map(agn_id => {
+                    const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
+                    //console.log("Agency Object:", agency);
+                    return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : null;  // If agency is found, return its name    
+                });
+                // Setting the selected agencies in the v-model
+                this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
+                this.check_type(item.prj_category);
+                this.showHiddenFields(item.prj_category);
+            });
+            this.isOpen = true;
+        })
+        .catch((error) => {
+            console.error('Error fetching IS data:', error);
+        });
+    },
+    //Show hidden fields
+    showHiddenFields(value) {
+        if(value == 2){
+            return this.isCrossAgency = true;
+        }else{
+            return this.isCrossAgency = false;
+        }
+    },
+    openModal_rr: function (index) {
         const record = this.tableData[index];
-        this.projectName = record.name;
-        this.startDate = record.duration.split(" to ")[0];
-        this.endDate = record.duration.split(" to ")[1];
-        this.objectives = record.objectives;
-        this.deliverables = record.deliverables;
-        this.editedIndex = index;
-      } else {
-        this.resetModalFields();
-      }
+        const prj_category = this.check_type(record.prj_category);
+        this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
+        this.isOpen_rr = true;
+    },
+    openModal_pmf: function (index) {
+        const record = this.tableData[index];
+        const prj_category = this.check_type(record.prj_category);
+        this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
+        this.isOpen_pmf = true;
     },
     closeModal() {
       this.isOpen = false;
       this.resetModalFields();
+      this.editMode = false;
+    },
+    closeModal_rr() {
+      this.isOpen_rr = false;
+      this.editMode = false;
+    },
+    closeModal_pmf() {
+      this.isOpen_pmf = false;
+      this.editMode = false;
     },
     resetModalFields() {
-      this.projectName = "";
-      this.startDate = "";
-      this.endDate = "";
-      this.objectives = "";
-      this.deliverables = "";
+      this.frmModICT = {
+        ict_proj_id: 0,
+        ict_proj_name: "",
+        ict_yr_from: new Date().getFullYear(),
+        ict_yr_to: new Date().getFullYear(),
+        ict_objectives: "",
+        ict_deliverables: "",
+        ict_lead_agency: "",
+        ict_imp_agencies: [],
+      }
+      this.errors_ict = {};
+      this.isCrossAgency = false;
       this.editedIndex = -1;
       this.editMode = false;
     },
-    saveRecord() {
-        const startYear = this.startDate.split("-")[0];
-        const endYear = this.endDate.split("-")[0];
-        const newRecord = {
-            name: this.projectName,
-            duration: `${startYear} to ${endYear}`,
-            objectives: this.objectives,
-            deliverables: this.deliverables,
-        };
-        if (this.editMode && this.editedIndex > -1) {
-            this.tableData.splice(this.editedIndex, 1, newRecord);
-        } else {
-            this.tableData.push(newRecord);
-        }
-        this.closeModal();
+    //Check ICT Project type
+    check_type(value){
+        return this.ict_project_name = (value == '0') ? 'Internal ICT Projects' : (value == '1') ? 'Grants-In-Aid (GIA) Projects' : 'Cross-Agency ICT Projects';
     },
-    viewResources(item) {
-      console.log("View Resources for:", item);
+    addBullet() {
+      // Add a bullet point at the end of the current text followed by a newline
+      this.frmModICT.ict_deliverables += '\n\u2022 ';
+    },
+    async saveICTProject() {
+      try {
+        const formData = new FormData();
+        for (const key in this.frmModICT) {
+            if(this.frmModICT[key]){
+                formData.append(key, this.frmModICT[key]);  
+            } 
+        }
+        formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
+        formData.append('ict_project', this.ict_project);
+        const response = await axios.post('/store-ict-project', formData);
+        //console.log(formData.toString());
+        if (response.data.status === 'validation') {
+            // Update errors object with validation errors
+            this.errors_ict = response.data.errors;
+        } else if (response.data.status === 'failed') {
+            // Handle other failure cases, if any
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: response.data.error,
+            });
+        } else {
+            // Success case
+            Swal.fire({
+                icon: 'success',
+                title: 'ICT Project successfully saved .',
+                confirmButtonColor: '#0c6bcb',
+            }).then(() => {
+                //Display to table ict projects
+                this.closeModal();
+                this.getICTProjects();
+                this.filteredDataProj = this.filterbyType;
+            });
+        }
+      } catch (error) {
+          // Handle network errors or other unexpected errors
+          Swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: 'There was a problem with the form submission.',
+              });
+          console.error('There was a problem with the fetch operation:', error);
+      }
+    },
+    //Get ICT PRojects List
+    getICTProjects: function () {
+        axios
+            .get("/get-ict-projects")
+            .then((res) => {
+                this.tableData = res.data;
+                // this.filterbyProjType(this.ict_project);
+                //console.log(res.data);
+            })
+            .catch();
+    },
+    //Load agencies
+    async loadAgencies() {
+        try {
+            const response = await fetch("/get-agencies");
+            const agnList = await response.json();
+            // Map sysList to array of objects with label and value properties
+            this.agenciesArray = agnList.map(agn => ({
+                agn_id: agn.agn_id,
+                agn_name: agn.agn_name
+            }));
+        } catch (error) {
+            console.error(error);
+        }
+    },
+    sortColumn(column) {
+        // Toggle sorting direction if sorting the same column
+        if (this.sortBy === column) {
+            this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+            // Reset sorting direction when sorting a new column
+            this.sortDir = 'asc';
+        }
+        // Set the column being sorted
+        this.sortBy = column;
+
+        this.tableData.sort((a, b) => {
+            const aValue = a[column] || '';
+            const bValue = b[column] || '';
+            return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+        });
     },
     toggleSearch() {
       this.searchExpanded = !this.searchExpanded;
     },
     filterTable() {
       const query = this.searchQuery.toLowerCase();
-      this.filteredData = this.tableData.filter((item) => item.name.toLowerCase().includes(query));
+      this.filteredData = this.tableData.filter((item) => item.prj_name.toLowerCase().includes(query));
     },
-  },
-  created() {
-    this.filteredData = this.tableData;
-  },
+    clearError(field, frm) {
+        if(frm == 'ict_proj'){
+            // Check if the field is not empty
+            if (this.frmModICT[field]) {
+                // Clear error for a specific field
+                this.errors_ict[field] = null;
+            } else {
+                // If the field is empty, show the error message again
+                this.errors_ict[field] = ['This field is required.'];
+            }
+        }else{
+           
+        }  
+    },
+    checkSelectedValue(value) {
+        if (value.length > 0) {
+            // Extract the relevant property from the object (e.g., id)
+            this.errors_ict.ict_imp_agencies  = [''];
+        }else{
+            this.errors_ict.ict_imp_agencies  = ['This field is required.'];
+        }
+    },
+    //Delete record for ICT Project
+    delRecord(type){
+        const msg = type === 'ict_proj' ? 'ICT Project' : 'Database Required';
+        const val_id = type === 'ict_proj' ? this.frmModICT.ict_proj_id : 0;//insert other id values
+        Swal.fire({
+                title: "Are you sure you want to delete this record?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed == true) {
+                    //Delete from the database if entry is from existing
+                    if(val_id){
+                        try {
+                            axios.delete('/del-ict_proj/' + val_id + '/' + type);
+                            //alert(response.data.status);
+                            // Success case
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Successfully Deleted ' + msg + ' Entry.',
+                                confirmButtonColor: '#0c6bcb',
+                            }).then(() => {
+                                if(type == 'ict_proj'){
+                                    this.closeModal();
+                                    this.resetModalFields();
+                                    this.getICTProjects();
+                                }else{
+                                    //    
+                                }
+                            });
+                        } catch (error) {
+                            // Handle network errors or other unexpected errors
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: 'There was a problem with the form submission.',
+                                });
+                            console.error('There was a problem with the fetch operation:', error);
+                        }
+                    }
+                }
+            });  
+    },
+    def_del(){
+        if (this.frmModICT.ict_deliverables == "") {
+            this.frmModICT.ict_deliverables = '\u2022 ';
+        }
+    },
+    // Function to get current date and time
+    getCurrentDateTime() {
+        const now = new Date();
+        // Define options for formatting
+        const options = {
+            weekday: 'short',  // Mon, Tue, etc.
+            day: '2-digit',    // 01, 02, etc.
+            month: 'long',     // January, February, etc.
+            year: 'numeric',   // 2024
+            hour: '2-digit',   // 01, 02, etc.
+            minute: '2-digit', // 01, 02, etc.
+            second: '2-digit', // 01, 02, etc.
+            hour12: true       // AM/PM format
+        };
+        // Format date and time separately
+        const dttimeString = now.toLocaleTimeString('en-US', options);
+        // Combine the formatted dateString and timeString
+        return `${dttimeString}`;
+    },
+    // Function to hide the message after 5 seconds
+    hideMessageAfterDelay(element, delay) {
+        setTimeout(() => {
+            element.style.display = 'none';
+            this.filteredDataProj = this.filterbyType;
+        }, delay);
+    },
+    //Update ICT project Rank
+    async updateProjRank() {
+        try {
+            //get table rows from ICT Projects
+            const tableRowValues = this.filteredDataProj.map((row, index) => ({
+                ranking: index + 1,
+                prj_id: row.prj_id,
+            }));
+            const formData = new FormData();
+            formData.append('type', 'ict_project');
+            formData.append('tableDataProj', JSON.stringify(tableRowValues));
+            const response = await axios.post('/update-rank', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+            if (response.data.status === 'success') {
+                const msg = document.getElementById('msg-rank');
+                const currentDateTime = this.getCurrentDateTime();
+                msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
+                msg.style.display = 'block'; // Ensure the message is visible
+                this.getICTProjects();
+                this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+            }
+        } catch (error) {
+            console.error('There was a problem with the fetch operation:', error);
+        }
+    },
+   },
+    watch: {
+        filteredDataComp(newVal) {
+            this.filteredDataProj = newVal;
+            //console.log(this.filteredDataProj);
+        }
+    },
+    mounted(){
+        this.loadAgencies();
+        this.getICTProjects();
+        this.def_del();
+        this.filteredData = this.tableData;
+        this.filteredDataProj = this.filterbyType;
+    }
 };
 </script>
-
-<style>
-    .bg-sidebar {
-    background-color: #0B6687;
-    }
-</style>
