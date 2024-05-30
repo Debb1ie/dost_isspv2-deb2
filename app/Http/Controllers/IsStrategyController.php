@@ -82,6 +82,17 @@ class IsStrategyController extends Controller
             $nonExistingDB = [];
             $db_req = $request->input('is_db_required');
             foreach ($db_req as $item) {
+                // Check if $item is a string or an array/object with 'db_name' property
+                if (is_string($item)) {
+                    // If $item is a string, directly use it as the name
+                    $itemName = $item;
+                } elseif (is_array($item) && isset($item['db_name'])) {
+                    // If $item is an array with 'db_name' property, use it as the name
+                    $itemName = $item['db_name'];
+                } else {
+                    // Skip invalid item
+                    continue;
+                }
                 // Check if the item exists in the database
                 $existingItem = DatabaseRequiredModel::where('db_name', $item)->first();
         
@@ -90,12 +101,12 @@ class IsStrategyController extends Controller
                     $existingDB[] = $existingItem->db_id;
                 } else {
                     // If the item doesn't exist, push it to the nonExistingItems array
-                    $nonExistingDB[] = $item;
+                    $nonExistingDB[] = $itemName;
                 }
             }
             // Convert arrays to strings with "|" delimiter
-            $db_id = implode('|', $existingDB);
-            $db_name = implode('|', $nonExistingDB);
+            $db_id = !empty($existingDB) ? implode('|', $existingDB) : '';
+            $db_name = !empty($nonExistingDB) ? implode('|', $nonExistingDB) : '';
             // Convert the array to a string with "|" delimiter
             if (auth()->user()->usr_id) {
                 //Update Agency Profile additional information
@@ -105,7 +116,6 @@ class IsStrategyController extends Controller
                     ->update([
                         'sys_agn_id' => auth()->user()->usr_agn_id,
                         'sys_name' => $request->is_name,
-                        'sys_rank' => 0,
                         'sys_desc' => $request->is_description,
                         'sys_yr_start' => $request->is_sched_from,
                         'sys_yr_end' => $request->is_sched_to,
@@ -288,26 +298,6 @@ class IsStrategyController extends Controller
                         'ssp_ict_orgplcmnt' => '',
                     ]);
                 }
-
-                //Update Proposed IS Ranking
-                $tableDataISJSON = $request->input('tableDataIS');
-
-                // Decode the JSON string to an array
-                $tableDataIS = json_decode($tableDataISJSON, true);
-            
-                // Loop through the array and process each item
-                foreach ($tableDataIS as $item) {
-                    // Access each item's properties
-                    $ranking = $item['ranking'];
-                    $sys_id = $item['sys_id'];
-                    
-                    //update each item according to rank
-                    ProposedISModel::where('sys_id', $sys_id)
-                    ->update([
-                        'sys_rank' => $ranking,
-                    ]);
-                }            
-
                 //Save Logs
                 $log->save_logs('Updated IS Strategy Record with ID number:');
             }

@@ -5,8 +5,8 @@
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8 mb-10">
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
-                    <select name="ict_project" id="ict_project" @change="changeICTProject($event)"
-                            class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" v-model="ict_project">
+                    <select name="ict_project" id="ict_project" @change="changeICTProject"
+                            class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" v-model="ict_project" ref="ictProjectSelect">
                             <option value="0">
                                 Internal ICT Projects
                             </option>
@@ -31,7 +31,8 @@
                     <thead class="border bg-content text-white">
                         <!-- columns (head) -->
                         <tr class="border mx-5 p-3 text-white">
-                            <td></td>          
+                            <td class="prj_id"></td>          
+                            <td class="d-none"></td>          
                             <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title text-white"
                                 style="width: 65%;color:white !important">
                                 <div class="flex items-center">
@@ -57,11 +58,11 @@
                             </td>
                         </tr>
                     </thead>
-                    <draggable v-model="filteredData" tag="tbody" item-key="prj_id" ghost-class="ghost-class">
+                    <draggable v-model="filteredDataProj " tag="tbody" item-key="prj_id" ghost-class="ghost-class" @end="updateProjRank">
                         <template #item="{ element, index }">
                             <tr class="border text-sm mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 cursor-pointer mb-10">
-                                <td @click="edit_data(element.prj_id)" scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
-                                <!-- <td class="border text-center">{{ index + 1 }}</td> -->
+                                <td scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
+                                <td class="d-none">{{ element.prj_category }}</td>
                                 <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
                                     {{ element.prj_name }}
                                 </td>
@@ -82,6 +83,7 @@
                         </template>
                     </draggable>
                 </table> 
+                <p class="text-left text-sm italic d-none" id="msg-rank"></p>
             </div>
         </form>
         <!-- modal -->
@@ -289,7 +291,6 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import { reactive } from "vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
@@ -339,6 +340,7 @@ export default {
         editedIndex: -1,
         searchQuery: "",
         searchExpanded: false,
+        filteredDataProj: [],
         filteredData: [],
         errors_ict: {},
         agenciesArray: [],
@@ -347,18 +349,28 @@ export default {
     };
   },
   computed: {
-    filteredData() {
-      if (this.searchQuery.trim() === "") {
-        return this.tableData;
-      }
-      return this.tableData.filter(item => 
-          item.prj_name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-          item.prj_yr_start.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-          item.prj_yr_end.toLowerCase().includes(this.searchQuery.toLowerCase())
-        );
+    filteredDataComp() {
+        if (!this.searchQuery) {
+            return this.tableData;
+            //return this.getICTProjects();
+        } else {
+            const searchLower = this.searchQuery.toLowerCase();
+            return this.tableData.filter(row =>
+                row.prj_name.toLowerCase().includes(searchLower) ||
+                row.prj_yr_start.toLowerCase().includes(searchLower) ||
+                row.prj_yr_end.toLowerCase().includes(searchLower) ||
+                row.prj_category == this.ict_project
+            );
+        }
     },
+    filterbyType(){
+        return this.tableData.filter(item => item.prj_category == this.ict_project);
+    }
   },
   methods: {
+    updateFilteredDataProj() {
+        this.filteredDataProj = this.filteredDataComp;
+    },
     checkDateFrom(start, end) {
         if (this.frmModICT[start] > this.frmModICT[end]) {
           this.errors_ict[start] = ['Start Year must be earlier than End Year.'];
@@ -375,13 +387,21 @@ export default {
           this.errors_ict[end] = [''];
         }
     },
-    changeICTProject: function(e){
+    changeICTProject(e){
         var name = e.target.options[e.target.options.selectedIndex].text;
         var value = e.target.options[e.target.options.selectedIndex].value;
         this.ict_project_name = name;
-        this.filteredData = this.tableData.filter(item =>
-            item.prj_category.includes(value)
-        );
+        this.filteredDataProj = this.filterbyType;
+        //this.filterbyType;
+    },
+    triggerSelectChange() {
+        const selectElement = this.$refs.ictProjectSelect;
+        // Create a mock event object to pass to the method
+        const event = {
+            target: selectElement
+        };
+        // Call the changeICTProject method directly
+        this.changeICTProject(event);
     },
     openModal: function () {
         this.def_del();
@@ -511,6 +531,7 @@ export default {
                 //Display to table ict projects
                 this.closeModal();
                 this.getICTProjects();
+                this.filteredDataProj = this.filterbyType;
             });
         }
       } catch (error) {
@@ -529,6 +550,7 @@ export default {
             .get("/get-ict-projects")
             .then((res) => {
                 this.tableData = res.data;
+                // this.filterbyProjType(this.ict_project);
                 //console.log(res.data);
             })
             .catch();
@@ -645,15 +667,74 @@ export default {
         if (this.frmModICT.ict_deliverables == "") {
             this.frmModICT.ict_deliverables = '\u2022 ';
         }
+    },
+    // Function to get current date and time
+    getCurrentDateTime() {
+        const now = new Date();
+        // Define options for formatting
+        const options = {
+            weekday: 'short',  // Mon, Tue, etc.
+            day: '2-digit',    // 01, 02, etc.
+            month: 'long',     // January, February, etc.
+            year: 'numeric',   // 2024
+            hour: '2-digit',   // 01, 02, etc.
+            minute: '2-digit', // 01, 02, etc.
+            second: '2-digit', // 01, 02, etc.
+            hour12: true       // AM/PM format
+        };
+        // Format date and time separately
+        const dttimeString = now.toLocaleTimeString('en-US', options);
+        // Combine the formatted dateString and timeString
+        return `${dttimeString}`;
+    },
+    // Function to hide the message after 5 seconds
+    hideMessageAfterDelay(element, delay) {
+        setTimeout(() => {
+            element.style.display = 'none';
+            this.filteredDataProj = this.filterbyType;
+        }, delay);
+    },
+    //Update ICT project Rank
+    async updateProjRank() {
+        try {
+            //get table rows from ICT Projects
+            const tableRowValues = this.filteredDataProj.map((row, index) => ({
+                ranking: index + 1,
+                prj_id: row.prj_id,
+            }));
+            const formData = new FormData();
+            formData.append('type', 'ict_project');
+            formData.append('tableDataProj', JSON.stringify(tableRowValues));
+            const response = await axios.post('/update-rank', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+            if (response.data.status === 'success') {
+                const msg = document.getElementById('msg-rank');
+                const currentDateTime = this.getCurrentDateTime();
+                msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
+                msg.style.display = 'block'; // Ensure the message is visible
+                this.getICTProjects();
+                this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+            }
+        } catch (error) {
+            console.error('There was a problem with the fetch operation:', error);
+        }
+    },
+   },
+    watch: {
+        filteredDataComp(newVal) {
+            this.filteredDataProj = newVal;
+            //console.log(this.filteredDataProj);
+        }
+    },
+    mounted(){
+        this.loadAgencies();
+        this.getICTProjects();
+        this.def_del();
+        this.filteredData = this.tableData;
+        this.filteredDataProj = this.filterbyType;
     }
-  },
-  created() {
-    this.filteredData = this.tableData;
-  },
-  mounted(){
-    this.loadAgencies();
-    this.getICTProjects();
-    this.def_del();
-  }
 };
 </script>

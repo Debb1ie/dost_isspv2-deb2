@@ -1,34 +1,51 @@
 <template>
   <div>
-    <textarea :style="{ height: height }" ref="editor"></textarea>
+    <ckeditor :editor="editor" v-model="internalValue" :config="editorConfig"></ckeditor>
   </div>
 </template>
 
 <script>
+import CKEditor from '@ckeditor/ckeditor5-vue';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 
 export default {
-  mounted() {
-    ClassicEditor
-      .create(this.$refs.editor)
-      .then(editor => {
-        editor.setData(this.value);
-        editor.model.document.on('change:data', () => {
-          this.$emit('update:modelValue', editor.getData());
-        });
-      })
-      .catch(error => {
-        console.error(error);
-      });
+  components: {
+    ckeditor: CKEditor.component
   },
-  props: ['value', 'height']
+  props: {
+    modelValue: {
+      type: String,
+      default: ''
+    }
+  },
+  data() {
+    return {
+      editor: ClassicEditor,
+      internalValue: this.modelValue,
+      editorConfig: {
+        // CKEditor configuration options
+        // ckfinder: {
+        //   uploadUrl: 'your-upload-url',
+        // },
+        // toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|', 'undo', 'redo'],
+        // image: {
+        //   toolbar: ['imageTextAlternative', '|', 'imageStyle:full', 'imageStyle:side'],
+        //   styles: ['full', 'side']
+        // },
+        height: '250px' // Set the height here
+      },
+    };
+  },
+  watch: {
+    internalValue(newValue) {
+      this.$emit('update:modelValue', newValue);
+    },
+    modelValue(newValue) {
+      this.internalValue = newValue;
+    }
+  }
 };
 </script>
-<style scoped>
-  textarea {
-    height: 100%; /* Use 100% height */
-  }
-</style>
 <!-- <template>
     <div class="overflow-hidden">
         <main id="txtEditor">

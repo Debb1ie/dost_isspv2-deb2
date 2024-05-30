@@ -204,7 +204,7 @@
                 </p>
                 <!-- text editor -->
                 <div class="px-5 static mt-4">
-                    <TextEditor v-model="present_ict_situation" :height="'300px'" @update:modelValue="getValue" class="w-full" id="present_ict_situation" ></TextEditor>    
+                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" ></TextEditor>    
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -452,7 +452,6 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            present_ict_situation: '',
             ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
             // modal
             isOpen: false,
@@ -971,7 +970,12 @@ export default {
             // submit form data
         },
         getValue(value) {
-            console.log('Editor Value:', value);
+            //console.log('Editor Value:', value);
+            if (value) {
+                this.errors.present_ict_situation = null;
+            } else {
+                this.errors.present_ict_situation = ['This field is required.'];
+            }
         },
         // modal
         openModal: function () {

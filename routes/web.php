@@ -57,6 +57,7 @@ Route::middleware([
 
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
+        Route::post('/update-rank', [StrategicPlanController::class, 'updateRanking']);
 
         // Manage Strategic Plan > Organizational Structure
         Route::get('/get-org-structure', [OrgStructureController::class, 'getOrgStructure']);
@@ -89,6 +90,7 @@ Route::middleware([
         Route::post('/store-resource-req', [IctProjectController::class, 'saveResourceReq']);
         Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
         Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
+
 
         //Manage Resource Requirements
 

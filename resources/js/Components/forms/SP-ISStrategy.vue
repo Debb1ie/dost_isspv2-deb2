@@ -44,8 +44,7 @@
                         <!-- columns (head) -->
                         <tr class="border mx-5 p-3 text-white">
                             <td class="mx-5 py-3 pl-5 d-none"></td>
-                            <td class="mx-5 py-3 pl-5 sys_id"></td>
-                            <td></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+                            <td class="mx-5 py-3 pl-5 sys_id"></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
                             <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 <div class="flex items-center">
                                     <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('is','sys_name')">
@@ -67,12 +66,12 @@
                             </td>
                         </tr>
                     </thead>
-                    <draggable v-model="filteredAndPaginatedData" tag="tbody" item-key="sys_id" ghost-class="ghost-class">
+                    <draggable v-model="filteredDataIS" tag="tbody" item-key="sys_id" ghost-class="ghost-class" @end="updatePropISRank">
                         <template #item="{ element, index }">
                             <tr class="border mx-5 text-sm text-left odd:white even:bg-gray-100 hover:bg-gray-200" @click="edit_data(element.sys_id, 'is')">
                                 <td class="d-none">{{ element.sys_id }}</td>
                                 <td scope="row" class="text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
-                                <td class="border text-center">{{ index + 1 }}</td>
+                                <!-- <td class="border text-center">{{ index + 1 }}</td> -->
                                 <td class="border px-4 py-2">
                                     {{ element.sys_name }}
                                 </td>
@@ -85,6 +84,7 @@
                         </template>
                     </draggable>
                 </table>
+                <p class="text-left text-sm italic d-none" id="msg-rank"></p>
                 <p class="text-center text-sm" v-if="showNoRecord_is">***No record/s found***</p>
                 <div class="mt-4 flex justify-between p-5">
                     <p class="text-center ml-4">
@@ -723,6 +723,7 @@ export default {
             error_prop: [],
             error_dr : [],
             db_is_served: [],
+            filteredDataIS: [],
             is_status: '',
             dev_strat: '',
             db_status: '',
@@ -754,25 +755,6 @@ export default {
             const endIndex = startIndex + this.pageSize;
             return this.tableData_db.slice(startIndex, endIndex);
         },
-        filteredAndPaginatedData() {
-            return this.filteredData_prop();
-        },
-        filteredAndPaginatedData2() {
-            return this.filteredData_db();
-        },
-    },
-
-    methods: {
-        //search-filter data
-        triggerSearch(field) {
-            if (field === 'is') {
-                this.filteredData_prop();
-                this.showNoRecord_is = this.filteredData_prop().length === 0;
-            } else {
-                this.filteredData_db();
-                this.showNoRecord_db = this.filteredData_db().length === 0;
-            }
-        },
         filteredData_prop() {
             if (!this.searchInput_prop) {
                 return this.tableData_prop;
@@ -790,6 +772,25 @@ export default {
                 const endIndex = startIndex + this.pageSize;
                 return filteredData.slice(startIndex, endIndex);
             }
+        },
+        filteredAndPaginatedData2() {
+            return this.filteredData_db();
+        },
+    },
+
+    methods: {
+        //search-filter data
+        triggerSearch(field) {
+            if (field === 'is') {
+                this.filteredData_prop();
+                this.showNoRecord_is = this.filteredData_prop().length === 0;
+            } else {
+                this.filteredData_db();
+                this.showNoRecord_db = this.filteredData_db().length === 0;
+            }
+        },
+        updateFilteredDataIS() {
+            this.filteredDataIS = this.filteredData_prop;
         },
         filteredData_db() {
             if (!this.searchInput_db) {
@@ -1106,17 +1107,11 @@ export default {
         //Save Agency Profile Information  
         async saveISStrategy() {
             try {
-                //get table rows Proposed IS
-                const tableRowValues = this.tableData_prop.map((row, index) => ({
-                    ranking: index + 1,
-                    sys_id: row.sys_id,
-                }));
                 // Create a FormData object
                 const formData = new FormData();
                 formData.append('ssp_id', this.ssp_id);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
                 formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
-                formData.append('tableDataIS', JSON.stringify(tableRowValues));
                 console.log(formData.toString());
                 const response = await axios.post('/store-is-strat', formData, {
                     headers: {
@@ -1332,6 +1327,65 @@ export default {
                         }
                     }
                 });  
+        },
+        // Function to get current date and time
+        getCurrentDateTime() {
+            const now = new Date();
+            // Define options for formatting
+            const options = {
+                weekday: 'short',  // Mon, Tue, etc.
+                day: '2-digit',    // 01, 02, etc.
+                month: 'long',     // January, February, etc.
+                year: 'numeric',   // 2024
+                hour: '2-digit',   // 01, 02, etc.
+                minute: '2-digit', // 01, 02, etc.
+                second: '2-digit', // 01, 02, etc.
+                hour12: true       // AM/PM format
+            };
+            // Format date and time separately
+            const dttimeString = now.toLocaleTimeString('en-US', options);
+            // Combine the formatted dateString and timeString
+            return `${dttimeString}`;
+        },
+        // Function to hide the message after 5 seconds
+        hideMessageAfterDelay(element, delay) {
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, delay);
+        },
+        //Update Proposed IS
+        async updatePropISRank() {
+            try {
+                //get table rows from ICT Projects
+                const tableRowValues = this.filteredDataIS.map((row, index) => ({
+                    ranking: index + 1,
+                    sys_id: row.sys_id,
+                }));
+                const formData = new FormData();
+                formData.append('type', 'prop_is');
+                formData.append('tableDataIS', JSON.stringify(tableRowValues));
+                const response = await axios.post('/update-rank', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    }
+                });
+                if (response.data.status === 'success') {
+                    const msg = document.getElementById('msg-rank');
+                    const currentDateTime = this.getCurrentDateTime();
+                    msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
+                    msg.style.display = 'block'; // Ensure the message is visible
+                    this.getPropISList();
+                    this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+                }
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+    },
+    watch: {
+        filteredData_prop(newVal) {
+            this.filteredDataIS = newVal;
+            //console.log(this.filteredDataProj);
         }
     },
     mounted() {

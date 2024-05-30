@@ -91,7 +91,7 @@ class IctProjectController extends Controller
     public function getICTProjects()
     {
         try {
-            $query = ICTProjectsModel::orderBy('prj_rank', 'ASC')->get();
+            $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC')->get();
             return $query;
         } catch (\Exception $e) {
             // Display the error message
