@@ -200,7 +200,7 @@ class OrgStructureController extends Controller
                 //Access request data
                 $data = $request->all();
                 
-                if($data['ssp_id']){
+                if($data['ssp_id'] > 0){
                     $ssp_id = $data['ssp_id']; 
                 }else{
                     $humanResource = HumanResourceModel::create([
@@ -214,6 +214,15 @@ class OrgStructureController extends Controller
                         'ssp_nprmnt_female' => 0,
                     ]);
                     $ssp_id = $humanResource->ssp_id; 
+
+                    ResourceOrganizationalStructure::create([
+                        'ssp_id' => $ssp_id,
+                        'ssp_ict_situation' => '',
+                        'ssp_isdiagram' => '',
+                        'ssp_ntwrklayout' => '',
+                        'ssp_ict_orgchart' => '',
+                        'ssp_ict_orgplcmnt' => '',
+                    ]);
                 }
                 //Save / update MFO
                 $mfo_id = $data['mfo_id'];//must be actual ID

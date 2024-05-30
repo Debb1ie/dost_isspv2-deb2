@@ -55,6 +55,7 @@ class IctProjectController extends Controller
                 [
                     'prj_agn_id' => auth()->user()->usr_agn_id,
                     'prj_name' => $data['ict_proj_name'],
+                    //'prj_rank' => 0,
                     'prj_objectives' => $data['ict_objectives'],
                     'prj_yr_start' => $data['ict_yr_from'],
                     'prj_yr_end' => $data['ict_yr_to'],
@@ -64,6 +65,10 @@ class IctProjectController extends Controller
                     'prj_implmnt_agncy' => '',
                 ]
             );
+            if(!$data['ict_proj_id']){
+                $ict_project->prj_rank = 0;
+                $ict_project->save;
+            }
             //Update Lead agencies for Cross agenc ICT Project
             if($data['ict_project'] == 2){
                 ICTProjectsModel::where('prj_id', '=', $ict_project->prj_id)
