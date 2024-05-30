@@ -37,21 +37,28 @@ const submit = () => {
                 <div class="mt-10"></div>
                 <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
                     <form @submit.prevent="submit">
-                        <div class="text-2xl font-bold">
-                            <p class="page-title">Forgot Password?</p>
-                            <label class="mt-6 lbl_login ml-2 opacity-50">No problem. Just let us know your email address and we will email you a password reset link that will allow you to enter a new one.</label>
+                        <div class="text-2xl font-bold text-center">
+                            <p class="mt-4 login-lbl">Forgot Password?</p>
+                            <label class="mt-6 lbl_login ml-2 opacity-50">Enter the email address associated with your account.</label>
                         </div>
-                        <div class="ml-2 mt-8">
+                        <div class="ml-2 mt-8 relative">
                             <InputLabel for="email" class="font-bold lbl_login" value="Email Address" />
-                            <input
-                                id="email"
-                                v-model="form.email"
-                                type="email"
-                                class="mt-2 block w-full rounded-lg"
-                                required
-                                autofocus
-                                autocomplete="username"
-                            />
+                            <div class="relative">
+                                <!-- Font Awesome icon at the beginning -->
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4">
+                                    <!-- Your additional icon -->
+                                    <font-awesome-icon icon="fa-solid fa-envelope" color="#d1d5db" />
+                                </span>
+                                <input
+                                    id="email"
+                                    v-model="form.email"
+                                    type="email"
+                                    class="mt-2 block w-full rounded-lg pl-10"
+                                    required
+                                    autofocus
+                                    autocomplete="username"
+                                />
+                            </div>
                             <InputError class="mt-2" :message="form.errors.email" />
                         </div>
                         <div class="flex mt-10 text-center">
@@ -60,7 +67,7 @@ const submit = () => {
                                 :class="{ 'opacity-25': form.processing }"
                                 :disabled="form.processing"
                             >
-                                Email Password Reset Link
+                                Send
                             </button>
                         </div>
                         <div class="mt-4 text-center">
@@ -69,8 +76,8 @@ const submit = () => {
                                 class="w-full underline text-sm txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             >
                                 <font-awesome-icon
-                                    icon="fa-solid fa-left-long"
-                                /> Back to Login
+                                    icon="fa-solid fa-circle-left text-xl"
+                                /> Back to Sign In page
                             </Link>
                         </div>
                     </form>

@@ -1,4 +1,35 @@
 <template>
+  <div>
+    <textarea :style="{ height: height }" ref="editor"></textarea>
+  </div>
+</template>
+
+<script>
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+
+export default {
+  mounted() {
+    ClassicEditor
+      .create(this.$refs.editor)
+      .then(editor => {
+        editor.setData(this.value);
+        editor.model.document.on('change:data', () => {
+          this.$emit('update:modelValue', editor.getData());
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+  },
+  props: ['value', 'height']
+};
+</script>
+<style scoped>
+  textarea {
+    height: 100%; /* Use 100% height */
+  }
+</style>
+<!-- <template>
     <div class="overflow-hidden">
         <main id="txtEditor">
             <div class="text-editor-container overflow-hidden">
@@ -49,4 +80,4 @@
         z-index: 0;
         overflow-y: auto;
     }
-  </style>
+  </style> -->

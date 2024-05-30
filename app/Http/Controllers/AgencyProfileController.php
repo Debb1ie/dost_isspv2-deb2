@@ -67,8 +67,6 @@ class AgencyProfileController extends Controller
                 //Save Agency Profile Part 1
                 $agencyProfile = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)
                 ->update([
-                    //'agn_code' => '',
-                    //'agn_name' => '',
                     'agn_head_fname' => $data['agn_head_fname'],
                     'agn_head_mi' => $data['agn_head_mi'],
                     'agn_head_lname' => $data['agn_head_lname'],
@@ -80,13 +78,11 @@ class AgencyProfileController extends Controller
                     'agn_cntct_num' => $data['agn_cntct_no'],
                     'agn_cntct_email' => $data['agn_cntct_email'],
                     'agn_website' => $data['agn_web_link'],
-                    'agn_group' => '',
                     'agn_isp_fname' => $data['isp_des_fname'],
                     'agn_isp_mi' => $data['isp_des_mi'],
                     'agn_isp_lname' => $data['isp_des_lname'],
                     'agn_isp_sfx' => $data['isp_des_sfx'],
                     'agn_isp_position' => $data['isp_des_position'],
-                    'agn_isp_office' => '',
                     'agn_isp_email' => $data['isp_des_email'],
                     'agn_isp_contact' => $data['isp_des_cntct_no'],
                     'agn_plantilla' => $data['oc_no_actual_plntlla_pos'],

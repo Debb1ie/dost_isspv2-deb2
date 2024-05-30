@@ -204,7 +204,7 @@
                 </p>
                 <!-- text editor -->
                 <div class="px-5 static mt-4">
-                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="onInputChange($event, 'present_ict_situation','frm')" class="w-full" id="present_ict_situation" ></TextEditor>    
+                    <TextEditor v-model="present_ict_situation" :height="'300px'" @update:modelValue="getValue" class="w-full" id="present_ict_situation" ></TextEditor>    
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -452,6 +452,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+            present_ict_situation: '',
             ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
             // modal
             isOpen: false,
@@ -549,7 +550,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted ICT Use Item.',
+                            title: 'ICT Use Item deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             ict_use.splice(index, 1);
@@ -752,7 +753,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Organizational Structure saved successfully.',
+                        title: 'Organizational Structure added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         window.location.reload();
@@ -812,7 +813,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved Strategic Concerns for ICT Use.',
+                        title: 'Strategic Concerns for ICT Use added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //window.location.reload();
@@ -932,7 +933,7 @@ export default {
         onInputChange(event, field, frm) {
             const value = frm === 'frm' ? this.formOrgStructure[field] : event.target.value;
             const errorsTarget = frm === 'frm' ? this.errors : this.errors_mod;
-
+            //alert(value);
             if (value) {
                 errorsTarget[field] = null;
             } else {
@@ -969,7 +970,9 @@ export default {
             this.calculateTotals();
             // submit form data
         },
-
+        getValue(value) {
+            console.log('Editor Value:', value);
+        },
         // modal
         openModal: function () {
             this.isOpen = true;
@@ -1053,7 +1056,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted Strategic Concern Entry.',
+                            title: 'Strategic Concern deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal();
@@ -1069,6 +1072,7 @@ export default {
         this.getStrategicConcerns();
         this.calculateTotals();
         this.fetchBudgetData();
+        //console.log(this.formOrgStructure.present_ict_situation);
     }
 };
 </script>
