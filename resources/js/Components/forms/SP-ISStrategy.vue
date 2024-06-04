@@ -779,6 +779,9 @@ export default {
     },
 
     methods: {
+        getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
         //search-filter data
         triggerSearch(field) {
             if (field === 'is') {
@@ -988,7 +991,7 @@ export default {
             }
         },
         //Save Modal Proposed IS
-        saveModProp(){
+        async saveModProp(){
             this.error_prop = []; // Reset errors array
             //validate values and heck for any empty or invalid inputs
             this.checkValue(this.frmModalProp.is_name, 'is_name', 'frmModalProp');
@@ -1004,17 +1007,22 @@ export default {
             if (this.error_prop.length == 0) {
                 try {
                     //formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === 'null' || this.file_oc === '' ? '' : this.file_oc);
-                    const response = axios.post('/store-proposed-is', this.frmModalProp);
+                    const response = await axios.post('/store-proposed-is', this.frmModalProp, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            "X-CSRF-TOKEN": this.getCSRFToken(),
+                        },
+                    });
                     console.log(response.data);
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully saved Proposed IS.',
+                        title: 'Proposed IS added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table proposed IS
-                        this.closeModal_prop();
                         this.getPropISList();
+                        this.closeModal_prop();
                     });
                 } catch (error) {
                     // Handle network errors or other unexpected errors
@@ -1027,7 +1035,7 @@ export default {
                 }
             }
         },
-        saveModDR(){
+        async saveModDR(){
             this.error_dr = []; // Reset errors array
             //validate values and heck for any empty or invalid inputs
             this.checkValue(this.frmModalDR.is_db_name, 'is_db_name', 'frmModalDR');
@@ -1040,18 +1048,23 @@ export default {
             if (this.error_dr.length == 0) {
                 try {
                     //formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === 'null' || this.file_oc === '' ? '' : this.file_oc);
-                    const response = axios.post('/store-db-req', this.frmModalDR);
+                    const response = await axios.post('/store-db-req', this.frmModalDR, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            "X-CSRF-TOKEN": this.getCSRFToken(),
+                        },
+                    });
                     console.log(response.data);
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully saved Required Database.',
+                        title: 'Required Database added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table database required
-                        this.closeModal_dr();
                         this.loadDbReqs();
                         this.getDBReqList();
+                        this.closeModal_dr();
                     });
                 } catch (error) {
                     // Handle network errors or other unexpected errors
@@ -1115,7 +1128,8 @@ export default {
                 console.log(formData.toString());
                 const response = await axios.post('/store-is-strat', formData, {
                     headers: {
-                        'Content-Type': 'multipart/form-data'
+                        'Content-Type': 'multipart/form-data',
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
                 console.log(response.data);
@@ -1133,7 +1147,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully saved IS Strategy.',
+                        title: 'IS Strategy added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         window.location.reload();
@@ -1297,23 +1311,32 @@ export default {
                         //Delete from the database if entry is from existing
                         if(val_id){
                             try {
-                                axios.delete('/del-is_strat/' + val_id + '/' + type);
-                                //alert(response.data.status);
-                                // Success case
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Successfully Deleted ' + msg + ' Entry.',
-                                    confirmButtonColor: '#0c6bcb',
-                                }).then(() => {
-                                    if(type == 'is'){
-                                        this.closeModal_prop();
-                                        this.resetProp();
-                                        this.getPropISList();
-                                    }else{
-                                        this.closeModal_dr();
-                                        this.resetDR();
-                                        this.getDBReqList();
+                                fetch('/del-is_strat/' + val_id + '/' + type, {
+                                    method: "DELETE",
+                                    headers: {
+                                        "Content-Type": "application/json",
+                                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                                    },
+                                })
+                                .then((response) => {
+                                    if (!response.ok) {
+                                        throw new Error("Network response was not ok");
                                     }
+                                    // return response.json();
+                                })
+                                .then((data) => {
+                                    // Handle success
+                                    if(type == 'is'){
+                                        this.getPropISList();
+                                        this.closeModal_prop();
+                                    }else{
+                                        this.getDBReqList();
+                                        this.closeModal_dr();
+                                    }
+                                })
+                                .catch((error) => {
+                                    // Handle error
+                                    console.error("Failed to delete data:", error.message);
                                 });
                             } catch (error) {
                                 // Handle network errors or other unexpected errors
@@ -1366,7 +1389,8 @@ export default {
                 formData.append('tableDataIS', JSON.stringify(tableRowValues));
                 const response = await axios.post('/update-rank', formData, {
                     headers: {
-                        'Content-Type': 'multipart/form-data'
+                        'Content-Type': 'multipart/form-data',
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
                 if (response.data.status === 'success') {

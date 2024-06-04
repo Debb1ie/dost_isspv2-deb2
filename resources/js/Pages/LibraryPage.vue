@@ -8,53 +8,46 @@
             <div class="mx-5 mt-3">
                 <div class="text-sm font-medium text-center text-black-500 flex justify-between">
                     <ul class="flex flex-wrap -mb-px">
-                        <!-- Offices Tab -->
+                        <!-- Agency / Institution Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(0)" @click="setPageOnClick(0)">
                                 <font-awesome-icon icon="fa-solid fa-user" class="text-xl" />
-                                User Accounts  
+                                Agency / Institution
                             </p>
                         </li>
-                        <!-- Office Users Tab -->
+                        <!-- Office Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
                                 <font-awesome-icon icon="fa-solid fa-building-columns" class="text-xl" />
-                                Offices
+                                Office
                             </p>
                         </li>
-                        <!-- Cycle Year Tab -->
+                        <!-- Funding Source Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(2)" @click="setPageOnClick(2)">
                                 <font-awesome-icon :icon="['fas', 'clock']" class="text-xl" />
-                                Cycle Year
+                                Funding Source
                             </p>
                         </li>
-                        <!-- Agency Users Tab -->
-                        <!-- <li class="mr-0.5 rounded-t-lg tab-border">
-                            <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
-                                <font-awesome-icon icon="fa-solid fa-user" class="text-xl" />
-                                Agency Users
-                            </p>
-                        </li> -->
-                        <!-- Item Expenses Tab -->
+                        <!-- ICT Categories Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
                                 <font-awesome-icon icon="fa-solid fa-box-open" class="text-xl" />
-                                Item Expenses
+                               ICT Categories
                             </p>
                         </li>
-                        <!-- Item Tab -->
+                        <!-- ICT Items Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
                                 <font-awesome-icon icon="fa-solid fa-cube" class="text-xl" />
-                                Item
+                                ICT Items
                             </p>
                         </li>
-                        <!-- Status Tab -->
+                        <!-- User Accounts Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(5)" @click="setPageOnClick(5)">
                                 <font-awesome-icon icon="fa-solid fa-circle-check" class="text-xl" />
-                                Status
+                                User Accounts  
                             </p>
                         </li>
                         <!-- Funding Source Tab -->
@@ -78,9 +71,6 @@
             <div v-if="tabPage === 2">
                 <LibraryCycleYear />
             </div>
-            <!-- <div v-if="tabPage === 3">
-                <LibraryAgencyUsers />
-            </div> -->
             <div v-if="tabPage === 3">
                 <LibraryItemExpenses />
             </div>

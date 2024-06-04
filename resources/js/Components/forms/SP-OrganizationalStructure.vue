@@ -453,7 +453,7 @@ export default {
     data() {
         return {
             ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
-            // modal
+            //modal
             isOpen: false,
             editMode: false,
             formOrgStructure: {
@@ -486,6 +486,9 @@ export default {
     },
 
     setup() {
+        const getCSRFToken = (function() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        });
         //Current Annual ICT Budget
         const budget = reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]);
 
@@ -510,14 +513,7 @@ export default {
                         if(use_time){
                             delStratConcern(use_time, type);
                         }
-                        // Success case
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Successfully Deleted ICT Budget Item.',
-                            confirmButtonColor: '#0c6bcb',
-                        }).then(() => {
-                            budget.splice(index, 1);
-                        });
+                        budget.splice(index, 1);
                     }
                 });  
             }
@@ -546,14 +542,7 @@ export default {
                         if(id){
                             delStratConcern(id, type);
                         }
-                        // Success case
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'ICT Use Item deleted successfully.',
-                            confirmButtonColor: '#0c6bcb',
-                        }).then(() => {
-                            ict_use.splice(index, 1);
-                        });
+                        ict_use.splice(index, 1);
                     }
                 });  
             }
@@ -561,7 +550,23 @@ export default {
 
         const delStratConcern = async (id, type) => {
             try {
-                await axios.delete('/del-strat_concern/' + id + '/' + type);
+                fetch('/del-strat_concern/' + id + '/' + type, {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": getCSRFToken(),
+                    },
+                })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error("Network response was not ok");
+                    }
+                    // return response.json();
+                })
+                .catch((error) => {
+                    // Handle error
+                    console.error("Failed to delete data:", error.message);
+                });
             } catch (error) {
             // Handle network errors or other unexpected errors
             Swal.fire({
@@ -581,7 +586,8 @@ export default {
             removeRow,
             addICT_Use,
             removeICT_Use,
-            delStratConcern
+            delStratConcern,
+            getCSRFToken
         };
     },
 
@@ -600,6 +606,9 @@ export default {
     },
 
     methods: {
+        getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
         changePage(pageNumber) {
             this.currentPage = pageNumber;
         },
@@ -655,15 +664,17 @@ export default {
             });
         },
         checkSelectedValue(value) {
-            if (typeof value === 'object' && value !== null) {
+            if (value !== null && value !== 'null' && value !== '') {
+            // if (typeof value === 'object' || value !== null || value !== 'null') {
                 // Extract the relevant property from the object (e.g., id)
-                value = value.mfo_desc; 
+                alert(value);            
+                //value = value.mfo_desc; 
                 this.errors_mod.major_final_output  = [''];
             }else{
                 this.errors_mod.major_final_output  = ['This field is required.'];
             }
         },
-        triggerSearch(field) {
+        triggerSearch() {
             this.filteredData();
             this.showNoRecord = this.filteredData().length === 0;
         },
@@ -694,9 +705,9 @@ export default {
             axios
                 .get("/get-ict-budget/" + this.ssp_id)
                 .then((res) => {
-                    if(this.ssp_id > 0){
-                        this.budget.splice(0); // Clear existing data
-                    }
+                    // if(this.ssp_id > 0){
+                    //     this.budget.splice(0); // Clear existing data
+                    // }
                     res.data.forEach((item, index) => {
                         // Map each item to a new object with desired property names
                         const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
@@ -735,6 +746,7 @@ export default {
                 const response = await axios.post('/store-org-struct', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
                     },
                 });
                 console.log(response.data);
@@ -795,6 +807,7 @@ export default {
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
                     },
                 });
                 console.log(response.data);
@@ -816,9 +829,8 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //window.location.reload();
-                        this.closeModal();
-                        this.reset();
                         this.getStrategicConcerns();
+                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -1006,7 +1018,6 @@ export default {
             this.critical_mngt = null;
             this.ict_use = reactive([{ con_id: 0, int_time: "", problem: '', intended: '' }]);
             this.errors_mod = {};
-            //this.intended = reactive([{ intended: '' }]);
         },
 
         edit_strat_con: function (mfo_id, mfo_desc, ops_id, ops_desc) {
@@ -1058,15 +1069,8 @@ export default {
                             this.delStratConcern(this.mfo_id, type);
                         }
                         // Success case
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Strategic Concern deleted successfully.',
-                            confirmButtonColor: '#0c6bcb',
-                        }).then(() => {
-                            this.closeModal();
-                            this.reset();
-                            this.getStrategicConcerns();
-                        });
+                        this.getStrategicConcerns();
+                        this.closeModal();  
                     }
                 });  
         }

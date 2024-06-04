@@ -84,6 +84,7 @@
                     </draggable>
                 </table> 
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
+                <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
             </div>
         </form>
         <!-- modal -->
@@ -346,19 +347,21 @@ export default {
         agenciesArray: [],
         sortBy: '', 
         sortDir: 'asc', 
+        showNoRecord: false,
     };
   },
   computed: {
     filteredDataComp() {
         if (!this.searchQuery) {
-            return this.tableData;
+            this.tableData;
+            return this.tableData.filter(item => item.prj_category == this.ict_project);
             //return this.getICTProjects();
         } else {
             const searchLower = this.searchQuery.toLowerCase();
             return this.tableData.filter(row =>
                 row.prj_name.toLowerCase().includes(searchLower) ||
                 row.prj_yr_start.toLowerCase().includes(searchLower) ||
-                row.prj_yr_end.toLowerCase().includes(searchLower) ||
+                row.prj_yr_end.toLowerCase().includes(searchLower) &&
                 row.prj_category == this.ict_project
             );
         }
@@ -368,6 +371,9 @@ export default {
     }
   },
   methods: {
+    getCSRFToken() {
+      return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+    },
     updateFilteredDataProj() {
         this.filteredDataProj = this.filteredDataComp;
     },
@@ -392,7 +398,7 @@ export default {
         var value = e.target.options[e.target.options.selectedIndex].value;
         this.ict_project_name = name;
         this.filteredDataProj = this.filterbyType;
-        //this.filterbyType;
+        this.showNoRecord = false;
     },
     triggerSelectChange() {
         const selectElement = this.$refs.ictProjectSelect;
@@ -509,7 +515,11 @@ export default {
         }
         formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
         formData.append('ict_project', this.ict_project);
-        const response = await axios.post('/store-ict-project', formData);
+        const response = await axios.post('/store-ict-project', formData, {
+            headers: {
+                "X-CSRF-TOKEN": this.getCSRFToken(),
+            }
+        });
         //console.log(formData.toString());
         if (response.data.status === 'validation') {
             // Update errors object with validation errors
@@ -522,10 +532,12 @@ export default {
                 text: response.data.error,
             });
         } else {
+            //ICT Project type
+            const proj_type = (this.ict_project == '0') ? 'Internal' : (this.ict_project == '1') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
             // Success case
             Swal.fire({
                 icon: 'success',
-                title: 'ICT Project successfully saved .',
+                title: proj_type + ' ICT Project added successfully.',
                 confirmButtonColor: '#0c6bcb',
             }).then(() => {
                 //Display to table ict projects
@@ -545,8 +557,8 @@ export default {
       }
     },
     //Get ICT PRojects List
-    getICTProjects: function () {
-        axios
+    async getICTProjects() {
+        await axios
             .get("/get-ict-projects")
             .then((res) => {
                 this.tableData = res.data;
@@ -590,8 +602,10 @@ export default {
       this.searchExpanded = !this.searchExpanded;
     },
     filterTable() {
-      const query = this.searchQuery.toLowerCase();
-      this.filteredData = this.tableData.filter((item) => item.prj_name.toLowerCase().includes(query));
+    //   const query = this.searchQuery.toLowerCase();
+    //   this.filteredData = this.tableData.filter((item) => item.prj_name.toLowerCase().includes(query));
+        this.filteredDataComp;
+        this.showNoRecord = this.filteredDataComp.length === 0;
     },
     clearError(field, frm) {
         if(frm == 'ict_proj'){
@@ -617,7 +631,6 @@ export default {
     },
     //Delete record for ICT Project
     delRecord(type){
-        const msg = type === 'ict_proj' ? 'ICT Project' : 'Database Required';
         const val_id = type === 'ict_proj' ? this.frmModICT.ict_proj_id : 0;//insert other id values
         Swal.fire({
                 title: "Are you sure you want to delete this record?",
@@ -634,21 +647,31 @@ export default {
                     //Delete from the database if entry is from existing
                     if(val_id){
                         try {
-                            axios.delete('/del-ict_proj/' + val_id + '/' + type);
-                            //alert(response.data.status);
-                            // Success case
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Successfully Deleted ' + msg + ' Entry.',
-                                confirmButtonColor: '#0c6bcb',
-                            }).then(() => {
+                            fetch('/del-ict_proj/' + val_id + '/' + type, {
+                                method: "DELETE",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                                },
+                            })
+                            .then((response) => {
+                                if (!response.ok) {
+                                    throw new Error("Network response was not ok");
+                                }
+                                // return response.json();
+                            })
+                            .then((data) => {
+                                // Handle success
                                 if(type == 'ict_proj'){
-                                    this.closeModal();
-                                    this.resetModalFields();
-                                    this.getICTProjects();
+                                        this.getICTProjects();
+                                        this.closeModal();
                                 }else{
                                     //    
                                 }
+                            })
+                            .catch((error) => {
+                                // Handle error
+                                console.error("Failed to delete data:", error.message);
                             });
                         } catch (error) {
                             // Handle network errors or other unexpected errors
@@ -707,7 +730,8 @@ export default {
             formData.append('tableDataProj', JSON.stringify(tableRowValues));
             const response = await axios.post('/update-rank', formData, {
                 headers: {
-                    'Content-Type': 'multipart/form-data'
+                    'Content-Type': 'multipart/form-data',
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
                 }
             });
             if (response.data.status === 'success') {
