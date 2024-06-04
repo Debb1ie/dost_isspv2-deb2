@@ -87,12 +87,15 @@ Route::middleware([
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
         Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
-        Route::post('/store-resource-req', [IctProjectController::class, 'saveResourceReq']);
+        // Route::post('/store-resource-req', [IctProjectController::class, 'saveResourceReq']);
         Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
         Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
 
 
         //Manage Resource Requirements
+        Route::post('/store-resource-req', [ResourceRequirementsController::class, 'storeResourceReq']);
+        Route::get('/get-ict-items', [ResourceRequirementsController::class, 'getGroupedIctItems']);
+        Route::get('/get-ict-items', [ResourceRequirementsController::class, 'getGroupedIctItems']);
 
         // Manage Infrastructure Inventory
 

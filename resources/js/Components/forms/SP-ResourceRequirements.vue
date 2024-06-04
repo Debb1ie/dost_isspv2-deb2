@@ -286,29 +286,30 @@
             </div>
             <div class="m-3 text-gray-700">
                 <form>
-                    <!-- <input type="hidden" v-model="frmModICT.ict_proj_id" /> -->
+                    <input type="hidden" v-model="frmResReq.rr_id" />
                     <div class="border-b border-gray-400"></div>
                     <div class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">ICT Item&nbsp;<span class="text-red-500">*</span></span>
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed.</p>
-                                <v-select v-model="frmResReq.rr_ict_item" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" 
-                                    label="label" placeholder="Select ICT Item"></v-select>
-                            <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{ errors_rr.rr_ict_item[0] }}</p>
+                                <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" placeholder="Select ICT Item">
+                                </v-select>
+                            <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{ errors.rr_ict_item[0] }}</p>
                     </div>
                     <div class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">Allotment Class&nbsp;<span class="text-red-500">*</span></span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                                <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" v-mode="allotmentSelectedOption" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
-                                    label="label" placeholder="Select Allotment Class">
+                                <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select Allotment Class">
                             </v-select>
-                            <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{ errors_rr.rr_allot_class[0] }}</p>
+                            <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{ errors.rr_allot_class[0] }}</p>
                     </div>
                     <div class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">Office&nbsp;<span class="text-red-500">*</span></span>
                             <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be displayed.</p>
-                                <v-select v-model="frmResReq.rr_allot_class" class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" 
-                                    label="agn_name" placeholder="Select Office"></v-select>
-                            <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{ errors_rr.rr_office[0] }}</p>
+                                <v-select v-model="frmResReq.rr_office" :options="officeOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" placeholder="Select Office"></v-select>
+                            <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}</p>
                     </div>
                     <div class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed per Year&nbsp;<span class="text-red-500">*</span></span>
@@ -333,7 +334,7 @@
                                                 </template>
                                             </VueDatePicker>
                                         </div>
-                                        <!-- <p v-if="errors_rr.rr_yr" class="text-red-500 text-sm text-error">{{ errors_rr.rr_yr[0] }}</p> -->
+                                        <!-- <p v-if="errors.rr_prop_year" class="text-red-500 text-sm text-error">{{ errors.rr_prop_year[0] }}</p> -->
                                     </div>
                                     <!-- unit -->
                                     <div class="flex-grow">
@@ -365,7 +366,7 @@
                         <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel</SecondaryButton>
                         <div v-show="!editMode">
                             <PrimaryButton type="button" class="bg-sidebar text-base"
-                                @click="saveICTProject" v-show="!editMode">
+                                @click="saveResourceRequirements" v-show="!editMode">
                                 Save
                             </PrimaryButton>
                         </div>
@@ -375,7 +376,7 @@
                                 Delete
                             </SecondaryButton>
                             <PrimaryButton type="button" class="bg-sidebar text-base"
-                                @click="saveICTProject">
+                                @click="saveResourceRequirements">
                                 Update
                             </PrimaryButton>
                         </div>
@@ -391,7 +392,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import { reactive } from "vue";
+import { reactive, ref } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -428,8 +429,9 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            
+          
             frmResReq: {
+                rr_id: 0,   
                 rr_ict_item: null,
                 rr_allot_class: null,
                 rr_office: null,
@@ -439,15 +441,14 @@ export default {
             maxDate: new Date(2030, 11, 31), // December 31, 2025
 
             errors: {},
-            errors_rr: {},
 
             isOpen: false,
+            editMode: false,
 
             //allotment class select
             allotmentOptions: [
                 {value: 0, label: 'Capital Outlay'},
                 {value: 1, label: 'Maintenance and Other Operating Expenses'}],
-            allotmentSelectedOption: null
         };
     },
 
@@ -488,25 +489,46 @@ export default {
                 });  
             }
         };
-        const delUnit = async (id, type) => {
+        
+        // get ICT Items Library 
+        const ictOptions = ref([]);
+
+        const fetchIctOptions = async () => {
             try {
-                await axios.delete('/del-strat_concern/' + id + '/' + type);
+                const response = await axios.get('/get-ict-items');
+                ictOptions.value = response.data.map(item => ({
+                value: item.ict_id,
+                label: item.ict_item_name,
+                }));
             } catch (error) {
-            // Handle network errors or other unexpected errors
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.',
-            });
-            console.error('There was a problem with the fetch operation:', error);
+                console.error('Error fetching data:', error);
             }
         };
+
+        // get offices Library 
+        const officeOptions = ref([]);
+
+        const fetchOfficeOptions = async () => {
+            try {
+                const response = await axios.get('get-office');
+                officeOptions.value = response.data.map(item => ({
+                value: item.off_id,
+                label: item.offc_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        };
+
+        fetchIctOptions();
+        fetchOfficeOptions();
 
         return {
             units,
             addRowUnit,
             removeRow,
-            delUnit,
+            ictOptions,
+            officeOptions
         };
     },
 
@@ -517,11 +539,13 @@ export default {
         // this.showHiddenFields(this.ict_project);
         this.isOpen = true;
         },
+
         closeModal: function () {
         // this.def_del();
         // this.showHiddenFields(this.ict_project);
         this.isOpen = false;
         },
+
         // existing org structure methods
         dropHandler_exist(event) {
             event.preventDefault();
@@ -641,7 +665,14 @@ export default {
             console.log(e.target.value);
             this.form.orgChart = e.target.files[0];
         },
-
+        
+        handleSelectChange(value, id) {
+            if (typeof value === 'object' && value !== null) {
+                this.errors[id] = [''];
+            }else{
+                this.errors[id] = ['This field is required.'];
+            }
+        },
         // save image file/s
         async saveICTStructure() {
             try {
@@ -700,12 +731,67 @@ export default {
             }
         },
 
-         //Validations
-         handleInput(event, item, err, field, type) {
+        // save resource requirements
+        async saveResourceRequirements() {
+        try {
+            const formData = new FormData();
+
+            // Append units data
+            this.units.forEach((unitsItem, index) => {
+                for (const key in unitsItem) {
+                    if (unitsItem.hasOwnProperty(key)) {
+                        formData.append(`units[${index}][${key}]`, unitsItem[key]);
+                    }
+                }
+            });
+
+            formData.append('rr_id', this.frmResReq.rr_id ?? 0);
+            formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
+            formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
+            formData.append('rr_office', this.frmResReq.rr_office.value);
+
+            const response = await axios.post('/store-resource-req', formData);
+            console.log(response);
+            if (response.data.status === 'validation') {
+                // Update errors object with validation errors
+                this.errors = response.data.errors;
+            } else if (response.data.status === 'failed') {
+                // Handle other failure cases, if any
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: response.data.error,
+                });
+            } else {
+                // Success case
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Resource Requirements successfully saved .',
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    //Display to table ict projects
+                    this.closeModal();
+                    // this.getICTProjects();
+                    // this.filteredDataProj = this.filterbyType;
+                });
+            }
+        } catch (error) {
+            // Handle network errors or other unexpected errors
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'There was a problem with the form submission.',
+                });
+            console.error('There was a problem with the fetch operation:', error);
+        }
+        },
+
+        //Validations
+        handleInput(event, item, err, field, type) {
             item[field] = event.target.value; // Ensure v-model binding
             
             if (type === 'frm') {
-                if (field === 'budget_src_fund' || !item[field]) {
+                if (field === 'rr_allot_class' || !item[field]) {
                     this.errors[err] = item[field] ? null : ['This field is required.'];
                 } else {
                     this.errors[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];

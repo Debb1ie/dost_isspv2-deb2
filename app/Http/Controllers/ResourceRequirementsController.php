@@ -7,6 +7,11 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 
+use App\Models\LibraryICTItemGroupsModel;
+use App\Models\LibraryICTItemsModel;
+use App\Models\ResourceRequirementsModel;
+use App\Models\DeployUnitsModel;
+
 class ResourceRequirementsController extends Controller
 {
     public function index()
@@ -48,5 +53,55 @@ class ResourceRequirementsController extends Controller
     {
         $query = ResourceOrganizationalStructure::get();
         return $query;
+    }
+
+    public function storeResourceReq(Request $request){
+        $messages = [
+            'required' => 'This field is required.',
+        ];
+        
+        $validator = Validator::make($request->all(), [
+            'rr_ict_item' => 'required',
+            'rr_allot_class' => 'required',
+            'rr_office' => 'required',
+            'units.*.rr_prop_unit' => 'required',
+        ], $messages);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
+        $post = new ResourceRequirementsModel();
+        $post->rr_ict_item_id = $request->rr_ict_item;
+        $post->rr_allot_class = $request->rr_allot_class;
+        $post->rr_office_id = $request->rr_office;
+        $post->rr_agn_id = auth()->user()->usr_agn_id;
+        $post->created_at = now();
+        $post->save();
+
+        $lastInsertedId = $post->rr_id;
+
+        $units = $request->units;
+        foreach($units as $row){
+            $unit = new DeployUnitsModel();
+            $unit->unit_rr_id = $lastInsertedId;
+            $unit->unit_year = $row['rr_prop_year'];
+            $unit->unit_qty = $row['rr_prop_unit'];
+            $unit->save();
+        }
+
+    }
+
+    public function getGroupedIctItems(){
+
+        $arrGroup = [];
+        $ictGroup = LibraryICTItemGroupsModel::all();
+
+        foreach($ictGroup as $row){
+            $arrGroup[$row->ict_group_name] =  LibraryICTItemsModel::where('ict_item_group', $row->ict_group_id)->get();
+        }
+       
+        $ictItems = LibraryICTItemsModel::orderBy('ict_item_name', 'asc')->get();
+        return response()->json($ictItems);
     }
 }
