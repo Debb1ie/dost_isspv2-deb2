@@ -124,7 +124,11 @@ export default {
                     label: "Report",
                     icon: "fa-solid fa-file-lines",
                     link: "/report",
-                    
+                },
+                {
+                    label: "Library",
+                    icon: "fa-solid fa-book",
+                    link: "/library",
                 },
             ],
         };

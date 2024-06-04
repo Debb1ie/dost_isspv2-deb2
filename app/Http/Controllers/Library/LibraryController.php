@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\fundingSourceModel;
 use App\Models\itemTypeModel;
-use App\Models\LibraryAgencyProfileModal;
+use App\Models\AgencyProfileModel;
 use App\Models\User;
 use App\Models\LibraryOffices;
 use App\Models\LibraryOfficesUsers;
@@ -18,6 +18,13 @@ class LibraryController extends Controller
     public function libraryPage()
     {
         return Inertia::render('LibraryPage');
+    }
+
+    //Fetch Funding Source List
+    public function getFundingSource()
+    {
+        // $query = ::get();
+        // return $query;
     }
 
     // public function storeAgency(Request $request)
@@ -157,12 +164,6 @@ class LibraryController extends Controller
             }
             return redirect('/part-four')->with('message', 'Successfully added.');
         }
-    }
-
-    public function getFundingSource()
-    {
-        $query = fundingSourceModel::get();
-        return $query;
     }
 
     public function storeItem(Request $request)

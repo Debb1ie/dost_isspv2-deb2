@@ -11,50 +11,43 @@
                         <!-- Agency / Institution Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(0)" @click="setPageOnClick(0)">
-                                <font-awesome-icon icon="fa-solid fa-user" class="text-xl" />
+                                <font-awesome-icon icon="fa-solid fa-building-columns" class="text-xl" />
                                 Agency / Institution
                             </p>
                         </li>
                         <!-- Office Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
-                                <font-awesome-icon icon="fa-solid fa-building-columns" class="text-xl" />
+                                <font-awesome-icon icon="fa-solid fa-briefcase" class="text-xl" />
                                 Office
                             </p>
                         </li>
                         <!-- Funding Source Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(2)" @click="setPageOnClick(2)">
-                                <font-awesome-icon :icon="['fas', 'clock']" class="text-xl" />
+                                <font-awesome-icon icon="fa-solid fa-peso-sign" class="text-xl" />
                                 Funding Source
                             </p>
                         </li>
                         <!-- ICT Categories Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
-                                <font-awesome-icon icon="fa-solid fa-box-open" class="text-xl" />
+                                <font-awesome-icon icon="fa-solid fa-square-caret-down" class="text-xl" />
                                ICT Categories
                             </p>
                         </li>
                         <!-- ICT Items Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
-                                <font-awesome-icon icon="fa-solid fa-cube" class="text-xl" />
+                                <font-awesome-icon icon="fa-solid fa-tv" class="text-xl" />
                                 ICT Items
                             </p>
                         </li>
                         <!-- User Accounts Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(5)" @click="setPageOnClick(5)">
-                                <font-awesome-icon icon="fa-solid fa-circle-check" class="text-xl" />
+                                <font-awesome-icon icon="fa-solid fa-user-gear" class="text-xl" />
                                 User Accounts  
-                            </p>
-                        </li>
-                        <!-- Funding Source Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border">
-                            <p :class="activeClassTab(6)" @click="setPageOnClick(6)">
-                                <font-awesome-icon icon="fa-solid fa-wallet" class="text-xl" />
-                                Funding Source
                             </p>
                         </li>
                     </ul>
@@ -63,25 +56,22 @@
 
             <!-- Content for each tab -->
             <div class="" v-if="tabPage === 0">
-                <LibraryOfficeUsers />
+                <LibraryAgency />
             </div>
             <div v-if="tabPage === 1">
                 <LibraryOffice />
             </div>
             <div v-if="tabPage === 2">
-                <LibraryCycleYear />
+                <LibraryFundingSource />
             </div>
             <div v-if="tabPage === 3">
-                <LibraryItemExpenses />
+                <LibraryICTCategories />
             </div>
             <div v-if="tabPage === 4">
-                <LibraryItem />
+                <LibraryICTItems />
             </div>
             <div v-if="tabPage === 5">
-                <LibraryStatus />
-            </div>
-            <div v-if="tabPage === 6">
-                <LibraryFundingSource />
+                <LibraryUsers />
             </div>
         </div>
     </SystemLayout>
@@ -95,16 +85,11 @@ import TextInput from "@/Components/TextInput.vue";
 import PrimaryButton from "../Components/PrimaryButton.vue";
 import SecondaryButton from "../Components/SecondaryButton.vue";
 import TextAreaInput from "../Components/TextAreaInput.vue";
-// import AgencyForm from "../Components/forms/AgencyForm.vue";
-import FundingSourceForm from "../Components/forms/FundingSourceForm.vue";
-import ItemTypeForm from "../Components/forms/ItemTypeForm.vue";
 import LibraryOffice from "../Components/forms/LibraryOffice.vue";
-import LibraryOfficeUsers from "../Components/forms/LibraryOfficeUsers.vue";
-import LibraryCycleYear from "../Components/forms/LibraryCycleYear.vue";
-import LibraryAgencyUsers from "../Components/forms/LibraryAgencyUsers.vue";
-import LibraryItemExpenses from "../Components/forms/LibraryItemExpenses.vue";
-import LibraryItem from "../Components/forms/LibraryItem.vue";
-import LibraryStatus from "../Components/forms/LibraryStatus.vue";
+import LibraryUsers from "../Components/forms/LibraryUsers.vue";
+import LibraryICTCategories from "../Components/forms/LibraryICTCategories.vue";
+import LibraryAgency from "../Components/forms/LibraryAgency.vue";
+import LibraryICTItems from "../Components/forms/LibraryICTItems.vue";
 import LibraryFundingSource from "../Components/forms/LibraryFundingSource.vue";
 
 export default {
@@ -118,16 +103,11 @@ export default {
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
-        // AgencyForm,
-        FundingSourceForm,
-        ItemTypeForm,
+        LibraryAgency,
         LibraryOffice,
-        LibraryOfficeUsers,
-        LibraryCycleYear,
-        LibraryAgencyUsers,
-        LibraryItemExpenses,
-        LibraryItem,
-        LibraryStatus,
+        LibraryUsers,
+        LibraryICTCategories,
+        LibraryICTItems,
         LibraryFundingSource,
     },
     props: ["data", "errors"],

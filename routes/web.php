@@ -5,13 +5,15 @@ use App\Http\Controllers\{
     IsStrategyController,
     OrganizationProfileController,
     IctProjectController,
-    LibraryController,
     ResourceRequirementsController,
     AgencyProfileController,
     ReportController,
     ExternalAPIController,
     OrgStructureController,
     StrategicPlanController
+};
+use App\Http\Controllers\Library\{
+    LibraryController,
 };
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -99,19 +101,17 @@ Route::middleware([
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);
 
-        // Part 2
-        Route::get('get-strategic-concerns', [OrgStructureController::class, 'getStrategicConcerns']);
-        Route::get('get-major', [OrgStructureController::class, 'getMajorInput']);
-        //part 4
-        Route::get('/part-four', [ResourceRequirementsController::class, "partFourPage"])->name('part-four');
-
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
         Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
 
-        //Library
-        // Route::get('/part-six', [LibraryController::class, "partSixPage"])->name('part-six');
+        //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);
+
+        //Agency / Institution
+        Route::get('/get-agencies', [AgencyController::class, "getAgency"]);
+
+
 
         Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
         Route::post('/store-offices', [LibraryController::class, "storeOffices"]);
