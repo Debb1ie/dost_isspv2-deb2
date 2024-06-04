@@ -333,6 +333,7 @@
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
                                                 </template>
                                             </VueDatePicker>
+                                            
                                         </div>
                                         <!-- <p v-if="errors.rr_prop_year" class="text-red-500 text-sm text-error">{{ errors.rr_prop_year[0] }}</p> -->
                                     </div>
@@ -407,12 +408,6 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 
-
-
-function getInitialYear() {
-            return new Date().getFullYear(); // Example minimum date
-        };
-
 export default {
     components: {
         InputLabel,
@@ -437,9 +432,6 @@ export default {
                 rr_office: null,
             },
 
-            minDate: new Date(2025, 11, 31), // January 1, 2000
-            maxDate: new Date(2030, 11, 31), // December 31, 2025
-
             errors: {},
 
             isOpen: false,
@@ -449,15 +441,20 @@ export default {
             allotmentOptions: [
                 {value: 0, label: 'Capital Outlay'},
                 {value: 1, label: 'Maintenance and Other Operating Expenses'}],
+                year: 0,
         };
     },
 
     setup() {
-        //Current Annual ICT Budget
-        const initialYear = getInitialYear();
-        const units = reactive([{ rr_prop_time: "", rr_prop_year: initialYear, rr_prop_unit: "" }]);
+        let currentYear = new Date().getFullYear();
+        const units = reactive([{ rr_prop_time: "", rr_prop_year: currentYear, rr_prop_unit: "" }]);
         const addRowUnit = () => {
-            units.push({ rr_prop_time: "", rr_prop_year: initialYear, rr_prop_unit: ""});
+            currentYear++;
+            // units.push({ rr_prop_time: "", rr_prop_year: getInitialYear(currentYear), rr_prop_unit: ""});
+            units.push({ rr_prop_time: "", rr_prop_year: "", rr_prop_unit: ""});
+        };
+        const getInitialYear = (year) => {
+            return year;
         };
         const removeRow = (index, use_time, type) => {
             if (units.length > 1) {
@@ -492,7 +489,6 @@ export default {
         
         // get ICT Items Library 
         const ictOptions = ref([]);
-
         const fetchIctOptions = async () => {
             try {
                 const response = await axios.get('/get-ict-items');
@@ -507,7 +503,6 @@ export default {
 
         // get offices Library 
         const officeOptions = ref([]);
-
         const fetchOfficeOptions = async () => {
             try {
                 const response = await axios.get('get-office');
@@ -515,6 +510,20 @@ export default {
                 value: item.off_id,
                 label: item.offc_name,
                 }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        };
+
+        // get project duration
+        // const minDate = new Date(2025, 11, 31); // January 1, 2000
+        // const maxDate = new Date(2030, 11, 31); // December 31, 2025
+        const minDate = ref(null);
+        const maxDate = ref(null);
+        const fetchProjectDuration = async () => {
+            try {
+                const response = await axios.get('/get-project-duration');
+                console.log(response);
             } catch (error) {
                 console.error('Error fetching data:', error);
             }
@@ -528,7 +537,9 @@ export default {
             addRowUnit,
             removeRow,
             ictOptions,
-            officeOptions
+            officeOptions,
+            getInitialYear,
+            minDate, maxDate,
         };
     },
 
@@ -668,9 +679,9 @@ export default {
         
         handleSelectChange(value, id) {
             if (typeof value === 'object' && value !== null) {
-                this.errors[id] = [''];
+                this.errors_rr[id] = [''];
             }else{
-                this.errors[id] = ['This field is required.'];
+                this.errors_rr[id] = ['This field is required.'];
             }
         },
         // save image file/s
@@ -746,9 +757,16 @@ export default {
             });
 
             formData.append('rr_id', this.frmResReq.rr_id ?? 0);
-            formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
-            formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
-            formData.append('rr_office', this.frmResReq.rr_office.value);
+
+            if(this.frmResReq.rr_ict_item){
+                formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
+            }
+            if(this.frmResReq.rr_allot_class){
+                formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
+            }
+            if(this.frmResReq.rr_office){
+                formData.append('rr_office', this.frmResReq.rr_office.value);
+            }
 
             const response = await axios.post('/store-resource-req', formData);
             console.log(response);
@@ -792,9 +810,9 @@ export default {
             
             if (type === 'frm') {
                 if (field === 'rr_allot_class' || !item[field]) {
-                    this.errors[err] = item[field] ? null : ['This field is required.'];
+                    this.errors_rr[err] = item[field] ? null : ['This field is required.'];
                 } else {
-                    this.errors[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
+                    this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
                 }   
             } else {
