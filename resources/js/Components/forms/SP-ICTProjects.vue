@@ -260,53 +260,66 @@
                                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                                 </td>
-                                                <td colspan="3" scope="colgroup" class="mx-5 p-3 text-center text-white">
+                                                <td :colspan="res_years" scope="colgroup" class="mx-5 p-3 text-center text-white">
                                                     <b>PROPOSED NUMBER OF UNITS</b>
                                                 </td>
-                                            </tr>
-                                            <tr class="border mx-5 p-3 text-black text-center bg-container">
-                                                <td scope="col"
+                                            </tr>           
+                                            <tr  class="border mx-5 p-3 text-black text-center bg-container">
+                                                <td v-for="n in res_years" :key="n" scope="col"
                                                     class="mx-5border-white text-black text-center border-r-2 border-b-2">
-                                                    Year 1
-                                                </td>
-                                                <td scope="col"
-                                                    class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                                    Year 2
-                                                </td>
-                                                <td scope="col"
-                                                    class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                                    Year 3
+                                                    Year {{ n }}
                                                 </td>
                                             </tr>
                                         </thead>
-
-
                                         <tbody>
-                                            <tr>
-                                                <td rowspan="3"
-                                                    class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    sAMPLE
-                                                </td>
-                                                <td rowspan="3"
-                                                    class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    sAMPLE
-                                                </td>
-                                                <td
-                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    <!-- Content for Year 1 -->
-                                                    1
-                                                </td>
-                                                <td
-                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    <!-- Content for Year 2 -->
-                                                    1
-                                                </td>
-                                                <td
-                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    <!-- Content for Year 3 -->
-                                                    2
-                                                </td>
-                                            </tr>
+                                            <!-- <span v-if="res_years > 3"></span>
+                                            <span v-else > -->
+                                                <tr v-if="res_years > 3"><td></td></tr>
+                                                <tr v-else>
+                                                    <td :colspan="res_years + 3" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        No data available.
+                                                    </td>
+                                                </tr>
+                                            <!-- </span> -->
+                                            <template v-for="(subCategories, category) in resources" :key="category">
+                                                <!-- Row for Category -->
+                                                <tr>
+                                                    <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category }}</td>
+                                                </tr>
+                                                <!-- Rows for Sub-Categories and Items -->
+                                                <template v-for="(items, subCategory) in subCategories" :key="subCategory">
+                                                    <tr>
+                                                    <td :colspan="res_years + 3" class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        {{ subCategory }}</td>
+                                                    </tr>
+                                                    <!-- Rows for Items -->
+                                                    <template v-for="(offices, item) in items" :key="item">
+                                                            <template v-for="(row, index) in offices" >
+                                                            <tr class="bg-sky-100">
+                                                                <td class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                    <span v-if="index == 0">
+                                                                        <ul class="list-disc pl-16">
+                                                                            <li >{{ row.item }}</li>
+                                                                        </ul>
+                                                                    </span>
+                                                                </td>
+                                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{ row.office }}</td>
+                                                                <td v-for="(unit, unitIndex) in row.units" :key="unitIndex"
+                                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                    {{ unit.unit_qty }} 
+                                                                </td>
+                                                                <!-- Add empty td elements to fill the row if units count is less -->
+                                                                <template v-if="row.units.length < res_years">
+                                                                    <td v-for="n in res_years - row.units.length" :key="`empty_${n}`"
+                                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                    -
+                                                                    </td>
+                                                                </template>
+                                                            </tr>
+                                                            </template>
+                                                        </template>
+                                                    </template>
+                                                </template>
                                         </tbody>
 
                                     </table>
@@ -396,6 +409,16 @@
                                             <p v-if="errors_rr[`units.${index}.rr_prop_unit`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_rr[`units.${index}.rr_prop_unit`][0] }}
                                             </p>
+                                        </div>
+                                        <!-- cost -->
+                                        <div class="flex-grow">
+                                            <span class="flex flex-row label-text mb-1">Cost
+                                            &nbsp;<span class="text-red-500">*</span></span>
+                                            <TextInput v-model="item.rr_prop_cost"
+                                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
+                                                placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `units.${index}.rr_prop_cost`, 'rr_prop_cost','frm')" @blur="formatAmount(item, 'rr_prop_cost')"/>
+                                            <p v-if="errors_rr[`units.${index}.rr_prop_cost`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_rr[`units.${index}.rr_prop_cost`][0] }} </p>
                                         </div>
                                         <!-- Button add and minus -->
                                         <div class="mt-4" v-if="index === 0">
@@ -534,6 +557,13 @@ export default {
                 rr_allot_class: null,
                 rr_office: null,
             },
+
+        //Resource Requirements
+        resources: [],
+        res_years: 3,
+        resources_units: [],
+        all_resources: [],
+        resourcesContent: "",
 
         //Modal and validations
         isOpen: false,
@@ -676,7 +706,7 @@ export default {
                     this.maxDate = item.prj_yr_end;
                 });
                     this.units.splice(0); // Clear existing data
-                    this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "" }]);
+                    this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
             })
             .catch((error) => {
                 console.error('Error fetching IS data:', error);
@@ -695,7 +725,7 @@ export default {
 
         if(this.year != null && this.year < this.ict_end_year){  
             this.year++;
-            this.units.push({ rr_prop_time: "", rr_prop_year: this.year, rr_prop_unit: ""});
+            this.units.push({ rr_prop_time: "", rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost: "0.00"});
         }
     },
     removeRow: function(index, use_time, type) {
@@ -779,6 +809,7 @@ export default {
         this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
         this.ict_proj_id = proj_id;
         this.isOpen_rr = true;
+        this.getResourceRequirements(proj_id);
     },
     openModal_pmf: function (index) {
         const record = this.tableData[index];
@@ -796,11 +827,6 @@ export default {
         this.editMode = false;
     },
     closeModal_add_rr() {
-        this.ict_proj_id = 0;
-        this.year = 0;
-        this.frmResReq.rr_ict_item = null;
-        this.frmResReq.rr_allot_class = null;
-        this.frmResReq.rr_office = null;
         this.isOpen_add_rr = false;
         this.editMode = false;
     },
@@ -1051,8 +1077,16 @@ export default {
         }
     },
 
-     // save resource requirements
-     async saveResourceRequirements() {
+    
+    formatAmount(item, field) {
+        const value = parseFloat(item[field].replace(/,/g, ''));
+        const roundedValue = value.toFixed(2);
+        const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        item[field] = formattedValue;
+    },
+
+    //Save resource requirements
+    async saveResourceRequirements() {
         try {
             const formData = new FormData();
 
@@ -1096,23 +1130,13 @@ export default {
                     title: 'Resource Requirements successfully saved .',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
-                    //Display to table ict projects
-                    this.closeModal_rr();
-                    this.ict_proj_id = 0;
-                    this.year = 0;
+                    this.closeModal_add_rr();
+                    this.d(this.ict_proj_id);
                     this.units.splice(0); // Clear existing data
-                    this.frmResReq.value.reset();
-                    if(this.frmResReq.rr_ict_item){
-                         this.frmResReq.rr_ict_item.value = null;
-                    }
-                    if(this.frmResReq.rr_allot_class){
-                        this.frmResReq.rr_allot_class.value = null;
-                    }
-                    if(this.frmResReq.rr_office){
-                        this.frmResReq.rr_office.value = null;
-                    }
-
-                    // this.getICTProjects();
+                    this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
+                    this.frmResReq.rr_ict_item = null;
+                    this.frmResReq.rr_allot_class = null;
+                    this.frmResReq.rr_office = null;
                 });
             }
         } catch (error) {
@@ -1124,7 +1148,96 @@ export default {
                 });
             console.error('There was a problem with the fetch operation:', error);
         }
-        },
+    },
+
+    //Ger resource requirements
+    async getResourceRequirements(proj_id){
+        await axios
+        .get("/get-project-resources/" +  proj_id)
+        .then((res) => {
+            this.resources = res.data;
+            console.log(res);
+            if(res.data.length == 0){
+                this.res_years = 3;
+            }else{
+                Object.entries(res.data).forEach(([category, subCategories]) => {
+                    Object.entries(subCategories).forEach(([subCategory, items]) => {
+                        Object.entries(items).forEach(([item, office]) => {
+                            office.forEach((row, index) => {
+                                this.res_years = (row.end - row.start) + 1;
+                                // axios
+                                // .get("/get-proj-res-units/" + row.res_id)
+                                // .then((res) => {
+                                //     //Add - in table if no unit entry per year
+                                //     let noUnit = this.res_years - res.data.length;
+                                //     let defaultValues = [];
+                                //     defaultValues = {
+                                //         unit_id: '-',
+                                //         unit_rr_id: '-',
+                                //         unit_year: '-',
+                                //         unit_qty: '-'
+                                //     };
+
+                                //     for (let i = 0; i < noUnit; i++){
+                                //         res.data.push(defaultValues);
+                                //     }
+
+                                //     this.resources_units.push(res.data);
+                                // })
+                                // .catch((error) => {
+                                //     console.error('Error fetching IS data:', error);
+                                // });
+                            });
+                        });
+                    });
+                });
+            }
+                
+        // this.resources = processedData;
+        // console.log(this.resources);
+                // res.data.forEach((row, index) => {
+                //     this.res_years = (row.end - row.start) + 1;
+
+                //     axios
+                //     .get("/get-proj-res-units/" + row.res_id)
+                //     .then((res) => {
+
+                //         //Add - in table if no unit entry per year
+                //         let noUnit = this.res_years - res.data.length;
+                //         let defaultValues = [];
+                //         defaultValues = {
+                //             unit_id: '-',
+                //             unit_rr_id: '-',
+                //             unit_year: '-',
+                //             unit_qty: '-'
+                //         };
+
+                //         for (let i = 0; i < noUnit; i++){
+                //             res.data.push(defaultValues);
+                //         }
+
+                //         this.resources_units[index] = res.data;
+                //     })
+                //     .catch((error) => {
+                //         console.error('Error fetching IS data:', error);
+                //     });
+
+                // });
+           
+        })
+        .catch((error) => {
+            console.error('Error fetching IS data:', error);
+        });
+    },
+
+
+ calculateRowSpan: function(subCategories) {
+      let rowSpan = 0;
+      Object.values(subCategories).forEach(items => {
+        rowSpan += Object.keys(items).length || 1;
+      });
+      return rowSpan;
+    },
 
     //Update ICT project Rank
     async updateProjRank() {

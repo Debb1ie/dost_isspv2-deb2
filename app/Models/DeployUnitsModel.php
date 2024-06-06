@@ -14,6 +14,7 @@ class DeployUnitsModel extends Model
         'unit_rr_id',
         'unit_year',
         'unit_qty',
+        'unit_cost',
     ];
     public $timestamps = false;
 }

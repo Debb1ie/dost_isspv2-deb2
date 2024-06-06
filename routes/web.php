@@ -93,6 +93,8 @@ Route::middleware([
         Route::post('/store-resource-req', [IctProjectController::class, 'storeResourceReq']);
         Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
         Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
+        Route::get('/get-project-resources/{id}', [IctProjectController::class, 'getProjectResources']);
+        Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
 
         // Manage Infrastructure Inventory
 

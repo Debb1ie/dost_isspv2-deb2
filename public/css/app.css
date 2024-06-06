@@ -1336,6 +1336,12 @@ select {
 .mt-9 {
   margin-top: 2.25rem;
 }
+.ms-3 {
+  margin-inline-start: 0.75rem;
+}
+.ms-5 {
+  margin-inline-start: 1.25rem;
+}
 .block {
   display: block;
 }
@@ -1923,6 +1929,14 @@ select {
   --tw-bg-opacity: 1;
   background-color: rgb(255 255 255 / var(--tw-bg-opacity));
 }
+.bg-sky-300 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(125 211 252 / var(--tw-bg-opacity));
+}
+.bg-sky-100 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(224 242 254 / var(--tw-bg-opacity));
+}
 .bg-opacity-25 {
   --tw-bg-opacity: 0.25;
 }
@@ -2171,6 +2185,12 @@ select {
 .pt-8 {
   padding-top: 2rem;
 }
+.ps-1 {
+  padding-inline-start: 0.25rem;
+}
+.pl-16 {
+  padding-left: 4rem;
+}
 .text-left {
   text-align: left;
 }
@@ -2191,6 +2211,18 @@ select {
 }
 .indent-3\.5 {
   text-indent: 0.875rem;
+}
+.indent-5 {
+  text-indent: 1.25rem;
+}
+.indent-8 {
+  text-indent: 2rem;
+}
+.indent-10 {
+  text-indent: 2.5rem;
+}
+.indent-7 {
+  text-indent: 1.75rem;
 }
 .align-middle {
   vertical-align: middle;
@@ -2236,6 +2268,9 @@ select {
 }
 .font-semibold {
   font-weight: 600;
+}
+.font-extrabold {
+  font-weight: 800;
 }
 .uppercase {
   text-transform: uppercase;
