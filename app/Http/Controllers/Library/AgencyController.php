@@ -9,6 +9,7 @@ use App\Models\AgencyProfileModel;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class AgencyController extends Controller
 {

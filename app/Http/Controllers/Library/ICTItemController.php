@@ -48,7 +48,7 @@ class ICTItemController extends Controller
                         'itm_desc' => $data['itm_desc'],
                         'itm_cost' =>  str_replace(',', '', $data['itm_cost']),
                         'itm_cost_date' => date('Y-m-d'),
-                        'itm_unit' => $data['itm_unit'],
+                        'itm_unit' => strtolower($data['itm_unit']),
                         'itm_cat_id' => $data['itm_category'],
                         'itm_itm_id' => $data['itm_parent'],
                     ]

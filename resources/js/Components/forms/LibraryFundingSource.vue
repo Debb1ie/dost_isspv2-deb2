@@ -5,7 +5,7 @@
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
-                             Agency / Institution
+                             Funding Source
                             <button @click="closeModal()">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
@@ -20,90 +20,19 @@
                     <form>
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
-                            <input type="hidden" v-model="frmModal.agn_id"/>
-                            <span class="flex flex-row label-text">Name of Agency</span>
-                            <TextInput id="agn_name" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.agn_name" @input="clearError('agn_name')"/>
-                                <p v-if="errors.agn_name" class="text-red-500 text-sm text-error">{{ errors.agn_name[0] }}</p>
-                        </div>
-                        <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Alias <i>(short name)</i></span>
-                            <TextInput id="agn_code" type="text"
+                            <input type="hidden" v-model="frmModal.fnd_id"/>
+                            <span class="flex flex-row label-text">Funding Source Code</span>
+                            <TextInput id="fnd_code" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
-                                    required v-model="frmModal.agn_code" @input="clearError('agn_code')"/>
-                                <p v-if="errors.agn_code" class="text-red-500 text-sm text-error">{{ errors.agn_code[0] }}</p>
+                                    required v-model="frmModal.fnd_code" @input="clearError('fnd_code')"/>
+                                <p v-if="errors.fnd_code" class="text-red-500 text-sm text-error">{{ errors.fnd_code[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Agency Group</span>
-                            <select name="agn_group" id="agn_group" @change="clearError('agn_group')"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.agn_group">
-                                    <option value="0">
-                                        Office of the Secretary
-                                    </option>
-                                    <option value="1">
-                                        Regional Offices
-                                    </option>
-                                    <option value="2">
-                                        Sectoral Planning Councils
-                                    </option>
-                                    <option value="3">
-                                        Collegial Bodies
-                                    </option>
-                                    <option value="4">
-                                       Research and Development Institutes
-                                    </option>
-                                    <option value="5">
-                                        Scientific and Technical Service Institutes
-                                    </option>
-                            </select>
-                            <p v-if="errors.agn_group" class="text-red-500 text-sm text-error">{{ errors.agn_group[0] }}</p>
-                        </div>
-                        <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Agency Official Website Link</span>
-                            <TextInput id="agn_website" type="text"
+                            <span class="flex flex-row label-text">Funding Source Name</span>
+                            <TextInput id="fnd_name" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.agn_website" @input="isValidUrl"/>
-                                <p v-if="errors.agn_website" class="text-red-500 text-sm text-error">{{ errors.agn_website[0] }}</p>
-                        </div>
-                        <div class="flex justify-between mt-10 mx-5">
-                            <div class="w-full md:w-3\/6">
-                                <span class="flex flex-row label-text">Name of Agency Head</span>
-                                <div class="mt-0 flex justify-between">
-                                    <TextInput id="agn_head_fname" type="text"
-                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" required
-                                        v-model="frmModal.agn_head_fname" @input="clearError('agn_head_fname')" placeholder="First Name *"/>
-                                </div>
-                                <p v-if="errors.agn_head_fname" class="text-red-500 text-sm text-error">{{ errors.agn_head_fname[0] }}</p>
-                            </div>
-                            <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6">
-                                <span class="flex flex-row text-white label-text">-</span>
-                                <div class="mt-0 flex justify-between">
-                                    <TextInput id="agn_head_mi" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                                    v-model="frmModal.agn_head_mi" placeholder="Middle Initial"/>
-                                </div>
-                            </div>
-                            <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6">
-                                <span class="flex flex-row text-white label-text">-</span>
-                                <div class="mt-0 flex justify-between">
-                                    <TextInput id="agn_head_lname" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                                    required v-model="frmModal.agn_head_lname" @input="clearError('agn_head_lname')" placeholder="Surname *"/>
-                                </div>
-                                <p v-if="errors.agn_head_lname" class="text-red-500 text-sm text-error">{{ errors.agn_head_lname[0] }}</p>
-                            </div>
-                            <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6">
-                                <span class="flex flex-row text-white label-text">-</span>
-                                <div class="mt-0 flex justify-between">
-                                    <TextInput id="agn_head_sfx" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                                    v-model="frmModal.agn_head_sfx" placeholder="Suffix"/>
-                                </div>
-                            </div>
+                                    required v-model="frmModal.fnd_name" @input="clearError('fnd_name')"/>
+                                <p v-if="errors.fnd_name" class="text-red-500 text-sm text-error">{{ errors.fnd_name[0] }}</p>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
@@ -111,7 +40,7 @@
                             <div class="flex flex-row gap-1" v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveAgency">
+                                    @click="saveFunding">
                                     Save
                                 </PrimaryButton>
                             </div>
@@ -121,7 +50,7 @@
                                     Delete
                                 </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveAgency">
+                                    @click="saveFunding">
                                     Update
                                 </PrimaryButton>
                             </div>
@@ -157,47 +86,35 @@
                     <tr class="border mx-5 text-left">
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('agn_code')">
+                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('fnd_code')">
                                     <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
-                                <div class="text-left">AGENCY CODE</div>
+                                <div class="text-left">FUNDING SOURCE CODE</div>
                             </div>
                         </td>
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('agn_name')">
+                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('fnd_name')">
                                     <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
-                                <div class="text-left">AGENCY / INSTITUTION</div>
+                                <div class="text-left">FUNDING SOURCE</div>
                             </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            AGENCY HEAD
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            OFFICIAL WEBSITE LINK
                         </td>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.agn_id"
+                    <tr v-for="(row,index) in filteredData" :key="row.fnd_id"
                         class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
                         @click="edit_data(index)">
                         <td class="border px-4 py-2">
-                             {{ row.agn_code }}
+                             {{ row.fnd_code }}
                         </td>
                         <td class="border px-4 py-2">
-                            {{ row.agn_name }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            {{ row.agn_head_fname }}{{ row.agn_head_mi }} {{ row.agn_head_lname }} {{ row.agn_head_sfx }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            {{ row.agn_website }}
+                            {{ row.fnd_name }}
                         </td>
                     </tr>
                 </tbody>
@@ -229,15 +146,9 @@ export default {
     data() {
         return {
             frmModal: {
-                agn_id: 0,
-                agn_name: "",
-                agn_alias: "",
-                agn_group: "",
-                agn_website: "",
-                agn_head_fname: "",
-                agn_head_mi: "",
-                agn_head_lname: "",
-                agn_head_sfx: ""
+                fnd_id: 0,
+                fnd_code: "",
+                fnd_name: "",
             },
             errors: {},
             editMode: false,
@@ -257,11 +168,8 @@ export default {
             } else {
                 const searchLower = this.searchQuery.toLowerCase();
                 return this.tableData.filter(row =>
-                    row.agn_code.toLowerCase().includes(searchLower) ||
-                    row.agn_name.toLowerCase().includes(searchLower) ||
-                    row.agn_head_fname.toLowerCase().includes(searchLower) ||
-                    row.agn_head_lname.toLowerCase().includes(searchLower) ||
-                    row.agn_website.toLowerCase().includes(searchLower) 
+                    row.fnd_code.toLowerCase().includes(searchLower) ||
+                    row.fnd_name.toLowerCase().includes(searchLower) 
                 );
             }
         },
@@ -280,15 +188,9 @@ export default {
         },
         reset(){
             this.frmModal = {
-                agn_id: 0,
-                agn_name: "",
-                agn_alias: "",
-                agn_group: "",
-                agn_website: "",
-                agn_head_fname: "",
-                agn_head_mi: "",
-                agn_head_lname: "",
-                agn_head_sfx: ""
+                fnd_id: 0,
+                fnd_code: "",
+                fnd_name: "",
             };
             this.errors = {};
             this.editMode = false;
@@ -323,56 +225,31 @@ export default {
                 this.errors[field] = ['This field is required.'];
             }
         },
-        //Validate if Website is a valid URL
-        isValidUrl() {
-            // Regular expression for URL validation
-            const urlRegex = new RegExp('^(https?:\\/\\/)?' + // Protocol
-                '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|' + // Domain name
-                '((\\d{1,3}\\.){3}\\d{1,3}))' + // OR IP (v4) address
-                '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*' + // Port and path
-                '(\\?[;&a-z\\d%_.~+=-]*)?' + // Query string
-                '(\\#[-a-z\\d_]*)?$', 'i'); // Fragment locator
-            
-            if(this.frmModal.agn_website){
-                if(urlRegex.test(this.frmModal.agn_website)){
-                    this.errors.agn_website = [''];
-                }else{
-                    this.errors.agn_website = ['Please enter a valid website URL.'];
-                }
-            }else{
-                this.clearError('agn_website');
-            } 
-        },
-        //Get ICT PRojects List
-        async getAgencyList() {
+        
+        //Get Funding Source List
+        async getFundingSources() {
             await axios
-                .get("/get-agencies")
+                .get("/get-funding")
                 .then((res) => {
                     this.tableData = res.data;
                 })
                 .catch();
         },
-        //Edit agency record
+        //Edit funding source record
         edit_data(index) {
             this.editMode = true;
             const record = this.tableData[index];
             this.frmModal = {
-                agn_id : record.agn_id,
-                agn_code : record.agn_code,
-                agn_name : record.agn_name,
-                agn_group : record.agn_group,
-                agn_website : record.agn_website,
-                agn_head_fname : record.agn_head_fname,
-                agn_head_mi : record.agn_head_mi,
-                agn_head_lname : record.agn_head_lname,
-                agn_head_sfx : record.agn_head_sfx,
+                fnd_id : record.fnd_id,
+                fnd_code : record.fnd_code,
+                fnd_name : record.fnd_name
             };
             this.isOpen = true;
         },
-        //Save Agency record
-        async saveAgency() {
+        //Save Funding Source record
+        async saveFunding() {
             try {
-                const response = await axios.post('/store-agency', this.frmModal, {
+                const response = await axios.post('/store-funding', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
@@ -391,11 +268,11 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Agency / Institution added successfully.',
+                        title: 'Funding Source added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
-                        this.getAgencyList();
+                        this.getFundingSources();
                         this.closeModal();
                     });
                 }
@@ -409,8 +286,7 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
-        //Delete agency record
-        //Delete record for ICT Project
+        //Delete record for Funding Source
         delRecord(){
             Swal.fire({
                 title: "Are you sure you want to delete this record?",
@@ -425,9 +301,9 @@ export default {
             }).then((result) => {
                 if (result.isConfirmed == true) {
                     //Delete from the database if entry is from existing
-                    if(this.frmModal.agn_id){
+                    if(this.frmModal.fnd_id){
                         try {
-                            fetch('/del-agency/' + this.frmModal.agn_id, {
+                            fetch('/del-funding/' + this.frmModal.fnd_id, {
                                 method: "DELETE",
                                 headers: {
                                     "Content-Type": "application/json",
@@ -441,7 +317,7 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getAgencyList();
+                                this.getFundingSources();
                                 this.closeModal();
                             })
                             .catch((error) => {
@@ -463,7 +339,7 @@ export default {
         },
     },
     mounted(){
-        this.getAgencyList();
+        this.getFundingSources();
     }
 };
 </script>

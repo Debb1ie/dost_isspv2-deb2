@@ -194,7 +194,7 @@
                             {{ row.agn_name }}
                         </td>
                         <td class="border px-4 py-2">
-                            {{ row.agn_head_fname }}{{ row.agn_head_mi }} {{ row.agn_head_lname }} {{ row.agn_head_sfx }}
+                            {{ row.agn_head_fname }} {{ row.agn_head_mi }} {{ row.agn_head_lname }} {{ row.agn_head_sfx }}
                         </td>
                         <td class="border px-4 py-2">
                             {{ row.agn_website }}

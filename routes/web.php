@@ -17,6 +17,9 @@ use App\Http\Controllers\Library\{
     AgencyController,
     OfficeController,
     ICTItemController,
+    FundingSourceController,
+    ItemCategoryController,
+    UserAccountController
 };
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -125,18 +128,28 @@ Route::middleware([
         Route::delete('/del-office/{id}', [OfficeController::class, "deleteOffice"]);
 
         //Library > Funding Source
+        Route::get('/get-funding', [FundingSourceController::class, "getFundingList"]);
+        Route::post('/store-funding', [FundingSourceController::class, "saveFunding"]);
+        Route::delete('/del-funding/{id}', [FundingSourceController::class, "deleteFunding"]);
 
         //Library > ICT Category
+        Route::get('/get-category', [ItemCategoryController::class, "getCategoryList"]);
+        Route::post('/store-category', [ItemCategoryController::class, "saveCategory"]);
+        Route::delete('/del-category/{id}', [ItemCategoryController::class, "deleteCategory"]);
 
         //Library > ICT Items
         Route::get('/get-items', [ICTItemController::class, "getItems"]);
         Route::get('/get-categories', [ICTItemController::class, "getItemCategories"]);
+        Route::get('/get-units', [ICTItemController::class, "getUnits"]);
         Route::get('/get-itemList', [ICTItemController::class, "getItemList"]);
         Route::post('/store-item', [ICTItemController::class, "saveItem"]);
         Route::delete('/del-item/{id}', [ICTItemController::class, "deleteItem"]);
 
         //Library > User Accounts
-
+        Route::get('/get-users', [UserAccountController::class, "getUsers"]);
+        Route::post('/store-user', [UserAccountController::class, "saveUser"]);
+        Route::delete('/del-user/{id}', [UserAccountController::class, "deleteUser"]);
+        
         // Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
         // Route::post('/store-offices', [LibraryController::class, "storeOffices"]);
         // Route::get('get-office', [LibraryController::class, 'getOffice']);

@@ -57,12 +57,8 @@
                             <div class="w-full md:w-3\/6">
                                 <span class="flex flex-row label-text">Unit of Measure</span>
                                 <div class="mt-0 flex justify-between">
-                                    <select name="itm_unit" id="itm_unit" @change="clearError('itm_unit')"
-                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" v-model="frmModal.itm_unit">
-                                        <option value="unit">
-                                            Unit
-                                        </option>
-                                    </select>
+                                    <v-select single taggable push-tags @update:modelValue="checkSelectedValue" class="h-10 my-1 block border-gray-400 w-full rounded-md" v-model="frmModal.itm_unit" :options="unitsArray"
+                                    label="itm_unit" placeholder="Select Unit"></v-select>
                                 </div>
                                 <p v-if="errors.itm_unit" class="text-red-500 text-sm text-error">{{ errors.itm_unit[0] }}</p>
                             </div>
@@ -200,6 +196,7 @@ export default {
             sortBy: '', 
             sortDir: 'asc', 
             searchQuery: "",
+            unitsArray: []
         };
     },
 
@@ -299,6 +296,13 @@ export default {
             });
             return formatter.format(value).substring(1);
         },
+        checkSelectedValue(value) {
+            if (value !== null && value !== 'null' && value !== '') {
+                this.errors.itm_unit  = [''];
+            }else{
+                this.errors.itm_unit  = ['This field is required.'];
+            }
+        },
         //Get ICT PRojects List
         async getItemsList() {
             await axios
@@ -325,11 +329,33 @@ export default {
                 itm_unit : record.itm_unit,
             };
             this.isOpen = true;
+
+            // Ensure that the selected itm_unit value is correctly set in the <v-select> component
+            // Find the index of the selected itm_unit in unitsArray
+            const unitIndex = this.unitsArray.findIndex(unit => unit.itm_unit === record.itm_unit);
+            // If the selected itm_unit is found, set it as the selected value in frmModal
+            if (unitIndex !== -1) {
+                this.frmModal.itm_unit = this.unitsArray[unitIndex];
+            }
         },
         //Save Item record
         async saveItem() {
             try {
-                const response = await axios.post('/store-item', this.frmModal, {
+                if (typeof this.frmModal.itm_unit === 'object' && this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null') {
+                    // Extract the relevant property from the object (e.g., id)
+                    this.frmModal.itm_unit = this.frmModal.itm_unit.itm_unit; 
+                }else{
+                    this.frmModal.itm_unit = '';
+                }
+                const formData = new FormData();
+                for (const key in this.frmModal) {
+                    if(this.frmModal[key]){
+                        formData.append(key, this.frmModal[key]);  
+                    }else{
+                        formData.append(key, '');  
+                    }
+                }
+                const response = await axios.post('/store-item', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
@@ -425,10 +451,18 @@ export default {
             try {
                 const response = await fetch("/get-itemList");
                 const itemList = await response.json();
-                // Map sysList to array of objects with label and value properties
+                // Map item names to array of objects with label and value properties
                 this.itemsList = itemList.map(item => ({
                     itm_id: item.itm_id,
                     itm_name: item.itm_name
+                }));
+                // Map item units to array of objects with label and value properties
+                // Get unique item units using Set to eliminate duplicates
+                const uniqueUnits = [...new Set(itemList.map(item => item.itm_unit))];
+
+                // Map unique item units to an array of objects with label and value properties
+                this.unitsArray = uniqueUnits.map(unit => ({
+                    itm_unit: unit
                 }));
             } catch (error) {
                 console.error(error);

@@ -1,172 +1,54 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
-         <!-- modal -->
         <Modal :show="isOpen">
-            <div class="border rounded-lg border-gray-500">
+            <div class="rounded-pnl sm\:max-w-4xl">
                 <div>
                     <div>
-                        <p class="font-bold bg-blue-700 rounded-t-md text-white px-5 pt-5 pb-3 flex justify-between">
-                            USER
+                        <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
+                             User Account
                             <button @click="closeModal()">
                                 <div>
-                                    <font-awesome-icon icon="fa-solid fa-circle-xmark" class="text-xl rounded-full"
-                                        style="color: #ffffff" />
+                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
+                                        style="color: #000" />
                                 </div>
                             </button>
                         </p>
                     </div>
                 </div>
-
+                <!-- form -->
                 <div class="m-3 text-gray-700">
-                    <form @submit.prevent="submit">
-                        <div class="border-b border-gray-400">
-                            <div class="grid grid-cols-3">
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        Office
-                                        <span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <select
-                                            class="w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
-                                            id="lib_office" required v-model="form.off_id">
-                                            <option v-for="row in tbl_library_offices" :key="row.off_id"
-                                                :value="row.off_id">
-                                                {{ row.offc_code }}
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        Access Level
-                                        <span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <select
-                                            class="w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300"
-                                            required v-model="form.access_lvl">
-                                            <option></option>
-                                            <option>Admin</option>
-                                            <option>Agency/Office</option>
-                                            <option>Super Admin</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        Designation<span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <TextInput id="designation" type="text" class="my-1 block w-full" required
-                                            v-model="form.designation" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-4">
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        First Name<span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <TextInput id="fn_name" type="text" class="my-1 block w-full" required
-                                            v-model="form.fn_name" />
-                                    </div>
-                                </div>
-
-                                <div class="m-3">
-                                    <p class="font-bold">Middle Name</p>
-                                    <div class="mt-2">
-                                        <TextInput id="md_name" type="text" class="my-1 block w-full"
-                                            v-model="form.md_name" />
-                                    </div>
-                                </div>
-
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        Last Name<span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <TextInput id="ln_name" type="text" class="my-1 block w-full" required
-                                            v-model="form.ln_name" />
-                                    </div>
-                                </div>
-
-                                <div class="m-3">
-                                    <p class="font-bold">Suffix Name</p>
-                                    <div class="mt-2">
-                                        <TextInput id="sx_name" type="text" class="my-1 block w-full"
-                                            v-model="form.sx_name" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2">
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        Email Address<span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <TextInput id="email" type="email" class="my-1 block w-full" required
-                                            v-model="form.email" />
-                                    </div>
-                                </div>
-
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        Contact Number/s<span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <TextInput id="contact_no" type="text" class="my-1 block w-full" maxlength="11"
-                                            required v-model="form.contact_no" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2">
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        Username<span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <TextInput id="username" type="text" class="my-1 block w-full" required
-                                            v-model="form.username" />
-                                    </div>
-                                </div>
-
-                                <div class="m-3">
-                                    <p class="font-bold">
-                                        Password<span class="text-red-700">*</span>
-                                    </p>
-                                    <div class="mt-2">
-                                        <TextInput id="password" type="password" class="my-1 block w-full" required
-                                            v-model="form.password" />
-                                    </div>
-                                </div>
-                            </div>
+                    <form>
+                        <div class="border-b border-gray-400"></div>
+                        <div class="mt-6 mx-5">
+                            <input type="hidden" v-model="frmModal.cat_id"/>
+                            <span class="flex flex-row label-text">ICT Item Category</span>
+                            <TextInput id="cat_name" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" placeholder="ICT Equipment, Printing Equipment, etc."
+                                    required v-model="frmModal.cat_name" @input="clearError"/>
+                                <p v-if="errors.cat_name" class="text-red-500 text-sm text-error">{{ errors.cat_name[0] }}</p>
                         </div>
-                        <div class="mt-5 flex flex-row justify-end">
-                            <div class="flex flex-row gap-3" v-show="!editMode">
-                                <!-- <SecondaryButton @click="closeModal()"
-                                    >Cancel</SecondaryButton
-                                > -->
-                                <PrimaryButton type="submit" class="bg-blue-600" wire:click.prevent="storeFunding()"
-                                    @click="save(form)">
+                        <div class="border-b border-gray-400 mt-8"></div>
+                        <!-- save and update button -->
+                        <div class="mt-8 flex flex-row justify-end">
+                            <div class="flex flex-row gap-1" v-show="!editMode">
+                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveUserAccount">
                                     Save
                                 </PrimaryButton>
                             </div>
-                            <div class="flex flex-row gap-3" v-show="editMode">
-                                <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="submit" class="bg-blue-600" wire:click.prevent="storeFunding()"
-                                    @click="update(form)">
+                            <div class="flex flex-row gap-1" v-show="editMode">
+                                <SecondaryButton class="border-btn text-base"
+                                    @click="delRecord">
+                                    Delete
+                                </SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveUserAccount">
                                     Update
                                 </PrimaryButton>
                             </div>
                         </div>
-                    </form>
+                    </form> 
                 </div>
             </div>
         </Modal>
@@ -175,8 +57,8 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input type="search" name="search" placeholder="Search..."
-                            class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" />
+                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                            class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
                         </button>
@@ -184,199 +66,112 @@
 
                     <button type="submit" class="btn-circular square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="openModal(true)">
                         <div class="flex flex-row justify-center items-center gap-2">
-                            <font-awesome-icon icon="fa-solid fa-square-plus" />
+                            <font-awesome-icon icon="fa-solid fa-plus" class="text-xl" />
                             <span>Add New</span>
                         </div>
                     </button>
                 </div>
             </div>
 
-            <table class="w-full table-auto border border-collapse mr-6">
-                <thead class="border mx-5 bg-container">
-                    <tr class="border p-3 text-center">
-                        <td class="p-3"><b>NAME</b></td>
-                        <td class="p-3"><b>AGENCY / OFFICE</b></td>
-                        <td class="p-3">
-                            <b>ACCESS LEVEL</b>
+            <!-- table -->
+            <table class="w-full table-auto border border-collapse mr-6 mb-6">
+                <thead class="border bg-container">
+                    <tr class="border mx-5 text-left">
+                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            <div class="flex items-center">
+                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('usr_lname')">
+                                    <!-- Render both up and down arrows -->
+                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                    <span class="hover:text-gray-500">▼</span>
+                                </div>
+                                <div class="text-left">NAME</div>
+                            </div>
                         </td>
-                        <td class="p-3">
-                            <b>EMAIL ADDRESS</b>
+                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            AGENCY / OFFICE
                         </td>
-                        <td class="p-3"><b>ACTION</b></td>
+                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            <div class="flex items-center">
+                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('usr_level')">
+                                    <!-- Render both up and down arrows -->
+                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                    <span class="hover:text-gray-500">▼</span>
+                                </div>
+                                <div class="text-left">ACCESS LEVEL</div>
+                            </div>
+                        </td>
+                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            EMAIL
+                        </td>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="row in paginatedData" :key="row.id"
-                        class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200">
+                    <tr v-for="(row,index) in filteredData" :key="row.usr_id"
+                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                        @click="edit_data(index)">
                         <td class="border px-4 py-2">
-                            {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_lname }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            {{ row.agn_name }} ({{ row.agn_code }})
-                        </td>
-                        
-                        <td class="border px-4 py-2">{{ row.role_name }}</td>
-                        <td class="border px-4 py-2">{{ row.email }}</td>
-                        <td class="border px-4 text-left align-text-top">
-                            <div class="flex flex-row justify-center align-text-top mt-2">
-                                <button type="button" @click="edit(row)">
-                                    <div class="flex flex-row items-center">
-                                        <font-awesome-icon icon="fa-solid fa-pen" class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff" />
-                                    </div>
-                                </button>
-                                <button type="button" @click="deleteRow(row)">
-                                    <div class="flex flex-row items-center">
-                                        <font-awesome-icon icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full" style="color: #ffffff" />
-                                    </div>
-                                </button>
-                            </div>
+                             {{ row.usr_fname }}
                         </td>
                     </tr>
                 </tbody>
             </table>
-
-            <!-- <div class="m-3 pb-5 text-gray-700 flex justify-between">
-                <div>Showing 1 to 10 of 3 entries</div>
-                <div>
-                    <button class="mx-5 border-2 bg-gray-200">Previous</button>
-                    <button class="mx-5 border-2 bg-gray-200">Next</button>
-                </div>
-            </div> -->
-            <!-- <Pagination /> -->
-
-            <div class="mt-6 flex justify-between p-5">
-                <p class="text-center ml-6">
-                    Showing
-                    {{
-                    Math.min(
-                        paginatedData.length,
-                        pageSize * (currentPage - 1) + 1
-                    )
-                }}
-                    to
-                    {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
-                    {{ paginatedData.length }} entries
-                </p>
-                <nav>
-                    <ul class="pagination">
-                        <div class="flex justify-end px-6">
-                            <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                                <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                    @click="prevPage">Previous</a>
-                            </li>
-                            <li class="page-item" v-for="pageNumber in totalPages" :key="pageNumber"
-                                :class="{ active: pageNumber === currentPage }">
-                                <a class="page-link bg-container text-black p-2 border-black border cursor-pointer"
-                                    @click="changePage(pageNumber)">{{ pageNumber }}</a>
-                            </li>
-                            <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-                                <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                    @click="nextPage">Next</a>
-                            </li>
-                        </div>
-                    </ul>
-                </nav>
-            </div>
         </div>
     </div>
 </template>
-
 <script>
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
-import TextInput from "../TextInput.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
-import axios from "axios";
-import Pagination from "../Pagination.vue";
-
+import TextInput from "../TextInput.vue";
+import Swal from "sweetalert2";
 export default {
     components: {
         InputLabel,
         PrimaryButton,
         SecondaryButton,
-        TextAreaInput,
         TextInput,
         Modal,
-        Pagination,
     },
     props: ["data", "errors", "title"],
-
     beforeMount() {
-        this.getOfficeUsers();
-        this.getOffice();
-    },
 
+    },
     data() {
         return {
+            frmModal: {
+                cat_id: 0,
+                cat_name: "",
+            },
+            errors: {},
             editMode: false,
             isOpen: false,
             tableData: [],
-            tbl_library_offices: [],
-            pageSize: 10, // Number of rows per page
-            currentPage: 1, // Current page number
-            form: {
-                off_id: null,
-                access_lvl: null,
-                designation: null,
-                fn_name: null,
-                md_name: null,
-                ln_name: null,
-                sx_name: null,
-                email: null,
-                password: null,
-            },
+            sortBy: '', 
+            sortDir: 'asc', 
+            searchQuery: "",
         };
     },
 
     computed: {
-        totalPages() {
-            return Math.ceil(this.tableData.length / this.pageSize);
-        },
-        paginatedData() {
-            const startIndex = (this.currentPage - 1) * this.pageSize;
-            const endIndex = startIndex + this.pageSize;
-            return this.tableData.slice(startIndex, endIndex);
+        //
+        filteredData() {
+            if (!this.searchQuery) {
+                return this.tableData;
+            } else {
+                const searchLower = this.searchQuery.toLowerCase();
+                return this.tableData.filter(row =>
+                    row.usr_fname.toLowerCase().includes(searchLower) ||
+                    row.usr_lname.toLowerCase().includes(searchLower) ||
+                    row.email.toLowerCase().includes(searchLower)
+                );
+            }
         },
     },
     methods: {
-        changePage(pageNumber) {
-            this.currentPage = pageNumber;
-        },
-        prevPage() {
-            if (this.currentPage > 1) {
-                this.currentPage--;
-            }
-        },
-        nextPage() {
-            if (this.currentPage < this.totalPages) {
-                this.currentPage++;
-            }
-        },
-
-        getOffice: function () {
-            axios
-                .get("http://127.0.0.1:8000/get-office")
-                .then((res) => {
-                    this.tbl_library_offices = res.data;
-                    console.log(this.tableData);
-                    console.log(res.data);
-                })
-                .catch();
-        },
-
-        getOfficeUsers: function () {
-            axios
-                .get("http://127.0.0.1:8000/get-office-user")
-                .then((res) => {
-                    this.tableData = res.data;
-                    console.log(this.tableData);
-                    console.log(res.data);
-                })
-                .catch();
+        getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
         openModal: function () {
             this.isOpen = true;
@@ -386,55 +181,158 @@ export default {
             this.reset();
             this.editMode = false;
         },
-        reset: function () {
-            this.form = {
-                off_id: null,
-                access_lvl: null,
-                designation: null,
-                fn_name: null,
-                md_name: null,
-                ln_name: null,
-                sx_name: null,
-                email: null,
-                password: null,
+        reset(){
+            this.frmModal = {
+                cat_id: 0,
+                cat_name: "",
             };
+            this.errors = {};
+            this.editMode = false;
         },
-        save: function (data) {
-            this.$inertia.post("/store-offices-users", data, {
-                onSuccess: () => {
-                    this.reset();
-                    this.closeModal();
-                    this.editMode = false;
-                    this.getOfficeUsers();
-                },
-                onError: (err) => {
-                    console.log(err);
-                },
-            });
-        },
-        edit: function (data) {
-            this.form = Object.assign({}, data);
-            this.editMode = true;
-            this.openModal();
-        },
+        sortColumn(column) {
+            // Toggle sorting direction if sorting the same column
+            if (this.sortBy === column) {
+                this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                // Reset sorting direction when sorting a new column
+                this.sortDir = 'asc';
+            }
+            // Set the column being sorted
+            this.sortBy = column;
 
-        update: function (data) {
-            this.$inertia.post("store-offices-users", data, {
-                onSuccess: () => {
-                    this.reset();
-                    this.closeModal();
-                    this.getOfficeUsers();
-                },
+            this.tableData.sort((a, b) => {
+                const aValue = a[column] || '';
+                const bValue = b[column] || '';
+                return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
             });
         },
-        deleteRow: function (data) {
-            if (!confirm("Are you sure want to remove?")) return;
-            data.delete = true;
-            this.$inertia.post("/store-offices-users", data);
-            this.reset();
-            this.closeModal();
-            this.getOfficeUsers();
+        filterTable() {
+            this.filteredData;
+        },
+        clearError() {
+            // Check if the field is not empty
+            if (this.frmModal.cat_name) {
+                // Clear error for a specific field
+                this.errors.cat_name = null;
+            } else {
+                // If the field is empty, show the error message again
+                this.errors.cat_name = ['This field is required.'];
+            }
+        },
+        
+        //Get User Accounts List
+        async getUserList() {
+            await axios
+                .get("/get-users")
+                .then((res) => {
+                    this.tableData = res.data;
+                })
+                .catch();
+        },
+        //Edit User Accounts record
+        edit_data(index) {
+            this.editMode = true;
+            const record = this.tableData[index];
+            this.frmModal = {
+                cat_id : record.cat_id,
+                cat_name : record.cat_name,
+            };
+            this.isOpen = true;
+        },
+        //Save User Account record
+        async saveUserAccount() {
+            try {
+                const response = await axios.post('/store-user', this.frmModal, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'User Account added successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        //Display to table User Accounts
+                        this.getUserList();
+                        this.closeModal();
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        //Delete record for User Account
+        delRecord(){
+            Swal.fire({
+                title: "Are you sure you want to delete this record?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed == true) {
+                    //Delete from the database if entry is from existing
+                    if(this.frmModal.usr_id){
+                        try {
+                            fetch('/del-user/' + this.frmModal.usr_id, {
+                                method: "DELETE",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                                },
+                            })
+                            .then((response) => {
+                                if (!response.ok) {
+                                    throw new Error("Network response was not ok");
+                                }
+                                // return response.json();
+                            })
+                            .then((data) => {
+                                this.getUserList();
+                                this.closeModal();
+                            })
+                            .catch((error) => {
+                                // Handle error
+                                console.error("Failed to delete data:", error.message);
+                            });
+                        } catch (error) {
+                            // Handle network errors or other unexpected errors
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: 'There was a problem with the form submission.',
+                                });
+                            console.error('There was a problem with the fetch operation:', error);
+                        }
+                    }
+                }
+            });  
         },
     },
+    mounted(){
+        this.getUserList();
+    }
 };
 </script>
