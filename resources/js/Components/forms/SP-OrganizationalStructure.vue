@@ -398,15 +398,15 @@
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
-                            <SecondaryButton class="border-btn text-base mr-4" @click="closeModal()">Cancel</SecondaryButton>
                             <div v-show="!editMode">
+                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveStratConcerns" v-show="!editMode">
+                                    @click="saveStratConcerns">
                                     Save
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-del text-base"
+                                <SecondaryButton class="border-btn text-base"
                                     @click="delRecord('strat-concern')">
                                     Delete
                                 </SecondaryButton>
@@ -666,8 +666,6 @@ export default {
         checkSelectedValue(value) {
             if (value !== null && value !== 'null' && value !== '') {
             // if (typeof value === 'object' || value !== null || value !== 'null') {
-                // Extract the relevant property from the object (e.g., id)
-                alert(value);            
                 //value = value.mfo_desc; 
                 this.errors_mod.major_final_output  = [''];
             }else{
@@ -791,9 +789,11 @@ export default {
                         }
                     }
                 });
-                if (typeof this.major_final_output === 'object' && this.major_final_output !== null) {
+                if (typeof this.major_final_output === 'object' && this.major_final_output !== null && this.major_final_output !== 'null') {
                     // Extract the relevant property from the object (e.g., id)
                     this.major_final_output = this.major_final_output.mfo_desc; 
+                }else{
+                    this.major_final_output = '';
                 }
                 //alert(this.major_final_output);
                 //append ISSP ID and others
@@ -1006,16 +1006,8 @@ export default {
         },
 
         reset: function () {
-            // this.formOrgStructure = {
-            //     male_filled_up: null,
-            //     female_filled_up: null,
-            //     male_contractual: null,
-            //     female_contractual: null,
-            //     male_non_permanent: null,
-            //     female_non_permanent: null,
-            // };
-            this.major_final_output = null;
-            this.critical_mngt = null;
+            this.major_final_output = '';
+            this.critical_mngt = '';
             this.ict_use = reactive([{ con_id: 0, int_time: "", problem: '', intended: '' }]);
             this.errors_mod = {};
         },

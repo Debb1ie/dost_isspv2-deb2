@@ -193,15 +193,15 @@
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
-                            <SecondaryButton class="border-btn text-base mr-4" @click="closeModal()">Cancel</SecondaryButton>
                             <div v-show="!editMode">
+                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveICTProject" v-show="!editMode">
+                                    @click="saveICTProject">
                                     Save
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-del text-base"
+                                <SecondaryButton class="border-btn text-base"
                                     @click="delRecord('ict_proj')">
                                     Delete
                                 </SecondaryButton>
@@ -435,7 +435,7 @@ export default {
                 const imp_agns_with_names = imp_agns.map(agn_id => {
                     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
                     //console.log("Agency Object:", agency);
-                    return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : null;  // If agency is found, return its name    
+                    return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
                 });
                 // Setting the selected agencies in the v-model
                 this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
@@ -541,9 +541,9 @@ export default {
                 confirmButtonColor: '#0c6bcb',
             }).then(() => {
                 //Display to table ict projects
-                this.closeModal();
                 this.getICTProjects();
                 this.filteredDataProj = this.filterbyType;
+                this.closeModal();
             });
         }
       } catch (error) {

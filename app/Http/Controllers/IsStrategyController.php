@@ -312,7 +312,7 @@ class IsStrategyController extends Controller
     //Get Proposed IS records to be displayed in table
     public function getPropISList(){
         try {
-            $query = ProposedISModel::orderBy('sys_rank', 'ASC')->get();
+            $query = ProposedISModel::orderBy('sys_rank', 'ASC')->orderBy('sys_id', 'ASC')->get();
             return $query;
         } catch (\Exception $e) {
             // Display the error message

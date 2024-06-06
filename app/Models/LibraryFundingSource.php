@@ -5,14 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class LibraryAgencyProfileModal extends Model
+class LibraryFundingSource extends Model
 {
     use HasFactory;
-    protected $table = 'library_agency';
-    protected $primaryKey = 'agency_id';
+    protected $table = 'tbl_library_funding_source';
+    protected $primaryKey = 'fnd_id';
     protected $fillable = [
-        'agency_code',
-        'agency_name',
+        'fnd_code',
+        'fnd_name',
+        'fnd_datetime',
     ];
     public $timestamps = false;
 }

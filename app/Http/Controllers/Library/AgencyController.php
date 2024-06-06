@@ -1,15 +1,119 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Library;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Http\Controllers\Controller;
+use App\Models\AgencyProfileModel;
+use App\Http\Controllers\UserLogsController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class AgencyController extends Controller
 {
+    //Get List of Agencies / Institutions
     public function getAgency()
     {
-        $query = AgencyProfileModel::orderBy('agn_name', 'ASC')->get();
+        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->get();
         return $query;
+    }
+
+    //Save Agency / Institution record
+    public function saveAgency(Request $request, UserLogsController $log) {
+        try{
+            $messages = [
+                'required' => 'This field is required.',
+                'agn_website.url' => 'Please enter a valid website URL.',
+            ];
+            $validator = Validator::make($request->all(), [
+                'agn_code' => 'required',
+                'agn_name' => 'required',
+                'agn_group' => 'required',
+                'agn_website' => 'required|url',
+                'agn_head_fname' => 'required',
+                'agn_head_lname' => 'required',
+            ], $messages);
+    
+    
+            if ($validator->fails()) {
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
+            // Access request data
+            $data = $request->all();
+            if (auth()->user()->usr_id) {
+                $middle_initial = empty($data['agn_head_mi']) ? '' : (Str::endsWith($data['agn_head_mi'], '.') ? $data['agn_head_mi'] : $data['agn_head_mi'].'.');
+                //Save or update agency record
+                if($data['agn_id'] > 0){
+                    $action = "Updated Existing Agency/Institution Entry: " . $data['agn_name'];
+                    AgencyProfileModel::where('agn_id', $data['agn_id'])
+                    ->update([
+                        'agn_code' => strtoupper($data['agn_code']),
+                        'agn_name' => $data['agn_name'],
+                        'agn_group' => $data['agn_group'],
+                        'agn_website' => $data['agn_website'],
+                        'agn_head_fname' => $data['agn_head_fname'],
+                        'agn_head_mi' => $middle_initial,
+                        'agn_head_lname' => $data['agn_head_lname'],
+                        'agn_head_sfx' => $data['agn_head_sfx'],
+                    ]);
+                }else{
+                    $action = "Added New Agency/Institution Entry: " . $data['agn_name'];
+                    AgencyProfileModel::create([
+                        'agn_code' => strtoupper($data['agn_code']),
+                        'agn_name' => $data['agn_name'],
+                        'agn_head_fname' => $data['agn_head_fname'],
+                        'agn_head_mi' => $middle_initial,
+                        'agn_head_lname' => $data['agn_head_lname'],
+                        'agn_head_sfx' => $data['agn_head_sfx'],
+                        'agn_cntct_fname' => '',
+                        'agn_cntct_mi' => '',
+                        'agn_cntct_lname' => '',
+                        'agn_cntct_sfx' => '',
+                        'agn_cntct_num' => '',
+                        'agn_cntct_email' =>'',
+                        'agn_group' => $data['agn_group'],
+                        'agn_website' => $data['agn_website'],
+                        'agn_isp_fname' => '',
+                        'agn_isp_mi' => '',
+                        'agn_isp_lname' => '',
+                        'agn_isp_sfx' => '',
+                        'agn_isp_position' => '',
+                        'agn_isp_office' => '',
+                        'agn_isp_email' => '',
+                        'agn_isp_contact' => '',
+                        'agn_plantilla' => 0,
+                        'agn_regional' => 0,
+                        'agn_provincial' => 0,
+                        'agn_other_offices' => 0,
+                    ]);
+                }
+
+                //Save Logs
+                $log->save_logs($action);
+
+                return response()->json(['status' => 'success', 'data' => null]);
+            }
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }      
+    }
+
+    //Delete agency record
+    //Delete Records
+    public function deleteAgency($id){
+        try{
+            AgencyProfileModel::where('agn_id', $id)->delete();
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
     }
 }

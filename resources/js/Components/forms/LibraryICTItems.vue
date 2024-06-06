@@ -1,16 +1,104 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <Modal :show="isOpen">
-
-
+            <div class="rounded-pnl sm\:max-w-4xl">
+                <div>
+                    <div>
+                        <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
+                             ICT Item
+                            <button @click="closeModal()">
+                                <div>
+                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
+                                        style="color: #000" />
+                                </div>
+                            </button>
+                        </p>
+                    </div>
+                </div>
+                <!-- form -->
+                <div class="m-3 text-gray-700">
+                    <form>
+                        <div class="border-b border-gray-400"></div>
+                        <div class="mt-6 mx-5">
+                            <input type="hidden" v-model="frmModal.itm_id"/>
+                            <span class="flex flex-row label-text">Item Category</span>
+                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="itm_category" v-model="frmModal.itm_category" :options="itemCategories"
+                                    label="cat_name" :reduce="cat_name => cat_name.cat_id" placeholder="Select Category" @update:modelValue="clearError('itm_category')"></v-select>
+                                <p v-if="errors.itm_category" class="text-red-500 text-sm text-error">{{ errors.itm_category[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Parent Item</span>
+                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="itm_parent" v-model="frmModal.itm_parent" :options="itemsList"
+                                    label="itm_name" :reduce="itm_name => itm_name.itm_id" placeholder="Select Parent Item" @update:modelValue="clearError('itm_parent')"></v-select>   
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Item Name</span>
+                            <TextInput id="itm_name" type="text"
+                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
+                                        v-model="frmModal.itm_name" @input="clearError('itm_name')"/>
+                            <p v-if="errors.itm_name" class="text-red-500 text-sm text-error">{{ errors.itm_name[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Item Specifications</span>
+                            <TextAreaInput id="itm_desc" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                v-model="frmModal.itm_desc"/>        
+                        </div>
+                        <div class="flex justify-between mt-10 mx-5">
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row label-text">Estimated Cost</span>
+                                <div class="mt-0 flex justify-between">
+                                    <input id="itm_cost"
+                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" placeholder="in Peso (₱)"
+                                        v-model="frmModal.itm_cost" @input="handleInput($event, 'itm_cost')" @blur="formatAmount('itm_cost')"/>
+                                </div>
+                                <p v-if="errors.itm_cost" class="text-red-500 text-sm text-error">{{ errors.itm_cost[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row label-text">Unit of Measure</span>
+                                <div class="mt-0 flex justify-between">
+                                    <select name="itm_unit" id="itm_unit" @change="clearError('itm_unit')"
+                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" v-model="frmModal.itm_unit">
+                                        <option value="unit">
+                                            Unit
+                                        </option>
+                                    </select>
+                                </div>
+                                <p v-if="errors.itm_unit" class="text-red-500 text-sm text-error">{{ errors.itm_unit[0] }}</p>
+                            </div>
+                        </div>
+                        <div class="border-b border-gray-400 mt-8"></div>
+                        <!-- save and update button -->
+                        <div class="mt-8 flex flex-row justify-end">
+                            <div class="flex flex-row gap-1" v-show="!editMode">
+                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveItem">
+                                    Save
+                                </PrimaryButton>
+                            </div>
+                            <div class="flex flex-row gap-1" v-show="editMode">
+                                <SecondaryButton class="border-btn text-base"
+                                    @click="delRecord">
+                                    Delete
+                                </SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveItem">
+                                    Update
+                                </PrimaryButton>
+                            </div>
+                        </div>
+                    </form> 
+                </div>
+            </div>
         </Modal>
 
         <div class="mt-6 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-4 mr-4 ml-4">
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input type="search" name="search" placeholder="Search..."
-                            class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" />
+                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                            class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
                         </button>
@@ -18,15 +106,57 @@
 
                     <button type="submit" class="btn-circular square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="openModal(true)">
                         <div class="flex flex-row justify-center items-center gap-2">
-                            <font-awesome-icon icon="fa-solid fa-square-plus" />
+                            <font-awesome-icon icon="fa-solid fa-plus" class="text-xl" />
                             <span>Add New</span>
                         </div>
                     </button>
                 </div>
             </div>
+
+            <!-- table -->
+            <table class="w-full table-auto border border-collapse mr-6 mb-6">
+                <thead class="border bg-container">
+                    <tr class="border mx-5 text-left">
+                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            <div class="flex items-center">
+                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('itm_name')">
+                                    <!-- Render both up and down arrows -->
+                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                    <span class="hover:text-gray-500">▼</span>
+                                </div>
+                                <div class="text-left">ICT ITEM</div>
+                            </div>
+                        </td>
+                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            ESTIMATED COST PER UOM
+                        </td>
+                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            SPECIFICATIONS
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(row,index) in filteredData" :key="row.itm_id"
+                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                        @click="edit_data(index)">
+                        <td class="border px-4 py-2">
+                             {{ row.itm_name }}
+                        </td>
+                        <td class="border px-4 py-2">
+                            ₱ {{ formatCurrency(row.itm_cost) }} / {{ row.itm_unit }}
+                        </td>
+                        <td class="border px-4 py-2">
+                            {{ row.itm_desc }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>
+<style>
+@import "vue-select/dist/vue-select.css";
+</style>
 <script>
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -34,6 +164,8 @@ import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
+import Swal from "sweetalert2";
+import VueSelect from "vue-select";
 export default {
     components: {
         InputLabel,
@@ -42,40 +174,285 @@ export default {
         TextAreaInput,
         TextInput,
         Modal,
+        'v-select': VueSelect,
     },
     props: ["data", "errors", "title"],
-
     beforeMount() {
 
     },
-
     data() {
         return {
-
+            frmModal: {
+                itm_id: 0,
+                itm_name: "",
+                itm_parent: "",
+                itm_category: "",
+                itm_cost: "",
+                itm_desc: "",
+                itm_unit: "",
+            },
+            itemCategories: [],
+            itemsList: [],
+            errors: {},
+            editMode: false,
+            isOpen: false,
+            tableData: [],
+            sortBy: '', 
+            sortDir: 'asc', 
+            searchQuery: "",
         };
     },
-    // For Show Message
-    watch: {
-        '$page.props.flash': {
-            handler() {
-                this.show = true
-                if (this.timeOut) {
-                    clearTimeout(this.timeOut)
-                }
-                this.hide()
-            },
-            deep: true
-        },
-    },
-    // === END === For Show Message
 
     computed: {
-        // For Show Message
-
+        //
+        filteredData() {
+            if (!this.searchQuery) {
+                return this.tableData;
+            } else {
+                const searchLower = this.searchQuery.toLowerCase();
+                return this.tableData.filter(row =>
+                    row.itm_name.toLowerCase().includes(searchLower) ||
+                    row.itm_cost.toLowerCase().includes(searchLower) ||
+                    row.itm_unit.toLowerCase().includes(searchLower) ||
+                    row.itm_desc.toLowerCase().includes(searchLower)
+                );
+            }
+        },
     },
     methods: {
+        getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
+        openModal: function () {
+            this.isOpen = true;
+        },
+        closeModal: function () {
+            this.isOpen = false;
+            this.reset();
+            this.editMode = false;
+        },
+        reset(){
+            this.frmModal = {
+                itm_id: 0,
+                itm_name: "",
+                itm_parent: "",
+                itm_category: "",
+                itm_cost: "",
+                itm_desc: "",
+                itm_unit: "",
+            };
+            this.errors = {};
+            this.editMode = false;
+        },
+        sortColumn(column) {
+            // Toggle sorting direction if sorting the same column
+            if (this.sortBy === column) {
+                this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                // Reset sorting direction when sorting a new column
+                this.sortDir = 'asc';
+            }
+            // Set the column being sorted
+            this.sortBy = column;
 
-
+            this.tableData.sort((a, b) => {
+                const aValue = a[column] || '';
+                const bValue = b[column] || '';
+                return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+            });
+        },
+        filterTable() {
+            this.filteredData;
+        },
+        clearError(field) {
+            // Check if the field is not empty
+            if (this.frmModal[field]) {
+                // Clear error for a specific field
+                this.errors[field] = null;
+            } else {
+                // If the field is empty, show the error message again
+                this.errors[field] = ['This field is required.'];
+            }
+        },
+        handleInput(event, field) {
+            if (this.frmModal.itm_cost) {
+                // Clear error for a specific field
+                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['This field only accepts numeric values.'] : [''];
+            } else {
+                // If the field is empty, show the error message again
+                this.errors[field] = ['This field is required.'];
+            }
+            this.frmModal.itm_cost = event.target.value.replace(/[^0-9.]/g, '');
+        },
+        formatAmount(field) {
+            const value = parseFloat(this.frmModal[field].replace(/,/g, ''));
+            const roundedValue = value.toFixed(2);
+            const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            this.frmModal[field] = formattedValue;
+            this.errors.itm_cost = null;
+        },
+        formatCurrency(value) {
+             // Assuming itm_cost is a number representing the cost in PHP
+            const formatter = new Intl.NumberFormat('en-PH', {
+                style: 'currency',
+                currency: 'PHP'
+            });
+            return formatter.format(value).substring(1);
+        },
+        //Get ICT PRojects List
+        async getItemsList() {
+            await axios
+                .get("/get-items")
+                .then((res) => {
+                    this.tableData = res.data;
+                })
+                .catch();
+        },
+        //Edit agency record
+        edit_data(index) {
+            this.editMode = true;
+            const record = this.tableData[index];
+            const value = parseFloat(record.itm_cost.replace(/,/g, ''));
+            const roundedValue = value.toFixed(2);
+            const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            this.frmModal = {
+                itm_id : record.itm_id,
+                itm_category : record.itm_cat_id,
+                itm_parent : record.itm_itm_id,
+                itm_name : record.itm_name,
+                itm_desc : record.itm_desc,
+                itm_cost : formattedValue,
+                itm_unit : record.itm_unit,
+            };
+            this.isOpen = true;
+        },
+        //Save Item record
+        async saveItem() {
+            try {
+                const response = await axios.post('/store-item', this.frmModal, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ICT Item added successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        //Display to table ict projects
+                        this.getItemsList();
+                        this.loadItems();
+                        this.closeModal();
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        //Delete agency record
+        //Delete record for ICT Project
+        delRecord(){
+            Swal.fire({
+                title: "Are you sure you want to delete this record?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed == true) {
+                    //Delete from the database if entry is from existing
+                    if(this.frmModal.itm_id){
+                        try {
+                            fetch('/del-item/' + this.frmModal.itm_id, {
+                                method: "DELETE",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                                },
+                            })
+                            .then((response) => {
+                                if (!response.ok) {
+                                    throw new Error("Network response was not ok");
+                                }
+                                // return response.json();
+                            })
+                            .then((data) => {
+                                this.getItemsList();
+                                this.loadItems();
+                                this.closeModal();
+                            })
+                            .catch((error) => {
+                                // Handle error
+                                console.error("Failed to delete data:", error.message);
+                            });
+                        } catch (error) {
+                            // Handle network errors or other unexpected errors
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: 'There was a problem with the form submission.',
+                                });
+                            console.error('There was a problem with the fetch operation:', error);
+                        }
+                    }
+                }
+            });  
+        },
+        //Load items list
+        async loadItems() {
+            try {
+                const response = await fetch("/get-itemList");
+                const itemList = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.itemsList = itemList.map(item => ({
+                    itm_id: item.itm_id,
+                    itm_name: item.itm_name
+                }));
+            } catch (error) {
+                console.error(error);
+            }
+        },
+        //Load items list
+        async loadCategories() {
+            try {
+                const response = await fetch("/get-categories");
+                const catList = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.itemCategories = catList.map(item => ({
+                    cat_id: item.cat_id,
+                    cat_name: item.cat_name
+                }));
+            } catch (error) {
+                console.error(error);
+            }
+        },
     },
+    mounted(){
+        this.getItemsList();
+        this.loadItems();
+        this.loadCategories();
+    }
 };
 </script>

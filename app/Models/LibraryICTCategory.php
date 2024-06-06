@@ -5,15 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class itemTypeModel extends Model
+class LibraryICTCategory extends Model
 {
     use HasFactory;
-    protected $table = 'item_type';
-    protected $primaryKey = 'item_id';
+    protected $table = 'tbl_library_item_category';
+    protected $primaryKey = 'cat_id';
     protected $fillable = [
-        'item_types',
-        'ict_proj_office_prod',
-        'co_mooe',
+        'cat_name',
+        'cat_datetime',
     ];
     public $timestamps = false;
 }

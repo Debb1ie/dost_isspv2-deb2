@@ -14,6 +14,9 @@ use App\Http\Controllers\{
 };
 use App\Http\Controllers\Library\{
     LibraryController,
+    AgencyController,
+    OfficeController,
+    ICTItemController,
 };
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -95,44 +98,65 @@ Route::middleware([
 
 
         //Manage Resource Requirements
-
-        // Manage Infrastructure Inventory
-
-        //Report
-        Route::get('/report', [ReportController::class, "reportPage"]);
-
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
         Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
 
+        // Manage Infrastructure Inventory
+
+
+        //Report
+        Route::get('/report', [ReportController::class, "reportPage"]);
+
+       
+
         //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);
 
-        //Agency / Institution
+        //Library > Agency / Institution
         Route::get('/get-agencies', [AgencyController::class, "getAgency"]);
+        Route::post('/store-agency', [AgencyController::class, "saveAgency"]);
+        Route::delete('/del-agency/{id}', [AgencyController::class, "deleteAgency"]);
 
+        //Library > Office
+        Route::get('/get-offices', [OfficeController::class, "getOffice"]);
+        Route::get('/get-officeList', [OfficeController::class, "getOfficeList"]);
+        Route::post('/store-office', [OfficeController::class, "saveOffice"]);
+        Route::delete('/del-office/{id}', [OfficeController::class, "deleteOffice"]);
 
+        //Library > Funding Source
 
-        Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
-        Route::post('/store-offices', [LibraryController::class, "storeOffices"]);
-        Route::get('get-office', [LibraryController::class, 'getOffice']);
+        //Library > ICT Category
 
-        Route::get('/store-offices-users', [LibraryController::class, "storeOfficeUsers"])->name('store-offices-users');
-        Route::post('/store-offices-users', [LibraryController::class, "storeOfficeUsers"]);
-        Route::get('get-office-user', [LibraryController::class, 'getOfficeUsers']);
+        //Library > ICT Items
+        Route::get('/get-items', [ICTItemController::class, "getItems"]);
+        Route::get('/get-categories', [ICTItemController::class, "getItemCategories"]);
+        Route::get('/get-itemList', [ICTItemController::class, "getItemList"]);
+        Route::post('/store-item', [ICTItemController::class, "saveItem"]);
+        Route::delete('/del-item/{id}', [ICTItemController::class, "deleteItem"]);
 
-        Route::get('/store-funding', [LibraryController::class, "storeFunding"])->name('store-funding');
-        Route::post('/store-funding', [LibraryController::class, "storeFunding"]);
+        //Library > User Accounts
 
-        Route::get('/store-agency', [LibraryController::class, "storeAgency"])->name('store-agency');
-        Route::post('/store-agency', [LibraryController::class, "storeAgency"]);
+        // Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
+        // Route::post('/store-offices', [LibraryController::class, "storeOffices"]);
+        // Route::get('get-office', [LibraryController::class, 'getOffice']);
 
-        Route::get('/store-item', [LibraryController::class, "storeItem"])->name('store-item');
-        Route::post('/store-item', [LibraryController::class, "storeItem"]);
+        // Route::get('/store-offices-users', [LibraryController::class, "storeOfficeUsers"])->name('store-offices-users');
+        // Route::post('/store-offices-users', [LibraryController::class, "storeOfficeUsers"]);
+        // Route::get('get-office-user', [LibraryController::class, 'getOfficeUsers']);
 
-        Route::get('get-agency', [LibraryController::class, 'getAgency']);
-        Route::get('get-funding', [LibraryController::class, 'getFundingSource']);
-        Route::get('get-item', [LibraryController::class, 'getItem']);
+        // Route::get('/store-funding', [LibraryController::class, "storeFunding"])->name('store-funding');
+        // Route::post('/store-funding', [LibraryController::class, "storeFunding"]);
+
+        // Route::get('/store-agency', [LibraryController::class, "storeAgency"])->name('store-agency');
+        // Route::post('/store-agency', [LibraryController::class, "storeAgency"]);
+
+        // Route::get('/store-item', [LibraryController::class, "storeItem"])->name('store-item');
+        // Route::post('/store-item', [LibraryController::class, "storeItem"]);
+
+        // Route::get('get-agency', [LibraryController::class, 'getAgency']);
+        // Route::get('get-funding', [LibraryController::class, 'getFundingSource']);
+        // Route::get('get-item', [LibraryController::class, 'getItem']);
     });
     
     Route::get('/first-login', [DashboardController::class, 'firstLoginPage'])->name('first-login');
