@@ -272,15 +272,12 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <!-- <span v-if="res_years > 3"></span>
-                                            <span v-else > -->
                                                 <tr v-if="res_years > 3"><td></td></tr>
                                                 <tr v-else>
                                                     <td :colspan="res_years + 3" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                                         No data available.
                                                     </td>
                                                 </tr>
-                                            <!-- </span> -->
                                             <template v-for="(subCategories, category) in resources" :key="category">
                                                 <!-- Row for Category -->
                                                 <tr>
