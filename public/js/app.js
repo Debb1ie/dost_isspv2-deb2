@@ -23442,6 +23442,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       year: null,
       minDate: null,
       maxDate: null,
+      ict_item_name: "",
       frmModICT: {
         ict_proj_id: 0,
         ict_proj_name: "",
@@ -23484,15 +23485,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       sortDir: 'asc',
       //allotment class select
       allotmentOptions: [{
-        value: 0,
+        value: 1,
         label: 'Capital Outlay'
       }, {
-        value: 1,
+        value: 2,
         label: 'Maintenance and Other Operating Expenses'
       }]
     };
   },
   setup: function setup() {
+    var csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     var units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
       rr_prop_time: "",
       rr_prop_year: "",
@@ -23508,9 +23510,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) switch (_context.prev = _context.next) {
             case 0:
               _context.prev = 0;
-              _context.next = 3;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
+              _context.next = 4;
               return axios.get('/get-ict-items');
-            case 3:
+            case 4:
               response = _context.sent;
               ictOptions.value = response.data.map(function (item) {
                 return {
@@ -23518,17 +23521,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   label: item.itm_name
                 };
               });
-              _context.next = 10;
+              _context.next = 11;
               break;
-            case 7:
-              _context.prev = 7;
+            case 8:
+              _context.prev = 8;
               _context.t0 = _context["catch"](0);
               console.error('Error fetching data:', _context.t0);
-            case 10:
+            case 11:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[0, 7]]);
+        }, _callee, null, [[0, 8]]);
       }));
       return function fetchIctOptions() {
         return _ref.apply(this, arguments);
@@ -23544,27 +23547,28 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               _context2.prev = 0;
-              _context2.next = 3;
-              return axios.get('get-office');
-            case 3:
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
+              _context2.next = 4;
+              return axios.get('/get-agency-offices');
+            case 4:
               response = _context2.sent;
               officeOptions.value = response.data.map(function (item) {
                 return {
-                  value: item.off_id,
-                  label: item.offc_name
+                  value: item.ofc_id,
+                  label: item.ofc_name
                 };
               });
-              _context2.next = 10;
+              _context2.next = 11;
               break;
-            case 7:
-              _context2.prev = 7;
+            case 8:
+              _context2.prev = 8;
               _context2.t0 = _context2["catch"](0);
               console.error('Error fetching data:', _context2.t0);
-            case 10:
+            case 11:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 7]]);
+        }, _callee2, null, [[0, 8]]);
       }));
       return function fetchOfficeOptions() {
         return _ref2.apply(this, arguments);
@@ -24061,6 +24065,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     handleSelectChange: function handleSelectChange(value, id) {
       if (_typeof(value) === 'object' && value !== null) {
         this.errors_rr[id] = [''];
+        if (id == "rr_ict_item") {
+          this.ict_item_name = value.label;
+        }
       } else {
         this.errors_rr[id] = ['This field is required.'];
       }
@@ -24108,6 +24115,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               });
               formData.append('rr_id', (_this12$frmResReq$rr_ = _this12.frmResReq.rr_id) !== null && _this12$frmResReq$rr_ !== void 0 ? _this12$frmResReq$rr_ : 0);
               formData.append('rr_proj_id', _this12.ict_proj_id);
+              formData.append('rr_proj_cat', _this12.ict_project);
+              formData.append('rr_item_name', _this12.ict_item_name);
               if (_this12.frmResReq.rr_ict_item) {
                 formData.append('rr_ict_item', _this12.frmResReq.rr_ict_item.value);
               }
@@ -24118,9 +24127,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 formData.append('rr_office', _this12.frmResReq.rr_office.value);
               }
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this12.csrfToken;
-              _context5.next = 11;
+              _context5.next = 13;
               return axios.post('/store-resource-req', formData);
-            case 11:
+            case 13:
               response = _context5.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
@@ -24141,6 +24150,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 }).then(function () {
                   _this12.closeModal_add_rr();
                   _this12.getResourceRequirements(_this12.ict_proj_id);
+                  _this12.year = null;
                   _this12.units.splice(0); // Clear existing data
                   _this12.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
                     rr_prop_time: "",
@@ -24153,10 +24163,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   _this12.frmResReq.rr_office = null;
                 });
               }
-              _context5.next = 19;
+              _context5.next = 21;
               break;
-            case 15:
-              _context5.prev = 15;
+            case 17:
+              _context5.prev = 17;
               _context5.t0 = _context5["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -24165,11 +24175,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context5.t0);
-            case 19:
+            case 21:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[0, 15]]);
+        }, _callee5, null, [[0, 17]]);
       }))();
     },
     //Ger resource requirements
@@ -24185,7 +24195,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this13.resources = res.data;
                 console.log(res);
                 if (res.data.length == 0) {
-                  _this13.res_years = 3;
+                  _this13.res_years = 0;
                 } else {
                   Object.entries(res.data).forEach(function (_ref3) {
                     var _ref4 = _slicedToArray(_ref3, 2),
@@ -24200,7 +24210,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                           item = _ref8[0],
                           office = _ref8[1];
                         office.forEach(function (row, index) {
-                          _this13.res_years = row.end - row.start + 1;
+                          _this13.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                         });
                       });
                     });
@@ -41721,7 +41731,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           scope: "col",
           "class": "mx-5border-white text-black text-center border-r-2 border-b-2"
         }, " Year " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(n), 1 /* TEXT */);
-      }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [$data.res_years > 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_86, _hoisted_88)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+      }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [$data.res_years > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_86, _hoisted_88)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
         colspan: $data.res_years + 3,
         "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
       }, " No data available. ", 8 /* PROPS */, _hoisted_90)])), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.resources, function (subCategories, category) {
@@ -41744,7 +41754,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
                 return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
                   key: unitIndex,
                   "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-                }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(unit.unit_qty), 1 /* TEXT */);
+                }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(unit.dst_qty), 1 /* TEXT */);
               }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add empty td elements to fill the row if units count is less "), row.units.length < $data.res_years ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
                 key: 0
               }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.res_years - row.units.length, function (n) {
@@ -41862,11 +41872,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           placeholder: "Amount in Peso (₱)",
           onInput: function onInput($event) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
-          },
-          onBlur: function onBlur($event) {
-            return $options.formatAmount(item, 'rr_prop_cost');
           }
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput", "onBlur"]), $data.errors_rr["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_129, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_130, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors_rr["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_129, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_130, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": "mt-4 text-xl cursor-pointer",
           style: {

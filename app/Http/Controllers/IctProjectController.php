@@ -9,8 +9,9 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
-use App\Models\ICTEquipmentServices;
-use App\Models\DeployUnitsModel;
+use App\Models\EquipmentDistributionModel;
+use App\Models\LibraryOffices;
+
 class IctProjectController extends Controller
 { 
     # Save ICT Project Entries
@@ -156,8 +157,9 @@ class IctProjectController extends Controller
         $post->ict_itm_id = $request->rr_ict_item;
         $post->ict_aclass = $request->rr_allot_class;
         $post->ict_ofc_id = $request->rr_office;
+        $post->ict_category = $request->rr_proj_cat;
         $post->ict_agn_id = auth()->user()->usr_agn_id;
-        // $post->ict_name = $request->rr_item_name;
+        $post->ict_name = $request->rr_item_name;
         // $post->created_at = now();
         $post->save();
 
@@ -165,10 +167,11 @@ class IctProjectController extends Controller
 
         $units = $request->units;
         foreach($units as $row){
-            $unit = new DeployUnitsModel();
-            $unit->unit_rr_id = $lastInsertedId;
-            $unit->unit_year = $row['rr_prop_year'];
-            $unit->unit_qty = $row['rr_prop_unit'];
+            $unit = new EquipmentDistributionModel();
+            $unit->dst_ict_id = $lastInsertedId;
+            $unit->dst_year = $row['rr_prop_year'];
+            $unit->dst_qty = $row['rr_prop_unit'];
+            $unit->dst_cost = $row['rr_prop_cost'];
             $unit->save();
         }
 
@@ -198,17 +201,17 @@ class IctProjectController extends Controller
 
     //Get project resources
     public function getProjectResources(int $id){
-        $resources = ICTEquipmentServices::select('rr_id as res_id','prj_yr_start as start','prj_yr_end as end','rr_allot_class as allot','ict_item_name as ict_item','ict_group_name as ict_group','offc_name as office')
-        ->join('tblict_projects', 'rr_proj_id', '=', 'prj_id')
-        ->join('tbl_library_ict_items', 'rr_ict_item_id', '=', 'ict_id')
-        ->join('tbl_library_ict_item_group', 'ict_item_group', '=', 'ict_group_id')
-        ->join('tbl_library_offices', 'rr_office_id', '=', 'off_id')
-        ->where('rr_proj_id', $id)->orderBy('rr_allot_class', 'asc')->get();
+        $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_name as office')
+        ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
+        ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
+        ->where('ict_prj_id', $id)->orderBy('ict_aclass', 'asc')->get();
 
         $nestedArray = [];
 
         foreach ($resources as $row) {
-            $category = ($row['allot'] == 0) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
+            $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
             $subCategory = $row['ict_group'];
             $item = $row['ict_item'];
             $office = [
@@ -217,7 +220,7 @@ class IctProjectController extends Controller
                 'res_id' => $row['res_id'],
                 'start' => $row['start'],
                 'end' => $row['end'],
-                'units' => DeployUnitsModel::where('unit_rr_id', $row['res_id'])->orderBy('unit_year', 'asc')->get()
+                'units' => EquipmentDistributionModel::where('dst_ict_id', $row['res_id'])->orderBy('dst_year', 'asc')->get()
             ];
 
     
@@ -246,7 +249,13 @@ class IctProjectController extends Controller
 
     //Get project proposed units deployed per year
     public function getProjectResourcesUnits(int $id){
-        $units = DeployUnitsModel::where('unit_rr_id', $id)->orderBy('unit_year', 'asc')->get();
+        $units = EquipmentDistributionModel::where('dst_ict_id', $id)->orderBy('dst_year', 'asc')->get();
         return response()->json($units);
+    }
+
+    //Get agency offices for adding resource requirements
+    public function getAgencyOffices(){
+        $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
+        return response()->json($offices);
     }
 }

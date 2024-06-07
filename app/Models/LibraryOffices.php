@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class LibraryOffices extends Model
 {
     use HasFactory;
-    protected $table = 'tbl_library_offices';
-    protected $primaryKey = 'off_id';
+    protected $table = 'tbldost_agency_offices';
+    protected $primaryKey = 'ofc_id';
     protected $fillable = [
-        'offc_code',
-        'offc_name',
+        'ofc_code',
+        'ofc_name',
     ];
     public $timestamps = false;
 }
