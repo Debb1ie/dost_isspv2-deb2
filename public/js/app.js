@@ -23431,6 +23431,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ["data", "errors", "title"],
   data: function data() {
     return {
+      csrfToken: document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
       ict_project: 0,
       ict_project_name: "Internal ICT Projects",
       ict_proj_name_rr: "",
@@ -23513,8 +23514,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               response = _context.sent;
               ictOptions.value = response.data.map(function (item) {
                 return {
-                  value: item.ict_id,
-                  label: item.ict_item_name
+                  value: item.itm_id,
+                  label: item.itm_name
                 };
               });
               _context.next = 10;
@@ -23641,6 +23642,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     openAddResReqModal: function openAddResReqModal() {
       var _this3 = this;
       try {
+        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
         axios.get('/get-project-duration/' + this.ict_proj_id).then(function (res) {
           res.data.forEach(function (item) {
             _this3.ict_start_year = item.prj_yr_start;
@@ -23778,6 +23780,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     closeModal_rr: function closeModal_rr() {
       this.isOpen_rr = false;
       this.editMode = false;
+      this.resources = [];
     },
     closeModal_add_rr: function closeModal_add_rr() {
       this.isOpen_add_rr = false;
@@ -24114,9 +24117,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               if (_this12.frmResReq.rr_office) {
                 formData.append('rr_office', _this12.frmResReq.rr_office.value);
               }
-              _context5.next = 10;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this12.csrfToken;
+              _context5.next = 11;
               return axios.post('/store-resource-req', formData);
-            case 10:
+            case 11:
               response = _context5.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
@@ -24136,7 +24140,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this12.closeModal_add_rr();
-                  _this12.d(_this12.ict_proj_id);
+                  _this12.getResourceRequirements(_this12.ict_proj_id);
                   _this12.units.splice(0); // Clear existing data
                   _this12.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
                     rr_prop_time: "",
@@ -24149,10 +24153,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   _this12.frmResReq.rr_office = null;
                 });
               }
-              _context5.next = 18;
+              _context5.next = 19;
               break;
-            case 14:
-              _context5.prev = 14;
+            case 15:
+              _context5.prev = 15;
               _context5.t0 = _context5["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -24161,11 +24165,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context5.t0);
-            case 18:
+            case 19:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[0, 14]]);
+        }, _callee5, null, [[0, 15]]);
       }))();
     },
     //Ger resource requirements
@@ -24175,7 +24179,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
-              _context6.next = 2;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.csrfToken;
+              _context6.next = 3;
               return axios.get("/get-project-resources/" + proj_id).then(function (res) {
                 _this13.resources = res.data;
                 console.log(res);
@@ -24196,80 +24201,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                           office = _ref8[1];
                         office.forEach(function (row, index) {
                           _this13.res_years = row.end - row.start + 1;
-                          // axios
-                          // .get("/get-proj-res-units/" + row.res_id)
-                          // .then((res) => {
-                          //     //Add - in table if no unit entry per year
-                          //     let noUnit = this.res_years - res.data.length;
-                          //     let defaultValues = [];
-                          //     defaultValues = {
-                          //         unit_id: '-',
-                          //         unit_rr_id: '-',
-                          //         unit_year: '-',
-                          //         unit_qty: '-'
-                          //     };
-
-                          //     for (let i = 0; i < noUnit; i++){
-                          //         res.data.push(defaultValues);
-                          //     }
-
-                          //     this.resources_units.push(res.data);
-                          // })
-                          // .catch((error) => {
-                          //     console.error('Error fetching IS data:', error);
-                          // });
                         });
                       });
                     });
                   });
                 }
-
-                // this.resources = processedData;
-                // console.log(this.resources);
-                // res.data.forEach((row, index) => {
-                //     this.res_years = (row.end - row.start) + 1;
-
-                //     axios
-                //     .get("/get-proj-res-units/" + row.res_id)
-                //     .then((res) => {
-
-                //         //Add - in table if no unit entry per year
-                //         let noUnit = this.res_years - res.data.length;
-                //         let defaultValues = [];
-                //         defaultValues = {
-                //             unit_id: '-',
-                //             unit_rr_id: '-',
-                //             unit_year: '-',
-                //             unit_qty: '-'
-                //         };
-
-                //         for (let i = 0; i < noUnit; i++){
-                //             res.data.push(defaultValues);
-                //         }
-
-                //         this.resources_units[index] = res.data;
-                //     })
-                //     .catch((error) => {
-                //         console.error('Error fetching IS data:', error);
-                //     });
-
-                // });
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
-            case 2:
+            case 3:
             case "end":
               return _context6.stop();
           }
         }, _callee6);
       }))();
-    },
-    calculateRowSpan: function calculateRowSpan(subCategories) {
-      var rowSpan = 0;
-      Object.values(subCategories).forEach(function (items) {
-        rowSpan += Object.keys(items).length || 1;
-      });
-      return rowSpan;
     },
     //Update ICT project Rank
     updateProjRank: function updateProjRank() {
@@ -41071,11 +41016,11 @@ var _hoisted_24 = {
 var _hoisted_25 = ["onClick"];
 var _hoisted_26 = ["onClick"];
 var _hoisted_27 = {
-  "class": "border px-4 py-2"
+  "class": "border px-4 py-2 text-center"
 };
 var _hoisted_28 = ["onClick"];
 var _hoisted_29 = {
-  "class": "border px-4 py-2"
+  "class": "border px-4 py-2 text-center"
 };
 var _hoisted_30 = ["onClick"];
 var _hoisted_31 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
@@ -41443,6 +41388,33 @@ var _hoisted_143 = {
 var _hoisted_144 = {
   "class": "flex items-center"
 };
+var _hoisted_145 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "bg-white text-sm"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "flex justify-center py-5 px-5"
+}), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", {
+  "class": "w-full border-2 border-collapse border-gray-300"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
+  "class": "border mx-5 text-white bg-sidebar"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+  scope: "col",
+  "class": "text-center p-4 text-white border-white border-r-2 border-b-2 font-bold uppercase"
+}, " heirarchy of targeted results "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+  scope: "col",
+  "class": "text-center p-4 text-white border-r-2 border-white font-bold uppercase"
+}, " objectively verifiable indicators (ovi) "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+  scope: "col",
+  "class": "text-center p-4 text-white border-r-2 border-white font-bold uppercase"
+}, " baseline data "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+  scope: "col",
+  "class": "text-center p-4 text-white border-r-2 border-white font-bold uppercase"
+}, " targets "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+  scope: "col",
+  "class": "text-center p-4 text-white border-r-2 border-white font-bold uppercase"
+}, " data collection methods "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+  scope: "col",
+  "class": "text-center p-4 text-white border-r-2 border-white font-bold uppercase"
+}, " responsible to collect data ")])]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody")])], -1 /* HOISTED */);
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_draggable = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("draggable");
@@ -41977,7 +41949,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-plus pr",
         color: "#ffffff"
-      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New ")])])])])])])])];
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New ")])])]), _hoisted_145])])])])];
     }),
     _: 1 /* STABLE */
   }, 8 /* PROPS */, ["show"])]);

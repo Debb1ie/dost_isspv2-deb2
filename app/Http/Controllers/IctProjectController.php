@@ -9,7 +9,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
-use App\Models\ResourceRequirementsModel;
+use App\Models\ICTEquipmentServices;
 use App\Models\DeployUnitsModel;
 class IctProjectController extends Controller
 { 
@@ -79,16 +79,6 @@ class IctProjectController extends Controller
                 );
             }
         }
-    }
-
-    #Save Resource Requirements
-    public function saveResourceReq(Request $request)
-    {
-        $messages = [
-            'required' => 'This field is required.',
-        ];
-        
-        
     }
 
     //Get List of ICT Projects
@@ -161,16 +151,17 @@ class IctProjectController extends Controller
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
 
-        $post = new ResourceRequirementsModel();
-        $post->rr_proj_id = $request->rr_proj_id;
-        $post->rr_ict_item_id = $request->rr_ict_item;
-        $post->rr_allot_class = $request->rr_allot_class;
-        $post->rr_office_id = $request->rr_office;
-        $post->rr_agn_id = auth()->user()->usr_agn_id;
-        $post->created_at = now();
+        $post = new ICTEquipmentServices();
+        $post->ict_prj_id = $request->rr_proj_id;
+        $post->ict_itm_id = $request->rr_ict_item;
+        $post->ict_aclass = $request->rr_allot_class;
+        $post->ict_ofc_id = $request->rr_office;
+        $post->ict_agn_id = auth()->user()->usr_agn_id;
+        // $post->ict_name = $request->rr_item_name;
+        // $post->created_at = now();
         $post->save();
 
-        $lastInsertedId = $post->rr_id;
+        $lastInsertedId = $post->ict_id;
 
         $units = $request->units;
         foreach($units as $row){
@@ -186,14 +177,15 @@ class IctProjectController extends Controller
     //Get ICT Items
     public function getGroupedIctItems(){
 
-        $arrGroup = [];
-        $ictGroup = LibraryICTItemGroupsModel::all();
+        // $arrGroup = [];
+        // $ictGroup = LibraryICTItemGroupsModel::all();
 
-        foreach($ictGroup as $row){
-            $arrGroup[$row->ict_group_name] =  LibraryICTItemsModel::where('ict_item_group', $row->ict_group_id)->get();
-        }
+        // foreach($ictGroup as $row){
+        //     $arrGroup[$row->ict_group_name] =  LibraryICTItemsModel::where('ict_item_group', $row->ict_group_id)->get();
+        // }
        
-        $ictItems = LibraryICTItemsModel::orderBy('ict_item_name', 'asc')->get();
+        //ICT items only
+        $ictItems = LibraryICTItemsModel::orderBy('itm_name', 'asc')->get();
         return response()->json($ictItems);
     }
 
@@ -206,7 +198,7 @@ class IctProjectController extends Controller
 
     //Get project resources
     public function getProjectResources(int $id){
-        $resources = ResourceRequirementsModel::select('rr_id as res_id','prj_yr_start as start','prj_yr_end as end','rr_allot_class as allot','ict_item_name as ict_item','ict_group_name as ict_group','offc_name as office')
+        $resources = ICTEquipmentServices::select('rr_id as res_id','prj_yr_start as start','prj_yr_end as end','rr_allot_class as allot','ict_item_name as ict_item','ict_group_name as ict_group','offc_name as office')
         ->join('tblict_projects', 'rr_proj_id', '=', 'prj_id')
         ->join('tbl_library_ict_items', 'rr_ict_item_id', '=', 'ict_id')
         ->join('tbl_library_ict_item_group', 'ict_item_group', '=', 'ict_group_id')

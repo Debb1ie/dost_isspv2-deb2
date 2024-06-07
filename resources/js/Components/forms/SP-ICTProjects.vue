@@ -69,12 +69,12 @@
                                 <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
                                     {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
                                 </td>
-                                <td class="border px-4 py-2">
+                                <td class="border px-4 py-2 text-center">
                                     <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_rr(index,element.prj_id,true)">
                                         <font-awesome-icon icon="fa-solid fa-code-branch" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                     </button>
                                 </td>
-                                <td class="border px-4 py-2">
+                                <td class="border px-4 py-2 text-center">
                                     <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,true)">
                                         <font-awesome-icon icon="fa-solid fa-gauge-high" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                     </button>
@@ -487,7 +487,44 @@
                                     </button>
                                 </div>
                             </div>
-                        </div>
+                            <div class="bg-white text-sm">
+                                <div class="flex justify-center py-5 px-5"></div>
+                                    <table class="w-full border-2 border-collapse border-gray-300">
+                                        <thead class="border mx-5 text-white bg-sidebar">
+                                            <!-- columns (head) -->
+                                            <tr>
+                                                <th scope="col"
+                                                    class="text-center p-4 text-white border-white border-r-2 border-b-2 font-bold uppercase">
+                                                    heirarchy of targeted results
+                                                </th>
+                                                <th scope="col"
+                                                    class="text-center p-4 text-white border-r-2 border-white font-bold uppercase">
+                                                    objectively verifiable indicators (ovi)
+                                                </th>
+                                                <th scope="col"
+                                                    class="text-center p-4 text-white border-r-2 border-white font-bold uppercase">
+                                                    baseline data
+                                                </th>
+                                                <th scope="col"
+                                                    class="text-center p-4 text-white border-r-2 border-white font-bold uppercase">
+                                                    targets
+                                                </th>
+                                                <th scope="col"
+                                                    class="text-center p-4 text-white border-r-2 border-white font-bold uppercase">
+                                                    data collection methods
+                                                </th>
+                                                <th scope="col"
+                                                    class="text-center p-4 text-white border-r-2 border-white font-bold uppercase">
+                                                    responsible to collect data
+                                                </th>
+                                            </tr>     
+                                        </thead>
+                                        <tbody>
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                     </form>
                 </div>  
             </div>
@@ -526,6 +563,7 @@ export default {
   props: ["data", "errors", "title"],
   data() {
     return {
+        csrfToken: document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
         ict_project: 0,
         ict_project_name: "Internal ICT Projects",
         ict_proj_name_rr: "",
@@ -598,8 +636,8 @@ export default {
         try {
             const response = await axios.get('/get-ict-items');
             ictOptions.value = response.data.map(item => ({
-            value: item.ict_id,
-            label: item.ict_item_name,
+            value: item.itm_id,
+            label: item.itm_name,
             }));
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -692,6 +730,7 @@ export default {
     },
     openAddResReqModal: function () {
         try {
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
             axios
             .get('/get-project-duration/' + this.ict_proj_id)
             .then((res) => {
@@ -822,6 +861,7 @@ export default {
     closeModal_rr() {
         this.isOpen_rr = false;
         this.editMode = false;
+        this.resources = [];
     },
     closeModal_add_rr() {
         this.isOpen_add_rr = false;
@@ -1109,6 +1149,7 @@ export default {
                 formData.append('rr_office', this.frmResReq.rr_office.value);
             }
 
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
             const response = await axios.post('/store-resource-req', formData);
             if (response.data.status === 'validation') {
                 // Update errors object with validation errors
@@ -1128,7 +1169,7 @@ export default {
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     this.closeModal_add_rr();
-                    this.d(this.ict_proj_id);
+                    this.getResourceRequirements(this.ict_proj_id);
                     this.units.splice(0); // Clear existing data
                     this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
                     this.frmResReq.rr_ict_item = null;
@@ -1149,6 +1190,7 @@ export default {
 
     //Ger resource requirements
     async getResourceRequirements(proj_id){
+        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
         await axios
         .get("/get-project-resources/" +  proj_id)
         .then((res) => {
@@ -1162,78 +1204,15 @@ export default {
                         Object.entries(items).forEach(([item, office]) => {
                             office.forEach((row, index) => {
                                 this.res_years = (row.end - row.start) + 1;
-                                // axios
-                                // .get("/get-proj-res-units/" + row.res_id)
-                                // .then((res) => {
-                                //     //Add - in table if no unit entry per year
-                                //     let noUnit = this.res_years - res.data.length;
-                                //     let defaultValues = [];
-                                //     defaultValues = {
-                                //         unit_id: '-',
-                                //         unit_rr_id: '-',
-                                //         unit_year: '-',
-                                //         unit_qty: '-'
-                                //     };
-
-                                //     for (let i = 0; i < noUnit; i++){
-                                //         res.data.push(defaultValues);
-                                //     }
-
-                                //     this.resources_units.push(res.data);
-                                // })
-                                // .catch((error) => {
-                                //     console.error('Error fetching IS data:', error);
-                                // });
                             });
                         });
                     });
                 });
-            }
-                
-        // this.resources = processedData;
-        // console.log(this.resources);
-                // res.data.forEach((row, index) => {
-                //     this.res_years = (row.end - row.start) + 1;
-
-                //     axios
-                //     .get("/get-proj-res-units/" + row.res_id)
-                //     .then((res) => {
-
-                //         //Add - in table if no unit entry per year
-                //         let noUnit = this.res_years - res.data.length;
-                //         let defaultValues = [];
-                //         defaultValues = {
-                //             unit_id: '-',
-                //             unit_rr_id: '-',
-                //             unit_year: '-',
-                //             unit_qty: '-'
-                //         };
-
-                //         for (let i = 0; i < noUnit; i++){
-                //             res.data.push(defaultValues);
-                //         }
-
-                //         this.resources_units[index] = res.data;
-                //     })
-                //     .catch((error) => {
-                //         console.error('Error fetching IS data:', error);
-                //     });
-
-                // });
-           
+            } 
         })
         .catch((error) => {
             console.error('Error fetching IS data:', error);
         });
-    },
-
-
- calculateRowSpan: function(subCategories) {
-      let rowSpan = 0;
-      Object.values(subCategories).forEach(items => {
-        rowSpan += Object.keys(items).length || 1;
-      });
-      return rowSpan;
     },
 
     //Update ICT project Rank
@@ -1263,8 +1242,8 @@ export default {
         } catch (error) {
             console.error('There was a problem with the fetch operation:', error);
         }
+        },
     },
-   },
     watch: {
         filteredDataComp(newVal) {
             this.filteredDataProj = newVal;
