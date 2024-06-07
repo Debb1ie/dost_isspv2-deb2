@@ -110,10 +110,10 @@ class IsStrategyController extends Controller
             // Convert the array to a string with "|" delimiter
             if (auth()->user()->usr_id) {
                 //Update Agency Profile additional information
-                if($id){
-                    $action = "Updated Existing Proposed IS Entry: " . $request->is_name;
-                    $prop_is = ProposedISModel::where('sys_id', $id)
-                    ->update([
+                $action = ($id > 0) ? 'Updated Existing Proposed IS Entry: ' : 'Addew New Proposed Proposed IS Entry: ';
+                $prop_is = ProposedISModel::updateOrCreate(
+                    ['sys_id' => $id],
+                    [
                         'sys_agn_id' => auth()->user()->usr_agn_id,
                         'sys_name' => $request->is_name,
                         'sys_desc' => $request->is_description,
@@ -128,29 +128,15 @@ class IsStrategyController extends Controller
                         'sys_dbname' => $db_name,
                         'sys_dbid' => $db_id,
                         'sys_parent' => $request->is_parent_name,
-                    ]);
-                }else{
-                    $action = "Addew New Proposed IS Entry: " . $request->is_name;
-                    $prop_is = ProposedISModel::create([
-                        'sys_agn_id' => auth()->user()->usr_agn_id,
-                        'sys_name' => $request->is_name,
-                        'sys_rank' => 0,
-                        'sys_desc' => $request->is_description,
-                        'sys_yr_start' => $request->is_sched_from,
-                        'sys_yr_end' => $request->is_sched_to,
-                        'sys_status' => $request->is_status,
-                        'sys_strategy' => $request->is_dev_strat,
-                        'sys_scheme' => $request->is_comp_scheme,
-                        'sys_int_user' => $request->is_int_users,
-                        'sys_ext_user' => $request->is_ext_users,
-                        'sys_owner' => $request->is_sys_owner,
-                        'sys_dbname' => $db_name,
-                        'sys_dbid' => $db_id,
-                        'sys_parent' => $request->is_parent_name,
-                    ]);
+                    ]
+                );
+                if ($id == 0) {
+                    // Only set sys_rank when $id is 0
+                    $prop_is->sys_rank = 0;
+                    $prop_is->save();
                 }
                 //Save Logs
-                $log->save_logs($action);
+                $log->save_logs($action. $request->db_name);
 
                 return response()->json(['status' => 'success', 'data' => null]);
             }
@@ -172,10 +158,10 @@ class IsStrategyController extends Controller
             $infosys_val = implode('|', $infosys);
             if (auth()->user()->usr_id) {
                 //Update Agency Profile additional information
-                if($id){
-                    $action = "Updated Existing Database Required Entry: " . $request->db_name;
-                    $db_is = DatabaseRequiredModel::where('db_id', $id)
-                    ->update([
+                $action = ($id > 0) ? 'Updated Existing Database Required Entry: ' : 'Addew New Proposed Database Required Entry: ';
+                $db_is = DatabaseRequiredModel::updateOrCreate(
+                    ['db_id' => $id],
+                    [
                         'db_agn_id' => auth()->user()->usr_agn_id,
                         'db_name' => $request->is_db_name,
                         'db_desc' => $request->is_db_description,
@@ -187,25 +173,10 @@ class IsStrategyController extends Controller
                         'db_infosys' => $infosys_val,
                         'db_yr_start' => $request->db_sched_from,
                         'db_yr_end' => $request->db_sched_to,
-                    ]);
-                }else{
-                    $action = "Addew New Proposed Database Required Entry: " . $request->db_name;
-                    $db_is = DatabaseRequiredModel::create([
-                        'db_agn_id' => auth()->user()->usr_agn_id,
-                        'db_name' => $request->is_db_name,
-                        'db_desc' => $request->is_db_description,
-                        'db_status' => $request->is_db_status,
-                        'db_storage' => $request->is_db_data_archiving,
-                        'db_int_user' => $request->is_db_int_users,
-                        'db_ext_user' => $request->is_db_ext_users,
-                        'db_owner' => $request->is_db_owner,
-                        'db_infosys' => $infosys_val,
-                        'db_yr_start' => $request->db_sched_from,
-                        'db_yr_end' => $request->db_sched_to,
-                    ]);
-                }
+                    ]
+                );
                 //Save Logs
-                $log->save_logs($action);
+                $log->save_logs($action. $request->db_name);
 
                 return response()->json(['status' => 'success', 'data' => null]);
             }

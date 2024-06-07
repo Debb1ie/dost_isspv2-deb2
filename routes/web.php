@@ -95,23 +95,26 @@ Route::middleware([
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
         Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
-        Route::post('/store-resource-req', [IctProjectController::class, 'saveResourceReq']);
+        // Route::post('/store-resource-req', [IctProjectController::class, 'saveResourceReq']);
         Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
         Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
-
+        Route::post('/store-resource-req', [IctProjectController::class, 'storeResourceReq']);
+        Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
+        Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
+        Route::get('/get-project-resources/{id}', [IctProjectController::class, 'getProjectResources']);
+        Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
 
         //Manage Resource Requirements
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
         Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
+        
 
         // Manage Infrastructure Inventory
 
 
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);
-
-       
 
         //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);
@@ -147,6 +150,7 @@ Route::middleware([
 
         //Library > User Accounts
         Route::get('/get-users', [UserAccountController::class, "getUsers"]);
+        Route::get('/get-agency-offices/{agencyID}', [UserAccountController::class, "getOffices"]);
         Route::post('/store-user', [UserAccountController::class, "saveUser"]);
         Route::delete('/del-user/{id}', [UserAccountController::class, "deleteUser"]);
         

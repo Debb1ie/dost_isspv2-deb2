@@ -35,7 +35,7 @@
                             </button>
 
                             <!-- add new internal ict projects -->
-                            <button @click="openModal(true)" type="submit"
+                            <button @click="openModal(true)" type="button"
                                 class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-xl">
                                 <font-awesome-icon icon="fa-solid fa-plus pr" style="color: #ffffff" /> Add New
                             </button>
@@ -267,10 +267,133 @@
             </div>
         </form>
     </div>
+
+    <!-- Add Resource Requirements -->
+    <Modal :show="isOpen">
+        <div class="rounded-pnl sm\:max-w-4xl">
+            <div>
+                <div>
+                    <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
+                        <label>Resource Requirements</label>  
+                        <button @click="closeModal()">
+                            <div>
+                                <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
+                                    style="color: #000" />
+                            </div>
+                        </button>
+                    </p>
+                </div>
+            </div>
+            <div class="m-3 text-gray-700">
+                <form>
+                    <input type="hidden" v-model="frmResReq.rr_id" />
+                    <div class="border-b border-gray-400"></div>
+                    <div class="mt-6 mx-5">
+                        <span class="flex flex-row label-text mb-1">ICT Item&nbsp;<span class="text-red-500">*</span></span>
+                            <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed.</p>
+                                <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" placeholder="Select ICT Item">
+                                </v-select>
+                            <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{ errors.rr_ict_item[0] }}</p>
+                    </div>
+                    <div class="mt-6 mx-5">
+                        <span class="flex flex-row label-text mb-1">Allotment Class&nbsp;<span class="text-red-500">*</span></span>
+                            <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
+                                <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select Allotment Class">
+                            </v-select>
+                            <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{ errors.rr_allot_class[0] }}</p>
+                    </div>
+                    <div class="mt-6 mx-5">
+                        <span class="flex flex-row label-text mb-1">Office&nbsp;<span class="text-red-500">*</span></span>
+                            <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be displayed.</p>
+                                <v-select v-model="frmResReq.rr_office" :options="officeOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" placeholder="Select Office"></v-select>
+                            <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}</p>
+                    </div>
+                    <div class="mt-6 mx-5">
+                        <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed per Year&nbsp;<span class="text-red-500">*</span></span>
+                        <p class="text-xs text-gray-500 mb-1">Specfiy the number of units to be deployed.</p>
+                        <div v-for="(item, index) in units" :key="index" class="mt-3">
+                            <div class="bg-white text-sm">
+                                <div class="flex gap-5 py-1">
+                                    <!-- proposed unit time -->
+                                    <input type="hidden" v-model="item.rr_prop_time"/>
+                                    <!-- year  -->
+                                    <div class="flex-grow">
+                                        <span class="flex flex-row label-text mb-1">Year</span>
+                                        <div class="relative">
+                                            <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
+                                            <VueDatePicker text-input year-picker hide-input-icon class="mt-2 my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" ref="datepicker" 
+                                            :min-date="minDate"
+                                            :max-date="maxDate"
+                                            v-model="item.rr_prop_year">
+                                            <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
+                                                <template #clear-icon="">
+                                                    <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
+                                                </template>
+                                            </VueDatePicker>
+                                            
+                                        </div>
+                                        <!-- <p v-if="errors.rr_prop_year" class="text-red-500 text-sm text-error">{{ errors.rr_prop_year[0] }}</p> -->
+                                    </div>
+                                    <!-- unit -->
+                                    <div class="flex-grow">
+                                        <span class="flex flex-row label-text mb-1">Number of Units</span>
+                                        <TextInput v-model="item.rr_prop_unit" @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit','frm')" 
+                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
+                                            />
+                                        <p v-if="errors[`units.${index}.rr_prop_unit`]" class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors[`units.${index}.rr_prop_unit`][0] }}
+                                         </p>
+                                    </div>
+                                    <!-- Button add and minus -->
+                                    <div class="mt-4" v-if="index === 0">
+                                            <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
+                                            @click="addRowUnit(index)" />
+                                    </div>
+                                    <div class="mt-4" v-if="index > 0">
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
+                                            @click="removeRow(index, item.prop_unit_item,'units')" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-6"></div>
+                    </div>
+                    <div class="border-b border-gray-400 mt-8"></div>
+                    <!-- save and update button -->
+                    <div class="mt-8 flex flex-row justify-end">
+                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel</SecondaryButton>
+                        <div v-show="!editMode">
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveResourceRequirements" v-show="!editMode">
+                                Save
+                            </PrimaryButton>
+                        </div>
+                        <div class="flex flex-row gap-1" v-show="editMode">
+                            <SecondaryButton class="border-del text-base"
+                                @click="delRecord('ict_proj')">
+                                Delete
+                            </SecondaryButton>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveResourceRequirements">
+                                Update
+                            </PrimaryButton>
+                        </div>
+                    </div>
+                </form>
+            </div>  
+        </div>
+    </Modal>
+
 </template>
 
+<style>
+@import "vue-select/dist/vue-select.css";
+</style>
 <script>
-import { reactive } from "vue";
+import { reactive, ref } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -280,6 +403,10 @@ import TextEditor from "../TextEditor.vue";
 import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
+import Modal from "../Modal.vue";
+import VueSelect from "vue-select";
+import VueDatePicker from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css'
 
 export default {
     components: {
@@ -290,33 +417,145 @@ export default {
         TextInput,
         TextEditor,
         FileUpload,
+        Modal,
+        'v-select': VueSelect,
+        VueDatePicker,
     },
     props: ["data", "errors", "title"],
     data() {
         return {
-            form: {
-
+          
+            frmResReq: {
+                rr_id: 0,   
+                rr_ict_item: null,
+                rr_allot_class: null,
+                rr_office: null,
             },
 
-            existing_org_structure: '',
-            proposed_org_structure: '',
-            placement_org_structure: '',
-
-            image_exist: '',
-            image_proposed: '',
-            image_placement: '',
-
             errors: {},
+
+            isOpen: false,
+            editMode: false,
+
+            //allotment class select
+            allotmentOptions: [
+                {value: 0, label: 'Capital Outlay'},
+                {value: 1, label: 'Maintenance and Other Operating Expenses'}],
+                year: 0,
         };
     },
 
     setup() {
-        return {
+        let currentYear = new Date().getFullYear();
+        const units = reactive([{ rr_prop_time: "", rr_prop_year: currentYear, rr_prop_unit: "" }]);
+        const addRowUnit = () => {
+            currentYear++;
+            // units.push({ rr_prop_time: "", rr_prop_year: getInitialYear(currentYear), rr_prop_unit: ""});
+            units.push({ rr_prop_time: "", rr_prop_year: "", rr_prop_unit: ""});
+        };
+        const getInitialYear = (year) => {
+            return year;
+        };
+        const removeRow = (index, use_time, type) => {
+            if (units.length > 1) {
+                Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        //Delete from the database if entry is from existing
+                        // if(use_time){
+                        //     delStratConcern(use_time, type);
+                        // }
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully Deleted.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            units.splice(index, 1);
+                        });
+                    }
+                });  
+            }
+        };
+        
+        // get ICT Items Library 
+        const ictOptions = ref([]);
+        const fetchIctOptions = async () => {
+            try {
+                const response = await axios.get('/get-ict-items');
+                ictOptions.value = response.data.map(item => ({
+                value: item.ict_id,
+                label: item.ict_item_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        };
 
+        // get offices Library 
+        const officeOptions = ref([]);
+        const fetchOfficeOptions = async () => {
+            try {
+                const response = await axios.get('get-office');
+                officeOptions.value = response.data.map(item => ({
+                value: item.off_id,
+                label: item.offc_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        };
+
+        // get project duration
+        // const minDate = new Date(2025, 11, 31); // January 1, 2000
+        // const maxDate = new Date(2030, 11, 31); // December 31, 2025
+        const minDate = ref(null);
+        const maxDate = ref(null);
+        const fetchProjectDuration = async () => {
+            try {
+                const response = await axios.get('/get-project-duration');
+                console.log(response);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        };
+
+        fetchIctOptions();
+        fetchOfficeOptions();
+
+        return {
+            units,
+            addRowUnit,
+            removeRow,
+            ictOptions,
+            officeOptions,
+            getInitialYear,
+            minDate, maxDate,
         };
     },
 
     methods: {
+        
+        openModal: function () {
+        // this.def_del();
+        // this.showHiddenFields(this.ict_project);
+        this.isOpen = true;
+        },
+
+        closeModal: function () {
+        // this.def_del();
+        // this.showHiddenFields(this.ict_project);
+        this.isOpen = false;
+        },
 
         // existing org structure methods
         dropHandler_exist(event) {
@@ -437,7 +676,14 @@ export default {
             console.log(e.target.value);
             this.form.orgChart = e.target.files[0];
         },
-
+        
+        handleSelectChange(value, id) {
+            if (typeof value === 'object' && value !== null) {
+                this.errors_rr[id] = [''];
+            }else{
+                this.errors_rr[id] = ['This field is required.'];
+            }
+        },
         // save image file/s
         async saveICTStructure() {
             try {
@@ -496,6 +742,84 @@ export default {
             }
         },
 
+        // save resource requirements
+        async saveResourceRequirements() {
+        try {
+            const formData = new FormData();
+
+            // Append units data
+            this.units.forEach((unitsItem, index) => {
+                for (const key in unitsItem) {
+                    if (unitsItem.hasOwnProperty(key)) {
+                        formData.append(`units[${index}][${key}]`, unitsItem[key]);
+                    }
+                }
+            });
+
+            formData.append('rr_id', this.frmResReq.rr_id ?? 0);
+
+            if(this.frmResReq.rr_ict_item){
+                formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
+            }
+            if(this.frmResReq.rr_allot_class){
+                formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
+            }
+            if(this.frmResReq.rr_office){
+                formData.append('rr_office', this.frmResReq.rr_office.value);
+            }
+
+            const response = await axios.post('/store-resource-req', formData);
+            console.log(response);
+            if (response.data.status === 'validation') {
+                // Update errors object with validation errors
+                this.errors = response.data.errors;
+            } else if (response.data.status === 'failed') {
+                // Handle other failure cases, if any
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: response.data.error,
+                });
+            } else {
+                // Success case
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Resource Requirements successfully saved .',
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    //Display to table ict projects
+                    this.closeModal();
+                    // this.getICTProjects();
+                    // this.filteredDataProj = this.filterbyType;
+                });
+            }
+        } catch (error) {
+            // Handle network errors or other unexpected errors
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'There was a problem with the form submission.',
+                });
+            console.error('There was a problem with the fetch operation:', error);
+        }
+        },
+
+        //Validations
+        handleInput(event, item, err, field, type) {
+            item[field] = event.target.value; // Ensure v-model binding
+            
+            if (type === 'frm') {
+                if (field === 'rr_allot_class' || !item[field]) {
+                    this.errors_rr[err] = item[field] ? null : ['This field is required.'];
+                } else {
+                    this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
+                    item[field] = event.target.value.replace(/[^0-9.]/g, '');
+                }   
+            } else {
+                // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
+            }
+        },
+
         reset: function () {
             this.deleteImage('img_exist');
             this.deleteImage('img_proposed');
@@ -503,4 +827,5 @@ export default {
         }
     },
 };
+
 </script>

@@ -28,7 +28,7 @@
                         </li>
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
-                                <font-awesome-icon icon="fa-solid fa-code-branch" class="text-m mr-1 cust-bg" />
+                                <font-awesome-icon icon="fa-solid fa-code-branch" class="text-m mr-1" />
                                 Resource Requirements
                             </p>
                         </li>

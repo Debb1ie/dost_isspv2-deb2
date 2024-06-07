@@ -21,7 +21,7 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModal.ofc_id"/>
-                            <span class="flex flex-row label-text">Agency Name</span>
+                            <span class="flex flex-row label-text">Agency</span>
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ofc_agency" v-model="frmModal.ofc_agency" :options="agencyList"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="clearError('ofc_agency')"></v-select>
                                 <p v-if="errors.ofc_agency" class="text-red-500 text-sm text-error">{{ errors.ofc_agency[0] }}</p>
@@ -61,7 +61,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_mi" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    v-model="frmModal.ofc_head_mi" placeholder="Middle Initial"/>
+                                    v-model="frmModal.ofc_head_mi" placeholder="M.I."/>
                                 </div>
                             </div>
                             <div class="w-16"></div>

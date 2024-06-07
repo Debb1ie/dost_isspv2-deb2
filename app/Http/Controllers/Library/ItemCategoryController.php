@@ -36,7 +36,7 @@ class ItemCategoryController extends Controller
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
-                $action = ($data['cat_id'] > 0) ? 'Updated Existing Entry ' : 'Added New Entry ';
+                $action = ($data['cat_id'] > 0) ? 'Updated Existing Item Category Entry: ' : 'Added New Item Category Entry: ';
                 //Save or update funding source record
                 LibraryICTCategory::updateOrCreate(
                     ['cat_id' => $data['cat_id']],

@@ -37,7 +37,7 @@ class FundingSourceController extends Controller
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
-                $action = ($data['fnd_id'] > 0) ? 'Updated Existing Entry ' : 'Added New Entry ';
+                $action = ($data['fnd_id'] > 0) ? 'Updated Existing Funding Source Entry: ' : 'Added New Funding Source Entry: ';
                 //Save or update funding source record
                 LibraryFundingSource::updateOrCreate(
                     ['fnd_id' => $data['fnd_id']],

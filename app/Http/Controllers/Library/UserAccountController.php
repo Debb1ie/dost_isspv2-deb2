@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\LibraryOffices;
+use App\Models\AgencyProfileModel;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -16,31 +18,51 @@ class UserAccountController extends Controller
     //Get List of Users
     public function getUsers()
     {
-        $query = User::orderBy('usr_id', 'ASC')->get();
+        $query = DB::table('tblusers AS usr')->select('usr.*', 'agn.agn_code', 'agn.agn_name', 'ofc.ofc_code', 'ofc.ofc_name', 'role.role_name')
+        ->orderBy('usr.usr_id', 'ASC')
+        ->join('tbldost_agencies AS agn', 'usr.usr_agn_id', '=', 'agn.agn_id')
+        ->join('tbldost_agency_offices AS ofc', 'ofc.ofc_agn_id', '=', 'agn.agn_id')
+        ->join('tbluser_roles AS role', 'role.role_id', '=', 'usr.usr_level')
+        ->get();
+
         return $query;
     }
 
-    // //Get List of ICT Items to be displayed as options
-    // public function getOfficeList()
-    // {
-    //     $office_list = LibraryOffices::orderBy('ofc_name', 'ASC')->get();
+    // //Get List of Offices per Agency
+    public function getOffices($agencyID)
+    {
+        $office_list = LibraryOffices::where('ofc_agn_id', $agencyID)->orderBy('ofc_name', 'ASC')->get();
 
-    //     return response()->json($office_list);
-    // }
+        return response()->json($office_list);
+    }
 
     //Save Agency / Institution record
-    public function saveOffice(Request $request, UserLogsController $log) {
+    public function saveUser(Request $request, UserLogsController $log) {
         try{
             $messages = [
                 'required' => 'This field is required.',
+                'email' => 'This field is required.',
             ];
-            $validator = Validator::make($request->all(), [
-                'ofc_agency' => 'required',
-                'ofc_name' => 'required',
-                'ofc_code' => 'required',
-                'ofc_head_fname' => 'required',
-                'ofc_head_lname' => 'required',
-            ], $messages);
+            // Define common validation rules
+            $commonRules = [
+                'usr_fname' => 'required',
+                'usr_lname' => 'required',
+                'usr_email' => 'required|email',
+                'usr_contact' => 'required',
+                'usr_position' => 'required',
+                'usr_level' => 'required',
+                'usr_agency' => 'required',
+            ];
+
+            // Additional rules for ict_project == 2
+            $additionalRules = $request->usr_level == 4 ? [
+                'usr_office' => 'required',
+            ] : [];
+
+            // Merge common rules and additional rules
+            $rules = array_merge($commonRules, $additionalRules);
+            // Create validator instance
+            $validator = Validator::make($request->all(), $rules, $messages);
     
     
             if ($validator->fails()) {
@@ -50,25 +72,58 @@ class UserAccountController extends Controller
             $data = $request->all();
             if (auth()->user()->usr_id) {
                 //Save or update agency record
-                $action = ($data['ofc_id'] > 0) ? 'Updated Existing Entry ' : 'Added New Entry ';
-                $middle_initial = empty($data['ofc_head_mi']) ? '' : (Str::endsWith($data['ofc_head_mi'], '.') ? $data['ofc_head_mi'] : $data['ofc_head_mi'].'.');
+                $action = ($data['usr_id'] > 0) ? 'Updated Existing User Account: ' : 'Added New User Account: ';
+                $middle_initial = empty($data['usr_mname']) ? '' : (Str::endsWith($data['usr_mname'], '.') ? $data['usr_mname'] : $data['usr_mname'].'.');
                 //Save or update agency record
-                LibraryOffices::updateOrCreate(
-                    ['ofc_id' => $data['ofc_id']],
+                User::updateOrCreate(
+                    ['usr_id' => $data['usr_id']],
                     [
-                        'ofc_agn_id' => $data['ofc_agency'],
-                        'ofc_code' => strtoupper($data['ofc_code']),
-                        'ofc_name' =>  $data['ofc_name'],
-                        'ofc_head_fname' => $data['ofc_head_fname'],
-                        'ofc_head_mi' => $middle_initial,
-                        'ofc_head_lname' => $data['ofc_head_lname'],
-                        'ofc_head_sfx' => $data['ofc_head_sfx'],
-                        'ofc_ofc_id' => $data['ofc_parent'],
+                        'usr_fname' => $data['usr_fname'],
+                        'usr_mname' => $middle_initial,
+                        'usr_lname' =>  $data['usr_lname'],
+                        'usr_sfx' => $data['usr_sfx'],
+                        'usr_level' => $data['usr_level'],
+                        'usr_agn_id' => $data['usr_agency'],
+                        'usr_ofc_id' => $data['usr_office'],
+                        'usr_position' => $data['usr_position'],
+                        'usr_contact' => $data['usr_contact'],
+                        'email' => $data['usr_email'],
+                        //'password' => '',
+                        'usr_active' => 1,
                     ]
                 );
+                //Update Agency Profile for ISP Planner or Agency Focal person
+                $agency = new AgencyProfileModel;
+                if($data['usr_level'] == 2){
+                    AgencyProfileModel::where('agn_id', $data['usr_agn_id'])
+                    ->update(
+                        [
+                            'agn_isp_fname' => $data['usr_fname'],
+                            'agn_isp_mi' => $middle_initial,
+                            'agn_isp_lname' =>  $data['usr_lname'],
+                            'agn_isp_sfx' => $data['usr_sfx'],
+                            'agn_isp_office' => $data['usr_office'],
+                            'agn_isp_position' => $data['usr_position'],
+                            'agn_isp_contact' => $data['usr_contact'],
+                            'agn_isp_email' => $data['usr_email'],
+                        ]
+                    );
+                }else if($data['usr_level'] == 3){
+                    AgencyProfileModel::where('agn_id', $data['usr_agency'])
+                    ->update(
+                        [
+                            'agn_cntct_fname' => $data['usr_fname'],
+                            'agn_cntct_mi' => $middle_initial,
+                            'agn_cntct_lname' =>  $data['usr_lname'],
+                            'agn_cntct_sfx' => $data['usr_sfx'],
+                            'agn_cntct_num' => $data['usr_contact'],
+                            'agn_cntct_email' => $data['usr_email'],
+                        ]
+                    );
+                }
 
                 //Save Logs
-                $log->save_logs($action . $data['ofc_name']);
+                $log->save_logs($action . $data['usr_fname']. ' '. $data['usr_mname']. ' '.$data['usr_lname'].' '.$data['usr_sfx']);
 
                 return response()->json(['status' => 'success', 'data' => null]);
             }
@@ -80,10 +135,10 @@ class UserAccountController extends Controller
         }      
     }
 
-    //Delete office record
-    public function deleteOffice($id){
+    //Delete user account record
+    public function deleteUser($id){
         try{
-            LibraryOffices::where('ofc_id', $id)->delete();
+            User::where('usr_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {

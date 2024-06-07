@@ -19,13 +19,104 @@
                 <div class="m-3 text-gray-700">
                     <form>
                         <div class="border-b border-gray-400"></div>
-                        <div class="mt-6 mx-5">
-                            <input type="hidden" v-model="frmModal.cat_id"/>
-                            <span class="flex flex-row label-text">ICT Item Category</span>
-                            <TextInput id="cat_name" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" placeholder="ICT Equipment, Printing Equipment, etc."
-                                    required v-model="frmModal.cat_name" @input="clearError"/>
-                                <p v-if="errors.cat_name" class="text-red-500 text-sm text-error">{{ errors.cat_name[0] }}</p>
+                        <div class="flex justify-between mt-6 mx-5">
+                            <div class="w-full md:w-3\/6">
+                                <input type="hidden" v-model="frmModal.usr_id"/>
+                                <span class="flex flex-row label-text">Employee Name</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="usr_fname" type="text"
+                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
+                                        v-model="frmModal.usr_fname" @input="clearError('usr_fname')" placeholder="First Name *"/>
+                                </div>
+                                <p v-if="errors.usr_fname" class="text-red-500 text-sm text-error">{{ errors.usr_fname[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="usr_mname" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    v-model="frmModal.usr_mname" placeholder="M.I."/>
+                                </div>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="usr_lname" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    required v-model="frmModal.usr_lname" @input="clearError('usr_lname')" placeholder="Surname *"/>
+                                </div>
+                                <p v-if="errors.usr_lname" class="text-red-500 text-sm text-error">{{ errors.usr_lname[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="usr_sfx" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    v-model="frmModal.usr_sfx" placeholder="Suffix"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between mt-5 mx-5">
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row label-text">Email Address</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="usr_email" type="text"
+                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
+                                        v-model="frmModal.usr_email" @input="validateEmail('usr_email')"/>
+                                </div>
+                                <p v-if="errors.usr_email" class="text-red-500 text-sm text-error">{{ errors.usr_email[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row label-text">Contact Details</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="usr_contact" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    v-model="frmModal.usr_contact" placeholder="Mobile No., Landline No., etc." @input="clearError('usr_contact')"/>
+                                </div>
+                                <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Position</span>
+                            <TextInput id="usr_position" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    required v-model="frmModal.usr_position" @input="clearError('usr_position')"/>
+                                <p v-if="errors.usr_position" class="text-red-500 text-sm text-error">{{ errors.usr_position[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Access Level</span>
+                                <select name="usr_level" id="usr_level" @change="clearError('usr_level')"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.usr_level">
+                                        <option v-if="this.$page.props.auth.user.usr_level === 1" value="1">
+                                            ISSP Secretariat
+                                        </option>
+                                        <option value="2" v-if="this.$page.props.auth.user.usr_level === 1">
+                                            IS Planner
+                                        </option>
+                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
+                                            Agency Focal Person
+                                        </option>
+                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
+                                            Office Focal Person
+                                        </option>
+                                </select>
+                                <p v-if="errors.usr_level" class="text-red-500 text-sm text-error">{{ errors.usr_level[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Agency</span>
+                            <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_agency" v-model="frmModal.usr_agency" :options="agencyList"
+                                label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="changeAgency"></v-select>
+                                <p v-if="errors.usr_agency" class="text-red-500 text-sm text-error">{{ errors.usr_agency[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Office</span>
+                            <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_office" v-model="frmModal.usr_office" :options="officeList"
+                                label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Office" @update:modelValue="clearError('usr_office')"></v-select> 
+                                <p v-if="errors.usr_office" class="text-red-500 text-sm text-error">{{ errors.usr_office[0] }}</p>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
@@ -92,7 +183,7 @@
                         </td>
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('usr_level')">
+                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('role_name')">
                                     <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
@@ -110,7 +201,17 @@
                         class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
                         @click="edit_data(index)">
                         <td class="border px-4 py-2">
-                             {{ row.usr_fname }}
+                             {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
+                        </td>
+                        <td class="border px-4 py-2">
+                             {{ row.agn_name }} ({{ row.agn_code  }})<br>
+                             {{ row.ofc_name }} ({{ row.ofc_code  }})<br>
+                        </td>
+                        <td class="border px-4 py-2">
+                             {{ row.role_name }}
+                        </td>
+                        <td class="border px-4 py-2">
+                             {{ row.email }}
                         </td>
                     </tr>
                 </tbody>
@@ -118,6 +219,9 @@
         </div>
     </div>
 </template>
+<style>
+@import "vue-select/dist/vue-select.css";
+</style>
 <script>
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -126,6 +230,7 @@ import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
+import VueSelect from "vue-select";
 export default {
     components: {
         InputLabel,
@@ -133,6 +238,7 @@ export default {
         SecondaryButton,
         TextInput,
         Modal,
+        'v-select': VueSelect,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -141,9 +247,20 @@ export default {
     data() {
         return {
             frmModal: {
-                cat_id: 0,
-                cat_name: "",
+                usr_id: 0,
+                usr_level: "",
+                usr_fname: "",
+                usr_mname: "",
+                usr_lname: "",
+                usr_sfx: "",
+                usr_agency: "",
+                usr_office: "",
+                usr_position: "",
+                usr_contact: "",
+                usr_email: "",
             },
+            agencyList: [],
+            officeList: [],
             errors: {},
             editMode: false,
             isOpen: false,
@@ -164,6 +281,11 @@ export default {
                 return this.tableData.filter(row =>
                     row.usr_fname.toLowerCase().includes(searchLower) ||
                     row.usr_lname.toLowerCase().includes(searchLower) ||
+                    row.agn_name.toLowerCase().includes(searchLower) ||
+                    row.agn_code.toLowerCase().includes(searchLower) ||
+                    row.ofc_code.toLowerCase().includes(searchLower) ||
+                    row.ofc_name.toLowerCase().includes(searchLower) ||
+                    row.role_name.toLowerCase().includes(searchLower) ||
                     row.email.toLowerCase().includes(searchLower)
                 );
             }
@@ -183,8 +305,17 @@ export default {
         },
         reset(){
             this.frmModal = {
-                cat_id: 0,
-                cat_name: "",
+                usr_id: 0,
+                usr_level: "",
+                usr_fname: "",
+                usr_mname: "",
+                usr_lname: "",
+                usr_sfx: "",
+                usr_agency: "",
+                usr_office: "",
+                usr_position: "",
+                usr_contact: "",
+                usr_email: "",
             };
             this.errors = {};
             this.editMode = false;
@@ -209,35 +340,123 @@ export default {
         filterTable() {
             this.filteredData;
         },
-        clearError() {
+        clearError(field) {
             // Check if the field is not empty
-            if (this.frmModal.cat_name) {
+            if (this.frmModal[field]) {
                 // Clear error for a specific field
-                this.errors.cat_name = null;
+                this.errors[field] = null;
             } else {
-                // If the field is empty, show the error message again
-                this.errors.cat_name = ['This field is required.'];
+                if(field == 'usr_office'){
+                    //alert(this.frmModal.usr_level);
+                    if(this.frmModal.usr_level == 4){
+                        // If the field is empty, show the error message again
+                        this.errors[field] = ['This field is required.'];
+                    }else{
+                        this.errors[field]  = [''];
+                    }
+                }else{
+                    this.errors[field] = ['This field is required.'];
+                } 
             }
         },
-        
+        validateEmail(field) {
+            if (!this.frmModal[field]) {
+                this.errors[field] = ['This field is required.'];
+            } else {
+                // Clear previous error message
+                this.errors[field] = null;
+                // Validate email format
+                if (!this.isValidEmail(this.frmModal[field])) {
+                    this.errors[field] = ['Please input a valid email address.'];
+                }
+            }
+        },
+        isValidEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
+            return regex.test(email);
+        },
+        changeAgency(value) {
+            if (value !== null && value !== 'null' && value !== '') {
+                this.errors.usr_agency  = [''];
+            }else{
+                this.errors.usr_agency  = ['This field is required.'];
+                 this.frmModal.usr_office = "";
+            }
+            //load offices based on selected Agency
+            this.loadOffices(value);
+        },
         //Get User Accounts List
         async getUserList() {
             await axios
                 .get("/get-users")
                 .then((res) => {
-                    this.tableData = res.data;
+                    const uniqueData = this.makeDataDistinct(res.data);
+                    this.tableData = uniqueData;
                 })
                 .catch();
+        },
+        makeDataDistinct(data) {
+            // Convert the data array to a Map to automatically remove duplicates
+            const uniqueMap = new Map();
+            data.forEach(item => {
+                // Define a unique key based on the combination of properties
+                const key = `${item.usr_fname}_${item.usr_lname}_${item.email}`;
+                // Add the item to the map using the key
+                uniqueMap.set(key, item);
+            });
+
+            // Convert the Map back to an array of objects
+            const uniqueData = Array.from(uniqueMap.values());
+
+            return uniqueData;
         },
         //Edit User Accounts record
         edit_data(index) {
             this.editMode = true;
             const record = this.tableData[index];
             this.frmModal = {
-                cat_id : record.cat_id,
-                cat_name : record.cat_name,
+                usr_id : record.usr_id,
+                usr_fname : record.usr_fname,
+                usr_mname : record.usr_mname,
+                usr_lname : record.usr_lname,
+                usr_sfx : record.usr_sfx,
+                usr_position : record.usr_position,
+                usr_agency : record.usr_agn_id,
+                usr_level : record.usr_level,
+                usr_email : record.email,
+                usr_contact : record.usr_contact,
             };
+            //trigger Office change
+            this.changeAgency(record.usr_agn_id);
+            this.frmModal.usr_office = record.usr_ofc_id,
             this.isOpen = true;
+        },
+        //Load items list
+        async loadAgencies() {
+            try {
+                const response = await fetch("/get-agencies");
+                const agnList = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.agencyList = agnList.map(item => ({
+                    agn_id: item.agn_id,
+                    agn_name: item.agn_name
+                }));
+            }catch (error) {
+                console.error(error);
+            }
+        },
+        async loadOffices(id) {
+            try {
+                const response = await fetch("/get-agency-offices/" + id);
+                const ofcList = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.officeList = ofcList.map(item => ({
+                    ofc_id: item.ofc_id,
+                    ofc_name: item.ofc_name
+                }));
+            } catch (error) {
+                console.error(error);
+            }
         },
         //Save User Account record
         async saveUserAccount() {
@@ -333,6 +552,7 @@ export default {
     },
     mounted(){
         this.getUserList();
+        this.loadAgencies();
     }
 };
 </script>

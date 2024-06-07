@@ -82,7 +82,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_mi" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    v-model="frmModal.agn_head_mi" placeholder="Middle Initial"/>
+                                    v-model="frmModal.agn_head_mi" placeholder="M.I."/>
                                 </div>
                             </div>
                             <div class="w-16"></div>

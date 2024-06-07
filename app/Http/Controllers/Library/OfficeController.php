@@ -50,7 +50,7 @@ class OfficeController extends Controller
             $data = $request->all();
             if (auth()->user()->usr_id) {
                 //Save or update agency record
-                $action = ($data['ofc_id'] > 0) ? 'Updated Existing Entry ' : 'Added New Entry ';
+                $action = ($data['ofc_id'] > 0) ? 'Updated Existing Office Entry: ' : 'Added New Office Entry: ';
                 $middle_initial = empty($data['ofc_head_mi']) ? '' : (Str::endsWith($data['ofc_head_mi'], '.') ? $data['ofc_head_mi'] : $data['ofc_head_mi'].'.');
                 //Save or update agency record
                 LibraryOffices::updateOrCreate(

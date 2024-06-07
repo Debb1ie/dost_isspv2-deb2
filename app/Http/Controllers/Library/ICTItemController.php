@@ -39,7 +39,7 @@ class ICTItemController extends Controller
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
-                $action = ($data['itm_id'] > 0) ? 'Updated Existing Entry ' : 'Added New Entry ';
+                $action = ($data['itm_id'] > 0) ? 'Updated Existing ICT Item Entry: ' : 'Added New ICT Item Entry: ';
                 //Save or update agency record
                 LibraryObjectItems::updateOrCreate(
                     ['itm_id' => $data['itm_id']],
