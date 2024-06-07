@@ -317,6 +317,37 @@
                                                         </template>
                                                     </template>
                                                 </template>
+                                                <!-- Display CO total     -->
+                                                <template v-if="res_co_total.length > 0">
+                                                    <tr>
+                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total CO</td>
+                                                        <td v-for="(row, index) in res_co_total" :key="index"
+                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        ₱ {{  formatAmount(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <!-- Display MOOE total     -->
+                                                <template v-if="res_mooe_total.length > 0">
+                                                    <tr>
+                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total MOOE</td>
+                                                        <td v-for="(row, index) in res_mooe_total" :key="index"
+                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        ₱ {{  formatAmount(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <!-- Display grand total     -->
+                                                <template v-if="res_grand_total.length > 0">
+                                                    <tr>
+                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">Total</td>
+                                                        <td v-for="(row, index) in res_grand_total" :key="index"
+                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        ₱ {{  formatAmount(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            
                                         </tbody>
 
                                     </table>
@@ -538,7 +569,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import { reactive, ref } from "vue";
+import { reactive, ref, toHandlers } from "vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
@@ -599,8 +630,9 @@ export default {
         resources: [],
         res_years: 3,
         resources_units: [],
-        all_resources: [],
-        resourcesContent: "",
+        res_co_total: [],
+        res_mooe_total: [],
+        res_grand_total: [],
 
         //Modal and validations
         isOpen: false,
@@ -867,6 +899,9 @@ export default {
         this.isOpen_rr = false;
         this.editMode = false;
         this.resources = [];
+        this.res_co_total = [];
+        this.res_mooe_total = [];
+        this.res_grand_total = [];
     },
     closeModal_add_rr() {
         this.isOpen_add_rr = false;
@@ -1127,10 +1162,18 @@ export default {
 
     
     formatAmount(item, field) {
-        const value = parseFloat(item[field].replace(/,/g, ''));
-        const roundedValue = value.toFixed(2);
-        const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        item[field] = formattedValue;
+
+        if(!item[field]){
+            const value = parseFloat(item.replace(/,/g, ''));
+            const roundedValue = value.toFixed(2);
+            const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return formattedValue;
+        }else{
+            const value = parseFloat(item[field].replace(/,/g, ''));
+            const roundedValue = value.toFixed(2);
+            const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            item[field] = formattedValue;
+        }
     },
 
     //Save resource requirements
@@ -1209,7 +1252,6 @@ export default {
         .get("/get-project-resources/" +  proj_id)
         .then((res) => {
             this.resources = res.data;
-            console.log(res);
             if(res.data.length == 0){
                 this.res_years = 0;
             }else{
@@ -1222,6 +1264,21 @@ export default {
                         });
                     });
                 });
+
+                axios
+                .get("/get-ict-total/" +  proj_id)
+                .then((res) => {
+
+                    this.res_co_total = res.data['co'];
+                    this.res_mooe_total = res.data['mooe'];
+                    this.res_grand_total = res.data['gtotal'];
+                   
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
+
+
             } 
         })
         .catch((error) => {
