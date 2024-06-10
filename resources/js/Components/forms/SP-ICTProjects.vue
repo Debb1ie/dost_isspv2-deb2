@@ -440,11 +440,10 @@
                                         </div>
                                         <!-- cost -->
                                         <div class="flex-grow">
-                                            <span class="flex flex-row label-text mb-1">Cost
-                                            &nbsp;<span class="text-red-500">*</span></span>
+                                            <span class="flex flex-row label-text mb-1">Cost</span>
                                             <TextInput v-model="item.rr_prop_cost"
-                                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                                placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `units.${index}.rr_prop_cost`, 'rr_prop_cost','frm')" />
+                                                class="focus:outline-none focus:ring-0 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gray-200 block w-full rounded-md" 
+                                                placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `units.${index}.rr_prop_cost`, 'rr_prop_cost','frm')" readonly/>
                                                 <!-- @blur="formatAmount(item, 'rr_prop_cost')" -->
                                             <p v-if="errors_rr[`units.${index}.rr_prop_cost`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_rr[`units.${index}.rr_prop_cost`][0] }} </p>
@@ -601,12 +600,6 @@ export default {
         ict_proj_name_rr: "",
         ict_proj_name_pmf: "",
         ict_proj_id: 0,
-        ict_start_year: null,
-        ict_end_year: null,
-        year: null,
-        minDate: null,
-        maxDate: null,
-        ict_item_name: "",
 
         frmModICT: {
           ict_proj_id: 0,
@@ -633,6 +626,13 @@ export default {
         res_co_total: [],
         res_mooe_total: [],
         res_grand_total: [],
+        ict_start_year: null,
+        ict_end_year: null,
+        year: null,
+        minDate: null,
+        maxDate: null,
+        ict_item_name: "",
+        ict_item_cost: "0.00",
 
         //Modal and validations
         isOpen: false,
@@ -798,7 +798,7 @@ export default {
 
         if(this.year != null && this.year < this.ict_end_year){  
             this.year++;
-            this.units.push({ rr_prop_time: "", rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost: "0.00"});
+            this.units.push({ rr_prop_time: "", rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost:  this.ict_item_cost});
         }
     },
     removeRow: function(index, use_time, type) {
@@ -906,6 +906,14 @@ export default {
     closeModal_add_rr() {
         this.isOpen_add_rr = false;
         this.editMode = false;
+        //reset add resource requirements modal form
+        this.year = null;
+        this.units.splice(0); // Clear existing data
+        this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.ict_item_cost}]);
+        this.frmResReq.rr_ict_item = null;
+        this.frmResReq.rr_allot_class = null;
+        this.frmResReq.rr_office = null;
+        this.ict_item_cost = "0.00";
     },
     closeModal_pmf() {
       this.isOpen_pmf = false;
@@ -1139,6 +1147,7 @@ export default {
 
                 if(id == "rr_ict_item"){
                     this.ict_item_name = value.label;
+                    this.getItemCost(value.value);
                 }
             }else{
                 this.errors_rr[id] = ['This field is required.'];
@@ -1159,8 +1168,6 @@ export default {
             // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
         }
     },
-
-    
     formatAmount(item, field) {
 
         if(!item[field]){
@@ -1176,6 +1183,21 @@ export default {
         }
     },
 
+    //Get ICT equipment cost
+    async getItemCost(id){
+        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
+        await axios
+        .get("/get-item-cost/" + id)
+        .then((res) => {
+            this.ict_item_cost = res.data;;
+            this.units.forEach((unit, index) => {
+                this.units[index].rr_prop_cost = res.data;
+            });
+        })
+        .catch((error) => {
+            console.error('Error fetching IS data:', error);
+        });
+    },
     //Save resource requirements
     async saveResourceRequirements() {
         try {
@@ -1226,12 +1248,6 @@ export default {
                 }).then(() => {
                     this.closeModal_add_rr();
                     this.getResourceRequirements(this.ict_proj_id);
-                    this.year = null;
-                    this.units.splice(0); // Clear existing data
-                    this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
-                    this.frmResReq.rr_ict_item = null;
-                    this.frmResReq.rr_allot_class = null;
-                    this.frmResReq.rr_office = null;
                 });
             }
         } catch (error) {
@@ -1315,6 +1331,7 @@ export default {
         }
         },
     },
+
     watch: {
         filteredDataComp(newVal) {
             this.filteredDataProj = newVal;

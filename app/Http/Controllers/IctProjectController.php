@@ -291,4 +291,10 @@ class IctProjectController extends Controller
         $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
         return response()->json($offices);
     }
+
+    //Get item cost
+    public function getItemCost(int $id){
+        $cost = LibraryICTItemsModel::where('itm_id',$id)->first('itm_cost')->itm_cost;
+        return response()->json($cost);
+    }
 }

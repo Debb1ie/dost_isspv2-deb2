@@ -96,6 +96,7 @@ Route::middleware([
         Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
         Route::get('/get-agency-offices', [IctProjectController::class, 'getAgencyOffices']);
         Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
+        Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
 
         // Manage Infrastructure Inventory
 

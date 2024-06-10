@@ -23437,12 +23437,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       ict_proj_name_rr: "",
       ict_proj_name_pmf: "",
       ict_proj_id: 0,
-      ict_start_year: null,
-      ict_end_year: null,
-      year: null,
-      minDate: null,
-      maxDate: null,
-      ict_item_name: "",
       frmModICT: {
         ict_proj_id: 0,
         ict_proj_name: "",
@@ -23466,6 +23460,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       res_co_total: [],
       res_mooe_total: [],
       res_grand_total: [],
+      ict_start_year: null,
+      ict_end_year: null,
+      year: null,
+      minDate: null,
+      maxDate: null,
+      ict_item_name: "",
+      ict_item_cost: "0.00",
       //Modal and validations
       isOpen: false,
       isOpen_rr: false,
@@ -23680,7 +23681,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           rr_prop_time: "",
           rr_prop_year: this.year,
           rr_prop_unit: "",
-          rr_prop_cost: "0.00"
+          rr_prop_cost: this.ict_item_cost
         });
       }
     },
@@ -23793,6 +23794,19 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     closeModal_add_rr: function closeModal_add_rr() {
       this.isOpen_add_rr = false;
       this.editMode = false;
+      //reset add resource requirements modal form
+      this.year = null;
+      this.units.splice(0); // Clear existing data
+      this.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
+        rr_prop_time: "",
+        rr_prop_year: this.ict_start_year,
+        rr_prop_unit: "",
+        rr_prop_cost: this.ict_item_cost
+      }]);
+      this.frmResReq.rr_ict_item = null;
+      this.frmResReq.rr_allot_class = null;
+      this.frmResReq.rr_office = null;
+      this.ict_item_cost = "0.00";
     },
     closeModal_pmf: function closeModal_pmf() {
       this.isOpen_pmf = false;
@@ -24071,6 +24085,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         this.errors_rr[id] = [''];
         if (id == "rr_ict_item") {
           this.ict_item_name = value.label;
+          this.getItemCost(value.value);
         }
       } else {
         this.errors_rr[id] = ['This field is required.'];
@@ -24110,44 +24125,69 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         item[field] = _formattedValue;
       }
     },
-    //Save resource requirements
-    saveResourceRequirements: function saveResourceRequirements() {
+    //Get ICT equipment cost
+    getItemCost: function getItemCost(id) {
       var _this12 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
-        var _this12$frmResReq$rr_, formData, response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
-              _context5.prev = 0;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this12.csrfToken;
+              _context5.next = 3;
+              return axios.get("/get-item-cost/" + id).then(function (res) {
+                _this12.ict_item_cost = res.data;
+                ;
+                _this12.units.forEach(function (unit, index) {
+                  _this12.units[index].rr_prop_cost = res.data;
+                });
+              })["catch"](function (error) {
+                console.error('Error fetching IS data:', error);
+              });
+            case 3:
+            case "end":
+              return _context5.stop();
+          }
+        }, _callee5);
+      }))();
+    },
+    //Save resource requirements
+    saveResourceRequirements: function saveResourceRequirements() {
+      var _this13 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+        var _this13$frmResReq$rr_, formData, response;
+        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
+          while (1) switch (_context6.prev = _context6.next) {
+            case 0:
+              _context6.prev = 0;
               formData = new FormData(); // Append units data
-              _this12.units.forEach(function (unitsItem, index) {
+              _this13.units.forEach(function (unitsItem, index) {
                 for (var key in unitsItem) {
                   if (unitsItem.hasOwnProperty(key)) {
                     formData.append("units[".concat(index, "][").concat(key, "]"), unitsItem[key]);
                   }
                 }
               });
-              formData.append('rr_id', (_this12$frmResReq$rr_ = _this12.frmResReq.rr_id) !== null && _this12$frmResReq$rr_ !== void 0 ? _this12$frmResReq$rr_ : 0);
-              formData.append('rr_proj_id', _this12.ict_proj_id);
-              formData.append('rr_proj_cat', _this12.ict_project);
-              formData.append('rr_item_name', _this12.ict_item_name);
-              if (_this12.frmResReq.rr_ict_item) {
-                formData.append('rr_ict_item', _this12.frmResReq.rr_ict_item.value);
+              formData.append('rr_id', (_this13$frmResReq$rr_ = _this13.frmResReq.rr_id) !== null && _this13$frmResReq$rr_ !== void 0 ? _this13$frmResReq$rr_ : 0);
+              formData.append('rr_proj_id', _this13.ict_proj_id);
+              formData.append('rr_proj_cat', _this13.ict_project);
+              formData.append('rr_item_name', _this13.ict_item_name);
+              if (_this13.frmResReq.rr_ict_item) {
+                formData.append('rr_ict_item', _this13.frmResReq.rr_ict_item.value);
               }
-              if (_this12.frmResReq.rr_allot_class) {
-                formData.append('rr_allot_class', _this12.frmResReq.rr_allot_class.value);
+              if (_this13.frmResReq.rr_allot_class) {
+                formData.append('rr_allot_class', _this13.frmResReq.rr_allot_class.value);
               }
-              if (_this12.frmResReq.rr_office) {
-                formData.append('rr_office', _this12.frmResReq.rr_office.value);
+              if (_this13.frmResReq.rr_office) {
+                formData.append('rr_office', _this13.frmResReq.rr_office.value);
               }
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this12.csrfToken;
-              _context5.next = 13;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.csrfToken;
+              _context6.next = 13;
               return axios.post('/store-resource-req', formData);
             case 13:
-              response = _context5.sent;
+              response = _context6.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this12.errors_rr = response.data.errors;
+                _this13.errors_rr = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -24162,53 +24202,42 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   title: 'Resource Requirements successfully saved .',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this12.closeModal_add_rr();
-                  _this12.getResourceRequirements(_this12.ict_proj_id);
-                  _this12.year = null;
-                  _this12.units.splice(0); // Clear existing data
-                  _this12.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
-                    rr_prop_time: "",
-                    rr_prop_year: _this12.ict_start_year,
-                    rr_prop_unit: "",
-                    rr_prop_cost: "0.00"
-                  }]);
-                  _this12.frmResReq.rr_ict_item = null;
-                  _this12.frmResReq.rr_allot_class = null;
-                  _this12.frmResReq.rr_office = null;
+                  _this13.closeModal_add_rr();
+                  _this13.getResourceRequirements(_this13.ict_proj_id);
                 });
               }
-              _context5.next = 21;
+              _context6.next = 21;
               break;
             case 17:
-              _context5.prev = 17;
-              _context5.t0 = _context5["catch"](0);
+              _context6.prev = 17;
+              _context6.t0 = _context6["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context5.t0);
+              console.error('There was a problem with the fetch operation:', _context6.t0);
             case 21:
             case "end":
-              return _context5.stop();
+              return _context6.stop();
           }
-        }, _callee5, null, [[0, 17]]);
+        }, _callee6, null, [[0, 17]]);
       }))();
     },
     //Ger resource requirements
     getResourceRequirements: function getResourceRequirements(proj_id) {
-      var _this13 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
-        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
-          while (1) switch (_context6.prev = _context6.next) {
+      var _this14 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
+        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
+          while (1) switch (_context7.prev = _context7.next) {
             case 0:
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.csrfToken;
-              _context6.next = 3;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this14.csrfToken;
+              _context7.next = 3;
               return axios.get("/get-project-resources/" + proj_id).then(function (res) {
-                _this13.resources = res.data;
+                _this14.resources = res.data;
                 if (res.data.length == 0) {
-                  _this13.res_years = 0;
+                  _this14.res_years = 0;
                 } else {
                   Object.entries(res.data).forEach(function (_ref3) {
                     var _ref4 = _slicedToArray(_ref3, 2),
@@ -24223,15 +24252,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                           item = _ref8[0],
                           office = _ref8[1];
                         office.forEach(function (row, index) {
-                          _this13.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                          _this14.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                         });
                       });
                     });
                   });
                   axios.get("/get-ict-total/" + proj_id).then(function (res) {
-                    _this13.res_co_total = res.data['co'];
-                    _this13.res_mooe_total = res.data['mooe'];
-                    _this13.res_grand_total = res.data['gtotal'];
+                    _this14.res_co_total = res.data['co'];
+                    _this14.res_mooe_total = res.data['mooe'];
+                    _this14.res_grand_total = res.data['gtotal'];
                   })["catch"](function (error) {
                     console.error('Error fetching IS data:', error);
                   });
@@ -24241,22 +24270,22 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               });
             case 3:
             case "end":
-              return _context6.stop();
+              return _context7.stop();
           }
-        }, _callee6);
+        }, _callee7);
       }))();
     },
     //Update ICT project Rank
     updateProjRank: function updateProjRank() {
-      var _this14 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
+      var _this15 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
         var tableRowValues, formData, response, msg, currentDateTime;
-        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
-          while (1) switch (_context7.prev = _context7.next) {
+        return _regeneratorRuntime().wrap(function _callee8$(_context8) {
+          while (1) switch (_context8.prev = _context8.next) {
             case 0:
-              _context7.prev = 0;
+              _context8.prev = 0;
               //get table rows from ICT Projects
-              tableRowValues = _this14.filteredDataProj.map(function (row, index) {
+              tableRowValues = _this15.filteredDataProj.map(function (row, index) {
                 return {
                   ranking: index + 1,
                   prj_id: row.prj_id
@@ -24265,33 +24294,33 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               formData = new FormData();
               formData.append('type', 'ict_project');
               formData.append('tableDataProj', JSON.stringify(tableRowValues));
-              _context7.next = 7;
+              _context8.next = 7;
               return axios.post('/update-rank', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data'
                 }
               });
             case 7:
-              response = _context7.sent;
+              response = _context8.sent;
               if (response.data.status === 'success') {
                 msg = document.getElementById('msg-rank');
-                currentDateTime = _this14.getCurrentDateTime();
+                currentDateTime = _this15.getCurrentDateTime();
                 msg.innerText = "***Successfully updated Ranking as of: ".concat(currentDateTime, "***");
                 msg.style.display = 'block'; // Ensure the message is visible
-                _this14.getICTProjects();
-                _this14.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+                _this15.getICTProjects();
+                _this15.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
               }
-              _context7.next = 14;
+              _context8.next = 14;
               break;
             case 11:
-              _context7.prev = 11;
-              _context7.t0 = _context7["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context7.t0);
+              _context8.prev = 11;
+              _context8.t0 = _context8["catch"](0);
+              console.error('There was a problem with the fetch operation:', _context8.t0);
             case 14:
             case "end":
-              return _context7.stop();
+              return _context8.stop();
           }
-        }, _callee7, null, [[0, 11]]);
+        }, _callee8, null, [[0, 11]]);
       }))();
     }
   },
@@ -41385,9 +41414,7 @@ var _hoisted_133 = {
 };
 var _hoisted_134 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text mb-1"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cost  "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "text-red-500"
-}, "*")], -1 /* HOISTED */);
+}, "Cost", -1 /* HOISTED */);
 var _hoisted_135 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
@@ -41924,11 +41951,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_cost = $event;
           },
-          "class": "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md",
+          "class": "focus:outline-none focus:ring-0 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gray-200 block w-full rounded-md",
           placeholder: "Amount in Peso (₱)",
           onInput: function onInput($event) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
-          }
+          },
+          readonly: ""
         }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors_rr["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_135, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_136, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": "mt-4 text-xl cursor-pointer",
