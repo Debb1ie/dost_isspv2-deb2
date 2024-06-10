@@ -257,6 +257,39 @@ class IctProjectController extends Controller
         return response()->json($nestedArray);
     }
 
+    //Get resource requirements total
+    public function getICTtotal(int $id){
+
+    
+        $coTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->where('ict_prj_id', $id)
+        ->where('ict_aclass', 1)
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get();
+
+        
+        $mooeTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->where('ict_prj_id', $id)
+        ->where('ict_aclass', 2)
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get();
+
+        $grandTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->where('ict_prj_id', $id)
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get();
+
+      
+        return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
+
+    }
+
     //Get project proposed units deployed per year
     public function getProjectResourcesUnits(int $id){
         $units = EquipmentDistributionModel::where('dst_ict_id', $id)->orderBy('dst_year', 'asc')->get();

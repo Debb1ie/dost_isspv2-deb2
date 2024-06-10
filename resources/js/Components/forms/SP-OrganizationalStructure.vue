@@ -789,7 +789,7 @@ export default {
                         }
                     }
                 });
-                if (typeof this.major_final_output === 'object' && this.major_final_output !== null && this.major_final_output !== 'null') {
+                if (typeof this.major_final_output === 'object' || this.major_final_output !== null || this.major_final_output !== 'null' || this.major_final_output !== 'undefined') {
                     // Extract the relevant property from the object (e.g., id)
                     this.major_final_output = this.major_final_output.mfo_desc; 
                 }else{
@@ -828,7 +828,7 @@ export default {
                         title: 'Strategic Concerns for ICT Use added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        //window.location.reload();
+                        this.loadMFOs();
                         this.getStrategicConcerns();
                         this.closeModal();
                     });
@@ -1015,9 +1015,17 @@ export default {
         edit_strat_con: function (mfo_id, mfo_desc, ops_id, ops_desc) {
             this.mfo_id = mfo_id;
             this.ops_id = ops_id;
-            this.major_final_output = mfo_desc;
+            //this.major_final_output = mfo_desc;
             this.critical_mngt = ops_desc;
             this.editMode = true;
+            
+            // Ensure that the selected itm_unit value is correctly set in the <v-select> component
+            // Find the index of the selected itm_unit in unitsArray
+            const unitIndex = this.MFOsArray.findIndex(mfo => mfo.mfo_desc === mfo_desc);
+            // If the selected itm_unit is found, set it as the selected value in frmModal
+            if (unitIndex !== -1) {
+                this.major_final_output = this.MFOsArray[unitIndex];
+            }
             this.openModal();
             this.getICTUses(ops_id);
         },

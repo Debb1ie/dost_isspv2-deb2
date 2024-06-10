@@ -103,7 +103,7 @@ Route::middleware([
         Route::get('/get-project-resources/{id}', [IctProjectController::class, 'getProjectResources']);
         Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
         Route::get('/get-agency-offices', [IctProjectController::class, 'getAgencyOffices']);
-        Route::get('/get-ict-total/{allot_class}', [IctProjectController::class, 'getICTtotal']);
+        Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
 
         //Manage Resource Requirements
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
