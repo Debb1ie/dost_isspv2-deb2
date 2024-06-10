@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers\Library;
+
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use App\Http\Controllers\Controller;
+use App\Models\LibraryOffices;
+use App\Http\Controllers\UserLogsController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+
+class OfficeController extends Controller
+{
+    //Get List of Agencies / Institutions
+    public function getOffice()
+    {
+        $query = LibraryOffices::orderBy('ofc_name', 'ASC')->get();
+        return $query;
+    }
+
+    //Get List of ICT Items to be displayed as options
+    public function getOfficeList()
+    {
+        $office_list = LibraryOffices::orderBy('ofc_name', 'ASC')->get();
+
+        return response()->json($office_list);
+    }
+
+    //Save Agency / Institution record
+    public function saveOffice(Request $request, UserLogsController $log) {
+        try{
+            $messages = [
+                'required' => 'This field is required.',
+            ];
+            $validator = Validator::make($request->all(), [
+                'ofc_agency' => 'required',
+                'ofc_name' => 'required',
+                'ofc_code' => 'required',
+                'ofc_head_fname' => 'required',
+                'ofc_head_lname' => 'required',
+            ], $messages);
+    
+    
+            if ($validator->fails()) {
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
+            // Access request data
+            $data = $request->all();
+            if (auth()->user()->usr_id) {
+                //Save or update agency record
+                $action = ($data['ofc_id'] > 0) ? 'Updated Existing Office Entry: ' : 'Added New Office Entry: ';
+                $middle_initial = empty($data['ofc_head_mi']) ? '' : (Str::endsWith($data['ofc_head_mi'], '.') ? $data['ofc_head_mi'] : $data['ofc_head_mi'].'.');
+                //Save or update agency record
+                LibraryOffices::updateOrCreate(
+                    ['ofc_id' => $data['ofc_id']],
+                    [
+                        'ofc_agn_id' => $data['ofc_agency'],
+                        'ofc_code' => strtoupper($data['ofc_code']),
+                        'ofc_name' =>  $data['ofc_name'],
+                        'ofc_head_fname' => $data['ofc_head_fname'],
+                        'ofc_head_mi' => $middle_initial,
+                        'ofc_head_lname' => $data['ofc_head_lname'],
+                        'ofc_head_sfx' => $data['ofc_head_sfx'],
+                        'ofc_ofc_id' => $data['ofc_parent'],
+                    ]
+                );
+
+                //Save Logs
+                $log->save_logs($action . $data['ofc_name']);
+
+                return response()->json(['status' => 'success', 'data' => null]);
+            }
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }      
+    }
+
+    //Delete office record
+    public function deleteOffice($id){
+        try{
+            LibraryOffices::where('ofc_id', $id)->delete();
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
+}

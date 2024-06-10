@@ -21,7 +21,7 @@
                 </select> -->
                 <YearRange @input="handleCycleYear"></YearRange>
             </div>
-            <div v-if="this.$page.props.auth.user.usr_level == 0">
+            <div v-if="this.$page.props.auth.user.usr_level == 1">
                 <select for="agency" name="agency" id="agency"
                     class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong">
                     <option value="" selected>All Agencies</option>
@@ -124,13 +124,12 @@ export default {
                     label: "Report",
                     icon: "fa-solid fa-file-lines",
                     link: "/report",
-                    
                 },
             ],
         };
     },
     created: function () {
-        if (this.$page.props.auth.user.usr_level === 0) {
+        if (this.$page.props.auth.user.usr_level === 1) {
             this.sidebarLinks.push({
                 label: "Library",
                 icon: "fa-solid fa-book",

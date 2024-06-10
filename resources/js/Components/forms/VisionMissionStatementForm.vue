@@ -126,6 +126,9 @@ export default {
     },
 
     methods: {
+        getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
         handleFileSelected(file) {
             this.file_fic = file; // Store the selected file in the parent component
         },
@@ -139,7 +142,11 @@ export default {
                     formData.append(key, this.form[key]);  
                 }
                 formData.append('file_func_chart', this.file_fic === undefined || this.file_fic === null || this.file_fic === '' ? '' : this.file_fic);
-                const response = await axios.post('/store-vision-mission', formData);
+                const response = await axios.post('/store-vision-mission', formData, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
                 console.log(response.data);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors

@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers\Library;
+
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use App\Http\Controllers\Controller;
+use App\Models\LibraryObjectItems;
+use App\Models\LibraryICTCategory;
+use App\Http\Controllers\UserLogsController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
+class ICTItemController extends Controller
+{
+    //Get List of ICT Object Items
+    public function getItems()
+    {
+        $query = LibraryObjectItems::orderBy('itm_name', 'ASC')->get();
+        return $query;
+    }
+
+    //Save ICT Item record
+    public function saveItem(Request $request, UserLogsController $log) {
+        try{
+            $messages = [
+                'required' => 'This field is required.',
+            ];
+            $validator = Validator::make($request->all(), [
+                'itm_category' => 'required',
+                'itm_name' => 'required',
+                'itm_cost' => 'required',
+                'itm_unit' => 'required',
+            ], $messages);
+    
+            if ($validator->fails()) {
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
+            // Access request data
+            $data = $request->all();
+            if (auth()->user()->usr_id) {
+                $action = ($data['itm_id'] > 0) ? 'Updated Existing ICT Item Entry: ' : 'Added New ICT Item Entry: ';
+                //Save or update agency record
+                LibraryObjectItems::updateOrCreate(
+                    ['itm_id' => $data['itm_id']],
+                    [
+                        'itm_name' => $data['itm_name'],
+                        'itm_desc' => $data['itm_desc'],
+                        'itm_cost' =>  str_replace(',', '', $data['itm_cost']),
+                        'itm_cost_date' => date('Y-m-d'),
+                        'itm_unit' => strtolower($data['itm_unit']),
+                        'itm_cat_id' => $data['itm_category'],
+                        'itm_itm_id' => $data['itm_parent'],
+                    ]
+                );
+
+                //Save Logs
+                $log->save_logs($action . $data['itm_name']);
+
+                return response()->json(['status' => 'success', 'data' => null]);
+            }
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }      
+    }
+
+    public function getItemCategories(){
+        //Get list of Item Categories
+        $cat_list = LibraryICTCategory::orderBy('cat_name', 'ASC')->get();
+
+        return response()->json($cat_list);
+    }
+
+    //Get List of ICT Items to be displayed as options
+    public function getItemList()
+    {
+        $item_list = LibraryObjectItems::orderBy('itm_name', 'ASC')->get();
+
+        return response()->json($item_list);
+    }
+
+    //Delete Records
+    public function deleteItem($id){
+        try{
+            LibraryObjectItems::where('itm_id', $id)->delete();
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
+}

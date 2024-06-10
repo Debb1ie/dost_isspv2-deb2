@@ -11,11 +11,12 @@ use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\LibraryOffices;
+use App\Http\Controllers\UserLogsController;
 
 class IctProjectController extends Controller
 { 
     # Save ICT Project Entries
-    public function saveICTProject(Request $request)
+    public function saveICTProject(Request $request, UserLogsController $log)
     {
         $messages = [
             'required' => 'This field is required.',
@@ -54,7 +55,9 @@ class IctProjectController extends Controller
         // Access request data
         $data = $request->all();
         $deliverable = isset($data['ict_deliverables']) && !preg_match('/^\s*•\s*$/', $data['ict_deliverables']) ? $data['ict_deliverables'] : '';
+        
         if (auth()->user()->usr_id) {
+            $action = ($data['ict_proj_id'] > 0) ? 'Updated Existing ICT Project Entry: ' : 'Addew New Proposed ICT Project Entry: ';
             $ict_project = ICTProjectsModel::updateOrCreate(
                 ['prj_id' => $data['ict_proj_id']],
                 [
@@ -69,6 +72,10 @@ class IctProjectController extends Controller
                     'prj_implmnt_agncy' => '',
                 ]
             );
+            if($data['ict_proj_id'] == 0){
+                $poict_projectst->prj_rank = 0;
+                $ict_project->save;
+            }
             //Update Lead agencies for Cross agenc ICT Project
             if($data['ict_project'] == 2){
                 ICTProjectsModel::where('prj_id', '=', $ict_project->prj_id)
@@ -79,6 +86,9 @@ class IctProjectController extends Controller
                     ]
                 );
             }
+
+            //Save Logs
+            $log->save_logs($action. $data['ict_proj_name']);
         }
     }
 
@@ -123,7 +133,7 @@ class IctProjectController extends Controller
                 // DatabaseRequiredModel::where('db_id', $id)->delete();
             }
     
-            return response()->json(['status' => 'success', 'data' => null]);
+            return response()->json(['success' => true]);
         }catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();
@@ -206,7 +216,12 @@ class IctProjectController extends Controller
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
-        ->where('ict_prj_id', $id)->orderBy('ict_aclass', 'asc')->get();
+        ->where('ict_prj_id', $id)
+        ->orderBy('ict_aclass', 'asc')
+        ->orderBy('cat_name', 'asc')
+        ->orderBy('itm_name', 'asc')
+        ->orderBy('ofc_name', 'asc')
+        ->get();
 
         $nestedArray = [];
 

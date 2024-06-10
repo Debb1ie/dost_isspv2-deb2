@@ -336,31 +336,10 @@ export default {
             positionApiArray: [],
         };
     },
-
-    // setup() { or data() & methods()
-    //     const services = reactive([
-    //         {
-    //             status: "",
-    //             calendar: "",
-
-    //         },
-    //     ]);
-
-    //     const addRow = () => {
-    //         services.push({ status: "", calendar: "" });
-    //     };
-    //     const removeRow = (index) => {
-    //         if (services.length > 1) {
-    //             services.splice(index, 1);
-    //         }
-    //     };
-    //     return {
-    //         services,
-    //         addRow,
-    //         removeRow,
-    //     };
-    // },
     methods: {
+        getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
         handleFileSelected(file) {
             this.file_oc = file; // Store the selected file in the parent component
         },
@@ -424,7 +403,8 @@ export default {
                 formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
                 const response = await axios.post('/store-agency-profile', formData, {
                     headers: {
-                        'Content-Type': 'multipart/form-data'
+                        'Content-Type': 'multipart/form-data',
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
                 console.log(response.data);
@@ -442,7 +422,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved Agency Profile.',
+                        title: 'Agency Profile added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         window.location.reload();

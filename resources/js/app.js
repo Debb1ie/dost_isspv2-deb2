@@ -79,7 +79,11 @@ import {
     faCartFlatbed,
     faCodeBranch,
     faEnvelope,
-    faLock
+    faLock,
+    faPesoSign,
+    faSquareCaretDown,
+    faUserGear,
+    faTv
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
@@ -149,7 +153,11 @@ library.add(
     faCartFlatbed,
     faCodeBranch,
     faEnvelope,
-    faLock
+    faLock,
+    faPesoSign,
+    faSquareCaretDown,
+    faUserGear,
+    faTv
 );
 
 const appName =

@@ -31,14 +31,18 @@ class User extends Authenticatable
         'usr_fname',
         'usr_lname',
         'usr_mname',
+        'usr_sfx',
         'usr_agn_id',
+        'usr_ofc_id',
         'usr_position',
         'usr_contact',
         'email',
         'password',
         'usr_photo',
+        'usr_active',
         'isEncoder',
         'isApprover',
+        'remember_token',
     ];
 
     /**
