@@ -325,12 +325,15 @@ class IctProjectController extends Controller
         return response()->json(['item'=>$item, 'units'=>$units]);
     }
 
-    //Delete ict unit by project id and year
-    public function deleteICTUnit(int $id, string $year){
+    //Delete resource requirement
+    public function destroyResourceReq(int $id){
         try {
 
-            $unit = EquipmentDistributionModel::where(['dst_ict_id' => $id, 'dst_year' => $year]); // Assuming you have a model named Ictunit
-            $unit->delete();
+            $resource = ICTEquipmentServices::where('ict_id', $id);
+            $resource->delete();
+
+            $units = EquipmentDistributionModel::where('dst_ict_id', $id);
+            $units->delete();
             
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {

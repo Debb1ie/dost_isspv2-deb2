@@ -24204,20 +24204,47 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         item[field] = _formattedValue;
       }
     },
+    //Delete resource requirement
+    delResReq: function delResReq() {
+      var _this12 = this;
+      sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+        title: "Are you sure you want to delete this record?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#ea0606",
+        cancelButtonColor: "#8392ab",
+        confirmButtonText: "Delete",
+        cancelButtonText: "Cancel",
+        reverseButtons: true,
+        focusCancel: true
+      }).then(function (result) {
+        if (result.isConfirmed == true) {
+          try {
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = _this12.getCSRFToken();
+            var response = axios["delete"]('/delete-resource-requirement/' + _this12.frmResReq.rr_id);
+            _this12.closeModal_add_rr();
+            _this12.getResourceRequirements(_this12.ict_proj_id);
+            console.log('Item deleted:', response.data);
+          } catch (error) {
+            console.error('Error deleting item:', error);
+          }
+        }
+      });
+    },
     //Get ICT equipment cost
     getItemCost: function getItemCost(id) {
-      var _this12 = this;
+      var _this13 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this12.getCSRFToken();
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
               _context5.next = 3;
               return axios.get("/get-item-cost/" + id).then(function (res) {
-                _this12.ict_item_cost = res.data;
+                _this13.ict_item_cost = res.data;
                 ;
-                _this12.units.forEach(function (unit, index) {
-                  _this12.units[index].rr_prop_cost = res.data;
+                _this13.units.forEach(function (unit, index) {
+                  _this13.units[index].rr_prop_cost = res.data;
                 });
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
@@ -24231,24 +24258,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Get ICT project info for add/edit resource requirements
     getICTProjectData: function getICTProjectData() {
-      var _this13 = this;
+      var _this14 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
               _context6.prev = 0;
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
               _context6.next = 4;
-              return axios.get('/get-project-duration/' + _this13.ict_proj_id).then(function (res) {
+              return axios.get('/get-project-duration/' + _this14.ict_proj_id).then(function (res) {
                 res.data.forEach(function (item) {
-                  _this13.ict_start_year = item.prj_yr_start;
-                  _this13.ict_end_year = item.prj_yr_end;
-                  _this13.minDate = item.prj_yr_start;
-                  _this13.maxDate = item.prj_yr_end;
+                  _this14.ict_start_year = item.prj_yr_start;
+                  _this14.ict_end_year = item.prj_yr_end;
+                  _this14.minDate = item.prj_yr_start;
+                  _this14.maxDate = item.prj_yr_end;
                 });
-                _this13.units.splice(0); // Clear existing data
-                _this13.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
-                  rr_prop_year: _this13.ict_start_year,
+                _this14.units.splice(0); // Clear existing data
+                _this14.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
+                  rr_prop_year: _this14.ict_start_year,
                   rr_prop_unit: "",
                   rr_prop_cost: "0.00"
                 }]);
@@ -24271,42 +24298,42 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Save resource requirements
     saveResourceRequirements: function saveResourceRequirements() {
-      var _this14 = this;
+      var _this15 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        var _this14$frmResReq$rr_, formData, response;
+        var _this15$frmResReq$rr_, formData, response, title;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
               _context7.prev = 0;
               formData = new FormData(); // Append units data
-              _this14.units.forEach(function (unitsItem, index) {
+              _this15.units.forEach(function (unitsItem, index) {
                 for (var key in unitsItem) {
                   if (unitsItem.hasOwnProperty(key)) {
                     formData.append("units[".concat(index, "][").concat(key, "]"), unitsItem[key]);
                   }
                 }
               });
-              formData.append('rr_id', (_this14$frmResReq$rr_ = _this14.frmResReq.rr_id) !== null && _this14$frmResReq$rr_ !== void 0 ? _this14$frmResReq$rr_ : 0);
-              formData.append('rr_proj_id', _this14.ict_proj_id);
-              formData.append('rr_proj_cat', _this14.ict_project);
-              formData.append('rr_item_name', _this14.ict_item_name);
-              if (_this14.frmResReq.rr_ict_item) {
-                formData.append('rr_ict_item', _this14.frmResReq.rr_ict_item.value);
+              formData.append('rr_id', (_this15$frmResReq$rr_ = _this15.frmResReq.rr_id) !== null && _this15$frmResReq$rr_ !== void 0 ? _this15$frmResReq$rr_ : 0);
+              formData.append('rr_proj_id', _this15.ict_proj_id);
+              formData.append('rr_proj_cat', _this15.ict_project);
+              formData.append('rr_item_name', _this15.ict_item_name);
+              if (_this15.frmResReq.rr_ict_item) {
+                formData.append('rr_ict_item', _this15.frmResReq.rr_ict_item.value);
               }
-              if (_this14.frmResReq.rr_allot_class) {
-                formData.append('rr_allot_class', _this14.frmResReq.rr_allot_class.value);
+              if (_this15.frmResReq.rr_allot_class) {
+                formData.append('rr_allot_class', _this15.frmResReq.rr_allot_class.value);
               }
-              if (_this14.frmResReq.rr_office) {
-                formData.append('rr_office', _this14.frmResReq.rr_office.value);
+              if (_this15.frmResReq.rr_office) {
+                formData.append('rr_office', _this15.frmResReq.rr_office.value);
               }
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this15.getCSRFToken();
               _context7.next = 13;
               return axios.post('/store-resource-req', formData);
             case 13:
               response = _context7.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this14.errors_rr = response.data.errors;
+                _this15.errors_rr = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -24315,14 +24342,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   text: response.data.error
                 });
               } else {
-                // Success case
+                title = _this15.editMode == true ? 'Resource Requirements successfully updated.' : 'Resource Requirements successfully saved.'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                   icon: 'success',
-                  title: 'Resource Requirements successfully saved .',
+                  title: title,
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this14.closeModal_add_rr();
-                  _this14.getResourceRequirements(_this14.ict_proj_id);
+                  _this15.closeModal_add_rr();
+                  _this15.getResourceRequirements(_this15.ict_proj_id);
                 });
               }
               _context7.next = 21;
@@ -24346,17 +24373,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Get resource requirements
     getResourceRequirements: function getResourceRequirements(proj_id) {
-      var _this15 = this;
+      var _this16 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) switch (_context8.prev = _context8.next) {
             case 0:
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this15.getCSRFToken();
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
               _context8.next = 3;
               return axios.get("/get-project-resources/" + proj_id).then(function (res) {
-                _this15.resources = res.data;
+                _this16.resources = res.data;
                 if (res.data.length == 0) {
-                  _this15.res_years = 0;
+                  _this16.res_years = 0;
                 } else {
                   Object.entries(res.data).forEach(function (_ref) {
                     var _ref2 = _slicedToArray(_ref, 2),
@@ -24371,15 +24398,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                           item = _ref6[0],
                           office = _ref6[1];
                         office.forEach(function (row, index) {
-                          _this15.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                          _this16.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                         });
                       });
                     });
                   });
                   axios.get("/get-ict-total/" + proj_id).then(function (res) {
-                    _this15.res_co_total = res.data['co'];
-                    _this15.res_mooe_total = res.data['mooe'];
-                    _this15.res_grand_total = res.data['gtotal'];
+                    _this16.res_co_total = res.data['co'];
+                    _this16.res_mooe_total = res.data['mooe'];
+                    _this16.res_grand_total = res.data['gtotal'];
                   })["catch"](function (error) {
                     console.error('Error fetching IS data:', error);
                   });
@@ -24395,19 +24422,19 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     fetchIctOptions: function fetchIctOptions() {
-      var _this16 = this;
+      var _this17 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
         var response;
         return _regeneratorRuntime().wrap(function _callee9$(_context9) {
           while (1) switch (_context9.prev = _context9.next) {
             case 0:
               _context9.prev = 0;
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this17.getCSRFToken();
               _context9.next = 4;
               return axios.get('/get-ict-items');
             case 4:
               response = _context9.sent;
-              _this16.ictOptions = response.data.map(function (item) {
+              _this17.ictOptions = response.data.map(function (item) {
                 return {
                   value: item.itm_id,
                   label: item.itm_name
@@ -24427,19 +24454,19 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     fetchOfficeOptions: function fetchOfficeOptions() {
-      var _this17 = this;
+      var _this18 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
         var response;
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
           while (1) switch (_context10.prev = _context10.next) {
             case 0:
               _context10.prev = 0;
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this17.getCSRFToken();
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this18.getCSRFToken();
               _context10.next = 4;
               return axios.get('/get-agency-offices');
             case 4:
               response = _context10.sent;
-              _this17.officeOptions = response.data.map(function (item) {
+              _this18.officeOptions = response.data.map(function (item) {
                 return {
                   value: item.ofc_id,
                   label: item.ofc_name
@@ -24459,57 +24486,57 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     editResReq: function editResReq(id) {
-      var _this18 = this;
+      var _this19 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee11() {
         return _regeneratorRuntime().wrap(function _callee11$(_context11) {
           while (1) switch (_context11.prev = _context11.next) {
             case 0:
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this18.getCSRFToken();
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this19.getCSRFToken();
               _context11.next = 3;
               return axios.get("/get-item-info/" + id).then(function (res) {
                 //display data
                 res.data["item"].forEach(function (row) {
-                  _this18.frmResReq.rr_id = row.ict_id;
-                  console.log(_this18.frmResReq.rr_id);
-                  var option = _this18.ictOptions.find(function (option) {
+                  _this19.frmResReq.rr_id = row.ict_id;
+                  _this19.ict_item_name = row.ict_name;
+                  var option = _this19.ictOptions.find(function (option) {
                     return option.value === row.ict_itm_id;
                   });
                   if (option) {
-                    _this18.frmResReq.rr_ict_item = option;
+                    _this19.frmResReq.rr_ict_item = option;
                   } else {
                     console.warn("Option not found");
                   }
-                  var option2 = _this18.officeOptions.find(function (option) {
+                  var option2 = _this19.officeOptions.find(function (option) {
                     return option.value === row.ict_ofc_id;
                   });
                   if (option2) {
-                    _this18.frmResReq.rr_office = option2;
+                    _this19.frmResReq.rr_office = option2;
                   } else {
                     console.warn("Option not found");
                   }
-                  var option3 = _this18.allotmentOptions.find(function (option) {
+                  var option3 = _this19.allotmentOptions.find(function (option) {
                     return option.value === row.ict_aclass;
                   });
                   if (option3) {
-                    _this18.frmResReq.rr_allot_class = option3;
+                    _this19.frmResReq.rr_allot_class = option3;
                   } else {
                     console.warn("Option not found");
                   }
                 });
 
                 //display list of proposed units per year
-                _this18.units.splice(0);
+                _this19.units.splice(0);
                 res.data["units"].forEach(function (row) {
-                  _this18.ict_item_cost = row.dst_cost;
-                  _this18.units.push({
+                  _this19.ict_item_cost = row.dst_cost;
+                  _this19.units.push({
                     rr_prop_year: row.dst_year,
                     rr_prop_unit: row.dst_qty,
                     rr_prop_cost: row.dst_cost
                   });
-                  _this18.year = row.dst_year;
+                  _this19.year = row.dst_year;
                 });
-                _this18.isOpen_add_rr = true;
-                _this18.editMode = true;
+                _this19.isOpen_add_rr = true;
+                _this19.editMode = true;
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
@@ -24518,33 +24545,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               return _context11.stop();
           }
         }, _callee11);
-      }))();
-    },
-    delUnit: function delUnit(id, year) {
-      var _this19 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee12() {
-        var response;
-        return _regeneratorRuntime().wrap(function _callee12$(_context12) {
-          while (1) switch (_context12.prev = _context12.next) {
-            case 0:
-              _context12.prev = 0;
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this19.getCSRFToken();
-              _context12.next = 4;
-              return axios["delete"]('/delete-ict-unit/' + id + '/' + year);
-            case 4:
-              response = _context12.sent;
-              console.log('Item deleted:', response.data);
-              _context12.next = 11;
-              break;
-            case 8:
-              _context12.prev = 8;
-              _context12.t0 = _context12["catch"](0);
-              console.error('Error deleting item:', _context12.t0);
-            case 11:
-            case "end":
-              return _context12.stop();
-          }
-        }, _callee12, null, [[0, 8]]);
       }))();
     },
     //Performance Measurement Framework functions
@@ -40909,7 +40909,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_141, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base",
         onClick: _cache[35] || (_cache[35] = function ($event) {
-          return $options.delRecord('ict_proj');
+          return $options.delResReq();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {

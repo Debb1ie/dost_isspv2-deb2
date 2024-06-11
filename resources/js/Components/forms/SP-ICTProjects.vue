@@ -473,7 +473,7 @@
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
-                                    @click="delRecord('ict_proj')">
+                                    @click="delResReq()">
                                     Delete
                                 </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
@@ -1307,6 +1307,32 @@ export default {
                 item[field] = formattedValue;
             }
         },
+        //Delete resource requirement
+        delResReq(){
+            Swal.fire({
+                    title: "Are you sure you want to delete this record?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        try {
+                            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                            const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
+                            this.closeModal_add_rr();
+                            this.getResourceRequirements(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        } catch (error) {
+                            console.error('Error deleting item:', error);
+                        }
+                    }
+                });
+        },
         //Get ICT equipment cost
         async getItemCost(id){
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -1387,10 +1413,11 @@ export default {
                         text: response.data.error,
                     });
                 } else {
+                    const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements successfully saved.';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Resource Requirements successfully saved .',
+                        title: title,
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal_add_rr();
@@ -1481,7 +1508,7 @@ export default {
                     res.data["item"].forEach((row) => {
                         
                         this.frmResReq.rr_id = row.ict_id;
-                        console.log(this.frmResReq.rr_id);
+                        this.ict_item_name = row.ict_name;
                         const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
                         if (option) {
                             this.frmResReq.rr_ict_item = option;
@@ -1518,15 +1545,6 @@ export default {
             .catch((error) => {
                 console.error('Error fetching IS data:', error);
             });
-        },
-        async delUnit(id, year){
-            try {
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.delete('/delete-ict-unit/' + id + '/' + year);
-                console.log('Item deleted:', response.data);
-            } catch (error) {
-                console.error('Error deleting item:', error);
-            }
         },
         //Performance Measurement Framework functions
         openModal_pmf: function (index) {
