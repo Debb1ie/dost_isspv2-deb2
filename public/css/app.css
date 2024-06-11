@@ -1090,6 +1090,9 @@ select {
 .top-1\/2 {
   top: 50%;
 }
+.left-2 {
+  left: 0.5rem;
+}
 .z-0 {
   z-index: 0;
 }
@@ -3172,9 +3175,6 @@ select {
     padding-left: 2rem;
     padding-right: 2rem;
   }
-}
-.rtl\:flex-row-reverse:where([dir="rtl"], [dir="rtl"] *) {
-  flex-direction: row-reverse;
 }
 @media (prefers-color-scheme: dark) {
 

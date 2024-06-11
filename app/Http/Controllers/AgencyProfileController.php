@@ -30,23 +30,8 @@ class AgencyProfileController extends Controller
         try {   
             $messages = [
                 'required' => 'This field is required.',
-                'agn_cntct_email.email' => 'Please input a valid email address.',
-                'isp_des_email.email' => 'Please input a valid email address.',
-                'agn_web_link.url' => 'Please enter a valid website URL.',
             ];
             $validator = Validator::make($request->all(), [
-                'agn_head_fname' => 'required',
-                'agn_head_lname' => 'required',
-                'agn_cntct_fname' => 'required',
-                'agn_cntct_lname' => 'required',
-                'agn_cntct_no' => 'required',
-                'agn_cntct_email' => 'required|email',
-                'agn_web_link' => 'required|url',
-                'isp_des_fname' => 'required',
-                'isp_des_lname' => 'required',
-                'isp_des_position' => 'required',
-                'isp_des_email' => 'required|email',
-                'isp_des_cntct_no' => 'required',
                 'file_org_chart' => 'required',
                 'oc_no_reg_offices' => 'required',
                 'oc_no_prov_offices' => 'required',
@@ -67,24 +52,6 @@ class AgencyProfileController extends Controller
                 //Save Agency Profile Part 1
                 $agencyProfile = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)
                 ->update([
-                    'agn_head_fname' => $data['agn_head_fname'],
-                    'agn_head_mi' => $data['agn_head_mi'],
-                    'agn_head_lname' => $data['agn_head_lname'],
-                    'agn_head_sfx' => $data['agn_head_sfx'],
-                    'agn_cntct_fname' => $data['agn_cntct_fname'],
-                    'agn_cntct_mi' => $data['agn_cntct_mi'],
-                    'agn_cntct_lname' => $data['agn_cntct_lname'],
-                    'agn_cntct_sfx' => $data['agn_cntct_sfx'],
-                    'agn_cntct_num' => $data['agn_cntct_no'],
-                    'agn_cntct_email' => $data['agn_cntct_email'],
-                    'agn_website' => $data['agn_web_link'],
-                    'agn_isp_fname' => $data['isp_des_fname'],
-                    'agn_isp_mi' => $data['isp_des_mi'],
-                    'agn_isp_lname' => $data['isp_des_lname'],
-                    'agn_isp_sfx' => $data['isp_des_sfx'],
-                    'agn_isp_position' => $data['isp_des_position'],
-                    'agn_isp_email' => $data['isp_des_email'],
-                    'agn_isp_contact' => $data['isp_des_cntct_no'],
                     'agn_plantilla' => $data['oc_no_actual_plntlla_pos'],
                     'agn_regional' => $data['oc_no_reg_offices'],
                     'agn_provincial' => $data['oc_no_prov_offices'],
