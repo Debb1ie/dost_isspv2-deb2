@@ -23536,12 +23536,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       ict_proj_name_rr: "",
       ict_proj_name_pmf: "",
       ict_proj_id: 0,
-      ict_start_year: null,
-      ict_end_year: null,
-      year: null,
-      minDate: null,
-      maxDate: null,
-      ict_item_name: "",
       frmModICT: {
         ict_proj_id: 0,
         ict_proj_name: "",
@@ -23558,6 +23552,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         rr_allot_class: null,
         rr_office: null
       },
+      frmPMF: {
+        pmf_id: 0,
+        rr_ict_item: null,
+        rr_allot_class: null,
+        rr_office: null
+      },
       //Resource Requirements
       resources: [],
       res_years: 3,
@@ -23565,11 +23565,19 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       res_co_total: [],
       res_mooe_total: [],
       res_grand_total: [],
+      ict_start_year: null,
+      ict_end_year: null,
+      year: null,
+      minDate: null,
+      maxDate: null,
+      ict_item_name: "",
+      ict_item_cost: "0.00",
       //Modal and validations
       isOpen: false,
       isOpen_rr: false,
       isOpen_add_rr: false,
       isOpen_pmf: false,
+      isOpen_add_pmf: false,
       editMode: false,
       isCrossAgency: false,
       tableData: [],
@@ -23580,6 +23588,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       filteredData: [],
       errors_ict: {},
       errors_rr: {},
+      errors_pmf: {},
       agenciesArray: [],
       sortBy: '',
       sortDir: 'asc',
@@ -23710,6 +23719,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },
+    //ICT Projects functions
     updateFilteredDataProj: function updateFilteredDataProj() {
       this.filteredDataProj = this.filteredDataComp;
     },
@@ -23745,93 +23755,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       // Call the changeICTProject method directly
       this.changeICTProject(event);
     },
-    openModal: function openModal() {
-      this.def_del();
-      this.showHiddenFields(this.ict_project);
-      this.isOpen = true;
-    },
-    openAddResReqModal: function openAddResReqModal() {
-      var _this3 = this;
-      try {
-        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
-        axios.get('/get-project-duration/' + this.ict_proj_id).then(function (res) {
-          res.data.forEach(function (item) {
-            _this3.ict_start_year = item.prj_yr_start;
-            _this3.ict_end_year = item.prj_yr_end;
-            _this3.minDate = item.prj_yr_start;
-            _this3.maxDate = item.prj_yr_end;
-          });
-          _this3.units.splice(0); // Clear existing data
-          _this3.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
-            rr_prop_time: "",
-            rr_prop_year: _this3.ict_start_year,
-            rr_prop_unit: "",
-            rr_prop_cost: "0.00"
-          }]);
-        })["catch"](function (error) {
-          console.error('Error fetching IS data:', error);
-        });
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
-      this.isOpen_add_rr = true;
-    },
-    addRowUnit: function addRowUnit() {
-      if (this.year == null) {
-        this.year = this.ict_start_year;
-      }
-      if (this.year != null && this.year < this.ict_end_year) {
-        this.year++;
-        this.units.push({
-          rr_prop_time: "",
-          rr_prop_year: this.year,
-          rr_prop_unit: "",
-          rr_prop_cost: "0.00"
-        });
-      }
-    },
-    removeRow: function removeRow(index, use_time, type) {
-      var _this4 = this;
-      if (this.units.length > 1) {
-        sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
-          title: "Are you sure you want to delete this item?",
-          icon: "warning",
-          showCancelButton: true,
-          confirmButtonColor: "#ea0606",
-          cancelButtonColor: "#8392ab",
-          confirmButtonText: "Delete",
-          cancelButtonText: "Cancel",
-          reverseButtons: true,
-          focusCancel: true
-        }).then(function (result) {
-          if (result.isConfirmed == true) {
-            //Delete from the database if entry is from existing
-            // if(use_time){
-            //     delStratConcern(use_time, type);
-            // }
-            // Success case
-            sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
-              icon: 'success',
-              title: 'Successfully Deleted.',
-              confirmButtonColor: '#0c6bcb'
-            }).then(function () {
-              _this4.units.splice(index, 1);
-            });
-          }
-        });
-      }
-    },
     incrementYear: function incrementYear(yr) {
       return yr;
     },
     //Fetch details of ICT project to be updated
     edit_data: function edit_data(id) {
-      var _this5 = this;
+      var _this3 = this;
       this.editMode = true;
       axios.get("/get-info-proj/" + id).then(function (res) {
         res.data.forEach(function (item) {
           // Map each item to a new object with desired property names
-          _this5.frmModICT = {
+          _this3.frmModICT = {
             ict_proj_id: id,
             ict_proj_name: item.prj_name,
             ict_yr_from: item.prj_yr_start,
@@ -23842,7 +23776,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           };
           var imp_agns = item.prj_implmnt_agncy.split(',');
           var imp_agns_with_names = imp_agns.map(function (agn_id) {
-            var agency = _this5.agenciesArray.find(function (agn) {
+            var agency = _this3.agenciesArray.find(function (agn) {
               return agn.agn_id === parseInt(agn_id);
             });
             //console.log("Agency Object:", agency);
@@ -23852,11 +23786,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             } : ''; // If agency is found, return its name    
           });
           // Setting the selected agencies in the v-model
-          _this5.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
-          _this5.check_type(item.prj_category);
-          _this5.showHiddenFields(item.prj_category);
+          _this3.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
+          _this3.check_type(item.prj_category);
+          _this3.showHiddenFields(item.prj_category);
         });
-        _this5.isOpen = true;
+        _this3.isOpen = true;
       })["catch"](function (error) {
         console.error('Error fetching IS data:', error);
       });
@@ -23869,39 +23803,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         return this.isCrossAgency = false;
       }
     },
-    openModal_rr: function openModal_rr(index, proj_id) {
-      var record = this.tableData[index];
-      var prj_category = this.check_type(record.prj_category);
-      this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
-      this.ict_proj_id = proj_id;
-      this.isOpen_rr = true;
-      this.getResourceRequirements(proj_id);
-    },
-    openModal_pmf: function openModal_pmf(index) {
-      var record = this.tableData[index];
-      var prj_category = this.check_type(record.prj_category);
-      this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
-      this.isOpen_pmf = true;
-    },
     closeModal: function closeModal() {
       this.isOpen = false;
       this.resetModalFields();
-      this.editMode = false;
-    },
-    closeModal_rr: function closeModal_rr() {
-      this.isOpen_rr = false;
-      this.editMode = false;
-      this.resources = [];
-      this.res_co_total = [];
-      this.res_mooe_total = [];
-      this.res_grand_total = [];
-    },
-    closeModal_add_rr: function closeModal_add_rr() {
-      this.isOpen_add_rr = false;
-      this.editMode = false;
-    },
-    closeModal_pmf: function closeModal_pmf() {
-      this.isOpen_pmf = false;
       this.editMode = false;
     },
     resetModalFields: function resetModalFields() {
@@ -23929,25 +23833,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.frmModICT.ict_deliverables += "\n\u2022 ";
     },
     saveICTProject: function saveICTProject() {
-      var _this6 = this;
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var _this6$frmModICT$ict_, formData, key, response, proj_type;
+        var _this4$frmModICT$ict_, formData, key, response, proj_type;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
               formData = new FormData();
-              for (key in _this6.frmModICT) {
-                if (_this6.frmModICT[key]) {
-                  formData.append(key, _this6.frmModICT[key]);
+              for (key in _this4.frmModICT) {
+                if (_this4.frmModICT[key]) {
+                  formData.append(key, _this4.frmModICT[key]);
                 }
               }
-              formData.append('ict_proj_id', (_this6$frmModICT$ict_ = _this6.frmModICT.ict_proj_id) !== null && _this6$frmModICT$ict_ !== void 0 ? _this6$frmModICT$ict_ : 0);
-              formData.append('ict_project', _this6.ict_project);
+              formData.append('ict_proj_id', (_this4$frmModICT$ict_ = _this4.frmModICT.ict_proj_id) !== null && _this4$frmModICT$ict_ !== void 0 ? _this4$frmModICT$ict_ : 0);
+              formData.append('ict_project', _this4.ict_project);
               _context3.next = 7;
               return axios.post('/store-ict-project', formData, {
                 headers: {
-                  "X-CSRF-TOKEN": _this6.getCSRFToken()
+                  "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
             case 7:
@@ -23955,7 +23859,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               //console.log(formData.toString());
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this6.errors_ict = response.data.errors;
+                _this4.errors_ict = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -23965,16 +23869,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 });
               } else {
                 //ICT Project type
-                proj_type = _this6.ict_project == '0' ? 'Internal' : _this6.ict_project == '1' ? 'Grants-In-Aid (GIA)' : 'Cross-Agency'; // Success case
+                proj_type = _this4.ict_project == '0' ? 'Internal' : _this4.ict_project == '1' ? 'Grants-In-Aid (GIA)' : 'Cross-Agency'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                   icon: 'success',
                   title: proj_type + ' ICT Project added successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table ict projects
-                  _this6.getICTProjects();
-                  _this6.filteredDataProj = _this6.filterbyType;
-                  _this6.closeModal();
+                  _this4.getICTProjects();
+                  _this4.filteredDataProj = _this4.filterbyType;
+                  _this4.closeModal();
                 });
               }
               _context3.next = 15;
@@ -23998,14 +23902,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Get ICT PRojects List
     getICTProjects: function getICTProjects() {
-      var _this7 = this;
+      var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
               _context4.next = 2;
               return axios.get("/get-ict-projects").then(function (res) {
-                _this7.tableData = res.data;
+                _this5.tableData = res.data;
                 // this.filterbyProjType(this.ict_project);
                 //console.log(res.data);
               })["catch"]();
@@ -24018,7 +23922,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Load agencies
     loadAgencies: function loadAgencies() {
-      var _this8 = this;
+      var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var response, agnList;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
@@ -24034,7 +23938,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             case 6:
               agnList = _context5.sent;
               // Map sysList to array of objects with label and value properties
-              _this8.agenciesArray = agnList.map(function (agn) {
+              _this6.agenciesArray = agnList.map(function (agn) {
                 return {
                   agn_id: agn.agn_id,
                   agn_name: agn.agn_name
@@ -24054,7 +23958,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     sortColumn: function sortColumn(column) {
-      var _this9 = this;
+      var _this7 = this;
       // Toggle sorting direction if sorting the same column
       if (this.sortBy === column) {
         this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
@@ -24067,7 +23971,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.tableData.sort(function (a, b) {
         var aValue = a[column] || '';
         var bValue = b[column] || '';
-        return _this9.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+        return _this7.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
       });
     },
     toggleSearch: function toggleSearch() {
@@ -24101,7 +24005,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Delete record for ICT Project
     delRecord: function delRecord(type) {
-      var _this10 = this;
+      var _this8 = this;
       var val_id = type === 'ict_proj' ? this.frmModICT.ict_proj_id : 0; //insert other id values
       sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
         title: "Are you sure you want to delete this record?",
@@ -24122,7 +24026,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this10.getCSRFToken()
+                  "X-CSRF-TOKEN": _this8.getCSRFToken()
                 }
               }).then(function (response) {
                 if (!response.ok) {
@@ -24132,8 +24036,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               }).then(function (data) {
                 // Handle success
                 if (type == 'ict_proj') {
-                  _this10.getICTProjects();
-                  _this10.closeModal();
+                  _this8.getICTProjects();
+                  _this8.closeModal();
                 } else {
                   //    
                 }
@@ -24187,10 +24091,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     // Function to hide the message after 5 seconds
     hideMessageAfterDelay: function hideMessageAfterDelay(element, delay) {
-      var _this11 = this;
+      var _this9 = this;
       setTimeout(function () {
         element.style.display = 'none';
-        _this11.filteredDataProj = _this11.filterbyType;
+        _this9.filteredDataProj = _this9.filterbyType;
       }, delay);
     },
     // Validate select elements in add resource requirements
@@ -24199,10 +24103,134 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         this.errors_rr[id] = [''];
         if (id == "rr_ict_item") {
           this.ict_item_name = value.label;
+          this.getItemCost(value.value);
         }
       } else {
         this.errors_rr[id] = ['This field is required.'];
       }
+    },
+    // Reousrce Requirements functions
+    editResReq: function editResReq(id) {
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
+          while (1) switch (_context6.prev = _context6.next) {
+            case 0:
+              console.log(id);
+            case 1:
+            case "end":
+              return _context6.stop();
+          }
+        }, _callee6);
+      }))();
+    },
+    openModal: function openModal() {
+      this.def_del();
+      this.showHiddenFields(this.ict_project);
+      this.isOpen = true;
+    },
+    openModal_add_rr: function openModal_add_rr() {
+      var _this10 = this;
+      try {
+        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
+        axios.get('/get-project-duration/' + this.ict_proj_id).then(function (res) {
+          res.data.forEach(function (item) {
+            _this10.ict_start_year = item.prj_yr_start;
+            _this10.ict_end_year = item.prj_yr_end;
+            _this10.minDate = item.prj_yr_start;
+            _this10.maxDate = item.prj_yr_end;
+          });
+          _this10.units.splice(0); // Clear existing data
+          _this10.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
+            rr_prop_time: "",
+            rr_prop_year: _this10.ict_start_year,
+            rr_prop_unit: "",
+            rr_prop_cost: "0.00"
+          }]);
+        })["catch"](function (error) {
+          console.error('Error fetching IS data:', error);
+        });
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+      this.isOpen_add_rr = true;
+    },
+    addRowUnit: function addRowUnit() {
+      if (this.year == null) {
+        this.year = this.ict_start_year;
+      }
+      if (this.year != null && this.year < this.ict_end_year) {
+        this.year++;
+        this.units.push({
+          rr_prop_time: "",
+          rr_prop_year: this.year,
+          rr_prop_unit: "",
+          rr_prop_cost: this.ict_item_cost
+        });
+      }
+    },
+    removeRow: function removeRow(index, use_time, type) {
+      var _this11 = this;
+      if (this.units.length > 1) {
+        sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+          title: "Are you sure you want to delete this item?",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#ea0606",
+          cancelButtonColor: "#8392ab",
+          confirmButtonText: "Delete",
+          cancelButtonText: "Cancel",
+          reverseButtons: true,
+          focusCancel: true
+        }).then(function (result) {
+          if (result.isConfirmed == true) {
+            //Delete from the database if entry is from existing
+            // if(use_time){
+            //     delStratConcern(use_time, type);
+            // }
+            // Success case
+            sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+              icon: 'success',
+              title: 'Successfully Deleted.',
+              confirmButtonColor: '#0c6bcb'
+            }).then(function () {
+              _this11.units.splice(index, 1);
+            });
+          }
+        });
+      }
+    },
+    openModal_rr: function openModal_rr(index, proj_id) {
+      var record = this.tableData[index];
+      var prj_category = this.check_type(record.prj_category);
+      this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
+      this.ict_proj_id = proj_id;
+      this.isOpen_rr = true;
+      this.getResourceRequirements(proj_id);
+    },
+    closeModal_rr: function closeModal_rr() {
+      this.isOpen_rr = false;
+      this.editMode = false;
+      this.resources = [];
+      this.res_co_total = [];
+      this.res_mooe_total = [];
+      this.res_grand_total = [];
+    },
+    closeModal_add_rr: function closeModal_add_rr() {
+      this.isOpen_add_rr = false;
+      this.editMode = false;
+      //reset add resource requirements modal form
+      this.year = null;
+      this.units.splice(0); // Clear existing data
+      this.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
+        rr_prop_time: "",
+        rr_prop_year: this.ict_start_year,
+        rr_prop_unit: "",
+        rr_prop_cost: this.ict_item_cost
+      }]);
+      this.frmResReq.rr_ict_item = null;
+      this.frmResReq.rr_allot_class = null;
+      this.frmResReq.rr_office = null;
+      this.ict_item_cost = "0.00";
     },
     // Validate input in proposed deployed units per year in add resource requirements
     handleInput: function handleInput(event, item, err, field, type) {
@@ -24238,44 +24266,118 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         item[field] = _formattedValue;
       }
     },
+    //Update ICT project Rank
+    updateProjRank: function updateProjRank() {
+      var _this12 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
+        var tableRowValues, formData, response, msg, currentDateTime;
+        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
+          while (1) switch (_context7.prev = _context7.next) {
+            case 0:
+              _context7.prev = 0;
+              //get table rows from ICT Projects
+              tableRowValues = _this12.filteredDataProj.map(function (row, index) {
+                return {
+                  ranking: index + 1,
+                  prj_id: row.prj_id
+                };
+              });
+              formData = new FormData();
+              formData.append('type', 'ict_project');
+              formData.append('tableDataProj', JSON.stringify(tableRowValues));
+              _context7.next = 7;
+              return axios.post('/update-rank', formData, {
+                headers: {
+                  'Content-Type': 'multipart/form-data',
+                  "X-CSRF-TOKEN": _this12.getCSRFToken()
+                }
+              });
+            case 7:
+              response = _context7.sent;
+              if (response.data.status === 'success') {
+                msg = document.getElementById('msg-rank');
+                currentDateTime = _this12.getCurrentDateTime();
+                msg.innerText = "***Successfully updated Ranking as of: ".concat(currentDateTime, "***");
+                msg.style.display = 'block'; // Ensure the message is visible
+                _this12.getICTProjects();
+                _this12.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+              }
+              _context7.next = 14;
+              break;
+            case 11:
+              _context7.prev = 11;
+              _context7.t0 = _context7["catch"](0);
+              console.error('There was a problem with the fetch operation:', _context7.t0);
+            case 14:
+            case "end":
+              return _context7.stop();
+          }
+        }, _callee7, null, [[0, 11]]);
+      }))();
+    },
+    //Get ICT equipment cost
+    getItemCost: function getItemCost(id) {
+      var _this13 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
+        return _regeneratorRuntime().wrap(function _callee8$(_context8) {
+          while (1) switch (_context8.prev = _context8.next) {
+            case 0:
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.csrfToken;
+              _context8.next = 3;
+              return axios.get("/get-item-cost/" + id).then(function (res) {
+                _this13.ict_item_cost = res.data;
+                ;
+                _this13.units.forEach(function (unit, index) {
+                  _this13.units[index].rr_prop_cost = res.data;
+                });
+              })["catch"](function (error) {
+                console.error('Error fetching IS data:', error);
+              });
+            case 3:
+            case "end":
+              return _context8.stop();
+          }
+        }, _callee8);
+      }))();
+    },
     //Save resource requirements
     saveResourceRequirements: function saveResourceRequirements() {
-      var _this12 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
-        var _this12$frmResReq$rr_, formData, response;
-        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
-          while (1) switch (_context6.prev = _context6.next) {
+      var _this14 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
+        var _this14$frmResReq$rr_, formData, response;
+        return _regeneratorRuntime().wrap(function _callee9$(_context9) {
+          while (1) switch (_context9.prev = _context9.next) {
             case 0:
-              _context6.prev = 0;
+              _context9.prev = 0;
               formData = new FormData(); // Append units data
-              _this12.units.forEach(function (unitsItem, index) {
+              _this14.units.forEach(function (unitsItem, index) {
                 for (var key in unitsItem) {
                   if (unitsItem.hasOwnProperty(key)) {
                     formData.append("units[".concat(index, "][").concat(key, "]"), unitsItem[key]);
                   }
                 }
               });
-              formData.append('rr_id', (_this12$frmResReq$rr_ = _this12.frmResReq.rr_id) !== null && _this12$frmResReq$rr_ !== void 0 ? _this12$frmResReq$rr_ : 0);
-              formData.append('rr_proj_id', _this12.ict_proj_id);
-              formData.append('rr_proj_cat', _this12.ict_project);
-              formData.append('rr_item_name', _this12.ict_item_name);
-              if (_this12.frmResReq.rr_ict_item) {
-                formData.append('rr_ict_item', _this12.frmResReq.rr_ict_item.value);
+              formData.append('rr_id', (_this14$frmResReq$rr_ = _this14.frmResReq.rr_id) !== null && _this14$frmResReq$rr_ !== void 0 ? _this14$frmResReq$rr_ : 0);
+              formData.append('rr_proj_id', _this14.ict_proj_id);
+              formData.append('rr_proj_cat', _this14.ict_project);
+              formData.append('rr_item_name', _this14.ict_item_name);
+              if (_this14.frmResReq.rr_ict_item) {
+                formData.append('rr_ict_item', _this14.frmResReq.rr_ict_item.value);
               }
-              if (_this12.frmResReq.rr_allot_class) {
-                formData.append('rr_allot_class', _this12.frmResReq.rr_allot_class.value);
+              if (_this14.frmResReq.rr_allot_class) {
+                formData.append('rr_allot_class', _this14.frmResReq.rr_allot_class.value);
               }
-              if (_this12.frmResReq.rr_office) {
-                formData.append('rr_office', _this12.frmResReq.rr_office.value);
+              if (_this14.frmResReq.rr_office) {
+                formData.append('rr_office', _this14.frmResReq.rr_office.value);
               }
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this12.csrfToken;
-              _context6.next = 13;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this14.csrfToken;
+              _context9.next = 13;
               return axios.post('/store-resource-req', formData);
             case 13:
-              response = _context6.sent;
+              response = _context9.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this12.errors_rr = response.data.errors;
+                _this14.errors_rr = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -24290,53 +24392,42 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   title: 'Resource Requirements successfully saved .',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this12.closeModal_add_rr();
-                  _this12.getResourceRequirements(_this12.ict_proj_id);
-                  _this12.year = null;
-                  _this12.units.splice(0); // Clear existing data
-                  _this12.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
-                    rr_prop_time: "",
-                    rr_prop_year: _this12.ict_start_year,
-                    rr_prop_unit: "",
-                    rr_prop_cost: "0.00"
-                  }]);
-                  _this12.frmResReq.rr_ict_item = null;
-                  _this12.frmResReq.rr_allot_class = null;
-                  _this12.frmResReq.rr_office = null;
+                  _this14.closeModal_add_rr();
+                  _this14.getResourceRequirements(_this14.ict_proj_id);
                 });
               }
-              _context6.next = 21;
+              _context9.next = 21;
               break;
             case 17:
-              _context6.prev = 17;
-              _context6.t0 = _context6["catch"](0);
+              _context9.prev = 17;
+              _context9.t0 = _context9["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context6.t0);
+              console.error('There was a problem with the fetch operation:', _context9.t0);
             case 21:
             case "end":
-              return _context6.stop();
+              return _context9.stop();
           }
-        }, _callee6, null, [[0, 17]]);
+        }, _callee9, null, [[0, 17]]);
       }))();
     },
     //Ger resource requirements
     getResourceRequirements: function getResourceRequirements(proj_id) {
-      var _this13 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
-          while (1) switch (_context7.prev = _context7.next) {
+      var _this15 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
+        return _regeneratorRuntime().wrap(function _callee10$(_context10) {
+          while (1) switch (_context10.prev = _context10.next) {
             case 0:
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.csrfToken;
-              _context7.next = 3;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this15.csrfToken;
+              _context10.next = 3;
               return axios.get("/get-project-resources/" + proj_id).then(function (res) {
-                _this13.resources = res.data;
+                _this15.resources = res.data;
                 if (res.data.length == 0) {
-                  _this13.res_years = 0;
+                  _this15.res_years = 0;
                 } else {
                   Object.entries(res.data).forEach(function (_ref3) {
                     var _ref4 = _slicedToArray(_ref3, 2),
@@ -24351,15 +24442,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                           item = _ref8[0],
                           office = _ref8[1];
                         office.forEach(function (row, index) {
-                          _this13.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                          _this15.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                         });
                       });
                     });
                   });
                   axios.get("/get-ict-total/" + proj_id).then(function (res) {
-                    _this13.res_co_total = res.data['co'];
-                    _this13.res_mooe_total = res.data['mooe'];
-                    _this13.res_grand_total = res.data['gtotal'];
+                    _this15.res_co_total = res.data['co'];
+                    _this15.res_mooe_total = res.data['mooe'];
+                    _this15.res_grand_total = res.data['gtotal'];
                   })["catch"](function (error) {
                     console.error('Error fetching IS data:', error);
                   });
@@ -24369,59 +24460,46 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               });
             case 3:
             case "end":
-              return _context7.stop();
+              return _context10.stop();
           }
-        }, _callee7);
+        }, _callee10);
       }))();
     },
-    //Update ICT project Rank
-    updateProjRank: function updateProjRank() {
-      var _this14 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
-        var tableRowValues, formData, response, msg, currentDateTime;
-        return _regeneratorRuntime().wrap(function _callee8$(_context8) {
-          while (1) switch (_context8.prev = _context8.next) {
-            case 0:
-              _context8.prev = 0;
-              //get table rows from ICT Projects
-              tableRowValues = _this14.filteredDataProj.map(function (row, index) {
-                return {
-                  ranking: index + 1,
-                  prj_id: row.prj_id
-                };
-              });
-              formData = new FormData();
-              formData.append('type', 'ict_project');
-              formData.append('tableDataProj', JSON.stringify(tableRowValues));
-              _context8.next = 7;
-              return axios.post('/update-rank', formData, {
-                headers: {
-                  'Content-Type': 'multipart/form-data',
-                  "X-CSRF-TOKEN": _this14.getCSRFToken()
-                }
-              });
-            case 7:
-              response = _context8.sent;
-              if (response.data.status === 'success') {
-                msg = document.getElementById('msg-rank');
-                currentDateTime = _this14.getCurrentDateTime();
-                msg.innerText = "***Successfully updated Ranking as of: ".concat(currentDateTime, "***");
-                msg.style.display = 'block'; // Ensure the message is visible
-                _this14.getICTProjects();
-                _this14.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
-              }
-              _context8.next = 14;
-              break;
-            case 11:
-              _context8.prev = 11;
-              _context8.t0 = _context8["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context8.t0);
-            case 14:
-            case "end":
-              return _context8.stop();
-          }
-        }, _callee8, null, [[0, 11]]);
-      }))();
+    //Performance Measurement Framework functions
+    openModal_pmf: function openModal_pmf(index) {
+      var record = this.tableData[index];
+      var prj_category = this.check_type(record.prj_category);
+      this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
+      this.isOpen_pmf = true;
+    },
+    closeModal_pmf: function closeModal_pmf() {
+      this.isOpen_pmf = false;
+      this.editMode = false;
+    },
+    openModal_add_pmf: function openModal_add_pmf() {
+      // try {
+      //     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
+      //     axios
+      //     .get('/get-project-duration/' + this.ict_proj_id)
+      //     .then((res) => {
+      //         res.data.forEach((item) => {
+
+      //             this.ict_start_year = item.prj_yr_start;
+      //             this.ict_end_year = item.prj_yr_end;
+      //             this.minDate = item.prj_yr_start;
+      //             this.maxDate = item.prj_yr_end;
+      //         });
+      //             this.units.splice(0); // Clear existing data
+      //             this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
+      //     })
+      //     .catch((error) => {
+      //         console.error('Error fetching IS data:', error);
+      //     });
+      // } catch (error) {
+      //     console.error('Error fetching data:', error);
+      // }
+
+      this.isOpen_add_pmf = true;
     }
   },
   watch: {
@@ -39841,13 +39919,13 @@ var _hoisted_75 = {
   "class": "flex items-center"
 };
 var _hoisted_76 = {
-  "class": "bg-white text-sm"
+  "class": "bg-white text-sm mt-5"
 };
 var _hoisted_77 = {
-  "class": "flex justify-center py-5 px-5"
+  "class": "flex justify-center px-5 max-h-96 overflow-y-auto"
 };
 var _hoisted_78 = {
-  "class": "w-full border-2 border-collapse border-gray-300"
+  "class": "min-w-full divide-y w-full border-2 border-collapse border-gray-300"
 };
 var _hoisted_79 = {
   "class": "border mx-5 text-white bg-sidebar"
@@ -39882,9 +39960,7 @@ var _hoisted_90 = {
 var _hoisted_91 = ["colspan"];
 var _hoisted_92 = ["colspan"];
 var _hoisted_93 = ["colspan"];
-var _hoisted_94 = {
-  "class": "bg-sky-100"
-};
+var _hoisted_94 = ["onClick"];
 var _hoisted_95 = {
   "class": "py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2"
 };
@@ -40018,9 +40094,7 @@ var _hoisted_134 = {
 };
 var _hoisted_135 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text mb-1"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cost  "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "text-red-500"
-}, "*")], -1 /* HOISTED */);
+}, "Cost", -1 /* HOISTED */);
 var _hoisted_136 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
@@ -40099,6 +40173,131 @@ var _hoisted_152 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElemen
   scope: "col",
   "class": "text-center p-4 text-white border-r-2 border-white font-bold uppercase"
 }, " responsible to collect data ")])]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody")])], -1 /* HOISTED */);
+var _hoisted_153 = {
+  "class": "rounded-pnl sm\\:max-w-4xl"
+};
+var _hoisted_154 = {
+  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
+};
+var _hoisted_155 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Performance Measurement Framework", -1 /* HOISTED */);
+var _hoisted_156 = {
+  "class": "m-3 text-gray-700"
+};
+var _hoisted_157 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "border-b border-gray-400"
+}, null, -1 /* HOISTED */);
+var _hoisted_158 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_159 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text mb-1"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("ICT Item "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "text-red-500"
+}, "*")], -1 /* HOISTED */);
+var _hoisted_160 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "text-xs text-gray-500 mb-2"
+}, "Indicate the ICT item to be dsiplayed.", -1 /* HOISTED */);
+var _hoisted_161 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_162 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_163 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text mb-1"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Allotment Class "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "text-red-500"
+}, "*")], -1 /* HOISTED */);
+var _hoisted_164 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "text-xs text-gray-500 mb-2"
+}, "Classify the item into Allotment Class", -1 /* HOISTED */);
+var _hoisted_165 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_166 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_167 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text mb-1"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Office "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "text-red-500"
+}, "*")], -1 /* HOISTED */);
+var _hoisted_168 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "text-xs text-gray-500 mb-2"
+}, "Indicate the location where the ICT items will be displayed.", -1 /* HOISTED */);
+var _hoisted_169 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_170 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_171 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text mb-1"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Proposed Number of Units to be Deployed per Year "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "text-red-500"
+}, "*")], -1 /* HOISTED */);
+var _hoisted_172 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "text-xs text-gray-500 mb-1"
+}, "Specfiy the number of units to be deployed.", -1 /* HOISTED */);
+var _hoisted_173 = {
+  "class": "bg-white text-sm"
+};
+var _hoisted_174 = {
+  "class": "flex gap-5 py-1"
+};
+var _hoisted_175 = ["onUpdate:modelValue"];
+var _hoisted_176 = {
+  "class": "flex-grow"
+};
+var _hoisted_177 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text mb-1"
+}, "Year", -1 /* HOISTED */);
+var _hoisted_178 = {
+  "class": "relative"
+};
+var _hoisted_179 = {
+  "class": "flex-grow"
+};
+var _hoisted_180 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text mb-1"
+}, "Number of Units", -1 /* HOISTED */);
+var _hoisted_181 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_182 = {
+  "class": "flex-grow"
+};
+var _hoisted_183 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text mb-1"
+}, "Cost", -1 /* HOISTED */);
+var _hoisted_184 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_185 = {
+  key: 0,
+  "class": "mt-4"
+};
+var _hoisted_186 = {
+  key: 1,
+  "class": "mt-4"
+};
+var _hoisted_187 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "mb-6"
+}, null, -1 /* HOISTED */);
+var _hoisted_188 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "border-b border-gray-400 mt-8"
+}, null, -1 /* HOISTED */);
+var _hoisted_189 = {
+  "class": "mt-8 flex flex-row justify-end"
+};
+var _hoisted_190 = {
+  "class": "flex flex-row gap-1"
+};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_draggable = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("draggable");
@@ -40389,9 +40588,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       })])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_hoisted_71, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_74, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.ict_proj_name_rr), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         type: "button",
         onClick: _cache[25] || (_cache[25] = function ($event) {
-          return $options.openAddResReqModal(true);
+          return $options.openModal_add_rr(true);
         }),
-        "class": "flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto"
+        "class": "flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-plus pr",
         color: "#ffffff"
@@ -40408,13 +40607,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [$data.res_years > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_87, _hoisted_89)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_90, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
         colspan: $data.res_years + 3,
         "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-      }, " No data available. ", 8 /* PROPS */, _hoisted_91)])), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.resources, function (subCategories, category) {
+      }, " No data to display. ", 8 /* PROPS */, _hoisted_91)])), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.resources, function (subCategories, category) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: category
         }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Row for Category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
           colspan: $data.res_years + 3,
           "class": "py-1 px-5 text-left align-text-top"
-        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category), 9 /* TEXT, PROPS */, _hoisted_92)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Rows for Sub-Categories and Items "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(subCategories, function (items, subCategory) {
+        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category), 9 /* TEXT, PROPS */, _hoisted_92)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Rows for Sub-Category"), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(subCategories, function (items, subCategory) {
           return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
             key: subCategory
           }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
@@ -40424,7 +40623,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
               key: item
             }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(offices, function (row, index) {
-              return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_95, [index == 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_96, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_97, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.item), 1 /* TEXT */)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_98, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.office), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(row.units, function (unit, unitIndex) {
+              return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
+                "class": "bg-sky-100 hover:bg-gray-100 hover:cursor-pointer",
+                onClick: function onClick($event) {
+                  return $options.editResReq(row.res_id);
+                }
+              }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_95, [index == 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_96, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_97, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.item), 1 /* TEXT */)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_98, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.office), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(row.units, function (unit, unitIndex) {
                 return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
                   key: unitIndex,
                   "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
@@ -40436,7 +40640,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
                   key: "empty_".concat(n),
                   "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
                 }, " - ");
-              }), 128 /* KEYED_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
+              }), 128 /* KEYED_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_94);
             }), 256 /* UNKEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */);
           }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */);
         }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */);
@@ -40458,7 +40662,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }), 128 /* KEYED_FRAGMENT */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])])])])])])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add Resource Requirements "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add Resource Requirements Modal "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen_add_rr
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
@@ -40557,11 +40761,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_cost = $event;
           },
-          "class": "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md",
+          "class": "focus:outline-none focus:ring-0 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gray-200 block w-full rounded-md",
           placeholder: "Amount in Peso (₱)",
           onInput: function onInput($event) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
-          }
+          },
+          readonly: ""
         }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors_rr["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_136, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_137, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": "mt-4 text-xl cursor-pointer",
@@ -40639,13 +40844,178 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       })])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_146, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_hoisted_147, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_148, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_149, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_150, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.ict_proj_name_pmf), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_151, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         type: "button",
         onClick: _cache[37] || (_cache[37] = function ($event) {
-          return $options.openModal(true);
+          return $options.openModal_add_pmf(true);
         }),
         "class": "flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-plus pr",
         color: "#ffffff"
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New ")])])]), _hoisted_152])])])])];
+    }),
+    _: 1 /* STABLE */
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add Performance Measurement Framework Modal "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
+    show: $data.isOpen_add_pmf
+  }, {
+    "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_153, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_154, [_hoisted_155, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        onClick: _cache[38] || (_cache[38] = function ($event) {
+          return _ctx.closeModal_add_pmf();
+        })
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        icon: "fa-solid fa-xmark",
+        "class": "text-xl rounded-full",
+        style: {
+          "color": "#000"
+        }
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_156, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+        type: "hidden",
+        "onUpdate:modelValue": _cache[39] || (_cache[39] = function ($event) {
+          return $data.frmResReq.rr_id = $event;
+        })
+      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmResReq.rr_id]]), _hoisted_157, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_158, [_hoisted_159, _hoisted_160, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+        options: $setup.ictOptions,
+        modelValue: $data.frmResReq.rr_ict_item,
+        "onUpdate:modelValue": [_cache[40] || (_cache[40] = function ($event) {
+          return $data.frmResReq.rr_ict_item = $event;
+        }), _cache[41] || (_cache[41] = function (value) {
+          return $options.handleSelectChange(value, 'rr_ict_item');
+        })],
+        "class": "my-1 block border-gray-400 w-full rounded-md",
+        id: "rr_ict_item",
+        label: "label",
+        placeholder: "Select ICT Item"
+      }, null, 8 /* PROPS */, ["options", "modelValue"]), $data.errors_rr.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_161, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [_hoisted_163, _hoisted_164, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+        modelValue: $data.frmResReq.rr_allot_class,
+        "onUpdate:modelValue": [_cache[42] || (_cache[42] = function ($event) {
+          return $data.frmResReq.rr_allot_class = $event;
+        }), _cache[43] || (_cache[43] = function (value) {
+          return $options.handleSelectChange(value, 'rr_allot_class');
+        })],
+        options: $data.allotmentOptions,
+        "class": "my-1 block border-gray-400 w-full rounded-md",
+        id: "rr_allot_class",
+        label: "label",
+        placeholder: "Select Allotment Class"
+      }, null, 8 /* PROPS */, ["modelValue", "options"]), $data.errors_rr.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_165, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_166, [_hoisted_167, _hoisted_168, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+        modelValue: $data.frmResReq.rr_office,
+        "onUpdate:modelValue": [_cache[44] || (_cache[44] = function ($event) {
+          return $data.frmResReq.rr_office = $event;
+        }), _cache[45] || (_cache[45] = function (value) {
+          return $options.handleSelectChange(value, 'rr_office');
+        })],
+        options: $setup.officeOptions,
+        "class": "my-1 block border-gray-400 w-full rounded-md",
+        id: "rr_office",
+        label: "label",
+        placeholder: "Select Office"
+      }, null, 8 /* PROPS */, ["modelValue", "options"]), $data.errors_rr.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_169, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_170, [_hoisted_171, _hoisted_172, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($setup.units, function (item, index) {
+        return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+          key: index,
+          "class": "mt-3"
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_173, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_174, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" proposed unit time "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+          type: "hidden",
+          "onUpdate:modelValue": function onUpdateModelValue($event) {
+            return item.rr_prop_time = $event;
+          }
+        }, null, 8 /* PROPS */, _hoisted_175), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.rr_prop_time]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" year  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_176, [_hoisted_177, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_178, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+          "text-input": "",
+          "year-picker": "",
+          "hide-input-icon": "",
+          "class": "mt-2 my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
+          ref_for: true,
+          ref: "datepicker",
+          "min-date": $data.minDate,
+          "max-date": $data.maxDate,
+          modelValue: item.rr_prop_year,
+          "onUpdate:modelValue": function onUpdateModelValue($event) {
+            return item.rr_prop_year = $event;
+          }
+        }, {
+          "clear-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+            return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+              icon: "fa-solid fa-calendar-days",
+              "class": "input-slot-image mt-1"
+            })];
+          }),
+          _: 2 /* DYNAMIC */
+        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["min-date", "max-date", "modelValue", "onUpdate:modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <p v-if=\"errors_rr.rr_prop_year\" class=\"text-red-500 text-sm text-error\">{{ errors_rr.rr_prop_year[0] }}</p> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" unit "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_179, [_hoisted_180, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+          modelValue: item.rr_prop_unit,
+          "onUpdate:modelValue": function onUpdateModelValue($event) {
+            return item.rr_prop_unit = $event;
+          },
+          onInput: function onInput($event) {
+            return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_unit"), 'rr_prop_unit', 'frm');
+          },
+          "class": "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors_rr["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_181, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" cost "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_182, [_hoisted_183, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+          modelValue: item.rr_prop_cost,
+          "onUpdate:modelValue": function onUpdateModelValue($event) {
+            return item.rr_prop_cost = $event;
+          },
+          "class": "focus:outline-none focus:ring-0 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gray-200 block w-full rounded-md",
+          placeholder: "Amount in Peso (₱)",
+          onInput: function onInput($event) {
+            return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
+          },
+          readonly: ""
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors_rr["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_184, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_185, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+          icon: "fa-solid fa-circle-plus",
+          "class": "mt-4 text-xl cursor-pointer",
+          style: {
+            "color": "#0B6687"
+          },
+          onClick: function onClick($event) {
+            return $options.addRowUnit(index);
+          }
+        }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_186, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+          icon: "fa-solid fa-circle-minus",
+          "class": "mt-4 text-xl cursor-pointer",
+          style: {
+            "color": "#0B6687"
+          },
+          onClick: function onClick($event) {
+            return $options.removeRow(index, item.prop_unit_item, 'units');
+          }
+        }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
+      }), 128 /* KEYED_FRAGMENT */)), _hoisted_187]), _hoisted_188, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_189, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+        "class": "border-btn text-base mr-2",
+        onClick: _cache[46] || (_cache[46] = function ($event) {
+          return _ctx.closeModal_add_pmf();
+        })
+      }, {
+        "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
+        }),
+        _: 1 /* STABLE */
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
+        type: "button",
+        "class": "bg-sidebar text-base",
+        onClick: $options.saveResourceRequirements
+      }, {
+        "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")];
+        }),
+        _: 1 /* STABLE */
+      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_190, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+        "class": "border-del text-base",
+        onClick: _cache[47] || (_cache[47] = function ($event) {
+          return $options.delRecord('ict_proj');
+        })
+      }, {
+        "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")];
+        }),
+        _: 1 /* STABLE */
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
+        type: "button",
+        "class": "bg-sidebar text-base",
+        onClick: $options.saveResourceRequirements
+      }, {
+        "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Update ")];
+        }),
+        _: 1 /* STABLE */
+      }, 8 /* PROPS */, ["onClick"])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]])])])])])];
     }),
     _: 1 /* STABLE */
   }, 8 /* PROPS */, ["show"])]);

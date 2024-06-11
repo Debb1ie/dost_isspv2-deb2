@@ -216,7 +216,12 @@ class IctProjectController extends Controller
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
-        ->where('ict_prj_id', $id)->orderBy('ict_aclass', 'asc')->get();
+        ->where('ict_prj_id', $id)
+        ->orderBy('ict_aclass', 'asc')
+        ->orderBy('cat_name', 'asc')
+        ->orderBy('itm_name', 'asc')
+        ->orderBy('ofc_name', 'asc')
+        ->get();
 
         $nestedArray = [];
 
@@ -300,5 +305,11 @@ class IctProjectController extends Controller
     public function getAgencyOffices(){
         $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
         return response()->json($offices);
+    }
+
+    //Get item cost
+    public function getItemCost(int $id){
+        $cost = LibraryICTItemsModel::where('itm_id',$id)->first('itm_cost')->itm_cost;
+        return response()->json($cost);
     }
 }
