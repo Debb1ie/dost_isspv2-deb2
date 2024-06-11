@@ -10,7 +10,7 @@ use App\Models\AgencyProfileModel;
 use App\Models\CurrentAnnualIctBudgetModel;
 use App\Models\HumanResourceModel;
 use App\Models\ResourceOrganizationalStructure;
-use App\Models\StratConcernModel;
+use App\Models\LibraryFundingSource;
 use Carbon\Carbon;
 
 class OrgStructureController extends Controller
@@ -287,6 +287,13 @@ class OrgStructureController extends Controller
                 ->orderBy('mfo.mfo_desc', 'ASC')
                 ->get();
         return response()->json($mfos);
+    }
+
+    //Get list of Fund Sources
+    public function getFundSources()
+    {
+        $funds = LibraryFundingSource::orderBy('fnd_id', 'ASC')->get();
+        return response()->json($funds);
     }
 
     //Delete Records

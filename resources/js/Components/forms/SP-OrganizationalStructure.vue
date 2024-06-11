@@ -159,9 +159,9 @@
                                 <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund"
                                     class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
                                     @change="handleInput($event, item, `budget.${index}.budget_src_fund`, 'budget_src_fund','frm')">
-                                    <option value="1"> General Appropriations Act (GAA) </option>
-                                    <option value="2"> Grants-In-Aid (GIA) </option>
-                                    <option value="3"> Others </option>
+                                    <option v-for="(fund, fundIndex) in fundSourcesArray" :key="fundIndex" :value="fund.fnd_id">
+                                        {{ fund.fnd_name }}
+                                    </option>
                                 </select>
                                 <p v-if="errors[`budget.${index}.budget_src_fund`]" class="text-red-500 text-sm mt-1 text-error">
                                     {{ errors[`budget.${index}.budget_src_fund`][0] }} </p>
@@ -481,7 +481,8 @@ export default {
             sortDir: 'asc',
             errors: {},
             errors_mod: {},
-            MFOsArray: []
+            MFOsArray: [],
+            fundSourcesArray: [],
         };
     },
 
@@ -703,9 +704,9 @@ export default {
             axios
                 .get("/get-ict-budget/" + this.ssp_id)
                 .then((res) => {
-                    // if(this.ssp_id > 0){
-                    //     this.budget.splice(0); // Clear existing data
-                    // }
+                    if(res.data.length > 0){
+                        this.budget.splice(0); // Clear existing data
+                    }
                     res.data.forEach((item, index) => {
                         // Map each item to a new object with desired property names
                         const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
@@ -828,9 +829,13 @@ export default {
                         title: 'Strategic Concerns for ICT Use added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        this.loadMFOs();
-                        this.getStrategicConcerns();
-                        this.closeModal();
+                        if(this.ssp_id > 0){
+                            this.loadMFOs();
+                            this.getStrategicConcerns();
+                            this.closeModal();
+                        }else{
+                            window.location.reload();
+                        }
                     });
                 }
             } catch (error) {
@@ -845,7 +850,7 @@ export default {
             }
 
         },
-         //load database required list
+        //load database required list
          async loadMFOs() {
             try {
                 const response = await fetch("/get-mfos");
@@ -853,6 +858,20 @@ export default {
                 // Map sysList to array of objects with label and value properties
                 this.MFOsArray = mfos.map(mfo => ({
                     mfo_desc: mfo.mfo_desc
+                }));
+            } catch (error) {
+                console.error(error);
+            }
+        },
+        //load fund sources list
+        async loadFundSources() {
+            try {
+                const response = await fetch("/get-fund-sources");
+                const funds = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.fundSourcesArray = funds.map(fnd => ({
+                    fnd_id: fnd.fnd_id,
+                    fnd_name: fnd.fnd_name + (fnd.fnd_code !== '' ? " (" + fnd.fnd_code + ")" : '')
                 }));
             } catch (error) {
                 console.error(error);
@@ -1077,10 +1096,10 @@ export default {
     },
     mounted() {
         this.loadMFOs();
+        this.loadFundSources();
         this.getStrategicConcerns();
         this.calculateTotals();
         this.fetchBudgetData();
-        //console.log(this.formOrgStructure.present_ict_situation);
     }
 };
 </script>

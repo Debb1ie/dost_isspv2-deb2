@@ -205,7 +205,9 @@
                         </td>
                         <td class="border px-4 py-2">
                              {{ row.agn_name }} ({{ row.agn_code  }})<br>
-                             {{ row.ofc_name }} ({{ row.ofc_code  }})<br>
+                             <template v-if="row.ofc_name">
+                                {{ row.ofc_name }} ({{ row.ofc_code }})<br>
+                            </template>
                         </td>
                         <td class="border px-4 py-2">
                              {{ row.role_name }}
@@ -283,8 +285,8 @@ export default {
                     row.usr_lname.toLowerCase().includes(searchLower) ||
                     row.agn_name.toLowerCase().includes(searchLower) ||
                     row.agn_code.toLowerCase().includes(searchLower) ||
-                    row.ofc_code.toLowerCase().includes(searchLower) ||
-                    row.ofc_name.toLowerCase().includes(searchLower) ||
+                    (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
+                    (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
                     row.role_name.toLowerCase().includes(searchLower) ||
                     row.email.toLowerCase().includes(searchLower)
                 );

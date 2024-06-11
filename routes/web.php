@@ -73,6 +73,7 @@ Route::middleware([
         Route::get('/get-ict-budget/{id}', [OrgStructureController::class, 'getICTBudget']);
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
         Route::get('/get-mfos', [OrgStructureController::class, 'getMFOs']);
+        Route::get('/get-fund-sources', [OrgStructureController::class, 'getFundSources']);
         Route::post('/store-org-struct', [OrgStructureController::class, 'saveOrgStructure']);
         Route::post('/store-stratConcern', [OrgStructureController::class, 'saveStratConcern']);
         Route::delete('/del-strat_concern/{id}/{type}', [OrgStructureController::class, 'deleteStratConcern']);
