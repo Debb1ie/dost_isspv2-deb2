@@ -162,19 +162,24 @@ class IctProjectController extends Controller
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
 
-        $post = new ICTEquipmentServices();
-        $post->ict_prj_id = $request->rr_proj_id;
-        $post->ict_itm_id = $request->rr_ict_item;
-        $post->ict_aclass = $request->rr_allot_class;
-        $post->ict_ofc_id = $request->rr_office;
-        $post->ict_category = $request->rr_proj_cat;
-        $post->ict_agn_id = auth()->user()->usr_agn_id;
-        $post->ict_name = $request->rr_item_name;
-        // $post->created_at = now();
-        $post->save();
-
+        $post = ICTEquipmentServices::updateOrCreate(
+            ['ict_id' => $request->rr_id],
+            [
+                'ict_prj_id' => $request->rr_proj_id,
+                'ict_itm_id' => $request->rr_ict_item,
+                'ict_aclass' => $request->rr_allot_class,
+                'ict_ofc_id' => $request->rr_office,
+                'ict_category' => $request->rr_proj_cat,
+                'ict_agn_id' => auth()->user()->usr_agn_id,
+                'ict_name' => $request->rr_item_name,
+            ]
+        );
+        // Find the record by its ID
+        if($request->rr_id > 0){
+            $unit = EquipmentDistributionModel::find($request->rr_id);
+            $unit->delete();
+        }
         $lastInsertedId = $post->ict_id;
-
         $units = $request->units;
         foreach($units as $row){
             $unit = new EquipmentDistributionModel();
@@ -311,5 +316,25 @@ class IctProjectController extends Controller
     public function getItemCost(int $id){
         $cost = LibraryICTItemsModel::where('itm_id',$id)->first('itm_cost')->itm_cost;
         return response()->json($cost);
+    }
+
+    //Get item info
+    public function getItemInfo(int $id){
+        $item = ICTEquipmentServices::where('ict_id',$id)->get();
+        $units = EquipmentDistributionModel::where('dst_ict_id',$id)->get();
+        return response()->json(['item'=>$item, 'units'=>$units]);
+    }
+
+    //Delete ict unit by project id and year
+    public function deleteICTUnit(int $id, string $year){
+        try {
+
+            $unit = EquipmentDistributionModel::where(['dst_ict_id' => $id, 'dst_year' => $year]); // Assuming you have a model named Ictunit
+            $unit->delete();
+            
+            return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
+        }
     }
 }

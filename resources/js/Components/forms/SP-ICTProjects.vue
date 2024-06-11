@@ -409,8 +409,6 @@
                             <div v-for="(item, index) in units" :key="index" class="mt-3">
                                 <div class="bg-white text-sm">
                                     <div class="flex gap-5 py-1">
-                                        <!-- proposed unit time -->
-                                        <input type="hidden" v-model="item.rr_prop_time"/>
                                         <!-- year  -->
                                         <div class="flex-grow">
                                             <span class="flex flex-row label-text mb-1">Year</span>
@@ -456,7 +454,7 @@
                                         </div>
                                         <div class="mt-4" v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRow(index, item.prop_unit_item,'units')" />
+                                                @click="removeRow(index)" />
                                         </div>
                                     </div>
                                 </div>
@@ -466,15 +464,15 @@
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
-                            <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel</SecondaryButton>
                             <div v-show="!editMode">
+                                <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel</SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="saveResourceRequirements" v-show="!editMode">
                                     Save
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-del text-base"
+                                <SecondaryButton class="border-btn text-base"
                                     @click="delRecord('ict_proj')">
                                     Delete
                                 </SecondaryButton>
@@ -611,8 +609,6 @@
                             <div v-for="(item, index) in units" :key="index" class="mt-3">
                                 <div class="bg-white text-sm">
                                     <div class="flex gap-5 py-1">
-                                        <!-- proposed unit time -->
-                                        <input type="hidden" v-model="item.rr_prop_time"/>
                                         <!-- year  -->
                                         <div class="flex-grow">
                                             <span class="flex flex-row label-text mb-1">Year</span>
@@ -710,20 +706,19 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
 
 export default {
-  components: {
-    PrimaryButton,
-    SecondaryButton,
-    TextAreaInput,
-    TextInput,
-    Modal,
-    'v-select': VueSelect,
-    VueDatePicker,
-    draggable
-  },
-  props: ["data", "errors", "title"],
-  data() {
+    components: {
+        PrimaryButton,
+        SecondaryButton,
+        TextAreaInput,
+        TextInput,
+        Modal,
+        'v-select': VueSelect,
+        VueDatePicker,
+        draggable
+    },
+    props: ["data", "errors", "title"],
+    data() {
     return {
-        csrfToken: document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
         ict_project: 0,
         ict_project_name: "Internal ICT Projects",
         ict_proj_name_rr: "",
@@ -731,31 +726,23 @@ export default {
         ict_proj_id: 0,
 
         frmModICT: {
-          ict_proj_id: 0,
-          ict_proj_name: "",
-          ict_yr_from: new Date().getFullYear(),
-          ict_yr_to: new Date().getFullYear(),
-          ict_objectives: "",
-          ict_deliverables: "",
-          ict_lead_agency: "",
-          ict_imp_agencies: [],
+            ict_proj_id: 0,
+            ict_proj_name: "",
+            ict_yr_from: new Date().getFullYear(),
+            ict_yr_to: new Date().getFullYear(),
+            ict_objectives: "",
+            ict_deliverables: "",
+            ict_lead_agency: "",
+            ict_imp_agencies: [],
         },
 
+        //Resource Requirements variables
         frmResReq: {
                 rr_id: 0,   
                 rr_ict_item: null,
                 rr_allot_class: null,
                 rr_office: null,
             },
-
-        frmPMF: {
-            pmf_id: 0,   
-            rr_ict_item: null,
-            rr_allot_class: null,
-            rr_office: null,
-        },
-
-        //Resource Requirements
         resources: [],
         res_years: 3,
         resources_units: [],
@@ -769,6 +756,22 @@ export default {
         maxDate: null,
         ict_item_name: "",
         ict_item_cost: "0.00",
+        officeOptions: [],
+        ictOptions: [],
+        allotmentOptions: [
+                            {value: 1, label: 'Capital Outlay'},
+                            {value: 2, label: 'Maintenance and Other Operating Expenses'}
+                        ],
+        units: reactive([{rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""}]),
+
+        //Performance Measurement Frameworks variables
+        frmPMF: {
+            pmf_id: 0,   
+            rr_ict_item: null,
+            rr_allot_class: null,
+            rr_office: null,
+        },
+
 
         //Modal and validations
         isOpen: false,
@@ -792,60 +795,10 @@ export default {
         sortDir: 'asc', 
         showNoRecord: false,
 
-        //allotment class select
-        allotmentOptions: [
-                            {value: 1, label: 'Capital Outlay'},
-                            {value: 2, label: 'Maintenance and Other Operating Expenses'}
-                        ],
 
     };
-  },
-  setup() {
-    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    const units = reactive([{ rr_prop_time: "", rr_prop_year: "", rr_prop_unit: "" }]);
-    
-    // get ICT Items Library 
-    const ictOptions = ref([]);
-    const fetchIctOptions = async () => {
-        try {
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
-            const response = await axios.get('/get-ict-items');
-            ictOptions.value = response.data.map(item => ({
-            value: item.itm_id,
-            label: item.itm_name,
-            }));
-        } catch (error) {
-            console.error('Error fetching data:', error);
-        }
-    };
-
-    // get offices Library 
-    const officeOptions = ref([]);
-    const fetchOfficeOptions = async () => {
-        try {
-            
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
-            const response = await axios.get('/get-agency-offices');
-            officeOptions.value = response.data.map(item => ({
-            value: item.ofc_id,
-            label: item.ofc_name,
-            }));
-        } catch (error) {
-            console.error('Error fetching data:', error);
-        }
-    };
-
-    fetchIctOptions();
-    fetchOfficeOptions();
-
-    
-    return {
-        units,
-        ictOptions,
-        officeOptions,
-    };
-  },
-  computed: {
+    },
+    computed: {
     filteredDataComp() {
         if (!this.searchQuery) {
             this.tableData;
@@ -864,11 +817,24 @@ export default {
     filterbyType(){
         return this.tableData.filter(item => item.prj_category == this.ict_project);
     }
-  },
-  methods: {
+    },
+    mounted(){
+        this.loadAgencies();
+        this.getICTProjects();
+        this.def_del();
+        this.filteredData = this.tableData;
+        this.filteredDataProj = this.filterbyType;
+        
+
+        //Resource Requirements
+        this.fetchOfficeOptions();
+        this.fetchIctOptions();
+    },
+    methods: {
         getCSRFToken() {
         return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
+
         //ICT Projects functions
         updateFilteredDataProj() {
             this.filteredDataProj = this.filteredDataComp;
@@ -1191,6 +1157,37 @@ export default {
                 this.filteredDataProj = this.filterbyType;
             }, delay);
         },
+        //Update ICT project Rank
+        async updateProjRank() {
+            try {
+                //get table rows from ICT Projects
+                const tableRowValues = this.filteredDataProj.map((row, index) => ({
+                    ranking: index + 1,
+                    prj_id: row.prj_id,
+                }));
+                const formData = new FormData();
+                formData.append('type', 'ict_project');
+                formData.append('tableDataProj', JSON.stringify(tableRowValues));
+                const response = await axios.post('/update-rank', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+                if (response.data.status === 'success') {
+                    const msg = document.getElementById('msg-rank');
+                    const currentDateTime = this.getCurrentDateTime();
+                    msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
+                    msg.style.display = 'block'; // Ensure the message is visible
+                    this.getICTProjects();
+                    this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+                }
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+
+        //Resoure Requirements functions
         // Validate select elements in add resource requirements
         handleSelectChange: function(value, id) {
 
@@ -1206,52 +1203,26 @@ export default {
                     this.errors_rr[id] = ['This field is required.'];
                 }
         },
-
-        // Reousrce Requirements functions
-        async editResReq(id){
-           console.log(id);
-        },
         openModal: function () {
             this.def_del();
             this.showHiddenFields(this.ict_project);
             this.isOpen = true;
         },
         openModal_add_rr: function () {
-            try {
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
-                axios
-                .get('/get-project-duration/' + this.ict_proj_id)
-                .then((res) => {
-                    res.data.forEach((item) => {
-
-                        this.ict_start_year = item.prj_yr_start;
-                        this.ict_end_year = item.prj_yr_end;
-                        this.minDate = item.prj_yr_start;
-                        this.maxDate = item.prj_yr_end;
-                    });
-                        this.units.splice(0); // Clear existing data
-                        this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
-                })
-                .catch((error) => {
-                    console.error('Error fetching IS data:', error);
-                });
-            } catch (error) {
-                console.error('Error fetching data:', error);
-            }
-
             this.isOpen_add_rr = true;
+            this.getICTProjectData();
         },
         addRowUnit: function() {
             if(this.year == null){
                 this.year = this.ict_start_year;
             }
-
+            
             if(this.year != null && this.year < this.ict_end_year){  
                 this.year++;
-                this.units.push({ rr_prop_time: "", rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost:  this.ict_item_cost});
+                this.units.push({rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost:  this.ict_item_cost});
             }
         },
-        removeRow: function(index, use_time, type) {
+        removeRow: function(index) {
             if (this.units.length > 1) {
                 Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1265,17 +1236,13 @@ export default {
                     focusCancel: true,
                 }).then((result) => {
                     if (result.isConfirmed == true) {
-                        //Delete from the database if entry is from existing
-                        // if(use_time){
-                        //     delStratConcern(use_time, type);
-                        // }
-                        // Success case
                         Swal.fire({
                             icon: 'success',
                             title: 'Successfully Deleted.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.units.splice(index, 1);
+                            this.year--;
                         });
                     }
                 });  
@@ -1288,6 +1255,7 @@ export default {
             this.ict_proj_id = proj_id;
             this.isOpen_rr = true;
             this.getResourceRequirements(proj_id);
+            this.getICTProjectData();
         },
         closeModal_rr() {
             this.isOpen_rr = false;
@@ -1296,6 +1264,7 @@ export default {
             this.res_co_total = [];
             this.res_mooe_total = [];
             this.res_grand_total = [];
+            this.ict_item_cost = "0.00";
         },
         closeModal_add_rr() {
             this.isOpen_add_rr = false;
@@ -1303,7 +1272,7 @@ export default {
             //reset add resource requirements modal form
             this.year = null;
             this.units.splice(0); // Clear existing data
-            this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.ict_item_cost}]);
+            this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.ict_item_cost}]);
             this.frmResReq.rr_ict_item = null;
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
@@ -1338,38 +1307,9 @@ export default {
                 item[field] = formattedValue;
             }
         },
-        //Update ICT project Rank
-        async updateProjRank() {
-            try {
-                //get table rows from ICT Projects
-                const tableRowValues = this.filteredDataProj.map((row, index) => ({
-                    ranking: index + 1,
-                    prj_id: row.prj_id,
-                }));
-                const formData = new FormData();
-                formData.append('type', 'ict_project');
-                formData.append('tableDataProj', JSON.stringify(tableRowValues));
-                const response = await axios.post('/update-rank', formData, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data',
-                        "X-CSRF-TOKEN": this.getCSRFToken(),
-                    }
-                });
-                if (response.data.status === 'success') {
-                    const msg = document.getElementById('msg-rank');
-                    const currentDateTime = this.getCurrentDateTime();
-                    msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
-                    msg.style.display = 'block'; // Ensure the message is visible
-                    this.getICTProjects();
-                    this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
-                }
-            } catch (error) {
-                console.error('There was a problem with the fetch operation:', error);
-            }
-        },
         //Get ICT equipment cost
         async getItemCost(id){
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
             .get("/get-item-cost/" + id)
             .then((res) => {
@@ -1381,6 +1321,29 @@ export default {
             .catch((error) => {
                 console.error('Error fetching IS data:', error);
             });
+        },
+        //Get ICT project info for add/edit resource requirements
+        async getICTProjectData() {
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                await axios
+                .get('/get-project-duration/' + this.ict_proj_id)
+                .then((res) => {
+                    res.data.forEach((item) => {
+                        this.ict_start_year = item.prj_yr_start;
+                        this.ict_end_year = item.prj_yr_end;
+                        this.minDate = item.prj_yr_start;
+                        this.maxDate = item.prj_yr_end;
+                    });
+                    this.units.splice(0); // Clear existing data
+                    this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
         },
         //Save resource requirements
         async saveResourceRequirements() {
@@ -1411,7 +1374,7 @@ export default {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
 
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-resource-req', formData);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
@@ -1444,9 +1407,9 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
-        //Ger resource requirements
+        //Get resource requirements
         async getResourceRequirements(proj_id){
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
             .get("/get-project-resources/" +  proj_id)
             .then((res) => {
@@ -1484,7 +1447,87 @@ export default {
                 console.error('Error fetching IS data:', error);
             });
         },
+        async fetchIctOptions() {
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/get-ict-items');
+                this.ictOptions = response.data.map(item => ({
+                value: item.itm_id,
+                label: item.itm_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        },
+        async fetchOfficeOptions() {
+            try {
+                
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/get-agency-offices');
+                this.officeOptions = response.data.map(item => ({
+                value: item.ofc_id,
+                label: item.ofc_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        },
+        async editResReq(id){
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            await axios
+            .get("/get-item-info/" + id)
+            .then((res) => {
+                    //display data
+                    res.data["item"].forEach((row) => {
+                        
+                        this.frmResReq.rr_id = row.ict_id;
+                        console.log(this.frmResReq.rr_id);
+                        const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
+                        if (option) {
+                            this.frmResReq.rr_ict_item = option;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
 
+                        const option2 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
+                        if (option2) {
+                            this.frmResReq.rr_office = option2;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
+
+                        const option3 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
+                        if (option3) {
+                            this.frmResReq.rr_allot_class = option3;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
+                    });
+
+                    //display list of proposed units per year
+                    this.units.splice(0)
+                    res.data["units"].forEach((row) => {
+                        this.ict_item_cost = row.dst_cost;
+                        this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: row.dst_cost});
+                        this.year = row.dst_year;
+                    });
+
+                    this.isOpen_add_rr = true;
+                    this.editMode = true;
+            })
+            .catch((error) => {
+                console.error('Error fetching IS data:', error);
+            });
+        },
+        async delUnit(id, year){
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.delete('/delete-ict-unit/' + id + '/' + year);
+                console.log('Item deleted:', response.data);
+            } catch (error) {
+                console.error('Error deleting item:', error);
+            }
+        },
         //Performance Measurement Framework functions
         openModal_pmf: function (index) {
             const record = this.tableData[index];
@@ -1498,7 +1541,7 @@ export default {
         },
         openModal_add_pmf: function () {
             // try {
-            //     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.csrfToken;
+            //     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             //     axios
             //     .get('/get-project-duration/' + this.ict_proj_id)
             //     .then((res) => {
@@ -1510,7 +1553,7 @@ export default {
             //             this.maxDate = item.prj_yr_end;
             //         });
             //             this.units.splice(0); // Clear existing data
-            //             this.units = reactive([{ rr_prop_time: "", rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
+            //             this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
             //     })
             //     .catch((error) => {
             //         console.error('Error fetching IS data:', error);
@@ -1521,6 +1564,7 @@ export default {
 
             this.isOpen_add_pmf = true;
         },
+        
     },
     watch: {
         filteredDataComp(newVal) {
@@ -1528,12 +1572,5 @@ export default {
             //console.log(this.filteredDataProj);
         }
     },
-    mounted(){
-        this.loadAgencies();
-        this.getICTProjects();
-        this.def_del();
-        this.filteredData = this.tableData;
-        this.filteredDataProj = this.filterbyType;
-    }
 };
 </script>
