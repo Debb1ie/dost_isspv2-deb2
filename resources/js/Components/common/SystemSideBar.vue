@@ -129,7 +129,7 @@ export default {
         };
     },
     created: function () {
-        if (this.$page.props.auth.user.usr_level === 1) {
+        if (this.$page.props.auth.user.usr_level === 3) {
             this.sidebarLinks.push({
                 label: "Library",
                 icon: "fa-solid fa-book",

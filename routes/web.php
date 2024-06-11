@@ -73,6 +73,7 @@ Route::middleware([
         Route::get('/get-ict-budget/{id}', [OrgStructureController::class, 'getICTBudget']);
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
         Route::get('/get-mfos', [OrgStructureController::class, 'getMFOs']);
+        Route::get('/get-fund-sources', [OrgStructureController::class, 'getFundSources']);
         Route::post('/store-org-struct', [OrgStructureController::class, 'saveOrgStructure']);
         Route::post('/store-stratConcern', [OrgStructureController::class, 'saveStratConcern']);
         Route::delete('/del-strat_concern/{id}/{type}', [OrgStructureController::class, 'deleteStratConcern']);
@@ -103,7 +104,8 @@ Route::middleware([
         Route::get('/get-project-resources/{id}', [IctProjectController::class, 'getProjectResources']);
         Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
         Route::get('/get-agency-offices', [IctProjectController::class, 'getAgencyOffices']);
-        Route::get('/get-ict-total/{allot_class}', [IctProjectController::class, 'getICTtotal']);
+        Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
+        Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
 
         //Manage Resource Requirements
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');

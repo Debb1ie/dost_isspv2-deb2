@@ -216,7 +216,12 @@ class IctProjectController extends Controller
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
-        ->where('ict_prj_id', $id)->orderBy('ict_aclass', 'asc')->get();
+        ->where('ict_prj_id', $id)
+        ->orderBy('ict_aclass', 'asc')
+        ->orderBy('cat_name', 'asc')
+        ->orderBy('itm_name', 'asc')
+        ->orderBy('ofc_name', 'asc')
+        ->get();
 
         $nestedArray = [];
 
@@ -257,6 +262,39 @@ class IctProjectController extends Controller
         return response()->json($nestedArray);
     }
 
+    //Get resource requirements total
+    public function getICTtotal(int $id){
+
+    
+        $coTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->where('ict_prj_id', $id)
+        ->where('ict_aclass', 1)
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get();
+
+        
+        $mooeTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->where('ict_prj_id', $id)
+        ->where('ict_aclass', 2)
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get();
+
+        $grandTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->where('ict_prj_id', $id)
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get();
+
+      
+        return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
+
+    }
+
     //Get project proposed units deployed per year
     public function getProjectResourcesUnits(int $id){
         $units = EquipmentDistributionModel::where('dst_ict_id', $id)->orderBy('dst_year', 'asc')->get();
@@ -267,5 +305,11 @@ class IctProjectController extends Controller
     public function getAgencyOffices(){
         $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
         return response()->json($offices);
+    }
+
+    //Get item cost
+    public function getItemCost(int $id){
+        $cost = LibraryICTItemsModel::where('itm_id',$id)->first('itm_cost')->itm_cost;
+        return response()->json($cost);
     }
 }
