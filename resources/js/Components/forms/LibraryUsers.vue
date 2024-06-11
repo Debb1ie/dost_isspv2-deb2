@@ -106,7 +106,7 @@
                                 </select>
                                 <p v-if="errors.usr_level" class="text-red-500 text-sm text-error">{{ errors.usr_level[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5">
+                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level === 1">
                             <span class="flex flex-row label-text">Agency</span>
                             <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_agency" v-model="frmModal.usr_agency" :options="agencyList"
                                 label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="changeAgency"></v-select>
@@ -299,6 +299,10 @@ export default {
         },
         openModal: function () {
             this.isOpen = true;
+            if(this.$page.props.auth.user.usr_level === 3){
+                this.frmModal.usr_agency = this.$page.props.auth.user.usr_agn_id;
+                this.loadOffices(this.$page.props.auth.user.usr_agn_id);
+            }
         },
         closeModal: function () {
             this.isOpen = false;

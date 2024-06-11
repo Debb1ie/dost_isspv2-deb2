@@ -137,6 +137,19 @@
     color: #003548;
     padding: 10px;
   }
+
+  .profile-label{
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 14.5px;
+    color: #003548;
+  }
+
+  .profile-value{
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 13.5px;
+  }
   
   .modal-title{
     font-family: 'Inter', sans-serif;
