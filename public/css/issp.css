@@ -92,6 +92,15 @@
     border-radius: 6px; /* Adjust the border radius as needed */
     text-align: left;
   }
+
+  .vertical-hr {
+    display: inline-block;
+    width: 3px; /* Adjust the width as needed */
+    height: 60px; /* Adjust the height as needed */
+    border: none;
+    background-color: #0C6787; /* Adjust the color as needed */
+    border-radius: 6px; /* Adjust the border radius as needed */
+  }
   
   .sel-cy{
     border-radius: 20px;

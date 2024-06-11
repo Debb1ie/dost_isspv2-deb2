@@ -19,6 +19,7 @@ import {
     faEyeSlash,
     faCloudArrowUp,
     faUsers,
+    faCircle,
     faCircleLeft,
     faCircleArrowLeft,
     faBars,
@@ -83,7 +84,8 @@ import {
     faPesoSign,
     faSquareCaretDown,
     faUserGear,
-    faTv
+    faTv,
+    faPhone
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
@@ -93,6 +95,7 @@ library.add(
     faEyeSlash,
     faCloudArrowUp,
     faUsers,
+    faCircle,
     faCircleLeft,
     faCircleArrowLeft,
     faBars,
@@ -157,7 +160,8 @@ library.add(
     faPesoSign,
     faSquareCaretDown,
     faUserGear,
-    faTv
+    faTv,
+    faPhone
 );
 
 const appName =
