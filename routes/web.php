@@ -113,6 +113,7 @@ Route::middleware([
 
         //Manage PMF
         Route::post('/store-pmf', [IctProjectController::class, 'storePMF']);
+        Route::get('/get-pmf/{id}', [IctProjectController::class, 'getPMF']);
         
         //Manage Resource Requirements
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');

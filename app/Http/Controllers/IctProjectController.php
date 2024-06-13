@@ -398,4 +398,35 @@ class IctProjectController extends Controller
         }
 
     }
+
+    //Get project pmf
+    public function getPMF(int $id){
+        $pmf = PMFModel::select('msm_id', 'msm_hierarchy as hierarchy', 'msm_outcome as outcome', 'msm_method as methods', 'msm_rspnsble as rspnsble')
+        ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
+        ->where('msm_prj_id', $id)
+        ->orderBy('msm_hierarchy', 'asc')
+        ->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble')
+        ->get();
+
+        $pmfArray = [];
+
+        foreach ($pmf as $row) {
+            $hierarchy = ($row['hierarchy'] == 1) ? 'Intermediate Outcome' 
+            : (($row['hierarchy'] == 2) ? 'Immediate Outcome' : 'Output');
+
+            $data = [
+                'hierarchy' =>  $hierarchy, 
+                'outcome' => $row['outcome'], 
+                'ovi' => ProjectOvisModel::select('ovi_indicator')->where('ovi_msm_id', $row['msm_id'])->get(),
+                'base' => ProjectOvisModel::select('ovi_baseline')->where('ovi_msm_id', $row['msm_id'])->get(),
+                'targets' => ProjectOvisModel::select('ovi_target')->where('ovi_msm_id', $row['msm_id'])->get(),
+                'methods' => $row['methods'],
+                'responsible' => $row['rspnsble'],
+            ];
+
+            array_push($pmfArray, $data);
+        }
+        
+        return response()->json($pmfArray);
+    }
 }

@@ -526,7 +526,7 @@
                                             <tr>
                                                 <th scope="col"
                                                     class="text-center p-4 text-white border-white border-r-2 border-b-2 font-bold uppercase">
-                                                    heirarchy of targeted results
+                                                    hierarchy of targeted results
                                                 </th>
                                                 <th scope="col"
                                                     class="text-center p-4 text-white border-r-2 border-white font-bold uppercase">
@@ -551,7 +551,30 @@
                                             </tr>     
                                         </thead>
                                         <tbody>
-
+                                            <tr v-if="pmfs.length === 0">
+                                                <td colspan="6" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">No data to display.</td></tr>
+                                            <tr v-else v-for="(row, index) in pmfs" :key="index" class="border text-sm mx-5 text-left bg-white hover:bg-gray-200 cursor-pointer">
+                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    <span class="font-bold mb-3 block" v-if="index == 0">{{  row.hierarchy }}</span> 
+                                                    {{  row.outcome }}</td>
+                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    <ul v-for="(rovi, iovi) in row.ovi" key="iovi">
+                                                        <li class="mb-2">{{ rovi.ovi_indicator }}</li>
+                                                    </ul>
+                                                </td>
+                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    <ul v-for="(rbase, ibase) in row.base" key="ibase">
+                                                        <li class="mb-2">{{ rbase.ovi_baseline }}</li>
+                                                    </ul>
+                                                </td>
+                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    <ul v-for="(rtgts, itgts) in row.targets" key="itgts">
+                                                        <li class="mb-2">{{ rtgts.ovi_target }}</li>
+                                                    </ul>
+                                                </td>
+                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{  row.methods }}</td>
+                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{  row.responsible }}</td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -1576,6 +1599,7 @@ export default {
             this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_pmf = true;
+            this.getPMF(proj_id);
         },
         closeModal_pmf() {
             this.isOpen_pmf = false;
@@ -1584,6 +1608,13 @@ export default {
         closeModal_add_pmf() {
             this.isOpen_add_pmf = false;
             this.editMode = false;
+            //reset add pmf modal form
+            this.ovis.splice(0); // Clear existing data
+            this.ovis = reactive([{pmf_indicator: "", pmf_baselinse: "", pmf_targets: ""}]);
+            this.frmPMF.pmf_type = "";
+            this.frmPMF.pmf_target = "";
+            this.frmPMF.pmf_methods = "";
+            this.frmPMF.pmf_resp_coll_data = "";
         },
         openModal_add_pmf: function () {
             this.isOpen_add_pmf = true;
@@ -1643,7 +1674,7 @@ export default {
       
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-pmf', formData);
-                console.log(response);
+                
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_pmf = response.data.errors;
@@ -1675,6 +1706,47 @@ export default {
                     });
                 console.error('There was a problem with the fetch operation:', error);
             }
+        },
+        //Get PMF        
+        async getPMF(proj_id){
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            await axios
+            .get("/get-pmf/" +  proj_id)
+            .then((res) => {
+                console.log(res.data);
+                this.pmfs = res.data;
+                // if(res.data.length > 0){
+                //     // this.res_years = 0;
+                // }else{
+                //     Object.entries(res.data).forEach(([category, subCategories]) => {
+                //         Object.entries(subCategories).forEach(([subCategory, items]) => {
+                //             Object.entries(items).forEach(([item, office]) => {
+                //                 office.forEach((row, index) => {
+                //                     this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                //                 });
+                //             });
+                //         });
+                //     });
+
+                //     axios
+                //     .get("/get-ict-total/" +  proj_id)
+                //     .then((res) => {
+
+                //         this.res_co_total = res.data['co'];
+                //         this.res_mooe_total = res.data['mooe'];
+                //         this.res_grand_total = res.data['gtotal'];
+                    
+                //     })
+                //     .catch((error) => {
+                //         console.error('Error fetching IS data:', error);
+                //     });
+
+
+                // } 
+            })
+            .catch((error) => {
+                console.error('Error fetching IS data:', error);
+            });
         },
     },
     watch: {
