@@ -23,13 +23,16 @@ class IctProjectController extends Controller
     {
         $messages = [
             'required' => 'This field is required.',
+            'ict_proj_name.unique' => 'Name of Database Required already exists.',
+            'ict_yr_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
+            'ict_yr_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
         ];
 
         // Define common validation rules
         $commonRules = [
             'ict_proj_name' => 'required',
-            'ict_yr_from' => 'required',
-            'ict_yr_to' => 'required',
+            'ict_yr_from' => 'required|before_or_equal:ict_yr_to',
+            'ict_yr_to' => 'required|after_or_equal:ict_yr_from',
             'ict_objectives' => 'required',
             'ict_deliverables' => [
                 'required',
@@ -40,9 +43,12 @@ class IctProjectController extends Controller
                 }
             ],
         ];
-
-        // Additional rules for ict_project == 2
-        $additionalRules = $request->ict_project == 2 ? [
+         //Check validation for Existing record
+         if ($request->ict_proj_id == 0) {
+            $commonRules['ict_proj_name'] .= '|unique:tblict_projects,prj_name';
+        }
+        // Additional rules for ict_project == Cross Agency
+        $additionalRules = $request->ict_project == 3 ? [
             'ict_lead_agency' => 'required',
             'ict_imp_agencies' => 'required',
         ] : [];
@@ -76,11 +82,11 @@ class IctProjectController extends Controller
                 ]
             );
             if($data['ict_proj_id'] == 0){
-                $poict_projectst->prj_rank = 0;
+                $ict_project->prj_rank = 0;
                 $ict_project->save;
             }
-            //Update Lead agencies for Cross agenc ICT Project
-            if($data['ict_project'] == 2){
+            //Update Lead agencies for Cross agency ICT Project
+            if($data['ict_project'] == 3){
                 ICTProjectsModel::where('prj_id', '=', $ict_project->prj_id)
                 ->update(
                     [
@@ -127,7 +133,7 @@ class IctProjectController extends Controller
         return response()->json($get_proj);
     }
 
-    //Delete Records
+    //Delete ICT project Record
     public function deleteICTProject($id, $type){
         try{
             if($type == 'ict_proj'){

@@ -7,13 +7,13 @@
                     <!-- ICT Project options -->
                     <select name="ict_project" id="ict_project" @change="changeICTProject"
                             class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" v-model="ict_project" ref="ictProjectSelect">
-                            <option value="0">
+                            <option value="1">
                                 Internal ICT Projects
                             </option>
-                            <option value="1">
+                            <option value="2">
                                 Grants-In-Aid (GIA) Projects
                             </option>
-                            <option value="2">
+                            <option value="3">
                                Cross-Agency ICT Projects
                             </option>
                     </select>
@@ -750,7 +750,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
     return {
-        ict_project: 0,
+        ict_project: 1,
         ict_project_name: "Internal ICT Projects",
         ict_proj_name_rr: "",
         ict_proj_name_pmf: "",
@@ -883,7 +883,7 @@ export default {
         },
         checkDateFrom(start, end) {
             if (this.frmModICT[start] > this.frmModICT[end]) {
-            this.errors_ict[start] = ['Start Year must be earlier than End Year.'];
+            this.errors_ict[start] = ['Start Year should be earlier than or equal to End Year.'];
             } else {
             this.errors_ict[start] = [''];
             this.errors_ict[end] = [''];
@@ -891,7 +891,7 @@ export default {
         },
         checkDateTo(start, end) {
             if (this.frmModICT[end] < this.frmModICT[start]) {
-            this.errors_ict[end] = ['End Year must be later than Start Year.'];
+            this.errors_ict[end] = ['End Year should be later than or equal to Start Year.'];
             } else {
             this.errors_ict[start] = [''];
             this.errors_ict[end] = [''];
@@ -950,9 +950,9 @@ export default {
                 console.error('Error fetching IS data:', error);
             });
         },
-        //Show hidden fields
+        //Show hidden fields if ICT Project is Cross Agency
         showHiddenFields(value) {
-            if(value == 2){
+            if(value == 3){
                 return this.isCrossAgency = true;
             }else{
                 return this.isCrossAgency = false;
@@ -981,7 +981,7 @@ export default {
         },
         //Check ICT Project type
         check_type(value){
-            return this.ict_project_name = (value == '0') ? 'Internal ICT Projects' : (value == '1') ? 'Grants-In-Aid (GIA) Projects' : 'Cross-Agency ICT Projects';
+            return this.ict_project_name = (value == '1') ? 'Internal ICT Projects' : (value == '2') ? 'Grants-In-Aid (GIA) Projects' : 'Cross-Agency ICT Projects';
         },
         addBullet() {
         // Add a bullet point at the end of the current text followed by a newline
@@ -989,6 +989,7 @@ export default {
         },
         async saveICTProject() {
         try {
+            const msg = this.editMode === false ? 'added' : 'updated';
             const formData = new FormData();
             for (const key in this.frmModICT) {
                 if(this.frmModICT[key]){
@@ -1015,11 +1016,11 @@ export default {
                 });
             } else {
                 //ICT Project type
-                const proj_type = (this.ict_project == '0') ? 'Internal' : (this.ict_project == '1') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
+                const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
                 // Success case
                 Swal.fire({
                     icon: 'success',
-                    title: proj_type + ' ICT Project added successfully.',
+                    title: proj_type + ' ICT Project '+ msg +' successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     //Display to table ict projects
@@ -1122,7 +1123,7 @@ export default {
         delRecord(type){
             const val_id = type === 'ict_proj' ? this.frmModICT.ict_proj_id : 0;//insert other id values
             Swal.fire({
-                    title: "Are you sure you want to delete this record?",
+                    title: "Are you sure you want to delete this item?",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonColor: "#ea0606",
@@ -1150,13 +1151,15 @@ export default {
                                     // return response.json();
                                 })
                                 .then((data) => {
-                                    // Handle success
-                                    if(type == 'ict_proj'){
-                                            this.getICTProjects();
-                                            this.closeModal();
-                                    }else{
-                                        //    
-                                    }
+                                    const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: proj_type + ' ICT Project deleted successfully.',
+                                        confirmButtonColor: '#0c6bcb',
+                                    }).then(() => {
+                                        this.getICTProjects();
+                                        this.closeModal();
+                                    });
                                 })
                                 .catch((error) => {
                                     // Handle error
