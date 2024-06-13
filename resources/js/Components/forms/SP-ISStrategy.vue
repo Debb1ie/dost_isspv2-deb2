@@ -612,7 +612,7 @@
                         <!-- save, delete and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base mr-4" @click="closeModal_dr()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base" @click="closeModal_dr()">Cancel</SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="saveModDR">
                                     Save
@@ -720,8 +720,6 @@ export default {
             isOpen_dr: false,
             dbreqsArray: [],
             islistArray: [],
-            error_prop: [],
-            error_dr : [],
             db_is_served: [],
             filteredDataIS: [],
             is_status: '',
@@ -837,7 +835,7 @@ export default {
             const errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
 
             if (formData[end] < formData[start]) {
-                errors[end] = ['End Year must be later than Start Year.'];
+                errors[end] = ['End Year should be later than or equal to Start Year.'];
             } else {
                 errors[start] = [''];
                 errors[end] = [''];
@@ -848,7 +846,7 @@ export default {
             const errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
 
             if (formData[start] > formData[end]) {
-                errors[start] = ['Start Year must be earlier than End Year.'];
+                errors[start] = ['Start Year should be earlier than or equal to End Year.'];
             } else {
                 errors[start] = [''];
                 errors[end] = [''];
@@ -902,8 +900,7 @@ export default {
                 is_ext_users: "",
                 is_sys_owner: "",
             },
-            this.errors_prop = {},
-            this.error_prop = []
+            this.errors_prop = {}
         },
         resetDR: function () {
             this.frmModalDR = {
@@ -919,32 +916,13 @@ export default {
                 is_db_int_users: "",
                 is_db_ext_users: "",
             },
-            this.errors_dr = {},
-            this.error_dr = []
+            this.errors_dr = {}
         },
         checkSelectedValue(value) {
             if (value.length === 0) {
                 this.errors_prop.is_db_required  = ['This field is required.'];
-                this.error_prop.push(this.errors_prop.is_db_required);
             } else {
                 this.errors_prop.is_db_required  = [''];
-            }
-        },
-        checkValue(value, field, frm) {
-            if(frm == 'frmModalProp'){
-                if (value === '' || value === null) {
-                    this.errors_prop[field]   = ['This field is required.'];
-                    this.error_prop.push(this.errors_prop[field]);
-                } else {
-                    this.errors_prop[field]   = [''];
-                }
-            }else{
-                if (value === '' || value === null) {
-                    this.errors_dr[field]   = ['This field is required.'];
-                    this.error_dr.push(this.errors_dr[field]);
-                } else {
-                    this.errors_dr[field]   = [''];
-                }
             }
         },
         //check Proposed IS Status
@@ -992,73 +970,64 @@ export default {
         },
         //Save Modal Proposed IS
         async saveModProp(){
-            this.error_prop = []; // Reset errors array
+            const msg = this.editMode === false ? 'added' : 'updated';
             //validate values and heck for any empty or invalid inputs
-            this.checkValue(this.frmModalProp.is_name, 'is_name', 'frmModalProp');
-            this.checkSelectedValue(this.frmModalProp.is_db_required, 'is_db_required', 'frmModalProp');
-            this.checkValue(this.frmModalProp.is_description, 'is_description', 'frmModalProp');
-            this.checkValue(this.frmModalProp.is_sched_from, 'is_sched_from', 'frmModalProp');
-            this.checkValue(this.frmModalProp.is_sched_to, 'is_sched_to', 'frmModalProp');
-            this.checkValue(this.frmModalProp.is_status, 'is_status', 'frmModalProp');
-            this.checkValue(this.frmModalProp.is_dev_strat, 'is_dev_strat', 'frmModalProp');
-            this.checkValue(this.frmModalProp.is_comp_scheme, 'is_comp_scheme', 'frmModalProp');
-            this.checkValue(this.frmModalProp.is_sys_owner, 'is_sys_owner', 'frmModalProp');
-            //alert(this.error_prop.length);
-            if (this.error_prop.length == 0) {
-                try {
-                    //formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === 'null' || this.file_oc === '' ? '' : this.file_oc);
-                    const response = await axios.post('/store-proposed-is', this.frmModalProp, {
-                        headers: {
-                            'Content-Type': 'application/json',
-                            "X-CSRF-TOKEN": this.getCSRFToken(),
-                        },
-                    });
-                    console.log(response.data);
+            try {
+                this.frmModalProp.is_sched_from = parseInt(this.frmModalProp.is_sched_from);
+                this.frmModalProp.is_sched_to = parseInt(this.frmModalProp.is_sched_to);
+                const response = await axios.post('/store-proposed-is', this.frmModalProp, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    },
+                });
+                console.log(response.data);
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors_prop = response.data.errors;
+                }else{
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Proposed IS added successfully.',
+                        title: 'Proposed IS '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table proposed IS
+                        this.loadISList();
                         this.getPropISList();
                         this.closeModal_prop();
-                    });
-                } catch (error) {
-                    // Handle network errors or other unexpected errors
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Oops...',
-                        text: 'There was a problem with the form submission.',
-                        });
-                    console.error('There was a problem with the fetch operation:', error);
+                    });  
                 }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                });
+                console.error('There was a problem with the fetch operation:', error);
             }
         },
         async saveModDR(){
-            this.error_dr = []; // Reset errors array
-            //validate values and heck for any empty or invalid inputs
-            this.checkValue(this.frmModalDR.is_db_name, 'is_db_name', 'frmModalDR');
-            this.checkValue(this.frmModalDR.is_db_description, 'is_db_description', 'frmModalDR');
-            this.checkValue(this.frmModalDR.is_db_status, 'is_db_status', 'frmModalDR');
-            this.checkValue(this.frmModalDR.db_sched_from, 'db_sched_from', 'frmModalDR');
-            this.checkValue(this.frmModalDR.db_sched_to, 'db_sched_to', 'frmModalDR');
-            this.checkValue(this.frmModalDR.is_db_data_archiving, 'is_db_data_archiving', 'frmModalDR');
-            this.checkValue(this.frmModalDR.is_db_owner, 'is_db_owner', 'frmModalDR');
-            if (this.error_dr.length == 0) {
-                try {
-                    //formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === 'null' || this.file_oc === '' ? '' : this.file_oc);
-                    const response = await axios.post('/store-db-req', this.frmModalDR, {
-                        headers: {
-                            'Content-Type': 'application/json',
-                            "X-CSRF-TOKEN": this.getCSRFToken(),
-                        },
-                    });
-                    console.log(response.data);
+            const msg = this.editMode === false ? 'added' : 'updated';
+            try {
+                this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
+                this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
+                const response = await axios.post('/store-db-req', this.frmModalDR, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    },
+                });
+                console.log(response.data);
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors_dr = response.data.errors;
+                }else{
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Required Database added successfully.',
+                        title: 'Database Required '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table database required
@@ -1066,15 +1035,15 @@ export default {
                         this.getDBReqList();
                         this.closeModal_dr();
                     });
-                } catch (error) {
-                    // Handle network errors or other unexpected errors
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Oops...',
-                        text: 'There was a problem with the form submission.',
-                        });
-                    console.error('There was a problem with the fetch operation:', error);
                 }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
             }
         },
         //get proposed is list
@@ -1297,7 +1266,7 @@ export default {
             const msg = type === 'is' ? 'Proposed IS' : 'Database Required';
             const val_id = type === 'is' ? this.frmModalProp.sys_id : this.frmModalDR.db_id;
             Swal.fire({
-                    title: "Are you sure you want to delete this record?",
+                    title: "Are you sure you want to delete this item?",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonColor: "#ea0606",
@@ -1326,13 +1295,21 @@ export default {
                                 })
                                 .then((data) => {
                                     // Handle success
-                                    if(type == 'is'){
-                                        this.getPropISList();
-                                        this.closeModal_prop();
-                                    }else{
-                                        this.getDBReqList();
-                                        this.closeModal_dr();
-                                    }
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: msg + ' deleted successfully.',
+                                        confirmButtonColor: '#0c6bcb',
+                                    }).then(() => {
+                                        if(type == 'is'){
+                                            this.loadISList();
+                                            this.getPropISList();
+                                            this.closeModal_prop();
+                                        }else{
+                                            this.loadDbReqs();
+                                            this.getDBReqList();
+                                            this.closeModal_dr();
+                                        }
+                                    });
                                 })
                                 .catch((error) => {
                                     // Handle error

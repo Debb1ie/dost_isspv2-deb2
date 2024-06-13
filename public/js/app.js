@@ -21635,7 +21635,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
               _context4.prev = 0;
-              msg = _this5.editMode === false ? 'added' : 'updated';
+              msg = _this5.editMode === false ? 'Invitation Link sent succesfully.' : 'User Account updated successfully.';
               _context4.next = 4;
               return axios.post('/store-user', _this5.frmModal, {
                 headers: {
@@ -21658,7 +21658,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                   icon: 'success',
-                  title: 'User Account ' + msg + ' successfully.',
+                  title: msg,
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table User Accounts
@@ -24556,8 +24556,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       isOpen_dr: false,
       dbreqsArray: [],
       islistArray: [],
-      error_prop: [],
-      error_dr: [],
       db_is_served: [],
       filteredDataIS: [],
       is_status: '',
@@ -24666,7 +24664,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
       var errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
       if (formData[end] < formData[start]) {
-        errors[end] = ['End Year must be later than Start Year.'];
+        errors[end] = ['End Year should be later than or equal to Start Year.'];
       } else {
         errors[start] = [''];
         errors[end] = [''];
@@ -24676,7 +24674,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
       var errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
       if (formData[start] > formData[end]) {
-        errors[start] = ['Start Year must be earlier than End Year.'];
+        errors[start] = ['Start Year should be earlier than or equal to End Year.'];
       } else {
         errors[start] = [''];
         errors[end] = [''];
@@ -24726,7 +24724,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         is_int_users: "",
         is_ext_users: "",
         is_sys_owner: ""
-      }, this.errors_prop = {}, this.error_prop = [];
+      }, this.errors_prop = {};
     },
     resetDR: function resetDR() {
       this.frmModalDR = {
@@ -24741,31 +24739,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         is_db_owner: "",
         is_db_int_users: "",
         is_db_ext_users: ""
-      }, this.errors_dr = {}, this.error_dr = [];
+      }, this.errors_dr = {};
     },
     checkSelectedValue: function checkSelectedValue(value) {
       if (value.length === 0) {
         this.errors_prop.is_db_required = ['This field is required.'];
-        this.error_prop.push(this.errors_prop.is_db_required);
       } else {
         this.errors_prop.is_db_required = [''];
-      }
-    },
-    checkValue: function checkValue(value, field, frm) {
-      if (frm == 'frmModalProp') {
-        if (value === '' || value === null) {
-          this.errors_prop[field] = ['This field is required.'];
-          this.error_prop.push(this.errors_prop[field]);
-        } else {
-          this.errors_prop[field] = [''];
-        }
-      } else {
-        if (value === '' || value === null) {
-          this.errors_dr[field] = ['This field is required.'];
-          this.error_dr.push(this.errors_dr[field]);
-        } else {
-          this.errors_dr[field] = [''];
-        }
       }
     },
     //check Proposed IS Status
@@ -24858,52 +24838,45 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     saveModProp: function saveModProp() {
       var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var response;
+        var msg, response;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
-              _this5.error_prop = []; // Reset errors array
-              //validate values and heck for any empty or invalid inputs
-              _this5.checkValue(_this5.frmModalProp.is_name, 'is_name', 'frmModalProp');
-              _this5.checkSelectedValue(_this5.frmModalProp.is_db_required, 'is_db_required', 'frmModalProp');
-              _this5.checkValue(_this5.frmModalProp.is_description, 'is_description', 'frmModalProp');
-              _this5.checkValue(_this5.frmModalProp.is_sched_from, 'is_sched_from', 'frmModalProp');
-              _this5.checkValue(_this5.frmModalProp.is_sched_to, 'is_sched_to', 'frmModalProp');
-              _this5.checkValue(_this5.frmModalProp.is_status, 'is_status', 'frmModalProp');
-              _this5.checkValue(_this5.frmModalProp.is_dev_strat, 'is_dev_strat', 'frmModalProp');
-              _this5.checkValue(_this5.frmModalProp.is_comp_scheme, 'is_comp_scheme', 'frmModalProp');
-              _this5.checkValue(_this5.frmModalProp.is_sys_owner, 'is_sys_owner', 'frmModalProp');
-              //alert(this.error_prop.length);
-              if (!(_this5.error_prop.length == 0)) {
-                _context3.next = 23;
-                break;
-              }
-              _context3.prev = 11;
-              _context3.next = 14;
+              msg = _this5.editMode === false ? 'added' : 'updated'; //validate values and heck for any empty or invalid inputs
+              _context3.prev = 1;
+              _this5.frmModalProp.is_sched_from = parseInt(_this5.frmModalProp.is_sched_from);
+              _this5.frmModalProp.is_sched_to = parseInt(_this5.frmModalProp.is_sched_to);
+              _context3.next = 6;
               return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-proposed-is', _this5.frmModalProp, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this5.getCSRFToken()
                 }
               });
-            case 14:
+            case 6:
               response = _context3.sent;
               console.log(response.data);
-              // Success case
-              sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
-                icon: 'success',
-                title: 'Proposed IS added successfully.',
-                confirmButtonColor: '#0c6bcb'
-              }).then(function () {
-                //Display to table proposed IS
-                _this5.getPropISList();
-                _this5.closeModal_prop();
-              });
-              _context3.next = 23;
+              if (response.data.status === 'validation') {
+                // Update errors object with validation errors
+                _this5.errors_prop = response.data.errors;
+              } else {
+                // Success case
+                sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
+                  icon: 'success',
+                  title: 'Proposed IS ' + msg + ' successfully.',
+                  confirmButtonColor: '#0c6bcb'
+                }).then(function () {
+                  //Display to table proposed IS
+                  _this5.loadISList();
+                  _this5.getPropISList();
+                  _this5.closeModal_prop();
+                });
+              }
+              _context3.next = 15;
               break;
-            case 19:
-              _context3.prev = 19;
-              _context3.t0 = _context3["catch"](11);
+            case 11:
+              _context3.prev = 11;
+              _context3.t0 = _context3["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
                 icon: 'error',
@@ -24911,60 +24884,55 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context3.t0);
-            case 23:
+            case 15:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[11, 19]]);
+        }, _callee3, null, [[1, 11]]);
       }))();
     },
     saveModDR: function saveModDR() {
       var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        var response;
+        var msg, response;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
-              _this6.error_dr = []; // Reset errors array
-              //validate values and heck for any empty or invalid inputs
-              _this6.checkValue(_this6.frmModalDR.is_db_name, 'is_db_name', 'frmModalDR');
-              _this6.checkValue(_this6.frmModalDR.is_db_description, 'is_db_description', 'frmModalDR');
-              _this6.checkValue(_this6.frmModalDR.is_db_status, 'is_db_status', 'frmModalDR');
-              _this6.checkValue(_this6.frmModalDR.db_sched_from, 'db_sched_from', 'frmModalDR');
-              _this6.checkValue(_this6.frmModalDR.db_sched_to, 'db_sched_to', 'frmModalDR');
-              _this6.checkValue(_this6.frmModalDR.is_db_data_archiving, 'is_db_data_archiving', 'frmModalDR');
-              _this6.checkValue(_this6.frmModalDR.is_db_owner, 'is_db_owner', 'frmModalDR');
-              if (!(_this6.error_dr.length == 0)) {
-                _context4.next = 21;
-                break;
-              }
-              _context4.prev = 9;
-              _context4.next = 12;
+              msg = _this6.editMode === false ? 'added' : 'updated';
+              _context4.prev = 1;
+              _this6.frmModalDR.db_sched_from = parseInt(_this6.frmModalDR.db_sched_from);
+              _this6.frmModalDR.db_sched_to = parseInt(_this6.frmModalDR.db_sched_to);
+              _context4.next = 6;
               return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-db-req', _this6.frmModalDR, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this6.getCSRFToken()
                 }
               });
-            case 12:
+            case 6:
               response = _context4.sent;
               console.log(response.data);
-              // Success case
-              sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
-                icon: 'success',
-                title: 'Required Database added successfully.',
-                confirmButtonColor: '#0c6bcb'
-              }).then(function () {
-                //Display to table database required
-                _this6.loadDbReqs();
-                _this6.getDBReqList();
-                _this6.closeModal_dr();
-              });
-              _context4.next = 21;
+              if (response.data.status === 'validation') {
+                // Update errors object with validation errors
+                _this6.errors_dr = response.data.errors;
+              } else {
+                // Success case
+                sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
+                  icon: 'success',
+                  title: 'Database Required ' + msg + ' successfully.',
+                  confirmButtonColor: '#0c6bcb'
+                }).then(function () {
+                  //Display to table database required
+                  _this6.loadDbReqs();
+                  _this6.getDBReqList();
+                  _this6.closeModal_dr();
+                });
+              }
+              _context4.next = 15;
               break;
-            case 17:
-              _context4.prev = 17;
-              _context4.t0 = _context4["catch"](9);
+            case 11:
+              _context4.prev = 11;
+              _context4.t0 = _context4["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
                 icon: 'error',
@@ -24972,11 +24940,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context4.t0);
-            case 21:
+            case 15:
             case "end":
               return _context4.stop();
           }
-        }, _callee4, null, [[9, 17]]);
+        }, _callee4, null, [[1, 11]]);
       }))();
     },
     //get proposed is list
@@ -25214,7 +25182,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var msg = type === 'is' ? 'Proposed IS' : 'Database Required';
       var val_id = type === 'is' ? this.frmModalProp.sys_id : this.frmModalDR.db_id;
       sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
-        title: "Are you sure you want to delete this record?",
+        title: "Are you sure you want to delete this item?",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#ea0606",
@@ -25241,13 +25209,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 // return response.json();
               }).then(function (data) {
                 // Handle success
-                if (type == 'is') {
-                  _this13.getPropISList();
-                  _this13.closeModal_prop();
-                } else {
-                  _this13.getDBReqList();
-                  _this13.closeModal_dr();
-                }
+                sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
+                  icon: 'success',
+                  title: msg + ' deleted successfully.',
+                  confirmButtonColor: '#0c6bcb'
+                }).then(function () {
+                  if (type == 'is') {
+                    _this13.loadISList();
+                    _this13.getPropISList();
+                    _this13.closeModal_prop();
+                  } else {
+                    _this13.loadDbReqs();
+                    _this13.getDBReqList();
+                    _this13.closeModal_dr();
+                  }
+                });
               })["catch"](function (error) {
                 // Handle error
                 console.error("Failed to delete data:", error.message);
@@ -34091,7 +34067,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onInput: _cache[11] || (_cache[11] = function ($event) {
           return $options.clearError('ofc_head_fname');
         }),
-        placeholder: "First Name *"
+        placeholder: "First Name"
       }, null, 8 /* PROPS */, ["modelValue"])]), $data.errors.ofc_head_fname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_21, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ofc_head_fname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [_hoisted_24, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "ofc_head_mi",
         type: "text",
@@ -34113,7 +34089,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onInput: _cache[14] || (_cache[14] = function ($event) {
           return $options.clearError('ofc_head_lname');
         }),
-        placeholder: "Surname *"
+        placeholder: "Surname"
       }, null, 8 /* PROPS */, ["modelValue"])]), $data.errors.ofc_head_lname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_30, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ofc_head_lname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_31, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [_hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "ofc_head_sfx",
         type: "text",
@@ -34523,7 +34499,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onInput: _cache[3] || (_cache[3] = function ($event) {
           return $options.clearError('usr_fname');
         }),
-        placeholder: "First Name *"
+        placeholder: "First Name"
       }, null, 8 /* PROPS */, ["modelValue"])]), $data.errors.usr_fname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_fname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [_hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "usr_mname",
         type: "text",
@@ -34545,7 +34521,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onInput: _cache[6] || (_cache[6] = function ($event) {
           return $options.clearError('usr_lname');
         }),
-        placeholder: "Surname *"
+        placeholder: "Surname"
       }, null, 8 /* PROPS */, ["modelValue"])]), $data.errors.usr_lname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_lname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_20, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [_hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "usr_sfx",
         type: "text",
@@ -34645,7 +34621,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: $options.saveUserAccount
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")];
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Invite ")];
         }),
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["onClick"])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
@@ -42015,7 +41991,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return $data.frmModalDR.is_db_ext_users = $event;
         })
       }, null, 8 /* PROPS */, ["modelValue"])]), _hoisted_190, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save, delete and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_191, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
-        "class": "border-btn text-base mr-4",
+        "class": "border-btn text-base",
         onClick: _cache[66] || (_cache[66] = function ($event) {
           return $options.closeModal_dr();
         })

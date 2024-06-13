@@ -77,6 +77,35 @@ class IsStrategyController extends Controller
     {
         try{
             $id = $request->sys_id;
+            $messages = [
+                'required' => 'This field is required.',
+                'is_name.unique' => 'Name of Proposed IS already exists.',
+                'is_sched_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
+                'is_sched_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
+            ];
+             //Check additional validation for Start year and End year
+            $rules = [
+                'is_sched_from' => 'required|before_or_equal:is_sched_to',
+                'is_sched_to' => 'required|after_or_equal:is_sched_from',
+                'is_name' => 'required',
+                'is_db_required' => 'required',
+                'is_description' => 'required',
+                'is_status' => 'required',
+                'is_dev_strat' => 'required',
+                'is_comp_scheme' => 'required',
+                'is_sys_owner' => 'required',
+            ];
+            //Check validation for Existing record
+            if ($id == 0) {
+                $rules['is_name'] .= '|unique:tblinfo_systems,sys_name';
+            }
+
+            $validator = Validator::make($request->all(), $rules, $messages);
+
+            if ($validator->fails()) {
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
+
             //Check Database required
             $existingDB = [];
             $nonExistingDB = [];
@@ -153,6 +182,33 @@ class IsStrategyController extends Controller
     {
         try{
             $id = $request->db_id;
+            $messages = [
+                'required' => 'This field is required.',
+                'is_db_name.unique' => 'Name of Database Required already exists.',
+                'db_sched_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
+                'db_sched_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
+            ];
+             //Check additional validation for Start year and End year
+            $rules = [
+                'db_sched_from' => 'required|before_or_equal:db_sched_to',
+                'db_sched_to' => 'required|after_or_equal:db_sched_from',
+                'is_db_name' => 'required',
+                'is_db_status' => 'required',
+                'is_db_description' => 'required',
+                'is_db_data_archiving' => 'required',
+                'is_db_owner' => 'required',
+            ];
+            //Check validation for Existing record
+            if ($id == 0) {
+                $rules['is_db_name'] .= '|unique:tblinfo_system_databases,db_name';
+            }
+
+            $validator = Validator::make($request->all(), $rules, $messages);
+
+            if ($validator->fails()) {
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
+            //Save Database required
             $infosys = $request->input('is_db_served');
             // Convert the array to a string with "|" delimiter
             $infosys_val = implode('|', $infosys);

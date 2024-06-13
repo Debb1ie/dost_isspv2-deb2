@@ -51,7 +51,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_fname" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal.ofc_head_fname" @input="clearError('ofc_head_fname')" placeholder="First Name *"/>
+                                        v-model="frmModal.ofc_head_fname" @input="clearError('ofc_head_fname')" placeholder="First Name"/>
                                 </div>
                                 <p v-if="errors.ofc_head_fname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_fname[0] }}</p>
                             </div>
@@ -70,7 +70,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_lname" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.ofc_head_lname" @input="clearError('ofc_head_lname')" placeholder="Surname *"/>
+                                    required v-model="frmModal.ofc_head_lname" @input="clearError('ofc_head_lname')" placeholder="Surname"/>
                                 </div>
                                 <p v-if="errors.ofc_head_lname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_lname[0] }}</p>
                             </div>
