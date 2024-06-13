@@ -551,30 +551,35 @@
                                             </tr>     
                                         </thead>
                                         <tbody>
-                                            <tr v-if="pmfs.length === 0">
-                                                <td colspan="6" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">No data to display.</td></tr>
-                                            <tr v-else v-for="(row, index) in pmfs" :key="index" class="border text-sm mx-5 text-left bg-white hover:bg-gray-200 cursor-pointer">
-                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    <span class="font-bold mb-3 block" v-if="index == 0">{{  row.hierarchy }}</span> 
-                                                    {{  row.outcome }}</td>
-                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    <ul v-for="(rovi, iovi) in row.ovi" key="iovi">
-                                                        <li class="mb-2">{{ rovi.ovi_indicator }}</li>
-                                                    </ul>
-                                                </td>
-                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    <ul v-for="(rbase, ibase) in row.base" key="ibase">
-                                                        <li class="mb-2">{{ rbase.ovi_baseline }}</li>
-                                                    </ul>
-                                                </td>
-                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    <ul v-for="(rtgts, itgts) in row.targets" key="itgts">
-                                                        <li class="mb-2">{{ rtgts.ovi_target }}</li>
-                                                    </ul>
-                                                </td>
-                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{  row.methods }}</td>
-                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{  row.responsible }}</td>
-                                            </tr>
+                                            <template v-if="pmfs.length === 0">
+                                                <tr>
+                                                    <td colspan="6" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">No data to display.</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr v-for="(row, index) in pmfs" :key="index" class="border text-sm mx-5 text-left bg-white hover:bg-gray-200 cursor-pointer" @click="editPMF(row.id)">
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <span class="font-bold mb-3 block" v-if="index === 0 || row.hierarchy !== pmfs[index - 1].hierarchy">{{  row.hierarchy }}</span> 
+                                                        {{  row.outcome }}</td>
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <ul v-for="(rovi, iovi) in row.ovi" key="iovi">
+                                                            <li class="mb-2">{{ rovi.ovi_indicator }}</li>
+                                                        </ul>
+                                                    </td>
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <ul v-for="(rbase, ibase) in row.base" key="ibase">
+                                                            <li class="mb-2">{{ rbase.ovi_baseline }}</li>
+                                                        </ul>
+                                                    </td>
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <ul v-for="(rtgts, itgts) in row.targets" key="itgts">
+                                                            <li class="mb-2">{{ rtgts.ovi_target }}</li>
+                                                        </ul>
+                                                    </td>
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{  row.methods }}</td>
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{  row.responsible }}</td>
+                                                </tr>
+                                            </template>
                                         </tbody>
                                     </table>
                                 </div>
@@ -690,16 +695,16 @@
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
-                            <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
                             <div v-show="!editMode">
+                                <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="savePMF" v-show="!editMode">
                                     Save
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-del text-base"
-                                    @click="delPMF('ict_proj')">
+                                <SecondaryButton class="border-btn text-base"
+                                    @click="delPMF()">
                                     Delete
                                 </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
@@ -1311,6 +1316,7 @@ export default {
             this.res_mooe_total = [];
             this.res_grand_total = [];
             this.ict_item_cost = "0.00";
+            this.errors_rr = [];
         },
         closeModal_add_rr() {
             this.isOpen_add_rr = false;
@@ -1606,6 +1612,7 @@ export default {
             this.editMode = false;
         },
         closeModal_add_pmf() {
+            this.errors_pmf = [];
             this.isOpen_add_pmf = false;
             this.editMode = false;
             //reset add pmf modal form
@@ -1713,40 +1720,74 @@ export default {
             await axios
             .get("/get-pmf/" +  proj_id)
             .then((res) => {
-                console.log(res.data);
                 this.pmfs = res.data;
-                // if(res.data.length > 0){
-                //     // this.res_years = 0;
-                // }else{
-                //     Object.entries(res.data).forEach(([category, subCategories]) => {
-                //         Object.entries(subCategories).forEach(([subCategory, items]) => {
-                //             Object.entries(items).forEach(([item, office]) => {
-                //                 office.forEach((row, index) => {
-                //                     this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
-                //                 });
-                //             });
-                //         });
-                //     });
-
-                //     axios
-                //     .get("/get-ict-total/" +  proj_id)
-                //     .then((res) => {
-
-                //         this.res_co_total = res.data['co'];
-                //         this.res_mooe_total = res.data['mooe'];
-                //         this.res_grand_total = res.data['gtotal'];
-                    
-                //     })
-                //     .catch((error) => {
-                //         console.error('Error fetching IS data:', error);
-                //     });
-
-
-                // } 
             })
             .catch((error) => {
                 console.error('Error fetching IS data:', error);
             });
+        },
+        //Edit PMF
+        async editPMF(id){
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            await axios
+            .get("/get-pmf-info/" + id)
+            .then((res) => {
+                console.log(res);
+                //display datacon
+                res.data["pmf"].forEach((row) => {
+                    
+                    this.frmPMF.pmf_id = row.msm_id;
+                    const option = this.hTypeOptions.find(option => option.value === parseInt(row.msm_hierarchy));
+                    if (option) {
+                        this.frmPMF.pmf_type = option;
+                    } else {
+                        console.warn(`Option not found`);
+                    }
+
+                    this.frmPMF.pmf_target = row.msm_outcome;
+                    this.frmPMF.pmf_methods = row.msm_method;
+                    this.frmPMF.pmf_resp_coll_data = row.msm_rspnsble;
+                });
+
+                //display list of proposed units per year
+                this.ovis.splice(0)
+                res.data["ovis"].forEach((row) => {
+                    this.ovis.push({pmf_indicator: row.ovi_indicator, pmf_base_data: row.ovi_baseline, pmf_targets: row.ovi_target});
+                });
+
+                this.openModal_add_pmf();
+                this.editMode = true;
+
+            })
+            .catch((error) => {
+                console.error('Error fetching IS data:', error);
+            });
+        },
+        //Delete resource requirement
+        delPMF(){
+            Swal.fire({
+                    title: "Are you sure you want to delete this record?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        try {
+                            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                            const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
+                            this.closeModal_add_pmf();
+                            this.getPMF(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        } catch (error) {
+                            console.error('Error deleting item:', error);
+                        }
+                    }
+                });
         },
     },
     watch: {

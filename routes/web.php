@@ -114,6 +114,8 @@ Route::middleware([
         //Manage PMF
         Route::post('/store-pmf', [IctProjectController::class, 'storePMF']);
         Route::get('/get-pmf/{id}', [IctProjectController::class, 'getPMF']);
+        Route::get('/get-pmf-info/{id}', [IctProjectController::class, 'getPMFInfo']);
+        Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
         
         //Manage Resource Requirements
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');

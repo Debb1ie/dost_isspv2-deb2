@@ -382,10 +382,11 @@ class IctProjectController extends Controller
         );
 
         // Find the record by its ID
-        if($request->msm_id > 0){
-            $ovis = ProjectOvisModel::find($request->msm_id);
+        if($request->pmf_id > 0){
+            $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovis->delete();
         }
+
         $lastInsertedId = $post->msm_id;
         $ovis= $request->ovis;
         foreach($ovis as $row){
@@ -415,6 +416,7 @@ class IctProjectController extends Controller
             : (($row['hierarchy'] == 2) ? 'Immediate Outcome' : 'Output');
 
             $data = [
+                'id' => $row['msm_id'], 
                 'hierarchy' =>  $hierarchy, 
                 'outcome' => $row['outcome'], 
                 'ovi' => ProjectOvisModel::select('ovi_indicator')->where('ovi_msm_id', $row['msm_id'])->get(),
@@ -428,5 +430,29 @@ class IctProjectController extends Controller
         }
         
         return response()->json($pmfArray);
+    }
+
+    //Get pmf info
+    public function getPMFInfo(int $id){
+        $pmf = PMFModel::where('msm_id', $id)->get();
+        $ovis = ProjectOvisModel::where('ovi_msm_id', $id)->get();
+
+        return response()->json(['pmf'=>$pmf,'ovis'=>$ovis]);
+    }
+
+    //Delete pmf
+    public function destroyPMF(int $id){
+        try {
+
+            $pmf = PMFModel::where('msm_id', $id);
+            $pmf->delete();
+
+            $ovis = ProjectOvisModel::where('ovi_msm_id', $id);
+            $ovis->delete();
+            
+            return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
+        }
     }
 }
