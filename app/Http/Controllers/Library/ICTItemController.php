@@ -25,13 +25,20 @@ class ICTItemController extends Controller
         try{
             $messages = [
                 'required' => 'This field is required.',
+                'itm_name.unique' => 'ICT Item Name already exists.',
             ];
-            $validator = Validator::make($request->all(), [
+            $rules = [
                 'itm_category' => 'required',
                 'itm_name' => 'required',
                 'itm_cost' => 'required',
                 'itm_unit' => 'required',
-            ], $messages);
+            ];
+            
+            // Conditionally add the unique rule only if id is 0
+            if ($request->itm_id == 0) {
+                $rules['itm_name'] .= '|unique:tblobject_items';
+            }
+            $validator = Validator::make($request->all(), $rules, $messages);  
     
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);

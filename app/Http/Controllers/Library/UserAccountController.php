@@ -48,7 +48,8 @@ class UserAccountController extends Controller
         try{
             $messages = [
                 'required' => 'This field is required.',
-                'email' => 'This field is required.',
+                'usr_email.email' => 'Please enter a valid email address.',
+                'usr_email.unique' => 'Email Address already exists.',
             ];
             // Define common validation rules
             $commonRules = [
@@ -60,17 +61,19 @@ class UserAccountController extends Controller
                 'usr_level' => 'required',
                 'usr_agency' => 'required',
             ];
+            // Conditionally add the unique rule only if id is 0
+            if ($request->usr_id == 0) {
+                $commonRules['usr_email'] .= '|unique:tblusers,email';
+            }
 
             // Additional rules for ict_project == 2
             $additionalRules = $request->usr_level == 4 || $request->usr_level == '' ? [
                 'usr_office' => 'required',
             ] : [];
-
             // Merge common rules and additional rules
             $rules = array_merge($commonRules, $additionalRules);
             // Create validator instance
             $validator = Validator::make($request->all(), $rules, $messages);
-    
     
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);

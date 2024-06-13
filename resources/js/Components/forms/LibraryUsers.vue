@@ -35,7 +35,7 @@
                                 <span class="flex flex-row text-white label-text">-</span>
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="usr_mname" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
                                     v-model="frmModal.usr_mname" placeholder="M.I."/>
                                 </div>
                             </div>
@@ -467,6 +467,7 @@ export default {
         //Save User Account record
         async saveUserAccount() {
             try {
+                const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-user', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -486,7 +487,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'User Account added successfully.',
+                        title: 'User Account '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table User Accounts
@@ -507,7 +508,7 @@ export default {
         //Delete record for User Account
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -535,8 +536,14 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getUserList();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'User Account deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.getUserList();
+                                    this.closeModal();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

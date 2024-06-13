@@ -68,9 +68,6 @@
                     IS Planner
                     <hr class="title-hr" />
                 </p>
-                <p class="note-lbl mt-5 ml-5">
-                    Indicate the complete name of the designated IS Planner, their respective plantilla position, e-mail address/es, and contact number/s.
-                </p>
                 <div class="flex justify-between mt-8 mx-5">
                     <div class="w-full md:w-3\/6">
                         <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
