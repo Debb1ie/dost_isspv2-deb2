@@ -1,17 +1,20 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\PMFModel;
-use App\Models\ICTProjectsModel;
-use App\Models\ICTEquipmentServices;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
+
+use App\Http\Controllers\UserLogsController;
+
 use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\LibraryOffices;
-use App\Http\Controllers\UserLogsController;
+use App\Models\PMFModel;
+use App\Models\ICTProjectsModel;
+use App\Models\ICTEquipmentServices;
+use App\Models\ProjectOvisModel;
 
 class IctProjectController extends Controller
 { 
@@ -142,6 +145,8 @@ class IctProjectController extends Controller
         }
     }
 
+    //Resource Requirements Functions...
+
     //Save Resource Requirements
     public function storeResourceReq(Request $request){
         $messages = [
@@ -162,19 +167,24 @@ class IctProjectController extends Controller
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
 
-        $post = new ICTEquipmentServices();
-        $post->ict_prj_id = $request->rr_proj_id;
-        $post->ict_itm_id = $request->rr_ict_item;
-        $post->ict_aclass = $request->rr_allot_class;
-        $post->ict_ofc_id = $request->rr_office;
-        $post->ict_category = $request->rr_proj_cat;
-        $post->ict_agn_id = auth()->user()->usr_agn_id;
-        $post->ict_name = $request->rr_item_name;
-        // $post->created_at = now();
-        $post->save();
-
+        $post = ICTEquipmentServices::updateOrCreate(
+            ['ict_id' => $request->rr_id],
+            [
+                'ict_prj_id' => $request->rr_proj_id,
+                'ict_itm_id' => $request->rr_ict_item,
+                'ict_aclass' => $request->rr_allot_class,
+                'ict_ofc_id' => $request->rr_office,
+                'ict_category' => $request->rr_proj_cat,
+                'ict_agn_id' => auth()->user()->usr_agn_id,
+                'ict_name' => $request->rr_item_name,
+            ]
+        );
+        // Find the record by its ID
+        if($request->rr_id > 0){
+            $unit = EquipmentDistributionModel::find($request->rr_id);
+            $unit->delete();
+        }
         $lastInsertedId = $post->ict_id;
-
         $units = $request->units;
         foreach($units as $row){
             $unit = new EquipmentDistributionModel();
@@ -311,5 +321,138 @@ class IctProjectController extends Controller
     public function getItemCost(int $id){
         $cost = LibraryICTItemsModel::where('itm_id',$id)->first('itm_cost')->itm_cost;
         return response()->json($cost);
+    }
+
+    //Get item info
+    public function getItemInfo(int $id){
+        $item = ICTEquipmentServices::where('ict_id',$id)->get();
+        $units = EquipmentDistributionModel::where('dst_ict_id',$id)->get();
+        return response()->json(['item'=>$item, 'units'=>$units]);
+    }
+
+    //Delete resource requirement
+    public function destroyResourceReq(int $id){
+        try {
+
+            $resource = ICTEquipmentServices::where('ict_id', $id);
+            $resource->delete();
+
+            $units = EquipmentDistributionModel::where('dst_ict_id', $id);
+            $units->delete();
+            
+            return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
+        }
+    }
+
+    //Performance Measurement Functions...
+
+    //Save PMF
+    public function storePMF(Request $request){
+
+        $messages = [
+            'required' => 'This field is required.',
+            // 'units.*.rr_prop_cost.gt' => 'Cost must be greater than 0.',
+        ];
+        
+        $validator = Validator::make($request->all(), [
+            'pmf_type' => 'required',
+            'pmf_target' => 'required',
+            'pmf_methods' => 'required',
+            'pmf_resp_coll_data' => 'required',
+            'ovis.*.pmf_indicator' => 'required',
+            'ovis.*.pmf_base_data' => 'required',
+            'ovis.*.pmf_targets' => 'required',
+        ], $messages);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
+        $post = PMFModel::updateOrCreate(
+            ['msm_id' => $request->pmf_id],
+            [
+                'msm_prj_id' => $request->pmf_prj_id,
+                'msm_hierarchy' => $request->pmf_type,
+                'msm_outcome' => $request->pmf_target,
+                'msm_method' => $request->pmf_methods,
+                'msm_rspnsble' => $request->pmf_resp_coll_data,
+            ]
+        );
+
+        // Find the record by its ID
+        if($request->pmf_id > 0){
+            $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
+            $ovis->delete();
+        }
+
+        $lastInsertedId = $post->msm_id;
+        $ovis= $request->ovis;
+        foreach($ovis as $row){
+            $ovis = new ProjectOvisModel();
+            $ovis->ovi_msm_id = $lastInsertedId;
+            $ovis->ovi_indicator = $row['pmf_indicator'];
+            $ovis->ovi_baseline = $row['pmf_base_data'];
+            $ovis->ovi_target = $row['pmf_targets'];
+            $ovis->save();
+        }
+
+    }
+
+    //Get project pmf
+    public function getPMF(int $id){
+        $pmf = PMFModel::select('msm_id', 'msm_hierarchy as hierarchy', 'msm_outcome as outcome', 'msm_method as methods', 'msm_rspnsble as rspnsble')
+        ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
+        ->where('msm_prj_id', $id)
+        ->orderBy('msm_hierarchy', 'asc')
+        ->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble')
+        ->get();
+
+        $pmfArray = [];
+
+        foreach ($pmf as $row) {
+            $hierarchy = ($row['hierarchy'] == 1) ? 'Intermediate Outcome' 
+            : (($row['hierarchy'] == 2) ? 'Immediate Outcome' : 'Output');
+
+            $data = [
+                'id' => $row['msm_id'], 
+                'hierarchy' =>  $hierarchy, 
+                'outcome' => $row['outcome'], 
+                'ovi' => ProjectOvisModel::select('ovi_indicator')->where('ovi_msm_id', $row['msm_id'])->get(),
+                'base' => ProjectOvisModel::select('ovi_baseline')->where('ovi_msm_id', $row['msm_id'])->get(),
+                'targets' => ProjectOvisModel::select('ovi_target')->where('ovi_msm_id', $row['msm_id'])->get(),
+                'methods' => $row['methods'],
+                'responsible' => $row['rspnsble'],
+            ];
+
+            array_push($pmfArray, $data);
+        }
+        
+        return response()->json($pmfArray);
+    }
+
+    //Get pmf info
+    public function getPMFInfo(int $id){
+        $pmf = PMFModel::where('msm_id', $id)->get();
+        $ovis = ProjectOvisModel::where('ovi_msm_id', $id)->get();
+
+        return response()->json(['pmf'=>$pmf,'ovis'=>$ovis]);
+    }
+
+    //Delete pmf
+    public function destroyPMF(int $id){
+        try {
+
+            $pmf = PMFModel::where('msm_id', $id);
+            $pmf->delete();
+
+            $ovis = ProjectOvisModel::where('ovi_msm_id', $id);
+            $ovis->delete();
+            
+            return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
+        }
     }
 }

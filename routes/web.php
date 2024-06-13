@@ -98,6 +98,8 @@ Route::middleware([
         Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
         Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
         Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
+        
+        //Manage Resource Requirements
         Route::post('/store-resource-req', [IctProjectController::class, 'storeResourceReq']);
         Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
         Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
@@ -106,7 +108,15 @@ Route::middleware([
         Route::get('/get-agency-offices', [IctProjectController::class, 'getAgencyOffices']);
         Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
         Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
+        Route::get('/get-item-info/{id}', [IctProjectController::class, 'getItemInfo']);
+        Route::delete('/delete-resource-requirement/{id}', [IctProjectController::class, 'destroyResourceReq']);
 
+        //Manage PMF
+        Route::post('/store-pmf', [IctProjectController::class, 'storePMF']);
+        Route::get('/get-pmf/{id}', [IctProjectController::class, 'getPMF']);
+        Route::get('/get-pmf-info/{id}', [IctProjectController::class, 'getPMFInfo']);
+        Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
+        
         //Manage Resource Requirements
         Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
         Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
