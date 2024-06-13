@@ -793,13 +793,14 @@ export default {
                     }
                 });
                 //alert(this.major_final_output);
-                if (typeof this.major_final_output === 'object' || this.major_final_output !== null && this.major_final_output !== 'null' && this.major_final_output !== 'undefined') {
+                if (typeof this.major_final_output === 'object') {
                     // Extract the relevant property from the object (e.g., id)
                     this.major_final_output = this.major_final_output.mfo_desc; 
+                }else if(this.major_final_output !== null && this.major_final_output !== 'null' && this.major_final_output !== 'undefined'){
+                    this.major_final_output = this.major_final_output; 
                 }else{
                     this.major_final_output = '';
                 }
-                //alert(this.major_final_output);
                 //append ISSP ID and others
                 formData.append('ssp_id', this.ssp_id);
                 formData.append('mfo_id', this.mfo_id);

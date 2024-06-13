@@ -344,9 +344,11 @@ export default {
         async saveItem() {
             try {
                 //alert(this.frmModal.itm_unit);
-                if (typeof this.frmModal.itm_unit === 'object' || this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null' && this.frmModal.itm_unit !== 'undefined') {
+                if (typeof this.frmModal.itm_unit === 'object') {
                     // Extract the relevant property from the object (e.g., id)
                     this.frmModal.itm_unit = this.frmModal.itm_unit.itm_unit; 
+                }else if(this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null' && this.frmModal.itm_unit !== 'undefined'){
+                    this.frmModal.itm_unit = this.frmModal.itm_unit; 
                 }else{
                     this.frmModal.itm_unit = '';
                 }
