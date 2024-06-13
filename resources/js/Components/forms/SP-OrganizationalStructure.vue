@@ -340,7 +340,7 @@
                     </div>
                 </div>
                 <div class="m-3 text-gray-700">
-                    <form @submit.prevent="submit">
+                    <form>
                         <div class="border-b border-gray-400"></div>
                         <p class="note-lbl m-5">
                             <ul>
@@ -666,10 +666,12 @@ export default {
         },
         checkSelectedValue(value) {
             if (value !== null && value !== 'null' && value !== '') {
-            // if (typeof value === 'object' || value !== null || value !== 'null') {
+            //if (value !== null || value !== 'null') {
                 //value = value.mfo_desc; 
+                this.major_final_output = value;
                 this.errors_mod.major_final_output  = [''];
             }else{
+                this.major_final_output = '';
                 this.errors_mod.major_final_output  = ['This field is required.'];
             }
         },
@@ -790,7 +792,8 @@ export default {
                         }
                     }
                 });
-                if (typeof this.major_final_output === 'object' || this.major_final_output !== null || this.major_final_output !== 'null' || this.major_final_output !== 'undefined') {
+                //alert(this.major_final_output);
+                if (typeof this.major_final_output === 'object' || this.major_final_output !== null && this.major_final_output !== 'null' && this.major_final_output !== 'undefined') {
                     // Extract the relevant property from the object (e.g., id)
                     this.major_final_output = this.major_final_output.mfo_desc; 
                 }else{
@@ -803,8 +806,6 @@ export default {
                 formData.append('ops_id', this.ops_id);
                 formData.append('major_final_output', this.major_final_output);
                 formData.append('critical_mngt', this.critical_mngt);
-
-                //const response = await axios.post('/store-is-strat', formData);
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -856,8 +857,11 @@ export default {
                 const response = await fetch("/get-mfos");
                 const mfos = await response.json();
                 // Map sysList to array of objects with label and value properties
-                this.MFOsArray = mfos.map(mfo => ({
-                    mfo_desc: mfo.mfo_desc
+                const uniqueMFOs = [...new Set(mfos.map(item => item.mfo_desc))];
+
+                // Map unique item units to an array of objects with label and value properties
+                this.MFOsArray = uniqueMFOs.map(mfo => ({
+                    mfo_desc: mfo
                 }));
             } catch (error) {
                 console.error(error);
@@ -1025,6 +1029,8 @@ export default {
         },
 
         reset: function () {
+            this.mfo_id = 0;
+            this.ops_id = 0;
             this.major_final_output = '';
             this.critical_mngt = '';
             this.ict_use = reactive([{ con_id: 0, int_time: "", problem: '', intended: '' }]);
