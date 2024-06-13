@@ -1,17 +1,20 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\PMFModel;
-use App\Models\ICTProjectsModel;
-use App\Models\ICTEquipmentServices;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
+
+use App\Http\Controllers\UserLogsController;
+
 use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\LibraryOffices;
-use App\Http\Controllers\UserLogsController;
+use App\Models\PMFModel;
+use App\Models\ICTProjectsModel;
+use App\Models\ICTEquipmentServices;
+use App\Models\ProjectOvisModel;
 
 class IctProjectController extends Controller
 { 
@@ -141,6 +144,8 @@ class IctProjectController extends Controller
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
+
+    //Resource Requirements Functions...
 
     //Save Resource Requirements
     public function storeResourceReq(Request $request){
@@ -339,5 +344,58 @@ class IctProjectController extends Controller
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
         }
+    }
+
+    //Performance Measurement Functions...
+
+    //Save PMF
+    public function storePMF(Request $request){
+
+        $messages = [
+            'required' => 'This field is required.',
+            // 'units.*.rr_prop_cost.gt' => 'Cost must be greater than 0.',
+        ];
+        
+        $validator = Validator::make($request->all(), [
+            'pmf_type' => 'required',
+            'pmf_target' => 'required',
+            'pmf_methods' => 'required',
+            'pmf_resp_coll_data' => 'required',
+            'ovis.*.pmf_indicator' => 'required',
+            'ovis.*.pmf_base_data' => 'required',
+            'ovis.*.pmf_targets' => 'required',
+        ], $messages);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
+        $post = PMFModel::updateOrCreate(
+            ['msm_id' => $request->pmf_id],
+            [
+                'msm_prj_id' => $request->pmf_prj_id,
+                'msm_hierarchy' => $request->pmf_type,
+                'msm_outcome' => $request->pmf_target,
+                'msm_method' => $request->pmf_methods,
+                'msm_rspnsble' => $request->pmf_resp_coll_data,
+            ]
+        );
+
+        // Find the record by its ID
+        if($request->msm_id > 0){
+            $ovis = ProjectOvisModel::find($request->msm_id);
+            $ovis->delete();
+        }
+        $lastInsertedId = $post->msm_id;
+        $ovis= $request->ovis;
+        foreach($ovis as $row){
+            $ovis = new ProjectOvisModel();
+            $ovis->ovi_msm_id = $lastInsertedId;
+            $ovis->ovi_indicator = $row['pmf_indicator'];
+            $ovis->ovi_baseline = $row['pmf_base_data'];
+            $ovis->ovi_target = $row['pmf_targets'];
+            $ovis->save();
+        }
+
     }
 }

@@ -75,7 +75,7 @@
                                     </button>
                                 </td>
                                 <td class="border px-4 py-2 text-center">
-                                    <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,true)">
+                                    <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,element.prj_id,true)">
                                         <font-awesome-icon icon="fa-solid fa-gauge-high" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                     </button>
                                 </td>
@@ -378,18 +378,17 @@
                 </div>
                 <div class="m-3 text-gray-700">
                     <form>
-                        <input type="hidden" v-model="frmResReq.rr_id" />
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text mb-1">ICT Item&nbsp;<span class="text-red-500">*</span></span>
-                                <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed.</p>
+                            <span class="flex flex-row label-text mb-1">ICT Item</span>
+                                <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
                                     <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" 
                                         label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" placeholder="Select ICT Item">
                                     </v-select>
                                 <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{ errors_rr.rr_ict_item[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text mb-1">Allotment Class&nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text mb-1">Allotment Class</span>
                                 <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
                                     <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
                                         label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select Allotment Class">
@@ -397,15 +396,15 @@
                                 <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{ errors_rr.rr_allot_class[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text mb-1">Office&nbsp;<span class="text-red-500">*</span></span>
-                                <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be displayed.</p>
+                            <span class="flex flex-row label-text mb-1">Office</span>
+                                <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be displayed</p>
                                     <v-select v-model="frmResReq.rr_office" :options="officeOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" 
                                         label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" placeholder="Select Office"></v-select>
                                 <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{ errors_rr.rr_office[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed per Year&nbsp;<span class="text-red-500">*</span></span>
-                            <p class="text-xs text-gray-500 mb-1">Specfiy the number of units to be deployed.</p>
+                            <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed per Year</span>
+                            <p class="text-xs text-gray-500 mb-1">Specfiy the number of units to be deployed</p>
                             <div v-for="(item, index) in units" :key="index" class="mt-3">
                                 <div class="bg-white text-sm">
                                     <div class="flex gap-5 py-1">
@@ -447,14 +446,16 @@
                                             <p v-if="errors_rr[`units.${index}.rr_prop_cost`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_rr[`units.${index}.rr_prop_cost`][0] }} </p>
                                         </div>
-                                        <!-- Button add and minus -->
-                                        <div class="mt-4" v-if="index === 0">
-                                                <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowUnit(index)" />
-                                        </div>
-                                        <div class="mt-4" v-if="index > 0">
-                                            <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRow(index)" />
+                                        <div class="flex-grow">
+                                            <!-- Button add and minus -->
+                                            <div class="mt-4" v-if="index === 0">
+                                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
+                                                    @click="addRowUnit(index)" />
+                                            </div>
+                                            <div class="mt-4" v-if="index > 0">
+                                                <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
+                                                    @click="removeRow(index)" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -578,88 +579,90 @@
                 </div>
                 <div class="m-3 text-gray-700">
                     <form>
-                        <input type="hidden" v-model="frmResReq.rr_id" />
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text mb-1">ICT Item&nbsp;<span class="text-red-500">*</span></span>
-                                <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed.</p>
-                                    <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" placeholder="Select ICT Item">
+                            <span class="flex flex-row label-text mb-1">Hierarchy Type</span>
+                                    <v-select :options="hTypeOptions" v-model="frmPMF.pmf_type" class="my-1 block border-gray-400 w-full rounded-md" id="pmf_type" 
+                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'pmf_type')" placeholder="Select Hierarchy Type">
                                     </v-select>
-                                <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{ errors_rr.rr_ict_item[0] }}</p>
+                                <p v-if="errors_pmf.pmf_type" class="text-red-500 text-sm text-error">{{ errors_pmf.pmf_type[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text mb-1">Allotment Class&nbsp;<span class="text-red-500">*</span></span>
-                                <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                                    <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select Allotment Class">
-                                </v-select>
-                                <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{ errors_rr.rr_allot_class[0] }}</p>
+                            <span class="flex flex-row label-text mb-1">Hierarchy of Targeted Results</span>
+                                <p class="text-xs text-gray-500 mb-2">Write the hierarchy of outcomes of the ICT Project</p>
+                                <TextAreaInput id="pmf_target" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                required v-model="frmPMF.pmf_target" @input="clearError('pmf_target','ict_pmf')"/>
+                                <p v-if="errors_pmf.pmf_target" class="text-red-500 text-sm text-error">{{ errors_pmf.pmf_target[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text mb-1">Office&nbsp;<span class="text-red-500">*</span></span>
-                                <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be displayed.</p>
-                                    <v-select v-model="frmResReq.rr_office" :options="officeOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" placeholder="Select Office"></v-select>
-                                <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{ errors_rr.rr_office[0] }}</p>
+                            <span class="flex flex-row label-text mb-1">Data Collection Methods</span>
+                                <p class="text-xs text-gray-500 mb-2">Identify data collection method for gathering the requried data</p>
+                                <TextAreaInput id="pmf_methods" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                required v-model="frmPMF.pmf_methods" @input="clearError('pmf_methods','ict_pmf')"/>
+                                <p v-if="errors_pmf.pmf_methods" class="text-red-500 text-sm text-error">{{ errors_pmf.pmf_methods[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed per Year&nbsp;<span class="text-red-500">*</span></span>
-                            <p class="text-xs text-gray-500 mb-1">Specfiy the number of units to be deployed.</p>
-                            <div v-for="(item, index) in units" :key="index" class="mt-3">
-                                <div class="bg-white text-sm">
-                                    <div class="flex gap-5 py-1">
-                                        <!-- year  -->
-                                        <div class="flex-grow">
-                                            <span class="flex flex-row label-text mb-1">Year</span>
-                                            <div class="relative">
-                                                <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                                <VueDatePicker text-input year-picker hide-input-icon class="mt-2 my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" ref="datepicker" 
-                                                :min-date="minDate"
-                                                :max-date="maxDate"
-                                                v-model="item.rr_prop_year">
-                                                <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
-                                                    <template #clear-icon="">
-                                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                                    </template>
-                                                </VueDatePicker>
-                                                
-                                            </div>
-                                            <!-- <p v-if="errors_rr.rr_prop_year" class="text-red-500 text-sm text-error">{{ errors_rr.rr_prop_year[0] }}</p> -->
+                            <span class="flex flex-row label-text mb-1">Responsible to Collect Data</span>
+                                <p class="text-xs text-gray-500 mb-2">Identify the Unit. Internal or external to the agency, responsible for collecting the data</p>
+                                <TextInput id="pmf_resp_coll_data" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                required v-model="frmPMF.pmf_resp_coll_data" @input="clearError('pmf_resp_coll_data','ict_pmf')"/>
+                                <p v-if="errors_pmf.pmf_resp_coll_data" class="text-red-500 text-sm text-error">{{ errors_pmf.pmf_resp_coll_data[0] }}</p>
+                        </div>
+                        
+                        <div class="mt-6 mx-5">
+
+                            <div class="flex space-x-4">
+                                <div class="flex-1">
+                                            <span class="flex flex-row label-text mb-1">OVI</span>
+                                            <p class="text-xs text-gray-500 mb-1">Measurable indicators that will prove that the outcomes and outputs have been achieved</p>
                                         </div>
-                                        <!-- unit -->
-                                        <div class="flex-grow">
-                                            <span class="flex flex-row label-text mb-1">Number of Units</span>
-                                            <TextInput v-model="item.rr_prop_unit" @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit','frm')" 
+                                <div class="flex-1">
+                                            <span class="flex flex-row label-text mb-1">Baseline Data</span>
+                                            <p class="text-xs text-gray-500 mb-1">Stat corresponding baseline data</p>
+                                        </div>
+                                <div class="flex-1">
+                                            <span class="flex flex-row label-text mb-1">Targets</span>
+                                            <p class="text-xs text-gray-500 mb-1">Enumerate targets of the project for each OVI using the baseline data</p>
+                                        </div>
+                                <div class="w-7"></div>
+                            </div>
+
+                            <div v-for="(item, index) in ovis" :key="index" class="mt-3">
+                                <div class="flex space-x-4 mt-6">
+                                    <div class="flex-1">
+                                        <TextAreaInput rows="4" v-model="item.pmf_indicator"
                                                 class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                                />
-                                            <p v-if="errors_rr[`units.${index}.rr_prop_unit`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_rr[`units.${index}.rr_prop_unit`][0] }}
+                                                @input="clearError(`ovis.${index}.pmf_indicator`,'ict_pmf')"/>
+                                            <p v-if="errors_pmf[`ovis.${index}.pmf_indicator`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pmf[`ovis.${index}.pmf_indicator`][0] }}
                                             </p>
-                                        </div>
-                                        <!-- cost -->
-                                        <div class="flex-grow">
-                                            <span class="flex flex-row label-text mb-1">Cost</span>
-                                            <TextInput v-model="item.rr_prop_cost"
-                                                class="focus:outline-none focus:ring-0 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gray-200 block w-full rounded-md" 
-                                                placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `units.${index}.rr_prop_cost`, 'rr_prop_cost','frm')" readonly/>
-                                                <!-- @blur="formatAmount(item, 'rr_prop_cost')" -->
-                                            <p v-if="errors_rr[`units.${index}.rr_prop_cost`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_rr[`units.${index}.rr_prop_cost`][0] }} </p>
-                                        </div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <TextAreaInput rows="4" v-model="item.pmf_base_data"
+                                                class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" @input="clearError(`ovis.${index}.pmf_base_data`,'ict_pmf')"/>
+                                            <p v-if="errors_pmf[`ovis.${index}.pmf_base_data`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pmf[`ovis.${index}.pmf_base_data`][0] }} </p>
+                                    </div>
+                                    <div class="flex-1">
+                                        <TextAreaInput rows="4" v-model="item.pmf_targets"
+                                                class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" 
+                                                @input="clearError(`ovis.${index}.pmf_targets`,'ict_pmf')" />
+                                            <p v-if="errors_pmf[`ovis.${index}.pmf_targets`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pmf[`ovis.${index}.pmf_targets`][0] }} </p>
+                                    </div>
+                                    <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div class="mt-4" v-if="index === 0">
-                                                <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowUnit(index)" />
+                                        <div v-if="index === 0">
+                                                <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl cursor-pointer" style="color: #0B6687"
+                                                @click="addRowPMF(index)" />
                                         </div>
-                                        <div class="mt-4" v-if="index > 0">
-                                            <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRow(index, item.prop_unit_item,'units')" />
+                                        <div v-if="index > 0">
+                                            <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl cursor-pointer" style="color: #0B6687"
+                                                @click="removeRowPMF(index)" />
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="mb-6"></div>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
@@ -667,17 +670,17 @@
                             <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
                             <div v-show="!editMode">
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveResourceRequirements" v-show="!editMode">
+                                    @click="savePMF" v-show="!editMode">
                                     Save
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-del text-base"
-                                    @click="delRecord('ict_proj')">
+                                    @click="delPMF('ict_proj')">
                                     Delete
                                 </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveResourceRequirements">
+                                    @click="savePMF">
                                     Update
                                 </PrimaryButton>
                             </div>
@@ -739,9 +742,9 @@ export default {
         //Resource Requirements variables
         frmResReq: {
                 rr_id: 0,   
-                rr_ict_item: null,
-                rr_allot_class: null,
-                rr_office: null,
+                rr_ict_item: "",
+                rr_allot_class: "",
+                rr_office: "",
             },
         resources: [],
         res_years: 3,
@@ -767,10 +770,21 @@ export default {
         //Performance Measurement Frameworks variables
         frmPMF: {
             pmf_id: 0,   
-            rr_ict_item: null,
-            rr_allot_class: null,
-            rr_office: null,
+            pmf_type: "",
+            pmf_target: "",
+            pmf_methods: "",
+            pmf_resp_coll_data: "",
         },
+
+        pmfs: [],
+        res_years: 3,
+        pmf_ovi: [],
+        hTypeOptions: [
+                            {value: 1, label: 'Intermediate Outcome'},
+                            {value: 2, label: 'Immediate Outcome'},
+                            {value: 3, label: 'Outputs'}
+                        ],
+        ovis: reactive([{pmf_indicator: "", pmf_base_data: "", pmf_targets: ""}]),
 
 
         //Modal and validations
@@ -1057,8 +1071,15 @@ export default {
                     // If the field is empty, show the error message again
                     this.errors_ict[field] = ['This field is required.'];
                 }
-            }else{
-            
+            }else if (frm == 'ict_pmf'){
+                // Check if the field is not empty
+                if (this.ovis.length > 0) {
+                    // Clear error for a specific field
+                    this.errors_pmf[field] = null;
+                } else {
+                    // If the field is empty, show the error message again
+                    this.errors_pmf[field] = ['This field is required.'];
+                }   
             }  
         },
         checkSelectedValue(value) {
@@ -1193,11 +1214,13 @@ export default {
 
 
                 if (typeof value === 'object' && value !== null) {
-                    this.errors_rr[id] = [''];
 
+                    this.errors_rr[id] = [''];
                     if(id == "rr_ict_item"){
                         this.ict_item_name = value.label;
                         this.getItemCost(value.value);
+                    }else if(id == "pmf_type"){
+                        this.errors_pmf[id] = [''];
                     }
                 }else{
                     this.errors_rr[id] = ['This field is required.'];
@@ -1547,42 +1570,112 @@ export default {
             });
         },
         //Performance Measurement Framework functions
-        openModal_pmf: function (index) {
+        openModal_pmf: function (index, proj_id) {
             const record = this.tableData[index];
             const prj_category = this.check_type(record.prj_category);
             this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
+            this.ict_proj_id = proj_id;
             this.isOpen_pmf = true;
         },
         closeModal_pmf() {
-        this.isOpen_pmf = false;
-        this.editMode = false;
+            this.isOpen_pmf = false;
+            this.editMode = false;
+        },
+        closeModal_add_pmf() {
+            this.isOpen_add_pmf = false;
+            this.editMode = false;
         },
         openModal_add_pmf: function () {
-            // try {
-            //     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            //     axios
-            //     .get('/get-project-duration/' + this.ict_proj_id)
-            //     .then((res) => {
-            //         res.data.forEach((item) => {
-
-            //             this.ict_start_year = item.prj_yr_start;
-            //             this.ict_end_year = item.prj_yr_end;
-            //             this.minDate = item.prj_yr_start;
-            //             this.maxDate = item.prj_yr_end;
-            //         });
-            //             this.units.splice(0); // Clear existing data
-            //             this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: "0.00"}]);
-            //     })
-            //     .catch((error) => {
-            //         console.error('Error fetching IS data:', error);
-            //     });
-            // } catch (error) {
-            //     console.error('Error fetching data:', error);
-            // }
-
             this.isOpen_add_pmf = true;
         },
-        
+        addRowPMF: function() {
+            this.ovis.push({rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""});
+        },
+        removeRowPMF: function(index) {
+            if (this.ovis.length > 1) {
+                Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully Deleted.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.ovis.splice(index, 1);
+                        });
+                    }
+                });  
+            }
+        },
+        //Save PMF
+        async savePMF() {
+            try {
+                const formData = new FormData();
+                // Append ovi, baseline data, targets
+                this.ovis.forEach((ovisItem, index) => {
+                    for (const key in ovisItem) {
+                        if (ovisItem.hasOwnProperty(key)) {
+                            formData.append(`ovis[${index}][${key}]`, ovisItem[key]);
+                        }
+                    }
+                });
+
+                formData.append('pmf_id', this.frmPMF.pmf_id ?? 0);
+                formData.append('pmf_prj_id', this.ict_proj_id);
+
+                if(this.frmPMF.pmf_type){
+                    formData.append('pmf_type', this.frmPMF.pmf_type.value);
+                }
+
+                formData.append('pmf_target', this.frmPMF.pmf_target);
+                formData.append('pmf_methods', this.frmPMF.pmf_methods);
+                formData.append('pmf_resp_coll_data', this.frmPMF.pmf_resp_coll_data);
+
+      
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.post('/store-pmf', formData);
+                console.log(response);
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors_pmf = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    const title = (this.editMode == true) ? 'Performance Measurement Framework updated.' : 'Performance Measurement Framework saved.';
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: title,
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        this.closeModal_add_pmf();
+                        this.getPMF(this.ict_proj_id);
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
     },
     watch: {
         filteredDataComp(newVal) {
