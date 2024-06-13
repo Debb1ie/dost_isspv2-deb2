@@ -299,7 +299,9 @@ export default {
         checkSelectedValue(value) {
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors.itm_unit  = [''];
+                this.frmModal.itm_unit = value;
             }else{
+                this.frmModal.itm_unit = '';
                 this.errors.itm_unit  = ['This field is required.'];
             }
         },
@@ -341,7 +343,8 @@ export default {
         //Save Item record
         async saveItem() {
             try {
-                if (typeof this.frmModal.itm_unit === 'object' && this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null') {
+                //alert(this.frmModal.itm_unit);
+                if (typeof this.frmModal.itm_unit === 'object' || this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null' && this.frmModal.itm_unit !== 'undefined') {
                     // Extract the relevant property from the object (e.g., id)
                     this.frmModal.itm_unit = this.frmModal.itm_unit.itm_unit; 
                 }else{
