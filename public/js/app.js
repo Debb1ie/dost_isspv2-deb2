@@ -20708,9 +20708,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             case 0:
               _context2.prev = 0;
               //alert(this.frmModal.itm_unit);
-              if (_typeof(_this3.frmModal.itm_unit) === 'object' || _this3.frmModal.itm_unit !== null && _this3.frmModal.itm_unit !== 'null' && _this3.frmModal.itm_unit !== 'undefined') {
+              if (_typeof(_this3.frmModal.itm_unit) === 'object') {
                 // Extract the relevant property from the object (e.g., id)
                 _this3.frmModal.itm_unit = _this3.frmModal.itm_unit.itm_unit;
+              } else if (_this3.frmModal.itm_unit !== null && _this3.frmModal.itm_unit !== 'null' && _this3.frmModal.itm_unit !== 'undefined') {
+                _this3.frmModal.itm_unit = _this3.frmModal.itm_unit;
               } else {
                 _this3.frmModal.itm_unit = '';
               }
@@ -25833,13 +25835,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 }
               });
               //alert(this.major_final_output);
-              if (_typeof(_this5.major_final_output) === 'object' || _this5.major_final_output !== null && _this5.major_final_output !== 'null' && _this5.major_final_output !== 'undefined') {
+              if (_typeof(_this5.major_final_output) === 'object') {
                 // Extract the relevant property from the object (e.g., id)
                 _this5.major_final_output = _this5.major_final_output.mfo_desc;
+              } else if (_this5.major_final_output !== null && _this5.major_final_output !== 'null' && _this5.major_final_output !== 'undefined') {
+                _this5.major_final_output = _this5.major_final_output;
               } else {
                 _this5.major_final_output = '';
               }
-              //alert(this.major_final_output);
               //append ISSP ID and others
               formData.append('ssp_id', _this5.ssp_id);
               formData.append('mfo_id', _this5.mfo_id);
