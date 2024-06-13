@@ -513,14 +513,15 @@
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
-                                    <button type="button" @click="openModal_add_pmf(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                                    <button type="button" @click="openModal_add_pmf(true)" class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
                                 </div>
                             </div>
-                            <div class="bg-white text-sm">
-                                <div class="flex justify-center py-5 px-5"></div>
-                                    <table class="w-full border-2 border-collapse border-gray-300">
+                            <div class="bg-white text-sm mt-5">
+                                <div class="flex justify-center px-5 max-h-96 overflow-y-auto">
+                                    <!-- table -->
+                                    <table class="min-w-full divide-y w-full border-2 border-collapse border-gray-300">
                                         <thead class="border mx-5 text-white bg-sidebar">
                                             <!-- columns (head) -->
                                             <tr>
@@ -584,6 +585,7 @@
                                     </table>
                                 </div>
                             </div>
+                        </div>
                     </form>
                 </div>  
             </div>
