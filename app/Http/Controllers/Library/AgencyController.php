@@ -26,17 +26,28 @@ class AgencyController extends Controller
             $messages = [
                 'required' => 'This field is required.',
                 'agn_website.url' => 'Please enter a valid website URL.',
+                'agn_code.unique' => 'Agency Code / Alias already exists.',
+                'agn_name.unique' => 'Name of Agency already exists.',
+                'agn_website.unique' => 'Agency Official Website Link already exists.',
             ];
-            $validator = Validator::make($request->all(), [
+            $rules = [
                 'agn_code' => 'required',
                 'agn_name' => 'required',
                 'agn_group' => 'required',
                 'agn_website' => 'required|url',
                 'agn_head_fname' => 'required',
                 'agn_head_lname' => 'required',
-            ], $messages);
-    
-    
+            ];
+            
+            // Conditionally add the unique rule only if agn_id is 0
+            if ($request->agn_id == 0) {
+                $rules['agn_code'] .= '|unique:tbldost_agencies';
+                $rules['agn_name'] .= '|unique:tbldost_agencies';
+                $rules['agn_website'] .= '|unique:tbldost_agencies';
+            }
+            
+            $validator = Validator::make($request->all(), $rules, $messages);
+            
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }

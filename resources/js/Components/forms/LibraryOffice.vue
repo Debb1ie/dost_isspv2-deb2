@@ -51,7 +51,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_fname" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal.ofc_head_fname" @input="clearError('ofc_head_fname')" placeholder="First Name *"/>
+                                        v-model="frmModal.ofc_head_fname" @input="clearError('ofc_head_fname')" placeholder="First Name"/>
                                 </div>
                                 <p v-if="errors.ofc_head_fname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_fname[0] }}</p>
                             </div>
@@ -60,7 +60,7 @@
                                 <span class="flex flex-row text-white label-text">-</span>
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_mi" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
                                     v-model="frmModal.ofc_head_mi" placeholder="M.I."/>
                                 </div>
                             </div>
@@ -70,7 +70,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_lname" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.ofc_head_lname" @input="clearError('ofc_head_lname')" placeholder="Surname *"/>
+                                    required v-model="frmModal.ofc_head_lname" @input="clearError('ofc_head_lname')" placeholder="Surname"/>
                                 </div>
                                 <p v-if="errors.ofc_head_lname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_lname[0] }}</p>
                             </div>
@@ -331,6 +331,7 @@ export default {
         //Save Office record
         async saveOffice() {
             try {
+                const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-office', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -350,7 +351,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Office added successfully.',
+                        title: 'Office '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
@@ -373,7 +374,7 @@ export default {
         //Delete record for ICT Project
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -401,9 +402,15 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getOfficeList();
-                                this.loadOffices();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Office deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.getOfficeList();
+                                    this.loadOffices();
+                                    this.closeModal();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

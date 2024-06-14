@@ -343,6 +343,7 @@ export default {
         //Save Item record
         async saveItem() {
             try {
+                const msg = this.editMode === false ? 'added' : 'updated';
                 //alert(this.frmModal.itm_unit);
                 if (typeof this.frmModal.itm_unit === 'object') {
                     // Extract the relevant property from the object (e.g., id)
@@ -379,7 +380,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'ICT Item added successfully.',
+                        title: 'ICT Item '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
@@ -402,7 +403,7 @@ export default {
         //Delete record for ICT Project
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -430,9 +431,15 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getItemsList();
-                                this.loadItems();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'ICT Item deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.getItemsList();
+                                    this.loadItems();
+                                    this.closeModal();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

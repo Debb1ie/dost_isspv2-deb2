@@ -30,18 +30,25 @@ class OfficeController extends Controller
 
     //Save Agency / Institution record
     public function saveOffice(Request $request, UserLogsController $log) {
-        try{
+        try{            
             $messages = [
                 'required' => 'This field is required.',
+                'ofc_code.unique' => 'Office Code / Alias already exists.',
+                'ofc_name.unique' => 'Name of Office already exists.',
             ];
-            $validator = Validator::make($request->all(), [
+            $rules = [
                 'ofc_agency' => 'required',
                 'ofc_name' => 'required',
                 'ofc_code' => 'required',
                 'ofc_head_fname' => 'required',
                 'ofc_head_lname' => 'required',
-            ], $messages);
-    
+            ];
+            // Conditionally add the unique rule only if id is 0
+            if ($request->ofc_id == 0) {
+                $rules['ofc_code'] .= '|unique:tbldost_agency_offices';
+                $rules['ofc_name'] .= '|unique:tbldost_agency_offices';
+            }
+            $validator = Validator::make($request->all(), $rules, $messages);   
     
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
