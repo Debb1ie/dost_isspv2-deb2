@@ -24123,11 +24123,15 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
       this.getICTProjectData();
     },
     addRowUnit: function addRowUnit() {
+      console.log(this.year);
       if (this.year == null) {
         this.year = this.ict_start_year;
       }
       if (this.year != null && this.year < this.ict_end_year) {
-        this.year++;
+        // console.log(this.year);
+        var unitsLength = this.units.length;
+        // console.log(unitsLength); 
+        this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
         if (this.ict_item_cost > 0) {
           var percentagePerYear = 0.2;
           var cost = parseFloat(this.ict_item_cost);
@@ -24165,11 +24169,12 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               var removePesoComma = _this11.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-              var removePesoCommaLastUnit = _this11.units[_this11.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+              var removePesoCommaLastUnit = _this11.units[_this11.units.length - 1].rr_prop_cost.replace(/[₱,]/g, '');
               _this11.totalCost = _this11.totalCost - parseFloat(removePesoComma);
               _this11.ict_item_cost = parseFloat(removePesoCommaLastUnit);
               _this11.units.splice(index, 1);
-              _this11.year--;
+              var unitsLength = _this11.units.length;
+              _this11.year = _this11.units[unitsLength - 1].rr_prop_year;
             });
           }
         });

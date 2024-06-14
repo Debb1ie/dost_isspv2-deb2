@@ -1292,12 +1292,17 @@ export default {
             this.getICTProjectData();
         },
         addRowUnit: function() {
+            console.log(this.year);
             if(this.year == null){
                 this.year = this.ict_start_year;
             }
             
-            if(this.year != null && this.year < this.ict_end_year){  
-                this.year++;
+            if(this.year != null && this.year < this.ict_end_year){
+                // console.log(this.year);
+                const unitsLength = this.units.length; 
+                // console.log(unitsLength); 
+                this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
+
                 if(this.ict_item_cost > 0){
                     const percentagePerYear = 0.2;
                     const cost = parseFloat(this.ict_item_cost);
@@ -1307,6 +1312,7 @@ export default {
                     this.ict_item_cost = parseFloat(newCost);
                     this.totalCost += parseFloat(this.ict_item_cost);
                 }
+
                 this.units.push({rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost:  this.formatCurrency(this.ict_item_cost)});
             }
         },
@@ -1330,11 +1336,12 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma =  this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit =  this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                            const removePesoCommaLastUnit =  this.units[this.units.length - 1].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
                             this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
-                            this.year--;
+                            const unitsLength = this.units.length; 
+                            this.year = this.units[unitsLength - 1].rr_prop_year;
                         });
                     }
                 });  
