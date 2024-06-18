@@ -55,7 +55,7 @@ Route::middleware([
         Route::get('/api/info-systems-data', [DashboardController::class, 'getInfoSystemsData']);
         Route::get('/api/ict-projects-data', [DashboardController::class, 'getICTProjectsData']);
         Route::get('/api/agency-profiles', [DashboardController::class, 'getAgencyProfiles']);
-        Route::post('/update-status', [DashboardController::class, 'updateStatus']);
+        Route::post('/update-status/{status}', [DashboardController::class, 'updateStatus']);
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
