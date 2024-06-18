@@ -24526,9 +24526,11 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                   _this19.units.push({
                     rr_prop_year: row.dst_year,
                     rr_prop_unit: row.dst_qty,
-                    rr_prop_cost: row.dst_cost
+                    rr_prop_cost: _this19.formatCurrency(row.dst_cost)
                   });
                   _this19.year = row.dst_year;
+                  _this19.totalCost += parseFloat(row.dst_cost);
+                  _this19.ict_item_cost = row.dst_cost;
                 });
                 _this19.isOpen_add_rr = true;
                 _this19.editMode = true;

@@ -1712,8 +1712,10 @@ export default {
                     this.units.splice(0)
                     res.data["units"].forEach((row) => {
                         this.ict_item_cost = row.dst_cost;
-                        this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: row.dst_cost});
+                        this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost)});
                         this.year = row.dst_year;
+                        this.totalCost += parseFloat(row.dst_cost);
+                        this.ict_item_cost = row.dst_cost;
                     });
 
                     this.isOpen_add_rr = true;
