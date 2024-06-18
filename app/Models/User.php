@@ -40,8 +40,6 @@ class User extends Authenticatable
         'password',
         'usr_photo',
         'usr_active',
-        'isEncoder',
-        'isApprover',
         'remember_token',
     ];
 

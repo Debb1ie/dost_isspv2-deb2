@@ -2164,6 +2164,9 @@ select {
 .pr-10 {
   padding-right: 2.5rem;
 }
+.pr-12 {
+  padding-right: 3rem;
+}
 .pr-2 {
   padding-right: 0.5rem;
 }
@@ -2196,12 +2199,6 @@ select {
 }
 .pt-8 {
   padding-top: 2rem;
-}
-.pr-14 {
-  padding-right: 3.5rem;
-}
-.pr-12 {
-  padding-right: 3rem;
 }
 .text-left {
   text-align: left;

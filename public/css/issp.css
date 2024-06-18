@@ -556,6 +556,14 @@
   padding: 10px 32px 10px 32px; 
   color: white;
   }
+
+  .btn-submit{
+    background-color: #278FA6;
+    border-radius: 24px;
+    padding: 10px 40px 10px 40px; 
+    color: white;
+  }
+    
   
   .btn-circular::-moz-placeholder {
   color: white; /* Set placeholder color to white */

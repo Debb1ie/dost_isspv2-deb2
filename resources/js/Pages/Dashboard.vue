@@ -2,9 +2,21 @@
     <SystemLayout title="Dashboard" label="Dashboard">
         <div class="pb-10 bg-container border-container h-tab">
             <div class="mx-5 flex justify-between">
-                <b>
-                    <p class="mt-5 page-title">Dashboard</p>
-                </b>
+                <label class="mt-4">
+                    <b>
+                        <p class="page-title">Dashboard</p>
+                    </b>
+                </label>
+                <div class="text-right w-full mt-6">
+                    <!-- ISSP Submission of Agency Focal Person -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 3" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('For Review/Approval')">
+                        <span>Submit</span>
+                    </button>
+                    <!-- ISSP Review/Approval of ISP Planner -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('Submitted')">
+                        <span>Approve</span>
+                    </button>
+                </div>
             </div>
 
             <div class="mx-10 mt-3 grid grid-cols-4 gap-5">
@@ -266,6 +278,9 @@ export default {
                     console.error('Error fetching ICT Projects chart data:', error);
                 });
         },
+        updateRecord(status){
+            
+        }
 
     },
 };
