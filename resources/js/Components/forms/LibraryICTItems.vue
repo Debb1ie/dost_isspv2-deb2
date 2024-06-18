@@ -139,7 +139,7 @@
                              {{ row.itm_name }}
                         </td>
                         <td class="border px-4 py-2">
-                            ₱ {{ formatCurrency(row.itm_cost) }} / {{ row.itm_unit }}
+                            ₱ {{ formatCurrency(row.estimated_cost) }} / {{ row.itm_unit }}
                         </td>
                         <td class="border px-4 py-2">
                             {{ row.itm_desc }}
@@ -201,7 +201,6 @@ export default {
     },
 
     computed: {
-        //
         filteredData() {
             if (!this.searchQuery) {
                 return this.tableData;
@@ -212,9 +211,9 @@ export default {
                     row.itm_cost.toLowerCase().includes(searchLower) ||
                     row.itm_unit.toLowerCase().includes(searchLower) ||
                     row.itm_desc.toLowerCase().includes(searchLower)
-                );
+                )
             }
-        },
+        }
     },
     methods: {
         getCSRFToken() {
@@ -274,7 +273,6 @@ export default {
         handleInput(event, field) {
             if (this.frmModal.itm_cost) {
                 // Clear error for a specific field
-                console.log(124);
                 this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? [''] : [''];
             } else {
                 // If the field is empty, show the error message again
@@ -311,7 +309,20 @@ export default {
             await axios
                 .get("/get-items")
                 .then((res) => {
-                    this.tableData = res.data;
+                    this.tableData = res.data.map(row => {
+                        const itemCostDate = new Date(row.itm_cost_date);
+                        const currentDate = new Date();
+                        const years = currentDate.getFullYear() - itemCostDate.getFullYear();
+                        const months = currentDate.getMonth() - itemCostDate.getMonth();
+                        const age = years - (months < 0 ? 1 : 0);
+                        const interest_rate = 0.2;
+                        const estimatedCost = row.itm_cost * Math.pow((1 + interest_rate), age);
+                        return {
+                            ...row,
+                            years_since_cost: age,
+                            estimated_cost: estimatedCost
+                        };
+                    });
                 })
                 .catch();
         },
@@ -319,7 +330,7 @@ export default {
         edit_data(index) {
             this.editMode = true;
             const record = this.tableData[index];
-            const value = parseFloat(record.itm_cost.replace(/,/g, ''));
+            const value = record.estimated_cost;
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             this.frmModal = {
