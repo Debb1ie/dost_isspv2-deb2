@@ -91,9 +91,6 @@
                             <span class="flex flex-row label-text">Access Level</span>
                                 <select name="usr_level" id="usr_level" @change="clearError('usr_level')"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.usr_level">
-                                        <option v-if="this.$page.props.auth.user.usr_level === 1" value="1">
-                                            ISSP Secretariat
-                                        </option>
                                         <option value="2" v-if="this.$page.props.auth.user.usr_level === 1">
                                             IS Planner
                                         </option>

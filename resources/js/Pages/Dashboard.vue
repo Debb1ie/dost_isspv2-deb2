@@ -2,9 +2,21 @@
     <SystemLayout title="Dashboard" label="Dashboard">
         <div class="pb-10 bg-container border-container h-tab">
             <div class="mx-5 flex justify-between">
-                <b>
-                    <p class="mt-5 page-title">Dashboard</p>
-                </b>
+                <label class="mt-4">
+                    <b>
+                        <p class="page-title">Dashboard</p>
+                    </b>
+                </label>
+                <div class="text-right w-full mt-6">
+                    <!-- ISSP Submission of Agency Focal Person -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 3" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('1')">
+                        <span>Submit</span>
+                    </button>
+                    <!-- ISSP Review/Approval of ISP Planner -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('3')">
+                        <span>Approve</span>
+                    </button>
+                </div>
             </div>
 
             <div class="mx-10 mt-3 grid grid-cols-4 gap-5">
@@ -26,7 +38,6 @@
                 <div class="mt-3 m-0">
                     <div class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
                         <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-
                             <h1 class="font-bold text-2xl text-center text-white px-7 py-7">Human Resources</h1>
                             <Chart :chartData="totalHumanResourcesChartData">
                                 <div>
@@ -119,11 +130,13 @@
 import SystemLayout from "../Layouts/SystemLayout.vue";
 import Chart from "../Components/Chart.vue";
 import axios from 'axios';
+import Swal from "sweetalert2";
 
 export default {
     components: {
         SystemLayout,
-        Chart
+        Chart,
+        Swal
     },
     props: ["data", "errors"],
     data() {
@@ -199,6 +212,9 @@ export default {
 
     // created: function () {},
     methods: {
+         getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
         fetchAgencyProfiles() {
             axios.get('/api/agency-profiles')
                 .then(response => {
@@ -266,6 +282,45 @@ export default {
                     console.error('Error fetching ICT Projects chart data:', error);
                 });
         },
+        async updateRecord(status){
+            try {
+                fetch('/update-status/' + status, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    },
+                })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error("Network response was not ok");
+                    }
+                    // return response.json();
+                })
+                .then((data) => {
+                    // Handle success
+                    Swal.fire({
+                        icon: 'success',
+                        title: "ISSP record's status updated successfully.",
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                })
+                .catch((error) => {
+                    // Handle error
+                    console.error("Failed to delete data:", error.message);
+                });
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        }
 
     },
 };
