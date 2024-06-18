@@ -31,6 +31,7 @@ class AgencyController extends Controller
                 'agn_website.unique' => 'Agency Official Website Link already exists.',
                 'agn_head_mi.max' => 'Middle Initial should not exceed 5 character.',
                 'agn_code.max' => 'Agency Code / Alias should not exceed 8 characters.',
+                'agn_head_sfx.max' => 'Suffix should not exceed 10 characters.',
             ];
             $rules = [
                 'agn_code' => 'required|max:8',
@@ -40,6 +41,7 @@ class AgencyController extends Controller
                 'agn_head_fname' => 'required',
                 'agn_head_lname' => 'required',
                 'agn_head_mi' => 'max:5',
+                'agn_head_sfx' => 'max:10',
             ];
             
             // Conditionally add the unique rule only if agn_id is 0

@@ -104,6 +104,7 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                     v-model="frmModal.agn_head_sfx" placeholder="Suffix"/>
                                 </div>
+                                <p v-if="errors.agn_head_sfx" class="text-red-500 text-sm text-error">{{ errors.agn_head_sfx[0] }}</p>
                             </div>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
