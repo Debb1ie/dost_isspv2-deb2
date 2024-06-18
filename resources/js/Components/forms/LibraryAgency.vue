@@ -84,6 +84,7 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
                                     v-model="frmModal.agn_head_mi" placeholder="M.I."/>
                                 </div>
+                                <p v-if="errors.agn_head_mi" class="text-red-500 text-sm text-error">{{ errors.agn_head_mi[0] }}</p>
                             </div>
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6">
