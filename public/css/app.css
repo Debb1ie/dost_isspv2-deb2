@@ -3229,9 +3229,6 @@ select {
     padding-right: 2rem;
   }
 }
-.rtl\:flex-row-reverse:where([dir="rtl"], [dir="rtl"] *) {
-  flex-direction: row-reverse;
-}
 @media (prefers-color-scheme: dark) {
 
   .dark\:border-gray-500 {

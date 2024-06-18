@@ -3,130 +3,67 @@
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <form @submit.prevent="submit">
             <!-- A. Regional Office Details -->
-            <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8" v-if="$page.props.agency_profile1 !== undefined">
+            <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8 mb-6" v-if="$page.props.agency_profile1 !== undefined">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     <!-- *Name of Agency* -->
                     {{ $page.props.agency_profile1.agn_name }}
                     <hr class="title-hr" />
                 </p>
-                <div class="flex justify-between mt-10 mx-5">
+                <div class="flex justify-between mt-8 mx-5">
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">Name of Agency Head
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Agency Head</span>
                         <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_head_fname" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            required v-model="frmAgency.agn_head_fname" @input="clearError('agn_head_fname')" placeholder="First Name *"
-                            />
-                        </div>
-                        <p v-if="errors.agn_head_fname" class="text-red-500 text-sm text-error">{{ errors.agn_head_fname[0] }}</p>
-                    </div>
-                    <div class="w-16"></div>
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_head_mi" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            v-model="frmAgency.agn_head_mi" placeholder="Middle Initial"/>
+                            <hr class="ml-1 vertical-hr" />
+                            <TextInput id="agn_head_fname"
+                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
+                            v-model="frmAgency.agn_head_name" readonly/>
                         </div>
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Focal Person</span>
                         <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_head_lname" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            required v-model="frmAgency.agn_head_lname" @input="clearError('agn_head_lname')" placeholder="Surname *"/>
-                        </div>
-                        <p v-if="errors.agn_head_lname" class="text-red-500 text-sm text-error">{{ errors.agn_head_lname[0] }}</p>
-                    </div>
-                    <div class="w-16"></div>
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_head_sfx" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            v-model="frmAgency.agn_head_sfx" placeholder="Suffix"/>
+                            <hr class="ml-1 vertical-hr" />
+                            <TextInput id="agn_head_fname" 
+                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
+                            v-model="frmAgency.agn_cntct_name" readonly/>
                         </div>
                     </div>
                 </div>
-                <div class="flex justify-between mt-10 mx-5">
+                <div class="flex justify-between mt-6 mx-5">
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">Name of Contact Person
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Agency Official Website Link</span>
                         <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_cntct_fname" type="text"
-                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" required
-                                v-model="frmAgency.agn_cntct_fname" @input="clearError('agn_cntct_fname')" placeholder="First Name *"/>
-                        </div>
-                        <p v-if="errors.agn_cntct_fname" class="text-red-500 text-sm text-error">{{ errors.agn_cntct_fname[0] }}</p>
-                    </div>
-                    <div class="w-16"></div>
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_cntct_mi" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            v-model="frmAgency.agn_cntct_mi" placeholder="Middle Initial"/>
+                            <hr class="ml-1 vertical-hr" />
+                            <TextInput id="agn_head_fname"
+                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
+                            v-model="frmAgency.agn_web_link" readonly/>
                         </div>
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_cntct_lname" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            required v-model="frmAgency.agn_cntct_lname" @input="clearError('agn_cntct_lname')" placeholder="Surname *"/>
-                        </div>
-                        <p v-if="errors.agn_cntct_lname" class="text-red-500 text-sm text-error">{{ errors.agn_cntct_lname[0] }}</p>
-                    </div>
-                    <div class="w-16"></div>
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_cntct_sfx" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            v-model="frmAgency.agn_cntct_sfx" placeholder="Suffix"/>
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Focal Person Contact Details</span>
+                        <div class="mt-0 flex justify-left">
+                            <hr class="ml-1 vertical-hr" />
+                            <div class="my-3 mx-6 w-full relative">
+                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
+                            </div>
+                            <div class="my-3 w-full relative">
+                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_no" readonly />
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="flex justify-between mt-10 mx-5">
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">Email Address
-                            &nbsp;<span class="text-red-500">*</span></span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_cntct_email" type="email"
-                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" required
-                                v-model="frmAgency.agn_cntct_email" @input="validateEmail('agn_cntct_email')" placeholder="Contact Person Email Address *"/>
-                        </div>
-                        <p v-if="errors.agn_cntct_email" class="text-red-500 text-sm text-error">{{ errors.agn_cntct_email[0] }}</p>
-                    </div>
-                    <div class="w-12"></div>
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">Contact Number/s
-                            &nbsp;<span class="text-red-500">*</span></span>
-                        <div class="mt-0 flex justify-between">
-                            <input id="agn_cntct_no" v-model="frmAgency.agn_cntct_no" @input="validateNumber($event, 'agn_cntct_no')" placeholder="Contact Person Phone Number/s *"
-                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full rounded-md" required/>
-                        </div>
-                        <p v-if="errors.agn_cntct_no" class="text-red-500 text-sm text-error">{{ errors.agn_cntct_no[0] }}</p>
-                    </div>
-                    <div class="w-12"></div>
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">Agency Official Website Link
-                            &nbsp;<span class="text-red-500">*</span></span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="agn_web_link" type="text"
-                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" required
-                                v-model="frmAgency.agn_web_link" @input="clearError('agn_web_link')"/>
-                        </div>
-                        <p v-if="errors.agn_web_link" class="text-red-500 text-sm text-error">{{ errors.agn_web_link[0] }}</p>
-                        <div class="mb-8"></div>
-                    </div>
-                </div>
+                <div class="mb-6"></div>
             </div>
              <!-- B. IS Planner -->
-             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-6">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     IS Planner
                     <hr class="title-hr" />
@@ -134,82 +71,55 @@
                 <p class="note-lbl mt-5 ml-5">
                     Indicate the complete name of the designated IS Planner, their respective plantilla position, e-mail address/es, and contact number/s.
                 </p>
-                <div class="flex justify-between mt-10 mx-5">
+                <div class="flex justify-between mt-8 mx-5">
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">Name of Designated IS Planner
-                            &nbsp;<span class="text-red-500">*</span></span>
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Designated IS Planner</span>
                         <div class="mt-0 flex justify-between">
-                            <TextInput id="isp_des_fname" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            required v-model="frmAgency.isp_des_fname" @input="clearError('isp_des_fname')" placeholder="First Name *"/>
-                        </div>
-                        <p v-if="errors.isp_des_fname" class="text-red-500 text-sm text-error">{{ errors.isp_des_fname[0] }}</p>
-                    </div>
-                    <div class="w-16"></div>
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="isp_des_mi" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            v-model="frmAgency.isp_des_mi" placeholder="Middle Initial"/>
+                            <hr class="ml-1 vertical-hr" />
+                            <TextInput id="agn_head_fname"
+                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
+                            v-model="frmAgency.agn_isp_name" readonly/>
                         </div>
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="isp_des_lname" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            required v-model="frmAgency.isp_des_lname" @input="clearError('isp_des_lname')" placeholder="Surname *"/>
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Email Address</span>
+                        <div class="mt-0 flex justify-left">
+                            <hr class="ml-1 vertical-hr" />
+                            <div class="my-3 mx-6 w-full relative">
+                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_isp_email" readonly />
+                            </div>
                         </div>
-                        <p v-if="errors.isp_des_lname" class="text-red-500 text-sm text-error">{{ errors.isp_des_lname[0] }}</p>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-6 mx-5">
+                    <div class="w-full md:w-3\/6">
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Plantilla Position</span>
+                        <div class="mt-0 flex justify-between">
+                            <hr class="ml-1 vertical-hr" />
+                            <TextInput id="agn_head_fname"
+                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
+                            v-model="frmAgency.agn_isp_position" readonly/>
+                        </div>
                     </div>
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row text-white label-text">-</span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="isp_des_sfx" type="text"
-                            class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
-                            v-model="frmAgency.isp_des_sfx" placeholder="Suffix"/>
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Contact Number</span>
+                        <div class="mt-0 flex justify-left">
+                            <hr class="ml-1 vertical-hr" />
+                            <div class="my-3 mx-6 w-full relative">
+                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_isp_contact" readonly />
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="mt-8 mx-5">
-                    <span class="flex flex-row label-text">Plantilla Position
-                        &nbsp;<span class="text-red-500">*</span></span>
-                        <!-- <select name="isp_des_position" id="isp_des_position"
-                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full"
-                            v-model="frmAgency.isp_des_position" required @input="filterOptions"> -->
-                            <!-- fetch positions from api -->
-                            <!-- <option value="" disabled selected>Select Position</option>
-                            <option v-for="position in positionApiArray" :value="position">{{ position }}</option>
-                        </select> -->
-                        <v-select @update:modelValue="checkSelectedValue" class="border-gray-400 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md" id="isp_des_position" v-model="frmAgency.isp_des_position" :options="positionApiArray" label="position" placeholder="Select Position" required></v-select>
-                        <p v-if="errors.isp_des_position" class="text-red-500 text-sm text-error">{{ errors.isp_des_position[0] }}</p>
-                </div>
-                <div class="flex justify-between mt-10 mx-5">
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">Email Address/es
-                            &nbsp;<span class="text-red-500">*</span></span>
-                        <div class="mt-0 flex justify-between">
-                            <TextInput id="isp_des_email" type="text"
-                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" required
-                                v-model="frmAgency.isp_des_email" @input="validateEmail('isp_des_email')"/>
-                        </div>
-                        <p v-if="errors.isp_des_email" class="text-red-500 text-sm text-error">{{ errors.isp_des_email[0] }}</p>
-                    </div>
-                    <div class="w-12"></div>
-                    <div class="w-full md:w-3\/6">
-                        <span class="flex flex-row label-text">Contact Number/s
-                            &nbsp;<span class="text-red-500">*</span></span>
-                        <div class="mt-0 flex justify-between">
-                            <input id="isp_des_cntct_no" v-model="frmAgency.isp_des_cntct_no" @input="validateNumber($event, 'isp_des_cntct_no')" 
-                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] my-1 block w-72 h-10 border-gray-400 w-full rounded-md" required/>
-                        </div>
-                        <p v-if="errors.isp_des_cntct_no" class="text-red-500 text-sm text-error">{{ errors.isp_des_cntct_no[0] }}</p>
-                        <div class="mb-8"></div>
-                    </div>
-                </div>
+                <div class="mb-6"></div>
             </div>
 
             <!-- C. Organizational Chart -->
@@ -307,21 +217,30 @@ export default {
     data() {
         return {
             frmAgency: {
-                agn_head_fname : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_fname !== null ? this.$page.props.agency_profile1.agn_head_fname : '',
-                agn_head_mi : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_mi !== null ? this.$page.props.agency_profile1.agn_head_mi: '',
-                agn_head_lname : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_lname !== null ? this.$page.props.agency_profile1.agn_head_lname : '',
-                agn_head_sfx : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_sfx !== null ? this.$page.props.agency_profile1.agn_head_sfx : '',
-                agn_cntct_fname: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_fname !== null ? this.$page.props.agency_profile1.agn_cntct_fname : '',
-                agn_cntct_mi: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_mi !== null ? this.$page.props.agency_profile1.agn_cntct_mi : '',
-                agn_cntct_lname: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_lname !== null ? this.$page.props.agency_profile1.agn_cntct_lname : '',
-                agn_cntct_sfx: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_sfx !== null ? this.$page.props.agency_profile1.agn_cntct_sfx : '',
+                agn_head_name: this.$page.props.agency_profile1 !== null && 
+                    this.$page.props.agency_profile1.agn_head_fname !== null ? 
+                    (this.$page.props.agency_profile1.agn_head_fname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + 
+                    this.$page.props.agency_profile1.agn_head_lname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '')) 
+                    : '',
+                agn_cntct_name:  this.$page.props.agency_profile1 !== null && 
+                    this.$page.props.agency_profile1.agn_cntct_fname !== null ? 
+                    (this.$page.props.agency_profile1.agn_cntct_fname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + 
+                    this.$page.props.agency_profile1.agn_cntct_lname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '')) 
+                    : '',
+                agn_isp_name: this.$page.props.agency_profile1 !== null && 
+                    this.$page.props.agency_profile1.agn_isp_fname !== null ? 
+                    (this.$page.props.agency_profile1.agn_isp_fname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + 
+                    this.$page.props.agency_profile1.agn_isp_lname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : '')) 
+                    : '',
                 agn_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_num !== null ? this.$page.props.agency_profile1.agn_cntct_num : '',
                 agn_cntct_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_email !== null ? this.$page.props.agency_profile1.agn_cntct_email : '',
                 agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
-                isp_des_fname: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_fname !== null ? this.$page.props.agency_profile1.agn_isp_fname : '',
-                isp_des_mi: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_mi !== null ? this.$page.props.agency_profile1.agn_isp_mi : '',
-                isp_des_lname: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_lname !== null ? this.$page.props.agency_profile1.agn_isp_lname : '',
-                isp_des_sfx: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_sfx !== null ? this.$page.props.agency_profile1.agn_isp_sfx : '',
                 isp_des_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
                 isp_des_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
                 isp_des_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
@@ -343,13 +262,6 @@ export default {
         handleFileSelected(file) {
             this.file_oc = file; // Store the selected file in the parent component
         },
-        checkSelectedValue(value) {
-            if (value === '' || value === null) {
-                this.errors.isp_des_position = ['This field is required.'];
-            } else {
-                this.errors.isp_des_position = [''];
-            }
-        },
         //Validations
         validateNumber: function(event, field) {
             // Check if the input contains letters
@@ -365,22 +277,6 @@ export default {
             }
    	        this.frmAgency[field] = event.target.value.replace(/[^0-9.]/g, '');
         },
-        validateEmail(field) {
-            if (!this.frmAgency[field]) {
-                this.errors[field] = ['This field is required.'];
-            } else {
-                // Clear previous error message
-                this.errors[field] = null;
-                // Validate email format
-                if (!this.isValidEmail(this.frmAgency[field])) {
-                    this.errors[field] = ['Please input a valid email address.'];
-                }
-            }
-        },
-        isValidEmail(email) {
-            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
-            return regex.test(email);
-        },
         //Save Agency Profile Information  
         async saveAgencyProfile() {
             try {
@@ -390,15 +286,7 @@ export default {
                 
                 // Append additional fields from frmAgency object
                 for (const key in this.frmAgency) {
-                    if(key === 'isp_des_position') {
-                        if(this.frmAgency[key] === null){
-                            formData.append(key, '');
-                        }else{
-                            formData.append(key, this.frmAgency[key]);
-                        }
-                    }else{
-                        formData.append(key, this.frmAgency[key]);
-                    }    
+                    formData.append(key, this.frmAgency[key]); 
                 }
                 formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
                 const response = await axios.post('/store-agency-profile', formData, {
@@ -438,26 +326,6 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
-        async checkSelVal(selectedVal) {
-            if (selectedVal == '') {
-                this.errors.isp_des_position = ['This field is required.'];
-            } else {
-                this.errors.isp_des_position = [''];
-            }
-        },
-        async loadPositions() {
-            try {
-                const response = await fetch("/get-positions");
-                const positions = await response.json();
-                // Create a Set to store unique position descriptions
-                const uniquePositions = new Set(positions.map(position => position.positionDesc));
-
-                // Convert the Set back to an array and sort it
-                this.positionApiArray = Array.from(uniquePositions).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-            } catch (error) {
-                console.error(error);
-            }
-        },
         clearError(field) {
             // Check if the field is not empty
             if (this.frmAgency[field]) {
@@ -480,44 +348,12 @@ export default {
                 this.error_msg();
             }
         },
-        // cancel: function () {
-        //     this.frmAgency = {
-        //         agn_head_fname : "",
-        //         agn_head_mi : "",
-        //         agn_head_lname : "",
-        //         agn_head_sfx : "",
-        //         agn_cntct_fname: "",
-        //         agn_cntct_mi: "",
-        //         agn_cntct_lname: "",
-        //         agn_cntct_sfx: "",
-        //         agn_cntct_no: "",
-        //         agn_cntct_email: "",
-        //         agn_web_link: "",
-        //         isp_des_fname: "",
-        //         isp_des_mi: "",
-        //         isp_des_lname: "",
-        //         isp_des_sfx: "",
-        //         isp_des_position: "",
-        //         isp_des_email: "",
-        //         isp_des_cntct_no: "",
-        //         oc_no_reg_offices : "",
-        //         oc_no_prov_offices : "",
-        //         oc_no_other_offices : "",
-        //         oc_no_actual_plntlla_pos : "",
-        //     };
-        //     if (this.file_org_chart) {
-        //         this.file_org_chart = '';
-        //         this.file_oc = '';
-        //     }
-        //     this.callDeleteImage();
-        // },
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file.deleteImage();
         }
     },
     mounted() {
-        this.loadPositions();
         // If there's an initial value, set it to the file property
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;

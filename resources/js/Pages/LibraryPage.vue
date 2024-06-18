@@ -10,41 +10,41 @@
                     <ul class="flex flex-wrap -mb-px">
                         <!-- Agency / Institution Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
-                            <p :class="activeClassTab(0)" @click="setPageOnClick(0)">
+                            <p :class="activeClassTab(0)" @click="setPageOnClick(0)" v-if="this.$page.props.auth.user.usr_level === 1">
                                 <font-awesome-icon icon="fa-solid fa-building-columns" class="text-xl" />
                                 Agency / Institution
                             </p>
                         </li>
                         <!-- Office Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
                                 <font-awesome-icon icon="fa-solid fa-briefcase" class="text-xl" />
                                 Office
                             </p>
                         </li>
                         <!-- Funding Source Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(2)" @click="setPageOnClick(2)">
                                 <font-awesome-icon icon="fa-solid fa-peso-sign" class="text-xl" />
                                 Funding Source
                             </p>
                         </li>
                         <!-- ICT Categories Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
                                 <font-awesome-icon icon="fa-solid fa-square-caret-down" class="text-xl" />
                                ICT Categories
                             </p>
                         </li>
                         <!-- ICT Items Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
                                 <font-awesome-icon icon="fa-solid fa-tv" class="text-xl" />
                                 ICT Items
                             </p>
                         </li>
                         <!-- User Accounts Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
                             <p :class="activeClassTab(5)" @click="setPageOnClick(5)">
                                 <font-awesome-icon icon="fa-solid fa-user-gear" class="text-xl" />
                                 User Accounts  
@@ -123,7 +123,7 @@ export default {
                     link: "|",
                 },
             ],
-            tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
+            tabPage: this.$page.props.auth.user.usr_level === 1  ? 0 : 5, // 
         };
     },
     // created: function () {

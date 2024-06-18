@@ -26,6 +26,12 @@ class UserAccountController extends Controller
             $join->on('ofc.ofc_id', '=', 'usr.usr_ofc_id');
             $join->whereNotNull('usr.usr_ofc_id');
         });
+        //Set user account list if User is Agency Focal Person
+        if(auth()->user()->usr_level === 3){
+            $query->where('usr.usr_agn_id', auth()->user()->usr_agn_id)
+            ->where('usr.usr_level', 3)
+            ->OrWhere('usr.usr_level', 4);
+        }
         return $query->get();
     }
 
@@ -56,7 +62,7 @@ class UserAccountController extends Controller
             ];
 
             // Additional rules for ict_project == 2
-            $additionalRules = $request->usr_level == 4 ? [
+            $additionalRules = $request->usr_level == 4 || $request->usr_level == '' ? [
                 'usr_office' => 'required',
             ] : [];
 
