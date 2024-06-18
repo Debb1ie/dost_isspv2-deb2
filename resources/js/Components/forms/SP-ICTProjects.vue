@@ -433,13 +433,15 @@
                                                 <VueDatePicker text-input year-picker hide-input-icon class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" ref="datepicker" 
                                                 :min-date="minDate"
                                                 :max-date="maxDate"
-                                                v-model="item.rr_prop_year">
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                     <template #clear-icon="">
                                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
                                                     </template>
                                                 </VueDatePicker>
-                                                
+                                                <p v-if="errors_rr[`units.${index}.rr_prop_year`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_rr[`units.${index}.rr_prop_year`][0] }}
+                                            </p>
                                             </div>
                                     </div>
                                     <div class="flex-1">
@@ -1292,22 +1294,19 @@ export default {
             this.getICTProjectData();
         },
         addRowUnit: function() {
-            console.log(this.year);
             if(this.year == null){
                 this.year = this.ict_start_year;
             }
             
             if(this.year != null && this.year < this.ict_end_year){
-                // console.log(this.year);
                 const unitsLength = this.units.length; 
-                // console.log(unitsLength); 
                 this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
 
                 if(this.ict_item_cost > 0){
                     const percentagePerYear = 0.2;
                     const cost = parseFloat(this.ict_item_cost);
                     // Calculate the new cost with 20% increment
-                    const newCost = cost + cost * percentagePerYear;
+                    const newCost = cost + (cost * percentagePerYear);
                     // Store the result as a number, formatted to two decimal places
                     this.ict_item_cost = parseFloat(newCost);
                     this.totalCost += parseFloat(this.ict_item_cost);
@@ -1336,12 +1335,13 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma =  this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit =  this.units[this.units.length - 1].rr_prop_cost.replace(/[₱,]/g, '');
+                            const removePesoCommaLastUnit =  this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
                             this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
                             const unitsLength = this.units.length; 
                             this.year = this.units[unitsLength - 1].rr_prop_year;
+                            this.errors_rr[`units.${index}.rr_prop_year`] = [''];
                         });
                     }
                 });  
@@ -1378,6 +1378,52 @@ export default {
             this.frmResReq.rr_office = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
+            this.errors_rr = [];
+        },
+        handleDatePicker(index){
+
+            const value = this.units[index].rr_prop_year;
+
+            //display validations
+            for (let i = 0; i < this.units.length; i++) {
+                if (i != index && this.units[i].rr_prop_year == value){
+                    this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year already exists.'];
+                    break;
+                }    
+                else{
+                    if (i != index && this.units[i].rr_prop_year < value){
+                        this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier.'];
+                    } else{
+                        this.errors_rr[`units.${index}.rr_prop_year`] = [''];
+                    }
+                }
+            }
+
+            //Calculate total cost 
+            if(this.ict_item_cost > 0){
+                const yearDiff = value - this.units[0].rr_prop_year;
+             
+                let percentagePerYear = 0.2;
+                let initialCost = this.units[0].rr_prop_cost;
+                let cost = parseFloat(initialCost.replace(/[₱,]/g, ''));
+
+                for(let i = 0; i < yearDiff; i++){
+                    cost = cost + (cost * percentagePerYear);
+                }
+                this.ict_item_cost = parseFloat(cost);
+                this.units[index].rr_prop_cost = this.formatCurrency(cost);
+
+                let total = 0;
+                for(let i = 0; i < this.units.length; i++){
+                    const unitCost = this.units[i].rr_prop_cost;
+                    total = total + parseFloat(unitCost.replace(/[₱,]/g, ''));
+                }
+
+                this.totalCost = total;
+            }
+
+
+
         },
         // Validate input in proposed deployed units per year in add resource requirements
         handleInput(event, item, err, field, type) {
@@ -1445,13 +1491,29 @@ export default {
                     
                     let percentagePerYear = 0.2;
                     let cost = parseFloat(res.data);
-                    let total = 0;
-                    this.units.forEach((unit, index) => {
-                        this.totalCost = this.totalCost + cost;
-                        this.units[index].rr_prop_cost = this.formatCurrency(parseFloat(cost));
-                        cost = cost + cost * percentagePerYear;
+                    let unitCosts = ref([]);
+                    let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
+
+                    //create complete list of year with 20% increment per year
+                    for(let i = 0; i < duration; i++){
+                        const newItem = {year: parseInt(this.minDate++), value: cost};
+                        unitCosts.value.push(newItem);
+                        cost = cost + (cost * percentagePerYear);
+                    }
+               
+                    //display cost if input year matched in complete list
+                    this.units.forEach((item1,index) => {
+                        const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
+
+                        if (match) {
+                            this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                            this.totalCost = this.totalCost + match.value;
+                            this.ict_item_cost = match.value;
+                        } else {
+                            console.log(`No match found for item: ${item1.rr_prop_year}`);
+                        }
                     });
-                    this.ict_item_cost = cost;
+
                 }else{
                     this.ict_item_cost = res.data;
                     this.totalCost = parseFloat(res.data);
@@ -1473,7 +1535,7 @@ export default {
                         this.ict_start_year = item.prj_yr_start;
                         this.ict_end_year = item.prj_yr_end;
                         this.minDate = item.prj_yr_start;
-                        this.maxDate = item.prj_yr_end;
+                        this.maxDate = new Date(item.prj_yr_end, 11, 31);
                     });
                     this.units.splice(0); // Clear existing data
                     this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(0)}]);
@@ -1517,6 +1579,7 @@ export default {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-resource-req', formData);
                 if (response.data.status === 'validation') {
+                    console.log(response.data.errors);
                     // Update errors object with validation errors
                     this.errors_rr = response.data.errors;
                 } else if (response.data.status === 'failed') {
