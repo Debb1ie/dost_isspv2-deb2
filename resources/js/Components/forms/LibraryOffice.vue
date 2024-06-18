@@ -21,14 +21,10 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModal.ofc_id"/>
-                            <span class="flex flex-row label-text">Agency</span>
-                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ofc_agency" v-model="frmModal.ofc_agency" :options="agencyList"
-                                    label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="clearError('ofc_agency')"></v-select>
-                                <p v-if="errors.ofc_agency" class="text-red-500 text-sm text-error">{{ errors.ofc_agency[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Parent Office</span>
-                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ofc_parent" v-model="frmModal.ofc_parent" :options="officeList"
+                                <v-select class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" id="ofc_parent" v-model="frmModal.ofc_parent" :options="officeList"
                                     label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Parent Office" @update:modelValue="clearError('ofc_parent')"></v-select>   
                         </div>
                         <div class="mt-5 mx-5">
@@ -208,7 +204,6 @@ export default {
         return {
             frmModal: {
                 ofc_id: 0,
-                ofc_agency: "",
                 ofc_parent: "",
                 ofc_code: "",
                 ofc_name: "",
@@ -260,7 +255,6 @@ export default {
         reset(){
             this.frmModal = {
                 ofc_id: 0,
-                ofc_agency: "",
                 ofc_parent: "",
                 ofc_code: "",
                 ofc_name: "",
@@ -317,7 +311,6 @@ export default {
             const record = this.tableData[index];
             this.frmModal = {
                 ofc_id : record.ofc_id,
-                ofc_agency : record.ofc_agn_id,
                 ofc_code : record.ofc_code,
                 ofc_name : record.ofc_name,
                 ofc_head_fname : record.ofc_head_fname,
