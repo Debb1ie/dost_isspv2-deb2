@@ -84,7 +84,7 @@
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
-                                <div class="text-left">ICT Item Category</div>
+                                <div class="text-left">ICT ITEM CATEGORY</div>
                             </div>
                         </td>
                     </tr>

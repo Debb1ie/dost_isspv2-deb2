@@ -33137,6 +33137,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         id: "agn_head_mi",
         type: "text",
         "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase",
+        "max:8": "",
         modelValue: $data.frmModal.agn_head_mi,
         "onUpdate:modelValue": _cache[11] || (_cache[11] = function ($event) {
           return $data.frmModal.agn_head_mi = $event;
@@ -33621,7 +33622,7 @@ var _hoisted_26 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, "▼", -1 /* HOISTED */);
 var _hoisted_27 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "text-left"
-}, "ICT Item Category", -1 /* HOISTED */);
+}, "ICT ITEM CATEGORY", -1 /* HOISTED */);
 var _hoisted_28 = ["onClick"];
 var _hoisted_29 = {
   "class": "border px-4 py-2"
