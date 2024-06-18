@@ -20682,7 +20682,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     handleInput: function handleInput(event, field) {
       if (this.frmModal.itm_cost) {
         // Clear error for a specific field
-        this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['This field only accepts numeric values.'] : [''];
+        console.log(124);
+        this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? [''] : [''];
       } else {
         // If the field is empty, show the error message again
         this.errors[field] = ['This field is required.'];
