@@ -105,7 +105,7 @@ class UserAccountController extends Controller
                 //Update Agency Profile for ISP Planner or Agency Focal person
                 $agency = new AgencyProfileModel;
                 if($data['usr_level'] == 2){
-                    AgencyProfileModel::where('agn_id', $data['usr_agn_id'])
+                    AgencyProfileModel::where('agn_id', $data['usr_agency'])
                     ->update(
                         [
                             'agn_isp_fname' => $data['usr_fname'],

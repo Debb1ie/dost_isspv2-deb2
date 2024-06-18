@@ -37,7 +37,6 @@ class OfficeController extends Controller
                 'ofc_name.unique' => 'Name of Office already exists.',
             ];
             $rules = [
-                'ofc_agency' => 'required',
                 'ofc_name' => 'required',
                 'ofc_code' => 'required',
                 'ofc_head_fname' => 'required',
@@ -59,6 +58,9 @@ class OfficeController extends Controller
                 //Save or update agency record
                 $action = ($data['ofc_id'] > 0) ? 'Updated Existing Office Entry: ' : 'Added New Office Entry: ';
                 $middle_initial = empty($data['ofc_head_mi']) ? '' : (Str::endsWith($data['ofc_head_mi'], '.') ? $data['ofc_head_mi'] : $data['ofc_head_mi'].'.');
+
+                $data['ofc_agency'] = auth()->user()->usr_agn_id;
+
                 //Save or update agency record
                 LibraryOffices::updateOrCreate(
                     ['ofc_id' => $data['ofc_id']],
