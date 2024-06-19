@@ -20,8 +20,11 @@ class UserAccountController extends Controller
     {
         $query = DB::table('tblusers AS usr')->select('usr.*', 'agn.agn_code', 'agn.agn_name', 'ofc.ofc_code', 'ofc.ofc_name', 'role.role_name')
         ->orderBy('usr.usr_id', 'ASC')
-        ->join('tbldost_agencies AS agn', 'usr.usr_agn_id', '=', 'agn.agn_id')
         ->join('tbluser_roles AS role', 'role.role_id', '=', 'usr.usr_level');
+        $query->leftJoin('tbldost_agencies AS agn', function ($join) {
+            $join->on('usr.usr_agn_id', '=', 'agn.agn_id');
+            $join->whereNotNull('usr.usr_agn_id');
+        });
         $query->leftJoin('tbldost_agency_offices AS ofc', function ($join) {
             $join->on('ofc.ofc_id', '=', 'usr.usr_ofc_id');
             $join->whereNotNull('usr.usr_ofc_id');

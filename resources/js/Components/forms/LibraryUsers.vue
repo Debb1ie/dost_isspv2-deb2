@@ -107,7 +107,7 @@
                                 label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="changeAgency"></v-select>
                                 <p v-if="errors.usr_agency" class="text-red-500 text-sm text-error">{{ errors.usr_agency[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5" v-show="showOffice">
+                        <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Office</span>
                             <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_office" v-model="frmModal.usr_office" :options="officeList"
                                 label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Office" @update:modelValue="clearError('usr_office')"></v-select> 
@@ -199,9 +199,11 @@
                              {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
                         </td>
                         <td class="border px-4 py-2">
-                             {{ row.agn_name }} ({{ row.agn_code  }})<br>
+                            <template v-if="row.agn_name">
+                                {{ row.agn_name }} ({{ row.agn_code }})<br>
+                            </template>
                              <template v-if="row.ofc_name">
-                                {{ row.ofc_name }} ({{ row.ofc_code }})<br>
+                                {{ row.ofc_name }} ({{ row.ofc_code }})
                             </template>
                         </td>
                         <td class="border px-4 py-2">
@@ -266,6 +268,7 @@ export default {
             sortBy: '', 
             sortDir: 'asc', 
             searchQuery: "",
+            showAgency: true
         };
     },
 
@@ -451,11 +454,21 @@ export default {
             try {
                 const response = await fetch("/get-agency-offices/" + id);
                 const ofcList = await response.json();
-                // Map sysList to array of objects with label and value properties
-                this.officeList = ofcList.map(item => ({
-                    ofc_id: item.ofc_id,
-                    ofc_name: item.ofc_name
-                }));
+                // Check if usr_level is 3 and filter by ofc_agn_id = 1
+                if (this.$page.props.auth.user.usr_level === 2) {
+                    this.officeList = ofcList
+                        .filter(item => item.ofc_agn_id === this.$page.props.auth.user.usr_agn_id) // Filter offices with ofc_agn_id = 1
+                        .map(item => ({
+                            ofc_id: item.ofc_id,
+                            ofc_name: item.ofc_name
+                        }));
+                } else {
+                    // If usr_level is not 3, simply map all offices
+                    this.officeList = ofcList.map(item => ({
+                        ofc_id: item.ofc_id,
+                        ofc_name: item.ofc_name
+                    }));
+                }
             } catch (error) {
                 console.error(error);
             }

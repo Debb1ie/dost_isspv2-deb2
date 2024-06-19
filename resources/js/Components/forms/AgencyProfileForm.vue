@@ -6,7 +6,7 @@
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8 mb-6" v-if="$page.props.agency_profile1 !== undefined">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     <!-- *Name of Agency* -->
-                    {{ $page.props.agency_profile1.agn_name }}
+                    {{ agn_name }}
                     <hr class="title-hr" />
                 </p>
                 <div class="flex justify-between mt-8 mx-5">
@@ -213,6 +213,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+            agn_name: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '',
             frmAgency: {
                 agn_head_name: this.$page.props.agency_profile1 !== null && 
                     this.$page.props.agency_profile1.agn_head_fname !== null ? 
