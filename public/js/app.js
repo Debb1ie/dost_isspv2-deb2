@@ -20707,6 +20707,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.frmModal.itm_cost = event.target.value.replace(/[^0-9.]/g, '');
     },
     formatAmount: function formatAmount(field) {
+      if (!this.frmModal[field]) {
+        return;
+      }
       var value = parseFloat(this.frmModal[field].replace(/,/g, ''));
       var roundedValue = value.toFixed(2);
       var formattedValue = parseFloat(roundedValue).toLocaleString(undefined, {
@@ -28790,14 +28793,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       totalBudgetChartData: {
-        //labels: ['CO', 'MOOE', 'PS'],
-        labels: ['GIA', 'GAA'],
+        labels: ['CO', 'MOOE', 'PS'],
+        //labels: ['GIA', 'GAA'],
         datasets: [{
-          label: 'Total Budget',
+          label: 'Budget',
           data: [],
-          backgroundColor: ['rgba(31,243,226,255)', 'rgba(154,232,250,255)'
-          //'rgba(169,248,163,255)'
-          ],
+          backgroundColor: ['#1FF3E2', '#A9F8A3', '#9AE8FA'],
           hoverOffset: 4
         }]
       },
@@ -28806,7 +28807,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         datasets: [{
           label: 'Human Resources',
           data: [],
-          backgroundColor: ['rgba(198,134,141,255)', 'rgba(56,129,123,255)', 'rgba(36,155,232,255)'],
+          backgroundColor: ['#38817B', '#F68988', '#249BE8'],
           hoverOffset: 4
         }]
       },
@@ -28815,7 +28816,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         datasets: [{
           label: 'Information Systems',
           data: [],
-          backgroundColor: ['rgba(154,232,250,255)', 'rgba(169,248,163,255)'],
+          backgroundColor: ['#9AE8FA', '#A9F8A3'],
           hoverOffset: 4
         }]
       },
@@ -46110,55 +46111,97 @@ var _hoisted_25 = {
 var _hoisted_26 = {
   "class": "mb-6 rounded-2xl pb-3 overflow-hidden"
 };
-var _hoisted_27 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
+var _hoisted_27 = {
+  key: 0,
   "class": "font-bold text-2xl text-white px-7 py-7"
-}, "ISSP Submission Status", -1 /* HOISTED */);
+};
 var _hoisted_28 = {
+  key: 1,
+  "class": "font-bold text-2xl text-white px-7 py-7"
+};
+var _hoisted_29 = {
   "class": "mx-2 w-full border-0 border-collapse"
 };
-var _hoisted_29 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
-  "class": "border-0 mx-5 text-white bg-sidebar"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-  "class": "border-0 mx-5 p-3 text-white"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  rowspan: "2",
-  scope: "col",
-  "class": "mx-5 pl-5 text-white"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Organizational Unit ")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  rowspan: "2",
-  scope: "col",
-  "class": "mx-5 pl-5 text-white"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Contact Person ")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  rowspan: "2",
-  scope: "col",
-  "class": "mx-5 pl-5 text-white"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Contact Details ")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  rowspan: "2",
-  scope: "col",
-  "class": "mx-5 pl-5 text-white"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Submission Status ")]), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  rowspan: "2",
-  scope: "col",
-  "class": "mx-5 pl-5 text-white"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Last Update ")])])], -1 /* HOISTED */);
 var _hoisted_30 = {
-  "class": "text-white bg-sidebar"
+  "class": "border-0 mx-5 text-white bg-sidebar"
 };
 var _hoisted_31 = {
-  "class": "pt-2 px-5 text-left align-text-top"
+  "class": "border-0 mx-5 p-3 text-white"
 };
 var _hoisted_32 = {
-  "class": "pt-2 px-5 text-left align-text-top"
+  rowspan: "2",
+  scope: "col",
+  "class": "mx-5 pl-5 text-white"
 };
 var _hoisted_33 = {
-  "class": "pt-2 px-5 text-left align-text-top"
+  "class": "flex items-center"
 };
-var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "pt-2 px-5 text-left align-text-top"
-}, "Progress", -1 /* HOISTED */);
-var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "pt-2 px-5 text-left align-text-top"
-}, "Date", -1 /* HOISTED */);
+var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  style: {
+    "margin-bottom": "-4.9px"
+  },
+  "class": "hover:text-gray-500 text-xs"
+}, "▲", -1 /* HOISTED */);
+var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "hover:text-gray-500 text-xs"
+}, "▼", -1 /* HOISTED */);
+var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "text-left"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Organizational Unit")], -1 /* HOISTED */);
+var _hoisted_37 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  rowspan: "2",
+  scope: "col",
+  "class": "mx-5 pl-5 text-white"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Focal Person ")], -1 /* HOISTED */);
+var _hoisted_38 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  rowspan: "2",
+  scope: "col",
+  "class": "mx-5 pl-5 text-white"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Contact Details ")], -1 /* HOISTED */);
+var _hoisted_39 = {
+  rowspan: "2",
+  scope: "col",
+  "class": "mx-5 pl-5 text-white"
+};
+var _hoisted_40 = {
+  "class": "flex items-center"
+};
+var _hoisted_41 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  style: {
+    "margin-bottom": "-4.9px"
+  },
+  "class": "hover:text-gray-500 text-xs"
+}, "▲", -1 /* HOISTED */);
+var _hoisted_42 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "hover:text-gray-500 text-xs"
+}, "▼", -1 /* HOISTED */);
+var _hoisted_43 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "text-left"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Submission Status")], -1 /* HOISTED */);
+var _hoisted_44 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  rowspan: "2",
+  scope: "col",
+  "class": "mx-5 pl-5 text-white"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Last Update ")], -1 /* HOISTED */);
+var _hoisted_45 = {
+  "class": "text-gray-300 bg-sidebar"
+};
+var _hoisted_46 = {
+  "class": "pt-2 px-5 text-left align-middle"
+};
+var _hoisted_47 = {
+  "class": "pt-2 px-5 text-left align-middle"
+};
+var _hoisted_48 = {
+  "class": "pt-2 px-5 text-left align-middle text-sm"
+};
+var _hoisted_49 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */);
+var _hoisted_50 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  "class": "pt-2 px-5 text-left align-middle"
+}, "-", -1 /* HOISTED */);
+var _hoisted_51 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  "class": "pt-2 px-5 text-left align-middle"
+}, "-", -1 /* HOISTED */);
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _this = this;
   var _component_Chart = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Chart");
@@ -46210,10 +46253,27 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("' "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_23, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalICTProjects), 1 /* TEXT */)])];
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["chartData"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [_hoisted_27, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_28, [_hoisted_29, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", _hoisted_30, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.agencies, function (agency) {
+      }, 8 /* PROPS */, ["chartData"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [_this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_27, "ISSP Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_28, "Resource Requirements Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_29, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+        "class": "flex flex-col gap-0 mr-1",
+        style: {
+          "cursor": "default"
+        },
+        onClick: _cache[2] || (_cache[2] = function ($event) {
+          return _ctx.sortColumn('agn_name');
+        })
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_34, _hoisted_35]), _hoisted_36])]), _hoisted_37, _hoisted_38, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+        "class": "flex flex-col gap-0 mr-1",
+        style: {
+          "cursor": "default"
+        },
+        onClick: _cache[3] || (_cache[3] = function ($event) {
+          return _ctx.sortColumn('sts_stage');
+        })
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_41, _hoisted_42]), _hoisted_43])]), _hoisted_44])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", _hoisted_45, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.agencies, function (agency) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-          key: agency.agn_id
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_31, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_mi) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_lname), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_email), 1 /* TEXT */), _hoisted_34, _hoisted_35]);
+          key: agency.agn_id,
+          "class": "hover:bg-gray-300 hover:text-gray-700"
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_47, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_mi) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_lname), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_email), 1 /* TEXT */), _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_num), 1 /* TEXT */)]), _hoisted_50, _hoisted_51]);
       }), 128 /* KEYED_FRAGMENT */))])])])])])])];
     }),
     _: 1 /* STABLE */
