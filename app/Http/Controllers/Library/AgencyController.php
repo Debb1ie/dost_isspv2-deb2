@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\Controller;
 use App\Models\AgencyProfileModel;
 use App\Models\User;
+use App\Models\HumanResourceModel;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -121,12 +122,15 @@ class AgencyController extends Controller
     }
 
     //Delete agency record
-    //Delete Records
     public function deleteAgency($id){
         try{
             //Update user's assigned agency ID
             User::where('usr_agn_id', $id)->update(['usr_agn_id' => 0]);
 
+            //Delete related SSP ID record
+            HumanResourceModel::where('ssp_agn_id', $id)->delete();
+
+            //Delete Agency record
             AgencyProfileModel::where('agn_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);
