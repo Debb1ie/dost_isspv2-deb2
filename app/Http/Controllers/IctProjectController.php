@@ -165,9 +165,21 @@ class IctProjectController extends Controller
             'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
-            'units.*.rr_prop_unit' => 'required',
+            'units.*.rr_prop_unit' => 'required|gt:0',
             'units.*.rr_prop_cost' => 'required',
+            'units.*.rr_prop_year' => 'required',
         ], $messages);
+
+        $validator->after(function ($validator) use ($request) {
+            $years = array_column($request->input('units', []), 'rr_prop_year');
+            $duplicateIndexes = $this->getDuplicateIndices($years);
+
+            if (!empty($duplicateIndexes)) {
+                foreach ($duplicateIndexes as $index) {
+                    $validator->errors()->add("units.$index.rr_prop_year", "Selected year already exists.");
+                }
+            }
+        });
 
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
@@ -197,10 +209,31 @@ class IctProjectController extends Controller
             $unit->dst_ict_id = $lastInsertedId;
             $unit->dst_year = $row['rr_prop_year'];
             $unit->dst_qty = $row['rr_prop_unit'];
-            $unit->dst_cost = $row['rr_prop_cost'];
+            $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
             $unit->save();
         }
 
+    }
+
+    // Function to get duplicate indices
+    private function getDuplicateIndices(array $values)
+    {
+        $valueCount = array_count_values($values);
+        $duplicates = array_filter($valueCount, function($count) {
+            return $count > 1;
+        });
+
+        $duplicateIndices = [];
+        foreach ($duplicates as $value => $count) {
+            $indices = array_keys($values, $value);
+            if (count($indices) > 1) {
+                $duplicateIndices = array_merge($duplicateIndices, $indices);
+                // array_shift($indices); // keep the first occurrence, remove the rest
+                // $duplicateIndices = array_merge($duplicateIndices, $indices);
+            }
+        }
+
+        return $duplicateIndices;
     }
 
     //Get ICT Items
