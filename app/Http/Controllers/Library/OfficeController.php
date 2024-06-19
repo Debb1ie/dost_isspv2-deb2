@@ -16,16 +16,21 @@ class OfficeController extends Controller
     //Get List of Agencies / Institutions
     public function getOffice()
     {
-        $query = LibraryOffices::orderBy('ofc_name', 'ASC')->get();
-        return $query;
+        $query = LibraryOffices::orderBy('ofc_name', 'ASC');
+        if(auth()->user()->usr_level == 3){
+            $query->where('ofc_agn_id', auth()->user()->usr_agn_id);
+        }
+        return $query->get();
     }
 
-    //Get List of ICT Items to be displayed as options
+    //Get List of Offices to be displayed as options
     public function getOfficeList()
     {
-        $office_list = LibraryOffices::orderBy('ofc_name', 'ASC')->get();
-
-        return response()->json($office_list);
+        $office_list = LibraryOffices::orderBy('ofc_name', 'ASC');
+        if(auth()->user()->usr_level == 3){
+            $office_list->where('ofc_agn_id', auth()->user()->usr_agn_id);
+        }
+        return response()->json($office_list->get());
     }
 
     //Save Agency / Institution record

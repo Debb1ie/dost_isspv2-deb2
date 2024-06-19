@@ -125,7 +125,7 @@ class AgencyController extends Controller
     public function deleteAgency($id){
         try{
             //Update user's assigned agency ID
-            User::where('usr_agn_id', $id)->update(['usr_agn_id' => 0]);
+            User::where('usr_agn_id', $id)->update(['usr_agn_id' => null, 'usr_ofc_id' => null]);
 
             //Delete related SSP ID record
             HumanResourceModel::where('ssp_agn_id', $id)->delete();
