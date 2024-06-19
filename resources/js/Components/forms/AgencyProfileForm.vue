@@ -213,7 +213,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            agn_name: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '',
+            agn_name: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-',
             frmAgency: {
                 agn_head_name: this.$page.props.agency_profile1 !== null && 
                     this.$page.props.agency_profile1.agn_head_fname !== null ? 

@@ -17,7 +17,7 @@
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
-                                    <b class="uppercase">{{ $page.props.agency_profile.agn_name }}</b>
+                                    <b class="uppercase">{{ agn_name }}</b>
                                 </td>
                                 <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
                                     <b>MALE</b>
@@ -452,6 +452,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+            agn_name: this.$page.props.agency_profile !== null && this.$page.props.agency_profile.agn_name !== null ? this.$page.props.agency_profile.agn_name : '-',
             ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
             //modal
             isOpen: false,
