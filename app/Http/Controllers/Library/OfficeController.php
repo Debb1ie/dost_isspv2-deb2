@@ -58,7 +58,7 @@ class OfficeController extends Controller
                 //Save or update agency record
                 $action = ($data['ofc_id'] > 0) ? 'Updated Existing Office Entry: ' : 'Added New Office Entry: ';
                 $middle_initial = empty($data['ofc_head_mi']) ? '' : (Str::endsWith($data['ofc_head_mi'], '.') ? $data['ofc_head_mi'] : $data['ofc_head_mi'].'.');
-
+                
                 $data['ofc_agency'] = auth()->user()->usr_agn_id;
 
                 //Save or update agency record

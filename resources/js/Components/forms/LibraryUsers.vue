@@ -70,15 +70,13 @@
                                 <p v-if="errors.usr_email" class="text-red-500 text-sm text-error">{{ errors.usr_email[0] }}</p>
                             </div>
                             <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6">
-                                <span class="flex flex-row label-text">Contact Details</span>
-                                <div class="mt-0 flex justify-between">
-                                    <TextInput id="usr_contact" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    v-model="frmModal.usr_contact" placeholder="Mobile No., Landline No., etc." @input="clearError('usr_contact')"/>
-                                </div>
+                            <div class="w-full md:w-3\/6"></div>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Contact Details</span>
+                            <TextAreaInput id="ict_objectives" rows="3" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                required v-model="frmModal.usr_contact" @input="clearError('usr_contact')"/>
                                 <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
-                            </div>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Position</span>
@@ -109,7 +107,7 @@
                                 label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="changeAgency"></v-select>
                                 <p v-if="errors.usr_agency" class="text-red-500 text-sm text-error">{{ errors.usr_agency[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5">
+                        <div class="mt-5 mx-5" v-show="showOffice">
                             <span class="flex flex-row label-text">Office</span>
                             <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_office" v-model="frmModal.usr_office" :options="officeList"
                                 label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Office" @update:modelValue="clearError('usr_office')"></v-select> 
@@ -237,6 +235,7 @@ export default {
         SecondaryButton,
         TextInput,
         Modal,
+        TextAreaInput,
         'v-select': VueSelect,
     },
     props: ["data", "errors", "title"],

@@ -112,7 +112,7 @@ class UserAccountController extends Controller
                             'agn_isp_mi' => $middle_initial,
                             'agn_isp_lname' =>  $data['usr_lname'],
                             'agn_isp_sfx' => $data['usr_sfx'],
-                            'agn_isp_office' => $data['usr_office'],
+                            'agn_isp_office' => $data['usr_office'] ?? '',
                             'agn_isp_position' => $data['usr_position'],
                             'agn_isp_contact' => $data['usr_contact'],
                             'agn_isp_email' => $data['usr_email'],
