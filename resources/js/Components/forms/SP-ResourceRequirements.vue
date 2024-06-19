@@ -48,51 +48,88 @@
                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                 </td>
-                                <td colspan="3" scope="colgroup" class="mx-5 p-3 text-center text-white">
+                                <td :colspan="res_years" scope="colgroup" class="mx-5 p-3 text-center text-white">
                                     <b>PROPOSED NUMBER OF UNITS</b>
                                 </td>
-                            </tr>
-                            <tr class="border mx-5 p-3 text-black text-center bg-container">
-                                <td scope="col"
+                            </tr>      
+                            <tr  class="border mx-5 p-3 text-black text-center bg-container">
+                                <td v-for="n in res_years" :key="n" scope="col"
                                     class="mx-5border-white text-black text-center border-r-2 border-b-2">
-                                    Year 1
-                                </td>
-                                <td scope="col"
-                                    class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                    Year 2
-                                </td>
-                                <td scope="col"
-                                    class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                    Year 3
+                                    Year {{ n }}
                                 </td>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td rowspan="3"
-                                    class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                    sAMPLE
-                                </td>
-                                <td rowspan="3"
-                                    class="py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                    sAMPLE
-                                </td>
-                                <td
-                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    <!-- Content for Year 1 -->
-                                    1
-                                </td>
-                                <td
-                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    <!-- Content for Year 2 -->
-                                    1
-                                </td>
-                                <td
-                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    <!-- Content for Year 3 -->
-                                    2
-                                </td>
-                            </tr>
+                            <tr v-if="res_years > 0"><td></td></tr>
+                                                <tr v-else>
+                                                    <td :colspan="res_years + 3" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        No data to display.
+                                                    </td>
+                                                </tr>
+                                                <template v-for="(subCategories, category) in resources" :key="category">
+                                                <!-- Row for Category -->
+                                                <tr>
+                                                    <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category }}</td>
+                                                </tr>
+                                                <!-- Rows for Sub-Category-->
+                                                    <template v-for="(items, subCategory) in subCategories" :key="subCategory">
+                                                        <tr>
+                                                        <td :colspan="res_years + 3" class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ subCategory }}</td>
+                                                        </tr>
+                                                        <!-- Rows for Items -->
+                                                        <template v-for="(offices, item) in items" :key="item">
+                                                            <template v-for="(row, index) in offices" >
+                                                            <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer" @click="editResReq(row.res_id)">
+                                                                <td class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                    <span v-if="index == 0">
+                                                                        <ul class="list-disc pl-16">
+                                                                            <li >{{ row.item }}</li>
+                                                                        </ul>
+                                                                    </span>
+                                                                </td>
+                                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{ row.office }}</td>
+                                                                <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
+                                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                    {{ unit.value }}
+                                                                </td>
+                                                              
+                                                            </tr>
+                                                            </template>
+                                                        </template>
+                                                    </template>
+                                                </template>
+                                                
+                                                <!-- Display CO total     -->
+                                                <template v-if="res_co_total.length > 0">
+                                                    <tr>
+                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total CO</td>
+                                                        <td v-for="(row, index) in res_co_total" :key="index"
+                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        {{  formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <!-- Display MOOE total     -->
+                                                <template v-if="res_mooe_total.length > 0">
+                                                    <tr>
+                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total MOOE</td>
+                                                        <td v-for="(row, index) in res_mooe_total" :key="index"
+                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        {{  formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <!-- Display grand total     -->
+                                                <template v-if="res_grand_total.length > 0">
+                                                    <tr>
+                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">Total</td>
+                                                        <td v-for="(row, index) in res_grand_total" :key="index"
+                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        {{  formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
                         </tbody>
 
                     </table>
@@ -280,9 +317,10 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                                 <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                                    <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select Allotment Class">
-                                </v-select>
+                                      <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
+                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select ICT Item">
+                                    </v-select>
+                                    
                                 <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{ errors.rr_allot_class[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
@@ -618,13 +656,13 @@ export default {
         //Resource Requirements
         this.fetchOfficeOptions();
         this.fetchIctOptions();
+        this.getResourceRequirements(this.rr_category);
     },
     methods: {
         
         getCSRFToken() {
-        return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-
         formatCurrency(value) {
             // Parse the value to a float
             const numberValue = parseFloat(value);
@@ -710,9 +748,20 @@ export default {
         closeModal: function () {
             if(this.rr_category == 1){
                 this.isOpen_add_op = false;
+                this.getResourceRequirements(this.rr_category);
             }else{
                 this.isOpen_add_cc = false;
             }
+            this.editMode = false;
+            this.currentYear = new Date().getFullYear();
+            this.units.splice(0); // Clear existing data
+            this.units = reactive([{rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(0)}]);
+            this.frmResReq.rr_ict_item = null;
+            this.frmResReq.rr_allot_class = null;
+            this.frmResReq.rr_office = null;
+            this.ict_item_cost = 0;
+            this.totalCost = 0;
+            this.errors = [];
         },
         handleDatePicker(index){
 
@@ -864,6 +913,112 @@ export default {
                 console.error('Error fetching data:', error);
             }
         },
+        // save resource requirements
+        async saveResourceRequirements() {
+        try {
+            const formData = new FormData();
+
+            // Append units data
+            this.units.forEach((unitsItem, index) => {
+                for (const key in unitsItem) {
+                    if (unitsItem.hasOwnProperty(key)) {
+                        formData.append(`units[${index}][${key}]`, unitsItem[key]);
+                    }
+                }
+            });
+
+            formData.append('rr_id', this.frmResReq.rr_id ?? 0);
+            formData.append('rr_proj_id', this.ict_proj_id);
+            formData.append('rr_proj_cat', this.rr_category);
+            formData.append('rr_item_name', this.ict_item_name);
+
+            if(this.frmResReq.rr_ict_item){
+                formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
+            }
+            if(this.frmResReq.rr_allot_class){
+                formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
+            }
+            if(this.frmResReq.rr_office){
+                formData.append('rr_office', this.frmResReq.rr_office.value);
+            }
+
+            const response = await axios.post('/store-resource-req', formData);
+            
+            if (response.data.status === 'validation') {
+                // Update errors object with validation errors
+                this.errors = response.data.errors;
+            } else if (response.data.status === 'failed') {
+                // Handle other failure cases, if any
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: response.data.error,
+                });
+            } else {
+                // Success case
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Resource Requirements successfully saved .',
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    this.closeModal();
+                });
+            }
+        } catch (error) {
+            // Handle network errors or other unexpected errors
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'There was a problem with the form submission.',
+                });
+            console.error('There was a problem with the fetch operation:', error);
+        }
+        },
+        //Get resource requirements
+        async getResourceRequirements(cat_id){
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            await axios
+            .get("/get-resource-req/" +  cat_id)
+            .then((res) => {
+                this.resources = res.data;
+                console.log(res.data);
+                if(res.data.length == 0){
+                    this.res_years = 0;
+                }else{
+                    Object.entries(res.data).forEach(([category, subCategories]) => {
+                        Object.entries(subCategories).forEach(([subCategory, items]) => {
+                            Object.entries(items).forEach(([item, office]) => {
+                                office.forEach((row, index) => {
+                                    this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                });
+                            });
+                        });
+                    });
+
+                    axios
+                    .get("/get-res-req-total/" +  cat_id)
+                    .then((res) => {
+
+                        this.res_co_total = res.data['co'];
+                        this.res_mooe_total = res.data['mooe'];
+                        this.res_grand_total = res.data['gtotal'];
+                    
+                    })
+                    .catch((error) => {
+                        console.error('Error fetching IS data:', error);
+                    });
+
+
+                } 
+            })
+            .catch((error) => {
+                console.error('Error fetching IS data:', error);
+            });
+        },
+
+
+
+
         // existing org structure methods
         dropHandler_exist(event) {
             event.preventDefault();
@@ -983,6 +1138,7 @@ export default {
             console.log(e.target.value);
             this.form.orgChart = e.target.files[0];
         },
+
         // save image file/s
         async saveICTStructure() {
             try {
@@ -1038,87 +1194,6 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
-            }
-        },
-
-        // save resource requirements
-        async saveResourceRequirements() {
-        try {
-            const formData = new FormData();
-
-            // Append units data
-            this.units.forEach((unitsItem, index) => {
-                for (const key in unitsItem) {
-                    if (unitsItem.hasOwnProperty(key)) {
-                        formData.append(`units[${index}][${key}]`, unitsItem[key]);
-                    }
-                }
-            });
-
-            formData.append('rr_id', this.frmResReq.rr_id ?? 0);
-            formData.append('rr_proj_id', this.ict_proj_id);
-            formData.append('rr_proj_cat', this.rr_category);
-            formData.append('rr_item_name', this.ict_item_name);
-
-            if(this.frmResReq.rr_ict_item){
-                formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
-            }
-            if(this.frmResReq.rr_allot_class){
-                formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
-            }
-            if(this.frmResReq.rr_office){
-                formData.append('rr_office', this.frmResReq.rr_office.value);
-            }
-
-            const response = await axios.post('/store-resource-req', formData);
-            
-            if (response.data.status === 'validation') {
-                // Update errors object with validation errors
-                this.errors = response.data.errors;
-            } else if (response.data.status === 'failed') {
-                // Handle other failure cases, if any
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: response.data.error,
-                });
-            } else {
-                // Success case
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Resource Requirements successfully saved .',
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    //Display to table ict projects
-                    this.closeModal();
-                    // this.getICTProjects();
-                    // this.filteredDataProj = this.filterbyType;
-                });
-            }
-        } catch (error) {
-            // Handle network errors or other unexpected errors
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.',
-                });
-            console.error('There was a problem with the fetch operation:', error);
-        }
-        },
-
-        //Validations
-        handleInput(event, item, err, field, type) {
-            item[field] = event.target.value; // Ensure v-model binding
-            
-            if (type === 'frm') {
-                if (field === 'rr_allot_class' || !item[field]) {
-                    this.errors[err] = item[field] ? null : ['This field is required.'];
-                } else {
-                    this.errors[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
-                    item[field] = event.target.value.replace(/[^0-9.]/g, '');
-                }   
-            } else {
-                // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
             }
         },
 

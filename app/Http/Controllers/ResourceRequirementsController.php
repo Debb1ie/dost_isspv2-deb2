@@ -135,16 +135,180 @@ class ResourceRequirementsController extends Controller
         return $duplicateIndices;
     }
 
-    // public function getGroupedIctItems(){
+    //Get resourcer requirements OP/CC
+    public function getResourceRequirements(int $id){
 
-    //     $arrGroup = [];
-    //     $ictGroup = LibraryICTItemGroupsModel::all();
+        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
+        ->join('tblresource_requirements', 'dst_ict_id', '=', 'res_id')
+        ->where('res_category', $id)
+        ->first();
 
-    //     foreach($ictGroup as $row){
-    //         $arrGroup[$row->ict_group_name] =  LibraryICTItemsModel::where('ict_item_group', $row->ict_group_id)->get();
-    //     }
-       
-    //     $ictItems = LibraryICTItemsModel::orderBy('ict_item_name', 'asc')->get();
-    //     return response()->json($ictItems);
-    // }
+        $start = $duration->start;
+        $end = $duration->end;
+
+        $resources = ResourceRequirementsModel::select('res_id','res_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_name as office')
+        ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
+        ->where('res_category', $id)
+        ->orderBy('res_aclass', 'asc')
+        ->orderBy('cat_name', 'asc')
+        ->orderBy('itm_name', 'asc')
+        ->orderBy('ofc_name', 'asc')
+        ->get();
+
+        $nestedArray = [];
+
+
+        foreach ($resources as $row) {
+            $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
+            $subCategory = $row['ict_group'];
+            $item = $row['ict_item'];
+            $office = [
+                'item' => $row['ict_item'], 
+                'office' => $row['office'], 
+                'res_id' => $row['res_id'],
+                'start' => $start,
+                'end' => $end,
+                'years' => $this->getYears($id, $row['res_id']),
+            ];
+
+
+            // Ensure the main category exists
+            if (!isset($nestedArray[$category])) {
+                $nestedArray[$category] = [];
+            }
+
+            // Ensure the sub-category exists
+            if (!isset($nestedArray[$category][$subCategory])) {
+                // $nestedArray[$category][$subCategory] = $item;
+                $nestedArray[$category][$subCategory] = [];
+            }
+
+            // Ensure the item exists and initialize as array if not exists
+            if (!isset($nestedArray[$category][$subCategory][$item])) {
+                $nestedArray[$category][$subCategory][$item] = [];
+            }
+
+            // // Add the department to the item
+            $nestedArray[$category][$subCategory][$item][] = $office;
+        }
+        
+        return response()->json($nestedArray);
+    }
+
+    public function getYears(int $catID, int $resourceID){
+
+        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
+        ->join('tblresource_requirements', 'dst_ict_id', '=', 'res_id')
+        ->where('res_category', $catID)
+        ->first();
+
+        $startYear = $duration->start;
+        $endYear = $duration->end;
+
+        // Fetch data from database for the specified range of years
+        $data = EquipmentDistributionModel::where('dst_ict_id', $resourceID)->whereBetween('dst_year', [$startYear, $endYear])
+        ->orderBy('dst_year')
+        ->get();
+
+        // Extract years and values from the fetched data
+        $yearsWithValues = $data->pluck('dst_qty', 'dst_year', )->toArray();
+        // Create an array containing all years within the range
+        $allYears = range($startYear, $endYear);
+
+        // Initialize an array to store the final result
+        $result = [];
+
+        // Loop through all years and populate the result array
+        foreach ($allYears as $year) {
+            // Check if the year has a corresponding value in the fetched data
+            if (isset($yearsWithValues[$year])) {
+                $result[] = [
+                    'year' => $year,
+                    'value' => $yearsWithValues[$year],
+                ];
+            } else {
+                // If no corresponding value found, add a default or null value
+                $result[] = [
+                    'year' => $year,
+                    'value' => '-',  // or any default value you want to set
+                ];
+            }
+        }
+
+        return $result;
+    }
+
+    //Get resource requirements total
+    public function getResourceTotal(int $catID){
+
+        //get project duration
+        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
+        ->join('tblresource_requirements', 'dst_ict_id', '=', 'res_id')
+        ->where('res_category', $catID)
+        ->first();
+
+        $startYear = $duration->start;
+        $endYear = $duration->end;
+
+        $years = range($startYear, $endYear);
+  
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
+        ->join('tblresource_requirements', 'dst_ict_id','=','res_id')
+        ->where('res_category', $catID)
+        ->where('res_aclass', 1)
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get()
+        ->keyBy('dst_year');
+
+        // Ensure all years are included
+        $coTotal = collect($years)->map(function($year) use ($coTotal) {
+            return [
+                'year' => $year,
+                'total' => $coTotal->has($year) ? $coTotal->get($year)->total : 0
+            ];
+        });
+        
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
+        ->join('tblresource_requirements', 'dst_ict_id','=','res_id')
+        ->where('res_category', $catID)
+        ->where('res_aclass', 2)
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get()
+        ->keyBy('dst_year');
+
+        // Ensure all years are included
+        $mooeTotal = collect($years)->map(function($year) use ($mooeTotal) {
+            return [
+                'year' => $year,
+                'total' => $mooeTotal->has($year) ? $mooeTotal->get($year)->total : 0
+            ];
+        });
+
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
+        ->leftJoin('tblresource_requirements', 'dst_ict_id','=','res_id')
+        ->where('res_category', $catID)
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get()
+        ->keyBy('dst_year');
+
+        // Ensure all years are included
+        $grandTotal = collect($years)->map(function($year) use ($grandTotal) {
+            return [
+                'year' => $year,
+                'total' => $grandTotal->has($year) ? $grandTotal->get($year)->total : 0
+            ];
+        });
+
+      
+        return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
+
+    }
 }

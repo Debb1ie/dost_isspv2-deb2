@@ -281,7 +281,7 @@
                                                         No data to display.
                                                     </td>
                                                 </tr>
-                                            <template v-for="(subCategories, category) in resources" :key="category">
+                                                <template v-for="(subCategories, category) in resources" :key="category">
                                                 <!-- Row for Category -->
                                                 <tr>
                                                     <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category }}</td>
