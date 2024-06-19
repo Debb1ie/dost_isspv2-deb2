@@ -281,6 +281,9 @@ export default {
             this.frmModal.itm_cost = event.target.value.replace(/[^0-9.]/g, '');
         },
         formatAmount(field) {
+            if (!this.frmModal[field]) {
+                return;
+            }
             const value = parseFloat(this.frmModal[field].replace(/,/g, ''));
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });

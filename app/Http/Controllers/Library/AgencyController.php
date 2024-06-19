@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AgencyProfileModel;
 use App\Models\User;
 use App\Models\HumanResourceModel;
+use App\Models\ISPStatusModel;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -125,10 +126,13 @@ class AgencyController extends Controller
     public function deleteAgency($id){
         try{
             //Update user's assigned agency ID
-            User::where('usr_agn_id', $id)->update(['usr_agn_id' => 0]);
+            User::where('usr_agn_id', $id)->update(['usr_agn_id' => null, 'usr_ofc_id' => null]);
 
             //Delete related SSP ID record
             HumanResourceModel::where('ssp_agn_id', $id)->delete();
+
+            //Delete ISSP status related records
+            ISPStatusModel::where('sts_agn_id', $id)->delete();
 
             //Delete Agency record
             AgencyProfileModel::where('agn_id', $id)->delete();

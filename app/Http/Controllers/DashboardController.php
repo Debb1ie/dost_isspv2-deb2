@@ -56,14 +56,6 @@ class DashboardController extends Controller
 
     public function fetchHRData()
     {
-        // $hrData = [
-        //     'plantilla' => HumanResourceModel::sum('ssp_prmnt_male') + HumanResourceModel::sum('ssp_prmnt_female'),
-        //     'contractOfService' => HumanResourceModel::sum('ssp_cos_male') + HumanResourceModel::sum('ssp_cos_female'),
-        //     'nonPermanent' => HumanResourceModel::sum('ssp_nprmnt_male') + HumanResourceModel::sum('ssp_nprmnt_female'),
-        // ];
-
-        // return response()->json($hrData);
-
         $plantilla = HumanResourceModel::sum('ssp_prmnt_male') + HumanResourceModel::sum('ssp_prmnt_female');
         $contractOfService = HumanResourceModel::sum('ssp_cos_male') + HumanResourceModel::sum('ssp_cos_female');
         $nonPermanent = HumanResourceModel::sum('ssp_nprmnt_male') + HumanResourceModel::sum('ssp_nprmnt_female');
