@@ -515,7 +515,14 @@ export default {
                         if(use_time){
                             delStratConcern(use_time, type);
                         }
-                        budget.splice(index, 1);
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully deleted ICT Budget.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            budget.splice(index, 1);
+                        });
                     }
                 });  
             }
@@ -544,7 +551,14 @@ export default {
                         if(id){
                             delStratConcern(id, type);
                         }
-                        ict_use.splice(index, 1);
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully deleted ICT Use Item.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            ict_use.splice(index, 1);
+                        });
                     }
                 });  
             }
@@ -1080,7 +1094,7 @@ export default {
         //Delete entire Strat concerns for ICT USe
         delRecord(type){
             Swal.fire({
-                    title: "Are you sure you want to delete this record?",
+                    title: "Are you sure you want to delete this item?",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonColor: "#ea0606",
@@ -1096,8 +1110,14 @@ export default {
                             this.delStratConcern(this.mfo_id, type);
                         }
                         // Success case
-                        this.getStrategicConcerns();
-                        this.closeModal();  
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully deleted Strategic Concern for ICT Use.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.getStrategicConcerns();
+                            this.closeModal();  
+                        });
                     }
                 });  
         }

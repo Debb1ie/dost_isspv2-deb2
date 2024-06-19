@@ -26009,7 +26009,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             if (use_time) {
               delStratConcern(use_time, type);
             }
-            budget.splice(index, 1);
+            // Success case
+            sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
+              icon: 'success',
+              title: 'Successfully deleted ICT Budget.',
+              confirmButtonColor: '#0c6bcb'
+            }).then(function () {
+              budget.splice(index, 1);
+            });
           }
         });
       }
@@ -26047,7 +26054,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             if (id) {
               delStratConcern(id, type);
             }
-            ict_use.splice(index, 1);
+            // Success case
+            sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
+              icon: 'success',
+              title: 'Successfully deleted ICT Use Item.',
+              confirmButtonColor: '#0c6bcb'
+            }).then(function () {
+              ict_use.splice(index, 1);
+            });
           }
         });
       }
@@ -26671,7 +26685,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     delRecord: function delRecord(type) {
       var _this9 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
-        title: "Are you sure you want to delete this record?",
+        title: "Are you sure you want to delete this item?",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#ea0606",
@@ -26687,8 +26701,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             _this9.delStratConcern(_this9.mfo_id, type);
           }
           // Success case
-          _this9.getStrategicConcerns();
-          _this9.closeModal();
+          sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
+            icon: 'success',
+            title: 'Successfully deleted Strategic Concern for ICT Use.',
+            confirmButtonColor: '#0c6bcb'
+          }).then(function () {
+            _this9.getStrategicConcerns();
+            _this9.closeModal();
+          });
         }
       });
     }
@@ -45553,7 +45573,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     _: 1 /* STABLE */
   }, 8 /* PROPS */, ["href"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center", {
       'opacity-25': $setup.form.processing
     }]),
     disabled: $setup.form.processing,
