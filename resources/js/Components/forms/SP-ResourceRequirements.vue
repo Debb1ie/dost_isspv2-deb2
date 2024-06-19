@@ -22,24 +22,26 @@
 
                     <div class="flex items-center justify-between">
 
-                        <!-- Text -->
-                        <p class="font-bold text-blue text-lg pt-5 pb-1 px-5">
-                            OFFICE PRODUCTIVITY
-                        </p>
-
-                        <div class="flex items-end justify-between">
-
-                            <!-- search icon -->
-                            <button @click="" type="" class="flex-shrink-0 py-2">
-                                <font-awesome-icon icon="fa-solid fa-magnifying-glass" style="color: #0B6687" />
-                            </button>
-
-                            <!-- add new internal ict projects -->
-                            <button @click="openModal(true)" type="button"
-                                class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-xl">
-                                <font-awesome-icon icon="fa-solid fa-plus pr" style="color: #ffffff" /> Add New
-                            </button>
-
+                        <div class="flex items-center justify-between">
+                            <!-- ICT Project options -->
+                            <select name="ict_project" id="ict_project" @change="changeICTProject"
+                                    class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" v-model="ict_project" ref="ictProjectSelect">
+                                    <option value="1">
+                                        Office Productivity
+                                    </option>
+                                    <option value="2">
+                                        Continuing Costs
+                                    </option>
+                            </select>
+                            <!-- Button -->
+                            <div class="flex items-center">
+                                <!-- Input Box -->
+                                <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                                <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
+                                <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                                    <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
+                                </button>
+                            </div>
                         </div>
                     </div>
 

@@ -2,18 +2,18 @@
     <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
         <form>
             <!-- ICT Projects -->
-            <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8 mb-10">
+            <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-11 mb-10">
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
                     <select name="ict_project" id="ict_project" @change="changeICTProject"
                             class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" v-model="ict_project" ref="ictProjectSelect">
-                            <option value="0">
+                            <option value="1">
                                 Internal ICT Projects
                             </option>
-                            <option value="1">
+                            <option value="2">
                                 Grants-In-Aid (GIA) Projects
                             </option>
-                            <option value="2">
+                            <option value="3">
                                Cross-Agency ICT Projects
                             </option>
                     </select>
@@ -27,62 +27,64 @@
                         </button>
                     </div>
                 </div>
-                <table class="w-full border-2 border-collapse border-gray-300 mt-6 mb-10">
-                    <thead class="border bg-content text-white">
-                        <!-- columns (head) -->
-                        <tr class="border mx-5 p-3 text-white">
-                            <td class="prj_id"></td>          
-                            <td class="d-none"></td>          
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title text-white"
-                                style="width: 65%;color:white !important">
-                                <div class="flex items-center">
-                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('prj_name')">
-                                        <!-- Render both up and down arrows -->
-                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                        <span class="hover:text-gray-500">▼</span>
+                <div class="p-4">
+                    <table class="w-full border-2 border-collapse border-gray-300 mb-5">
+                        <thead class="border bg-content text-white">
+                            <!-- columns (head) -->
+                            <tr class="border mx-5 p-3 text-white">
+                                <td class="prj_id"></td>          
+                                <td class="d-none"></td>          
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title text-white"
+                                    style="width: 65%;color:white !important">
+                                    <div class="flex items-center">
+                                        <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('prj_name')">
+                                            <!-- Render both up and down arrows -->
+                                            <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                            <span class="hover:text-gray-500">▼</span>
+                                        </div>
+                                        <div class="text-center">NAME / TITLE OF ICT PROJECT</div>
                                     </div>
-                                    <div class="text-center">NAME / TITLE OF ICT PROJECT</div>
-                                </div>
-                            </td>
-                            <td class="py-2 border-r-2 border-white thead-title text-white text-center"
-                                style="width: 15%;color:white !important">
-                                DURATION
-                            </td>
-                            <td class="py-2 border-r-2 border-white thead-title text-white text-center"
-                                style="width: 10%;color:white !important">
-                                RESOURCES
-                            </td>
-                            <td class="py-2 border-r-2 border-white thead-title text-white text-center"
-                                style="width: 10%;color:white !important">
-                                PMF
-                            </td>
-                        </tr>
-                    </thead>
-                    <draggable v-model="filteredDataProj " tag="tbody" item-key="prj_id" ghost-class="ghost-class" @end="updateProjRank">
-                        <template #item="{ element, index }">
-                            <tr class="border text-sm mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 cursor-pointer mb-10">
-                                <td scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
-                                <td class="d-none">{{ element.prj_category }}</td>
-                                <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
-                                    {{ element.prj_name }}
                                 </td>
-                                <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
-                                    {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
+                                <td class="py-2 border-r-2 border-white thead-title text-white text-center"
+                                    style="width: 15%;color:white !important">
+                                    DURATION
                                 </td>
-                                <td class="border px-4 py-2 text-center">
-                                    <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_rr(index,element.prj_id,true)">
-                                        <font-awesome-icon icon="fa-solid fa-code-branch" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
-                                    </button>
+                                <td class="py-2 border-r-2 border-white thead-title text-white text-center"
+                                    style="width: 10%;color:white !important">
+                                    RESOURCES
                                 </td>
-                                <td class="border px-4 py-2 text-center">
-                                    <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,element.prj_id,true)">
-                                        <font-awesome-icon icon="fa-solid fa-gauge-high" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
-                                    </button>
+                                <td class="py-2 border-r-2 border-white thead-title text-white text-center"
+                                    style="width: 10%;color:white !important">
+                                    PMF
                                 </td>
                             </tr>
-                        </template>
-                    </draggable>
-                </table> 
+                        </thead>
+                        <draggable v-model="filteredDataProj " tag="tbody" item-key="prj_id" ghost-class="ghost-class" @end="updateProjRank">
+                            <template #item="{ element, index }">
+                                <tr class="border text-sm mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 cursor-pointer mb-10">
+                                    <td scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
+                                    <td class="d-none">{{ element.prj_category }}</td>
+                                    <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
+                                        {{ element.prj_name }}
+                                    </td>
+                                    <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
+                                        {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
+                                    </td>
+                                    <td class="border px-4 py-2 text-center">
+                                        <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_rr(index,element.prj_id,true)">
+                                            <font-awesome-icon icon="fa-solid fa-code-branch" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
+                                        </button>
+                                    </td>
+                                    <td class="border px-4 py-2 text-center">
+                                        <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,element.prj_id,true)">
+                                            <font-awesome-icon icon="fa-solid fa-gauge-high" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </draggable>
+                    </table> 
+                </div>
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
                 <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
             </div>
@@ -759,7 +761,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
     return {
-        ict_project: 0,
+        ict_project: 1,
         ict_project_name: "Internal ICT Projects",
         ict_proj_name_rr: "",
         ict_proj_name_pmf: "",
