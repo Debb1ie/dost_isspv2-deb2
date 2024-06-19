@@ -1562,6 +1562,7 @@ export default {
                 formData.append('rr_id', this.frmResReq.rr_id ?? 0);
                 formData.append('rr_proj_cat', this.ict_project);
                 formData.append('rr_item_name', this.ict_item_name);
+                formData.append('rr_proj_id', this.ict_proj_id);
 
                 if(this.frmResReq.rr_ict_item){
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);

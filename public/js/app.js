@@ -24311,6 +24311,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
               formData.append('rr_id', (_this15$frmResReq$rr_ = _this15.frmResReq.rr_id) !== null && _this15$frmResReq$rr_ !== void 0 ? _this15$frmResReq$rr_ : 0);
               formData.append('rr_proj_cat', _this15.ict_project);
               formData.append('rr_item_name', _this15.ict_item_name);
+              formData.append('rr_proj_id', _this15.ict_proj_id);
               if (_this15.frmResReq.rr_ict_item) {
                 formData.append('rr_ict_item', _this15.frmResReq.rr_ict_item.value);
               }
@@ -24321,9 +24322,9 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                 formData.append('rr_office', _this15.frmResReq.rr_office.value);
               }
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this15.getCSRFToken();
-              _context7.next = 12;
+              _context7.next = 13;
               return axios.post('/store-ict-resource', formData);
-            case 12:
+            case 13:
               response = _context7.sent;
               if (response.data.status === 'validation') {
                 console.log(response.data.errors);
@@ -24347,10 +24348,10 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                   _this15.getResourceRequirements(_this15.ict_proj_id);
                 });
               }
-              _context7.next = 20;
+              _context7.next = 21;
               break;
-            case 16:
-              _context7.prev = 16;
+            case 17:
+              _context7.prev = 17;
               _context7.t0 = _context7["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -24359,11 +24360,11 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context7.t0);
-            case 20:
+            case 21:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[0, 16]]);
+        }, _callee7, null, [[0, 17]]);
       }))();
     },
     //Get resource requirements
