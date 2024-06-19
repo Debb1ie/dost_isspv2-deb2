@@ -302,17 +302,11 @@
                                                                     </span>
                                                                 </td>
                                                                 <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{ row.office }}</td>
-                                                                <td v-for="(unit, unitIndex) in row.units" :key="unitIndex"
+                                                                <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
                                                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                    {{ unit.dst_qty }} 
+                                                                    {{ unit.value }}
                                                                 </td>
-                                                                <!-- Add empty td elements to fill the row if units count is less -->
-                                                                <template v-if="row.units.length < res_years">
-                                                                    <td v-for="n in res_years - row.units.length" :key="`empty_${n}`"
-                                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                    -
-                                                                    </td>
-                                                                </template>
+                                                              
                                                             </tr>
                                                             </template>
                                                         </template>
@@ -324,7 +318,7 @@
                                                         <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total CO</td>
                                                         <td v-for="(row, index) in res_co_total" :key="index"
                                                                         class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        ₱ {{  formatAmount(row.total) }}
+                                                                        {{  formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -334,7 +328,7 @@
                                                         <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total MOOE</td>
                                                         <td v-for="(row, index) in res_mooe_total" :key="index"
                                                                         class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        ₱ {{  formatAmount(row.total) }}
+                                                                        {{  formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -344,7 +338,7 @@
                                                         <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">Total</td>
                                                         <td v-for="(row, index) in res_grand_total" :key="index"
                                                                         class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        ₱ {{  formatAmount(row.total) }}
+                                                                        {{  formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -1493,10 +1487,11 @@ export default {
                     let cost = parseFloat(res.data);
                     let unitCosts = ref([]);
                     let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
+                    let minDate = parseInt(this.minDate);
 
                     //create complete list of year with 20% increment per year
                     for(let i = 0; i < duration; i++){
-                        const newItem = {year: parseInt(this.minDate++), value: cost};
+                        const newItem = {year: minDate++, value: cost};
                         unitCosts.value.push(newItem);
                         cost = cost + (cost * percentagePerYear);
                     }
@@ -1618,6 +1613,7 @@ export default {
             .get("/get-project-resources/" +  proj_id)
             .then((res) => {
                 this.resources = res.data;
+                // console.log(res.data);
                 if(res.data.length == 0){
                     this.res_years = 0;
                 }else{

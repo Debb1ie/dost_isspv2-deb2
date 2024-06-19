@@ -222,8 +222,6 @@ class IctProjectController extends Controller
             $indices = array_keys($values, $value);
             if (count($indices) > 1) {
                 $duplicateIndices = array_merge($duplicateIndices, $indices);
-                // array_shift($indices); // keep the first occurrence, remove the rest
-                // $duplicateIndices = array_merge($duplicateIndices, $indices);
             }
         }
 
@@ -268,6 +266,7 @@ class IctProjectController extends Controller
 
         $nestedArray = [];
 
+
         foreach ($resources as $row) {
             $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
             $subCategory = $row['ict_group'];
@@ -278,7 +277,8 @@ class IctProjectController extends Controller
                 'res_id' => $row['res_id'],
                 'start' => $row['start'],
                 'end' => $row['end'],
-                'units' => EquipmentDistributionModel::where('dst_ict_id', $row['res_id'])->orderBy('dst_year', 'asc')->get()
+                'units' => EquipmentDistributionModel::where('dst_ict_id', $row['res_id'])->orderBy('dst_year', 'asc')->get(),
+                'years' => $this->getYears($id, $row['res_id']),
             ];
 
     
@@ -305,33 +305,108 @@ class IctProjectController extends Controller
         return response()->json($nestedArray);
     }
 
+    public function getYears(int $projID, int $resourceID){
+
+        //get project duration
+        $data = ICTProjectsModel::where('prj_id',$projID)->first();
+        $startYear = $data->prj_yr_start;
+        $endYear = $data->prj_yr_end;
+
+        // Fetch data from database for the specified range of years
+        $data = EquipmentDistributionModel::where('dst_ict_id', $resourceID)->whereBetween('dst_year', [$startYear, $endYear])
+        ->orderBy('dst_year')
+        ->get();
+
+        // Extract years and values from the fetched data
+        $yearsWithValues = $data->pluck('dst_qty', 'dst_year', )->toArray();
+        // Create an array containing all years within the range
+        $allYears = range($startYear, $endYear);
+
+        // Initialize an array to store the final result
+        $result = [];
+
+        // Loop through all years and populate the result array
+        foreach ($allYears as $year) {
+            // Check if the year has a corresponding value in the fetched data
+            if (isset($yearsWithValues[$year])) {
+                $result[] = [
+                    'year' => $year,
+                    'value' => $yearsWithValues[$year],
+                ];
+            } else {
+                // If no corresponding value found, add a default or null value
+                $result[] = [
+                    'year' => $year,
+                    'value' => '-',  // or any default value you want to set
+                ];
+            }
+        }
+
+        return $result;
+    }
+
     //Get resource requirements total
     public function getICTtotal(int $id){
 
-    
-        $coTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        //get project duration
+        $data = ICTProjectsModel::where('prj_id', $id)->first();
+        $startYear = $data->prj_yr_start;
+        $endYear = $data->prj_yr_end;
+
+        $years = range($startYear, $endYear);
+  
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 1)
+        ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
-        ->get();
+        ->get()
+        ->keyBy('dst_year');
 
+        // Ensure all years are included
+        $coTotal = collect($years)->map(function($year) use ($coTotal) {
+            return [
+                'year' => $year,
+                'total' => $coTotal->has($year) ? $coTotal->get($year)->total : 0
+            ];
+        });
         
-        $mooeTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 2)
+        ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
-        ->get();
+        ->get()
+        ->keyBy('dst_year');
 
-        $grandTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        // Ensure all years are included
+        $mooeTotal = collect($years)->map(function($year) use ($mooeTotal) {
+            return [
+                'year' => $year,
+                'total' => $mooeTotal->has($year) ? $mooeTotal->get($year)->total : 0
+            ];
+        });
+
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
         ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
+        ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
-        ->get();
+        ->get()
+        ->keyBy('dst_year');
+
+        // Ensure all years are included
+        $grandTotal = collect($years)->map(function($year) use ($grandTotal) {
+            return [
+                'year' => $year,
+                'total' => $grandTotal->has($year) ? $grandTotal->get($year)->total : 0
+            ];
+        });
 
       
         return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
