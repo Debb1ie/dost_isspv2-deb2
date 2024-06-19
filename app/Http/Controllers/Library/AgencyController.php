@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Controllers\Controller;
 use App\Models\AgencyProfileModel;
+use App\Models\User;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -123,6 +124,9 @@ class AgencyController extends Controller
     //Delete Records
     public function deleteAgency($id){
         try{
+            //Update user's assigned agency ID
+            User::where('usr_agn_id', $id)->update(['usr_agn_id' => 0]);
+
             AgencyProfileModel::where('agn_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);
