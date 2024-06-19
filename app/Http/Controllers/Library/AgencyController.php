@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AgencyProfileModel;
 use App\Models\User;
 use App\Models\HumanResourceModel;
+use App\Models\ISPStatusModel;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -129,6 +130,9 @@ class AgencyController extends Controller
 
             //Delete related SSP ID record
             HumanResourceModel::where('ssp_agn_id', $id)->delete();
+
+            //Delete ISSP status related records
+            ISPStatusModel::where('sts_agn_id', $id)->delete();
 
             //Delete Agency record
             AgencyProfileModel::where('agn_id', $id)->delete();

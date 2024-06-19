@@ -18,72 +18,54 @@
                     </button>
                 </div>
             </div>
-
-            <div class="mx-10 mt-3 grid grid-cols-4 gap-5">
-                <div class="mt-3">
-                    <div
-                        class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-to-b from-container to-container">
-
-                        <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                            <h1 class="font-bold text-2xl text-center px-7 py-7">Total Budget</h1>
-                            <Chart :chartData="totalBudgetChartData">
-                                <div>
-                                    <p>&#8369 {{ budgetTotal }}</p>
-                                </div>
-                            </Chart>
-
-                        </div>
+            <div class="mx-10 mt-2 grid grid-cols-4 gap-5">
+                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center px-7 py-7">Budget</h1>
+                        <Chart :chartData="totalBudgetChartData">
+                            <div>
+                                <p>&#8369 {{ budgetTotal }}</p>
+                            </div>
+                        </Chart>
                     </div>
                 </div>
-                <div class="mt-3 m-0">
-                    <div class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
-                        <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                            <h1 class="font-bold text-2xl text-center text-white px-7 py-7">Human Resources</h1>
-                            <Chart :chartData="totalHumanResourcesChartData">
-                                <div>
-                                    <p class="text-white text-center">{{ totalHR }}</p>
-                                </div>
-                            </Chart>
-                        </div>
+                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center px-7 py-7" style="color:white !important">Human Resources</h1>
+                        <Chart :chartData="totalHumanResourcesChartData">
+                            <div>
+                                <p class="text-white text-center">{{ totalHR }}</p>
+                            </div>
+                        </Chart>
                     </div>
                 </div>
-                <div class="mt-3 m-0">
-                    <div
-                        class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-to-b from-container to-container">
-                        <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                            <h1 class="font-bold text-2xl text-center px-7 py-7">Information Systems</h1>
-                            <Chart :chartData="totalInformationSystemsChartData">
-                                <div>
-                                    <p>{{ totalIS }}</p>
-                                </div>
-                            </Chart>
-                        </div>
+                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center px-7 py-7">Information Systems</h1>
+                        <Chart :chartData="totalInformationSystemsChartData">
+                            <div>
+                                <p>{{ totalIS }}</p>
+                            </div>
+                        </Chart>
                     </div>
                 </div>
-                <div class="mt-3 m-0">
-                    <div class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
-                        <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                            <h1 class="font-bold text-2xl text-center text-white px-7 py-7">ICT Projects</h1>
-                            <Chart :chartData="totalICTProjectsChartData">'
-                                <div>
-                                    <p class="text-white text-center">{{ totalICTProjects }}</p>
-                                </div>
-                            </Chart>
-                        </div>
+                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center text-white px-7 py-7" style="color:white !important">ICT Projects</h1>
+                        <Chart :chartData="totalICTProjectsChartData">'
+                            <div>
+                                <p class="text-white text-center">{{ totalICTProjects }}</p>
+                            </div>
+                        </Chart>
                     </div>
                 </div>
             </div>
-
-            <div class="mx-5 mt-3">
-                <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
+            <div class="mx-5">
+                <div class="my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-
                         <h1 class="font-bold text-2xl text-white px-7 py-7">ISSP Submission Status</h1>
-
                         <!-- table -->
-                        <table class="mx-5 w-full border-0 border-collapse">
+                        <table class="mx-2 w-full border-0 border-collapse">
                             <thead class="border-0 mx-5 text-white bg-sidebar">
                                 <!-- columns (head) -->
                                 <tr class="border-0 mx-5 p-3 text-white">
