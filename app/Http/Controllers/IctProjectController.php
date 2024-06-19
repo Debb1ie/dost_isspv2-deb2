@@ -182,7 +182,7 @@ class IctProjectController extends Controller
         $post = ICTEquipmentServices::updateOrCreate(
             ['ict_id' => $request->rr_id],
             [
-                'ict_prj_id' => $request->rr_proj_id,
+                'ict_prj_id' => $request->rr_proj_id ?? 0,
                 'ict_itm_id' => $request->rr_ict_item,
                 'ict_aclass' => $request->rr_allot_class,
                 'ict_ofc_id' => $request->rr_office,

@@ -760,97 +760,97 @@ export default {
     },
     props: ["data", "errors", "title"],
     data() {
-    return {
-        ict_project: 1,
-        ict_project_name: "Internal ICT Projects",
-        ict_proj_name_rr: "",
-        ict_proj_name_pmf: "",
-        ict_proj_id: 0,
-
-        frmModICT: {
+        return {
+            ict_project: 1,
+            ict_project_name: "Internal ICT Projects",
+            ict_proj_name_rr: "",
+            ict_proj_name_pmf: "",
             ict_proj_id: 0,
-            ict_proj_name: "",
-            ict_yr_from: new Date().getFullYear(),
-            ict_yr_to: new Date().getFullYear(),
-            ict_objectives: "",
-            ict_deliverables: "",
-            ict_lead_agency: "",
-            ict_imp_agencies: [],
-        },
 
-        //Resource Requirements variables
-        frmResReq: {
-                rr_id: 0,   
-                rr_ict_item: "",
-                rr_allot_class: "",
-                rr_office: "",
+            frmModICT: {
+                ict_proj_id: 0,
+                ict_proj_name: "",
+                ict_yr_from: new Date().getFullYear(),
+                ict_yr_to: new Date().getFullYear(),
+                ict_objectives: "",
+                ict_deliverables: "",
+                ict_lead_agency: "",
+                ict_imp_agencies: [],
             },
-        resources: [],
-        res_years: 3,
-        resources_units: [],
-        res_co_total: [],
-        res_mooe_total: [],
-        res_grand_total: [],
-        ict_start_year: null,
-        ict_end_year: null,
-        year: null,
-        minDate: null,
-        maxDate: null,
-        ict_item_name: "",
-        ict_item_cost: 0,
-        officeOptions: [],
-        ictOptions: [],
-        allotmentOptions: [
-                            {value: 1, label: 'Capital Outlay'},
-                            {value: 2, label: 'Maintenance and Other Operating Expenses'}
-                        ],
-        units: reactive([{rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""}]),
-        totalCost: 0,
 
-        //Performance Measurement Frameworks variables
-        frmPMF: {
-            pmf_id: 0,   
-            pmf_type: "",
-            pmf_target: "",
-            pmf_methods: "",
-            pmf_resp_coll_data: "",
-        },
+            //Resource Requirements variables
+            frmResReq: {
+                    rr_id: 0,   
+                    rr_ict_item: "",
+                    rr_allot_class: "",
+                    rr_office: "",
+                },
+            resources: [],
+            res_years: 3,
+            resources_units: [],
+            res_co_total: [],
+            res_mooe_total: [],
+            res_grand_total: [],
+            ict_start_year: null,
+            ict_end_year: null,
+            year: null,
+            minDate: null,
+            maxDate: null,
+            ict_item_name: "",
+            ict_item_cost: 0,
+            officeOptions: [],
+            ictOptions: [],
+            allotmentOptions: [
+                                {value: 1, label: 'Capital Outlay'},
+                                {value: 2, label: 'Maintenance and Other Operating Expenses'}
+                            ],
+            units: reactive([{rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""}]),
+            totalCost: 0,
 
-        pmfs: [],
-        res_years: 3,
-        pmf_ovi: [],
-        hTypeOptions: [
-                            {value: 1, label: 'Intermediate Outcome'},
-                            {value: 2, label: 'Immediate Outcome'},
-                            {value: 3, label: 'Outputs'}
-                        ],
-        ovis: reactive([{pmf_indicator: "", pmf_base_data: "", pmf_targets: ""}]),
+            //Performance Measurement Frameworks variables
+            frmPMF: {
+                pmf_id: 0,   
+                pmf_type: "",
+                pmf_target: "",
+                pmf_methods: "",
+                pmf_resp_coll_data: "",
+            },
 
-
-        //Modal and validations
-        isOpen: false,
-        isOpen_rr: false,
-        isOpen_add_rr: false,
-        isOpen_pmf: false,
-        isOpen_add_pmf: false,
-        editMode: false,
-        isCrossAgency: false,
-        tableData: [],
-        editedIndex: -1,
-        searchQuery: "",
-        searchExpanded: false,
-        filteredDataProj: [],
-        filteredData: [],
-        errors_ict: {},
-        errors_rr: {},
-        errors_pmf: {},
-        agenciesArray: [],
-        sortBy: '', 
-        sortDir: 'asc', 
-        showNoRecord: false,
+            pmfs: [],
+            res_years: 3,
+            pmf_ovi: [],
+            hTypeOptions: [
+                                {value: 1, label: 'Intermediate Outcome'},
+                                {value: 2, label: 'Immediate Outcome'},
+                                {value: 3, label: 'Outputs'}
+                            ],
+            ovis: reactive([{pmf_indicator: "", pmf_base_data: "", pmf_targets: ""}]),
 
 
-    };
+            //Modal and validations
+            isOpen: false,
+            isOpen_rr: false,
+            isOpen_add_rr: false,
+            isOpen_pmf: false,
+            isOpen_add_pmf: false,
+            editMode: false,
+            isCrossAgency: false,
+            tableData: [],
+            editedIndex: -1,
+            searchQuery: "",
+            searchExpanded: false,
+            filteredDataProj: [],
+            filteredData: [],
+            errors_ict: {},
+            errors_rr: {},
+            errors_pmf: {},
+            agenciesArray: [],
+            sortBy: '', 
+            sortDir: 'asc', 
+            showNoRecord: false,
+
+
+        };
     },
     computed: {
     filteredDataComp() {
@@ -903,6 +903,7 @@ export default {
             }
             return '₱ ' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
+        
         //ICT Projects functions
         updateFilteredDataProj() {
             this.filteredDataProj = this.filteredDataComp;
@@ -1559,7 +1560,6 @@ export default {
                 });
 
                 formData.append('rr_id', this.frmResReq.rr_id ?? 0);
-                formData.append('rr_proj_id', this.ict_proj_id);
                 formData.append('rr_proj_cat', this.ict_project);
                 formData.append('rr_item_name', this.ict_item_name);
 
@@ -1574,7 +1574,7 @@ export default {
                 }
 
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.post('/store-resource-req', formData);
+                const response = await axios.post('/store-ict-resource', formData);
                 if (response.data.status === 'validation') {
                     console.log(response.data.errors);
                     // Update errors object with validation errors
