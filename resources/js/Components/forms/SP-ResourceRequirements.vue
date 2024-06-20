@@ -28,15 +28,15 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
-                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
+                        <!-- <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" /> -->
+                        <!-- <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/> -->
                         <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
                 </div>
-                <div class="p-4">
-                    <table class="w-full border-2 border-collapse border-gray-300">
+                <div class="p-4 max-h-96 overflow-y-auto">
+                    <table class="min-w-full divide-y w-full border-2 border-collapse border-gray-300">
                         <thead class="border mx-5 text-white bg-sidebar">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
@@ -66,12 +66,14 @@
                                                         No data to display.
                                                     </td>
                                                 </tr>
-                                                <template v-for="(subCategories, category) in resources" :key="category">
-                                                <!-- Row for Category -->
-                                                <tr>
-                                                    <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category }}</td>
-                                                </tr>
-                                                <!-- Rows for Sub-Category-->
+
+                                                <!-- Display Office Productivity -->
+                                                <template v-if="rr_category == 1" v-for="(subCategories, category) in resources" :key="category">
+                                                    <!-- Row for Category -->
+                                                    <tr>
+                                                        <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category }}</td>
+                                                    </tr>
+                                                    <!-- Rows for Sub-Category-->
                                                     <template v-for="(items, subCategory) in subCategories" :key="subCategory">
                                                         <tr>
                                                         <td :colspan="res_years + 3" class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
@@ -81,7 +83,7 @@
                                                         <template v-for="(offices, item) in items" :key="item">
                                                             <template v-for="(row, index) in offices" >
                                                             <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer" @click="editResReq(row.res_id)">
-                                                                <td class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                <td class="py-3 px-5 font-bold text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                                     <span v-if="index == 0">
                                                                         <ul class="list-disc pl-16">
                                                                             <li >{{ row.item }}</li>
@@ -99,13 +101,52 @@
                                                         </template>
                                                     </template>
                                                 </template>
-                                                
+                                                <!-- Display Continuing Costs -->
+                                                <template v-if="rr_category == 2" v-for="(categories, main) in resources" :key="main">
+                                                    <!-- Row for Main -->
+                                                    <tr>
+                                                        <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top font-bold underline underline-offset-4 uppercase">{{ main }}</td>
+                                                    </tr>
+                                                    <template v-for="(subCategories, category) in categories" :key="category">
+                                                        <!-- Row for Category -->
+                                                        <tr>
+                                                            <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category }}</td>
+                                                        </tr>
+                                                        <!-- Rows for Sub-Category-->
+                                                        <template v-for="(items, subCategory) in subCategories" :key="subCategory">
+                                                            <tr>
+                                                            <td :colspan="res_years + 3" class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                {{ subCategory }}</td>
+                                                            </tr>
+                                                            <!-- Rows for Items -->
+                                                            <template v-for="(offices, item) in items" :key="item">
+                                                                <template v-for="(row, index) in offices" >
+                                                                <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer" @click="editResReq(row.res_id)">
+                                                                    <td class="py-3 px-5 font-bold text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        <span v-if="index == 0">
+                                                                            <ul class="list-disc pl-16">
+                                                                                <li >{{ row.item }}</li>
+                                                                            </ul>
+                                                                        </span>
+                                                                    </td>
+                                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{ row.office }}</td>
+                                                                    <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
+                                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        {{ unit.value }}
+                                                                    </td>
+                                                                
+                                                                </tr>
+                                                                </template>
+                                                            </template>
+                                                        </template>
+                                                    </template>
+                                                </template>
                                                 <!-- Display CO total     -->
                                                 <template v-if="res_co_total.length > 0">
                                                     <tr>
-                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total CO</td>
+                                                        <td colspan="2" class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total CO</td>
                                                         <td v-for="(row, index) in res_co_total" :key="index"
-                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                                                         {{  formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
@@ -113,9 +154,9 @@
                                                 <!-- Display MOOE total     -->
                                                 <template v-if="res_mooe_total.length > 0">
                                                     <tr>
-                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total MOOE</td>
+                                                        <td colspan="2" class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total MOOE</td>
                                                         <td v-for="(row, index) in res_mooe_total" :key="index"
-                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                                                         {{  formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
@@ -123,9 +164,9 @@
                                                 <!-- Display grand total     -->
                                                 <template v-if="res_grand_total.length > 0">
                                                     <tr>
-                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">Total</td>
+                                                        <td colspan="2" class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">Total</td>
                                                         <td v-for="(row, index) in res_grand_total" :key="index"
-                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                                                         {{  formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
@@ -1089,15 +1130,29 @@ export default {
                     this.res_mooe_total = 0;
                     this.res_grand_total = 0;
                 }else{
-                    Object.entries(res.data).forEach(([category, subCategories]) => {
-                        Object.entries(subCategories).forEach(([subCategory, items]) => {
-                            Object.entries(items).forEach(([item, office]) => {
-                                office.forEach((row, index) => {
-                                    this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                    if(this.rr_category == 1){
+                        Object.entries(res.data).forEach(([category, subCategories]) => {
+                            Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                Object.entries(items).forEach(([item, office]) => {
+                                    office.forEach((row, index) => {
+                                        this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                    });
                                 });
                             });
                         });
-                    });
+                    }else{
+                        Object.entries(res.data).forEach(([main, categories]) => {
+                            Object.entries(categories).forEach(([category, subCategories]) => {
+                                Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                    Object.entries(items).forEach(([item, office]) => {
+                                        office.forEach((row, index) => {
+                                            this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                        });
+                                    });
+                                });
+                            });
+                        });
+                    }
 
                     axios
                     .get("/get-res-req-total/" +  cat_id)
@@ -1189,7 +1244,6 @@ export default {
                     res.data["units"].forEach((row) => {
                         this.ict_item_cost = row.dst_cost;
                         this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost)});
-                        // this.year = row.dst_year;
                         this.totalCost += parseFloat(row.dst_cost);
                         this.ict_item_cost = row.dst_cost;
                     });

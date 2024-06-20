@@ -7,8 +7,9 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 
-use App\Models\LibraryICTItemGroupsModel;
-use App\Models\LibraryICTItemsModel;
+use App\Models\ICTProjectsModel;
+use App\Models\ProposedISModel;
+use App\Models\DatabaseRequiredModel;
 use App\Models\ResourceRequirementsModel;
 use App\Models\EquipmentDistributionModel;
 
@@ -153,53 +154,95 @@ class ResourceRequirementsController extends Controller
 
         $start = $duration->start;
         $end = $duration->end;
-
-        $resources = ResourceRequirementsModel::select('res_id','res_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_name as office')
+        $nestedArray = [];
+        
+        $resources = ResourceRequirementsModel::select('res_id', 'res_classif', 'res_classif_related', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_name as office')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $id)
+        ->orderBy('res_classif', 'asc')
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
         ->orderBy('ofc_name', 'asc')
         ->get();
-
-        $nestedArray = [];
-
-
-        foreach ($resources as $row) {
-            $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
-            $subCategory = $row['ict_group'];
-            $item = $row['ict_item'];
-            $office = [
-                'item' => $row['ict_item'], 
-                'office' => $row['office'], 
-                'res_id' => $row['res_id'],
-                'start' => $start,
-                'end' => $end,
-                'years' => $this->getYears($id, $row['res_id']),
-            ];
-
-
-            // Ensure the main category exists
-            if (!isset($nestedArray[$category])) {
-                $nestedArray[$category] = [];
+        //office productivity
+        if($id == 1){
+            foreach ($resources as $row) {
+                $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
+                $subCategory = $row['ict_group'];
+                $item = $row['ict_item'];
+                $office = [
+                    'item' => $row['ict_item'], 
+                    'office' => $row['office'], 
+                    'res_id' => $row['res_id'],
+                    'start' => $start,
+                    'end' => $end,
+                    'years' => $this->getYears($id, $row['res_id']),
+                ];
+    
+                // Ensure the main category exists
+                if (!isset($nestedArray[$category])) {
+                    $nestedArray[$category] = [];
+                }
+    
+                // Ensure the sub-category exists
+                if (!isset($nestedArray[$category][$subCategory])) {
+                    // $nestedArray[$category][$subCategory] = $item;
+                    $nestedArray[$category][$subCategory] = [];
+                }
+    
+                // Ensure the item exists and initialize as array if not exists
+                if (!isset($nestedArray[$category][$subCategory][$item])) {
+                    $nestedArray[$category][$subCategory][$item] = [];
+                }
+    
+                // // Add the department to the item
+                $nestedArray[$category][$subCategory][$item][] = $office;
             }
+        }else{ //continuing costs
+            foreach ($resources as $row) {
+                $classif_rel_id = $row['res_classif_related'];
+                $main = ($row['res_classif']  == 1) ? ICTProjectsModel::where('prj_id', $classif_rel_id)->value('prj_name') :
+                    (($row['res_classif'] == 2) ? ProposedISModel::where('sys_id', $classif_rel_id)->value('sys_name') : DatabaseRequiredModel::where('db_id', $classif_rel_id)->value('db_name'));
+           
+                $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
+                $subCategory = $row['ict_group'];
+                $item = $row['ict_item'];
+                $office = [
+                    'item' => $row['ict_item'], 
+                    'office' => $row['office'], 
+                    'res_id' => $row['res_id'],
+                    'start' => $start,
+                    'end' => $end,
+                    'years' => $this->getYears($id, $row['res_id']),
+                ];
+    
+                // Ensure the main category exists
+                if (!isset($nestedArray[$main])) {
+                    $nestedArray[$main] = [];
+                }
 
-            // Ensure the sub-category exists
-            if (!isset($nestedArray[$category][$subCategory])) {
-                // $nestedArray[$category][$subCategory] = $item;
-                $nestedArray[$category][$subCategory] = [];
+                // Ensure the category exists
+                if (!isset($nestedArray[$main][$category])) {
+                    $nestedArray[$main][$category] = [];
+                }
+    
+                // Ensure the sub-category exists
+                if (!isset($nestedArray[$main][$category][$subCategory])) {
+                    // $nestedArray[$category][$subCategory] = $item;
+                    $nestedArray[$main][$category][$subCategory] = [];
+                }
+    
+                // Ensure the item exists and initialize as array if not exists
+                if (!isset($nestedArray[$main][$category][$subCategory][$item])) {
+                    $nestedArray[$main][$category][$subCategory][$item] = [];
+                }
+    
+                // // Add the department to the item
+                $nestedArray[$main][$category][$subCategory][$item][] = $office;
             }
-
-            // Ensure the item exists and initialize as array if not exists
-            if (!isset($nestedArray[$category][$subCategory][$item])) {
-                $nestedArray[$category][$subCategory][$item] = [];
-            }
-
-            // // Add the department to the item
-            $nestedArray[$category][$subCategory][$item][] = $office;
         }
         
         return response()->json($nestedArray);
