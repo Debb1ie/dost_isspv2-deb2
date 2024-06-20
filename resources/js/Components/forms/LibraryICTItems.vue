@@ -139,7 +139,7 @@
                              {{ row.itm_name }}
                         </td>
                         <td class="border px-4 py-2">
-                            ₱ {{ formatCurrency(row.itm_cost) }} / {{ row.itm_unit }}
+                            ₱ {{ formatCurrency(row.estimated_cost) }} / {{ row.itm_unit }}
                         </td>
                         <td class="border px-4 py-2">
                             {{ row.itm_desc }}
@@ -201,7 +201,6 @@ export default {
     },
 
     computed: {
-        //
         filteredData() {
             if (!this.searchQuery) {
                 return this.tableData;
@@ -212,9 +211,9 @@ export default {
                     row.itm_cost.toLowerCase().includes(searchLower) ||
                     row.itm_unit.toLowerCase().includes(searchLower) ||
                     row.itm_desc.toLowerCase().includes(searchLower)
-                );
+                )
             }
-        },
+        }
     },
     methods: {
         getCSRFToken() {
@@ -274,7 +273,7 @@ export default {
         handleInput(event, field) {
             if (this.frmModal.itm_cost) {
                 // Clear error for a specific field
-                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['This field only accepts numeric values.'] : [''];
+                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? [''] : [''];
             } else {
                 // If the field is empty, show the error message again
                 this.errors[field] = ['This field is required.'];
@@ -282,6 +281,9 @@ export default {
             this.frmModal.itm_cost = event.target.value.replace(/[^0-9.]/g, '');
         },
         formatAmount(field) {
+            if (!this.frmModal[field]) {
+                return;
+            }
             const value = parseFloat(this.frmModal[field].replace(/,/g, ''));
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -310,7 +312,20 @@ export default {
             await axios
                 .get("/get-items")
                 .then((res) => {
-                    this.tableData = res.data;
+                    this.tableData = res.data.map(row => {
+                        const itemCostDate = new Date(row.itm_cost_date);
+                        const currentDate = new Date();
+                        const years = currentDate.getFullYear() - itemCostDate.getFullYear();
+                        const months = currentDate.getMonth() - itemCostDate.getMonth();
+                        const age = years - (months < 0 ? 1 : 0);
+                        const interest_rate = 0.2;
+                        const estimatedCost = row.itm_cost * Math.pow((1 + interest_rate), age);
+                        return {
+                            ...row,
+                            years_since_cost: age,
+                            estimated_cost: estimatedCost
+                        };
+                    });
                 })
                 .catch();
         },
@@ -318,7 +333,7 @@ export default {
         edit_data(index) {
             this.editMode = true;
             const record = this.tableData[index];
-            const value = parseFloat(record.itm_cost.replace(/,/g, ''));
+            const value = record.estimated_cost;
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             this.frmModal = {
@@ -343,6 +358,7 @@ export default {
         //Save Item record
         async saveItem() {
             try {
+                const msg = this.editMode === false ? 'added' : 'updated';
                 //alert(this.frmModal.itm_unit);
                 if (typeof this.frmModal.itm_unit === 'object') {
                     // Extract the relevant property from the object (e.g., id)
@@ -379,7 +395,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'ICT Item added successfully.',
+                        title: 'ICT Item '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
@@ -402,7 +418,7 @@ export default {
         //Delete record for ICT Project
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -430,9 +446,15 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getItemsList();
-                                this.loadItems();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'ICT Item deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.getItemsList();
+                                    this.loadItems();
+                                    this.closeModal();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

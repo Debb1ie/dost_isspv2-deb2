@@ -16,7 +16,7 @@
                             </p>
                         </li>
                         <!-- Office Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
                             <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
                                 <font-awesome-icon icon="fa-solid fa-briefcase" class="text-xl" />
                                 Office
@@ -123,7 +123,7 @@ export default {
                     link: "|",
                 },
             ],
-            tabPage: this.$page.props.auth.user.usr_level === 1  ? 0 : 5, // 
+            tabPage: this.$page.props.auth.user.usr_level === 1  ? 0 : 1, // 
         };
     },
     // created: function () {

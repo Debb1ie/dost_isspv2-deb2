@@ -24,11 +24,17 @@ class ItemCategoryController extends Controller
         try{
             $messages = [
                 'required' => 'This field is required.',
+                'cat_name.unique' => 'ICT Item Category already exists.',
             ];
-            $validator = Validator::make($request->all(), [
+            $rules = [
                 'cat_name' => 'required',
-            ], $messages);
-    
+            ];
+            
+            // Conditionally add the unique rule only if id is 0
+            if ($request->cat_id == 0) {
+                $rules['cat_name'] .= '|unique:tbl_library_item_category';
+            }
+            $validator = Validator::make($request->all(), $rules, $messages);      
     
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);

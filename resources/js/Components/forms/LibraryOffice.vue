@@ -21,14 +21,10 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModal.ofc_id"/>
-                            <span class="flex flex-row label-text">Agency</span>
-                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ofc_agency" v-model="frmModal.ofc_agency" :options="agencyList"
-                                    label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="clearError('ofc_agency')"></v-select>
-                                <p v-if="errors.ofc_agency" class="text-red-500 text-sm text-error">{{ errors.ofc_agency[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Parent Office</span>
-                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ofc_parent" v-model="frmModal.ofc_parent" :options="officeList"
+                                <v-select class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" id="ofc_parent" v-model="frmModal.ofc_parent" :options="officeList"
                                     label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Parent Office" @update:modelValue="clearError('ofc_parent')"></v-select>   
                         </div>
                         <div class="mt-5 mx-5">
@@ -51,7 +47,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_fname" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal.ofc_head_fname" @input="clearError('ofc_head_fname')" placeholder="First Name *"/>
+                                        v-model="frmModal.ofc_head_fname" @input="clearError('ofc_head_fname')" placeholder="First Name"/>
                                 </div>
                                 <p v-if="errors.ofc_head_fname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_fname[0] }}</p>
                             </div>
@@ -60,7 +56,7 @@
                                 <span class="flex flex-row text-white label-text">-</span>
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_mi" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
                                     v-model="frmModal.ofc_head_mi" placeholder="M.I."/>
                                 </div>
                             </div>
@@ -70,7 +66,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_lname" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.ofc_head_lname" @input="clearError('ofc_head_lname')" placeholder="Surname *"/>
+                                    required v-model="frmModal.ofc_head_lname" @input="clearError('ofc_head_lname')" placeholder="Surname"/>
                                 </div>
                                 <p v-if="errors.ofc_head_lname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_lname[0] }}</p>
                             </div>
@@ -208,7 +204,6 @@ export default {
         return {
             frmModal: {
                 ofc_id: 0,
-                ofc_agency: "",
                 ofc_parent: "",
                 ofc_code: "",
                 ofc_name: "",
@@ -260,7 +255,6 @@ export default {
         reset(){
             this.frmModal = {
                 ofc_id: 0,
-                ofc_agency: "",
                 ofc_parent: "",
                 ofc_code: "",
                 ofc_name: "",
@@ -317,7 +311,6 @@ export default {
             const record = this.tableData[index];
             this.frmModal = {
                 ofc_id : record.ofc_id,
-                ofc_agency : record.ofc_agn_id,
                 ofc_code : record.ofc_code,
                 ofc_name : record.ofc_name,
                 ofc_head_fname : record.ofc_head_fname,
@@ -331,6 +324,7 @@ export default {
         //Save Office record
         async saveOffice() {
             try {
+                const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-office', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -350,7 +344,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Office added successfully.',
+                        title: 'Office '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
@@ -373,7 +367,7 @@ export default {
         //Delete record for ICT Project
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -401,9 +395,15 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getOfficeList();
-                                this.loadOffices();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Office deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.getOfficeList();
+                                    this.loadOffices();
+                                    this.closeModal();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

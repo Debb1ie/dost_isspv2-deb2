@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Controllers\Controller;
 use App\Models\AgencyProfileModel;
+use App\Models\User;
+use App\Models\HumanResourceModel;
+use App\Models\ISPStatusModel;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -26,17 +29,33 @@ class AgencyController extends Controller
             $messages = [
                 'required' => 'This field is required.',
                 'agn_website.url' => 'Please enter a valid website URL.',
+                'agn_code.unique' => 'Agency Code / Alias already exists.',
+                'agn_name.unique' => 'Name of Agency already exists.',
+                'agn_website.unique' => 'Agency Official Website Link already exists.',
+                'agn_head_mi.max' => 'Middle Initial should not exceed 5 character.',
+                'agn_code.max' => 'Agency Code / Alias should not exceed 8 characters.',
+                'agn_head_sfx.max' => 'Suffix should not exceed 10 characters.',
             ];
-            $validator = Validator::make($request->all(), [
-                'agn_code' => 'required',
+            $rules = [
+                'agn_code' => 'required|max:8',
                 'agn_name' => 'required',
                 'agn_group' => 'required',
                 'agn_website' => 'required|url',
                 'agn_head_fname' => 'required',
                 'agn_head_lname' => 'required',
-            ], $messages);
-    
-    
+                'agn_head_mi' => 'max:5',
+                'agn_head_sfx' => 'max:10',
+            ];
+            
+            // Conditionally add the unique rule only if agn_id is 0
+            if ($request->agn_id == 0) {
+                $rules['agn_code'] .= '|unique:tbldost_agencies';
+                $rules['agn_name'] .= '|unique:tbldost_agencies';
+                $rules['agn_website'] .= '|unique:tbldost_agencies';
+            }
+            
+            $validator = Validator::make($request->all(), $rules, $messages);
+            
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
@@ -104,9 +123,18 @@ class AgencyController extends Controller
     }
 
     //Delete agency record
-    //Delete Records
     public function deleteAgency($id){
         try{
+            //Update user's assigned agency ID
+            User::where('usr_agn_id', $id)->update(['usr_agn_id' => null, 'usr_ofc_id' => null]);
+
+            //Delete related SSP ID record
+            HumanResourceModel::where('ssp_agn_id', $id)->delete();
+
+            //Delete ISSP status related records
+            ISPStatusModel::where('sts_agn_id', $id)->delete();
+
+            //Delete Agency record
             AgencyProfileModel::where('agn_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);

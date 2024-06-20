@@ -249,6 +249,7 @@ export default {
         //Save Funding Source record
         async saveFunding() {
             try {
+                const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-funding', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -268,7 +269,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Funding Source added successfully.',
+                        title: 'Funding Source '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
@@ -289,7 +290,7 @@ export default {
         //Delete record for Funding Source
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -317,8 +318,14 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getFundingSources();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Funding Source deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.getFundingSources();
+                                    this.closeModal();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

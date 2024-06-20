@@ -2,109 +2,114 @@
     <SystemLayout title="Dashboard" label="Dashboard">
         <div class="pb-10 bg-container border-container h-tab">
             <div class="mx-5 flex justify-between">
-                <b>
-                    <p class="mt-5 page-title">Dashboard</p>
-                </b>
-            </div>
-
-            <div class="mx-10 mt-3 grid grid-cols-4 gap-5">
-                <div class="mt-3">
-                    <div
-                        class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-to-b from-container to-container">
-
-                        <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                            <h1 class="font-bold text-2xl text-center px-7 py-7">Total Budget</h1>
-                            <Chart :chartData="totalBudgetChartData">
-                                <div>
-                                    <p>&#8369 {{ budgetTotal }}</p>
-                                </div>
-                            </Chart>
-
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-3 m-0">
-                    <div class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
-                        <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                            <h1 class="font-bold text-2xl text-center text-white px-7 py-7">Human Resources</h1>
-                            <Chart :chartData="totalHumanResourcesChartData">
-                                <div>
-                                    <p class="text-white text-center">{{ totalHR }}</p>
-                                </div>
-                            </Chart>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-3 m-0">
-                    <div
-                        class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-to-b from-container to-container">
-                        <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                            <h1 class="font-bold text-2xl text-center px-7 py-7">Information Systems</h1>
-                            <Chart :chartData="totalInformationSystemsChartData">
-                                <div>
-                                    <p>{{ totalIS }}</p>
-                                </div>
-                            </Chart>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-3 m-0">
-                    <div class="my-10 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
-                        <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                            <h1 class="font-bold text-2xl text-center text-white px-7 py-7">ICT Projects</h1>
-                            <Chart :chartData="totalICTProjectsChartData">'
-                                <div>
-                                    <p class="text-white text-center">{{ totalICTProjects }}</p>
-                                </div>
-                            </Chart>
-                        </div>
-                    </div>
+                <label class="mt-4">
+                    <b>
+                        <p class="page-title">Dashboard</p>
+                    </b>
+                </label>
+                <div class="text-right w-full mt-6">
+                    <!-- ISSP Submission of Agency Focal Person -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 3" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('1')">
+                        <span>Submit</span>
+                    </button>
+                    <!-- ISSP Review/Approval of ISP Planner -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('3')">
+                        <span>Approve</span>
+                    </button>
                 </div>
             </div>
-
-            <div class="mx-5 mt-3">
-                <div class="my-10 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
+            <div class="mx-10 mt-2 grid grid-cols-4 gap-5">
+                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                        <h1 class="font-bold text-2xl text-white px-7 py-7">ISSP Submission Status</h1>
-
+                        <h1 class="chart-title text-center px-7 py-7">Budget</h1>
+                        <Chart :chartData="totalBudgetChartData">
+                            <div>
+                                <p>&#8369 {{ budgetTotal }}</p>
+                            </div>
+                        </Chart>
+                    </div>
+                </div>
+                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center px-7 py-7" style="color:white !important">Human Resources</h1>
+                        <Chart :chartData="totalHumanResourcesChartData">
+                            <div>
+                                <p class="text-white text-center">{{ totalHR }}</p>
+                            </div>
+                        </Chart>
+                    </div>
+                </div>
+                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center px-7 py-7">Information Systems</h1>
+                        <Chart :chartData="totalInformationSystemsChartData">
+                            <div>
+                                <p>{{ totalIS }}</p>
+                            </div>
+                        </Chart>
+                    </div>
+                </div>
+                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center text-white px-7 py-7" style="color:white !important">ICT Projects</h1>
+                        <Chart :chartData="totalICTProjectsChartData">'
+                            <div>
+                                <p class="text-white text-center">{{ totalICTProjects }}</p>
+                            </div>
+                        </Chart>
+                    </div>
+                </div>
+            </div>
+            <div class="mx-5">
+                <div class="my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
+                        <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
                         <!-- table -->
-                        <table class="mx-5 w-full border-0 border-collapse">
+                        <table class="mx-2 w-full border-0 border-collapse">
                             <thead class="border-0 mx-5 text-white bg-sidebar">
                                 <!-- columns (head) -->
                                 <tr class="border-0 mx-5 p-3 text-white">
                                     <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
-                                        <b>Organizational Unit </b>
+                                        <div class="flex items-center">
+                                            <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('agn_name')">
+                                                <!-- Render both up and down arrows -->
+                                                <span style="margin-bottom: -4.9px;" class="hover:text-gray-500 text-xs">▲</span>
+                                                <span class="hover:text-gray-500 text-xs">▼</span>
+                                            </div>
+                                            <div class="text-left"><b>Organizational Unit</b></div>
+                                        </div>
                                     </td>
                                     <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
-                                        <b>Contact Person </b>
+                                        <b>Focal Person </b>
                                     </td>
                                     <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
                                         <b>Contact Details </b>
                                     </td>
                                     <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
-                                        <b>Submission Status </b>
+                                        <div class="flex items-center">
+                                            <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('sts_stage')">
+                                                <!-- Render both up and down arrows -->
+                                                <span style="margin-bottom: -4.9px;" class="hover:text-gray-500 text-xs">▲</span>
+                                                <span class="hover:text-gray-500 text-xs">▼</span>
+                                            </div>
+                                            <div class="text-left"><b>Submission Status</b></div>
+                                        </div>
                                     </td>
                                     <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
                                         <b>Last Update </b>
                                     </td>
-
-
                                 </tr>
                             </thead>
-                            <tbody class="text-white bg-sidebar">
-                                <tr v-for="agency in agencies" :key="agency.agn_id">
-                                    <td class="pt-2 px-5 text-left align-text-top">{{ agency.agn_name }}</td>
-                                    <td class="pt-2 px-5 text-left align-text-top">
-                                        {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname
-                                        }}
+                            <tbody class="text-gray-300 bg-sidebar">
+                                <tr v-for="agency in agencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700">
+                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
+                                    <td class="pt-2 px-5 text-left align-middle">
+                                        {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
                                     </td>
-                                    <td class="pt-2 px-5 text-left align-text-top">{{ agency.agn_cntct_email }}</td>
-                                    <td class="pt-2 px-5 text-left align-text-top">Progress</td>
-                                    <td class="pt-2 px-5 text-left align-text-top">Date</td>
+                                    <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
+                                    <td class="pt-2 px-5 text-left align-middle">-</td>
+                                    <td class="pt-2 px-5 text-left align-middle">-</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -119,25 +124,27 @@
 import SystemLayout from "../Layouts/SystemLayout.vue";
 import Chart from "../Components/Chart.vue";
 import axios from 'axios';
+import Swal from "sweetalert2";
 
 export default {
     components: {
         SystemLayout,
-        Chart
+        Chart,
+        Swal
     },
     props: ["data", "errors"],
     data() {
         return {
             totalBudgetChartData: {
-                //labels: ['CO', 'MOOE', 'PS'],
-                labels: ['GIA', 'GAA'],
+                labels: ['CO', 'MOOE', 'PS'],
+                //labels: ['GIA', 'GAA'],
                 datasets: [{
-                    label: 'Total Budget',
+                    label: 'Budget',
                     data: [],
                     backgroundColor: [
-                        'rgba(31,243,226,255)',
-                        'rgba(154,232,250,255)',
-                        //'rgba(169,248,163,255)'
+                        '#1FF3E2',
+                        '#A9F8A3',
+                        '#9AE8FA'
                     ],
                     hoverOffset: 4
                 }]
@@ -149,9 +156,9 @@ export default {
                     label: 'Human Resources',
                     data: [],
                     backgroundColor: [
-                        'rgba(198,134,141,255)',
-                        'rgba(56,129,123,255)',
-                        'rgba(36,155,232,255)'
+                        '#38817B',
+                        '#F68988',
+                        '#249BE8'
                     ],
                     hoverOffset: 4
                 }]
@@ -162,8 +169,8 @@ export default {
                     label: 'Information Systems',
                     data: [],
                     backgroundColor: [
-                        'rgba(154,232,250,255)',
-                        'rgba(169,248,163,255)'
+                        '#9AE8FA',
+                        '#A9F8A3'
                     ],
                     hoverOffset: 4
                 }]
@@ -199,6 +206,9 @@ export default {
 
     // created: function () {},
     methods: {
+         getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
         fetchAgencyProfiles() {
             axios.get('/api/agency-profiles')
                 .then(response => {
@@ -266,6 +276,45 @@ export default {
                     console.error('Error fetching ICT Projects chart data:', error);
                 });
         },
+        async updateRecord(status){
+            try {
+                fetch('/update-status/' + status, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    },
+                })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error("Network response was not ok");
+                    }
+                    // return response.json();
+                })
+                .then((data) => {
+                    // Handle success
+                    Swal.fire({
+                        icon: 'success',
+                        title: "ISSP record's status updated successfully.",
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                })
+                .catch((error) => {
+                    // Handle error
+                    console.error("Failed to delete data:", error.message);
+                });
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        }
 
     },
 };

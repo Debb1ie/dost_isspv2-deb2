@@ -16,32 +16,43 @@ class OfficeController extends Controller
     //Get List of Agencies / Institutions
     public function getOffice()
     {
-        $query = LibraryOffices::orderBy('ofc_name', 'ASC')->get();
-        return $query;
+        $query = LibraryOffices::orderBy('ofc_name', 'ASC');
+        if(auth()->user()->usr_level == 3){
+            $query->where('ofc_agn_id', auth()->user()->usr_agn_id);
+        }
+        return $query->get();
     }
 
-    //Get List of ICT Items to be displayed as options
+    //Get List of Offices to be displayed as options
     public function getOfficeList()
     {
-        $office_list = LibraryOffices::orderBy('ofc_name', 'ASC')->get();
-
-        return response()->json($office_list);
+        $office_list = LibraryOffices::orderBy('ofc_name', 'ASC');
+        if(auth()->user()->usr_level == 3){
+            $office_list->where('ofc_agn_id', auth()->user()->usr_agn_id);
+        }
+        return response()->json($office_list->get());
     }
 
     //Save Agency / Institution record
     public function saveOffice(Request $request, UserLogsController $log) {
-        try{
+        try{            
             $messages = [
                 'required' => 'This field is required.',
+                'ofc_code.unique' => 'Office Code / Alias already exists.',
+                'ofc_name.unique' => 'Name of Office already exists.',
             ];
-            $validator = Validator::make($request->all(), [
-                'ofc_agency' => 'required',
+            $rules = [
                 'ofc_name' => 'required',
                 'ofc_code' => 'required',
                 'ofc_head_fname' => 'required',
                 'ofc_head_lname' => 'required',
-            ], $messages);
-    
+            ];
+            // Conditionally add the unique rule only if id is 0
+            if ($request->ofc_id == 0) {
+                $rules['ofc_code'] .= '|unique:tbldost_agency_offices';
+                $rules['ofc_name'] .= '|unique:tbldost_agency_offices';
+            }
+            $validator = Validator::make($request->all(), $rules, $messages);   
     
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
@@ -52,6 +63,9 @@ class OfficeController extends Controller
                 //Save or update agency record
                 $action = ($data['ofc_id'] > 0) ? 'Updated Existing Office Entry: ' : 'Added New Office Entry: ';
                 $middle_initial = empty($data['ofc_head_mi']) ? '' : (Str::endsWith($data['ofc_head_mi'], '.') ? $data['ofc_head_mi'] : $data['ofc_head_mi'].'.');
+                
+                $data['ofc_agency'] = auth()->user()->usr_agn_id;
+
                 //Save or update agency record
                 LibraryOffices::updateOrCreate(
                     ['ofc_id' => $data['ofc_id']],

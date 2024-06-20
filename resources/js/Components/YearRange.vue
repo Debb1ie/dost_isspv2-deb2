@@ -1,10 +1,10 @@
 <template>
-    <div class="relative inline-block">
+    <div class="relative inline-block pr-12">
       <div>
         <button
           type="button"
           @click="toggleDropdown"
-          class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong"
+          class="block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong"
           id="yearRangeButton"
           aria-expanded="true"
           aria-haspopup="true"

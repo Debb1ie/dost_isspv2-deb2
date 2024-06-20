@@ -10,7 +10,9 @@ use App\Models\ProposedISModel;
 use App\Models\ICTProjectsModel;
 use App\Models\fundingSourceModel;
 use App\Models\AgencyProfileModel;
+use App\Models\ISPStatusModel;
 use Illuminate\Http\Request;
+use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 
@@ -20,6 +22,24 @@ class DashboardController extends Controller
     {
         //return Inertia::render('Dashboard', ['userData' => $userData]); 
         return Inertia::render('Dashboard');
+    }
+
+    public function updateStatus($status, UserLogsController $log){
+        //Save or update status of submission
+        ISPStatusModel::updateOrCreate(
+            ['sts_agn_id' => auth()->user()->usr_agn_id],
+            [
+                'sts_agn_id' => auth()->user()->usr_agn_id,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $status,
+                'sts_remarks' => '',
+            ]
+        );
+
+        //Save Logs
+        $log->save_logs('Updated ISSP record Status to: ' . $status);
+
+        return response()->json(['status' => 'success', 'data' => null]);
     }
 
     public function getTotalBudgetData()
@@ -36,14 +56,6 @@ class DashboardController extends Controller
 
     public function fetchHRData()
     {
-        // $hrData = [
-        //     'plantilla' => HumanResourceModel::sum('ssp_prmnt_male') + HumanResourceModel::sum('ssp_prmnt_female'),
-        //     'contractOfService' => HumanResourceModel::sum('ssp_cos_male') + HumanResourceModel::sum('ssp_cos_female'),
-        //     'nonPermanent' => HumanResourceModel::sum('ssp_nprmnt_male') + HumanResourceModel::sum('ssp_nprmnt_female'),
-        // ];
-
-        // return response()->json($hrData);
-
         $plantilla = HumanResourceModel::sum('ssp_prmnt_male') + HumanResourceModel::sum('ssp_prmnt_female');
         $contractOfService = HumanResourceModel::sum('ssp_cos_male') + HumanResourceModel::sum('ssp_cos_female');
         $nonPermanent = HumanResourceModel::sum('ssp_nprmnt_male') + HumanResourceModel::sum('ssp_nprmnt_female');

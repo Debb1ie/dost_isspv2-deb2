@@ -18,6 +18,7 @@ class OrgStructureController extends Controller
     public function getStrategicConcerns($id)
     {
         $get_ict_use = DB::table('tblagency_mfos AS mfo')
+            ->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
             ->join('tblagency_mfo_operations AS ops', 'ops.ops_mfo_id', '=', 'mfo.mfo_id')
             ->join('tblagency_mfo_concerns AS con', 'con.con_ops_id', '=', 'ops.ops_id')
             ->join('tblagency_mfo_ict_uses AS use', 'use.use_con_id', '=', 'con.con_id')
@@ -27,6 +28,7 @@ class OrgStructureController extends Controller
                 'con.*',
                 'use.*'
             )
+            ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
             ->where('mfo.mfo_ssp_id', $id)
             ->orderBy('mfo.mfo_desc', 'ASC')
             ->get();

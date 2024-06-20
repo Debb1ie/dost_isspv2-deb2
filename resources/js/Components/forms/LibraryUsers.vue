@@ -26,7 +26,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="usr_fname" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal.usr_fname" @input="clearError('usr_fname')" placeholder="First Name *"/>
+                                        v-model="frmModal.usr_fname" @input="clearError('usr_fname')" placeholder="First Name"/>
                                 </div>
                                 <p v-if="errors.usr_fname" class="text-red-500 text-sm text-error">{{ errors.usr_fname[0] }}</p>
                             </div>
@@ -35,7 +35,7 @@
                                 <span class="flex flex-row text-white label-text">-</span>
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="usr_mname" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
                                     v-model="frmModal.usr_mname" placeholder="M.I."/>
                                 </div>
                             </div>
@@ -45,7 +45,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="usr_lname" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.usr_lname" @input="clearError('usr_lname')" placeholder="Surname *"/>
+                                    required v-model="frmModal.usr_lname" @input="clearError('usr_lname')" placeholder="Surname"/>
                                 </div>
                                 <p v-if="errors.usr_lname" class="text-red-500 text-sm text-error">{{ errors.usr_lname[0] }}</p>
                             </div>
@@ -70,15 +70,13 @@
                                 <p v-if="errors.usr_email" class="text-red-500 text-sm text-error">{{ errors.usr_email[0] }}</p>
                             </div>
                             <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6">
-                                <span class="flex flex-row label-text">Contact Details</span>
-                                <div class="mt-0 flex justify-between">
-                                    <TextInput id="usr_contact" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    v-model="frmModal.usr_contact" placeholder="Mobile No., Landline No., etc." @input="clearError('usr_contact')"/>
-                                </div>
+                            <div class="w-full md:w-3\/6"></div>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Contact Details</span>
+                            <TextAreaInput id="ict_objectives" rows="3" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                required v-model="frmModal.usr_contact" @input="clearError('usr_contact')"/>
                                 <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
-                            </div>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Position</span>
@@ -91,9 +89,6 @@
                             <span class="flex flex-row label-text">Access Level</span>
                                 <select name="usr_level" id="usr_level" @change="clearError('usr_level')"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.usr_level">
-                                        <option v-if="this.$page.props.auth.user.usr_level === 1" value="1">
-                                            ISSP Secretariat
-                                        </option>
                                         <option value="2" v-if="this.$page.props.auth.user.usr_level === 1">
                                             IS Planner
                                         </option>
@@ -125,7 +120,7 @@
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="saveUserAccount">
-                                    Save
+                                    Invite
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
@@ -204,9 +199,11 @@
                              {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
                         </td>
                         <td class="border px-4 py-2">
-                             {{ row.agn_name }} ({{ row.agn_code  }})<br>
+                            <template v-if="row.agn_name">
+                                {{ row.agn_name }} ({{ row.agn_code }})<br>
+                            </template>
                              <template v-if="row.ofc_name">
-                                {{ row.ofc_name }} ({{ row.ofc_code }})<br>
+                                {{ row.ofc_name }} ({{ row.ofc_code }})
                             </template>
                         </td>
                         <td class="border px-4 py-2">
@@ -240,6 +237,7 @@ export default {
         SecondaryButton,
         TextInput,
         Modal,
+        TextAreaInput,
         'v-select': VueSelect,
     },
     props: ["data", "errors", "title"],
@@ -270,6 +268,7 @@ export default {
             sortBy: '', 
             sortDir: 'asc', 
             searchQuery: "",
+            showAgency: true
         };
     },
 
@@ -455,11 +454,21 @@ export default {
             try {
                 const response = await fetch("/get-agency-offices/" + id);
                 const ofcList = await response.json();
-                // Map sysList to array of objects with label and value properties
-                this.officeList = ofcList.map(item => ({
-                    ofc_id: item.ofc_id,
-                    ofc_name: item.ofc_name
-                }));
+                // Check if usr_level is 3 and filter by ofc_agn_id = 1
+                if (this.$page.props.auth.user.usr_level === 2) {
+                    this.officeList = ofcList
+                        .filter(item => item.ofc_agn_id === this.$page.props.auth.user.usr_agn_id) // Filter offices with ofc_agn_id = 1
+                        .map(item => ({
+                            ofc_id: item.ofc_id,
+                            ofc_name: item.ofc_name
+                        }));
+                } else {
+                    // If usr_level is not 3, simply map all offices
+                    this.officeList = ofcList.map(item => ({
+                        ofc_id: item.ofc_id,
+                        ofc_name: item.ofc_name
+                    }));
+                }
             } catch (error) {
                 console.error(error);
             }
@@ -467,6 +476,7 @@ export default {
         //Save User Account record
         async saveUserAccount() {
             try {
+                const msg = this.editMode === false ? 'Invitation Link sent succesfully.' : 'User Account updated successfully.';
                 const response = await axios.post('/store-user', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -486,7 +496,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'User Account added successfully.',
+                        title: msg,
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table User Accounts
@@ -507,7 +517,7 @@ export default {
         //Delete record for User Account
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -535,8 +545,14 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getUserList();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'User Account deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.getUserList();
+                                    this.closeModal();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

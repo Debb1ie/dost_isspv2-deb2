@@ -84,7 +84,7 @@
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
-                                <div class="text-left">ICT Item Category</div>
+                                <div class="text-left">ICT ITEM CATEGORY</div>
                             </div>
                         </td>
                     </tr>
@@ -224,6 +224,7 @@ export default {
         //Save Item Category record
         async saveCategory() {
             try {
+                const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-category', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -243,7 +244,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'ICT Item Category added successfully.',
+                        title: 'ICT Item Category '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table Item Category
@@ -264,7 +265,7 @@ export default {
         //Delete record for Item Category
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -292,8 +293,14 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getItemCategories();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'ICT Item Category deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.getItemCategories();
+                                    this.closeModal();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

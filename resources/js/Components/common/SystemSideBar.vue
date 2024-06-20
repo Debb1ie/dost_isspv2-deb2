@@ -14,17 +14,16 @@
             </div>
         </a>
         <div class="mt-8 flex flex-col">
-            <div class="">
+            <YearRange @input="handleCycleYear"></YearRange>
                 <!-- <select for="cy" name="cy" id="cy"
                     class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8">
                     <option class="strong" value="" selected>Select CY</option>
                 </select> -->
-                <YearRange @input="handleCycleYear"></YearRange>
-            </div>
             <div v-if="this.$page.props.auth.user.usr_level == 1">
-                <select for="agency" name="agency" id="agency"
-                    class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong">
-                    <option value="" selected>All Agencies</option>
+                <select for="agency" name="agency" id="agency" v-model="filterAgency"
+                    class="mt-1 block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-agn mt-3 strong">
+                    <option value="all" selected>All Agencies</option>
+                    <option v-for="agency in agencyList" :key="agency.agn_id" :value="agency.agn_id">{{ agency.agn_name }}</option>
                 </select>
             </div>
             <ul
@@ -126,6 +125,8 @@ export default {
                     link: "/report",
                 },
             ],
+            filterAgency: 'all',
+            agencyList: []
         };
     },
     created: function () {
@@ -159,7 +160,25 @@ export default {
         handleCycleYear(yearRange) {
             console.log('Selected Year Range:', yearRange);
             // Handle the year range value as needed
-        }
+        },
+
+        //Load agency list
+        async loadAgencies() {
+            try {
+                const response = await fetch("/get-agencies");
+                const agnList = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.agencyList = agnList.map(item => ({
+                    agn_id: item.agn_id,
+                    agn_name: item.agn_name
+                }));
+            } catch (error) {
+                console.error(error);
+            }
+        },
     },
+    mounted(){
+        this.loadAgencies();
+    }
 };
 </script>
