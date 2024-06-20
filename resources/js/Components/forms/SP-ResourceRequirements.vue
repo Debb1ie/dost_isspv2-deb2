@@ -318,7 +318,7 @@
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                                 <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
                                       <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select ICT Item">
+                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select Allotment Class">
                                     </v-select>
                                     
                                 <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{ errors.rr_allot_class[0] }}</p>
@@ -1063,29 +1063,29 @@ export default {
             await axios
             .get("/get-res-info/" + id)
             .then((res) => {
-                console.log(res);return false;
+                
                     //display data
                     res.data["item"].forEach((row) => {
                         
-                        this.frmResReq.rr_id = row.ict_id;
-                        this.ict_item_name = row.ict_name;
-                        const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
+                        this.frmResReq.rr_id = row.res_id;
+                        this.ict_item_name = row.res_name;
+                        const option = this.ictOptions.find(option => option.value === row.res_itm_id);
                         if (option) {
                             this.frmResReq.rr_ict_item = option;
                         } else {
                             console.warn(`Option not found`);
                         }
 
-                        const option2 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
+                        const option2 = this.officeOptions.find(option => option.value === row.res_ofc_id);
                         if (option2) {
                             this.frmResReq.rr_office = option2;
                         } else {
                             console.warn(`Option not found`);
                         }
 
-                        const option3 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
+                        const option3 = this.allotmentOptions.find(option => option.value === row.res_aclass);
                         if (option3) {
-                            this.frmResReq.rr_allot_class = option3;
+                            console.log("🚀 ~ res.data option3:", option3);
                         } else {
                             console.warn(`Option not found`);
                         }
@@ -1096,7 +1096,7 @@ export default {
                     res.data["units"].forEach((row) => {
                         this.ict_item_cost = row.dst_cost;
                         this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost)});
-                        this.year = row.dst_year;
+                        // this.year = row.dst_year;
                         this.totalCost += parseFloat(row.dst_cost);
                         this.ict_item_cost = row.dst_cost;
                     });
@@ -1107,6 +1107,32 @@ export default {
             .catch((error) => {
                 console.error('Error fetching IS data:', error);
             });
+        },
+        //Delete resource requirement
+        delResReq(){
+            Swal.fire({
+                    title: "Are you sure you want to delete this record?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        try {
+                            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                            const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
+                            this.closeModal();
+                            this.getResourceRequirements(this.rr_category);
+                            console.log('Item deleted:', response.data);
+                        } catch (error) {
+                            console.error('Error deleting item:', error);
+                        }
+                    }
+                });
         },
 
 

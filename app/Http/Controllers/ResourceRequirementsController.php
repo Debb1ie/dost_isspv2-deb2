@@ -318,4 +318,20 @@ class ResourceRequirementsController extends Controller
         $units = EquipmentDistributionModel::where('dst_ict_id',$id)->get();
         return response()->json(['item'=>$item, 'units'=>$units]);
      }
+     
+    //Delete resource requirement
+    public function destroyResourceReq(int $id){
+        try {
+
+            $resource = ResourceRequirementsModel::where('res_id', $id);
+            $resource->delete();
+
+            $units = EquipmentDistributionModel::where('dst_ict_id', $id);
+            $units->delete();
+            
+            return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
+        }
+    }
 }

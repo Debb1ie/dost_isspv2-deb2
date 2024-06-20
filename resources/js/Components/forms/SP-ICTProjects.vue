@@ -1471,7 +1471,7 @@ export default {
                     if (result.isConfirmed == true) {
                         try {
                             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                            const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
+                            const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
                             this.closeModal_add_rr();
                             this.getResourceRequirements(this.ict_proj_id);
                             console.log('Item deleted:', response.data);
