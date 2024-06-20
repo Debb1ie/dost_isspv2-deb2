@@ -108,62 +108,66 @@ class OrgStructureController extends Controller
             }
             // Proceed if the user is authenticated
             if (auth()->user()->usr_id) {
-                // Access request data
-                $data = $request->all();
-                // Save/Update human resource data
-                $humanResource = HumanResourceModel::updateOrCreate(
-                    ['ssp_id' => $data['ssp_id'], 'ssp_agn_id' => auth()->user()->usr_agn_id],
-                    [
-                        'ssp_agn_id' => auth()->user()->usr_agn_id,
-                        'ssp_date' => date('Y-m-d'),
-                        'ssp_prmnt_male' => $data['male_filled_up'],
-                        'ssp_prmnt_female' => $data['female_filled_up'],
-                        'ssp_cos_male' => $data['male_contractual'],
-                        'ssp_cos_female' => $data['female_contractual'],
-                        'ssp_nprmnt_male' => $data['male_non_permanent'],
-                        'ssp_nprmnt_female' => $data['female_non_permanent'],
-                        'ssp_ict_situation' => $data['present_ict_situation'],
-                    ]
-                );
-                $ssp_id = $humanResource->ssp_id; 
-                //Save/update ISSP present ICT situation
-                if($this->cnt_record('tblissp_diagrams', 'ssp_id', $ssp_id) > 0){
-                    ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
-                    ->update([
-                        'ssp_ict_situation' => $data['present_ict_situation'],
-                    ]);
-                }else{
-                    ResourceOrganizationalStructure::create([
-                        'ssp_id' => $ssp_id,
-                        'ssp_ict_situation' => $data['present_ict_situation'],
-                        'ssp_isdiagram' => '',
-                        'ssp_ntwrklayout' => '',
-                        'ssp_ict_orgchart' => '',
-                        'ssp_ict_orgplcmnt' => '',
-                    ]);
-                }
-
-                // Save/update budget data
-                foreach ($request->budget as $ict_budget) {
-                    //print_r($ict_budget['budget_amount']);
-                    $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])->count();
-                    if($cnt_fnd > 0){
-                        CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
+                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                    // Access request data
+                    $data = $request->all();
+                    // Save/Update human resource data
+                    $humanResource = HumanResourceModel::updateOrCreate(
+                        ['ssp_id' => $data['ssp_id'], 'ssp_agn_id' => auth()->user()->usr_agn_id],
+                        [
+                            'ssp_agn_id' => auth()->user()->usr_agn_id,
+                            'ssp_date' => date('Y-m-d'),
+                            'ssp_prmnt_male' => $data['male_filled_up'],
+                            'ssp_prmnt_female' => $data['female_filled_up'],
+                            'ssp_cos_male' => $data['male_contractual'],
+                            'ssp_cos_female' => $data['female_contractual'],
+                            'ssp_nprmnt_male' => $data['male_non_permanent'],
+                            'ssp_nprmnt_female' => $data['female_non_permanent'],
+                            'ssp_ict_situation' => $data['present_ict_situation'],
+                        ]
+                    );
+                    $ssp_id = $humanResource->ssp_id; 
+                    //Save/update ISSP present ICT situation
+                    if($this->cnt_record('tblissp_diagrams', 'ssp_id', $ssp_id) > 0){
+                        ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
                         ->update([
-                            'fnd_source' => $ict_budget['budget_src_fund'],
-                            'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                            'ssp_ict_situation' => $data['present_ict_situation'],
                         ]);
                     }else{
-                        CurrentAnnualIctBudgetModel::create([
-                            'fnd_ssp_id' => $ssp_id,
-                            'fnd_time' => date('Y-m-d H:i:s'),
-                            'fnd_source' => $ict_budget['budget_src_fund'],
-                            'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                        ResourceOrganizationalStructure::create([
+                            'ssp_id' => $ssp_id,
+                            'ssp_ict_situation' => $data['present_ict_situation'],
+                            'ssp_isdiagram' => '',
+                            'ssp_ntwrklayout' => '',
+                            'ssp_ict_orgchart' => '',
+                            'ssp_ict_orgplcmnt' => '',
                         ]);
                     }
-                }
-            }
-            return response()->json(['status' => 'success', 'data' => null]);
+
+                    // Save/update budget data
+                    foreach ($request->budget as $ict_budget) {
+                        //print_r($ict_budget['budget_amount']);
+                        $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])->count();
+                        if($cnt_fnd > 0){
+                            CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
+                            ->update([
+                                'fnd_source' => $ict_budget['budget_src_fund'],
+                                'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                            ]);
+                        }else{
+                            CurrentAnnualIctBudgetModel::create([
+                                'fnd_ssp_id' => $ssp_id,
+                                'fnd_time' => date('Y-m-d H:i:s'),
+                                'fnd_source' => $ict_budget['budget_src_fund'],
+                                'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                            ]);
+                        }
+                    }
+                    return response()->json(['status' => 'success', 'data' => null]);
+                }else{
+                    return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
+                }   
+            } 
         }catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();
@@ -199,80 +203,82 @@ class OrgStructureController extends Controller
             }
             // Proceed if the user is authenticated
             if (auth()->user()->usr_id) {
-                //Access request data
-                $data = $request->all();
-                
-                if($data['ssp_id'] > 0){
-                    $ssp_id = $data['ssp_id']; 
-                }else{
-                    $humanResource = HumanResourceModel::create([
-                        'ssp_agn_id' => auth()->user()->usr_agn_id,
-                        'ssp_date' => date('Y-m-d'),
-                        'ssp_prmnt_male' => 0,
-                        'ssp_prmnt_female' => 0,
-                        'ssp_cos_male' => 0,
-                        'ssp_cos_female' => 0,
-                        'ssp_nprmnt_male' => 0,
-                        'ssp_nprmnt_female' => 0,
-                    ]);
-                    $ssp_id = $humanResource->ssp_id; 
-
-                    ResourceOrganizationalStructure::create([
-                        'ssp_id' => $ssp_id,
-                        'ssp_ict_situation' => '',
-                        'ssp_isdiagram' => '',
-                        'ssp_ntwrklayout' => '',
-                        'ssp_ict_orgchart' => '',
-                        'ssp_ict_orgplcmnt' => '',
-                    ]);
-                }
-                //Save / update MFO
-                $mfo_id = $data['mfo_id'];//must be actual ID
-                $mfo = DB::table('tblagency_mfos')->updateOrInsert(
-                    ['mfo_id' => $mfo_id],
-                    [
-                        'mfo_ssp_id' => $ssp_id,
-                        'mfo_desc' => $data['major_final_output']
-                    ]);
-
-                //Save / Update MFO Operations
-                $newOrUpdatedMfo = DB::table('tblagency_mfos')->where('mfo_ssp_id', $ssp_id)->where('mfo_desc', $data['major_final_output'])->first();
-                $newOrUpdatedMfoId = $newOrUpdatedMfo->mfo_id;
-                $mfo_ops_id = $data['ops_id'];;//must be actual ID
-                $mfo_ops = DB::table('tblagency_mfo_operations')->updateOrInsert(
-                    ['ops_id' => $mfo_ops_id],
-                    [
-                        'ops_mfo_id' => $newOrUpdatedMfoId,
-                        'ops_desc' => $data['critical_mngt']
-                    ]);
-
-                //Save MFO concerns (problem and intended ict use)
-                $newOrUpdatedMfoOps = DB::table('tblagency_mfo_operations')->where('ops_mfo_id', $newOrUpdatedMfoId)->where('ops_desc', $data['critical_mngt'])->first();
-                $newOrUpdatedMfoOpsId = $newOrUpdatedMfoOps->ops_id;
-                foreach ($request->ict_use as $ict_item) {
-                    //Save/ Update MFO Concerns
-                    $mfo_con_id = $ict_item['con_id'];//must be actual ID
-                    $mfo_con = DB::table('tblagency_mfo_concerns')->updateOrInsert(
-                        ['con_id' => $mfo_con_id],
-                        [
-                            'con_ops_id' => $newOrUpdatedMfoOpsId,
-                            'con_desc' => $ict_item['problem']
-                        ]);
+                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                    //Access request data
+                    $data = $request->all();
                     
-                    //Save / update MFO intended use of ICT
-                    $newOrUpdatedMfoCon = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $newOrUpdatedMfoOpsId)->where('con_desc', $ict_item['problem'])->first();
-                    $newOrUpdatedMfoConId = $newOrUpdatedMfoCon->con_id;
-                    $mfo_use = DB::table('tblagency_mfo_ict_uses')->updateOrInsert(
-                        ['use_con_id' => $newOrUpdatedMfoConId, 'use_time' => $ict_item['int_time']],
+                    if($data['ssp_id'] > 0){
+                        $ssp_id = $data['ssp_id']; 
+                    }else{
+                        $humanResource = HumanResourceModel::create([
+                            'ssp_agn_id' => auth()->user()->usr_agn_id,
+                            'ssp_date' => date('Y-m-d'),
+                            'ssp_prmnt_male' => 0,
+                            'ssp_prmnt_female' => 0,
+                            'ssp_cos_male' => 0,
+                            'ssp_cos_female' => 0,
+                            'ssp_nprmnt_male' => 0,
+                            'ssp_nprmnt_female' => 0,
+                        ]);
+                        $ssp_id = $humanResource->ssp_id; 
+
+                        ResourceOrganizationalStructure::create([
+                            'ssp_id' => $ssp_id,
+                            'ssp_ict_situation' => '',
+                            'ssp_isdiagram' => '',
+                            'ssp_ntwrklayout' => '',
+                            'ssp_ict_orgchart' => '',
+                            'ssp_ict_orgplcmnt' => '',
+                        ]);
+                    }
+                    //Save / update MFO
+                    $mfo_id = $data['mfo_id'];//must be actual ID
+                    $mfo = DB::table('tblagency_mfos')->updateOrInsert(
+                        ['mfo_id' => $mfo_id],
                         [
-                            'use_time' => $ict_item['int_time'] ?? date('Y-m-d H:i:s'),
-                            'use_desc' => $ict_item['intended']
-                        ]); 
+                            'mfo_ssp_id' => $ssp_id,
+                            'mfo_desc' => $data['major_final_output']
+                        ]);
+
+                    //Save / Update MFO Operations
+                    $newOrUpdatedMfo = DB::table('tblagency_mfos')->where('mfo_ssp_id', $ssp_id)->where('mfo_desc', $data['major_final_output'])->first();
+                    $newOrUpdatedMfoId = $newOrUpdatedMfo->mfo_id;
+                    $mfo_ops_id = $data['ops_id'];;//must be actual ID
+                    $mfo_ops = DB::table('tblagency_mfo_operations')->updateOrInsert(
+                        ['ops_id' => $mfo_ops_id],
+                        [
+                            'ops_mfo_id' => $newOrUpdatedMfoId,
+                            'ops_desc' => $data['critical_mngt']
+                        ]);
+
+                    //Save MFO concerns (problem and intended ict use)
+                    $newOrUpdatedMfoOps = DB::table('tblagency_mfo_operations')->where('ops_mfo_id', $newOrUpdatedMfoId)->where('ops_desc', $data['critical_mngt'])->first();
+                    $newOrUpdatedMfoOpsId = $newOrUpdatedMfoOps->ops_id;
+                    foreach ($request->ict_use as $ict_item) {
+                        //Save/ Update MFO Concerns
+                        $mfo_con_id = $ict_item['con_id'];//must be actual ID
+                        $mfo_con = DB::table('tblagency_mfo_concerns')->updateOrInsert(
+                            ['con_id' => $mfo_con_id],
+                            [
+                                'con_ops_id' => $newOrUpdatedMfoOpsId,
+                                'con_desc' => $ict_item['problem']
+                            ]);
+                        
+                        //Save / update MFO intended use of ICT
+                        $newOrUpdatedMfoCon = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $newOrUpdatedMfoOpsId)->where('con_desc', $ict_item['problem'])->first();
+                        $newOrUpdatedMfoConId = $newOrUpdatedMfoCon->con_id;
+                        $mfo_use = DB::table('tblagency_mfo_ict_uses')->updateOrInsert(
+                            ['use_con_id' => $newOrUpdatedMfoConId, 'use_time' => $ict_item['int_time']],
+                            [
+                                'use_time' => $ict_item['int_time'] ?? date('Y-m-d H:i:s'),
+                                'use_desc' => $ict_item['intended']
+                            ]); 
+                    }
+                    return response()->json(['status' => 'success', 'data' => null]);
+                }else{
+                    return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
                 }
             }
-            //Save Logs here
-
-            return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();

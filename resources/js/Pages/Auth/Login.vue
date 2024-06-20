@@ -82,7 +82,7 @@ const togglePasswordVisibility = () => {
                     <form novalidate @keyup.enter="submitForm">
                         <div class="text-2xl font-bold text-center">
                             <p class="mt-4 login-lbl">Sign In</p>
-                            <label class="mt-6 lbl_login ml-2 opacity-50">Enter your username and password to sign in.</label>
+                            <label class="mt-6 lbl_login ml-2 opacity-50">Enter your email address and password to sign in</label>
                         </div>
                         <div class="ml-2 mt-8 relative">
                             <InputLabel for="email" class="font-bold lbl_login" value="Email Address" />
@@ -144,13 +144,13 @@ const togglePasswordVisibility = () => {
                                         @change="$emit('update:checked', $event.target.checked)"
                                     />
                                     <span class="switch"></span>
-                                    <span class="text-base mt-1 ml-1">Remember me</span>
+                                    <span class="lbl_login mt-1 ml-1">Remember me</span>
                                 </label>
                                 <div class="text-right w-full mt-1">
                                     <Link
                                         v-if="canResetPassword"
                                         :href="route('password.request')"
-                                        class="underline text-base txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                        class="underline text-base txt-login lbl_login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                     >
                                         Forgot Password?
                                     </Link>

@@ -333,14 +333,23 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else if (response.data.status === 'invalid') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Non-existing affiliated Agency!',
+                        text: response.data.error,
+                    }).then(() => {
+                        this.closeModal();
+                    });
+                }else {
                     // Success case
                     Swal.fire({
                         icon: 'success',

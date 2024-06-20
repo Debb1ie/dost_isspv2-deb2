@@ -1014,56 +1014,65 @@ export default {
         this.frmModICT.ict_deliverables += '\n\u2022 ';
         },
         async saveICTProject() {
-        try {
-            const msg = this.editMode === false ? 'added' : 'updated';
-            const formData = new FormData();
-            for (const key in this.frmModICT) {
-                if(this.frmModICT[key]){
-                    formData.append(key, this.frmModICT[key]);  
-                } 
-            }
-            formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
-            formData.append('ict_project', this.ict_project);
-            const response = await axios.post('/store-ict-project', formData, {
-                headers: {
-                    "X-CSRF-TOKEN": this.getCSRFToken(),
+            try {
+                const msg = this.editMode === false ? 'added' : 'updated';
+                const formData = new FormData();
+                for (const key in this.frmModICT) {
+                    if(this.frmModICT[key]){
+                        formData.append(key, this.frmModICT[key]);  
+                    } 
                 }
-            });
-            //console.log(formData.toString());
-            if (response.data.status === 'validation') {
-                // Update errors object with validation errors
-                this.errors_ict = response.data.errors;
-            } else if (response.data.status === 'failed') {
-                // Handle other failure cases, if any
+                formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
+                formData.append('ict_project', this.ict_project);
+                const response = await axios.post('/store-ict-project', formData, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+                //console.log(formData.toString());
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors_ict = response.data.errors;
+                }else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                }else if (response.data.status === 'invalid') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Non-existing affiliated Agency!',
+                        text: response.data.error,
+                    }).then(() => {
+                        this.closeModal();
+                    });
+                }else {
+                    //ICT Project type
+                    const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: proj_type + ' ICT Project '+ msg +' successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        //Display to table ict projects
+                        this.getICTProjects();
+                        this.filteredDataProj = this.filterbyType;
+                        this.closeModal();
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
                 Swal.fire({
                     icon: 'error',
                     title: 'Oops...',
-                    text: response.data.error,
-                });
-            } else {
-                //ICT Project type
-                const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
-                // Success case
-                Swal.fire({
-                    icon: 'success',
-                    title: proj_type + ' ICT Project '+ msg +' successfully.',
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    //Display to table ict projects
-                    this.getICTProjects();
-                    this.filteredDataProj = this.filterbyType;
-                    this.closeModal();
-                });
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
             }
-        } catch (error) {
-            // Handle network errors or other unexpected errors
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.',
-                });
-            console.error('There was a problem with the fetch operation:', error);
-        }
         },
         //Get ICT PRojects List
         async getICTProjects() {

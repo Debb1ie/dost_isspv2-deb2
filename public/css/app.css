@@ -1111,9 +1111,6 @@ select {
 .row-span-1 {
   grid-row: span 1 / span 1;
 }
-.m-0 {
-  margin: 0px;
-}
 .m-1 {
   margin: 0.25rem;
 }
@@ -1165,6 +1162,10 @@ select {
   margin-top: 2.5rem;
   margin-bottom: 2.5rem;
 }
+.my-2 {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
 .my-3 {
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
@@ -1180,14 +1181,6 @@ select {
 .my-6 {
   margin-top: 1.5rem;
   margin-bottom: 1.5rem;
-}
-.my-8 {
-  margin-top: 2rem;
-  margin-bottom: 2rem;
-}
-.my-2 {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
 }
 .-mb-1 {
   margin-bottom: -0.25rem;
@@ -1315,6 +1308,9 @@ select {
 .mt-10 {
   margin-top: 2.5rem;
 }
+.mt-11 {
+  margin-top: 2.75rem;
+}
 .mt-12 {
   margin-top: 3rem;
 }
@@ -1350,9 +1346,6 @@ select {
 }
 .mt-9 {
   margin-top: 2.25rem;
-}
-.mt-11 {
-  margin-top: 2.75rem;
 }
 .block {
   display: block;
