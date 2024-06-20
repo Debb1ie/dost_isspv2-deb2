@@ -456,12 +456,26 @@
                                 </v-select>
                             <p v-if="errors.rr_classification" class="text-red-500 text-sm text-error">{{ errors.rr_classification[0] }}</p>
                     </div>
-                    <div class="mt-6 mx-5">
+                    <div v-if="frmResReq.rr_classification.value == 1" class="mt-6 mx-5">
+                        <span class="flex flex-row label-text mb-1">Name of Ongoing ICT Project</span>
+                                <v-select :options="classificationOptions" v-model="frmResReq.rr_ongoing_proj" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ongoing_proj" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')" placeholder="Select ICT Item">
+                                </v-select>
+                            <p v-if="errors.rr_ongoing_proj" class="text-red-500 text-sm text-error">{{ errors.rr_ongoing_proj[0] }}</p>
+                    </div>
+                    <div v-else-if="frmResReq.rr_classification.value  == 2" class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">Name of Information System / Sub-System</span>
                                 <v-select :options="classificationOptions" v-model="frmResReq.rr_system" class="my-1 block border-gray-400 w-full rounded-md" id="rr_system" 
                                     label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_system')" placeholder="Select ICT Item">
                                 </v-select>
                             <p v-if="errors.rr_system" class="text-red-500 text-sm text-error">{{ errors.rr_system[0] }}</p>
+                    </div>
+                    <div v-else-if="frmResReq.rr_classification.value  == 3" class="mt-6 mx-5">
+                        <span class="flex flex-row label-text mb-1">Name of Database</span>
+                                <v-select :options="classificationOptions" v-model="frmResReq.rr_database" class="my-1 block border-gray-400 w-full rounded-md" id="rr_database" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_database')" placeholder="Select ICT Item">
+                                </v-select>
+                            <p v-if="errors.rr_database" class="text-red-500 text-sm text-error">{{ errors.rr_database[0] }}</p>
                     </div>
                     <div class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">ICT Item</span>
@@ -487,50 +501,73 @@
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}</p>
                     </div>
                     <div class="mt-6 mx-5">
-                        <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed per Year</span>
-                        <p class="text-xs text-gray-500 mb-1">Specfiy the number of units to be deployed.</p>
-                        <div v-for="(item, index) in units" :key="index" class="mt-3">
-                            <div class="bg-white text-sm">
-                                <div class="flex gap-5 py-1">
-                                    <!-- proposed unit time -->
-                                    <input type="hidden" v-model="item.rr_time"/>
-                                    <!-- year  -->
-                                    <div class="flex-grow">
+                        <div class="flex space-x-4 mt-4">
+                            <div class="flex-1">
+                                <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed per Year</span>
+                                <p class="text-xs text-gray-500 mb-1">Specfiy the number of units to be deployed</p>
+                            </div>
+                            <div class="w-40 pl-14">
+                                Total: <span class="font-bold text-lg" style="color: #0B6687">{{ formatCurrency(totalCost) }}</span></div>
+                            </div>
+
+                        <div class="flex space-x-4 mt-4">
+                            <div class="flex-1">
                                         <span class="flex flex-row label-text mb-1">Year</span>
-                                        <div class="relative">
+                                    </div>
+                            <div class="flex-1">
+                                        <span class="flex flex-row label-text mb-1">Number of Units</span>
+                                    </div>
+                            <div class="flex-1">
+                                        <span class="flex flex-row label-text mb-1 pl-3">Cost</span>
+                                    </div>
+                            <div class="w-7"></div>
+                        </div>
+
+                        <div v-for="(item, index) in units" :key="index" class="mt-1">
+                            <div class="flex space-x-4">
+                                <div class="flex-1">
+                                    <div class="relative">
                                             <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                            <VueDatePicker text-input year-picker hide-input-icon class="mt-2 my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" ref="datepicker" 
+                                            <VueDatePicker text-input year-picker hide-input-icon class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" ref="datepicker" 
                                             :min-date="minDate"
                                             :max-date="maxDate"
-                                            v-model="item.rr_year">
+                                            v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                             <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
                                                 </template>
                                             </VueDatePicker>
-                                            
+                                            <p v-if="errors[`units.${index}.rr_prop_year`]" class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors[`units.${index}.rr_prop_year`][0] }}
+                                        </p>
                                         </div>
-                                        <!-- <p v-if="errors.rr_year" class="text-red-500 text-sm text-error">{{ errors.rr_year[0] }}</p> -->
-                                    </div>
-                                    <!-- unit -->
-                                    <div class="flex-grow">
-                                        <span class="flex flex-row label-text mb-1">Number of Units</span>
-                                        <TextInput v-model="item.rr_unit" @input="handleInput($event, item, `units.${index}.rr_unit`, 'rr_unit','frm')" 
+                                </div>
+                                <div class="flex-1">
+                                    <TextInput v-model="item.rr_prop_unit" @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit','frm')" 
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
                                             />
-                                        <p v-if="errors[`units.${index}.rr_unit`]" class="text-red-500 text-sm mt-1 text-error">
-                                            {{ errors[`units.${index}.rr_unit`][0] }}
-                                         </p>
-                                    </div>
-                                    <!-- Button add and minus -->
-                                    <div class="mt-4" v-if="index === 0">
-                                            <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
-                                            @click="addRowUnit(index)" />
-                                    </div>
-                                    <div class="mt-4" v-if="index > 0">
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl cursor-pointer" style="color: #0B6687"
-                                            @click="removeRow(index, item.prrr_unit_item,'units')" />
-                                    </div>
+                                        <p v-if="errors[`units.${index}.rr_prop_unit`]" class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors[`units.${index}.rr_prop_unit`][0] }}
+                                        </p>
+                                </div>
+                                <div class="flex-1">
+                                    <TextInput v-model="item.rr_prop_cost"
+                                            class="focus:outline-none focus:ring-0 border-0 border-gray-300 square-md shadow-none  bg-white w-full block rounded-md" 
+                                            placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `units.${index}.rr_prop_cost`, 'rr_prop_cost','frm')" readonly/>
+                                            <!-- @blur="formatAmount(item, 'rr_prop_cost')" -->
+                                        <p v-if="errors[`units.${index}.rr_prop_cost`]" class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors[`units.${index}.rr_prop_cost`][0] }} </p>
+                                </div>
+                                <div class="w-7 flex items-center justify-center h-auto">
+                                        <!-- Button add and minus -->
+                                        <div v-if="index === 0">
+                                                <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl cursor-pointer" style="color: #0B6687"
+                                                @click="addRowUnit(index)" />
+                                        </div>
+                                        <div v-if="index > 0">
+                                            <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl cursor-pointer" style="color: #0B6687"
+                                                @click="removeRowUnit(index)" />
+                                        </div>
                                 </div>
                             </div>
                         </div>
@@ -657,6 +694,7 @@ export default {
         this.fetchOfficeOptions();
         this.fetchIctOptions();
         this.getResourceRequirements(this.rr_category);
+        
     },
     methods: {
         
@@ -675,7 +713,7 @@ export default {
             if (value === 0) {
                 return '₱ 0.00';
             }
-            return '₱ ' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
         handleSelectChange: function(value, id) {
             if (typeof value === 'object' && value !== null) {
@@ -837,6 +875,9 @@ export default {
                 item[field] = formattedValue;
             }
         },
+        changeRRCategory(){
+            this.getResourceRequirements(this.rr_category);
+        },
         //Get ICT equipment cost
         async getItemCost(id){
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -981,9 +1022,11 @@ export default {
             .get("/get-resource-req/" +  cat_id)
             .then((res) => {
                 this.resources = res.data;
-                console.log(res.data);
                 if(res.data.length == 0){
                     this.res_years = 0;
+                    this.res_co_total = 0;
+                    this.res_mooe_total = 0;
+                    this.res_grand_total = 0;
                 }else{
                     Object.entries(res.data).forEach(([category, subCategories]) => {
                         Object.entries(subCategories).forEach(([subCategory, items]) => {
@@ -1010,6 +1053,56 @@ export default {
 
 
                 } 
+            })
+            .catch((error) => {
+                console.error('Error fetching IS data:', error);
+            });
+        },
+        async editResReq(id){
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            await axios
+            .get("/get-res-info/" + id)
+            .then((res) => {
+                console.log(res);return false;
+                    //display data
+                    res.data["item"].forEach((row) => {
+                        
+                        this.frmResReq.rr_id = row.ict_id;
+                        this.ict_item_name = row.ict_name;
+                        const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
+                        if (option) {
+                            this.frmResReq.rr_ict_item = option;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
+
+                        const option2 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
+                        if (option2) {
+                            this.frmResReq.rr_office = option2;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
+
+                        const option3 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
+                        if (option3) {
+                            this.frmResReq.rr_allot_class = option3;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
+                    });
+
+                    //display list of proposed units per year
+                    this.units.splice(0)
+                    res.data["units"].forEach((row) => {
+                        this.ict_item_cost = row.dst_cost;
+                        this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost)});
+                        this.year = row.dst_year;
+                        this.totalCost += parseFloat(row.dst_cost);
+                        this.ict_item_cost = row.dst_cost;
+                    });
+
+                    this.isOpen_add_op = true;
+                    this.editMode = true;
             })
             .catch((error) => {
                 console.error('Error fetching IS data:', error);

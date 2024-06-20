@@ -901,7 +901,8 @@ export default {
             if (value === 0) {
                 return '₱ 0.00';
             }
-            return '₱ ' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            
+            return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
         
         //ICT Projects functions

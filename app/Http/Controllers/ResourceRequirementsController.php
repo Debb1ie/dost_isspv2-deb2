@@ -311,4 +311,11 @@ class ResourceRequirementsController extends Controller
         return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
 
     }
+
+     //Get resource requirement info
+     public function getResourceInfo(int $id){
+        $item = ResourceRequirementsModel::where('res_id',$id)->get();
+        $units = EquipmentDistributionModel::where('dst_ict_id',$id)->get();
+        return response()->json(['item'=>$item, 'units'=>$units]);
+     }
 }
