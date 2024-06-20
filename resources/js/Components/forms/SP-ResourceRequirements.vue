@@ -451,29 +451,29 @@
                     <div class="border-b border-gray-400"></div>
                     <div class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">Classification</span>
-                                <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" class="my-1 block border-gray-400 w-full rounded-md" id="rr_classification" 
-                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_classification')" placeholder="Select ICT Item">
+                                <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" class="my-1 block border-gray-400 w-full rounded-md" id="rr_classif" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')" placeholder="Select Classification">
                                 </v-select>
-                            <p v-if="errors.rr_classification" class="text-red-500 text-sm text-error">{{ errors.rr_classification[0] }}</p>
+                            <p v-if="errors.rr_classif" class="text-red-500 text-sm text-error">{{ errors.rr_classif[0] }}</p>
                     </div>
-                    <div v-if="frmResReq.rr_classification.value == 1" class="mt-6 mx-5">
+                    <div v-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 1" class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">Name of Ongoing ICT Project</span>
-                                <v-select :options="classificationOptions" v-model="frmResReq.rr_ongoing_proj" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ongoing_proj" 
-                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')" placeholder="Select ICT Item">
+                                <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ongoing_proj" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')" placeholder="Select Ongoing ICT Project">
                                 </v-select>
                             <p v-if="errors.rr_ongoing_proj" class="text-red-500 text-sm text-error">{{ errors.rr_ongoing_proj[0] }}</p>
                     </div>
-                    <div v-else-if="frmResReq.rr_classification.value  == 2" class="mt-6 mx-5">
+                    <div v-else-if="frmResReq.rr_classification && frmResReq.rr_classification.value  == 2" class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">Name of Information System / Sub-System</span>
-                                <v-select :options="classificationOptions" v-model="frmResReq.rr_system" class="my-1 block border-gray-400 w-full rounded-md" id="rr_system" 
-                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_system')" placeholder="Select ICT Item">
+                                <v-select :options="infoSysOptions" v-model="frmResReq.rr_system" class="my-1 block border-gray-400 w-full rounded-md" id="rr_system" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_system')" placeholder="Select Operational Information System">
                                 </v-select>
                             <p v-if="errors.rr_system" class="text-red-500 text-sm text-error">{{ errors.rr_system[0] }}</p>
                     </div>
-                    <div v-else-if="frmResReq.rr_classification.value  == 3" class="mt-6 mx-5">
+                    <div v-else-if="frmResReq.rr_classification && frmResReq.rr_classification.value  == 3" class="mt-6 mx-5">
                         <span class="flex flex-row label-text mb-1">Name of Database</span>
-                                <v-select :options="classificationOptions" v-model="frmResReq.rr_database" class="my-1 block border-gray-400 w-full rounded-md" id="rr_database" 
-                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_database')" placeholder="Select ICT Item">
+                                <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database" class="my-1 block border-gray-400 w-full rounded-md" id="rr_database" 
+                                    label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_database')" placeholder="Select Operation Database">
                                 </v-select>
                             <p v-if="errors.rr_database" class="text-red-500 text-sm text-error">{{ errors.rr_database[0] }}</p>
                     </div>
@@ -641,11 +641,14 @@ export default {
 
             frmResReq: {
                 rr_id: 0,   
-                rr_ict_item: "",
-                rr_allot_class: "",
-                rr_office: "",
-                rr_classification: "",
-                rr_system: "",
+                rr_ict_item: null,
+                rr_allot_class: null,
+                rr_office: null,
+                rr_classification: null,
+                rr_ongoing_proj: null,
+                rr_system: null,
+                rr_database: null,
+                rr_system: null,
             },
 
             currentYear: new Date().getFullYear(),
@@ -664,6 +667,9 @@ export default {
             ict_item_cost: 0,
             officeOptions: [],
             ictOptions: [],
+            ongoingProjOptions: [],
+            infoSysOptions: [],
+            infoDbaseOptions: [],
             allotmentOptions: [
                                 {value: 1, label: 'Capital Outlay'},
                                 {value: 2, label: 'Maintenance and Other Operating Expenses'}
@@ -682,11 +688,7 @@ export default {
             isOpen_add_cc: false,
             editMode: false,
 
-            //allotment class select
-            allotmentOptions: [
-                {value: 0, label: 'Capital Outlay'},
-                {value: 1, label: 'Maintenance and Other Operating Expenses'}],
-                year: 0,
+            year: 0,
         };
     },
     mounted() {
@@ -694,6 +696,9 @@ export default {
         this.fetchOfficeOptions();
         this.fetchIctOptions();
         this.getResourceRequirements(this.rr_category);
+        this.fetchOngoingICTProjOptions();
+        this.fetchInfoSysOptions();
+        this.fetchDatabaseOptions();
         
     },
     methods: {
@@ -721,8 +726,6 @@ export default {
                 if(id == "rr_ict_item"){
                     this.ict_item_name = value.label;
                     this.getItemCost(value.value);
-                }else if(id == "pmf_type"){
-                    this.errors_pmf[id] = [''];
                 }
             }else{
                 this.errors[id] = ['This field is required.'];
@@ -786,10 +789,10 @@ export default {
         closeModal: function () {
             if(this.rr_category == 1){
                 this.isOpen_add_op = false;
-                this.getResourceRequirements(this.rr_category);
             }else{
                 this.isOpen_add_cc = false;
             }
+            this.getResourceRequirements(this.rr_category);
             this.editMode = false;
             this.currentYear = new Date().getFullYear();
             this.units.splice(0); // Clear existing data
@@ -797,6 +800,10 @@ export default {
             this.frmResReq.rr_ict_item = null;
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
+            this.frmResReq.rr_classification = null;
+            this.frmResReq.rr_ongoing_proj = null;
+            this.frmResReq.rr_system = null;
+            this.frmResReq.rr_database = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
             this.errors = [];
@@ -943,12 +950,47 @@ export default {
         },
         async fetchOfficeOptions() {
             try {
-                
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-agency-offices');
                 this.officeOptions = response.data.map(item => ({
                 value: item.ofc_id,
                 label: item.ofc_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        },
+        async fetchOngoingICTProjOptions(){
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/get-ict-projects');
+                this.ongoingProjOptions = response.data.map(item => ({
+                    value: item.prj_id,
+                    label: item.prj_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        },
+        async fetchInfoSysOptions(){
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/get-sel-is');
+                this.infoSysOptions = response.data.map(item => ({
+                    value: item.sys_id,
+                    label: item.sys_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        },
+        async fetchDatabaseOptions(){
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/get-sel-dbreq');
+                this.infoDbaseOptions = response.data.map(item => ({
+                    value: item.db_id,
+                    label: item.db_name,
                 }));
             } catch (error) {
                 console.error('Error fetching data:', error);
@@ -983,8 +1025,26 @@ export default {
                 formData.append('rr_office', this.frmResReq.rr_office.value);
             }
 
-            const response = await axios.post('/store-resource-req', formData);
+            if(this.frmResReq.rr_classification){
+                let classificationValue = this.frmResReq.rr_classification.value;
+                formData.append('rr_classif', this.frmResReq.rr_classification.value);
+
+                if(this.frmResReq.rr_ongoing_proj){
+                formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
+                }
+                if(this.frmResReq.rr_system){
+                    formData.append('rr_system', this.frmResReq.rr_system.value);
+                }
+                if(this.frmResReq.rr_database){
+                    formData.append('rr_database', this.frmResReq.rr_database.value);
+                }
+
+                let classif_rel = (classificationValue == 1) ? this.frmResReq.rr_ongoing_proj.value : ((classificationValue == 2) ? this.frmResReq.rr_system.value : this.frmResReq.rr_database.value)
+                formData.append('rr_classif_rel', classif_rel);
+            }
             
+            const response = await axios.post('/store-resource-req', formData);
+            console.log(response);
             if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 this.errors = response.data.errors;
@@ -1085,7 +1145,7 @@ export default {
 
                         const option3 = this.allotmentOptions.find(option => option.value === row.res_aclass);
                         if (option3) {
-                            console.log("🚀 ~ res.data option3:", option3);
+                            this.frmResReq.rr_allot_class = option3;
                         } else {
                             console.warn(`Option not found`);
                         }
@@ -1101,7 +1161,12 @@ export default {
                         this.ict_item_cost = row.dst_cost;
                     });
 
-                    this.isOpen_add_op = true;
+                    if(this.rr_category == 1){
+                        this.isOpen_add_op = true;
+                    }else{
+                        this.isOpen_add_cc = true;
+                    }
+                    
                     this.editMode = true;
             })
             .catch((error) => {
@@ -1133,6 +1198,9 @@ export default {
                         }
                     }
                 });
+        },
+        handleChangeClassification(){
+            alert(this.frmResReq.rr_classification.value);
         },
 
 

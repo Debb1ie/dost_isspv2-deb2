@@ -60,13 +60,19 @@ class ResourceRequirementsController extends Controller
         $messages = [
             'required' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
-            // 'units.*.rr_prop_cost.gt' => 'Cost must be greater than 0.',
+            'rr_ongoing_proj.required_if' => 'This field is required.',
+            'rr_system.required_if' => 'This field is required.',
+            'rr_database.required_if' => 'This field is required.',
         ];
         
         $validator = Validator::make($request->all(), [
             'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
+            'rr_classif' => 'required',
+            'rr_ongoing_proj' => 'required_if:rr_classif, 1',
+            'rr_system' => 'required_if:rr_classif, 2',
+            'rr_database' => 'required_if:rr_classif, 3',
             'units.*.rr_prop_unit' => 'required|gt:0',
             'units.*.rr_prop_cost' => 'required',
             'units.*.rr_prop_year' => 'required',
@@ -96,6 +102,8 @@ class ResourceRequirementsController extends Controller
                 'res_category' => $request->rr_proj_cat,
                 'res_agn_id' => auth()->user()->usr_agn_id,
                 'res_name' => $request->rr_item_name,
+                'res_classif' => $request->rr_classif,
+                'res_classif_related' => $request->rr_classif_rel,
             ]
         );
         // Find the record by its ID
