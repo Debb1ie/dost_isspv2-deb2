@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
+use App\Models\ISPStatusModel;
 use App\Http\Controllers\UserLogsController;
 use Carbon\Carbon;
 
@@ -98,6 +99,16 @@ class AgencyProfileController extends Controller
                             'agn_ict_orgchart' => '',
                         ]);
                     }
+                    //Save or update status of submission
+                    ISPStatusModel::create(
+                        [
+                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  'In-preparation',
+                            'sts_remarks' => '',
+                        ]
+                    );
+                    
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
@@ -170,6 +181,15 @@ class AgencyProfileController extends Controller
                             'agn_ict_orgchart' => '',
                         ]);
                     }
+                    //Save or update status of submission
+                    ISPStatusModel::create(
+                        [
+                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  'In-preparation',
+                            'sts_remarks' => '',
+                        ]
+                    );
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);

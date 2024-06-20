@@ -16,6 +16,7 @@ use App\Models\PMFModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ICTEquipmentServices;
 use App\Models\ProjectOvisModel;
+use App\Models\ISPStatusModel;
 
 class IctProjectController extends Controller
 { 
@@ -98,9 +99,18 @@ class IctProjectController extends Controller
                         ]
                     );
                 }
-
+                //Save or update status of submission
+                ISPStatusModel::create(
+                    [
+                        'sts_agn_id' => auth()->user()->usr_agn_id,
+                        'sts_time' => date('Y-m-d H:i:s'),
+                        'sts_stage' =>  'In-preparation',
+                        'sts_remarks' => '',
+                    ]
+                );
                 //Save Logs
                 $log->save_logs($action. $data['ict_proj_name']);
+
                 return response()->json(['status' => 'success', 'data' => null]);
             }else{
                 return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);

@@ -26,8 +26,7 @@ class DashboardController extends Controller
 
     public function updateStatus($status, UserLogsController $log){
         //Save or update status of submission
-        ISPStatusModel::updateOrCreate(
-            ['sts_agn_id' => auth()->user()->usr_agn_id],
+        ISPStatusModel::create(
             [
                 'sts_agn_id' => auth()->user()->usr_agn_id,
                 'sts_time' => date('Y-m-d H:i:s'),

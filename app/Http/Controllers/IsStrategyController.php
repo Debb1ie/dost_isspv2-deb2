@@ -9,6 +9,7 @@ use App\Models\ResourceOrganizationalStructure;
 use App\Models\DatabaseRequiredModel;
 use App\Models\ProposedISModel;
 use App\Models\AgencyProfileModel;
+use App\Models\ISPStatusModel;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
@@ -167,6 +168,15 @@ class IsStrategyController extends Controller
                         $prop_is->sys_rank = 0;
                         $prop_is->save();
                     }
+                    //Save or update status of submission
+                    ISPStatusModel::create(
+                        [
+                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  'In-preparation',
+                            'sts_remarks' => '',
+                        ]
+                    );
                     //Save Logs
                     $log->save_logs($action. $request->db_name);
 
@@ -237,6 +247,15 @@ class IsStrategyController extends Controller
                             'db_infosys' => $infosys_val,
                             'db_yr_start' => $request->db_sched_from,
                             'db_yr_end' => $request->db_sched_to,
+                        ]
+                    );
+                    //Save or update status of submission
+                    ISPStatusModel::create(
+                        [
+                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  'In-preparation',
+                            'sts_remarks' => '',
                         ]
                     );
                     //Save Logs
@@ -338,6 +357,15 @@ class IsStrategyController extends Controller
                             'ssp_ict_orgplcmnt' => '',
                         ]);
                     }
+                    //Save or update status of submission
+                    ISPStatusModel::create(
+                        [
+                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  'In-preparation',
+                            'sts_remarks' => '',
+                        ]
+                    );
                     //Save Logs
                     $log->save_logs('Updated IS Strategy Record with ID number:');
                     return response()->json(['status' => 'success', 'data' => null]);
