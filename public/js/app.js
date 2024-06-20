@@ -24637,19 +24637,19 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                   } else {
                     console.warn("Option not found");
                   }
-                  var option2 = _this19.officeOptions.find(function (option) {
-                    return option.value === row.ict_ofc_id;
+                  var option2 = _this19.allotmentOptions.find(function (option) {
+                    return option.value === row.ict_aclass;
                   });
                   if (option2) {
-                    _this19.frmResReq.rr_office = option2;
+                    _this19.frmResReq.rr_allot_class = option2;
                   } else {
                     console.warn("Option not found");
                   }
-                  var option3 = _this19.allotmentOptions.find(function (option) {
-                    return option.value === row.ict_aclass;
+                  var option3 = _this19.officeOptions.find(function (option) {
+                    return option.value === row.ict_ofc_id;
                   });
                   if (option3) {
-                    _this19.frmResReq.rr_allot_class = option3;
+                    _this19.frmResReq.rr_office = option3;
                   } else {
                     console.warn("Option not found");
                   }
@@ -26980,6 +26980,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
       this.frmResReq.rr_ongoing_proj = null;
       this.frmResReq.rr_system = null;
       this.frmResReq.rr_database = null;
+      this.frmResReq.rr_id = null;
       this.ict_item_cost = 0;
       this.totalCost = 0;
       this.errors = [];
@@ -27437,21 +27438,59 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                   } else {
                     console.warn("Option not found");
                   }
-                  var option2 = _this10.officeOptions.find(function (option) {
-                    return option.value === row.res_ofc_id;
+                  var option2 = _this10.allotmentOptions.find(function (option) {
+                    return option.value === row.res_aclass;
                   });
                   if (option2) {
-                    _this10.frmResReq.rr_office = option2;
+                    _this10.frmResReq.rr_allot_class = option2;
                   } else {
                     console.warn("Option not found");
                   }
-                  var option3 = _this10.allotmentOptions.find(function (option) {
-                    return option.value === row.res_aclass;
+                  var option3 = _this10.officeOptions.find(function (option) {
+                    return option.value === row.res_ofc_id;
                   });
                   if (option3) {
-                    _this10.frmResReq.rr_allot_class = option3;
+                    _this10.frmResReq.rr_office = option3;
                   } else {
                     console.warn("Option not found");
+                  }
+
+                  //cotinuing costs
+                  var option4 = _this10.classificationOptions.find(function (option) {
+                    return option.value === row.res_classif;
+                  });
+                  if (option4) {
+                    _this10.frmResReq.rr_classification = option4;
+                  } else {
+                    console.warn("Option not found");
+                  }
+                  if (row.res_classif == 1) {
+                    var option5 = _this10.ongoingProjOptions.find(function (option) {
+                      return option.value === row.res_classif_related;
+                    });
+                    if (option5) {
+                      _this10.frmResReq.rr_ongoing_proj = option5;
+                    } else {
+                      console.warn("Option not found");
+                    }
+                  } else if (row.res_classif == 2) {
+                    var _option = _this10.infoSysOptions.find(function (option) {
+                      return option.value === row.res_classif_related;
+                    });
+                    if (_option) {
+                      _this10.frmResReq.rr_system = _option;
+                    } else {
+                      console.warn("Option not found");
+                    }
+                  } else {
+                    var _option2 = _this10.infoDbaseOptions.find(function (option) {
+                      return option.value === row.res_classif_related;
+                    });
+                    if (_option2) {
+                      _this10.frmResReq.rr_database = _option2;
+                    } else {
+                      console.warn("Option not found");
+                    }
                   }
                 });
 
@@ -44968,7 +45007,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.removeRowUnit(index);
           }
         }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
-      }), 128 /* KEYED_FRAGMENT */)), _hoisted_165]), _hoisted_166, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_167, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }), 128 /* KEYED_FRAGMENT */)), _hoisted_165]), _hoisted_166, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_167, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base mr-2",
         onClick: _cache[47] || (_cache[47] = function ($event) {
           return $options.closeModal();
@@ -44978,7 +45017,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
         }),
         _: 1 /* STABLE */
-      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
         type: "button",
         "class": "bg-sidebar text-base",
         onClick: $options.saveResourceRequirements
@@ -44988,9 +45027,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         }),
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_168, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
-        "class": "border-del text-base",
+        "class": "border-btn text-base",
         onClick: _cache[48] || (_cache[48] = function ($event) {
-          return _ctx.delRecord('ict_proj');
+          return $options.delResReq();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {

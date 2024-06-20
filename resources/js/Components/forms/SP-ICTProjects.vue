@@ -1696,19 +1696,20 @@ export default {
                             console.warn(`Option not found`);
                         }
 
-                        const option2 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
+                        const option2 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
                         if (option2) {
-                            this.frmResReq.rr_office = option2;
+                            this.frmResReq.rr_allot_class = option2;
                         } else {
                             console.warn(`Option not found`);
                         }
 
-                        const option3 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
+                        const option3 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
                         if (option3) {
-                            this.frmResReq.rr_allot_class = option3;
+                            this.frmResReq.rr_office = option3;
                         } else {
                             console.warn(`Option not found`);
                         }
+
                     });
 
                     //display list of proposed units per year

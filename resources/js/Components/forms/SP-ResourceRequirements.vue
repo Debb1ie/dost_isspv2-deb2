@@ -576,16 +576,16 @@
                     <div class="border-b border-gray-400 mt-8"></div>
                     <!-- save and update button -->
                     <div class="mt-8 flex flex-row justify-end">
-                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel</SecondaryButton>
                         <div v-show="!editMode">
+                            <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel</SecondaryButton>
                             <PrimaryButton type="button" class="bg-sidebar text-base"
                                 @click="saveResourceRequirements" v-show="!editMode">
                                 Save
                             </PrimaryButton>
                         </div>
                         <div class="flex flex-row gap-1" v-show="editMode">
-                            <SecondaryButton class="border-del text-base"
-                                @click="delRecord('ict_proj')">
+                            <SecondaryButton class="border-btn text-base"
+                                @click="delResReq()">
                                 Delete
                             </SecondaryButton>
                             <PrimaryButton type="button" class="bg-sidebar text-base"
@@ -804,6 +804,7 @@ export default {
             this.frmResReq.rr_ongoing_proj = null;
             this.frmResReq.rr_system = null;
             this.frmResReq.rr_database = null;
+            this.frmResReq.rr_id = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
             this.errors = [];
@@ -1136,19 +1137,51 @@ export default {
                             console.warn(`Option not found`);
                         }
 
-                        const option2 = this.officeOptions.find(option => option.value === row.res_ofc_id);
+                        const option2 = this.allotmentOptions.find(option => option.value === row.res_aclass);
                         if (option2) {
-                            this.frmResReq.rr_office = option2;
+                            this.frmResReq.rr_allot_class = option2;
                         } else {
                             console.warn(`Option not found`);
                         }
 
-                        const option3 = this.allotmentOptions.find(option => option.value === row.res_aclass);
+                        const option3 = this.officeOptions.find(option => option.value === row.res_ofc_id);
                         if (option3) {
-                            this.frmResReq.rr_allot_class = option3;
+                            this.frmResReq.rr_office = option3;
                         } else {
                             console.warn(`Option not found`);
                         }
+
+                        //cotinuing costs
+                        const option4 = this.classificationOptions.find(option => option.value === row.res_classif);
+                        if (option4) {
+                            this.frmResReq.rr_classification = option4;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
+
+                        if (row.res_classif == 1){
+                            const option5 = this.ongoingProjOptions.find(option => option.value === row.res_classif_related);
+                            if (option5) {
+                                this.frmResReq.rr_ongoing_proj = option5;
+                            } else {
+                                console.warn(`Option not found`);
+                            }
+                        }else if (row.res_classif == 2){
+                            const option5 = this.infoSysOptions.find(option => option.value === row.res_classif_related);
+                            if (option5) {
+                                this.frmResReq.rr_system = option5;
+                            } else {
+                                console.warn(`Option not found`);
+                            }
+                        }else{
+                            const option5 = this.infoDbaseOptions.find(option => option.value === row.res_classif_related);
+                            if (option5) {
+                                this.frmResReq.rr_database = option5;
+                            } else {
+                                console.warn(`Option not found`);
+                            }
+                        }
+                            
                     });
 
                     //display list of proposed units per year
@@ -1166,7 +1199,7 @@ export default {
                     }else{
                         this.isOpen_add_cc = true;
                     }
-                    
+
                     this.editMode = true;
             })
             .catch((error) => {
