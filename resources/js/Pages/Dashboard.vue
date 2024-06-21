@@ -8,12 +8,12 @@
                     </b>
                 </label>
                 <div class="text-right w-full mt-6">
-                    <!-- ISSP Submission of Agency Focal Person -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 3" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('1')">
+                    <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 1" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
                         <span>Submit</span>
                     </button>
-                    <!-- ISSP Review/Approval of ISP Planner -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('3')">
+                    <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('4')">
                         <span>Approve</span>
                     </button>
                 </div>
@@ -60,7 +60,7 @@
                     </div>
                 </div>
             </div>
-            <div class="mx-5">
+            <div class="mx-5" v-if="this.$page.props.auth.user.usr_level == 1">
                 <div class="my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
@@ -176,7 +176,7 @@ export default {
                 }]
             },
             totalICTProjectsChartData: {
-                labels: ['IP', 'GIA', 'CA'],
+                labels: ['GAA', 'GIA', 'CA'],
                 datasets: [{
                     label: 'ICT Projects',
                     data: [],
@@ -266,7 +266,7 @@ export default {
                 .then(response => {
                     const ICTProjectsData = response.data;
                     this.totalICTProjectsChartData.datasets[0].data = [
-                        ICTProjectsData.ip,
+                        ICTProjectsData.gaa,
                         ICTProjectsData.gia,
                         ICTProjectsData.ca
                     ];
