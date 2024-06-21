@@ -24242,11 +24242,25 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
           break;
         } else {
           if (i != index && this.units[i].rr_prop_year < value) {
-            this.errors_rr["units.".concat(index, ".rr_prop_year")] = ['Selected Year must be earlier.'];
+            this.errors_rr["units.".concat(index, ".rr_prop_year")] = ['Selected Year must be earlier than end year.'];
           } else {
             this.errors_rr["units.".concat(index, ".rr_prop_year")] = [''];
           }
         }
+      }
+
+      //clear error for selected year that is later than end year
+      if (this.units.length - 1 == index) {
+        for (var _i = 0; _i < this.units.length; _i++) {
+          if (this.units[_i].rr_prop_year < value) {
+            this.errors_rr["units.".concat(_i, ".rr_prop_year")] = [''];
+          }
+        }
+      }
+
+      //validate if selected year is earlier than previous year
+      if (this.units[index - 1].rr_prop_year > value) {
+        this.errors_rr["units.".concat(index, ".rr_prop_year")] = ['Selected Year must be later than previous year.'];
       }
 
       //Calculate total cost 
@@ -24255,14 +24269,14 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         var percentagePerYear = 0.2;
         var initialCost = this.units[0].rr_prop_cost;
         var cost = parseFloat(initialCost.replace(/[₱,]/g, ''));
-        for (var _i = 0; _i < yearDiff; _i++) {
+        for (var _i2 = 0; _i2 < yearDiff; _i2++) {
           cost = cost + cost * percentagePerYear;
         }
         this.ict_item_cost = parseFloat(cost);
         this.units[index].rr_prop_cost = this.formatCurrency(cost);
         var total = 0;
-        for (var _i2 = 0; _i2 < this.units.length; _i2++) {
-          var unitCost = this.units[_i2].rr_prop_cost;
+        for (var _i3 = 0; _i3 < this.units.length; _i3++) {
+          var unitCost = this.units[_i3].rr_prop_cost;
           total = total + parseFloat(unitCost.replace(/[₱,]/g, ''));
         }
         this.totalCost = total;
@@ -27002,7 +27016,6 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
 
       //display validations
       for (var i = 0; i < this.units.length; i++) {
-        console.log(this.units[i].rr_prop_year, value);
         if (i != index && this.units[i].rr_prop_year == value) {
           this.errors["units.".concat(index, ".rr_prop_year")] = ['Selected Year already exists.'];
           break;

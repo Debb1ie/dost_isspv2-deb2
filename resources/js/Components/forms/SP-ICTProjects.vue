@@ -1385,19 +1385,32 @@ export default {
 
             const value = this.units[index].rr_prop_year;
 
-            //display validations
-            for (let i = 0; i < this.units.length; i++) {
+           //display validations
+           for (let i = 0; i < this.units.length; i++) {
                 if (i != index && this.units[i].rr_prop_year == value){
                     this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year already exists.'];
                     break;
-                }    
-                else{
+                } else{
                     if (i != index && this.units[i].rr_prop_year < value){
-                        this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier.'];
+                        this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier than end year.'];
                     } else{
                         this.errors_rr[`units.${index}.rr_prop_year`] = [''];
                     }
                 }
+            }
+
+            //clear error for selected year that is later than end year
+            if((this.units.length - 1) == index){
+                for (let i = 0; i < this.units.length; i++) {
+                    if (this.units[i].rr_prop_year < value){
+                        this.errors_rr[`units.${i}.rr_prop_year`] = [''];
+                    } 
+                }
+            }
+            
+            //validate if selected year is earlier than previous year
+            if(this.units[index - 1].rr_prop_year > value){
+                this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be later than previous year.']
             }
 
             //Calculate total cost 

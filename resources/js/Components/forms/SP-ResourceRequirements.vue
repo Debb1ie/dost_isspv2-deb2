@@ -804,7 +804,6 @@ export default {
             
             //display validations
             for (let i = 0; i < this.units.length; i++) {
-                console.log(this.units[i].rr_prop_year,value);
                 if (i != index && this.units[i].rr_prop_year == value){
                     this.errors[`units.${index}.rr_prop_year`] = ['Selected Year already exists.'];
                     break;
