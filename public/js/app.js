@@ -26867,9 +26867,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
 
     // If there's an initial value, set it to the file property
     if (this.existing_ict_org_struct_upload) {
-      console.log("🚀 ~ mounted ~ this.existing_ict_org_struct_upload:", this.existing_ict_org_struct_upload);
       this.file_existing_ictos = this.existing_ict_org_struct_upload;
-      console.log("🚀 ~ mounted ~ this.existing_ict_org_struct_upload:", this.file_existing_ictos);
     }
     if (this.proposed_ict_org_struct_upload) {
       this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
@@ -27086,33 +27084,37 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                 if (_this2.units.length > 0) {
                   var percentagePerYear = 0.2;
                   var cost = parseFloat(res.data);
-                  // let unitCosts = ref([]);
-                  // let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
-                  // let minDate = parseInt(this.minDate);
+                  var unitCosts = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]);
+                  var duration = parseInt(_this2.units[_this2.units.length - 1].rr_prop_year) - parseInt(_this2.units[0].rr_prop_year) + 1;
+                  var minDate = parseInt(_this2.units[0].rr_prop_year);
 
-                  //create complete list of year with 20% increment per year
-                  // for(let i = 0; i < duration; i++){
-                  //     const newItem = {year: minDate++, value: cost};
-                  //     unitCosts.value.push(newItem);
-                  //     cost = cost + (cost * percentagePerYear);
-                  // }
-
+                  // create complete list of year with 20% increment per year
+                  for (var i = 0; i < duration; i++) {
+                    var newItem = {
+                      year: minDate++,
+                      value: cost
+                    };
+                    unitCosts.value.push(newItem);
+                    cost = cost + cost * percentagePerYear;
+                  }
                   //display cost if input year matched in complete list
                   _this2.units.forEach(function (item1, index) {
-                    // const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
+                    var match = unitCosts.value.find(function (item2) {
+                      return item2.year === parseInt(item1.rr_prop_year);
+                    });
 
-                    _this2.units[index].rr_prop_cost = _this2.formatCurrency(cost);
-                    _this2.totalCost = _this2.totalCost + cost;
-                    _this2.ict_item_cost = cost;
-                    cost = cost + cost * percentagePerYear;
+                    // this.units[index].rr_prop_cost = this.formatCurrency(cost);
+                    //     this.totalCost = this.totalCost + cost;
+                    //     this.ict_item_cost = cost;
+                    //     cost = cost + (cost * percentagePerYear);
 
-                    // if (match) {
-                    //     this.units[index].rr_prop_cost = this.formatCurrency(match.value);
-                    //     this.totalCost = this.totalCost + match.value;
-                    //     this.ict_item_cost = match.value;
-                    // } else {
-                    //     console.log(`No match found for item: ${item1.rr_prop_year}`);
-                    // }
+                    if (match) {
+                      _this2.units[index].rr_prop_cost = _this2.formatCurrency(match.value);
+                      _this2.totalCost = _this2.totalCost + match.value;
+                      _this2.ict_item_cost = match.value;
+                    } else {
+                      console.log("No match found for item: ".concat(item1.rr_prop_year));
+                    }
                   });
                 } else {
                   _this2.ict_item_cost = res.data;
@@ -27338,7 +27340,6 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
               return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-resource-req', formData);
             case 13:
               response = _context7.sent;
-              console.log(response);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 _this8.errors = response.data.errors;
@@ -27359,10 +27360,10 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                   _this8.closeModal();
                 });
               }
-              _context7.next = 22;
+              _context7.next = 21;
               break;
-            case 18:
-              _context7.prev = 18;
+            case 17:
+              _context7.prev = 17;
               _context7.t0 = _context7["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -27371,11 +27372,11 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context7.t0);
-            case 22:
+            case 21:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[0, 18]]);
+        }, _callee7, null, [[0, 17]]);
       }))();
     },
     //Get resource requirements
@@ -27637,17 +27638,15 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
               formData.append('existing_ict_org_struct_upload', _this12.file_existing_ictos === undefined || _this12.file_existing_ictos === null || _this12.file_existing_ictos === '' ? '' : _this12.file_existing_ictos);
               formData.append('proposed_ict_org_struct_upload', _this12.file_proposed_ictos === undefined || _this12.file_proposed_ictos === null || _this12.file_proposed_ictos === '' ? '' : _this12.file_proposed_ictos);
               formData.append('placement_ict_org_struct_upload', _this12.file_placement_ictos === undefined || _this12.file_placement_ictos === null || _this12.file_placement_ictos === '' ? '' : _this12.file_placement_ictos);
-              console.log(formData.toString());
-              _context10.next = 10;
+              _context10.next = 9;
               return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-ict-structure', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   'X-CSRF-TOKEN': _this12.getCSRFToken()
                 }
               });
-            case 10:
+            case 9:
               response = _context10.sent;
-              console.log(response);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 _this12.errors = response.data.errors;
@@ -27668,10 +27667,10 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                   window.location.reload();
                 });
               }
-              _context10.next = 19;
+              _context10.next = 17;
               break;
-            case 15:
-              _context10.prev = 15;
+            case 13:
+              _context10.prev = 13;
               _context10.t0 = _context10["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -27680,11 +27679,11 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context10.t0);
-            case 19:
+            case 17:
             case "end":
               return _context10.stop();
           }
-        }, _callee10, null, [[0, 15]]);
+        }, _callee10, null, [[0, 13]]);
       }))();
     }
   }

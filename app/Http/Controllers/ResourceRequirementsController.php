@@ -33,11 +33,6 @@ class ResourceRequirementsController extends Controller
             'placement_ict_org_struct_upload' => 'required',
         ], $messages);
 
-//         |image|mimes:jpg,png,jpeg,gif,svg|max:10240
-// |image|mimes:jpg,png,jpeg,gif,svg|max:10240
-// |image|mimes:jpg,png,jpeg,gif,svg|max:10240
-
-        
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }

@@ -680,9 +680,7 @@ export default {
         
         // If there's an initial value, set it to the file property
         if (this.existing_ict_org_struct_upload) {
-            console.log("🚀 ~ mounted ~ this.existing_ict_org_struct_upload:", this.existing_ict_org_struct_upload);
             this.file_existing_ictos = this.existing_ict_org_struct_upload;
-            console.log("🚀 ~ mounted ~ this.existing_ict_org_struct_upload:", this.file_existing_ictos);
         }
         if (this.proposed_ict_org_struct_upload) {
             this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
@@ -888,34 +886,33 @@ export default {
                     
                     let percentagePerYear = 0.2;
                     let cost = parseFloat(res.data);
-                    // let unitCosts = ref([]);
-                    // let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
-                    // let minDate = parseInt(this.minDate);
+                    let unitCosts = ref([]);
+                    let duration = parseInt(this.units[this.units.length -1].rr_prop_year) - parseInt(this.units[0].rr_prop_year) + 1;
+                    let minDate = parseInt(this.units[0].rr_prop_year);
 
-                    //create complete list of year with 20% increment per year
-                    // for(let i = 0; i < duration; i++){
-                    //     const newItem = {year: minDate++, value: cost};
-                    //     unitCosts.value.push(newItem);
-                    //     cost = cost + (cost * percentagePerYear);
-                    // }
-               
+                    // create complete list of year with 20% increment per year
+                    for(let i = 0; i < duration; i++){
+                        const newItem = {year: minDate++, value: cost};
+                        unitCosts.value.push(newItem);
+                        cost = cost + (cost * percentagePerYear);
+                    }
                     //display cost if input year matched in complete list
                     this.units.forEach((item1,index) => {
-                        // const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
+                        const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
 
 
-                        this.units[index].rr_prop_cost = this.formatCurrency(cost);
-                            this.totalCost = this.totalCost + cost;
-                            this.ict_item_cost = cost;
-                            cost = cost + (cost * percentagePerYear);
+                        // this.units[index].rr_prop_cost = this.formatCurrency(cost);
+                        //     this.totalCost = this.totalCost + cost;
+                        //     this.ict_item_cost = cost;
+                        //     cost = cost + (cost * percentagePerYear);
 
-                        // if (match) {
-                        //     this.units[index].rr_prop_cost = this.formatCurrency(match.value);
-                        //     this.totalCost = this.totalCost + match.value;
-                        //     this.ict_item_cost = match.value;
-                        // } else {
-                        //     console.log(`No match found for item: ${item1.rr_prop_year}`);
-                        // }
+                        if (match) {
+                            this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                            this.totalCost = this.totalCost + match.value;
+                            this.ict_item_cost = match.value;
+                        } else {
+                            console.log(`No match found for item: ${item1.rr_prop_year}`);
+                        }
                     });
 
                 }else{
@@ -1036,7 +1033,7 @@ export default {
             }
             
             const response = await axios.post('/store-resource-req', formData);
-            console.log(response);
+            
             if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 this.errors = response.data.errors;
@@ -1286,7 +1283,7 @@ export default {
                 formData.append('existing_ict_org_struct_upload', this.file_existing_ictos === undefined || this.file_existing_ictos === null || this.file_existing_ictos === '' ? '' : this.file_existing_ictos);
                 formData.append('proposed_ict_org_struct_upload', this.file_proposed_ictos === undefined || this.file_proposed_ictos === null || this.file_proposed_ictos === '' ? '' : this.file_proposed_ictos);
                 formData.append('placement_ict_org_struct_upload', this.file_placement_ictos === undefined || this.file_placement_ictos === null || this.file_placement_ictos === '' ? '' : this.file_placement_ictos);
-console.log(formData.toString());
+
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
                         headers: {
@@ -1295,8 +1292,7 @@ console.log(formData.toString());
                         }
                     }
                 );
-
-                console.log(response);
+                
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
