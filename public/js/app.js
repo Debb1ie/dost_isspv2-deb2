@@ -27002,16 +27002,31 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
 
       //display validations
       for (var i = 0; i < this.units.length; i++) {
+        console.log(this.units[i].rr_prop_year, value);
         if (i != index && this.units[i].rr_prop_year == value) {
           this.errors["units.".concat(index, ".rr_prop_year")] = ['Selected Year already exists.'];
           break;
         } else {
           if (i != index && this.units[i].rr_prop_year < value) {
-            this.errors["units.".concat(index, ".rr_prop_year")] = ['Selected Year must be earlier.'];
+            this.errors["units.".concat(index, ".rr_prop_year")] = ['Selected Year must be earlier than end year.'];
           } else {
             this.errors["units.".concat(index, ".rr_prop_year")] = [''];
           }
         }
+      }
+
+      //clear error for selected year that is later than end year
+      if (this.units.length - 1 == index) {
+        for (var _i = 0; _i < this.units.length; _i++) {
+          if (this.units[_i].rr_prop_year < value) {
+            this.errors["units.".concat(_i, ".rr_prop_year")] = [''];
+          }
+        }
+      }
+
+      //validate if selected year is earlier than previous year
+      if (this.units[index - 1].rr_prop_year > value) {
+        this.errors["units.".concat(index, ".rr_prop_year")] = ['Selected Year must be later than previous year.'];
       }
 
       //Calculate total cost 
@@ -27020,14 +27035,14 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         var percentagePerYear = 0.2;
         var initialCost = this.units[0].rr_prop_cost;
         var cost = parseFloat(initialCost.replace(/[₱,]/g, ''));
-        for (var _i = 0; _i < yearDiff; _i++) {
+        for (var _i2 = 0; _i2 < yearDiff; _i2++) {
           cost = cost + cost * percentagePerYear;
         }
         this.ict_item_cost = parseFloat(cost);
         this.units[index].rr_prop_cost = this.formatCurrency(cost);
         var total = 0;
-        for (var _i2 = 0; _i2 < this.units.length; _i2++) {
-          var unitCost = this.units[_i2].rr_prop_cost;
+        for (var _i3 = 0; _i3 < this.units.length; _i3++) {
+          var unitCost = this.units[_i3].rr_prop_cost;
           total = total + parseFloat(unitCost.replace(/[₱,]/g, ''));
         }
         this.totalCost = total;
@@ -27335,11 +27350,14 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                 }
                 classif_rel = classificationValue == 1 ? _this8.frmResReq.rr_ongoing_proj.value : classificationValue == 2 ? _this8.frmResReq.rr_system.value : _this8.frmResReq.rr_database.value;
                 formData.append('rr_classif_rel', classif_rel);
+              } else {
+                formData.append('rr_classif', 0);
               }
               _context7.next = 13;
               return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-resource-req', formData);
             case 13:
               response = _context7.sent;
+              console.log(response);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 _this8.errors = response.data.errors;
@@ -27360,10 +27378,10 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                   _this8.closeModal();
                 });
               }
-              _context7.next = 21;
+              _context7.next = 22;
               break;
-            case 17:
-              _context7.prev = 17;
+            case 18:
+              _context7.prev = 18;
               _context7.t0 = _context7["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -27372,11 +27390,11 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context7.t0);
-            case 21:
+            case 22:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[0, 17]]);
+        }, _callee7, null, [[0, 18]]);
       }))();
     },
     //Get resource requirements

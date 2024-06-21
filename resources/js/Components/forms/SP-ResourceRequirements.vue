@@ -327,7 +327,7 @@
                                                 <VueDatePicker text-input year-picker hide-input-icon class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" ref="datepicker" 
                                                 :min-date="minDate"
                                                 :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)">
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                     <template #clear-icon="">
                                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
@@ -801,20 +801,34 @@ export default {
         handleDatePicker(index){
 
             const value = this.units[index].rr_prop_year;
-
+            
             //display validations
             for (let i = 0; i < this.units.length; i++) {
+                console.log(this.units[i].rr_prop_year,value);
                 if (i != index && this.units[i].rr_prop_year == value){
                     this.errors[`units.${index}.rr_prop_year`] = ['Selected Year already exists.'];
                     break;
-                }    
-                else{
+                } else{
                     if (i != index && this.units[i].rr_prop_year < value){
-                        this.errors[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier.'];
+                        this.errors[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier than end year.'];
                     } else{
                         this.errors[`units.${index}.rr_prop_year`] = [''];
                     }
                 }
+            }
+
+            //clear error for selected year that is later than end year
+            if((this.units.length - 1) == index){
+                for (let i = 0; i < this.units.length; i++) {
+                    if (this.units[i].rr_prop_year < value){
+                        this.errors[`units.${i}.rr_prop_year`] = [''];
+                    } 
+                }
+            }
+            
+            //validate if selected year is earlier than previous year
+            if(this.units[index - 1].rr_prop_year > value){
+                this.errors[`units.${index}.rr_prop_year`] = ['Selected Year must be later than previous year.']
             }
 
             //Calculate total cost 
@@ -839,9 +853,6 @@ export default {
 
                 this.totalCost = total;
             }
-
-
-
         },
         // Validate input in proposed deployed units per year in add resource requirements
         handleInput(event, item, err, field, type) {
@@ -1030,10 +1041,12 @@ export default {
 
                 let classif_rel = (classificationValue == 1) ? this.frmResReq.rr_ongoing_proj.value : ((classificationValue == 2) ? this.frmResReq.rr_system.value : this.frmResReq.rr_database.value)
                 formData.append('rr_classif_rel', classif_rel);
+            }else{
+                formData.append('rr_classif', 0);
             }
             
             const response = await axios.post('/store-resource-req', formData);
-            
+            console.log(response);
             if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 this.errors = response.data.errors;
