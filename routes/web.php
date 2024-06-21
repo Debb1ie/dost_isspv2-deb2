@@ -119,9 +119,10 @@ Route::middleware([
         Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
         
         //Manage Resource Requirements
-        Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
-        Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
-        Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
+        // Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
+        // Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
+        Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
+        Route::post('/store-ict-structure', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         
         //Office Productivity, Continuing Costs
         Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
@@ -129,7 +130,7 @@ Route::middleware([
         Route::get('/get-res-req-total/{id}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
-        
+       
 
         // Manage Infrastructure Inventory
 

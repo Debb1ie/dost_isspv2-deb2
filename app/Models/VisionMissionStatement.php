@@ -9,7 +9,7 @@ class VisionMissionStatement extends Model
 {
     use HasFactory;
     protected $table = 'tbldost_agency_profiles';
-    //protected $primaryKey = 'org_id';
+    protected $primaryKey = 'agn_id';
     protected $fillable = [
         'agn_id',
         'agn_mndt_legal',

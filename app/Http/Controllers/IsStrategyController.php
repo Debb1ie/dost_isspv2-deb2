@@ -276,6 +276,7 @@ class IsStrategyController extends Controller
                         $data['file_is_interface_chart'] = "";
                     }
                 }
+                
                 //Network layout chart
                 if ($request->hasFile('proposed_ntwrk_layout_chart')) {
                     $originalFile2 = $request->file('proposed_ntwrk_layout_chart');

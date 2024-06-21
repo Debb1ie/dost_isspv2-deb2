@@ -12,6 +12,7 @@ use App\Models\ProposedISModel;
 use App\Models\DatabaseRequiredModel;
 use App\Models\ResourceRequirementsModel;
 use App\Models\EquipmentDistributionModel;
+use App\Models\VisionMissionStatement;
 
 class ResourceRequirementsController extends Controller
 {
@@ -25,29 +26,79 @@ class ResourceRequirementsController extends Controller
         $messages = [
             'required' => 'This field is required.',
         ];
-        Validator::make($request->all(), [
-            'ssp_ntwrklayout' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ssp_ict_orgchart' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ssp_ict_orgplcmnt' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ssp_isdiagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ssp_mssn_critical' => 'required',
-            'ssp_ofc_automation' => 'required',
-            'ssp_web_presence' => 'required',
-        ], $messages)->validate();
+        
+        $validator = Validator::make($request->all(), [
+            'existing_ict_org_struct_upload' => 'required',
+            'proposed_ict_org_struct_upload' => 'required',
+            'placement_ict_org_struct_upload' => 'required',
+        ], $messages);
 
-        if (auth()->id()) {
-            $user = new ResourceOrganizationalStructure();
-            $user->ssp_agn_id = auth()->user()->usr_agn_id;
-            $user->ssp_ntwrklayout = $request->ssp_ntwrklayout;
-            $user->ssp_ict_orgchart = $request->ssp_ict_orgchart;
-            $user->ssp_ict_orgplcmnt = $request->ssp_ict_orgplcmnt;
-            $user->ssp_isdiagram = $request->ssp_isdiagram;
-            $user->ssp_mssn_critical = $request->ssp_mssn_critical;
-            $user->ssp_ofc_automation = $request->ssp_ofc_automation;
-            $user->ssp_web_presence = $request->ssp_web_presence;            
-            $user->save();
-            return redirect('/part-two')->with('message', 'Successfully added.');
+//         |image|mimes:jpg,png,jpeg,gif,svg|max:10240
+// |image|mimes:jpg,png,jpeg,gif,svg|max:10240
+// |image|mimes:jpg,png,jpeg,gif,svg|max:10240
+
+        
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
+
+        $data = $request->all();
+
+        //Existing ICT Org Struct
+        if ($request->hasFile('existing_ict_org_struct_upload')) {
+            $originalFile1 = $request->file('existing_ict_org_struct_upload');
+            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $data['existing_ict_org_struct_upload'] = $modifiedFilename1;
+        } else {
+            if($data['existing_ict_org_struct_upload'] != ''){
+                $data['existing_ict_org_struct_upload'] = $data['existing_ict_org_struct_upload'];
+            }else{
+                $data['existing_ict_org_struct_upload'] = "";
+            }
+        }
+
+        VisionMissionStatement::updateOrCreate(
+            ['agn_id' => auth()->user()->usr_agn_id],
+            [
+                'agn_id' => auth()->user()->usr_agn_id,
+                'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
+            ]
+        );
+
+        //Proposed ICT Org Struct
+        if ($request->hasFile('proposed_ict_org_struct_upload')) {
+            $originalFile1 = $request->file('proposed_ict_org_struct_upload');
+            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $data['proposed_ict_org_struct_upload'] = $modifiedFilename1;
+        } else {
+            if($data['proposed_ict_org_struct_upload'] != ''){
+                $data['proposed_ict_org_struct_upload'] = $data['proposed_ict_org_struct_upload'];
+            }else{
+                $data['proposed_ict_org_struct_upload'] = "";
+            }
+        }
+        //Placement ICT Org Struct
+        if ($request->hasFile('placement_ict_org_struct_upload')) {
+            $originalFile1 = $request->file('placement_ict_org_struct_upload');
+            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $data['placement_ict_org_struct_upload'] = $modifiedFilename1;
+        } else {
+            if($data['placement_ict_org_struct_upload'] != ''){
+                $data['placement_ict_org_struct_upload'] = $data['placement_ict_org_struct_upload'];
+            }else{
+                $data['placement_ict_org_struct_upload'] = "";
+            }
+        }
+
+        ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            ->update([
+                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                'ssp_ict_orgplcmnt' => $data['proposed_ict_org_struct_upload'],
+            ]);
+
     }
 
     public function getResourceICTStruct()
