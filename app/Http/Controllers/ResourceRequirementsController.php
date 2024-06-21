@@ -162,7 +162,7 @@ class ResourceRequirementsController extends Controller
         $units = $request->units;
         foreach($units as $row){
             $unit = new EquipmentDistributionModel();
-            $unit->dst_ict_id = $lastInsertedId;
+            $unit->dst_res_id = $lastInsertedId;
             $unit->dst_year = $row['rr_prop_year'];
             $unit->dst_qty = $row['rr_prop_unit'];
             $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
@@ -194,7 +194,7 @@ class ResourceRequirementsController extends Controller
     public function getResourceRequirements(int $id){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
-        ->join('tblresource_requirements', 'dst_ict_id', '=', 'res_id')
+        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
         ->where('res_category', $id)
         ->first();
 
@@ -297,7 +297,7 @@ class ResourceRequirementsController extends Controller
     public function getYears(int $catID, int $resourceID){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
-        ->join('tblresource_requirements', 'dst_ict_id', '=', 'res_id')
+        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
         ->where('res_category', $catID)
         ->first();
 
@@ -305,7 +305,7 @@ class ResourceRequirementsController extends Controller
         $endYear = $duration->end;
 
         // Fetch data from database for the specified range of years
-        $data = EquipmentDistributionModel::where('dst_ict_id', $resourceID)->whereBetween('dst_year', [$startYear, $endYear])
+        $data = EquipmentDistributionModel::where('dst_res_id', $resourceID)->whereBetween('dst_year', [$startYear, $endYear])
         ->orderBy('dst_year')
         ->get();
 
@@ -342,7 +342,7 @@ class ResourceRequirementsController extends Controller
 
         //get project duration
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
-        ->join('tblresource_requirements', 'dst_ict_id', '=', 'res_id')
+        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
         ->where('res_category', $catID)
         ->first();
 
@@ -351,8 +351,8 @@ class ResourceRequirementsController extends Controller
 
         $years = range($startYear, $endYear);
   
-        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
-        ->join('tblresource_requirements', 'dst_ict_id','=','res_id')
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        ->join('tblresource_requirements', 'dst_res_id','=','res_id')
         ->where('res_category', $catID)
         ->where('res_aclass', 1)
         ->whereBetween('dst_year', [$startYear, $endYear])
@@ -369,8 +369,8 @@ class ResourceRequirementsController extends Controller
             ];
         });
         
-        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
-        ->join('tblresource_requirements', 'dst_ict_id','=','res_id')
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        ->join('tblresource_requirements', 'dst_res_id','=','res_id')
         ->where('res_category', $catID)
         ->where('res_aclass', 2)
         ->whereBetween('dst_year', [$startYear, $endYear])
@@ -387,8 +387,8 @@ class ResourceRequirementsController extends Controller
             ];
         });
 
-        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
-        ->leftJoin('tblresource_requirements', 'dst_ict_id','=','res_id')
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        ->leftJoin('tblresource_requirements', 'dst_res_id','=','res_id')
         ->where('res_category', $catID)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
@@ -412,7 +412,7 @@ class ResourceRequirementsController extends Controller
      //Get resource requirement info
      public function getResourceInfo(int $id){
         $item = ResourceRequirementsModel::where('res_id',$id)->get();
-        $units = EquipmentDistributionModel::where('dst_ict_id',$id)->get();
+        $units = EquipmentDistributionModel::where('dst_res_id',$id)->get();
         return response()->json(['item'=>$item, 'units'=>$units]);
      }
      
@@ -423,7 +423,7 @@ class ResourceRequirementsController extends Controller
             $resource = ResourceRequirementsModel::where('res_id', $id);
             $resource->delete();
 
-            $units = EquipmentDistributionModel::where('dst_ict_id', $id);
+            $units = EquipmentDistributionModel::where('dst_res_id', $id);
             $units->delete();
             
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);

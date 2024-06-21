@@ -12,6 +12,7 @@ class EquipmentDistributionModel extends Model
     protected $primaryKey = 'dst_ict_id';
     protected $fillable = [
         'dst_ict_id',
+        'dst_res_id',
         'dst_year',
         'dst_qty',
         'dst_cost',
