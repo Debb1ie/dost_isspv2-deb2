@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
+use App\Notifications\ResetPasswordNotification;
 
 class User extends Authenticatable
 {
@@ -72,4 +73,9 @@ class User extends Authenticatable
     protected $appends = [
         //'usr_photo',
     ];
+
+    // Sends the password reset notification
+    public function sendPasswordResetNotification($token) {
+        $this->notify(new ResetPasswordNotification($token, $this->usr_lname));
+    }
 }
