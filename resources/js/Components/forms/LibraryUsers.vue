@@ -494,6 +494,10 @@ export default {
                     });
                 } else {
                     // Success case
+                    if (this.frmModal.usr_id == 0) {
+                        // Send invitation email
+                        this.sendInvite();
+                    }
                     Swal.fire({
                         icon: 'success',
                         title: msg,
@@ -512,6 +516,19 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        //Send invite confirmation email
+        async sendInvite() {
+            try {
+                const response = await axios.post('/send-invite-confirmation', {
+                    email: this.frmModal.usr_email,
+                    form: this.frmModal,
+                    url: route('login')
+                });
+                this.message = response.data.message;
+            } catch (error) {
+                this.message = error.response ? error.response.data.message : 'An error occurred';
             }
         },
         //Delete record for User Account

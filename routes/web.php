@@ -167,6 +167,7 @@ Route::middleware([
         Route::get('/get-agency-offices/{agencyID}', [UserAccountController::class, "getOffices"]);
         Route::post('/store-user', [UserAccountController::class, "saveUser"]);
         Route::delete('/del-user/{id}', [UserAccountController::class, "deleteUser"]);
+        Route::post('/send-invite-confirmation', [UserAccountController::class, 'sendInviteConfirmation']);
         
         // Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
         // Route::post('/store-offices', [LibraryController::class, "storeOffices"]);
