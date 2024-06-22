@@ -15,11 +15,16 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function dashboardPage()
     {
+        $user = Auth::user();
+        if ($user->created_at == $user->updated_at){
+            return Inertia::render('Auth/UpdatePassword'); 
+        }
         //return Inertia::render('Dashboard', ['userData' => $userData]); 
         return Inertia::render('Dashboard');
     }
