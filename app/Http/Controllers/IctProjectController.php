@@ -104,7 +104,7 @@ class IctProjectController extends Controller
                     [
                         'sts_agn_id' => auth()->user()->usr_agn_id,
                         'sts_time' => date('Y-m-d H:i:s'),
-                        'sts_stage' =>  'In-preparation',
+                        'sts_stage' =>  '1',
                         'sts_remarks' => '',
                     ]
                 );
@@ -378,7 +378,7 @@ class IctProjectController extends Controller
 
         $years = range($startYear, $endYear);
   
-        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 1)
@@ -396,7 +396,7 @@ class IctProjectController extends Controller
             ];
         });
         
-        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 2)
@@ -414,7 +414,7 @@ class IctProjectController extends Controller
             ];
         });
 
-        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty) as total')
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->whereBetween('dst_year', [$startYear, $endYear])

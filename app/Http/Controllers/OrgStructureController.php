@@ -168,7 +168,7 @@ class OrgStructureController extends Controller
                         [
                             'sts_agn_id' => auth()->user()->usr_agn_id,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  'In-preparation',
+                            'sts_stage' =>  '1',
                             'sts_remarks' => '',
                         ]
                     );
@@ -288,7 +288,7 @@ class OrgStructureController extends Controller
                         [
                             'sts_agn_id' => auth()->user()->usr_agn_id,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  'In-preparation',
+                            'sts_stage' =>  '1',
                             'sts_remarks' => '',
                         ]
                     );
