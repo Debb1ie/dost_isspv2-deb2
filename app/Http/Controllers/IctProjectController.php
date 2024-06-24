@@ -509,7 +509,7 @@ class IctProjectController extends Controller
 
             $log->save_logs('Updated Performance Measurement Framework Record with ID number: ' . $request->pmf_id);
         }else{
-            $log->save_logs('Added new Performance Measurement entry');
+            $log->save_logs('Added new Performance Measurement Framework entry');
         }
 
         $lastInsertedId = $post->msm_id;
@@ -576,7 +576,7 @@ class IctProjectController extends Controller
             $ovis = ProjectOvisModel::where('ovi_msm_id', $id);
             $ovis->delete();
 
-            $log->save_logs('Deleted a Performance Measurement entry');
+            $log->save_logs('Deleted a Performance Measurement Framework entry');
             
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {
