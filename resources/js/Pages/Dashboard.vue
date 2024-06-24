@@ -223,10 +223,11 @@ export default {
                 .then(response => {
                     const totalBudgetData = response.data;
                     this.totalBudgetChartData.datasets[0].data = [
-                        totalBudgetData.gia,
-                        totalBudgetData.gaa
+                        totalBudgetData.co,
+                        totalBudgetData.mooe,
+                        totalBudgetData.ps,
                     ];
-                    this.budgetTotal = totalBudgetData.budgetTotal;
+                    this.budgetTotal = totalBudgetData.totalAmount;
                 })
                 .catch(error => {
                     console.error('Error fetching total budget data:', error);

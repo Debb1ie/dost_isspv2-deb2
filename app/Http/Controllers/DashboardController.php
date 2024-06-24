@@ -13,6 +13,7 @@ use App\Models\AgencyProfileModel;
 use App\Models\LibraryOffices;
 use App\Models\ISPStatusModel;
 use App\Models\ICTEquipmentServices;
+use App\Models\ResourceRequirementsModel;
 use Illuminate\Http\Request;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\Validator;
@@ -23,7 +24,6 @@ class DashboardController extends Controller
     public function dashboardPage()
     {
         $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
-        //return Inertia::render('Dashboard', ['userData' => $userData]); 
         return Inertia::render('Dashboard', ['check_status' => $cnt_status]);
     }
 
@@ -49,18 +49,34 @@ class DashboardController extends Controller
         //SP302 and 401 ang basis
         //Display HR Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
-            ICTEquipmentServices::where('ict_aclass', 1)->sum;
+            //ICT Equipment Resources - SP302
+            $coAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 1)->sum('dst_cost');
+            $mooeAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 2)->sum('dst_cost');
+            $psAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 3)->sum('dst_cost');
+            //Resource Requirements - SP401
+            $coAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 1)->sum('dst_cost');
+            $mooeAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 2)->sum('dst_cost');
+            $psAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 3)->sum('dst_cost');
         }else{
-
+            //ICT Equipment Resources - SP302
+            $coAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 1)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            $mooeAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 2)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            $psAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 3)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            //Resource Requirements - SP401
+            $coAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 1)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            $mooeAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 2)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            $psAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 3)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
         }
-        $coAmount = fundingSourceModel::where('fnd_source', 'GIA')->sum('fnd_amount');
-        $mooeAmount = fundingSourceModel::where('fnd_source', 'GAA')->sum('fnd_amount');
+        //Total costs per account classification
+        $coAmount = $coAmount1 + $coAmount2;
+        $mooeAmount = $mooeAmount1 + $mooeAmount2;
+        $psAmount = $psAmount1 + $psAmount2;
 
         return response()->json([
             'co' => $coAmount,
             'mooe' => $mooeAmount,
             'ps' => $psAmount,
-            'totalAmount' => $co + $mooe + $ps,
+            'totalAmount' => $coAmount + $mooeAmount + $psAmount,
         ]);
     }
 

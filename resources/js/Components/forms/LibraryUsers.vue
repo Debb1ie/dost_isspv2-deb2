@@ -130,9 +130,10 @@
                                 </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="saveUserAccount">
-                                    Update
+                                    Save
                                 </PrimaryButton>
                             </div>
+
                         </div>
                     </form> 
                 </div>

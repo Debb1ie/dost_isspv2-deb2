@@ -197,21 +197,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveICTProject">
-                                    Save
-                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delRecord('ict_proj')">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveICTProject">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveICTProject">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form>
                 </div>  
@@ -476,21 +472,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveResourceRequirements" v-show="!editMode">
-                                    Save
-                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delResReq()">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveResourceRequirements">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveResourceRequirements">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form>
                 </div>  
@@ -708,21 +700,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="savePMF" v-show="!editMode">
-                                    Save
-                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delPMF()">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="savePMF">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="savePMF">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form>
                 </div>  
