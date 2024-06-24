@@ -12,6 +12,9 @@ use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\InviteConfirmation;
+use Illuminate\Support\Facades\Session;
 
 class UserAccountController extends Controller
 {
@@ -88,7 +91,7 @@ class UserAccountController extends Controller
                 $action = ($data['usr_id'] > 0) ? 'Updated Existing User Account: ' : 'Added New User Account: ';
                 $middle_initial = empty($data['usr_mname']) ? '' : (Str::endsWith($data['usr_mname'], '.') ? $data['usr_mname'] : $data['usr_mname'].'.');
                 //Save or update agency record
-                User::updateOrCreate(
+                $user = User::updateOrCreate(
                     ['usr_id' => $data['usr_id']],
                     [
                         'usr_fname' => $data['usr_fname'],
@@ -105,6 +108,13 @@ class UserAccountController extends Controller
                         'usr_active' => 1,
                     ]
                 );
+                // Conditionally set the password only if usr_id is 0
+                if ($data['usr_id'] == 0) {
+                    $systemGeneratedPassword = "Dost@" . rand(1000, 9999);
+                    Session::put('systemGeneratedPassword', $systemGeneratedPassword);
+                    $user->password = bcrypt($systemGeneratedPassword);
+                    $user->save();
+                }
                 //Update Agency Profile for ISP Planner or Agency Focal person
                 $agency = new AgencyProfileModel;
                 if($data['usr_level'] == 2){
@@ -161,4 +171,21 @@ class UserAccountController extends Controller
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
+
+    //Send invite notification to the created user
+    public function sendInviteConfirmation(Request $request) {
+        $email = $request->input('email');
+        $form = $request->input('form');
+        $url = $request->input('url');
+        $password = Session::get('systemGeneratedPassword') ?? '';
+        
+        try {
+            Mail::to($email)->send(new InviteConfirmation($form, $password, $url));
+            Session::forget('systemGeneratedPassword');
+
+            return response()->json(['message' => 'Invite confirmation sent successfully'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Failed to send invite confirmation: ' . $e->getMessage()], 500);
+        }
+    } 
 }

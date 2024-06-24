@@ -2,6 +2,7 @@
 import { Head, useForm, Link } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import Swal from "sweetalert2";
 
 defineProps({
     status: String,
@@ -12,7 +13,24 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('password.email'));
+    form.post(route('password.email'), {
+        onSuccess: (response) => {
+            form.post(route('login'));
+            Swal.fire({
+                title: "Successfully sent Reset Password link.",
+                text: "Please see your email for further instructions.",
+                icon: "success"
+            });
+        },
+        onError: (error) => {
+            Swal.fire({
+                title: 'The email you entered is non-existing or invalid. Please try again.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            console.error('Email sending failed:', error);
+        },
+    });
 };
 </script>
 

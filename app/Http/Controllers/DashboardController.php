@@ -18,11 +18,16 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function dashboardPage()
     {
+        $user = Auth::user();
+        if ($user->created_at == $user->updated_at){
+            return Inertia::render('Auth/UpdatePassword'); 
+        }
         $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
         return Inertia::render('Dashboard', ['check_status' => $cnt_status]);
     }
