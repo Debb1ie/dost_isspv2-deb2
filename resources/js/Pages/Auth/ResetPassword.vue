@@ -20,12 +20,12 @@ const form = useForm({
 const showPassword = ref(false);
 const showConfirmPassword = ref(false);
 
-const togglePasswordVisibility = () => {
-  showPassword.value = !showPassword.value;
-};
-
-const toggleConfirmPasswordVisibility = () => {
-  showConfirmPassword.value = !showConfirmPassword.value;
+const toggleVisibility = (type) => {
+  if (type === 'password') {
+    showPassword.value = !showPassword.value;
+  } else if (type === 'confirmPassword') {
+    showConfirmPassword.value = !showConfirmPassword.value;
+  } 
 };
 
 const submit = () => {
@@ -33,16 +33,14 @@ const submit = () => {
         onSuccess: (response) => {
             form.post(route('login'));
             Swal.fire({
-                title: 'Success!',
-                text: 'Your password has been updated.',
+                title: 'Your password has been succesfully reset.',
                 icon: 'success',
                 confirmButtonText: 'OK'
             });
         },
         onError: (error) => {
             Swal.fire({
-                title: 'Error!',
-                text: 'Password update failed.',
+                title: 'The email you entered is non-existing or the link has already expired.',
                 icon: 'error',
                 confirmButtonText: 'OK'
             });
@@ -114,7 +112,7 @@ const submit = () => {
                                     autocomplete="new-password"
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
-                                <span @click="togglePasswordVisibility" class="absolute inset-y-0 right-0 flex items-center pr-4">
+                                <span @click="toggleVisibility('password')" class="absolute inset-y-0 right-0 flex items-center pr-4">
                                     <font-awesome-icon v-if="showPassword" icon="fa-solid fa-eye-slash" color="#278FA6" />
                                     <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
                                 </span>
@@ -133,14 +131,14 @@ const submit = () => {
                                 <input
                                     id="password_confirmation"
                                     v-model="form.password_confirmation"
-                                    :type="showPassword ? 'text' : 'password'"
+                                    :type="showConfirmPassword ? 'text' : 'password'"
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
-                                <span @click="toggleConfirmPasswordVisibility" class="absolute inset-y-0 right-0 flex items-center pr-4">
-                                    <font-awesome-icon v-if="showPassword" icon="fa-solid fa-eye-slash" color="#278FA6" />
+                                <span @click="toggleVisibility('confirmPassword')" class="absolute inset-y-0 right-0 flex items-center pr-4">
+                                    <font-awesome-icon v-if="showConfirmPassword" icon="fa-solid fa-eye-slash" color="#278FA6" />
                                     <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
                                 </span>
                             </div>

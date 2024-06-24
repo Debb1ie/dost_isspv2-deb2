@@ -33,7 +33,7 @@ class InviteConfirmation extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'DOST ISSP - Registration Confirmation'
+            subject: 'DOST ISSP - User Invitation'
         );
     }
 

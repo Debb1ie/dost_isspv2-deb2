@@ -17,15 +17,14 @@ const submit = () => {
         onSuccess: (response) => {
             form.post(route('login'));
             Swal.fire({
-                title: "Email Sent!",
-                text: "Password reset link has been sent to your email.",
+                title: "Successfully sent Reset Password link.",
+                text: "Please see your email for further instructions.",
                 icon: "success"
             });
         },
         onError: (error) => {
             Swal.fire({
-                title: 'Error!',
-                text: 'There is an error in sending email.',
+                title: 'The email you entered is non-existing or invalid. Please try again.',
                 icon: 'error',
                 confirmButtonText: 'OK'
             });

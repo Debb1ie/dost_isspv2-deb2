@@ -33,8 +33,7 @@ const submit = () => {
     form.put(route('user-password.update'), {
         onSuccess: (response) => {
             Swal.fire({
-                title: 'Success!',
-                text: 'Your password has been updated.',
+                title: 'Password has been successfully updated.',
                 icon: 'success',
                 confirmButtonText: 'OK'
             });
@@ -157,7 +156,7 @@ const submit = () => {
                                 :class="{ 'opacity-25': form.processing }"
                                 :disabled="form.processing"
                             >
-                                Reset Password
+                                Update Password
                             </button>
                         </div>
                         <div class="mt-4 text-center">
