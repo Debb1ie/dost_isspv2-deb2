@@ -37,6 +37,8 @@ class ICTItemController extends Controller
             // Conditionally add the unique rule only if id is 0
             if ($request->itm_id == 0) {
                 $rules['itm_name'] .= '|unique:tblobject_items';
+            }else{
+                $rules['itm_name'] .= '|unique:tblobject_items,itm_name,' . $request->itm_id . ',itm_id';
             }
             $validator = Validator::make($request->all(), $rules, $messages);  
     

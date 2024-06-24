@@ -86,6 +86,16 @@ class UserAccountController extends Controller
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
+
+            //Check if there's already an existing User in a particular agency
+            $existingUser = User::where('usr_agn_id', $request->usr_agency)
+                    ->where('usr_level', $request->usr_level)
+                    ->where('usr_id', '!=', $request->usr_id)
+                    ->first();
+            if($existingUser){
+                return response()->json(['status' => 'isExisting', 'errors' => "There's already an existing User under this Agency. Please try again."]);
+            }
+
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
@@ -115,6 +125,10 @@ class UserAccountController extends Controller
                     $systemGeneratedPassword = "Dost@" . rand(1000, 9999);
                     Session::put('systemGeneratedPassword', $systemGeneratedPassword);
                     $user->password = bcrypt($systemGeneratedPassword);
+                    $user->save();
+
+                    //Set User is first Login to true
+                    $user->usr_firstLogin = 0;
                     $user->save();
                 }
                 //Update Agency Profile for ISP Planner or Agency Focal person
