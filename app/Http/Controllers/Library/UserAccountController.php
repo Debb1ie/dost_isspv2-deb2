@@ -70,6 +70,8 @@ class UserAccountController extends Controller
             // Conditionally add the unique rule only if id is 0
             if ($request->usr_id == 0) {
                 $commonRules['usr_email'] .= '|unique:tblusers,email';
+            }else{
+                $commonRules['usr_email'] .= '|unique:tblusers,email,' . $request->usr_id . ',usr_id';
             }
 
             // Additional rules for ict_project == 2
