@@ -197,21 +197,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveICTProject">
-                                    Save
-                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delRecord('ict_proj')">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveICTProject">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveICTProject">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form>
                 </div>  
@@ -267,9 +263,10 @@
                                                     <b>PROPOSED NUMBER OF UNITS</b>
                                                 </td>
                                             </tr>           
-                                            <tr  class="border mx-5 p-3 text-black text-center bg-container">
+                                            <tr  class="border mx-5 p-3 text-black text-center bg-sky-100">
+                                                <!-- bg-container -->
                                                 <td v-for="n in res_years" :key="n" scope="col"
-                                                    class="mx-5border-white text-black text-center border-r-2 border-b-2">
+                                                    class="mx-5 border-white text-black text-center border-r-2 border-b-2">
                                                     Year {{ n }}
                                                 </td>
                                             </tr>
@@ -281,7 +278,7 @@
                                                         No data to display.
                                                     </td>
                                                 </tr>
-                                            <template v-for="(subCategories, category) in resources" :key="category">
+                                                <template v-for="(subCategories, category) in resources" :key="category">
                                                 <!-- Row for Category -->
                                                 <tr>
                                                     <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category }}</td>
@@ -315,32 +312,32 @@
                                                     </template>
                                                 </template>
                                                 <!-- Display CO total     -->
-                                                <template v-if="res_co_total.length > 0">
-                                                    <tr>
+                                                <template v-if="coTotal > 0">
+                                                    <tr class="bg-sky-100">
                                                         <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total CO</td>
                                                         <td v-for="(row, index) in res_co_total" :key="index"
                                                                         class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{  formatCurrency(row.total) }}
+                                                                        {{  row.total === 0 ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
                                                 <!-- Display MOOE total     -->
-                                                <template v-if="res_mooe_total.length > 0">
-                                                    <tr>
+                                                <template v-if="mooeTotal > 0">
+                                                    <tr class="bg-sky-100">
                                                         <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total MOOE</td>
                                                         <td v-for="(row, index) in res_mooe_total" :key="index"
                                                                         class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{  formatCurrency(row.total) }}
+                                                                        {{  row.total === 0 ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
                                                 <!-- Display grand total     -->
                                                 <template v-if="res_grand_total.length > 0">
-                                                    <tr>
+                                                    <tr class="bg-sky-100">
                                                         <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">Total</td>
                                                         <td v-for="(row, index) in res_grand_total" :key="index"
                                                                         class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{  formatCurrency(row.total) }}
+                                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -476,21 +473,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveResourceRequirements" v-show="!editMode">
-                                    Save
-                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delResReq()">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveResourceRequirements">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveResourceRequirements">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form>
                 </div>  
@@ -708,21 +701,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="savePMF" v-show="!editMode">
-                                    Save
-                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delPMF()">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="savePMF">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="savePMF">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form>
                 </div>  
@@ -760,97 +749,99 @@ export default {
     },
     props: ["data", "errors", "title"],
     data() {
-    return {
-        ict_project: 1,
-        ict_project_name: "Internal ICT Projects",
-        ict_proj_name_rr: "",
-        ict_proj_name_pmf: "",
-        ict_proj_id: 0,
-
-        frmModICT: {
+        return {
+            ict_project: 1,
+            ict_project_name: "Internal ICT Projects",
+            ict_proj_name_rr: "",
+            ict_proj_name_pmf: "",
             ict_proj_id: 0,
-            ict_proj_name: "",
-            ict_yr_from: new Date().getFullYear(),
-            ict_yr_to: new Date().getFullYear(),
-            ict_objectives: "",
-            ict_deliverables: "",
-            ict_lead_agency: "",
-            ict_imp_agencies: [],
-        },
 
-        //Resource Requirements variables
-        frmResReq: {
-                rr_id: 0,   
-                rr_ict_item: "",
-                rr_allot_class: "",
-                rr_office: "",
+            frmModICT: {
+                ict_proj_id: 0,
+                ict_proj_name: "",
+                ict_yr_from: new Date().getFullYear(),
+                ict_yr_to: new Date().getFullYear(),
+                ict_objectives: "",
+                ict_deliverables: "",
+                ict_lead_agency: "",
+                ict_imp_agencies: [],
             },
-        resources: [],
-        res_years: 3,
-        resources_units: [],
-        res_co_total: [],
-        res_mooe_total: [],
-        res_grand_total: [],
-        ict_start_year: null,
-        ict_end_year: null,
-        year: null,
-        minDate: null,
-        maxDate: null,
-        ict_item_name: "",
-        ict_item_cost: 0,
-        officeOptions: [],
-        ictOptions: [],
-        allotmentOptions: [
-                            {value: 1, label: 'Capital Outlay'},
-                            {value: 2, label: 'Maintenance and Other Operating Expenses'}
-                        ],
-        units: reactive([{rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""}]),
-        totalCost: 0,
 
-        //Performance Measurement Frameworks variables
-        frmPMF: {
-            pmf_id: 0,   
-            pmf_type: "",
-            pmf_target: "",
-            pmf_methods: "",
-            pmf_resp_coll_data: "",
-        },
+            //Resource Requirements variables
+            frmResReq: {
+                    rr_id: 0,   
+                    rr_ict_item: "",
+                    rr_allot_class: "",
+                    rr_office: "",
+                },
+            resources: [],
+            res_years: 3,
+            resources_units: [],
+            res_co_total: [],
+            res_mooe_total: [],
+            res_grand_total: [],
+            ict_start_year: null,
+            ict_end_year: null,
+            year: null,
+            minDate: null,
+            maxDate: null,
+            ict_item_name: "",
+            ict_item_cost: 0,
+            officeOptions: [],
+            ictOptions: [],
+            allotmentOptions: [
+                                {value: 1, label: 'Capital Outlay'},
+                                {value: 2, label: 'Maintenance and Other Operating Expenses'}
+                            ],
+            units: reactive([{rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""}]),
+            totalCost: 0,
+            mooeTotal: 0,
+            coTotal: 0,
 
-        pmfs: [],
-        res_years: 3,
-        pmf_ovi: [],
-        hTypeOptions: [
-                            {value: 1, label: 'Intermediate Outcome'},
-                            {value: 2, label: 'Immediate Outcome'},
-                            {value: 3, label: 'Outputs'}
-                        ],
-        ovis: reactive([{pmf_indicator: "", pmf_base_data: "", pmf_targets: ""}]),
+            //Performance Measurement Frameworks variables
+            frmPMF: {
+                pmf_id: 0,   
+                pmf_type: "",
+                pmf_target: "",
+                pmf_methods: "",
+                pmf_resp_coll_data: "",
+            },
 
-
-        //Modal and validations
-        isOpen: false,
-        isOpen_rr: false,
-        isOpen_add_rr: false,
-        isOpen_pmf: false,
-        isOpen_add_pmf: false,
-        editMode: false,
-        isCrossAgency: false,
-        tableData: [],
-        editedIndex: -1,
-        searchQuery: "",
-        searchExpanded: false,
-        filteredDataProj: [],
-        filteredData: [],
-        errors_ict: {},
-        errors_rr: {},
-        errors_pmf: {},
-        agenciesArray: [],
-        sortBy: '', 
-        sortDir: 'asc', 
-        showNoRecord: false,
+            pmfs: [],
+            res_years: 3,
+            pmf_ovi: [],
+            hTypeOptions: [
+                                {value: 1, label: 'Intermediate Outcome'},
+                                {value: 2, label: 'Immediate Outcome'},
+                                {value: 3, label: 'Outputs'}
+                            ],
+            ovis: reactive([{pmf_indicator: "", pmf_base_data: "", pmf_targets: ""}]),
 
 
-    };
+            //Modal and validations
+            isOpen: false,
+            isOpen_rr: false,
+            isOpen_add_rr: false,
+            isOpen_pmf: false,
+            isOpen_add_pmf: false,
+            editMode: false,
+            isCrossAgency: false,
+            tableData: [],
+            editedIndex: -1,
+            searchQuery: "",
+            searchExpanded: false,
+            filteredDataProj: [],
+            filteredData: [],
+            errors_ict: {},
+            errors_rr: {},
+            errors_pmf: {},
+            agenciesArray: [],
+            sortBy: '', 
+            sortDir: 'asc', 
+            showNoRecord: false,
+
+
+        };
     },
     computed: {
     filteredDataComp() {
@@ -901,8 +892,10 @@ export default {
             if (value === 0) {
                 return '₱ 0.00';
             }
-            return '₱ ' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            
+            return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
+        
         //ICT Projects functions
         updateFilteredDataProj() {
             this.filteredDataProj = this.filteredDataComp;
@@ -1014,56 +1007,65 @@ export default {
         this.frmModICT.ict_deliverables += '\n\u2022 ';
         },
         async saveICTProject() {
-        try {
-            const msg = this.editMode === false ? 'added' : 'updated';
-            const formData = new FormData();
-            for (const key in this.frmModICT) {
-                if(this.frmModICT[key]){
-                    formData.append(key, this.frmModICT[key]);  
-                } 
-            }
-            formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
-            formData.append('ict_project', this.ict_project);
-            const response = await axios.post('/store-ict-project', formData, {
-                headers: {
-                    "X-CSRF-TOKEN": this.getCSRFToken(),
+            try {
+                const msg = this.editMode === false ? 'added' : 'updated';
+                const formData = new FormData();
+                for (const key in this.frmModICT) {
+                    if(this.frmModICT[key]){
+                        formData.append(key, this.frmModICT[key]);  
+                    } 
                 }
-            });
-            //console.log(formData.toString());
-            if (response.data.status === 'validation') {
-                // Update errors object with validation errors
-                this.errors_ict = response.data.errors;
-            } else if (response.data.status === 'failed') {
-                // Handle other failure cases, if any
+                formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
+                formData.append('ict_project', this.ict_project);
+                const response = await axios.post('/store-ict-project', formData, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+                //console.log(formData.toString());
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors_ict = response.data.errors;
+                }else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                }else if (response.data.status === 'invalid') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Non-existing affiliated Agency!',
+                        text: response.data.error,
+                    }).then(() => {
+                        this.closeModal();
+                    });
+                }else {
+                    //ICT Project type
+                    const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: proj_type + ' ICT Project '+ msg +' successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        //Display to table ict projects
+                        this.getICTProjects();
+                        this.filteredDataProj = this.filterbyType;
+                        this.closeModal();
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
                 Swal.fire({
                     icon: 'error',
                     title: 'Oops...',
-                    text: response.data.error,
-                });
-            } else {
-                //ICT Project type
-                const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
-                // Success case
-                Swal.fire({
-                    icon: 'success',
-                    title: proj_type + ' ICT Project '+ msg +' successfully.',
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    //Display to table ict projects
-                    this.getICTProjects();
-                    this.filteredDataProj = this.filterbyType;
-                    this.closeModal();
-                });
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
             }
-        } catch (error) {
-            // Handle network errors or other unexpected errors
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.',
-                });
-            console.error('There was a problem with the fetch operation:', error);
-        }
         },
         //Get ICT PRojects List
         async getICTProjects() {
@@ -1383,19 +1385,32 @@ export default {
 
             const value = this.units[index].rr_prop_year;
 
-            //display validations
-            for (let i = 0; i < this.units.length; i++) {
+           //display validations
+           for (let i = 0; i < this.units.length; i++) {
                 if (i != index && this.units[i].rr_prop_year == value){
                     this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year already exists.'];
                     break;
-                }    
-                else{
+                } else{
                     if (i != index && this.units[i].rr_prop_year < value){
-                        this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier.'];
+                        this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier than end year.'];
                     } else{
                         this.errors_rr[`units.${index}.rr_prop_year`] = [''];
                     }
                 }
+            }
+
+            //clear error for selected year that is later than end year
+            if((this.units.length - 1) == index){
+                for (let i = 0; i < this.units.length; i++) {
+                    if (this.units[i].rr_prop_year < value){
+                        this.errors_rr[`units.${i}.rr_prop_year`] = [''];
+                    } 
+                }
+            }
+            
+            //validate if selected year is earlier than previous year
+            if(this.units[index - 1].rr_prop_year > value){
+                this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be later than previous year.']
             }
 
             //Calculate total cost 
@@ -1469,7 +1484,7 @@ export default {
                     if (result.isConfirmed == true) {
                         try {
                             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                            const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
+                            const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
                             this.closeModal_add_rr();
                             this.getResourceRequirements(this.ict_proj_id);
                             console.log('Item deleted:', response.data);
@@ -1562,9 +1577,9 @@ export default {
                 });
 
                 formData.append('rr_id', this.frmResReq.rr_id ?? 0);
-                formData.append('rr_proj_id', this.ict_proj_id);
                 formData.append('rr_proj_cat', this.ict_project);
                 formData.append('rr_item_name', this.ict_item_name);
+                formData.append('rr_proj_id', this.ict_proj_id);
 
                 if(this.frmResReq.rr_ict_item){
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
@@ -1577,9 +1592,8 @@ export default {
                 }
 
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.post('/store-resource-req', formData);
+                const response = await axios.post('/store-ict-resource', formData);
                 if (response.data.status === 'validation') {
-                    console.log(response.data.errors);
                     // Update errors object with validation errors
                     this.errors_rr = response.data.errors;
                 } else if (response.data.status === 'failed') {
@@ -1635,9 +1649,18 @@ export default {
                     axios
                     .get("/get-ict-total/" +  proj_id)
                     .then((res) => {
-
+                        this.coTotal = 0;
+                        this.mooeTotal = 0;
                         this.res_co_total = res.data['co'];
+                        this.res_co_total.forEach((row) => {
+                            this.coTotal += parseFloat(row.total);
+                        });
+
                         this.res_mooe_total = res.data['mooe'];
+                        this.res_mooe_total.forEach((row) => {
+                            this.mooeTotal += parseFloat(row.total);
+                        });
+
                         this.res_grand_total = res.data['gtotal'];
                     
                     })
@@ -1694,19 +1717,20 @@ export default {
                             console.warn(`Option not found`);
                         }
 
-                        const option2 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
+                        const option2 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
                         if (option2) {
-                            this.frmResReq.rr_office = option2;
+                            this.frmResReq.rr_allot_class = option2;
                         } else {
                             console.warn(`Option not found`);
                         }
 
-                        const option3 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
+                        const option3 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
                         if (option3) {
-                            this.frmResReq.rr_allot_class = option3;
+                            this.frmResReq.rr_office = option3;
                         } else {
                             console.warn(`Option not found`);
                         }
+
                     });
 
                     //display list of proposed units per year
@@ -1860,7 +1884,7 @@ export default {
             await axios
             .get("/get-pmf-info/" + id)
             .then((res) => {
-                console.log(res);
+                
                 //display datacon
                 res.data["pmf"].forEach((row) => {
                     

@@ -8,16 +8,17 @@ use Illuminate\Database\Eloquent\Model;
 class ResourceRequirementsModel extends Model
 {
     use HasFactory;
-    protected $table = 'tblict_equipment_services';
-    protected $primaryKey = 'ict_id';
+    protected $table = 'tblresource_requirements';
+    protected $primaryKey = 'res_id';
     protected $fillable = [
-        'ict_agn_id',
-        'ict_ofc_id',
-        'ict_category',
-        'ict_prj_id',
-        'ict_aclass',
-        'ict_itm_id',
-        'ict_name',
+        'res_agn_id',
+        'res_ofc_id',
+        'res_category',
+        'res_classif',
+        'res_classif_related',
+        'res_aclass',
+        'res_itm_id',
+        'res_name',
     ];
     public $timestamps = false;
 }

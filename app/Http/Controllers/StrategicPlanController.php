@@ -9,6 +9,7 @@ use App\Models\CurrentAnnualIctBudgetModel;
 use App\Models\AgencyProfileModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ProposedISModel;
+use App\Models\VisionMissionStatement;
 
 class StrategicPlanController extends Controller
 {
@@ -23,8 +24,15 @@ class StrategicPlanController extends Controller
         if (!$get_strat) {
             $get_strat = null;
         }
+
+        $get_org_chart = VisionMissionStatement::select('agn_ict_orgchart')->where('agn_id', auth()->user()->usr_agn_id)->first();
+
+        if (!$get_org_chart) {
+            $get_org_chart = null;
+        }
+
         $get_agn_name = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
-        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agency_profile' => $get_agn_name]);
+        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agency_profile' => $get_agn_name, 'get_org_chart' => $get_org_chart]);
     }
 
     //Update Ranking from table data

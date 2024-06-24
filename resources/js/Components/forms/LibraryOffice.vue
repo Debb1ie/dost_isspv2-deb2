@@ -85,21 +85,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveOffice">
-                                    Save
-                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveOffice">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveOffice">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form> 
                 </div>
@@ -333,14 +329,23 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else if (response.data.status === 'invalid') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Non-existing affiliated Agency!',
+                        text: response.data.error,
+                    }).then(() => {
+                        this.closeModal();
+                    });
+                }else {
                     // Success case
                     Swal.fire({
                         icon: 'success',
