@@ -1295,6 +1295,7 @@ export default {
         },
         openModal_add_rr: function () {
             this.isOpen_add_rr = true;
+            this.frmResReq.rr_id = 0;
             this.getICTProjectData();
         },
         addRowUnit: function() {
@@ -1708,6 +1709,7 @@ export default {
             await axios
             .get("/get-item-info/" + id)
             .then((res) => {
+                console.log(res);
                     //display data
                     res.data["item"].forEach((row) => {
                         
@@ -1780,6 +1782,7 @@ export default {
         },
         openModal_add_pmf: function () {
             this.isOpen_add_pmf = true;
+            this.frmResReq.pmf_id = 0;
         },
         addRowPMF: function() {
             this.ovis.push({rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""});
