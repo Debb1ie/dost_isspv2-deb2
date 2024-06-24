@@ -26415,7 +26415,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     saveStratConcerns: function saveStratConcerns() {
       var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var formData, response;
+        var formData, response, msg;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
@@ -26473,10 +26473,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   _this5.closeModal();
                 });
               } else {
-                // Success case
+                msg = _this5.editMode === false ? 'added' : 'updated'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
                   icon: 'success',
-                  title: 'Strategic Concerns for ICT Use added successfully.',
+                  title: 'Strategic Concerns for ICT Use ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   if (_this5.ssp_id > 0) {
@@ -41896,19 +41896,19 @@ var _hoisted_13 = {
   "class": "w-full border-2 border-collapse border-gray-300 mt-6"
 };
 var _hoisted_14 = {
-  "class": ""
+  "class": "border bg-container"
 };
 var _hoisted_15 = {
   "class": "border mx-5 p-3 text-white"
 };
 var _hoisted_16 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-3 pl-5 d-none"
+  "class": "d-none"
 }, null, -1 /* HOISTED */);
 var _hoisted_17 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-3 pl-5 sys_id"
+  "class": "sys_id"
 }, null, -1 /* HOISTED */);
 var _hoisted_18 = {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container"
+  "class": "mx-5 py-2 pl-5 text-left border-r-2 thead-title"
 };
 var _hoisted_19 = {
   "class": "flex items-center"
@@ -41926,13 +41926,13 @@ var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
   "class": "text-center"
 }, "NAME OF IS / SUB-SYSTEM", -1 /* HOISTED */);
 var _hoisted_23 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container"
+  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
 }, " STATUS ", -1 /* HOISTED */);
 var _hoisted_24 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container"
+  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
 }, " DEV. STRATEGY ", -1 /* HOISTED */);
 var _hoisted_25 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container"
+  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
 }, " SYSTEM OWNER ", -1 /* HOISTED */);
 var _hoisted_26 = ["onClick"];
 var _hoisted_27 = {

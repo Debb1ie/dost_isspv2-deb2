@@ -851,11 +851,12 @@ export default {
                     }).then(() => {
                         this.closeModal();
                     });
-                }else {
+                }else{
+                    const msg = this.editMode === false ? 'added' : 'updated';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Strategic Concerns for ICT Use added successfully.',
+                        title: 'Strategic Concerns for ICT Use ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         if(this.ssp_id > 0){

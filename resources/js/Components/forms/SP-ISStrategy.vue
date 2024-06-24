@@ -40,12 +40,12 @@
                 </div>
                 <hr class="title-hr ml-5" style="margin-top:-6px" />
                 <table class="w-full border-2 border-collapse border-gray-300 mt-6">
-                    <thead class="">
+                    <thead class="border bg-container">
                         <!-- columns (head) -->
                         <tr class="border mx-5 p-3 text-white">
-                            <td class="mx-5 py-3 pl-5 d-none"></td>
-                            <td class="mx-5 py-3 pl-5 sys_id"></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
+                            <td class="d-none"></td>
+                            <td class="sys_id"></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 thead-title">
                                 <div class="flex items-center">
                                     <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('is','sys_name')">
                                         <!-- Render both up and down arrows -->
@@ -55,13 +55,13 @@
                                     <div class="text-center">NAME OF IS / SUB-SYSTEM</div>
                                 </div>
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
                                 STATUS
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
                                 DEV. STRATEGY
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
                                 SYSTEM OWNER
                             </td>
                         </tr>
