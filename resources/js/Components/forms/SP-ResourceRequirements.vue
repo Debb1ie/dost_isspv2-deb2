@@ -52,7 +52,7 @@
                                     <b>PROPOSED NUMBER OF UNITS</b>
                                 </td>
                             </tr>      
-                            <tr  class="border mx-5 p-3 text-black text-center bg-container">
+                            <tr  class="border mx-5 p-3 text-black text-center bg-sky-100">
                                 <td v-for="n in res_years" :key="n" scope="col"
                                     class="mx-5border-white text-black text-center border-r-2 border-b-2">
                                     Year {{ n }}
@@ -142,32 +142,32 @@
                                                     </template>
                                                 </template>
                                                 <!-- Display CO total     -->
-                                                <template v-if="res_co_total.length > 0">
-                                                    <tr>
+                                                <template v-if="coTotal > 0">
+                                                    <tr class="bg-sky-100">
                                                         <td colspan="2" class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total CO</td>
                                                         <td v-for="(row, index) in res_co_total" :key="index"
                                                                         class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{  formatCurrency(row.total) }}
+                                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
                                                 <!-- Display MOOE total     -->
-                                                <template v-if="res_mooe_total.length > 0">
-                                                    <tr>
+                                                <template v-if="mooeTotal > 0">
+                                                    <tr class="bg-sky-100">
                                                         <td colspan="2" class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total MOOE</td>
                                                         <td v-for="(row, index) in res_mooe_total" :key="index"
                                                                         class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{  formatCurrency(row.total) }}
+                                                                        {{  row.total === 0 ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
                                                 <!-- Display grand total     -->
                                                 <template v-if="res_grand_total.length > 0">
-                                                    <tr>
+                                                    <tr class="bg-sky-100">
                                                         <td colspan="2" class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">Total</td>
                                                         <td v-for="(row, index) in res_grand_total" :key="index"
                                                                         class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{  formatCurrency(row.total) }}
+                                                                        {{  row.total === "0.00" ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -639,6 +639,8 @@ export default {
                             ],
             units: reactive([{rr_year: "", rr_unit: "", rr_cost: ""}]),
             totalCost: 0,
+            mooeTotal: 0,
+            coTotal: 0,
 
             errors: {},
 
@@ -1108,9 +1110,18 @@ export default {
                     axios
                     .get("/get-res-req-total/" +  cat_id)
                     .then((res) => {
-
+                        this.coTotal = 0;
+                        this.mooeTotal = 0;
                         this.res_co_total = res.data['co'];
+                        this.res_co_total.forEach((row) => {
+                            this.coTotal += parseFloat(row.total);
+                        });
+
                         this.res_mooe_total = res.data['mooe'];
+                        this.res_mooe_total.forEach((row) => {
+                            this.mooeTotal += parseFloat(row.total);
+                        });
+                        
                         this.res_grand_total = res.data['gtotal'];
                     
                     })
