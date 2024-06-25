@@ -18802,13 +18802,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
+/* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
+
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   data: function data() {
     return {
       dropdownVisible: false,
       startYear: '',
       endYear: '',
-      years: this.getYearsRange(new Date().getFullYear(), 2000)
+      years: this.getYearsRange(new Date().getFullYear(), 2000),
+      globalState: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState')
     };
   },
   computed: {
@@ -18841,6 +18844,10 @@ __webpack_require__.r(__webpack_exports__);
         var customRange = "".concat(this.startYear, "-").concat(this.endYear);
         this.$emit('input', customRange);
         this.dropdownVisible = false;
+
+        //update global variables
+        this.globalState.globalStartCY = this.startYear;
+        this.globalState.globalEndCY = this.endYear;
       }
     },
     toggleDropdown: function toggleDropdown() {
@@ -23622,7 +23629,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
       pmf_indicator: "",
       pmf_base_data: "",
       pmf_targets: ""
-    }])), _defineProperty(_ref, "isOpen", false), _defineProperty(_ref, "isOpen_rr", false), _defineProperty(_ref, "isOpen_add_rr", false), _defineProperty(_ref, "isOpen_pmf", false), _defineProperty(_ref, "isOpen_add_pmf", false), _defineProperty(_ref, "editMode", false), _defineProperty(_ref, "isCrossAgency", false), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "editedIndex", -1), _defineProperty(_ref, "searchQuery", ""), _defineProperty(_ref, "searchExpanded", false), _defineProperty(_ref, "filteredDataProj", []), _defineProperty(_ref, "filteredData", []), _defineProperty(_ref, "errors_ict", {}), _defineProperty(_ref, "errors_rr", {}), _defineProperty(_ref, "errors_pmf", {}), _defineProperty(_ref, "agenciesArray", []), _defineProperty(_ref, "sortBy", ''), _defineProperty(_ref, "sortDir", 'asc'), _defineProperty(_ref, "showNoRecord", false), _ref;
+    }])), _defineProperty(_ref, "isOpen", false), _defineProperty(_ref, "isOpen_rr", false), _defineProperty(_ref, "isOpen_add_rr", false), _defineProperty(_ref, "isOpen_pmf", false), _defineProperty(_ref, "isOpen_add_pmf", false), _defineProperty(_ref, "editMode", false), _defineProperty(_ref, "isCrossAgency", false), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "editedIndex", -1), _defineProperty(_ref, "searchQuery", ""), _defineProperty(_ref, "searchExpanded", false), _defineProperty(_ref, "filteredDataProj", []), _defineProperty(_ref, "filteredData", []), _defineProperty(_ref, "errors_ict", {}), _defineProperty(_ref, "errors_rr", {}), _defineProperty(_ref, "errors_pmf", {}), _defineProperty(_ref, "agenciesArray", []), _defineProperty(_ref, "sortBy", ''), _defineProperty(_ref, "sortDir", 'asc'), _defineProperty(_ref, "showNoRecord", false), _defineProperty(_ref, "startCY", null), _defineProperty(_ref, "endCY", null), _ref;
   },
   computed: {
     filteredDataComp: function filteredDataComp() {
@@ -23648,6 +23655,8 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
     }
   },
   mounted: function mounted() {
+    //Get selected calendar year
+    this.getSelCY();
     this.loadAgencies();
     this.getICTProjects();
     this.def_del();
@@ -23659,6 +23668,11 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
     this.fetchIctOptions();
   },
   methods: {
+    getSelCY: function getSelCY() {
+      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
+      this.startCY = globalState.globalStartCY;
+      this.endCY = globalState.globalEndCY;
+    },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },
@@ -23867,13 +23881,15 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
-              _context2.next = 2;
-              return axios.get("/get-ict-projects").then(function (res) {
+              console.log("🚀 ~ getICTProjects ~ ", "/get-ict-projects/" + _this5.startCY + "/" + _this5.endCY);
+              _context2.next = 3;
+              return axios.get("/get-ict-projects/" + _this5.startCY + "/" + _this5.endCY).then(function (res) {
+                console.log("🚀 ~ .then ~ res:", res);
                 _this5.tableData = res.data;
                 // this.filterbyProjType(this.ict_project);
                 //console.log(res.data);
               })["catch"]();
-            case 2:
+            case 3:
             case "end":
               return _context2.stop();
           }
@@ -48764,6 +48780,12 @@ _fortawesome_fontawesome_svg_core__WEBPACK_IMPORTED_MODULE_4__.library.add(_fort
 //slider
 _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faEye, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faMinus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faEyeSlash, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCloudArrowUp, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faUsers, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircle, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircleLeft, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircleArrowLeft, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faBars, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faGaugeHigh, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faBullseye, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faFile, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faBook, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faBookBookmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCaretDown, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faSquarePlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faMagnifyingGlass, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faTrashCan, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircleXmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCheck, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircleUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faFileLines, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faChartLine, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faComputerMouse, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faPeopleLine, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircleMinus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCirclePlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faGears, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircleInfo, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faDatabase, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faFolderTree, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faPen, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faArrowRightLong, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faDesktop, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircleCheck, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faBuildingColumns, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faSackDollar, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faBoxOpen, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faPenNib, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faPeopleGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faUserGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faPrint, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faBriefcase, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faWallet, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faClock, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCube, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faToggleOn, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faToggleOff, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faRectangleList, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faClipboardUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCircleQuestion, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faRightFromBracket, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCalendarDays, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faUsersViewfinder, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faLaptop, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faLayerGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faSquare, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faPlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faTrash, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faXmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCaretUp, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faLeftLong, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCartFlatbed, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faCodeBranch, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faEnvelope, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faLock, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faPesoSign, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faSquareCaretDown, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faUserGear, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faTv, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_6__.faPhone);
 var appName = ((_window$document$getE = window.document.getElementsByTagName("title")[0]) === null || _window$document$getE === void 0 ? void 0 : _window$document$getE.innerText) || "ISSP";
+
+// Provide a reactive global variable for selected calendar year
+var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)({
+  globalStartCY: 0,
+  globalEndCY: 0
+});
 (0,_inertiajs_vue3__WEBPACK_IMPORTED_MODULE_2__.createInertiaApp)({
   title: function title(_title) {
     return "".concat(_title, " - ").concat(appName);
@@ -48780,7 +48802,7 @@ var appName = ((_window$document$getE = window.document.getElementsByTagName("ti
       render: function render() {
         return (0,vue__WEBPACK_IMPORTED_MODULE_1__.h)(App, props);
       }
-    }).use(plugin).use(_vendor_tightenco_ziggy_dist_vue_m__WEBPACK_IMPORTED_MODULE_3__.ZiggyVue, Ziggy).component("font-awesome-icon", _fortawesome_vue_fontawesome__WEBPACK_IMPORTED_MODULE_5__.FontAwesomeIcon).mount(el);
+    }).use(plugin).use(_vendor_tightenco_ziggy_dist_vue_m__WEBPACK_IMPORTED_MODULE_3__.ZiggyVue, Ziggy).component("font-awesome-icon", _fortawesome_vue_fontawesome__WEBPACK_IMPORTED_MODULE_5__.FontAwesomeIcon).provide('globalState', globalState).mount(el);
   },
   progress: {
     color: "#4B5563"

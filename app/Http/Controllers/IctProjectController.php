@@ -102,11 +102,28 @@ class IctProjectController extends Controller
     }
 
     //Get List of ICT Projects
-    public function getICTProjects()
+    public function getICTProjects($start, $end)
     {
         try {
-            $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC')->get();
+            $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
+
+            if($start > 0){
+                $query = $query->where('prj_yr_start', '>=', $start);
+                if(!$query){
+                    $query = $query->where('FALSE');
+                }
+            }
+
+            if($start > 0){
+                $query = $query->where('prj_yr_end', '<=', $end);
+                if(!$query){
+                    $query = $query->where('FALSE');
+                }
+            }
+
+            $query =  $query->get();
             return $query;
+
         } catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();

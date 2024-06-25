@@ -51,14 +51,17 @@
     </div>
   </template>
   
-  <script>
+<script>
+  import { inject } from 'vue';
+
   export default {
     data() {
       return {
         dropdownVisible: false,
         startYear: '',
         endYear: '',
-        years: this.getYearsRange(new Date().getFullYear(), 2000)
+        years: this.getYearsRange(new Date().getFullYear(), 2000),
+        globalState: inject('globalState')
       };
     },
     computed: {
@@ -88,6 +91,11 @@
           const customRange = `${this.startYear}-${this.endYear}`;
           this.$emit('input', customRange);
           this.dropdownVisible = false;
+
+          //update global variables
+          this.globalState.globalStartCY = this.startYear;
+          this.globalState.globalEndCY = this.endYear;
+     
         }
       },
       toggleDropdown() {

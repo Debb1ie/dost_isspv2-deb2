@@ -732,43 +732,285 @@
 
     </div>
 </template>
+
 <style>
-@import "vue-select/dist/vue-select.css";
+    @import "vue-select/dist/vue-select.css";
 </style>
+
 <script>
-import { reactive, ref, toHandlers } from "vue";
-import PrimaryButton from "../PrimaryButton.vue";
-import SecondaryButton from "../SecondaryButton.vue";
-import TextAreaInput from "../TextAreaInput.vue";
-import TextInput from "../TextInput.vue";
-import Modal from "../Modal.vue";
-import Swal from "sweetalert2";
-import VueSelect from "vue-select";
-import VueDatePicker from '@vuepic/vue-datepicker';
-import '@vuepic/vue-datepicker/dist/main.css'
-import draggable from "vuedraggable";
 
-export default {
-    components: {
-        PrimaryButton,
-        SecondaryButton,
-        TextAreaInput,
-        TextInput,
-        Modal,
-        'v-select': VueSelect,
-        VueDatePicker,
-        draggable
-    },
-    props: ["data", "errors", "title"],
-    data() {
-        return {
-            ict_project: 1,
-            ict_project_name: "Internal ICT Projects",
-            ict_proj_name_rr: "",
-            ict_proj_name_pmf: "",
-            ict_proj_id: 0,
+    import { reactive, ref, toHandlers, inject } from "vue";
+    import PrimaryButton from "../PrimaryButton.vue";
+    import SecondaryButton from "../SecondaryButton.vue";
+    import TextAreaInput from "../TextAreaInput.vue";
+    import TextInput from "../TextInput.vue";
+    import Modal from "../Modal.vue";
+    import Swal from "sweetalert2";
+    import VueSelect from "vue-select";
+    import VueDatePicker from '@vuepic/vue-datepicker';
+    import '@vuepic/vue-datepicker/dist/main.css'
+    import draggable from "vuedraggable";
 
-            frmModICT: {
+    export default {
+        components: {
+            PrimaryButton,
+            SecondaryButton,
+            TextAreaInput,
+            TextInput,
+            Modal,
+            'v-select': VueSelect,
+            VueDatePicker,
+            draggable
+        },
+        props: ["data", "errors", "title"],
+        data() {
+            return {
+                ict_project: 1,
+                ict_project_name: "Internal ICT Projects",
+                ict_proj_name_rr: "",
+                ict_proj_name_pmf: "",
+                ict_proj_id: 0,
+
+                frmModICT: {
+                    ict_proj_id: 0,
+                    ict_proj_name: "",
+                    ict_yr_from: new Date().getFullYear(),
+                    ict_yr_to: new Date().getFullYear(),
+                    ict_objectives: "",
+                    ict_deliverables: "",
+                    ict_lead_agency: "",
+                    ict_imp_agencies: [],
+                },
+
+                //Resource Requirements variables
+                frmResReq: {
+                        rr_id: 0,   
+                        rr_ict_item: "",
+                        rr_allot_class: "",
+                        rr_office: "",
+                    },
+                resources: [],
+                res_years: 3,
+                resources_units: [],
+                res_co_total: [],
+                res_mooe_total: [],
+                res_grand_total: [],
+                ict_start_year: null,
+                ict_end_year: null,
+                year: null,
+                minDate: null,
+                maxDate: null,
+                ict_item_name: "",
+                ict_item_cost: 0,
+                officeOptions: [],
+                ictOptions: [],
+                allotmentOptions: [
+                                    {value: 1, label: 'Capital Outlay'},
+                                    {value: 2, label: 'Maintenance and Other Operating Expenses'}
+                                ],
+                units: reactive([{rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""}]),
+                totalCost: 0,
+                mooeTotal: 0,
+                coTotal: 0,
+
+                //Performance Measurement Frameworks variables
+                frmPMF: {
+                    pmf_id: 0,   
+                    pmf_type: "",
+                    pmf_target: "",
+                    pmf_methods: "",
+                    pmf_resp_coll_data: "",
+                },
+
+                pmfs: [],
+                res_years: 3,
+                pmf_ovi: [],
+                hTypeOptions: [
+                                    {value: 1, label: 'Intermediate Outcome'},
+                                    {value: 2, label: 'Immediate Outcome'},
+                                    {value: 3, label: 'Outputs'}
+                                ],
+                ovis: reactive([{pmf_indicator: "", pmf_base_data: "", pmf_targets: ""}]),
+
+
+                //Modal and validations
+                isOpen: false,
+                isOpen_rr: false,
+                isOpen_add_rr: false,
+                isOpen_pmf: false,
+                isOpen_add_pmf: false,
+                editMode: false,
+                isCrossAgency: false,
+                tableData: [],
+                editedIndex: -1,
+                searchQuery: "",
+                searchExpanded: false,
+                filteredDataProj: [],
+                filteredData: [],
+                errors_ict: {},
+                errors_rr: {},
+                errors_pmf: {},
+                agenciesArray: [],
+                sortBy: '', 
+                sortDir: 'asc', 
+                showNoRecord: false,
+
+                //selected calendar year
+                startCY: null,
+                endCY: null,
+
+            };
+        },
+        computed: {
+            filteredDataComp() {
+                if (!this.searchQuery) {
+                    this.tableData;
+                    return this.tableData.filter(item => item.prj_category == this.ict_project);
+                    //return this.getICTProjects();
+                } else {
+                    const searchLower = this.searchQuery.toLowerCase();
+                    return this.tableData.filter(row =>
+                        row.prj_name.toLowerCase().includes(searchLower) ||
+                        row.prj_yr_start.toLowerCase().includes(searchLower) ||
+                        row.prj_yr_end.toLowerCase().includes(searchLower) &&
+                        row.prj_category == this.ict_project
+                    );
+                }
+            },
+            filterbyType(){
+                return this.tableData.filter(item => item.prj_category == this.ict_project);
+            }
+        },
+        mounted(){
+            //Get selected calendar year
+            this.getSelCY();
+
+            this.loadAgencies();
+            this.getICTProjects();
+            this.def_del();
+            this.filteredData = this.tableData;
+            this.filteredDataProj = this.filterbyType;
+            
+
+            //Resource Requirements
+            this.fetchOfficeOptions();
+            this.fetchIctOptions();
+
+        },
+        methods: {
+            getSelCY(){
+                const globalState = inject('globalState');
+                this.startCY = globalState.globalStartCY;
+                this.endCY = globalState.globalEndCY;
+            },
+            getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+            },
+
+            formatCurrency(value) {
+                // Parse the value to a float
+                const numberValue = parseFloat(value);
+
+                // Handle invalid numbers
+                if (isNaN(numberValue)) {
+                    return '₱ 0.00';
+                }
+
+                if (value === 0) {
+                    return '₱ 0.00';
+                }
+                
+                return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            },
+            
+            //ICT Projects functions
+            updateFilteredDataProj() {
+                this.filteredDataProj = this.filteredDataComp;
+            },
+            checkDateFrom(start, end) {
+                if (this.frmModICT[start] > this.frmModICT[end]) {
+                this.errors_ict[start] = ['Start Year should be earlier than or equal to End Year.'];
+                } else {
+                this.errors_ict[start] = [''];
+                this.errors_ict[end] = [''];
+                }
+            },
+            checkDateTo(start, end) {
+                if (this.frmModICT[end] < this.frmModICT[start]) {
+                this.errors_ict[end] = ['End Year should be later than or equal to Start Year.'];
+                } else {
+                this.errors_ict[start] = [''];
+                this.errors_ict[end] = [''];
+                }
+            },
+            changeICTProject(e){
+                var name = e.target.options[e.target.options.selectedIndex].text;
+                var value = e.target.options[e.target.options.selectedIndex].value;
+                this.ict_project_name = name;
+                this.filteredDataProj = this.filterbyType;
+                this.showNoRecord = false;
+            },
+            triggerSelectChange() {
+                const selectElement = this.$refs.ictProjectSelect;
+                // Create a mock event object to pass to the method
+                const event = {
+                    target: selectElement
+                };
+                // Call the changeICTProject method directly
+                this.changeICTProject(event);
+            },
+            incrementYear: function(yr){
+                return yr;
+            },
+            //Fetch details of ICT project to be updated
+            edit_data: function (id) {
+                this.editMode = true;
+                axios
+                .get("/get-info-proj/" + id)
+                .then((res) => {
+                    res.data.forEach((item) => {
+                        // Map each item to a new object with desired property names
+                        this.frmModICT = {
+                            ict_proj_id: id,
+                            ict_proj_name: item.prj_name,
+                            ict_yr_from: item.prj_yr_start,
+                            ict_yr_to: item.prj_yr_end,
+                            ict_objectives: item.prj_objectives,
+                            ict_deliverables: item.prj_deliverables,
+                            ict_lead_agency: item.prj_lead_agn_id,
+                        };
+                        const imp_agns = item.prj_implmnt_agncy.split(',');
+                        const imp_agns_with_names = imp_agns.map(agn_id => {
+                            const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
+                            //console.log("Agency Object:", agency);
+                            return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
+                        });
+                        // Setting the selected agencies in the v-model
+                        this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
+                        this.check_type(item.prj_category);
+                        this.showHiddenFields(item.prj_category);
+                    });
+                    this.isOpen = true;
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
+            },
+            //Show hidden fields if ICT Project is Cross Agency
+            showHiddenFields(value) {
+                if(value == 3){
+                    return this.isCrossAgency = true;
+                }else{
+                    return this.isCrossAgency = false;
+                }
+            },
+            closeModal() {
+            this.isOpen = false;
+            this.resetModalFields();
+            this.editMode = false;
+            },
+            resetModalFields() {
+            this.frmModICT = {
                 ict_proj_id: 0,
                 ict_proj_name: "",
                 ict_yr_from: new Date().getFullYear(),
@@ -777,1182 +1019,960 @@ export default {
                 ict_deliverables: "",
                 ict_lead_agency: "",
                 ict_imp_agencies: [],
+            }
+            this.errors_ict = {};
+            this.isCrossAgency = false;
+            this.editedIndex = -1;
+            this.editMode = false;
             },
-
-            //Resource Requirements variables
-            frmResReq: {
-                    rr_id: 0,   
-                    rr_ict_item: "",
-                    rr_allot_class: "",
-                    rr_office: "",
-                },
-            resources: [],
-            res_years: 3,
-            resources_units: [],
-            res_co_total: [],
-            res_mooe_total: [],
-            res_grand_total: [],
-            ict_start_year: null,
-            ict_end_year: null,
-            year: null,
-            minDate: null,
-            maxDate: null,
-            ict_item_name: "",
-            ict_item_cost: 0,
-            officeOptions: [],
-            ictOptions: [],
-            allotmentOptions: [
-                                {value: 1, label: 'Capital Outlay'},
-                                {value: 2, label: 'Maintenance and Other Operating Expenses'}
-                            ],
-            units: reactive([{rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""}]),
-            totalCost: 0,
-            mooeTotal: 0,
-            coTotal: 0,
-
-            //Performance Measurement Frameworks variables
-            frmPMF: {
-                pmf_id: 0,   
-                pmf_type: "",
-                pmf_target: "",
-                pmf_methods: "",
-                pmf_resp_coll_data: "",
+            //Check ICT Project type
+            check_type(value){
+                return this.ict_project_name = (value == '1') ? 'Internal ICT Projects' : (value == '2') ? 'Grants-In-Aid (GIA) Projects' : 'Cross-Agency ICT Projects';
             },
-
-            pmfs: [],
-            res_years: 3,
-            pmf_ovi: [],
-            hTypeOptions: [
-                                {value: 1, label: 'Intermediate Outcome'},
-                                {value: 2, label: 'Immediate Outcome'},
-                                {value: 3, label: 'Outputs'}
-                            ],
-            ovis: reactive([{pmf_indicator: "", pmf_base_data: "", pmf_targets: ""}]),
-
-
-            //Modal and validations
-            isOpen: false,
-            isOpen_rr: false,
-            isOpen_add_rr: false,
-            isOpen_pmf: false,
-            isOpen_add_pmf: false,
-            editMode: false,
-            isCrossAgency: false,
-            tableData: [],
-            editedIndex: -1,
-            searchQuery: "",
-            searchExpanded: false,
-            filteredDataProj: [],
-            filteredData: [],
-            errors_ict: {},
-            errors_rr: {},
-            errors_pmf: {},
-            agenciesArray: [],
-            sortBy: '', 
-            sortDir: 'asc', 
-            showNoRecord: false,
-
-
-        };
-    },
-    computed: {
-    filteredDataComp() {
-        if (!this.searchQuery) {
-            this.tableData;
-            return this.tableData.filter(item => item.prj_category == this.ict_project);
-            //return this.getICTProjects();
-        } else {
-            const searchLower = this.searchQuery.toLowerCase();
-            return this.tableData.filter(row =>
-                row.prj_name.toLowerCase().includes(searchLower) ||
-                row.prj_yr_start.toLowerCase().includes(searchLower) ||
-                row.prj_yr_end.toLowerCase().includes(searchLower) &&
-                row.prj_category == this.ict_project
-            );
-        }
-    },
-    filterbyType(){
-        return this.tableData.filter(item => item.prj_category == this.ict_project);
-    }
-    },
-    mounted(){
-        this.loadAgencies();
-        this.getICTProjects();
-        this.def_del();
-        this.filteredData = this.tableData;
-        this.filteredDataProj = this.filterbyType;
-        
-
-        //Resource Requirements
-        this.fetchOfficeOptions();
-        this.fetchIctOptions();
-    },
-    methods: {
-        getCSRFToken() {
-        return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
-        },
-
-        formatCurrency(value) {
-            // Parse the value to a float
-            const numberValue = parseFloat(value);
-
-            // Handle invalid numbers
-            if (isNaN(numberValue)) {
-                return '₱ 0.00';
-            }
-
-            if (value === 0) {
-                return '₱ 0.00';
-            }
-            
-            return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        },
-        
-        //ICT Projects functions
-        updateFilteredDataProj() {
-            this.filteredDataProj = this.filteredDataComp;
-        },
-        checkDateFrom(start, end) {
-            if (this.frmModICT[start] > this.frmModICT[end]) {
-            this.errors_ict[start] = ['Start Year should be earlier than or equal to End Year.'];
-            } else {
-            this.errors_ict[start] = [''];
-            this.errors_ict[end] = [''];
-            }
-        },
-        checkDateTo(start, end) {
-            if (this.frmModICT[end] < this.frmModICT[start]) {
-            this.errors_ict[end] = ['End Year should be later than or equal to Start Year.'];
-            } else {
-            this.errors_ict[start] = [''];
-            this.errors_ict[end] = [''];
-            }
-        },
-        changeICTProject(e){
-            var name = e.target.options[e.target.options.selectedIndex].text;
-            var value = e.target.options[e.target.options.selectedIndex].value;
-            this.ict_project_name = name;
-            this.filteredDataProj = this.filterbyType;
-            this.showNoRecord = false;
-        },
-        triggerSelectChange() {
-            const selectElement = this.$refs.ictProjectSelect;
-            // Create a mock event object to pass to the method
-            const event = {
-                target: selectElement
-            };
-            // Call the changeICTProject method directly
-            this.changeICTProject(event);
-        },
-        incrementYear: function(yr){
-            return yr;
-        },
-        //Fetch details of ICT project to be updated
-        edit_data: function (id) {
-            this.editMode = true;
-            axios
-            .get("/get-info-proj/" + id)
-            .then((res) => {
-                res.data.forEach((item) => {
-                    // Map each item to a new object with desired property names
-                    this.frmModICT = {
-                        ict_proj_id: id,
-                        ict_proj_name: item.prj_name,
-                        ict_yr_from: item.prj_yr_start,
-                        ict_yr_to: item.prj_yr_end,
-                        ict_objectives: item.prj_objectives,
-                        ict_deliverables: item.prj_deliverables,
-                        ict_lead_agency: item.prj_lead_agn_id,
-                    };
-                    const imp_agns = item.prj_implmnt_agncy.split(',');
-                    const imp_agns_with_names = imp_agns.map(agn_id => {
-                        const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
-                        //console.log("Agency Object:", agency);
-                        return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
-                    });
-                    // Setting the selected agencies in the v-model
-                    this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
-                    this.check_type(item.prj_category);
-                    this.showHiddenFields(item.prj_category);
-                });
-                this.isOpen = true;
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
-        },
-        //Show hidden fields if ICT Project is Cross Agency
-        showHiddenFields(value) {
-            if(value == 3){
-                return this.isCrossAgency = true;
-            }else{
-                return this.isCrossAgency = false;
-            }
-        },
-        closeModal() {
-        this.isOpen = false;
-        this.resetModalFields();
-        this.editMode = false;
-        },
-        resetModalFields() {
-        this.frmModICT = {
-            ict_proj_id: 0,
-            ict_proj_name: "",
-            ict_yr_from: new Date().getFullYear(),
-            ict_yr_to: new Date().getFullYear(),
-            ict_objectives: "",
-            ict_deliverables: "",
-            ict_lead_agency: "",
-            ict_imp_agencies: [],
-        }
-        this.errors_ict = {};
-        this.isCrossAgency = false;
-        this.editedIndex = -1;
-        this.editMode = false;
-        },
-        //Check ICT Project type
-        check_type(value){
-            return this.ict_project_name = (value == '1') ? 'Internal ICT Projects' : (value == '2') ? 'Grants-In-Aid (GIA) Projects' : 'Cross-Agency ICT Projects';
-        },
-        addBullet() {
-        // Add a bullet point at the end of the current text followed by a newline
-        this.frmModICT.ict_deliverables += '\n\u2022 ';
-        },
-        async saveICTProject() {
-        try {
-            const msg = this.editMode === false ? 'added' : 'updated';
-            const formData = new FormData();
-            for (const key in this.frmModICT) {
-                if(this.frmModICT[key]){
-                    formData.append(key, this.frmModICT[key]);  
-                } 
-            }
-            formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
-            formData.append('ict_project', this.ict_project);
-            const response = await axios.post('/store-ict-project', formData, {
-                headers: {
-                    "X-CSRF-TOKEN": this.getCSRFToken(),
-                }
-            });
-            //console.log(formData.toString());
-            if (response.data.status === 'validation') {
-                // Update errors object with validation errors
-                this.errors_ict = response.data.errors;
-            } else if (response.data.status === 'failed') {
-                // Handle other failure cases, if any
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: response.data.error,
-                });
-            } else {
-                //ICT Project type
-                const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
-                // Success case
-                Swal.fire({
-                    icon: 'success',
-                    title: proj_type + ' ICT Project '+ msg +' successfully.',
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    //Display to table ict projects
-                    this.getICTProjects();
-                    this.filteredDataProj = this.filterbyType;
-                    this.closeModal();
-                });
-            }
-        } catch (error) {
-            // Handle network errors or other unexpected errors
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.',
-                });
-            console.error('There was a problem with the fetch operation:', error);
-        }
-        },
-        //Get ICT PRojects List
-        async getICTProjects() {
-            await axios
-                .get("/get-ict-projects")
-                .then((res) => {
-                    this.tableData = res.data;
-                    // this.filterbyProjType(this.ict_project);
-                    //console.log(res.data);
-                })
-                .catch();
-        },
-        //Load agencies
-        async loadAgencies() {
+            addBullet() {
+            // Add a bullet point at the end of the current text followed by a newline
+            this.frmModICT.ict_deliverables += '\n\u2022 ';
+            },
+            async saveICTProject() {
             try {
-                const response = await fetch("/get-agencies");
-                const agnList = await response.json();
-                // Map sysList to array of objects with label and value properties
-                this.agenciesArray = agnList.map(agn => ({
-                    agn_id: agn.agn_id,
-                    agn_name: agn.agn_name
-                }));
-            } catch (error) {
-                console.error(error);
-            }
-        },
-        sortColumn(column) {
-            // Toggle sorting direction if sorting the same column
-            if (this.sortBy === column) {
-                this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
-            } else {
-                // Reset sorting direction when sorting a new column
-                this.sortDir = 'asc';
-            }
-            // Set the column being sorted
-            this.sortBy = column;
-
-            this.tableData.sort((a, b) => {
-                const aValue = a[column] || '';
-                const bValue = b[column] || '';
-                return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
-            });
-        },
-        toggleSearch() {
-        this.searchExpanded = !this.searchExpanded;
-        },
-        filterTable() {
-        //   const query = this.searchQuery.toLowerCase();
-        //   this.filteredData = this.tableData.filter((item) => item.prj_name.toLowerCase().includes(query));
-            this.filteredDataComp;
-            this.showNoRecord = this.filteredDataComp.length === 0;
-        },
-        clearError(field, frm) {
-            if(frm == 'ict_proj'){
-                // Check if the field is not empty
-                if (this.frmModICT[field]) {
-                    // Clear error for a specific field
-                    this.errors_ict[field] = null;
-                } else {
-                    // If the field is empty, show the error message again
-                    this.errors_ict[field] = ['This field is required.'];
-                }
-            }else if (frm == 'ict_pmf'){
-                // Check if the field is not empty
-                if (this.ovis.length > 0) {
-                    // Clear error for a specific field
-                    this.errors_pmf[field] = null;
-                } else {
-                    // If the field is empty, show the error message again
-                    this.errors_pmf[field] = ['This field is required.'];
-                }   
-            }  
-        },
-        checkSelectedValue(value) {
-            if (value.length > 0) {
-                // Extract the relevant property from the object (e.g., id)
-                this.errors_ict.ict_imp_agencies  = [''];
-            }else{
-                this.errors_ict.ict_imp_agencies  = ['This field is required.'];
-            }
-        },
-        //Delete record for ICT Project
-        delRecord(type){
-            const val_id = type === 'ict_proj' ? this.frmModICT.ict_proj_id : 0;//insert other id values
-            Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        //Delete from the database if entry is from existing
-                        if(val_id){
-                            try {
-                                fetch('/del-ict_proj/' + val_id + '/' + type, {
-                                    method: "DELETE",
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        "X-CSRF-TOKEN": this.getCSRFToken(),
-                                    },
-                                })
-                                .then((response) => {
-                                    if (!response.ok) {
-                                        throw new Error("Network response was not ok");
-                                    }
-                                    // return response.json();
-                                })
-                                .then((data) => {
-                                    const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: proj_type + ' ICT Project deleted successfully.',
-                                        confirmButtonColor: '#0c6bcb',
-                                    }).then(() => {
-                                        this.getICTProjects();
-                                        this.closeModal();
-                                    });
-                                })
-                                .catch((error) => {
-                                    // Handle error
-                                    console.error("Failed to delete data:", error.message);
-                                });
-                            } catch (error) {
-                                // Handle network errors or other unexpected errors
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Oops...',
-                                    text: 'There was a problem with the form submission.',
-                                    });
-                                console.error('There was a problem with the fetch operation:', error);
-                            }
-                        }
-                    }
-                });  
-        },
-        def_del(){
-            if (this.frmModICT.ict_deliverables == "") {
-                this.frmModICT.ict_deliverables = '\u2022 ';
-            }
-        },
-        // Function to get current date and time
-        getCurrentDateTime() {
-            const now = new Date();
-            // Define options for formatting
-            const options = {
-                weekday: 'short',  // Mon, Tue, etc.
-                day: '2-digit',    // 01, 02, etc.
-                month: 'long',     // January, February, etc.
-                year: 'numeric',   // 2024
-                hour: '2-digit',   // 01, 02, etc.
-                minute: '2-digit', // 01, 02, etc.
-                second: '2-digit', // 01, 02, etc.
-                hour12: true       // AM/PM format
-            };
-            // Format date and time separately
-            const dttimeString = now.toLocaleTimeString('en-US', options);
-            // Combine the formatted dateString and timeString
-            return `${dttimeString}`;
-        },
-        // Function to hide the message after 5 seconds
-        hideMessageAfterDelay(element, delay) {
-            setTimeout(() => {
-                element.style.display = 'none';
-                this.filteredDataProj = this.filterbyType;
-            }, delay);
-        },
-        //Update ICT project Rank
-        async updateProjRank() {
-            try {
-                //get table rows from ICT Projects
-                const tableRowValues = this.filteredDataProj.map((row, index) => ({
-                    ranking: index + 1,
-                    prj_id: row.prj_id,
-                }));
+                const msg = this.editMode === false ? 'added' : 'updated';
                 const formData = new FormData();
-                formData.append('type', 'ict_project');
-                formData.append('tableDataProj', JSON.stringify(tableRowValues));
-                const response = await axios.post('/update-rank', formData, {
+                for (const key in this.frmModICT) {
+                    if(this.frmModICT[key]){
+                        formData.append(key, this.frmModICT[key]);  
+                    } 
+                }
+                formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
+                formData.append('ict_project', this.ict_project);
+                const response = await axios.post('/store-ict-project', formData, {
                     headers: {
-                        'Content-Type': 'multipart/form-data',
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
-                if (response.data.status === 'success') {
-                    const msg = document.getElementById('msg-rank');
-                    const currentDateTime = this.getCurrentDateTime();
-                    msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
-                    msg.style.display = 'block'; // Ensure the message is visible
-                    this.getICTProjects();
-                    this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+                //console.log(formData.toString());
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors_ict = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    //ICT Project type
+                    const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: proj_type + ' ICT Project '+ msg +' successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        //Display to table ict projects
+                        this.getICTProjects();
+                        this.filteredDataProj = this.filterbyType;
+                        this.closeModal();
+                    });
                 }
             } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
                 console.error('There was a problem with the fetch operation:', error);
             }
-        },
+            },
+            //Get ICT PRojects List
+            async getICTProjects() {
 
-        //Resoure Requirements functions
-        // Validate select elements in add resource requirements
-        handleSelectChange: function(value, id) {
-
-
-                if (typeof value === 'object' && value !== null) {
-
-                    this.errors_rr[id] = [''];
-                    if(id == "rr_ict_item"){
-                        this.ict_item_name = value.label;
-                        this.getItemCost(value.value);
-                    }else if(id == "pmf_type"){
-                        this.errors_pmf[id] = [''];
-                    }
-                }else{
-                    this.errors_rr[id] = ['This field is required.'];
+console.log("🚀 ~ getICTProjects ~ ", "/get-ict-projects/" + this.startCY + "/" + this.endCY)
+                await axios
+                    .get("/get-ict-projects/" + this.startCY + "/" + this.endCY)
+                    .then((res) => {
+                        console.log("🚀 ~ .then ~ res:", res)
+                        this.tableData = res.data;
+                        // this.filterbyProjType(this.ict_project);
+                        //console.log(res.data);
+                    })
+                    .catch();
+            },
+                   
+            //Load agencies
+            async loadAgencies() {
+                try {
+                    const response = await fetch("/get-agencies");
+                    const agnList = await response.json();
+                    // Map sysList to array of objects with label and value properties
+                    this.agenciesArray = agnList.map(agn => ({
+                        agn_id: agn.agn_id,
+                        agn_name: agn.agn_name
+                    }));
+                } catch (error) {
+                    console.error(error);
                 }
-        },
-        openModal: function () {
-            this.def_del();
-            this.showHiddenFields(this.ict_project);
-            this.isOpen = true;
-        },
-        openModal_add_rr: function () {
-            this.isOpen_add_rr = true;
-            this.frmResReq.rr_id = 0;
-            this.getICTProjectData();
-        },
-        addRowUnit: function() {
-            if(this.year == null){
-                this.year = this.ict_start_year;
-            }
-            
-            if(this.year != null && this.year < this.ict_end_year){
-                const unitsLength = this.units.length; 
-                this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
-
-                if(this.ict_item_cost > 0){
-                    const percentagePerYear = 0.2;
-                    const cost = parseFloat(this.ict_item_cost);
-                    // Calculate the new cost with 20% increment
-                    const newCost = cost + (cost * percentagePerYear);
-                    // Store the result as a number, formatted to two decimal places
-                    this.ict_item_cost = parseFloat(newCost);
-                    this.totalCost += parseFloat(this.ict_item_cost);
-                }
-
-                this.units.push({rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost:  this.formatCurrency(this.ict_item_cost)});
-            }
-        },
-        removeRowUnit: function(index) {
-            if (this.units.length > 1) {
-                Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Successfully Deleted.',
-                            confirmButtonColor: '#0c6bcb',
-                        }).then(() => {
-                            const removePesoComma =  this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit =  this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
-                            this.totalCost = this.totalCost - parseFloat(removePesoComma);
-                            this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
-                            this.units.splice(index, 1);
-                            const unitsLength = this.units.length; 
-                            this.year = this.units[unitsLength - 1].rr_prop_year;
-                            this.errors_rr[`units.${index}.rr_prop_year`] = [''];
-                        });
-                    }
-                });  
-            }
-        },
-        openModal_rr: function (index, proj_id) {
-            const record = this.tableData[index];
-            const prj_category = this.check_type(record.prj_category);
-            this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
-            this.ict_proj_id = proj_id;
-            this.isOpen_rr = true;
-            this.getResourceRequirements(proj_id);
-            this.getICTProjectData();
-        },
-        closeModal_rr() {
-            this.isOpen_rr = false;
-            this.editMode = false;
-            this.resources = [];
-            this.res_co_total = [];
-            this.res_mooe_total = [];
-            this.res_grand_total = [];
-            this.ict_item_cost = 0;
-            this.errors_rr = [];
-        },
-        closeModal_add_rr() {
-            this.isOpen_add_rr = false;
-            this.editMode = false;
-            //reset add resource requirements modal form
-            this.year = null;
-            this.units.splice(0); // Clear existing data
-            this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.ict_item_cost}]);
-            this.frmResReq.rr_ict_item = null;
-            this.frmResReq.rr_allot_class = null;
-            this.frmResReq.rr_office = null;
-            this.ict_item_cost = 0;
-            this.totalCost = 0;
-            this.errors_rr = [];
-        },
-        handleDatePicker(index){
-
-            const value = this.units[index].rr_prop_year;
-
-           //display validations
-           for (let i = 0; i < this.units.length; i++) {
-                if (i != index && this.units[i].rr_prop_year == value){
-                    this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year already exists.'];
-                    break;
-                } else{
-                    if (i != index && this.units[i].rr_prop_year < value){
-                        this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier than end year.'];
-                    } else{
-                        this.errors_rr[`units.${index}.rr_prop_year`] = [''];
-                    }
-                }
-            }
-
-            //clear error for selected year that is later than end year
-            if((this.units.length - 1) == index){
-                for (let i = 0; i < this.units.length; i++) {
-                    if (this.units[i].rr_prop_year < value){
-                        this.errors_rr[`units.${i}.rr_prop_year`] = [''];
-                    } 
-                }
-            }
-            
-            //validate if selected year is earlier than previous year
-            if(this.units[index - 1].rr_prop_year > value){
-                this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be later than previous year.']
-            }
-
-            //Calculate total cost 
-            if(this.ict_item_cost > 0){
-                const yearDiff = value - this.units[0].rr_prop_year;
-             
-                let percentagePerYear = 0.2;
-                let initialCost = this.units[0].rr_prop_cost;
-                let cost = parseFloat(initialCost.replace(/[₱,]/g, ''));
-
-                for(let i = 0; i < yearDiff; i++){
-                    cost = cost + (cost * percentagePerYear);
-                }
-                this.ict_item_cost = parseFloat(cost);
-                this.units[index].rr_prop_cost = this.formatCurrency(cost);
-
-                let total = 0;
-                for(let i = 0; i < this.units.length; i++){
-                    const unitCost = this.units[i].rr_prop_cost;
-                    total = total + parseFloat(unitCost.replace(/[₱,]/g, ''));
-                }
-
-                this.totalCost = total;
-            }
-
-
-
-        },
-        // Validate input in proposed deployed units per year in add resource requirements
-        handleInput(event, item, err, field, type) {
-            item[field] = event.target.value; // Ensure v-model binding
-            
-            if (type === 'frm') {
-                if (field === 'rr_allot_class' || !item[field]) {
-                    this.errors_rr[err] = item[field] ? null : ['This field is required.'];
+            },
+            sortColumn(column) {
+                // Toggle sorting direction if sorting the same column
+                if (this.sortBy === column) {
+                    this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
                 } else {
-                    this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
-                    item[field] = event.target.value.replace(/[^0-9.]/g, '');
-                }   
-            } else {
-                // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
-            }
-        },
-        formatAmount(item, field) {
+                    // Reset sorting direction when sorting a new column
+                    this.sortDir = 'asc';
+                }
+                // Set the column being sorted
+                this.sortBy = column;
 
-            if(!item[field]){
-                const value = parseFloat(item.replace(/,/g, ''));
-                const roundedValue = value.toFixed(2);
-                const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                return formattedValue;
-            }else{
-                const value = parseFloat(item[field].replace(/,/g, ''));
-                const roundedValue = value.toFixed(2);
-                const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                item[field] = formattedValue;
-            }
-        },
-        //Delete resource requirement
-        delResReq(){
-            Swal.fire({
-                    title: "Are you sure you want to delete this record?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        try {
-                            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                            const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
-                            this.closeModal_add_rr();
-                            this.getResourceRequirements(this.ict_proj_id);
-                            console.log('Item deleted:', response.data);
-                        } catch (error) {
-                            console.error('Error deleting item:', error);
+                this.tableData.sort((a, b) => {
+                    const aValue = a[column] || '';
+                    const bValue = b[column] || '';
+                    return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+                });
+            },
+            toggleSearch() {
+            this.searchExpanded = !this.searchExpanded;
+            },
+            filterTable() {
+            //   const query = this.searchQuery.toLowerCase();
+            //   this.filteredData = this.tableData.filter((item) => item.prj_name.toLowerCase().includes(query));
+                this.filteredDataComp;
+                this.showNoRecord = this.filteredDataComp.length === 0;
+            },
+            clearError(field, frm) {
+                if(frm == 'ict_proj'){
+                    // Check if the field is not empty
+                    if (this.frmModICT[field]) {
+                        // Clear error for a specific field
+                        this.errors_ict[field] = null;
+                    } else {
+                        // If the field is empty, show the error message again
+                        this.errors_ict[field] = ['This field is required.'];
+                    }
+                }else if (frm == 'ict_pmf'){
+                    // Check if the field is not empty
+                    if (this.ovis.length > 0) {
+                        // Clear error for a specific field
+                        this.errors_pmf[field] = null;
+                    } else {
+                        // If the field is empty, show the error message again
+                        this.errors_pmf[field] = ['This field is required.'];
+                    }   
+                }  
+            },
+            checkSelectedValue(value) {
+                if (value.length > 0) {
+                    // Extract the relevant property from the object (e.g., id)
+                    this.errors_ict.ict_imp_agencies  = [''];
+                }else{
+                    this.errors_ict.ict_imp_agencies  = ['This field is required.'];
+                }
+            },
+            //Delete record for ICT Project
+            delRecord(type){
+                const val_id = type === 'ict_proj' ? this.frmModICT.ict_proj_id : 0;//insert other id values
+                Swal.fire({
+                        title: "Are you sure you want to delete this item?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#ea0606",
+                        cancelButtonColor: "#8392ab",
+                        confirmButtonText: "Delete",
+                        cancelButtonText: "Cancel",
+                        reverseButtons: true,
+                        focusCancel: true,
+                    }).then((result) => {
+                        if (result.isConfirmed == true) {
+                            //Delete from the database if entry is from existing
+                            if(val_id){
+                                try {
+                                    fetch('/del-ict_proj/' + val_id + '/' + type, {
+                                        method: "DELETE",
+                                        headers: {
+                                            "Content-Type": "application/json",
+                                            "X-CSRF-TOKEN": this.getCSRFToken(),
+                                        },
+                                    })
+                                    .then((response) => {
+                                        if (!response.ok) {
+                                            throw new Error("Network response was not ok");
+                                        }
+                                        // return response.json();
+                                    })
+                                    .then((data) => {
+                                        const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: proj_type + ' ICT Project deleted successfully.',
+                                            confirmButtonColor: '#0c6bcb',
+                                        }).then(() => {
+                                            this.getICTProjects();
+                                            this.closeModal();
+                                        });
+                                    })
+                                    .catch((error) => {
+                                        // Handle error
+                                        console.error("Failed to delete data:", error.message);
+                                    });
+                                } catch (error) {
+                                    // Handle network errors or other unexpected errors
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Oops...',
+                                        text: 'There was a problem with the form submission.',
+                                        });
+                                    console.error('There was a problem with the fetch operation:', error);
+                                }
+                            }
+                        }
+                    });  
+            },
+            def_del(){
+                if (this.frmModICT.ict_deliverables == "") {
+                    this.frmModICT.ict_deliverables = '\u2022 ';
+                }
+            },
+            // Function to get current date and time
+            getCurrentDateTime() {
+                const now = new Date();
+                // Define options for formatting
+                const options = {
+                    weekday: 'short',  // Mon, Tue, etc.
+                    day: '2-digit',    // 01, 02, etc.
+                    month: 'long',     // January, February, etc.
+                    year: 'numeric',   // 2024
+                    hour: '2-digit',   // 01, 02, etc.
+                    minute: '2-digit', // 01, 02, etc.
+                    second: '2-digit', // 01, 02, etc.
+                    hour12: true       // AM/PM format
+                };
+                // Format date and time separately
+                const dttimeString = now.toLocaleTimeString('en-US', options);
+                // Combine the formatted dateString and timeString
+                return `${dttimeString}`;
+            },
+            // Function to hide the message after 5 seconds
+            hideMessageAfterDelay(element, delay) {
+                setTimeout(() => {
+                    element.style.display = 'none';
+                    this.filteredDataProj = this.filterbyType;
+                }, delay);
+            },
+            //Update ICT project Rank
+            async updateProjRank() {
+                try {
+                    //get table rows from ICT Projects
+                    const tableRowValues = this.filteredDataProj.map((row, index) => ({
+                        ranking: index + 1,
+                        prj_id: row.prj_id,
+                    }));
+                    const formData = new FormData();
+                    formData.append('type', 'ict_project');
+                    formData.append('tableDataProj', JSON.stringify(tableRowValues));
+                    const response = await axios.post('/update-rank', formData, {
+                        headers: {
+                            'Content-Type': 'multipart/form-data',
+                            "X-CSRF-TOKEN": this.getCSRFToken(),
+                        }
+                    });
+                    if (response.data.status === 'success') {
+                        const msg = document.getElementById('msg-rank');
+                        const currentDateTime = this.getCurrentDateTime();
+                        msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
+                        msg.style.display = 'block'; // Ensure the message is visible
+                        this.getICTProjects();
+                        this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+                    }
+                } catch (error) {
+                    console.error('There was a problem with the fetch operation:', error);
+                }
+            },
+
+            //Resoure Requirements functions
+            // Validate select elements in add resource requirements
+            handleSelectChange: function(value, id) {
+
+
+                    if (typeof value === 'object' && value !== null) {
+
+                        this.errors_rr[id] = [''];
+                        if(id == "rr_ict_item"){
+                            this.ict_item_name = value.label;
+                            this.getItemCost(value.value);
+                        }else if(id == "pmf_type"){
+                            this.errors_pmf[id] = [''];
+                        }
+                    }else{
+                        this.errors_rr[id] = ['This field is required.'];
+                    }
+            },
+            openModal: function () {
+                this.def_del();
+                this.showHiddenFields(this.ict_project);
+                this.isOpen = true;
+            },
+            openModal_add_rr: function () {
+                this.isOpen_add_rr = true;
+                this.frmResReq.rr_id = 0;
+                this.getICTProjectData();
+            },
+            addRowUnit: function() {
+                if(this.year == null){
+                    this.year = this.ict_start_year;
+                }
+                
+                if(this.year != null && this.year < this.ict_end_year){
+                    const unitsLength = this.units.length; 
+                    this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
+
+                    if(this.ict_item_cost > 0){
+                        const percentagePerYear = 0.2;
+                        const cost = parseFloat(this.ict_item_cost);
+                        // Calculate the new cost with 20% increment
+                        const newCost = cost + (cost * percentagePerYear);
+                        // Store the result as a number, formatted to two decimal places
+                        this.ict_item_cost = parseFloat(newCost);
+                        this.totalCost += parseFloat(this.ict_item_cost);
+                    }
+
+                    this.units.push({rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost:  this.formatCurrency(this.ict_item_cost)});
+                }
+            },
+            removeRowUnit: function(index) {
+                if (this.units.length > 1) {
+                    Swal.fire({
+                        title: "Are you sure you want to delete this item?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#ea0606",
+                        cancelButtonColor: "#8392ab",
+                        confirmButtonText: "Delete",
+                        cancelButtonText: "Cancel",
+                        reverseButtons: true,
+                        focusCancel: true,
+                    }).then((result) => {
+                        if (result.isConfirmed == true) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Successfully Deleted.',
+                                confirmButtonColor: '#0c6bcb',
+                            }).then(() => {
+                                const removePesoComma =  this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
+                                const removePesoCommaLastUnit =  this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                                this.totalCost = this.totalCost - parseFloat(removePesoComma);
+                                this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+                                this.units.splice(index, 1);
+                                const unitsLength = this.units.length; 
+                                this.year = this.units[unitsLength - 1].rr_prop_year;
+                                this.errors_rr[`units.${index}.rr_prop_year`] = [''];
+                            });
+                        }
+                    });  
+                }
+            },
+            openModal_rr: function (index, proj_id) {
+                const record = this.tableData[index];
+                const prj_category = this.check_type(record.prj_category);
+                this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
+                this.ict_proj_id = proj_id;
+                this.isOpen_rr = true;
+                this.getResourceRequirements(proj_id);
+                this.getICTProjectData();
+            },
+            closeModal_rr() {
+                this.isOpen_rr = false;
+                this.editMode = false;
+                this.resources = [];
+                this.res_co_total = [];
+                this.res_mooe_total = [];
+                this.res_grand_total = [];
+                this.ict_item_cost = 0;
+                this.errors_rr = [];
+            },
+            closeModal_add_rr() {
+                this.isOpen_add_rr = false;
+                this.editMode = false;
+                //reset add resource requirements modal form
+                this.year = null;
+                this.units.splice(0); // Clear existing data
+                this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.ict_item_cost}]);
+                this.frmResReq.rr_ict_item = null;
+                this.frmResReq.rr_allot_class = null;
+                this.frmResReq.rr_office = null;
+                this.ict_item_cost = 0;
+                this.totalCost = 0;
+                this.errors_rr = [];
+            },
+            handleDatePicker(index){
+
+                const value = this.units[index].rr_prop_year;
+
+            //display validations
+            for (let i = 0; i < this.units.length; i++) {
+                    if (i != index && this.units[i].rr_prop_year == value){
+                        this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year already exists.'];
+                        break;
+                    } else{
+                        if (i != index && this.units[i].rr_prop_year < value){
+                            this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier than end year.'];
+                        } else{
+                            this.errors_rr[`units.${index}.rr_prop_year`] = [''];
                         }
                     }
-                });
-        },
-        //Get ICT equipment cost
-        async getItemCost(id){
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
-            .get("/get-item-cost/" + id)
-            .then((res) => {
-                const formattedCost = this.formatCurrency(parseFloat(res.data));
-                if(this.units.length > 0){
-                    
-                    let percentagePerYear = 0.2;
-                    let cost = parseFloat(res.data);
-                    let unitCosts = ref([]);
-                    let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
-                    let minDate = parseInt(this.minDate);
+                }
 
-                    //create complete list of year with 20% increment per year
-                    for(let i = 0; i < duration; i++){
-                        const newItem = {year: minDate++, value: cost};
-                        unitCosts.value.push(newItem);
+                //clear error for selected year that is later than end year
+                if((this.units.length - 1) == index){
+                    for (let i = 0; i < this.units.length; i++) {
+                        if (this.units[i].rr_prop_year < value){
+                            this.errors_rr[`units.${i}.rr_prop_year`] = [''];
+                        } 
+                    }
+                }
+                
+                //validate if selected year is earlier than previous year
+                if(this.units[index - 1].rr_prop_year > value){
+                    this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be later than previous year.']
+                }
+
+                //Calculate total cost 
+                if(this.ict_item_cost > 0){
+                    const yearDiff = value - this.units[0].rr_prop_year;
+                
+                    let percentagePerYear = 0.2;
+                    let initialCost = this.units[0].rr_prop_cost;
+                    let cost = parseFloat(initialCost.replace(/[₱,]/g, ''));
+
+                    for(let i = 0; i < yearDiff; i++){
                         cost = cost + (cost * percentagePerYear);
                     }
-               
-                    //display cost if input year matched in complete list
-                    this.units.forEach((item1,index) => {
-                        const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
+                    this.ict_item_cost = parseFloat(cost);
+                    this.units[index].rr_prop_cost = this.formatCurrency(cost);
 
-                        if (match) {
-                            this.units[index].rr_prop_cost = this.formatCurrency(match.value);
-                            this.totalCost = this.totalCost + match.value;
-                            this.ict_item_cost = match.value;
-                        } else {
-                            console.log(`No match found for item: ${item1.rr_prop_year}`);
+                    let total = 0;
+                    for(let i = 0; i < this.units.length; i++){
+                        const unitCost = this.units[i].rr_prop_cost;
+                        total = total + parseFloat(unitCost.replace(/[₱,]/g, ''));
+                    }
+
+                    this.totalCost = total;
+                }
+
+
+
+            },
+            // Validate input in proposed deployed units per year in add resource requirements
+            handleInput(event, item, err, field, type) {
+                item[field] = event.target.value; // Ensure v-model binding
+                
+                if (type === 'frm') {
+                    if (field === 'rr_allot_class' || !item[field]) {
+                        this.errors_rr[err] = item[field] ? null : ['This field is required.'];
+                    } else {
+                        this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
+                        item[field] = event.target.value.replace(/[^0-9.]/g, '');
+                    }   
+                } else {
+                    // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
+                }
+            },
+            formatAmount(item, field) {
+
+                if(!item[field]){
+                    const value = parseFloat(item.replace(/,/g, ''));
+                    const roundedValue = value.toFixed(2);
+                    const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    return formattedValue;
+                }else{
+                    const value = parseFloat(item[field].replace(/,/g, ''));
+                    const roundedValue = value.toFixed(2);
+                    const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    item[field] = formattedValue;
+                }
+            },
+            //Delete resource requirement
+            delResReq(){
+                Swal.fire({
+                        title: "Are you sure you want to delete this record?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#ea0606",
+                        cancelButtonColor: "#8392ab",
+                        confirmButtonText: "Delete",
+                        cancelButtonText: "Cancel",
+                        reverseButtons: true,
+                        focusCancel: true,
+                    }).then((result) => {
+                        if (result.isConfirmed == true) {
+                            try {
+                                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                                const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
+                                this.closeModal_add_rr();
+                                this.getResourceRequirements(this.ict_proj_id);
+                                console.log('Item deleted:', response.data);
+                            } catch (error) {
+                                console.error('Error deleting item:', error);
+                            }
                         }
                     });
-
-                }else{
-                    this.ict_item_cost = res.data;
-                    this.totalCost = parseFloat(res.data);
-                    this.units[0].rr_prop_cost = formattedCost;
-                }
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
-        },
-        //Get ICT project info for add/edit resource requirements
-        async getICTProjectData() {
-            try {
+            },
+            //Get ICT equipment cost
+            async getItemCost(id){
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
-                .get('/get-project-duration/' + this.ict_proj_id)
+                .get("/get-item-cost/" + id)
                 .then((res) => {
-                    res.data.forEach((item) => {
-                        this.ict_start_year = item.prj_yr_start;
-                        this.ict_end_year = item.prj_yr_end;
-                        this.minDate = item.prj_yr_start;
-                        this.maxDate = new Date(item.prj_yr_end, 11, 31);
-                    });
-                    this.units.splice(0); // Clear existing data
-                    this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(0)}]);
+                    const formattedCost = this.formatCurrency(parseFloat(res.data));
+                    if(this.units.length > 0){
+                        
+                        let percentagePerYear = 0.2;
+                        let cost = parseFloat(res.data);
+                        let unitCosts = ref([]);
+                        let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
+                        let minDate = parseInt(this.minDate);
+
+                        //create complete list of year with 20% increment per year
+                        for(let i = 0; i < duration; i++){
+                            const newItem = {year: minDate++, value: cost};
+                            unitCosts.value.push(newItem);
+                            cost = cost + (cost * percentagePerYear);
+                        }
+                
+                        //display cost if input year matched in complete list
+                        this.units.forEach((item1,index) => {
+                            const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
+
+                            if (match) {
+                                this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                this.totalCost = this.totalCost + match.value;
+                                this.ict_item_cost = match.value;
+                            } else {
+                                console.log(`No match found for item: ${item1.rr_prop_year}`);
+                            }
+                        });
+
+                    }else{
+                        this.ict_item_cost = res.data;
+                        this.totalCost = parseFloat(res.data);
+                        this.units[0].rr_prop_cost = formattedCost;
+                    }
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
                 });
-            } catch (error) {
-                console.error('Error fetching data:', error);
-            }
-        },
-        //Save resource requirements
-        async saveResourceRequirements() {
-            try {
-                const formData = new FormData();
-
-                // Append units data
-                this.units.forEach((unitsItem, index) => {
-                    for (const key in unitsItem) {
-                        if (unitsItem.hasOwnProperty(key)) {
-                            formData.append(`units[${index}][${key}]`, unitsItem[key]);
-                        }
-                    }
-                });
-
-                formData.append('rr_id', this.frmResReq.rr_id ?? 0);
-                formData.append('rr_proj_cat', this.ict_project);
-                formData.append('rr_item_name', this.ict_item_name);
-                formData.append('rr_proj_id', this.ict_proj_id);
-
-                if(this.frmResReq.rr_ict_item){
-                    formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
-                }
-                if(this.frmResReq.rr_allot_class){
-                    formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
-                }
-                if(this.frmResReq.rr_office){
-                    formData.append('rr_office', this.frmResReq.rr_office.value);
-                }
-
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.post('/store-ict-resource', formData);
-                if (response.data.status === 'validation') {
-                    // Update errors object with validation errors
-                    this.errors_rr = response.data.errors;
-                } else if (response.data.status === 'failed') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Oops...',
-                        text: response.data.error,
-                    });
-                } else {
-                    const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements successfully saved.';
-                    // Success case
-                    Swal.fire({
-                        icon: 'success',
-                        title: title,
-                        confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        this.closeModal_add_rr();
-                        this.getResourceRequirements(this.ict_proj_id);
-                    });
-                }
-            } catch (error) {
-                // Handle network errors or other unexpected errors
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'There was a problem with the form submission.',
-                    });
-                console.error('There was a problem with the fetch operation:', error);
-            }
-        },
-        //Get resource requirements
-        async getResourceRequirements(proj_id){
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
-            .get("/get-project-resources/" +  proj_id)
-            .then((res) => {
-                this.resources = res.data;
-                // console.log(res.data);
-                if(res.data.length == 0){
-                    this.res_years = 0;
-                }else{
-                    Object.entries(res.data).forEach(([category, subCategories]) => {
-                        Object.entries(subCategories).forEach(([subCategory, items]) => {
-                            Object.entries(items).forEach(([item, office]) => {
-                                office.forEach((row, index) => {
-                                    this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
-                                });
-                            });
-                        });
-                    });
-
-                    axios
-                    .get("/get-ict-total/" +  proj_id)
+            },
+            //Get ICT project info for add/edit resource requirements
+            async getICTProjectData() {
+                try {
+                    axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                    await axios
+                    .get('/get-project-duration/' + this.ict_proj_id)
                     .then((res) => {
-                        this.coTotal = 0;
-                        this.mooeTotal = 0;
-                        this.res_co_total = res.data['co'];
-                        this.res_co_total.forEach((row) => {
-                            this.coTotal += parseFloat(row.total);
+                        res.data.forEach((item) => {
+                            this.ict_start_year = item.prj_yr_start;
+                            this.ict_end_year = item.prj_yr_end;
+                            this.minDate = item.prj_yr_start;
+                            this.maxDate = new Date(item.prj_yr_end, 11, 31);
                         });
-
-                        this.res_mooe_total = res.data['mooe'];
-                        this.res_mooe_total.forEach((row) => {
-                            this.mooeTotal += parseFloat(row.total);
-                        });
-
-                        this.res_grand_total = res.data['gtotal'];
-                    
+                        this.units.splice(0); // Clear existing data
+                        this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(0)}]);
                     })
                     .catch((error) => {
                         console.error('Error fetching IS data:', error);
                     });
+                } catch (error) {
+                    console.error('Error fetching data:', error);
+                }
+            },
+            //Save resource requirements
+            async saveResourceRequirements() {
+                try {
+                    const formData = new FormData();
 
-
-                } 
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
-        },
-        async fetchIctOptions() {
-            try {
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-ict-items');
-                this.ictOptions = response.data.map(item => ({
-                value: item.itm_id,
-                label: item.itm_name,
-                }));
-            } catch (error) {
-                console.error('Error fetching data:', error);
-            }
-        },
-        async fetchOfficeOptions() {
-            try {
-                
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-agency-offices');
-                this.officeOptions = response.data.map(item => ({
-                value: item.ofc_id,
-                label: item.ofc_name,
-                }));
-            } catch (error) {
-                console.error('Error fetching data:', error);
-            }
-        },
-        async editResReq(id){
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
-            .get("/get-item-info/" + id)
-            .then((res) => {
-                console.log(res);
-                    //display data
-                    res.data["item"].forEach((row) => {
-                        
-                        this.frmResReq.rr_id = row.ict_id;
-                        this.ict_item_name = row.ict_name;
-                        const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
-                        if (option) {
-                            this.frmResReq.rr_ict_item = option;
-                        } else {
-                            console.warn(`Option not found`);
+                    // Append units data
+                    this.units.forEach((unitsItem, index) => {
+                        for (const key in unitsItem) {
+                            if (unitsItem.hasOwnProperty(key)) {
+                                formData.append(`units[${index}][${key}]`, unitsItem[key]);
+                            }
                         }
-
-                        const option2 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
-                        if (option2) {
-                            this.frmResReq.rr_allot_class = option2;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
-
-                        const option3 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
-                        if (option3) {
-                            this.frmResReq.rr_office = option3;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
-
                     });
 
-                    //display list of proposed units per year
-                    this.units.splice(0)
-                    res.data["units"].forEach((row) => {
-                        this.ict_item_cost = row.dst_cost;
-                        this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost)});
-                        this.year = row.dst_year;
-                        this.totalCost += parseFloat(row.dst_cost);
-                        this.ict_item_cost = row.dst_cost;
-                    });
+                    formData.append('rr_id', this.frmResReq.rr_id ?? 0);
+                    formData.append('rr_proj_cat', this.ict_project);
+                    formData.append('rr_item_name', this.ict_item_name);
+                    formData.append('rr_proj_id', this.ict_proj_id);
 
-                    this.isOpen_add_rr = true;
-                    this.editMode = true;
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
-        },
-        //Performance Measurement Framework functions
-        openModal_pmf: function (index, proj_id) {
-            const record = this.tableData[index];
-            const prj_category = this.check_type(record.prj_category);
-            this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
-            this.ict_proj_id = proj_id;
-            this.isOpen_pmf = true;
-            this.getPMF(proj_id);
-        },
-        closeModal_pmf() {
-            this.isOpen_pmf = false;
-            this.editMode = false;
-        },
-        closeModal_add_pmf() {
-            this.errors_pmf = [];
-            this.isOpen_add_pmf = false;
-            this.editMode = false;
-            //reset add pmf modal form
-            this.ovis.splice(0); // Clear existing data
-            this.ovis = reactive([{pmf_indicator: "", pmf_baselinse: "", pmf_targets: ""}]);
-            this.frmPMF.pmf_type = "";
-            this.frmPMF.pmf_target = "";
-            this.frmPMF.pmf_methods = "";
-            this.frmPMF.pmf_resp_coll_data = "";
-        },
-        openModal_add_pmf: function () {
-            this.isOpen_add_pmf = true;
-            this.frmResReq.pmf_id = 0;
-        },
-        addRowPMF: function() {
-            this.ovis.push({rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""});
-        },
-        removeRowPMF: function(index) {
-            if (this.ovis.length > 1) {
-                Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
+                    if(this.frmResReq.rr_ict_item){
+                        formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
+                    }
+                    if(this.frmResReq.rr_allot_class){
+                        formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
+                    }
+                    if(this.frmResReq.rr_office){
+                        formData.append('rr_office', this.frmResReq.rr_office.value);
+                    }
+
+                    axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                    const response = await axios.post('/store-ict-resource', formData);
+                    if (response.data.status === 'validation') {
+                        // Update errors object with validation errors
+                        this.errors_rr = response.data.errors;
+                    } else if (response.data.status === 'failed') {
+                        // Handle other failure cases, if any
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: response.data.error,
+                        });
+                    } else {
+                        const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements successfully saved.';
+                        // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: title,
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
-                            this.ovis.splice(index, 1);
+                            this.closeModal_add_rr();
+                            this.getResourceRequirements(this.ict_proj_id);
                         });
                     }
-                });  
-            }
-        },
-        //Save PMF
-        async savePMF() {
-            try {
-                const formData = new FormData();
-                // Append ovi, baseline data, targets
-                this.ovis.forEach((ovisItem, index) => {
-                    for (const key in ovisItem) {
-                        if (ovisItem.hasOwnProperty(key)) {
-                            formData.append(`ovis[${index}][${key}]`, ovisItem[key]);
-                        }
-                    }
-                });
-
-                formData.append('pmf_id', this.frmPMF.pmf_id ?? 0);
-                formData.append('pmf_prj_id', this.ict_proj_id);
-
-                if(this.frmPMF.pmf_type){
-                    formData.append('pmf_type', this.frmPMF.pmf_type.value);
-                }
-
-                formData.append('pmf_target', this.frmPMF.pmf_target);
-                formData.append('pmf_methods', this.frmPMF.pmf_methods);
-                formData.append('pmf_resp_coll_data', this.frmPMF.pmf_resp_coll_data);
-
-      
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.post('/store-pmf', formData);
-                
-                if (response.data.status === 'validation') {
-                    // Update errors object with validation errors
-                    this.errors_pmf = response.data.errors;
-                } else if (response.data.status === 'failed') {
-                    // Handle other failure cases, if any
+                } catch (error) {
+                    // Handle network errors or other unexpected errors
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
-                        text: response.data.error,
-                    });
-                } else {
-                    const title = (this.editMode == true) ? 'Performance Measurement Framework updated.' : 'Performance Measurement Framework saved.';
-                    // Success case
-                    Swal.fire({
-                        icon: 'success',
-                        title: title,
-                        confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        this.closeModal_add_pmf();
-                        this.getPMF(this.ict_proj_id);
-                    });
+                        text: 'There was a problem with the form submission.',
+                        });
+                    console.error('There was a problem with the fetch operation:', error);
                 }
-            } catch (error) {
-                // Handle network errors or other unexpected errors
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'There was a problem with the form submission.',
-                    });
-                console.error('There was a problem with the fetch operation:', error);
-            }
-        },
-        //Get PMF        
-        async getPMF(proj_id){
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
-            .get("/get-pmf/" +  proj_id)
-            .then((res) => {
-                this.pmfs = res.data;
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
-        },
-        //Edit PMF
-        async editPMF(id){
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
-            .get("/get-pmf-info/" + id)
-            .then((res) => {
-                
-                //display datacon
-                res.data["pmf"].forEach((row) => {
+            },
+            //Get resource requirements
+            async getResourceRequirements(proj_id){
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                await axios
+                .get("/get-project-resources/" +  proj_id)
+                .then((res) => {
+                    this.resources = res.data;
+                    // console.log(res.data);
+                    if(res.data.length == 0){
+                        this.res_years = 0;
+                    }else{
+                        Object.entries(res.data).forEach(([category, subCategories]) => {
+                            Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                Object.entries(items).forEach(([item, office]) => {
+                                    office.forEach((row, index) => {
+                                        this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                    });
+                                });
+                            });
+                        });
+
+                        axios
+                        .get("/get-ict-total/" +  proj_id)
+                        .then((res) => {
+                            this.coTotal = 0;
+                            this.mooeTotal = 0;
+                            this.res_co_total = res.data['co'];
+                            this.res_co_total.forEach((row) => {
+                                this.coTotal += parseFloat(row.total);
+                            });
+
+                            this.res_mooe_total = res.data['mooe'];
+                            this.res_mooe_total.forEach((row) => {
+                                this.mooeTotal += parseFloat(row.total);
+                            });
+
+                            this.res_grand_total = res.data['gtotal'];
+                        
+                        })
+                        .catch((error) => {
+                            console.error('Error fetching IS data:', error);
+                        });
+
+
+                    } 
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
+            },
+            async fetchIctOptions() {
+                try {
+                    axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                    const response = await axios.get('/get-ict-items');
+                    this.ictOptions = response.data.map(item => ({
+                    value: item.itm_id,
+                    label: item.itm_name,
+                    }));
+                } catch (error) {
+                    console.error('Error fetching data:', error);
+                }
+            },
+            async fetchOfficeOptions() {
+                try {
                     
-                    this.frmPMF.pmf_id = row.msm_id;
-                    const option = this.hTypeOptions.find(option => option.value === parseInt(row.msm_hierarchy));
-                    if (option) {
-                        this.frmPMF.pmf_type = option;
-                    } else {
-                        console.warn(`Option not found`);
+                    axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                    const response = await axios.get('/get-agency-offices');
+                    this.officeOptions = response.data.map(item => ({
+                    value: item.ofc_id,
+                    label: item.ofc_name,
+                    }));
+                } catch (error) {
+                    console.error('Error fetching data:', error);
+                }
+            },
+            async editResReq(id){
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                await axios
+                .get("/get-item-info/" + id)
+                .then((res) => {
+                    console.log(res);
+                        //display data
+                        res.data["item"].forEach((row) => {
+                            
+                            this.frmResReq.rr_id = row.ict_id;
+                            this.ict_item_name = row.ict_name;
+                            const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
+                            if (option) {
+                                this.frmResReq.rr_ict_item = option;
+                            } else {
+                                console.warn(`Option not found`);
+                            }
+
+                            const option2 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
+                            if (option2) {
+                                this.frmResReq.rr_allot_class = option2;
+                            } else {
+                                console.warn(`Option not found`);
+                            }
+
+                            const option3 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
+                            if (option3) {
+                                this.frmResReq.rr_office = option3;
+                            } else {
+                                console.warn(`Option not found`);
+                            }
+
+                        });
+
+                        //display list of proposed units per year
+                        this.units.splice(0)
+                        res.data["units"].forEach((row) => {
+                            this.ict_item_cost = row.dst_cost;
+                            this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost)});
+                            this.year = row.dst_year;
+                            this.totalCost += parseFloat(row.dst_cost);
+                            this.ict_item_cost = row.dst_cost;
+                        });
+
+                        this.isOpen_add_rr = true;
+                        this.editMode = true;
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
+            },
+            //Performance Measurement Framework functions
+            openModal_pmf: function (index, proj_id) {
+                const record = this.tableData[index];
+                const prj_category = this.check_type(record.prj_category);
+                this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
+                this.ict_proj_id = proj_id;
+                this.isOpen_pmf = true;
+                this.getPMF(proj_id);
+            },
+            closeModal_pmf() {
+                this.isOpen_pmf = false;
+                this.editMode = false;
+            },
+            closeModal_add_pmf() {
+                this.errors_pmf = [];
+                this.isOpen_add_pmf = false;
+                this.editMode = false;
+                //reset add pmf modal form
+                this.ovis.splice(0); // Clear existing data
+                this.ovis = reactive([{pmf_indicator: "", pmf_baselinse: "", pmf_targets: ""}]);
+                this.frmPMF.pmf_type = "";
+                this.frmPMF.pmf_target = "";
+                this.frmPMF.pmf_methods = "";
+                this.frmPMF.pmf_resp_coll_data = "";
+            },
+            openModal_add_pmf: function () {
+                this.isOpen_add_pmf = true;
+                this.frmResReq.pmf_id = 0;
+            },
+            addRowPMF: function() {
+                this.ovis.push({rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""});
+            },
+            removeRowPMF: function(index) {
+                if (this.ovis.length > 1) {
+                    Swal.fire({
+                        title: "Are you sure you want to delete this item?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#ea0606",
+                        cancelButtonColor: "#8392ab",
+                        confirmButtonText: "Delete",
+                        cancelButtonText: "Cancel",
+                        reverseButtons: true,
+                        focusCancel: true,
+                    }).then((result) => {
+                        if (result.isConfirmed == true) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Successfully Deleted.',
+                                confirmButtonColor: '#0c6bcb',
+                            }).then(() => {
+                                this.ovis.splice(index, 1);
+                            });
+                        }
+                    });  
+                }
+            },
+            //Save PMF
+            async savePMF() {
+                try {
+                    const formData = new FormData();
+                    // Append ovi, baseline data, targets
+                    this.ovis.forEach((ovisItem, index) => {
+                        for (const key in ovisItem) {
+                            if (ovisItem.hasOwnProperty(key)) {
+                                formData.append(`ovis[${index}][${key}]`, ovisItem[key]);
+                            }
+                        }
+                    });
+
+                    formData.append('pmf_id', this.frmPMF.pmf_id ?? 0);
+                    formData.append('pmf_prj_id', this.ict_proj_id);
+
+                    if(this.frmPMF.pmf_type){
+                        formData.append('pmf_type', this.frmPMF.pmf_type.value);
                     }
 
-                    this.frmPMF.pmf_target = row.msm_outcome;
-                    this.frmPMF.pmf_methods = row.msm_method;
-                    this.frmPMF.pmf_resp_coll_data = row.msm_rspnsble;
-                });
+                    formData.append('pmf_target', this.frmPMF.pmf_target);
+                    formData.append('pmf_methods', this.frmPMF.pmf_methods);
+                    formData.append('pmf_resp_coll_data', this.frmPMF.pmf_resp_coll_data);
 
-                //display list of proposed units per year
-                this.ovis.splice(0)
-                res.data["ovis"].forEach((row) => {
-                    this.ovis.push({pmf_indicator: row.ovi_indicator, pmf_base_data: row.ovi_baseline, pmf_targets: row.ovi_target});
-                });
-
-                this.openModal_add_pmf();
-                this.editMode = true;
-
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
-        },
-        //Delete resource requirement
-        delPMF(){
-            Swal.fire({
-                    title: "Are you sure you want to delete this record?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        try {
-                            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                            const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
+        
+                    axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                    const response = await axios.post('/store-pmf', formData);
+                    
+                    if (response.data.status === 'validation') {
+                        // Update errors object with validation errors
+                        this.errors_pmf = response.data.errors;
+                    } else if (response.data.status === 'failed') {
+                        // Handle other failure cases, if any
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: response.data.error,
+                        });
+                    } else {
+                        const title = (this.editMode == true) ? 'Performance Measurement Framework updated.' : 'Performance Measurement Framework saved.';
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: title,
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
                             this.closeModal_add_pmf();
                             this.getPMF(this.ict_proj_id);
-                            console.log('Item deleted:', response.data);
-                        } catch (error) {
-                            console.error('Error deleting item:', error);
-                        }
+                        });
                     }
+                } catch (error) {
+                    // Handle network errors or other unexpected errors
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: 'There was a problem with the form submission.',
+                        });
+                    console.error('There was a problem with the fetch operation:', error);
+                }
+            },
+            //Get PMF        
+            async getPMF(proj_id){
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                await axios
+                .get("/get-pmf/" +  proj_id)
+                .then((res) => {
+                    this.pmfs = res.data;
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
                 });
+            },
+            //Edit PMF
+            async editPMF(id){
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                await axios
+                .get("/get-pmf-info/" + id)
+                .then((res) => {
+                    
+                    //display datacon
+                    res.data["pmf"].forEach((row) => {
+                        
+                        this.frmPMF.pmf_id = row.msm_id;
+                        const option = this.hTypeOptions.find(option => option.value === parseInt(row.msm_hierarchy));
+                        if (option) {
+                            this.frmPMF.pmf_type = option;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
+
+                        this.frmPMF.pmf_target = row.msm_outcome;
+                        this.frmPMF.pmf_methods = row.msm_method;
+                        this.frmPMF.pmf_resp_coll_data = row.msm_rspnsble;
+                    });
+
+                    //display list of proposed units per year
+                    this.ovis.splice(0)
+                    res.data["ovis"].forEach((row) => {
+                        this.ovis.push({pmf_indicator: row.ovi_indicator, pmf_base_data: row.ovi_baseline, pmf_targets: row.ovi_target});
+                    });
+
+                    this.openModal_add_pmf();
+                    this.editMode = true;
+
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
+            },
+            //Delete resource requirement
+            delPMF(){
+                Swal.fire({
+                        title: "Are you sure you want to delete this record?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#ea0606",
+                        cancelButtonColor: "#8392ab",
+                        confirmButtonText: "Delete",
+                        cancelButtonText: "Cancel",
+                        reverseButtons: true,
+                        focusCancel: true,
+                    }).then((result) => {
+                        if (result.isConfirmed == true) {
+                            try {
+                                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                                const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
+                                this.closeModal_add_pmf();
+                                this.getPMF(this.ict_proj_id);
+                                console.log('Item deleted:', response.data);
+                            } catch (error) {
+                                console.error('Error deleting item:', error);
+                            }
+                        }
+                    });
+            },
         },
-    },
-    watch: {
-        filteredDataComp(newVal) {
-            this.filteredDataProj = newVal;
-            //console.log(this.filteredDataProj);
-        }
-    },
-};
+        watch: {
+            filteredDataComp(newVal) {
+                this.filteredDataProj = newVal;
+                //console.log(this.filteredDataProj);
+            }
+        },
+    };
+
 </script>
