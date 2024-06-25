@@ -4,10 +4,7 @@
     <title>User Invitation</title>
     <style>
         body {
-            display: flex;
-            justify-content: center;
             -webkit-text-size-adjust: none;
-            /* background-color: #104c84; */
             line-height: 1.4;
             margin: 0;
             padding: 0;
@@ -24,20 +21,31 @@
 
         .message-container {
             width: 100%;
-            /* width: 80%;
-            margin-top: 50px;
-            margin-bottom: 50px; */
             background-color: white;
         }
 
-        .header {
-            display: flex;
-            flex-direction: row;
-            justify-content:space-between;
-            align-items: center;
-            line-height: 3px;
+        .header-table {
+            width: 100%;
             background-color: #f2f2f2;
             padding: 25px 50px;
+            border-spacing: 0;
+        }
+        .header-cell {
+            vertical-align: middle;
+            padding: 0;
+        }
+        .inner-table {
+            width: 100%;
+            border-spacing: 0;
+        }
+        .logo {
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .right-logo {
+            display: inline-block;
+            vertical-align: middle;
+            text-align: right;
         }
 
         p.title {
@@ -86,24 +94,33 @@
             border-radius: 8px;
             cursor: pointer;
         }
-
     </style>
 </head>
 <body>
     <div class="message-container">
         <!-- Header -->
-        <div class="header">
-            <div style="width: 150px;display: flex; flex-direction: row; align-items: center;" >
-                <img src="{{ asset('storage/assets/dost_logo.png') }}" alt="DOST Logo" width="60px">
-                <img src="{{ asset('storage/assets/dost_dx.png') }}" alt="DOST DX Logo" width="70px">
-            </div>
-            <div style="width: 100%; padding-left: 20px;">
+        <table class="header-table" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+              <td class="header-cell" style="width: 150px;">
+                <table class="inner-table" border="0" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td style="vertical-align: middle;">
+                      <img src="{{ $message->embed(public_path('storage/assets/dost_logo.png')) }}" alt="DOST Logo" width="60" height="60" class="logo">
+                    </td>
+                    <td style="vertical-align: middle;">
+                      <img src="{{ $message->embed(public_path('storage/assets/dost_dx.png')) }}" alt="DOST DX Logo" width="70">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+              <td class="header-cell" style="padding-left: 20px;">
                 <h1 class="title">ISSP Integrated System</h1>
-            </div>
-            <div style="width: 80px; display: flex; justify-content: end;"> 
-                <img src="{{ asset('storage/assets/bagong_pilipinas.png') }}" style="mix-blend-mode: multiply;" alt="Bagong Pilipinas Logo" width="70px" >
-            </div>
-        </div>
+              </td>
+              <td class="header-cell" style="width: 80px; text-align: right;">
+                <img src="{{ $message->embed(public_path('storage/assets/bagong_pilipinas.png')) }}" alt="Bagong Pilipinas Logo" style="mix-blend-mode: multiply;" width="70" class="right-logo">
+              </td>
+            </tr>
+        </table>
 
         <!-- Message -->
         <div class="message">
