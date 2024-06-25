@@ -40523,7 +40523,7 @@ var _hoisted_32 = {
 var _hoisted_33 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "5",
   "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-}, "No data to display", -1 /* HOISTED */);
+}, " No data to display", -1 /* HOISTED */);
 var _hoisted_34 = [_hoisted_33];
 var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "text-left text-sm italic d-none",
@@ -40745,7 +40745,7 @@ var _hoisted_103 = {
 var _hoisted_104 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "2",
   "class": "font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2"
-}, "Total CO", -1 /* HOISTED */);
+}, " Total CO", -1 /* HOISTED */);
 var _hoisted_105 = {
   key: 3,
   "class": "bg-sky-100"
@@ -40753,7 +40753,7 @@ var _hoisted_105 = {
 var _hoisted_106 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "2",
   "class": "font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2"
-}, "Total MOOE", -1 /* HOISTED */);
+}, " Total MOOE", -1 /* HOISTED */);
 var _hoisted_107 = {
   key: 4,
   "class": "bg-sky-100"
@@ -40761,7 +40761,7 @@ var _hoisted_107 = {
 var _hoisted_108 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "2",
   "class": "font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase"
-}, "Total", -1 /* HOISTED */);
+}, " Total", -1 /* HOISTED */);
 var _hoisted_109 = {
   "class": "rounded-pnl sm\\:max-w-4xl"
 };
@@ -40809,7 +40809,7 @@ var _hoisted_123 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElemen
 }, "Office", -1 /* HOISTED */);
 var _hoisted_124 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "text-xs text-gray-500 mb-2"
-}, "Indicate the location where the ICT items will be displayed", -1 /* HOISTED */);
+}, "Indicate the location where the ICT items will be displayed ", -1 /* HOISTED */);
 var _hoisted_125 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
@@ -40964,7 +40964,7 @@ var _hoisted_160 = {
 var _hoisted_161 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "6",
   "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-}, "No data to display.", -1 /* HOISTED */);
+}, " No data to display.", -1 /* HOISTED */);
 var _hoisted_162 = [_hoisted_161];
 var _hoisted_163 = ["onClick"];
 var _hoisted_164 = {
@@ -41377,7 +41377,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")];
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -41619,7 +41619,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")];
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -41819,7 +41819,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")];
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -44029,7 +44029,7 @@ var _hoisted_38 = {
 var _hoisted_39 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "2",
   "class": "font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2"
-}, "Total CO", -1 /* HOISTED */);
+}, " Total CO", -1 /* HOISTED */);
 var _hoisted_40 = {
   key: 5,
   "class": "bg-sky-100"
@@ -44037,7 +44037,7 @@ var _hoisted_40 = {
 var _hoisted_41 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "2",
   "class": "font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2"
-}, "Total MOOE", -1 /* HOISTED */);
+}, " Total MOOE", -1 /* HOISTED */);
 var _hoisted_42 = {
   key: 6,
   "class": "bg-sky-100"
@@ -44045,7 +44045,7 @@ var _hoisted_42 = {
 var _hoisted_43 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "2",
   "class": "font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase"
-}, "Total", -1 /* HOISTED */);
+}, " Total", -1 /* HOISTED */);
 var _hoisted_44 = {
   "class": "rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white"
 };
@@ -44153,7 +44153,7 @@ var _hoisted_77 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, "Office", -1 /* HOISTED */);
 var _hoisted_78 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "text-xs text-gray-500 mb-2"
-}, "Indicate the location where the ICT items will be displayed", -1 /* HOISTED */);
+}, "Indicate the location where the ICT items will be displayed ", -1 /* HOISTED */);
 var _hoisted_79 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
@@ -44335,7 +44335,7 @@ var _hoisted_127 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElemen
 }, "Office", -1 /* HOISTED */);
 var _hoisted_128 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "text-xs text-gray-500 mb-2"
-}, "Indicate the location where the ICT items will be displayed.", -1 /* HOISTED */);
+}, "Indicate the location where the ICT items will be displayed. ", -1 /* HOISTED */);
 var _hoisted_129 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
@@ -44715,7 +44715,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")];
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -44926,7 +44926,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")];
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
