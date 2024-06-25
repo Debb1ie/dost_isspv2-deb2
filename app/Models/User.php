@@ -42,6 +42,7 @@ class User extends Authenticatable
         'usr_photo',
         'usr_active',
         'remember_token',
+        'usr_firstLogin',
     ];
 
     /**

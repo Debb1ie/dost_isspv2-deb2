@@ -21753,6 +21753,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 _this5.errors = response.data.errors;
+              } else if (response.data.status === 'isExisting') {
+                // Update errors object with validation errors
+                //this.errors = response.data.errors;
+                sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+                  icon: 'warning',
+                  title: response.data.errors
+                });
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -24199,6 +24206,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
     },
     openModal_add_rr: function openModal_add_rr() {
       this.isOpen_add_rr = true;
+      this.frmResReq.rr_id = 0;
       this.getICTProjectData();
     },
     addRowUnit: function addRowUnit() {
@@ -24708,6 +24716,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this19.getCSRFToken();
               _context11.next = 3;
               return axios.get("/get-item-info/" + id).then(function (res) {
+                console.log(res);
                 //display data
                 res.data["item"].forEach(function (row) {
                   _this19.frmResReq.rr_id = row.ict_id;
@@ -24794,6 +24803,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
     },
     openModal_add_pmf: function openModal_add_pmf() {
       this.isOpen_add_pmf = true;
+      this.frmResReq.pmf_id = 0;
     },
     addRowPMF: function addRowPMF() {
       this.ovis.push({

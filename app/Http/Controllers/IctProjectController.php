@@ -171,7 +171,7 @@ class IctProjectController extends Controller
     //Resource Requirements Functions...
 
     //Save Resource Requirements
-    public function storeResourceReq(Request $request){
+    public function storeResourceReq(Request $request, UserLogsController $log){
         $messages = [
             'required' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
@@ -216,9 +216,14 @@ class IctProjectController extends Controller
         );
         // Find the record by its ID
         if($request->rr_id > 0){
-            $unit = EquipmentDistributionModel::find($request->rr_id);
+            $unit = EquipmentDistributionModel::where('dst_ict_id',$request->rr_id);
             $unit->delete();
+
+            $log->save_logs('Updated ICT Project Resource Requirements Record with ID number: ' . $request->rr_id);
+        }else{
+            $log->save_logs('Added new ICT Project Resource Requirements entry');
         }
+
         $lastInsertedId = $post->ict_id;
         $units = $request->units;
         foreach($units as $row){
@@ -462,7 +467,7 @@ class IctProjectController extends Controller
     }
 
     //Delete resource requirement
-    public function destroyResourceReq(int $id){
+    public function destroyResourceReq(int $id, UserLogsController $log){
         try {
 
             $resource = ICTEquipmentServices::where('ict_id', $id);
@@ -471,6 +476,8 @@ class IctProjectController extends Controller
             $units = EquipmentDistributionModel::where('dst_ict_id', $id);
             $units->delete();
             
+            $log->save_logs('Deleted an ICT Project Resource Requirements entry');
+
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
@@ -480,7 +487,7 @@ class IctProjectController extends Controller
     //Performance Measurement Functions...
 
     //Save PMF
-    public function storePMF(Request $request){
+    public function storePMF(Request $request, UserLogsController $log){
 
         $messages = [
             'required' => 'This field is required.',
@@ -516,6 +523,10 @@ class IctProjectController extends Controller
         if($request->pmf_id > 0){
             $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovis->delete();
+
+            $log->save_logs('Updated Performance Measurement Framework Record with ID number: ' . $request->pmf_id);
+        }else{
+            $log->save_logs('Added new Performance Measurement Framework entry');
         }
 
         $lastInsertedId = $post->msm_id;
@@ -528,6 +539,7 @@ class IctProjectController extends Controller
             $ovis->ovi_target = $row['pmf_targets'];
             $ovis->save();
         }
+        
 
     }
 
@@ -572,7 +584,7 @@ class IctProjectController extends Controller
     }
 
     //Delete pmf
-    public function destroyPMF(int $id){
+    public function destroyPMF(int $id, UserLogsController $log){
         try {
 
             $pmf = PMFModel::where('msm_id', $id);
@@ -580,6 +592,8 @@ class IctProjectController extends Controller
 
             $ovis = ProjectOvisModel::where('ovi_msm_id', $id);
             $ovis->delete();
+
+            $log->save_logs('Deleted a Performance Measurement Framework entry');
             
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {

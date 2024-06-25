@@ -28,5 +28,8 @@ class UpdateUserPassword implements UpdatesUserPasswords
         $user->forceFill([
             'password' => Hash::make($input['password']),
         ])->save();
+         //Set User is first Login to false
+         $user->usr_firstLogin = 1;
+         $user->save();
     }
 }

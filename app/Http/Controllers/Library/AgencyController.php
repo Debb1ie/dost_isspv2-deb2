@@ -52,6 +52,10 @@ class AgencyController extends Controller
                 $rules['agn_code'] .= '|unique:tbldost_agencies';
                 $rules['agn_name'] .= '|unique:tbldost_agencies';
                 $rules['agn_website'] .= '|unique:tbldost_agencies';
+            }else{
+                $rules['agn_code'] .= '|unique:tbldost_agencies,agn_code,' . $request->agn_id . ',agn_id';
+                $rules['agn_name'] .= '|unique:tbldost_agencies,agn_name,' . $request->agn_id . ',agn_id';
+                $rules['agn_website'] .= '|unique:tbldost_agencies,agn_website,' . $request->agn_id . ',agn_id';
             }
             
             $validator = Validator::make($request->all(), $rules, $messages);

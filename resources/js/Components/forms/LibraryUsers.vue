@@ -486,14 +486,21 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'isExisting') {
+                    // Update errors object with validation errors
+                    //this.errors = response.data.errors;
+                    Swal.fire({
+                        icon: 'warning',
+                        title: response.data.errors,
+                    });
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else {
                     // Success case
                     if (this.frmModal.usr_id == 0) {
                         // Send invitation email

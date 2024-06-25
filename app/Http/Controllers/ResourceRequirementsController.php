@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 
+use App\Http\Controllers\UserLogsController;
+
 use App\Models\ICTProjectsModel;
 use App\Models\ProposedISModel;
 use App\Models\DatabaseRequiredModel;
@@ -103,7 +105,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Save Resource Requirements, Office Productivity/Continuing Costs
-    public function storeResourceReq(Request $request){
+    public function storeResourceReq(Request $request, UserLogsController $log){
         $messages = [
             'required' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
@@ -155,9 +157,14 @@ class ResourceRequirementsController extends Controller
         );
         // Find the record by its ID
         if($request->rr_id > 0){
-            $unit = EquipmentDistributionModel::find($request->rr_id);
+            $unit = EquipmentDistributionModel::where('dst_res_id', $request->rr_id);
             $unit->delete();
+
+            $log->save_logs('Updated Resource Requirements Record with ID number: ' . $request->rr_id);
+        }else{
+            $log->save_logs('Added new Resource Requirements entry');
         }
+
         $lastInsertedId = $post->res_id;
         $units = $request->units;
         foreach($units as $row){
@@ -417,7 +424,7 @@ class ResourceRequirementsController extends Controller
      }
      
     //Delete resource requirement
-    public function destroyResourceReq(int $id){
+    public function destroyResourceReq(int $id, UserLogsController $log){
         try {
 
             $resource = ResourceRequirementsModel::where('res_id', $id);
@@ -426,6 +433,7 @@ class ResourceRequirementsController extends Controller
             $units = EquipmentDistributionModel::where('dst_res_id', $id);
             $units->delete();
             
+            $log->save_logs('Deleted a Resource Requirements entry');
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
