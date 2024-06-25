@@ -63,7 +63,6 @@ class UserAccountController extends Controller
                 'usr_lname' => 'required',
                 'usr_email' => 'required|email',
                 'usr_contact' => 'required',
-                'usr_position' => 'required',
                 'usr_level' => 'required',
                 'usr_agency' => 'required',
             ];
@@ -75,7 +74,7 @@ class UserAccountController extends Controller
             }
 
             // Additional rules for ict_project == 2
-            $additionalRules = $request->usr_level == 4 || $request->usr_level == '' ? [
+            $additionalRules = $request->usr_level == 4 ? [
                 'usr_office' => 'required',
             ] : [];
             // Merge common rules and additional rules

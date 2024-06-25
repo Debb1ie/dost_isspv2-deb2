@@ -24,7 +24,7 @@ class FundingSourceController extends Controller
         try{
             $messages = [
                 'required' => 'This field is required.',
-                'fnd_code.unique' => 'Funding Source Code / Alias already exists.',
+                'fnd_code.unique' => 'Funding Source Code already exists.',
                 'fnd_name.unique' => 'Funding Source Name already exists.',
             ];
             $rules = [

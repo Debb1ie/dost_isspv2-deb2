@@ -696,6 +696,13 @@
     background: linear-gradient(to bottom, rgba(2, 111, 151, 1), rgba(8, 102, 137, 0.73));
   }
 
+  .truncate-text {
+    max-width: 200px; /* Adjust max-width as needed */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 
 
 

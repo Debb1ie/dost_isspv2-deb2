@@ -109,7 +109,7 @@
                         <td class="border px-4 py-2">
                              {{ row.fnd_code }}
                         </td>
-                        <td class="border px-4 py-2">
+                        <td class="border px-4 py-2 truncate-text">
                             {{ row.fnd_name }}
                         </td>
                     </tr>
