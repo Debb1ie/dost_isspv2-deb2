@@ -572,7 +572,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import { reactive, ref } from "vue";
+import { reactive, ref, inject } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -668,9 +668,17 @@ export default {
             
             file_placement_ictos: null,
             placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
+
+            
+            //selected calendar year
+            startCY: null,
+            endCY: null,
         };
     },
     mounted() {
+        //Get selected calendar year
+        this.getSelCY();
+
         //Resource Requirements
         this.fetchOfficeOptions();
         this.fetchIctOptions();
@@ -693,6 +701,11 @@ export default {
         
     },
     methods: {
+        getSelCY(){
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
         
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -1082,7 +1095,7 @@ export default {
         async getResourceRequirements(cat_id){
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-            .get("/get-resource-req/" +  cat_id)
+            .get("/get-resource-req/" +  cat_id + "/" + this.startCY + "/" + this.endCY)
             .then((res) => {
                 this.resources = res.data;
                 if(res.data.length == 0){

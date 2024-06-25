@@ -107,21 +107,15 @@ class IctProjectController extends Controller
         try {
             $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
 
-            if($start > 0){
-                $query = $query->where('prj_yr_start', '>=', $start);
-                if(!$query){
-                    $query = $query->where('FALSE');
-                }
-            }
 
-            if($start > 0){
-                $query = $query->where('prj_yr_end', '<=', $end);
-                if(!$query){
-                    $query = $query->where('FALSE');
-                }
+            if($start > 0 && $end > 0){
+                // Query to select rows where year_column is between min and max years
+                $query = $query->where('prj_yr_start', '>=', $start)
+                ->where('prj_yr_end', '<=', $end);
             }
 
             $query =  $query->get();
+
             return $query;
 
         } catch (\Exception $e) {

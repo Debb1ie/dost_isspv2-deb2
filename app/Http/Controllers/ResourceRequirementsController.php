@@ -6,6 +6,7 @@ use App\Models\ResourceOrganizationalStructure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 use App\Http\Controllers\UserLogsController;
 
@@ -198,7 +199,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id){
+    public function getResourceRequirements(int $id, $startCY, $endCY){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
         ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
@@ -207,19 +208,26 @@ class ResourceRequirementsController extends Controller
 
         $start = $duration->start;
         $end = $duration->end;
+
         $nestedArray = [];
         
         $resources = ResourceRequirementsModel::select('res_id', 'res_classif', 'res_classif_related', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_name as office')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
-        ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
-        ->where('res_category', $id)
+        ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
+
+        if($startCY > 0 && $endCY > 0){
+            $resources = $resources->join('tblissps', 'res_agn_id', '=', 'ssp_agn_id')->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
+        }
+       
+        $resources = $resources->where('res_category', $id)
         ->orderBy('res_classif', 'asc')
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
-        ->orderBy('ofc_name', 'asc')
-        ->get();
+        ->orderBy('ofc_name', 'asc')->get();
+
+
         //office productivity
         if($id == 1){
             foreach ($resources as $row) {

@@ -126,7 +126,7 @@ Route::middleware([
         
         //Office Productivity, Continuing Costs
         Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
-        Route::get('/get-resource-req/{id}', [ResourceRequirementsController::class, 'getResourceRequirements']);
+        Route::get('/get-resource-req/{id}/{start}/{end}', [ResourceRequirementsController::class, 'getResourceRequirements']);
         Route::get('/get-res-req-total/{id}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);

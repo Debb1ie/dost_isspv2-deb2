@@ -59,30 +59,35 @@
                                 </td>
                             </tr>
                         </thead>
-                        <draggable v-model="filteredDataProj " tag="tbody" item-key="prj_id" ghost-class="ghost-class" @end="updateProjRank">
-                            <template #item="{ element, index }">
-                                <tr class="border text-sm mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 cursor-pointer mb-10">
-                                    <td scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
-                                    <td class="d-none">{{ element.prj_category }}</td>
-                                    <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
-                                        {{ element.prj_name }}
-                                    </td>
-                                    <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
-                                        {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
-                                    </td>
-                                    <td class="border px-4 py-2 text-center">
-                                        <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_rr(index,element.prj_id,true)">
-                                            <font-awesome-icon icon="fa-solid fa-code-branch" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
-                                        </button>
-                                    </td>
-                                    <td class="border px-4 py-2 text-center">
-                                        <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,element.prj_id,true)">
-                                            <font-awesome-icon icon="fa-solid fa-gauge-high" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            </template>
-                        </draggable>
+                        <template v-if="tableData.length > 0">
+                            <draggable v-model="filteredDataProj " tag="tbody" item-key="prj_id" ghost-class="ghost-class" @end="updateProjRank">
+                                <template #item="{ element, index }">
+                                    <tr class="border text-sm mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 cursor-pointer mb-10">
+                                        <td scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
+                                        <td class="d-none">{{ element.prj_category }}</td>
+                                        <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
+                                            {{ element.prj_name }}
+                                        </td>
+                                        <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
+                                            {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
+                                        </td>
+                                        <td class="border px-4 py-2 text-center">
+                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_rr(index,element.prj_id,true)">
+                                                <font-awesome-icon icon="fa-solid fa-code-branch" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
+                                            </button>
+                                        </td>
+                                        <td class="border px-4 py-2 text-center">
+                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,element.prj_id,true)">
+                                                <font-awesome-icon icon="fa-solid fa-gauge-high" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </draggable>
+                        </template>
+                        <template v-else>
+                            <tr><td colspan="5" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">No data to display</td></tr>
+                        </template>
                     </table> 
                 </div>
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
@@ -751,6 +756,7 @@
     import '@vuepic/vue-datepicker/dist/main.css'
     import draggable from "vuedraggable";
 
+
     export default {
         components: {
             PrimaryButton,
@@ -760,7 +766,7 @@
             Modal,
             'v-select': VueSelect,
             VueDatePicker,
-            draggable
+            draggable,
         },
         props: ["data", "errors", "title"],
         data() {
@@ -895,7 +901,6 @@
             //Resource Requirements
             this.fetchOfficeOptions();
             this.fetchIctOptions();
-
         },
         methods: {
             getSelCY(){
@@ -903,6 +908,7 @@
                 this.startCY = globalState.globalStartCY;
                 this.endCY = globalState.globalEndCY;
             },
+            
             getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
             },
@@ -1087,12 +1093,10 @@
             },
             //Get ICT PRojects List
             async getICTProjects() {
-
-console.log("🚀 ~ getICTProjects ~ ", "/get-ict-projects/" + this.startCY + "/" + this.endCY)
+                
                 await axios
                     .get("/get-ict-projects/" + this.startCY + "/" + this.endCY)
                     .then((res) => {
-                        console.log("🚀 ~ .then ~ res:", res)
                         this.tableData = res.data;
                         // this.filterbyProjType(this.ict_project);
                         //console.log(res.data);
@@ -1971,7 +1975,7 @@ console.log("🚀 ~ getICTProjects ~ ", "/get-ict-projects/" + this.startCY + "/
             filteredDataComp(newVal) {
                 this.filteredDataProj = newVal;
                 //console.log(this.filteredDataProj);
-            }
+            },
         },
     };
 
