@@ -28,25 +28,44 @@ const toggleVisibility = (type) => {
   } 
 };
 
-const submit = () => {
-    form.post(route('password.update'), {
-        onSuccess: (response) => {
-            form.post(route('login'));
-            Swal.fire({
-                title: 'Your password has been succesfully reset.',
-                icon: 'success',
-                confirmButtonText: 'OK'
-            });
-        },
-        onError: (error) => {
-            Swal.fire({
-                title: 'The email you entered is non-existing or the link has already expired.',
-                icon: 'error',
-                confirmButtonText: 'OK'
-            });
-            console.error('Password update failed:', error);
-        },
-    });
+const submitForm = () => {
+    if((form.password && form.password_confirmation) && (form.password == form.password_confirmation)) {
+        form.post(route('password.update'), {
+            onSuccess: (response) => {
+                Swal.fire({
+                    title: 'Your password has been succesfully reset.',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    form.post(route('login'));  
+                });
+            },
+            onError: (error) => {
+                Swal.fire({
+                    title: 'The email you entered is non-existing or the link has already expired.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                console.error('Password update failed:', error);
+            },
+        });
+    }else{
+        check_val('password');
+        check_val('password_confirmation');
+    }
+};
+
+const check_val = (field) => {
+    const err = (field == 'password') ? "error_pwd1" : "error_pwd2";
+    if(!form[field]){
+        document.getElementById(err).innerText = "This field is required.";
+    }else{
+        if(field == 'password_confirmation' && form[field] != form.password){
+            document.getElementById(err).innerText = "The Password Confirmation does not match.";
+        }else{
+            document.getElementById(err).innerText = "";
+        }
+    }
 };
 </script>
 
@@ -68,33 +87,14 @@ const submit = () => {
                         <img src="/storage/assets/bagong_pilipinas.png" style="width: 43px;height: 42px" alt="Logo">
                     </div>
                 </div>
-                <div class="mt-10"></div>
+                <div class="mt-14"></div>
+                <p class="sys_title">ISSP Integrated System</p>
                 <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
-                    <form @submit.prevent="submit">
+                    <form novalidate @keyup.enter="submitForm">
                         <div class="text-2xl font-bold text-center">
                             <p class="mt-4 login-lbl">Reset Password</p>
                             <label class="mt-6 lbl_login ml-2 opacity-50">Set your new password</label>
                         </div>
-                        <!-- <div class="ml-2 mt-8 relative">
-                            <InputLabel for="email" class="font-bold lbl_login" value="Email Address" />
-                            <div class="relative">
-                                
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-4">
-                                    
-                                    <font-awesome-icon icon="fa-solid fa-envelope" color="#d1d5db" />
-                                </span>
-                                <input
-                                    id="email"
-                                    v-model="form.email"
-                                    type="email"
-                                    class="mt-2 block w-full rounded-lg pl-10"
-                                    required
-                                    autofocus
-                                    autocomplete="username"
-                                />
-                            </div>
-                            <InputError class="mt-2" :message="form.errors.email" />
-                        </div> -->
                         <div class="mt-6 ml-2 relative">
                             <InputLabel for="password" class="font-bold lbl_login" value="New Password" />
                              <div class="relative">
@@ -110,6 +110,7 @@ const submit = () => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
+                                    @input="check_val('password')"
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
                                 <span @click="toggleVisibility('password')" class="absolute inset-y-0 right-0 flex items-center pr-4">
@@ -117,7 +118,7 @@ const submit = () => {
                                     <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
                                 </span>
                             </div>
-                            <p id="error_pwd" class="mt-1 text-red-500 text-sm text-error"></p>
+                            <p id="error_pwd1" class="mt-1 text-red-500 text-sm text-error"></p>
                             <InputError class="mt-2" :message="form.errors.password" />
                         </div>
                         <div class="mt-6 ml-2 relative">
@@ -135,6 +136,7 @@ const submit = () => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
+                                     @input="check_val('password_confirmation')"
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
                                 <span @click="toggleVisibility('confirmPassword')" class="absolute inset-y-0 right-0 flex items-center pr-4">
@@ -142,14 +144,14 @@ const submit = () => {
                                     <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
                                 </span>
                             </div>
-                            <p id="error_pwd" class="mt-1 text-red-500 text-sm text-error"></p>
+                            <p id="error_pwd2" class="mt-1 text-red-500 text-sm text-error"></p>
                             <InputError class="mt-2" :message="form.errors.password" />
                         </div>
                         <div class="flex mt-10 text-center">
-                            <button
+                            <button type="button"
                                 class="w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center"
                                 :class="{ 'opacity-25': form.processing }"
-                                :disabled="form.processing"
+                                :disabled="form.processing" @click="submitForm"
                             >
                                 Reset Password
                             </button>
