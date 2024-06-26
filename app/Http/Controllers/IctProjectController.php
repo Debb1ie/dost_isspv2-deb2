@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 use App\Http\Controllers\UserLogsController;
 
@@ -168,13 +169,12 @@ class IctProjectController extends Controller
     public function storeResourceReq(Request $request, UserLogsController $log){
         $messages = [
             'required' => 'This field is required.',
-            'rr_ict_item.unique' => 'The selected ICT Item already exists.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
             // 'units.*.rr_prop_cost.gt' => 'Cost must be greater than 0.',
         ];
         
         $validator = Validator::make($request->all(), [
-            'rr_ict_item' => 'required|unique:tblict_equipment_services,ict_itm_id',
+            'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
             'units.*.rr_prop_unit' => 'required|gt:0',
@@ -193,9 +193,31 @@ class IctProjectController extends Controller
             }
         });
 
+        //validate if entry is exsiting already
+        $check_if_existing = ICTEquipmentServices::where('ict_prj_id', $request->rr_proj_id)
+        ->where('ict_itm_id',$request->rr_ict_item)
+        ->where('ict_aclass',$request->rr_allot_class)
+        ->where('ict_category',$request->rr_proj_cat)
+        ->where('ict_ofc_id',$request->rr_office)
+        ->where('ict_agn_id',auth()->user()->usr_agn_id);
+        
+        if($request->rr_id > 0){
+            $check_if_existing =  $check_if_existing->where('ict_id', '!=', $request->rr_id);
+        }
+        
+        $check_if_existing =  $check_if_existing->exists();
+        
+        if($check_if_existing){
+            
+            $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
+
+       
 
         $post = ICTEquipmentServices::updateOrCreate(
             ['ict_id' => $request->rr_id],
@@ -275,7 +297,7 @@ class IctProjectController extends Controller
 
     //Get project resources
     public function getProjectResources(int $id){
-        $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_name as office')
+        $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_code as office')
         ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
@@ -284,7 +306,7 @@ class IctProjectController extends Controller
         ->orderBy('ict_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
-        ->orderBy('ofc_name', 'asc')
+        ->orderBy('ofc_code', 'asc')
         ->get();
 
         $nestedArray = [];

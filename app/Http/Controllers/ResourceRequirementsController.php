@@ -107,6 +107,8 @@ class ResourceRequirementsController extends Controller
 
     //Save Resource Requirements, Office Productivity/Continuing Costs
     public function storeResourceReq(Request $request, UserLogsController $log){
+        // return response()->json($request->all());
+        // return $request->all();
         $messages = [
             'required' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
@@ -119,7 +121,6 @@ class ResourceRequirementsController extends Controller
             'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
-            'rr_classif' => 'required',
             'rr_ongoing_proj' => 'required_if:rr_classif, 1',
             'rr_system' => 'required_if:rr_classif, 2',
             'rr_database' => 'required_if:rr_classif, 3',
@@ -139,6 +140,33 @@ class ResourceRequirementsController extends Controller
             }
         });
 
+        
+        $classif_rel = ($request->rr_ongoing_proj > 0) ? $request->rr_ongoing_proj :
+            (($request->rr_system > 0) ? $request->rr_system : $request->rr_database); 
+        
+        //validate if entry is exsiting already
+        $check_if_existing = ResourceRequirementsModel::where('res_itm_id', $request->rr_ict_item)
+        ->where('res_aclass',$request->rr_allot_class)
+        ->where('res_category',$request->rr_proj_cat)
+        ->where('res_ofc_id',$request->rr_office)
+        ->where('res_agn_id',auth()->user()->usr_agn_id);
+
+        if($request->rr_proj_cat == 2){
+            $check_if_existing =  $check_if_existing->where('res_classif', $request->rr_classif)
+            ->where('res_classif_related', $classif_rel);
+        }
+        
+        if($request->rr_id > 0){
+            $check_if_existing =  $check_if_existing->where('res_id', '!=', $request->rr_id);
+        }
+        
+        $check_if_existing =  $check_if_existing->exists();
+        
+        if($check_if_existing){
+            $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
@@ -153,7 +181,7 @@ class ResourceRequirementsController extends Controller
                 'res_agn_id' => auth()->user()->usr_agn_id,
                 'res_name' => $request->rr_item_name,
                 'res_classif' => $request->rr_classif,
-                'res_classif_related' => $request->rr_classif_rel,
+                'res_classif_related' => $classif_rel,
             ]
         );
         // Find the record by its ID
@@ -211,7 +239,7 @@ class ResourceRequirementsController extends Controller
 
         $nestedArray = [];
         
-        $resources = ResourceRequirementsModel::select('res_id', 'res_classif', 'res_classif_related', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_name as office')
+        $resources = ResourceRequirementsModel::select('res_id', 'res_classif', 'res_classif_related', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
@@ -225,7 +253,7 @@ class ResourceRequirementsController extends Controller
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
-        ->orderBy('ofc_name', 'asc')->get();
+        ->orderBy('ofc_code', 'asc')->get();
 
 
         //office productivity
