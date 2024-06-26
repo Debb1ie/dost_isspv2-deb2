@@ -56,6 +56,8 @@ class UserAccountController extends Controller
                 'required' => 'This field is required.',
                 'usr_email.email' => 'Please enter a valid email address.',
                 'usr_email.unique' => 'Email Address already exists.',
+                'usr_mname.max' => 'Middle Initial should not exceed 5 characters.',
+                'usr_sfx.max' => 'Suffix should not exceed 10 characters.',
             ];
             // Define common validation rules
             $commonRules = [
@@ -65,6 +67,8 @@ class UserAccountController extends Controller
                 'usr_contact' => 'required',
                 'usr_level' => 'required',
                 'usr_agency' => 'required',
+                'usr_mname' => 'max:5',
+                'usr_sfx' => 'max:10',
             ];
             // Conditionally add the unique rule only if id is 0
             if ($request->usr_id == 0) {
