@@ -16,7 +16,7 @@
                     cross-agency ICT projects.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg('is')" @clear-error="clearErrorChart('is')" />
+                    <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
                     <p v-if="errors.file_is_interface_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_is_interface_chart[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -228,7 +228,7 @@
                         be availed from iGovPhil Program and other cross-agency ICT projects.
                     </p>
                     <div class="mt-2 mx-5">
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg('nl')" @clear-error="clearErrorChart('nl')" />
+                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
                         <p v-if="errors.proposed_ntwrk_layout_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ntwrk_layout_chart[0] }}</p>
                     </div>
                     <div class="mb-8"></div>
@@ -273,16 +273,14 @@
                                 <!-- <select v-model="frmModalProp.is_parent_name" class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" placeholder="Select IS" required></select> -->
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text">Name of Information System / Sub-System
-                                &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Name of Information System / Sub-System</span>
                                 <TextInput id="is_name" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                     required v-model="frmModalProp.is_name" @input="clearError('is_name','prop')"/>
                                 <p v-if="errors_prop.is_name" class="text-red-500 text-sm text-error">{{ errors_prop.is_name[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text">Database Required
-                                &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Database Required</span>
                             <div class="flex justify-left gap-2">
                                 <v-select multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
                                     label="db_name" placeholder="Select Database" required></v-select>
@@ -294,8 +292,7 @@
                             <p v-if="errors_prop.is_db_required" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_required[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Description
-                                &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Description</span>
                                 <p class="note-lbl mt-2">
                                     Describe IS in terms of its salient features, functionalities, and major information generated.
                                 </p>
@@ -307,8 +304,7 @@
                             <div class="flex justify-left gap-6 pb-4">
                                 <!-- isp -->
                                 <div class="flex-grow md:w-3\/8 relative">
-                                    <span class="flex flex-row label-text">Implementation Schedule
-                                        &nbsp;<span class="text-red-500">*</span></span>
+                                    <span class="flex flex-row label-text">Implementation Schedule</span>
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
@@ -350,8 +346,7 @@
                             <div class="flex justify-left gap-6 pb-4">
                                 <!-- status -->
                                 <div class="flex-grow md:w-3\/8">
-                                    <span class="flex flex-row label-text">Status
-                                    &nbsp;<span class="text-red-500">*</span></span>
+                                    <span class="flex flex-row label-text">Status</span>
                                     <select name="is_status" id="is_status"
                                             class="my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Status"
                                             v-model="frmModalProp.is_status" @change="clearError('is_status','prop')">
@@ -366,8 +361,7 @@
                                 </div>
                                 <!-- development strategy -->
                                 <div class="flex-grow md:w-3\/6">
-                                    <span class="flex flex-row label-text">Development Strategy
-                                    &nbsp;<span class="text-red-500">*</span></span>
+                                    <span class="flex flex-row label-text">Development Strategy</span>
                                     <select name="is_dev_strat" id="is_dev_strat"
                                             class="my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Strategy"
                                             v-model="frmModalProp.is_dev_strat" @change="clearError('is_dev_strat','prop')">
@@ -388,8 +382,7 @@
                                 </div>
                                 <!-- computing scheme -->
                                 <div class="flex-grow md:w-3\/8">
-                                    <span class="flex flex-row label-text">Computing Scheme
-                                    &nbsp;<span class="text-red-500">*</span></span>
+                                    <span class="flex flex-row label-text">Computing Scheme</span>
                                     <TextInput id="is_comp_scheme" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
                                         v-model="frmModalProp.is_comp_scheme" @input="clearError('is_comp_scheme','prop')"/>
@@ -416,9 +409,7 @@
                                 required v-model="frmModalProp.is_ext_users" />
                         </div>
                         <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">System Owner
-                                &nbsp;<span class="text-red-500">*</span>
-                            </span>
+                            <span class="flex flex-row label-text">System Owner</span>
                             <p class="note-lbl mt-2">
                                 Indicate the organizational unit for which the IS was developed (owner) and for which it is accountable for its continuous maintenance and administration.
                             </p>
@@ -470,16 +461,14 @@
                         <input type="hidden" v-model="frmModalDR.db_id"/>
                         <div class="border-b border-gray-400"> </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text">Name of Database
-                            &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Name of Database</span>
                             <TextInput id="is_db_name" type="text"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                 required v-model="frmModalDR.is_db_name" @input="clearError('is_db_name','db')"/>
                             <p v-if="errors_dr.is_db_name" class="text-red-500 text-sm text-error">{{ errors_dr.is_db_name[0] }}</p>  
                         </div>
                         <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Description
-                            &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Description</span>
                             <p class="note-lbl mt-2">
                                 Describe database in terms of its purpose and content in general. Provide samples of datasets.
                             </p>
@@ -491,8 +480,7 @@
                             <div class="flex justify-left gap-6 pb-4">
                                 <!-- Year From -->
                                 <div class="flex-grow md:w-3\/8 relative">
-                                    <span class="flex flex-row label-text">Implementation Schedule
-                                        &nbsp;<span class="text-red-500">*</span></span>
+                                    <span class="flex flex-row label-text">Implementation Schedule</span>
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
@@ -546,8 +534,7 @@
                             <div class="flex justify-left gap-6 pb-4">
                                 <!-- status -->
                                 <div class="md:w-3\/8">
-                                    <span class="flex flex-row label-text">Status
-                                    &nbsp;<span class="text-red-500">*</span></span>
+                                    <span class="flex flex-row label-text">Status</span>
                                     <select name="is_db_status" id="is_db_status"
                                         class="my-1 block w-72 h-10 border-gray-400 rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Status"
                                         v-model="frmModalDR.is_db_status" @change="clearError('is_db_status','db')">
@@ -565,8 +552,7 @@
                                 </div>
                                 <!-- data archiving / storage media -->
                                 <div class="flex-grow md:w-3\/8">
-                                    <span class="flex flex-row label-text">Data Archiving / Storage Media
-                                    &nbsp;<span class="text-red-500">*</span></span>
+                                    <span class="flex flex-row label-text">Data Archiving / Storage Media</span>
                                     <TextInput id="is_db_data_archiving" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md"
                                         v-model="frmModalDR.is_db_data_archiving" @input="clearError('is_db_data_archiving','db')"/>
@@ -575,9 +561,7 @@
                             </div>
                         </div>
                         <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Owner
-                                &nbsp;<span class="text-red-500">*</span>
-                            </span>
+                            <span class="flex flex-row label-text">Owner</span>
                             <p class="note-lbl mt-2">
                                 Indicate the organizational unit that will manage the database.
                             </p>
@@ -1180,7 +1164,7 @@ export default {
                     this.errors.file_is_interface_chart = [''];
                 } else {
                     // Not a valid image file
-                    this.error_msg('is');
+                    this.error_msg_is();
                 }
             } else {
                 if (this.file_nl instanceof File && this.file_nl.type.startsWith('image/')) {
@@ -1188,15 +1172,22 @@ export default {
                     this.errors.proposed_ntwrk_layout_chart = [''];
                 } else {
                     // Not a valid image file
-                    this.error_msg('nl');
+                    this.error_msg_nl();
                 }
             }
         },
-        error_msg(field) {
-            if(field == 'is'){  
+        error_msg_is(value) {
+            if(value == true){
                 this.errors.file_is_interface_chart = ['This field is required.'];
             }else{
+                this.errors.file_is_interface_chart = [''];
+            } 
+        },
+        error_msg_nl(value) {
+            if(value == true){
                 this.errors.proposed_ntwrk_layout_chart = ['This field is required.'];
+            }else{
+                this.errors.proposed_ntwrk_layout_chart = [''];
             }
         },
         callDeleteImage() {

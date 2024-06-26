@@ -180,70 +180,68 @@
             <!-- ict organizational structure -->
             <div class=" rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
-
-                    <p class="font-bold text-blue text-lg pt-5 pb-1 px-5 ">
+                    <p class="font-bold text-black card-title mt-5 ml-5">
                         ICT ORGANIZATIONAL STRUCTURE
+                        <hr class="title-hr" />
                     </p>
 
                     <!-- existing ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0">
 
-                        <strong class="py-3 text-sm">Existing ICT Organizational Structure </strong>
+                        <strong class="py-3 text-base mt-4">Existing ICT Organizational Structure </strong>
                         <span class="text-red-700">*</span>
 
-                        <p class="text-sm py-3">
+                        <p class="note-lbl py-3">
                             Draw your existing ICT Organizational Structure.
                             Indicate number of permanent, contractual,
                             outsourced, or project-based manpower by position.
                         </p>
 
-                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden" :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg('existing_ictos')" @clear-error="clearError('existing_ictos')" />
+                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden" :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
                         <p v-if="errors.existing_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.existing_ict_org_struct_upload[0] }}</p>
 
                        
                     </div>
 
                     <!-- proposed ict organizational structure -->
-                    <div class="bg-white text-sm px-5 py-5 pb-0">
+                    <div class="bg-white text-sm px-5 py-5 pb-0 mt-4">
 
-                        <strong class="py-3 text-sm">Proposed ICT Organizational Structure </strong>
+                        <strong class="py-3 text-base mt-4">Proposed ICT Organizational Structure </strong>
                         <span class="text-red-700">*</span>
 
-                        <p class="text-sm py-3">
+                        <p class="note-lbl py-3">
                             Illustrate your proposed ICT Organizational
                             Structure. Indicate number of permanent,
                             contractual, outsourced, or project-based manpower
                             by position.
                         </p>
 
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg('proposed_ictos')" @clear-error="clearError('proposed_ictos')" />
+                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
                         <p v-if="errors.proposed_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ict_org_struct_upload[0] }}</p>
 
                     </div>
 
                     <!-- placement of the proposed ict organizational structure in the agency organizational chart -->
-                    <div class="bg-white text-sm px-5 py-5 pb-0">
+                    <div class="bg-white text-sm px-5 py-5 pb-0 mt-4 mb-8">
 
-                        <strong class="py-3 text-sm">Placement of the Proposed ICT Organizational Structure in the
+                        <strong class="py-3 text-base mt-4">Placement of the Proposed ICT Organizational Structure in the
                             Agency Organizational Structure </strong>
                         <span class="text-red-700">*</span>
 
-                        <p class="text-sm py-3">
+                        <p class="note-lbl py-3">
                             Show how your proposed ICT organizational
                             structure will be placed in the Organizational
                             Chart. Specify what office will have direct
                             supervision and control over it.
                         </p>
 
-                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden" :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg('placement_ictos')" @clear-error="clearError('placement_ictos')" />
+                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden" :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
-
                     </div>
                 </div>
             </div>
-
-            <div class="flex flex-row justify-end">
-
+            <div class="mb-6"></div>
+            <div class="flex flex-row justify-end mt-12">
                 <!-- Save button -->
                 <button type="button"
                     class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
@@ -1273,19 +1271,54 @@ export default {
                 this.errors.placement_ict_org_struct_upload = [''];
             }
         },
-
-
-        error_msg(field) {
-            if(field == 'existing_ictos'){  
-                this.errors.existing_ict_org_struct_upload = ['This field is required.'];
-            }else if (field == 'proposed_ictos'){
-                this.errors.proposed_ict_org_struct_upload = ['This field is required.'];
-            }else{
-                this.errors.placement_ict_org_struct_upload = ['This field is required.'];
+        clearError(field){
+            if (field === 'existing_ictos') {
+                if (this.file_existing_ictos instanceof File && this.file_existing_ictos.type.startsWith('image/')) {
+                    // Valid image file
+                    this.errors.existing_ict_org_struct_upload = [''];
+                } else {
+                    // Not a valid image file
+                    this.error_msg_exst();
+                }
+            }else if(field === 'proposed_ictos') {
+                if (this.file_proposed_ictos instanceof File && this.file_proposed_ictos.type.startsWith('image/')) {
+                    // Valid image file
+                    this.errors.proposed_ict_org_struct_upload = [''];
+                } else {
+                    // Not a valid image file
+                    this.error_msg_prop();
+                }
+            }else {
+                if (this.file_placement_ictos instanceof File && this.file_placement_ictos.type.startsWith('image/')) {
+                    // Valid image file
+                    this.errors.placement_ict_org_struct_upload = [''];
+                } else {
+                    // Not a valid image file
+                    this.error_msg_plmnt();
+                }
             }
         },
-
-     
+        error_msg_exst(value) {
+            if(value == true){
+                this.errors.existing_ict_org_struct_upload = ['This field is required.'];
+            }else{
+                this.errors.existing_ict_org_struct_upload = [''];
+            } 
+        },
+        error_msg_prop(value) {
+            if(value == true){
+                this.errors.proposed_ict_org_struct_upload = ['This field is required.'];
+            }else{
+                this.errors.proposed_ict_org_struct_upload = [''];
+            } 
+        },
+        error_msg_plmnt(value) {
+            if(value == true){
+                this.errors.placement_ict_org_struct_upload = ['This field is required.'];
+            }else{
+                this.errors.placement_ict_org_struct_upload = [''];
+            } 
+        },
 
         // save image file/s 
         async saveICTStructure() {

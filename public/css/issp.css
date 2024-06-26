@@ -703,6 +703,10 @@
     text-overflow: ellipsis;
 }
 
+.brk-word{
+  overflow-wrap: break-word;
+}
+
 
 
 

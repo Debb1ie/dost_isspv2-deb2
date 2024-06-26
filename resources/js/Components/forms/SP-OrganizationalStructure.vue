@@ -342,56 +342,59 @@
                 <div class="m-3 text-gray-700">
                     <form>
                         <div class="border-b border-gray-400"></div>
-                        <p class="note-lbl m-5">
-                            <ul>
-                                <li class="li-blt">List each MFO which can be enhanced or facilitated by the adoption of ICT. If the MFO approved by DBM is too broad, please cite the specific product or service under each MFO that can be enhanced or facilitated through ICT.</li>
-                                <li class="li-blt">Describe the actual business operations/activities performed by the organization in relation to MFO.</li>
-                                <li class="li-blt">Refer to the barriers/obstacles that hinder or cause delay in the performance of the business operations/activities identified.</li>
-                                <li class="li-blt">Indicate the intended ICT solution to address the problems cited.</li>
-                            </ul>
-                        </p>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text">Major Final Output (MFO) / Organizational Outcome
-                                &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Major Final Output (MFO) / Organizational Outcome</span>
+                            <p class="note-lbl">
+                                List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad
+                            </p>
                                 <v-select single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>
                                 <p v-if="errors_mod.major_final_output" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_output[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text">Critical Management / Operating / Business Systems
-                                &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Critical Management / Operating / Business Systems</span>
+                            <p class="note-lbl mt-2">
+                                Describe the actual business operations/activities performed by the organization in relation to MFO
+                            </p>
                             <TextAreaInput id="critical_mngt" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
                                 v-model="critical_mngt" @input="onInputChange($event, 'critical_mngt','mod')"/>
                                 <p v-if="errors_mod.critical_mngt" class="text-red-500 text-sm text-error">{{ errors_mod.critical_mngt[0] }}</p>
                         </div>
-                        <div v-for="(item, index) in ict_use" :key="index" class="mt-6 mx-5 flex justify-left gap-4 py-1 items-center">
-                            <!-- problems  -->
-                            <input type="hidden" v-model="item.con_id"/>
-                            <input type="hidden" v-model="item.int_time"/>
-                            <div class="flex-grow">
-                                <span class="flex flex-row label-text">Problems
-                                 &nbsp;<span class="text-red-500">*</span></span>
-                                 <TextAreaInput id="problem" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
-                                    v-model="item.problem"  @input="handleInput($event, item, `ict_use.${index}.problem`, 'problem','mod')"/>
-                                    <p v-if="errors_mod[`ict_use.${index}.problem`]" class="text-red-500 text-sm mt-1 text-error">
-                                    {{ errors_mod[`ict_use.${index}.problem`][0] }} </p>
-                            </div>
-                            <!-- intended use -->
-                            <div class="flex-grow">
-                                <span class="flex flex-row label-text">Intended Use of ICT
-                                 &nbsp;<span class="text-red-500">*</span></span>
-                                 <TextAreaInput id="intended" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
-                                    v-model="item.intended"  @input="handleInput($event, item, `ict_use.${index}.intended`, 'intended', 'mod')"/>
-                                    <p v-if="errors_mod[`ict_use.${index}.intended`]" class="text-red-500 text-sm mt-1 text-error">
-                                    {{ errors_mod[`ict_use.${index}.intended`][0] }} </p>
-                            </div>
-                            <!-- Button add and minus -->
-                            <div class="flex flex-col justify-center">
-                                <div v-if="index === 0">
-                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl" style="color: #0B6687" @click="addICT_Use(index)" />
+                        <div class="mt-6 mx-5">
+                            <div v-for="(item, index) in ict_use" :key="index" class="flex justify-left gap-6 pb-4">
+                                <!-- problems -->
+                                <input type="hidden" v-model="item.con_id"/>
+                                <input type="hidden" v-model="item.int_time"/>
+                                <div class="md:w-3\/8">
+                                    <span v-if="index === 0" class="flex flex-row label-text">Problems</span>
+                                    <p v-if="index === 0" class="note-lbl mt-2">
+                                        Refer to the barriers/obstacles that hinder or cause delay in the 
+                                        performance of the business operations/activities identified
+                                    </p>
+                                    <TextAreaInput id="problem" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
+                                        v-model="item.problem"  @input="handleInput($event, item, `ict_use.${index}.problem`, 'problem','mod')"/>
+                                        <p v-if="errors_mod[`ict_use.${index}.problem`]" class="text-red-500 text-sm mt-1 text-error">
+                                        {{ errors_mod[`ict_use.${index}.problem`][0] }} </p>
                                 </div>
-                                <div v-if="index > 0">
-                                    <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl" style="color: #0B6687" @click="removeICT_Use(index, item.con_id, 'ict_use')" />
+                                <!-- intended use -->
+                                <div class="flex-grow md:w-3\/8">
+                                    <span v-if="index === 0" class="flex flex-row label-text">Intended Use of ICT</span>
+                                    <p v-if="index === 0" class="note-lbl mt-2">
+                                        Indicate the intended ICT solution to address the problems cited
+                                    </p>
+                                    <TextAreaInput id="intended" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
+                                        v-model="item.intended"  @input="handleInput($event, item, `ict_use.${index}.intended`, 'intended', 'mod')"/>
+                                        <p v-if="errors_mod[`ict_use.${index}.intended`]" class="text-red-500 text-sm mt-1 text-error">
+                                        {{ errors_mod[`ict_use.${index}.intended`][0] }} </p>
+                                </div>
+                                <!-- Button add and minus -->
+                                <div class="flex flex-col justify-center">
+                                    <div v-if="index === 0">
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl" style="color: #0B6687" @click="addICT_Use(index)" />
+                                    </div>
+                                    <div v-if="index > 0">
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl" style="color: #0B6687" @click="removeICT_Use(index, item.con_id, 'ict_use')" />
+                                    </div>
                                 </div>
                             </div>
                         </div>

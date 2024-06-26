@@ -37,7 +37,7 @@ const submitForm = () => {
                     icon: 'success',
                     confirmButtonText: 'OK'
                 }).then(() => {
-                    form.post(route('login'));  
+                    form.post(route('/dashboard'));  
                 });
             },
             onError: (error) => {
