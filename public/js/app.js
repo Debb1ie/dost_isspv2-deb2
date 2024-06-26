@@ -20706,7 +20706,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     handleInput: function handleInput(event, field) {
       if (this.frmModal.itm_cost) {
         // Clear error for a specific field
-        this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? [''] : [''];
+        this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid Input'] : [''];
       } else {
         // If the field is empty, show the error message again
         this.errors[field] = ['This field is required.'];
@@ -28887,9 +28887,25 @@ __webpack_require__.r(__webpack_exports__);
     var __expose = _ref.expose;
     __expose();
     var form = (0,_inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm)({
-      email: ''
+      email: 'required|email'
     });
+
+    // Simple email validation function
+    var isValidEmail = function isValidEmail(email) {
+      var re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@(([^<>()[\]\.,;:\s@"]+\.)+[^<>()[\]\.,;:\s@"]{2,})$/i;
+      return re.test(String(email).toLowerCase());
+    };
     var submit = function submit() {
+      // Validate email before submitting
+      if (form.email === '') {
+        form.errors.email = "This field is required";
+        return;
+      }
+      if (!isValidEmail(form.email)) {
+        // Manually update the form's error state or show an alert
+        form.errors.email = "Please enter a valid email address.";
+        return; // Stop the submission
+      }
       form.post(route('password.email'), {
         onSuccess: function onSuccess(response) {
           form.post(route('login'));
@@ -28900,17 +28916,13 @@ __webpack_require__.r(__webpack_exports__);
           });
         },
         onError: function onError(error) {
-          sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
-            title: 'The email you entered is non-existing or invalid. Please try again.',
-            icon: 'error',
-            confirmButtonText: 'OK'
-          });
-          console.error('Email sending failed:', error);
+          console.log(error);
         }
       });
     };
     var __returned__ = {
       form: form,
+      isValidEmail: isValidEmail,
       submit: submit,
       get Head() {
         return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head;
@@ -46322,51 +46334,51 @@ var _hoisted_2 = {
 var _hoisted_3 = {
   "class": "min-h-screen flex flex-col sm:justify-start items-center pt-6 sm:pt-0 bg-gray-100"
 };
-var _hoisted_4 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-10\"></div>", 2);
-var _hoisted_6 = {
+var _hoisted_4 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-14\"></div><p class=\"sys_title\">ISSP Integrated System</p>", 3);
+var _hoisted_7 = {
   "class": "w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow"
 };
-var _hoisted_7 = ["onSubmit"];
-var _hoisted_8 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_8 = ["onSubmit"];
+var _hoisted_9 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "text-2xl font-bold text-center"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "mt-4 login-lbl"
 }, "Forgot Password?"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
   "class": "mt-6 lbl_login ml-2 opacity-50"
-}, "Enter the email address associated with your account.")], -1 /* HOISTED */);
-var _hoisted_9 = {
+}, "Enter the email address associated with your account")], -1 /* HOISTED */);
+var _hoisted_10 = {
   "class": "ml-2 mt-8 relative"
 };
-var _hoisted_10 = {
+var _hoisted_11 = {
   "class": "relative"
 };
-var _hoisted_11 = {
+var _hoisted_12 = {
   "class": "absolute inset-y-0 left-0 flex items-center pl-4"
 };
-var _hoisted_12 = {
+var _hoisted_13 = {
   "class": "flex mt-10 text-center"
 };
-var _hoisted_13 = ["disabled"];
-var _hoisted_14 = {
+var _hoisted_14 = ["disabled"];
+var _hoisted_15 = {
   "class": "mt-4 text-center"
 };
-var _hoisted_15 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_16 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "absolute note-footer bottom-2 ml-10"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": ""
 }, "Copyright 2024 DOST. All rights reserved.")], -1 /* HOISTED */);
-var _hoisted_16 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"md:block w-60 bg-gradient-right relative\"><div class=\"w-full h-full\"><div class=\"absolute top-0 left-0 w-full flex items-start justify-start mt-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;\" alt=\"Overlay Image\"></div><div class=\"absolute bottom-0 left-0 w-full flex items-end justify-start mb-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;transform:rotate(180deg);\" alt=\"Overlay Image\"></div><div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2\"><img src=\"/storage/assets/dost_dx.png\" style=\"max-width:none !important;object-fit:cover;width:445px;height:445px;\" alt=\"Middle Image\"></div></div></div>", 1);
+var _hoisted_17 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"md:block w-60 bg-gradient-right relative\"><div class=\"w-full h-full\"><div class=\"absolute top-0 left-0 w-full flex items-start justify-start mt-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;\" alt=\"Overlay Image\"></div><div class=\"absolute bottom-0 left-0 w-full flex items-end justify-start mb-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;transform:rotate(180deg);\" alt=\"Overlay Image\"></div><div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2\"><img src=\"/storage/assets/dost_dx.png\" style=\"max-width:none !important;object-fit:cover;width:445px;height:445px;\" alt=\"Middle Image\"></div></div></div>", 1);
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["Head"], {
     title: "Forgot Password"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
     onSubmit: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)($setup.submit, ["prevent"])
-  }, [_hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
+  }, [_hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
     "for": "email",
     "class": "font-bold lbl_login",
     value: "Email Address"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-envelope",
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -46374,20 +46386,19 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
       return $setup.form.email = $event;
     }),
-    type: "email",
+    type: "text",
     "class": "mt-2 block w-full rounded-lg pl-10",
-    required: "",
     autofocus: "",
     autocomplete: "username"
   }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $setup.form.email]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputError"], {
     "class": "mt-2",
     message: $setup.form.errors.email
-  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center", {
       'opacity-25': $setup.form.processing
     }]),
     disabled: $setup.form.processing
-  }, " Send ", 10 /* CLASS, PROPS */, _hoisted_13)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["Link"], {
+  }, " Send ", 10 /* CLASS, PROPS */, _hoisted_14)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["Link"], {
     href: _ctx.route('login'),
     "class": "w-full underline text-sm txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
   }, {
@@ -46397,7 +46408,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Back to Sign In page ")];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["href"])])], 40 /* PROPS, HYDRATE_EVENTS */, _hoisted_7)])]), _hoisted_15]), _hoisted_16])], 64 /* STABLE_FRAGMENT */);
+  }, 8 /* PROPS */, ["href"])])], 40 /* PROPS, HYDRATE_EVENTS */, _hoisted_8)])]), _hoisted_16]), _hoisted_17])], 64 /* STABLE_FRAGMENT */);
 }
 
 /***/ }),
@@ -46773,71 +46784,71 @@ var _hoisted_2 = {
 var _hoisted_3 = {
   "class": "min-h-screen flex flex-col sm:justify-start items-center pt-6 sm:pt-0 bg-gray-100"
 };
-var _hoisted_4 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-10\"></div>", 2);
-var _hoisted_6 = {
+var _hoisted_4 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-14\"></div><p class=\"sys_title\">ISSP Integrated System</p>", 3);
+var _hoisted_7 = {
   "class": "w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow"
 };
-var _hoisted_7 = ["onSubmit"];
-var _hoisted_8 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_8 = ["onSubmit"];
+var _hoisted_9 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "text-2xl font-bold text-center"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "mt-4 login-lbl"
 }, "Reset Password"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
   "class": "mt-6 lbl_login ml-2 opacity-50"
 }, "Set your new password")], -1 /* HOISTED */);
-var _hoisted_9 = {
-  "class": "mt-6 ml-2 relative"
-};
 var _hoisted_10 = {
-  "class": "relative"
+  "class": "mt-6 ml-2 relative"
 };
 var _hoisted_11 = {
-  "class": "absolute inset-y-0 left-0 flex items-center pl-4"
-};
-var _hoisted_12 = ["type"];
-var _hoisted_13 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-  id: "error_pwd",
-  "class": "mt-1 text-red-500 text-sm text-error"
-}, null, -1 /* HOISTED */);
-var _hoisted_14 = {
-  "class": "mt-6 ml-2 relative"
-};
-var _hoisted_15 = {
   "class": "relative"
 };
-var _hoisted_16 = {
+var _hoisted_12 = {
   "class": "absolute inset-y-0 left-0 flex items-center pl-4"
 };
-var _hoisted_17 = ["type"];
-var _hoisted_18 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+var _hoisted_13 = ["type"];
+var _hoisted_14 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   id: "error_pwd",
   "class": "mt-1 text-red-500 text-sm text-error"
 }, null, -1 /* HOISTED */);
-var _hoisted_19 = {
+var _hoisted_15 = {
+  "class": "mt-6 ml-2 relative"
+};
+var _hoisted_16 = {
+  "class": "relative"
+};
+var _hoisted_17 = {
+  "class": "absolute inset-y-0 left-0 flex items-center pl-4"
+};
+var _hoisted_18 = ["type"];
+var _hoisted_19 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  id: "error_pwd",
+  "class": "mt-1 text-red-500 text-sm text-error"
+}, null, -1 /* HOISTED */);
+var _hoisted_20 = {
   "class": "flex mt-10 text-center"
 };
-var _hoisted_20 = ["disabled"];
-var _hoisted_21 = {
+var _hoisted_21 = ["disabled"];
+var _hoisted_22 = {
   "class": "mt-4 text-center"
 };
-var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_23 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "absolute note-footer bottom-2 ml-10"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": ""
 }, "Copyright 2024 DOST. All rights reserved.")], -1 /* HOISTED */);
-var _hoisted_23 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"md:block w-60 bg-gradient-right relative\"><div class=\"w-full h-full\"><div class=\"absolute top-0 left-0 w-full flex items-start justify-start mt-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;\" alt=\"Overlay Image\"></div><div class=\"absolute bottom-0 left-0 w-full flex items-end justify-start mb-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;transform:rotate(180deg);\" alt=\"Overlay Image\"></div><div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2\"><img src=\"/storage/assets/dost_dx.png\" style=\"max-width:none !important;object-fit:cover;width:445px;height:445px;\" alt=\"Middle Image\"></div></div></div>", 1);
+var _hoisted_24 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"md:block w-60 bg-gradient-right relative\"><div class=\"w-full h-full\"><div class=\"absolute top-0 left-0 w-full flex items-start justify-start mt-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;\" alt=\"Overlay Image\"></div><div class=\"absolute bottom-0 left-0 w-full flex items-end justify-start mb-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;transform:rotate(180deg);\" alt=\"Overlay Image\"></div><div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2\"><img src=\"/storage/assets/dost_dx.png\" style=\"max-width:none !important;object-fit:cover;width:445px;height:445px;\" alt=\"Middle Image\"></div></div></div>", 1);
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_Link = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Link");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["Head"], {
     title: "Forgot Password"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
     onSubmit: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)($setup.submit, ["prevent"])
-  }, [_hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"ml-2 mt-8 relative\">\n                            <InputLabel for=\"email\" class=\"font-bold lbl_login\" value=\"Email Address\" />\n                            <div class=\"relative\">\n                                \n                                <span class=\"absolute inset-y-0 left-0 flex items-center pl-4\">\n                                    \n                                    <font-awesome-icon icon=\"fa-solid fa-envelope\" color=\"#d1d5db\" />\n                                </span>\n                                <input\n                                    id=\"email\"\n                                    v-model=\"form.email\"\n                                    type=\"email\"\n                                    class=\"mt-2 block w-full rounded-lg pl-10\"\n                                    required\n                                    autofocus\n                                    autocomplete=\"username\"\n                                />\n                            </div>\n                            <InputError class=\"mt-2\" :message=\"form.errors.email\" />\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
+  }, [_hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"ml-2 mt-8 relative\">\n                            <InputLabel for=\"email\" class=\"font-bold lbl_login\" value=\"Email Address\" />\n                            <div class=\"relative\">\n                                \n                                <span class=\"absolute inset-y-0 left-0 flex items-center pl-4\">\n                                    \n                                    <font-awesome-icon icon=\"fa-solid fa-envelope\" color=\"#d1d5db\" />\n                                </span>\n                                <input\n                                    id=\"email\"\n                                    v-model=\"form.email\"\n                                    type=\"email\"\n                                    class=\"mt-2 block w-full rounded-lg pl-10\"\n                                    required\n                                    autofocus\n                                    autocomplete=\"username\"\n                                />\n                            </div>\n                            <InputError class=\"mt-2\" :message=\"form.errors.email\" />\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
     "for": "password",
     "class": "font-bold lbl_login",
     value: "New Password"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-lock",
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -46849,7 +46860,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "mt-2 block w-full rounded-lg pl-10",
     required: "",
     autocomplete: "new-password"
-  }, null, 8 /* PROPS */, _hoisted_12), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 8 /* PROPS */, _hoisted_13), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     onClick: _cache[1] || (_cache[1] = function ($event) {
       return $setup.toggleVisibility('password');
     }),
@@ -46862,14 +46873,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     key: 1,
     icon: "fa-solid fa-eye",
     color: "#278FA6"
-  }))])]), _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputError"], {
+  }))])]), _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputError"], {
     "class": "mt-2",
     message: $setup.form.errors.password
-  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
+  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
     "for": "password_confirmation",
     "class": "font-bold lbl_login",
     value: "Confirm Password"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-lock",
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -46881,7 +46892,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "mt-2 block w-full rounded-lg pl-10",
     required: "",
     autocomplete: "new-password"
-  }, null, 8 /* PROPS */, _hoisted_17), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password_confirmation]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 8 /* PROPS */, _hoisted_18), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password_confirmation]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     onClick: _cache[3] || (_cache[3] = function ($event) {
       return $setup.toggleVisibility('confirmPassword');
     }),
@@ -46894,15 +46905,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     key: 1,
     icon: "fa-solid fa-eye",
     color: "#278FA6"
-  }))])]), _hoisted_18, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputError"], {
+  }))])]), _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputError"], {
     "class": "mt-2",
     message: $setup.form.errors.password
-  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center", {
       'opacity-25': $setup.form.processing
     }]),
     disabled: $setup.form.processing
-  }, " Reset Password ", 10 /* CLASS, PROPS */, _hoisted_20)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Link, {
+  }, " Reset Password ", 10 /* CLASS, PROPS */, _hoisted_21)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Link, {
     href: _ctx.route('login'),
     "class": "w-full underline text-sm txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
   }, {
@@ -46912,7 +46923,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Back to Sign In page ")];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["href"])])], 40 /* PROPS, HYDRATE_EVENTS */, _hoisted_7)])]), _hoisted_22]), _hoisted_23])], 64 /* STABLE_FRAGMENT */);
+  }, 8 /* PROPS */, ["href"])])], 40 /* PROPS, HYDRATE_EVENTS */, _hoisted_8)])]), _hoisted_23]), _hoisted_24])], 64 /* STABLE_FRAGMENT */);
 }
 
 /***/ }),

@@ -39,7 +39,6 @@ class OfficeController extends Controller
         try{            
             $messages = [
                 'required' => 'This field is required.',
-                'ofc_code.unique' => 'Office Code / Alias already exists.',
                 'ofc_name.unique' => 'Name of Office already exists.',
             ];
             $rules = [

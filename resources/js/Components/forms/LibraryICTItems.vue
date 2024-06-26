@@ -269,7 +269,7 @@ export default {
         handleInput(event, field) {
             if (this.frmModal.itm_cost) {
                 // Clear error for a specific field
-                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? [''] : [''];
+                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid Input'] : [''];
             } else {
                 // If the field is empty, show the error message again
                 this.errors[field] = ['This field is required.'];

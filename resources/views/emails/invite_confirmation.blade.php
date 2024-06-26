@@ -94,14 +94,14 @@
         <!-- Header -->
         <div class="header">
             <div style="width: 150px;display: flex; flex-direction: row; align-items: center;" >
-                <img src="{{ asset('storage/assets/dost_logo.png') }}" alt="DOST Logo" width="60px">
-                <img src="{{ asset('storage/assets/dost_dx.png') }}" alt="DOST DX Logo" width="70px">
+                <img src="{{ config('app.url') }}/storage/assets/dost_logo.png" alt="DOST Logo" width="60px">
+                <img src="{{ config('app.url') }}/storage/assets/dost_dx.png" alt="DOST DX Logo" width="70px">
             </div>
             <div style="width: 100%; padding-left: 20px;">
                 <h1 class="title">ISSP Integrated System</h1>
             </div>
             <div style="width: 80px; display: flex; justify-content: end;"> 
-                <img src="{{ asset('storage/assets/bagong_pilipinas.png') }}" style="mix-blend-mode: multiply;" alt="Bagong Pilipinas Logo" width="70px" >
+                <img src="{{ config('app.url') }}/storage/assets/bagong_pilipinas.png" style="mix-blend-mode: multiply;" alt="Bagong Pilipinas Logo" width="70px" >
             </div>
         </div>
 
