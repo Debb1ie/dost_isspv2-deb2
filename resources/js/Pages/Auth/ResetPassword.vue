@@ -30,7 +30,7 @@ const toggleVisibility = (type) => {
   } 
 };
 
-const submitForm = () => {
+const submitForm = async () => {
     let isValidPassword = true;
     if (!check_val('password')) {
         isValidPassword = false;
@@ -44,19 +44,18 @@ const submitForm = () => {
     if (!isValidPassword) {
         return;
     }
-    form.post(route('password.update'), {
-        onSuccess: (response) => {
-            Swal.fire({
+    await form.post(route('password.update'), {
+        onSuccess: async (response) => {
+            await Swal.fire({
                 title: 'Your password has been succesfully reset.',
                 icon: 'success',
                 confirmButtonText: 'OK'
-            }).then(() => {
-                form.transform((data) => ({
-                    ...data
-                })).post(route("login"));
-            });
+            }); 
+            await form.transform((data) => ({
+                ...data
+            })).post(route("login"));
         },
-        onError: (error) => {
+        onError: async (error) => {
             Swal.fire({
                 title: 'The email you entered is non-existing or the link has already expired.',
                 icon: 'error',
