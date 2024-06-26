@@ -9,13 +9,23 @@ defineProps({
 });
 
 const form = useForm({
-    email: 'required|email',
+    email: '',
 });
-
-// Simple email validation function
+const validateEmail = () => {
+    if (!form.email) {
+        document.getElementById('error_email').innerText = "This field is required.";
+    } else {
+        // Clear previous error message
+        document.getElementById('error_email').innerText = "";
+        // Validate email format
+        if (!isValidEmail(form.email)) {
+            document.getElementById('error_email').innerText = "Please input a valid email address.";
+        }
+    }
+};
 const isValidEmail = (email) => {
-    const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@(([^<>()[\]\.,;:\s@"]+\.)+[^<>()[\]\.,;:\s@"]{2,})$/i;
-    return re.test(String(email).toLowerCase());
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
+    return regex.test(email);
 };
 
 const submitForm = () => {
@@ -41,22 +51,7 @@ const submitForm = () => {
     }
     
 };
-const validateEmail = () => {
-    if (!form.email) {
-        document.getElementById('error_email').innerText = "This field is required.";
-    } else {
-        // Clear previous error message
-        document.getElementById('error_email').innerText = "";
-        // Validate email format
-        if (!isValidEmail(form.email)) {
-            document.getElementById('error_email').innerText = "Please input a valid email address.";
-        }
-    }
-};
-const isValidEmail = (email) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
-    return regex.test(email);
-};
+
 </script>
 
 <template>
