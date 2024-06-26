@@ -9,6 +9,7 @@ use App\Models\CurrentAnnualIctBudgetModel;
 use App\Models\AgencyProfileModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ProposedISModel;
+use App\Models\VisionMissionStatement;
 
 class StrategicPlanController extends Controller
 {
@@ -23,55 +24,15 @@ class StrategicPlanController extends Controller
         if (!$get_strat) {
             $get_strat = null;
         }
-        $get_agn_name = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
-        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agency_profile' => $get_agn_name]);
-    }
 
-    public function getStrategicConcerns($id)
-    {
-       $get_ict_use = DB::table('tblagency_mfos AS mfo')
-            ->join('tblagency_mfo_operations AS ops', 'ops.ops_mfo_id', '=', 'mfo.mfo_id')
-            ->join('tblagency_mfo_concerns AS con', 'con.con_ops_id', '=', 'ops.ops_id')
-            ->join('tblagency_mfo_ict_uses AS use', 'use.use_con_id', '=', 'con.con_id')
-            ->select(
-                'mfo.*',
-                'ops.*',
-                'con.*',
-                'use.*'
-            )
-            ->where('mfo.mfo_ssp_id', $id)
-            ->orderBy('mfo.mfo_desc', 'ASC')
-            ->get();
-            $arrayResult = json_decode(json_encode($get_ict_use), true);
+        $get_org_chart = VisionMissionStatement::select('agn_ict_orgchart')->where('agn_id', auth()->user()->usr_agn_id)->first();
 
-        // Grouping the array by mfo_desc and ops_desc
-        $groupedArray = collect($arrayResult)->groupBy([
-            'mfo_desc',
-            'ops_desc',
-        ])->toArray();
-
-        // Combining con_desc and use_desc based on the unique combinations of mfo_desc and ops_desc
-        $tableData = [];
-        foreach ($groupedArray as $mfoDesc => $mfoItems) {
-            foreach ($mfoItems as $opsDesc => $opsItems) {
-                $conDescs = [];
-                $useDescs = [];
-                foreach ($opsItems as $item) {
-                    $conDescs[] = $item['con_desc'];
-                    $useDescs[] = $item['use_desc'];
-                }
-                $combinedConDesc = implode('|', array_unique($conDescs));
-                $combinedUseDesc = implode('|', array_unique($useDescs));
-
-                $tableData[] = [
-                    'mfo_desc' => $mfoDesc,
-                    'ops_desc' => $opsDesc,
-                    'con_desc' => $combinedConDesc,
-                    'use_desc' => $combinedUseDesc,
-                ];
-            }
+        if (!$get_org_chart) {
+            $get_org_chart = null;
         }
-        return $tableData;
+
+        $get_agn_name = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
+        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agency_profile' => $get_agn_name, 'get_org_chart' => $get_org_chart]);
     }
 
     //Update Ranking from table data

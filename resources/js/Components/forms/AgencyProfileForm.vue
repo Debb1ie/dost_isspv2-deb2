@@ -6,7 +6,7 @@
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8 mb-6" v-if="$page.props.agency_profile1 !== undefined">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     <!-- *Name of Agency* -->
-                    {{ $page.props.agency_profile1.agn_name }}
+                    {{ agn_name }}
                     <hr class="title-hr" />
                 </p>
                 <div class="flex justify-between mt-8 mx-5">
@@ -178,7 +178,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveAgencyProfile">
                         Save
                     </button>
@@ -213,6 +213,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+            agn_name: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-',
             frmAgency: {
                 agn_head_name: this.$page.props.agency_profile1 !== null && 
                     this.$page.props.agency_profile1.agn_head_fname !== null ? 
@@ -238,9 +239,9 @@ export default {
                 agn_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_num !== null ? this.$page.props.agency_profile1.agn_cntct_num : '',
                 agn_cntct_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_email !== null ? this.$page.props.agency_profile1.agn_cntct_email : '',
                 agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
-                isp_des_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
-                isp_des_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
-                isp_des_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
+                agn_isp_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
+                agn_isp_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
+                agn_isp_contact: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
                 oc_no_reg_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional !== null ? this.$page.props.agency_profile1.agn_regional : '',
                 oc_no_prov_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial !== null ? this.$page.props.agency_profile1.agn_provincial : '',
                 oc_no_other_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices !== null ? this.$page.props.agency_profile1.agn_other_offices : '',
@@ -296,11 +297,18 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
+                        text: response.data.error,
+                    });
+                }else if (response.data.status === 'invalid') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Non-existing affiliated Agency!',
                         text: response.data.error,
                     });
                 } else {
@@ -355,6 +363,18 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
+        if (this.frmAgency.agn_isp_contact) {
+            // Remove leading and trailing whitespace from originalValues
+            let trimmedValues = this.frmAgency.agn_isp_contact.trim();
+            // Split into characters and join with commas
+            this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
+        }
+        if (this.frmAgency.agn_cntct_no) {
+            // Remove leading and trailing whitespace from originalValues
+            let trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
+            // Split into characters and join with commas
+            this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
+        }    
     }
 };
 </script>

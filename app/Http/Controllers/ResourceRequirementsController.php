@@ -7,10 +7,14 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 
-use App\Models\LibraryICTItemGroupsModel;
-use App\Models\LibraryICTItemsModel;
+use App\Http\Controllers\UserLogsController;
+
+use App\Models\ICTProjectsModel;
+use App\Models\ProposedISModel;
+use App\Models\DatabaseRequiredModel;
 use App\Models\ResourceRequirementsModel;
-use App\Models\DeployUnitsModel;
+use App\Models\EquipmentDistributionModel;
+use App\Models\VisionMissionStatement;
 
 class ResourceRequirementsController extends Controller
 {
@@ -24,29 +28,74 @@ class ResourceRequirementsController extends Controller
         $messages = [
             'required' => 'This field is required.',
         ];
-        Validator::make($request->all(), [
-            'ssp_ntwrklayout' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ssp_ict_orgchart' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ssp_ict_orgplcmnt' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ssp_isdiagram' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:4096',
-            'ssp_mssn_critical' => 'required',
-            'ssp_ofc_automation' => 'required',
-            'ssp_web_presence' => 'required',
-        ], $messages)->validate();
+        
+        $validator = Validator::make($request->all(), [
+            'existing_ict_org_struct_upload' => 'required',
+            'proposed_ict_org_struct_upload' => 'required',
+            'placement_ict_org_struct_upload' => 'required',
+        ], $messages);
 
-        if (auth()->id()) {
-            $user = new ResourceOrganizationalStructure();
-            $user->ssp_agn_id = auth()->user()->usr_agn_id;
-            $user->ssp_ntwrklayout = $request->ssp_ntwrklayout;
-            $user->ssp_ict_orgchart = $request->ssp_ict_orgchart;
-            $user->ssp_ict_orgplcmnt = $request->ssp_ict_orgplcmnt;
-            $user->ssp_isdiagram = $request->ssp_isdiagram;
-            $user->ssp_mssn_critical = $request->ssp_mssn_critical;
-            $user->ssp_ofc_automation = $request->ssp_ofc_automation;
-            $user->ssp_web_presence = $request->ssp_web_presence;            
-            $user->save();
-            return redirect('/part-two')->with('message', 'Successfully added.');
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
+
+        $data = $request->all();
+
+        //Existing ICT Org Struct
+        if ($request->hasFile('existing_ict_org_struct_upload')) {
+            $originalFile1 = $request->file('existing_ict_org_struct_upload');
+            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $data['existing_ict_org_struct_upload'] = $modifiedFilename1;
+        } else {
+            if($data['existing_ict_org_struct_upload'] != ''){
+                $data['existing_ict_org_struct_upload'] = $data['existing_ict_org_struct_upload'];
+            }else{
+                $data['existing_ict_org_struct_upload'] = "";
+            }
+        }
+
+        VisionMissionStatement::updateOrCreate(
+            ['agn_id' => auth()->user()->usr_agn_id],
+            [
+                'agn_id' => auth()->user()->usr_agn_id,
+                'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
+            ]
+        );
+
+        //Proposed ICT Org Struct
+        if ($request->hasFile('proposed_ict_org_struct_upload')) {
+            $originalFile1 = $request->file('proposed_ict_org_struct_upload');
+            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $data['proposed_ict_org_struct_upload'] = $modifiedFilename1;
+        } else {
+            if($data['proposed_ict_org_struct_upload'] != ''){
+                $data['proposed_ict_org_struct_upload'] = $data['proposed_ict_org_struct_upload'];
+            }else{
+                $data['proposed_ict_org_struct_upload'] = "";
+            }
+        }
+        //Placement ICT Org Struct
+        if ($request->hasFile('placement_ict_org_struct_upload')) {
+            $originalFile1 = $request->file('placement_ict_org_struct_upload');
+            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $data['placement_ict_org_struct_upload'] = $modifiedFilename1;
+        } else {
+            if($data['placement_ict_org_struct_upload'] != ''){
+                $data['placement_ict_org_struct_upload'] = $data['placement_ict_org_struct_upload'];
+            }else{
+                $data['placement_ict_org_struct_upload'] = "";
+            }
+        }
+
+        ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            ->update([
+                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                'ssp_ict_orgplcmnt' => $data['proposed_ict_org_struct_upload'],
+            ]);
+
     }
 
     public function getResourceICTStruct()
@@ -55,53 +104,339 @@ class ResourceRequirementsController extends Controller
         return $query;
     }
 
-    // public function storeResourceReq(Request $request){
-    //     $messages = [
-    //         'required' => 'This field is required.',
-    //     ];
+    //Save Resource Requirements, Office Productivity/Continuing Costs
+    public function storeResourceReq(Request $request, UserLogsController $log){
+        $messages = [
+            'required' => 'This field is required.',
+            'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
+            'rr_ongoing_proj.required_if' => 'This field is required.',
+            'rr_system.required_if' => 'This field is required.',
+            'rr_database.required_if' => 'This field is required.',
+        ];
         
-    //     $validator = Validator::make($request->all(), [
-    //         'rr_ict_item' => 'required',
-    //         'rr_allot_class' => 'required',
-    //         'rr_office' => 'required',
-    //         'units.*.rr_prop_unit' => 'required',
-    //     ], $messages);
+        $validator = Validator::make($request->all(), [
+            'rr_ict_item' => 'required',
+            'rr_allot_class' => 'required',
+            'rr_office' => 'required',
+            'rr_classif' => 'required',
+            'rr_ongoing_proj' => 'required_if:rr_classif, 1',
+            'rr_system' => 'required_if:rr_classif, 2',
+            'rr_database' => 'required_if:rr_classif, 3',
+            'units.*.rr_prop_unit' => 'required|gt:0',
+            'units.*.rr_prop_cost' => 'required',
+            'units.*.rr_prop_year' => 'required',
+        ], $messages);
 
-    //     if ($validator->fails()) {
-    //         return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
-    //     }
+        $validator->after(function ($validator) use ($request) {
+            $years = array_column($request->input('units', []), 'rr_prop_year');
+            $duplicateIndexes = $this->getDuplicateIndices($years);
 
-    //     $post = new ResourceRequirementsModel();
-    //     $post->rr_ict_item_id = $request->rr_ict_item;
-    //     $post->rr_allot_class = $request->rr_allot_class;
-    //     $post->rr_office_id = $request->rr_office;
-    //     $post->rr_agn_id = auth()->user()->usr_agn_id;
-    //     $post->created_at = now();
-    //     $post->save();
+            if (!empty($duplicateIndexes)) {
+                foreach ($duplicateIndexes as $index) {
+                    $validator->errors()->add("units.$index.rr_prop_year", "Selected year already exists.");
+                }
+            }
+        });
 
-    //     $lastInsertedId = $post->rr_id;
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
 
-    //     $units = $request->units;
-    //     foreach($units as $row){
-    //         $unit = new DeployUnitsModel();
-    //         $unit->unit_rr_id = $lastInsertedId;
-    //         $unit->unit_year = $row['rr_prop_year'];
-    //         $unit->unit_qty = $row['rr_prop_unit'];
-    //         $unit->save();
-    //     }
+        $post = ResourceRequirementsModel::updateOrCreate(
+            ['res_id' => $request->rr_id],
+            [
+                'res_itm_id' => $request->rr_ict_item,
+                'res_aclass' => $request->rr_allot_class,
+                'res_ofc_id' => $request->rr_office,
+                'res_category' => $request->rr_proj_cat,
+                'res_agn_id' => auth()->user()->usr_agn_id,
+                'res_name' => $request->rr_item_name,
+                'res_classif' => $request->rr_classif,
+                'res_classif_related' => $request->rr_classif_rel,
+            ]
+        );
+        // Find the record by its ID
+        if($request->rr_id > 0){
+            $unit = EquipmentDistributionModel::where('dst_res_id', $request->rr_id);
+            $unit->delete();
 
-    // }
+            $log->save_logs('Updated Resource Requirements Record with ID number: ' . $request->rr_id);
+        }else{
+            $log->save_logs('Added new Resource Requirements entry');
+        }
 
-    // public function getGroupedIctItems(){
+        $lastInsertedId = $post->res_id;
+        $units = $request->units;
+        foreach($units as $row){
+            $unit = new EquipmentDistributionModel();
+            $unit->dst_res_id = $lastInsertedId;
+            $unit->dst_year = $row['rr_prop_year'];
+            $unit->dst_qty = $row['rr_prop_unit'];
+            $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
+            $unit->save();
+        }
 
-    //     $arrGroup = [];
-    //     $ictGroup = LibraryICTItemGroupsModel::all();
+    }
+    
+    // Function to get duplicate indices
+    private function getDuplicateIndices(array $values)
+    {
+        $valueCount = array_count_values($values);
+        $duplicates = array_filter($valueCount, function($count) {
+            return $count > 1;
+        });
 
-    //     foreach($ictGroup as $row){
-    //         $arrGroup[$row->ict_group_name] =  LibraryICTItemsModel::where('ict_item_group', $row->ict_group_id)->get();
-    //     }
-       
-    //     $ictItems = LibraryICTItemsModel::orderBy('ict_item_name', 'asc')->get();
-    //     return response()->json($ictItems);
-    // }
+        $duplicateIndices = [];
+        foreach ($duplicates as $value => $count) {
+            $indices = array_keys($values, $value);
+            if (count($indices) > 1) {
+                $duplicateIndices = array_merge($duplicateIndices, $indices);
+            }
+        }
+
+        return $duplicateIndices;
+    }
+
+    //Get resourcer requirements OP/CC
+    public function getResourceRequirements(int $id){
+
+        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
+        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
+        ->where('res_category', $id)
+        ->first();
+
+        $start = $duration->start;
+        $end = $duration->end;
+        $nestedArray = [];
+        
+        $resources = ResourceRequirementsModel::select('res_id', 'res_classif', 'res_classif_related', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_name as office')
+        ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
+        ->where('res_category', $id)
+        ->orderBy('res_classif', 'asc')
+        ->orderBy('res_aclass', 'asc')
+        ->orderBy('cat_name', 'asc')
+        ->orderBy('itm_name', 'asc')
+        ->orderBy('ofc_name', 'asc')
+        ->get();
+        //office productivity
+        if($id == 1){
+            foreach ($resources as $row) {
+                $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
+                $subCategory = $row['ict_group'];
+                $item = $row['ict_item'];
+                $office = [
+                    'item' => $row['ict_item'], 
+                    'office' => $row['office'], 
+                    'res_id' => $row['res_id'],
+                    'start' => $start,
+                    'end' => $end,
+                    'years' => $this->getYears($id, $row['res_id']),
+                ];
+    
+                // Ensure the main category exists
+                if (!isset($nestedArray[$category])) {
+                    $nestedArray[$category] = [];
+                }
+    
+                // Ensure the sub-category exists
+                if (!isset($nestedArray[$category][$subCategory])) {
+                    // $nestedArray[$category][$subCategory] = $item;
+                    $nestedArray[$category][$subCategory] = [];
+                }
+    
+                // Ensure the item exists and initialize as array if not exists
+                if (!isset($nestedArray[$category][$subCategory][$item])) {
+                    $nestedArray[$category][$subCategory][$item] = [];
+                }
+    
+                // // Add the department to the item
+                $nestedArray[$category][$subCategory][$item][] = $office;
+            }
+        }else{ //continuing costs
+            foreach ($resources as $row) {
+                $classif_rel_id = $row['res_classif_related'];
+                $main = ($row['res_classif']  == 1) ? ICTProjectsModel::where('prj_id', $classif_rel_id)->value('prj_name') :
+                    (($row['res_classif'] == 2) ? ProposedISModel::where('sys_id', $classif_rel_id)->value('sys_name') : DatabaseRequiredModel::where('db_id', $classif_rel_id)->value('db_name'));
+           
+                $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
+                $subCategory = $row['ict_group'];
+                $item = $row['ict_item'];
+                $office = [
+                    'item' => $row['ict_item'], 
+                    'office' => $row['office'], 
+                    'res_id' => $row['res_id'],
+                    'start' => $start,
+                    'end' => $end,
+                    'years' => $this->getYears($id, $row['res_id']),
+                ];
+    
+                // Ensure the main category exists
+                if (!isset($nestedArray[$main])) {
+                    $nestedArray[$main] = [];
+                }
+
+                // Ensure the category exists
+                if (!isset($nestedArray[$main][$category])) {
+                    $nestedArray[$main][$category] = [];
+                }
+    
+                // Ensure the sub-category exists
+                if (!isset($nestedArray[$main][$category][$subCategory])) {
+                    // $nestedArray[$category][$subCategory] = $item;
+                    $nestedArray[$main][$category][$subCategory] = [];
+                }
+    
+                // Ensure the item exists and initialize as array if not exists
+                if (!isset($nestedArray[$main][$category][$subCategory][$item])) {
+                    $nestedArray[$main][$category][$subCategory][$item] = [];
+                }
+    
+                // // Add the department to the item
+                $nestedArray[$main][$category][$subCategory][$item][] = $office;
+            }
+        }
+        
+        return response()->json($nestedArray);
+    }
+
+    public function getYears(int $catID, int $resourceID){
+
+        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
+        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
+        ->where('res_category', $catID)
+        ->first();
+
+        $startYear = $duration->start;
+        $endYear = $duration->end;
+
+        // Fetch data from database for the specified range of years
+        $data = EquipmentDistributionModel::where('dst_res_id', $resourceID)->whereBetween('dst_year', [$startYear, $endYear])
+        ->orderBy('dst_year')
+        ->get();
+
+        // Extract years and values from the fetched data
+        $yearsWithValues = $data->pluck('dst_qty', 'dst_year', )->toArray();
+        // Create an array containing all years within the range
+        $allYears = range($startYear, $endYear);
+
+        // Initialize an array to store the final result
+        $result = [];
+
+        // Loop through all years and populate the result array
+        foreach ($allYears as $year) {
+            // Check if the year has a corresponding value in the fetched data
+            if (isset($yearsWithValues[$year])) {
+                $result[] = [
+                    'year' => $year,
+                    'value' => $yearsWithValues[$year],
+                ];
+            } else {
+                // If no corresponding value found, add a default or null value
+                $result[] = [
+                    'year' => $year,
+                    'value' => '-',  // or any default value you want to set
+                ];
+            }
+        }
+
+        return $result;
+    }
+
+    //Get resource requirements total
+    public function getResourceTotal(int $catID){
+
+        //get project duration
+        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
+        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
+        ->where('res_category', $catID)
+        ->first();
+
+        $startYear = $duration->start;
+        $endYear = $duration->end;
+
+        $years = range($startYear, $endYear);
+  
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        ->join('tblresource_requirements', 'dst_res_id','=','res_id')
+        ->where('res_category', $catID)
+        ->where('res_aclass', 1)
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get()
+        ->keyBy('dst_year');
+
+        // Ensure all years are included
+        $coTotal = collect($years)->map(function($year) use ($coTotal) {
+            return [
+                'year' => $year,
+                'total' => $coTotal->has($year) ? $coTotal->get($year)->total : 0
+            ];
+        });
+        
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        ->join('tblresource_requirements', 'dst_res_id','=','res_id')
+        ->where('res_category', $catID)
+        ->where('res_aclass', 2)
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get()
+        ->keyBy('dst_year');
+
+        // Ensure all years are included
+        $mooeTotal = collect($years)->map(function($year) use ($mooeTotal) {
+            return [
+                'year' => $year,
+                'total' => $mooeTotal->has($year) ? $mooeTotal->get($year)->total : 0
+            ];
+        });
+
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        ->leftJoin('tblresource_requirements', 'dst_res_id','=','res_id')
+        ->where('res_category', $catID)
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->groupBy('dst_year')
+        ->orderBy('dst_year', 'asc')
+        ->get()
+        ->keyBy('dst_year');
+
+        // Ensure all years are included
+        $grandTotal = collect($years)->map(function($year) use ($grandTotal) {
+            return [
+                'year' => $year,
+                'total' => $grandTotal->has($year) ? $grandTotal->get($year)->total : 0
+            ];
+        });
+
+      
+        return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
+
+    }
+
+     //Get resource requirement info
+     public function getResourceInfo(int $id){
+        $item = ResourceRequirementsModel::where('res_id',$id)->get();
+        $units = EquipmentDistributionModel::where('dst_res_id',$id)->get();
+        return response()->json(['item'=>$item, 'units'=>$units]);
+     }
+     
+    //Delete resource requirement
+    public function destroyResourceReq(int $id, UserLogsController $log){
+        try {
+
+            $resource = ResourceRequirementsModel::where('res_id', $id);
+            $resource->delete();
+
+            $units = EquipmentDistributionModel::where('dst_res_id', $id);
+            $units->delete();
+            
+            $log->save_logs('Deleted a Resource Requirements entry');
+            return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
+        }
+    }
 }

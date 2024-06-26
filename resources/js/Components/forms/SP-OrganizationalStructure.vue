@@ -17,7 +17,7 @@
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
-                                    <b class="uppercase">{{ $page.props.agency_profile.agn_name }}</b>
+                                    <b class="uppercase">{{ agn_name }}</b>
                                 </td>
                                 <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
                                     <b>MALE</b>
@@ -315,7 +315,7 @@
                 <div class="flex flex-row gap-3">
                     <!-- Save button -->
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveOrgStructure">
                         Save
                     </button>
@@ -400,21 +400,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveStratConcerns">
-                                    Save
-                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delRecord('strat-concern')">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveStratConcerns">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveStratConcerns">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form>
                 </div>  
@@ -452,6 +448,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+            agn_name: this.$page.props.agency_profile !== null && this.$page.props.agency_profile.agn_name !== null ? this.$page.props.agency_profile.agn_name : '-',
             ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
             //modal
             isOpen: false,
@@ -514,7 +511,14 @@ export default {
                         if(use_time){
                             delStratConcern(use_time, type);
                         }
-                        budget.splice(index, 1);
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully deleted ICT Budget.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            budget.splice(index, 1);
+                        });
                     }
                 });  
             }
@@ -543,7 +547,14 @@ export default {
                         if(id){
                             delStratConcern(id, type);
                         }
-                        ict_use.splice(index, 1);
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully deleted ICT Use Item.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            ict_use.splice(index, 1);
+                        });
                     }
                 });  
             }
@@ -754,14 +765,21 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else if (response.data.status === 'invalid') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Non-existing affiliated Agency!',
+                        text: response.data.error,
+                    });
+                }else {
                     // Success case
                     Swal.fire({
                         icon: 'success',
@@ -817,18 +835,28 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_mod = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else if (response.data.status === 'invalid') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Non-existing affiliated Agency!',
+                        text: response.data.error,
+                    }).then(() => {
+                        this.closeModal();
+                    });
+                }else{
+                    const msg = this.editMode === false ? 'added' : 'updated';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Strategic Concerns for ICT Use added successfully.',
+                        title: 'Strategic Concerns for ICT Use ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         if(this.ssp_id > 0){
@@ -1079,7 +1107,7 @@ export default {
         //Delete entire Strat concerns for ICT USe
         delRecord(type){
             Swal.fire({
-                    title: "Are you sure you want to delete this record?",
+                    title: "Are you sure you want to delete this item?",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonColor: "#ea0606",
@@ -1095,8 +1123,14 @@ export default {
                             this.delStratConcern(this.mfo_id, type);
                         }
                         // Success case
-                        this.getStrategicConcerns();
-                        this.closeModal();  
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully deleted Strategic Concern for ICT Use.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.getStrategicConcerns();
+                            this.closeModal();  
+                        });
                     }
                 });  
         }

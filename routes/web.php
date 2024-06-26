@@ -55,6 +55,7 @@ Route::middleware([
         Route::get('/api/info-systems-data', [DashboardController::class, 'getInfoSystemsData']);
         Route::get('/api/ict-projects-data', [DashboardController::class, 'getICTProjectsData']);
         Route::get('/api/agency-profiles', [DashboardController::class, 'getAgencyProfiles']);
+        Route::post('/update-status/{status}', [DashboardController::class, 'updateStatus']);
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
@@ -99,8 +100,8 @@ Route::middleware([
         Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
         Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
         
-        //Manage Resource Requirements
-        Route::post('/store-resource-req', [IctProjectController::class, 'storeResourceReq']);
+        //Manage ICT Resource Requirements
+        Route::post('/store-ict-resource', [IctProjectController::class, 'storeResourceReq']);
         Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
         Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
         Route::get('/get-project-resources/{id}', [IctProjectController::class, 'getProjectResources']);
@@ -109,7 +110,7 @@ Route::middleware([
         Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
         Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
         Route::get('/get-item-info/{id}', [IctProjectController::class, 'getItemInfo']);
-        Route::delete('/delete-resource-requirement/{id}', [IctProjectController::class, 'destroyResourceReq']);
+        Route::delete('/delete-ict-resource/{id}', [IctProjectController::class, 'destroyResourceReq']);
 
         //Manage PMF
         Route::post('/store-pmf', [IctProjectController::class, 'storePMF']);
@@ -118,10 +119,18 @@ Route::middleware([
         Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
         
         //Manage Resource Requirements
-        Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
-        Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
-        Route::get('get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
+        // Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
+        // Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
+        Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
+        Route::post('/store-ict-structure', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         
+        //Office Productivity, Continuing Costs
+        Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
+        Route::get('/get-resource-req/{id}', [ResourceRequirementsController::class, 'getResourceRequirements']);
+        Route::get('/get-res-req-total/{id}', [ResourceRequirementsController::class, 'getResourceTotal']);
+        Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
+        Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
+       
 
         // Manage Infrastructure Inventory
 
@@ -171,6 +180,7 @@ Route::middleware([
         Route::get('/get-agency-offices/{agencyID}', [UserAccountController::class, "getOffices"]);
         Route::post('/store-user', [UserAccountController::class, "saveUser"]);
         Route::delete('/del-user/{id}', [UserAccountController::class, "deleteUser"]);
+        Route::post('/send-invite-confirmation', [UserAccountController::class, 'sendInviteConfirmation']);
         
         // Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
         // Route::post('/store-offices', [LibraryController::class, "storeOffices"]);

@@ -82,8 +82,9 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_mi" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
-                                    v-model="frmModal.agn_head_mi" placeholder="M.I."/>
+                                    max:8 v-model="frmModal.agn_head_mi" placeholder="M.I."/>
                                 </div>
+                                <p v-if="errors.agn_head_mi" class="text-red-500 text-sm text-error">{{ errors.agn_head_mi[0] }}</p>
                             </div>
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6">
@@ -103,28 +104,25 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                     v-model="frmModal.agn_head_sfx" placeholder="Suffix"/>
                                 </div>
+                                <p v-if="errors.agn_head_sfx" class="text-red-500 text-sm text-error">{{ errors.agn_head_sfx[0] }}</p>
                             </div>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveAgency">
-                                    Save
-                                </PrimaryButton>
+                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton> 
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveAgency">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveAgency">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form> 
                 </div>

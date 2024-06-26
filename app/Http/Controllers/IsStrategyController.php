@@ -8,6 +8,8 @@ use App\Models\HumanResourceModel;
 use App\Models\ResourceOrganizationalStructure;
 use App\Models\DatabaseRequiredModel;
 use App\Models\ProposedISModel;
+use App\Models\AgencyProfileModel;
+use App\Models\ISPStatusModel;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
@@ -138,36 +140,50 @@ class IsStrategyController extends Controller
             $db_name = !empty($nonExistingDB) ? implode('|', $nonExistingDB) : '';
             // Convert the array to a string with "|" delimiter
             if (auth()->user()->usr_id) {
-                //Update Agency Profile additional information
-                $action = ($id > 0) ? 'Updated Existing Proposed IS Entry: ' : 'Addew New Proposed Proposed IS Entry: ';
-                $prop_is = ProposedISModel::updateOrCreate(
-                    ['sys_id' => $id],
-                    [
-                        'sys_agn_id' => auth()->user()->usr_agn_id,
-                        'sys_name' => $request->is_name,
-                        'sys_desc' => $request->is_description,
-                        'sys_yr_start' => $request->is_sched_from,
-                        'sys_yr_end' => $request->is_sched_to,
-                        'sys_status' => $request->is_status,
-                        'sys_strategy' => $request->is_dev_strat,
-                        'sys_scheme' => $request->is_comp_scheme,
-                        'sys_int_user' => $request->is_int_users,
-                        'sys_ext_user' => $request->is_ext_users,
-                        'sys_owner' => $request->is_sys_owner,
-                        'sys_dbname' => $db_name,
-                        'sys_dbid' => $db_id,
-                        'sys_parent' => $request->is_parent_name,
-                    ]
-                );
-                if ($id == 0) {
-                    // Only set sys_rank when $id is 0
-                    $prop_is->sys_rank = 0;
-                    $prop_is->save();
-                }
-                //Save Logs
-                $log->save_logs($action. $request->db_name);
+                //Check if affiliated agency of the user is existing or not
+                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                    //Update Agency Profile additional information
+                    $action = ($id > 0) ? 'Updated Existing Proposed IS Entry: ' : 'Addew New Proposed Proposed IS Entry: ';
+                    $prop_is = ProposedISModel::updateOrCreate(
+                        ['sys_id' => $id],
+                        [
+                            'sys_agn_id' => auth()->user()->usr_agn_id,
+                            'sys_name' => $request->is_name,
+                            'sys_desc' => $request->is_description,
+                            'sys_yr_start' => $request->is_sched_from,
+                            'sys_yr_end' => $request->is_sched_to,
+                            'sys_status' => $request->is_status,
+                            'sys_strategy' => $request->is_dev_strat,
+                            'sys_scheme' => $request->is_comp_scheme,
+                            'sys_int_user' => $request->is_int_users,
+                            'sys_ext_user' => $request->is_ext_users,
+                            'sys_owner' => $request->is_sys_owner,
+                            'sys_dbname' => $db_name,
+                            'sys_dbid' => $db_id,
+                            'sys_parent' => $request->is_parent_name,
+                        ]
+                    );
+                    if ($id == 0) {
+                        // Only set sys_rank when $id is 0
+                        $prop_is->sys_rank = 0;
+                        $prop_is->save();
+                    }
+                    //Save or update status of submission
+                    ISPStatusModel::create(
+                        [
+                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  '1',
+                            'sts_remarks' => '',
+                        ]
+                    );
+                    //Save Logs
+                    $log->save_logs($action. $request->db_name);
 
-                return response()->json(['status' => 'success', 'data' => null]);
+                    return response()->json(['status' => 'success', 'data' => null]);
+                }else{
+                    return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
+                }
             }
         }catch (Exception $e) {
             // Rollback database changes
@@ -213,28 +229,42 @@ class IsStrategyController extends Controller
             // Convert the array to a string with "|" delimiter
             $infosys_val = implode('|', $infosys);
             if (auth()->user()->usr_id) {
-                //Update Agency Profile additional information
-                $action = ($id > 0) ? 'Updated Existing Database Required Entry: ' : 'Addew New Proposed Database Required Entry: ';
-                $db_is = DatabaseRequiredModel::updateOrCreate(
-                    ['db_id' => $id],
-                    [
-                        'db_agn_id' => auth()->user()->usr_agn_id,
-                        'db_name' => $request->is_db_name,
-                        'db_desc' => $request->is_db_description,
-                        'db_status' => $request->is_db_status,
-                        'db_storage' => $request->is_db_data_archiving,
-                        'db_int_user' => $request->is_db_int_users,
-                        'db_ext_user' => $request->is_db_ext_users,
-                        'db_owner' => $request->is_db_owner,
-                        'db_infosys' => $infosys_val,
-                        'db_yr_start' => $request->db_sched_from,
-                        'db_yr_end' => $request->db_sched_to,
-                    ]
-                );
-                //Save Logs
-                $log->save_logs($action. $request->db_name);
+                //Check if affiliated agency of the user is existing or not
+                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                    //Update Agency Profile additional information
+                    $action = ($id > 0) ? 'Updated Existing Database Required Entry: ' : 'Addew New Proposed Database Required Entry: ';
+                    $db_is = DatabaseRequiredModel::updateOrCreate(
+                        ['db_id' => $id],
+                        [
+                            'db_agn_id' => auth()->user()->usr_agn_id,
+                            'db_name' => $request->is_db_name,
+                            'db_desc' => $request->is_db_description,
+                            'db_status' => $request->is_db_status,
+                            'db_storage' => $request->is_db_data_archiving,
+                            'db_int_user' => $request->is_db_int_users,
+                            'db_ext_user' => $request->is_db_ext_users,
+                            'db_owner' => $request->is_db_owner,
+                            'db_infosys' => $infosys_val,
+                            'db_yr_start' => $request->db_sched_from,
+                            'db_yr_end' => $request->db_sched_to,
+                        ]
+                    );
+                    //Save or update status of submission
+                    ISPStatusModel::create(
+                        [
+                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  '1',
+                            'sts_remarks' => '',
+                        ]
+                    );
+                    //Save Logs
+                    $log->save_logs($action. $request->db_name);
 
-                return response()->json(['status' => 'success', 'data' => null]);
+                    return response()->json(['status' => 'success', 'data' => null]);
+                }else{
+                    return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
+                }
             }
         }catch (Exception $e) {
             // Rollback database changes
@@ -262,73 +292,87 @@ class IsStrategyController extends Controller
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
-                //IS Interface chart
-                if ($request->hasFile('file_is_interface_chart')) {
-                    $originalFile1 = $request->file('file_is_interface_chart');
-                    //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                    $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
-                    $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
-                    $data['file_is_interface_chart'] = $modifiedFilename1;
-                } else {
-                    if($data['file_is_interface_chart'] != ''){
-                        $data['file_is_interface_chart'] = $data['file_is_interface_chart'];
-                    }else{
-                        $data['file_is_interface_chart'] = "";
+                //Check if affiliated agency of the user is existing or not
+                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                    //IS Interface chart
+                    if ($request->hasFile('file_is_interface_chart')) {
+                        $originalFile1 = $request->file('file_is_interface_chart');
+                        //$modifiedFilename1 = $originalFile2->getClientOriginalName();
+                        $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+                        $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+                        $data['file_is_interface_chart'] = $modifiedFilename1;
+                    } else {
+                        if($data['file_is_interface_chart'] != ''){
+                            $data['file_is_interface_chart'] = $data['file_is_interface_chart'];
+                        }else{
+                            $data['file_is_interface_chart'] = "";
+                        }
                     }
-                }
-                //Network layout chart
-                if ($request->hasFile('proposed_ntwrk_layout_chart')) {
-                    $originalFile2 = $request->file('proposed_ntwrk_layout_chart');
-                    //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                    $modifiedFilename2 = time(). 'NLC-'. $originalFile2->getClientOriginalName();
-                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
-                    $data['proposed_ntwrk_layout_chart'] = $modifiedFilename2;
-                } else {
-                    if($data['proposed_ntwrk_layout_chart'] != ''){
-                        $data['proposed_ntwrk_layout_chart'] = $data['proposed_ntwrk_layout_chart'];
-                    }else{
-                        $data['proposed_ntwrk_layout_chart'] = "";
+                    //Network layout chart
+                    if ($request->hasFile('proposed_ntwrk_layout_chart')) {
+                        $originalFile2 = $request->file('proposed_ntwrk_layout_chart');
+                        //$modifiedFilename1 = $originalFile2->getClientOriginalName();
+                        $modifiedFilename2 = time(). 'NLC-'. $originalFile2->getClientOriginalName();
+                        $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                        $data['proposed_ntwrk_layout_chart'] = $modifiedFilename2;
+                    } else {
+                        if($data['proposed_ntwrk_layout_chart'] != ''){
+                            $data['proposed_ntwrk_layout_chart'] = $data['proposed_ntwrk_layout_chart'];
+                        }else{
+                            $data['proposed_ntwrk_layout_chart'] = "";
+                        }
                     }
-                }
-                //Update IS Strat additional information
-                //$cnt_rec = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->count();
-                $ssp_id = $data['ssp_id'];
-                if($ssp_id){
-                   ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
-                    ->update([
-                        'ssp_isdiagram' => $data['file_is_interface_chart'],
-                        'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
-                    ]);
+                    //Update IS Strat additional information
+                    //$cnt_rec = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->count();
+                    $ssp_id = $data['ssp_id'];
+                    if($ssp_id){
+                    ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
+                        ->update([
+                            'ssp_isdiagram' => $data['file_is_interface_chart'],
+                            'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
+                        ]);
+                    }else{
+                        //Save initial value to ISSP table
+                        $ssp = HumanResourceModel::create([
+                            'ssp_agn_id' => auth()->user()->usr_agn_id,
+                            'ssp_date' => date('Y-m-d'),
+                            'ssp_prmnt_male' => 0,
+                            'ssp_prmnt_female' => 0,
+                            'ssp_cos_male' => 0,
+                            'ssp_cos_female' => 0,
+                            'ssp_nprmnt_male' => 0,
+                            'ssp_nprmnt_female' => 0,
+                        ]);
+                        $newlySavedId = $ssp->ssp_id;
+                        //dd($newlySavedId);
+                        //Save SSP Diagrams
+                        ResourceOrganizationalStructure::create([
+                            'ssp_id' => $newlySavedId,
+                            'ssp_mssn_critical' => '',
+                            'ssp_ofc_automation' => '',
+                            'ssp_web_presence' => '',
+                            'ssp_isdiagram' => $data['file_is_interface_chart'],
+                            'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
+                            'ssp_ict_orgchart' => '',
+                            'ssp_ict_orgplcmnt' => '',
+                        ]);
+                    }
+                    //Save or update status of submission
+                    ISPStatusModel::create(
+                        [
+                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  '1',
+                            'sts_remarks' => '',
+                        ]
+                    );
+                    //Save Logs
+                    $log->save_logs('Updated IS Strategy Record with ID number:');
+                    return response()->json(['status' => 'success', 'data' => null]);
                 }else{
-                    //Save initial value to ISSP table
-                    $ssp = HumanResourceModel::create([
-                        'ssp_agn_id' => auth()->user()->usr_agn_id,
-                        'ssp_date' => date('Y-m-d'),
-                        'ssp_prmnt_male' => 0,
-                        'ssp_prmnt_female' => 0,
-                        'ssp_cos_male' => 0,
-                        'ssp_cos_female' => 0,
-                        'ssp_nprmnt_male' => 0,
-                        'ssp_nprmnt_female' => 0,
-                    ]);
-                    $newlySavedId = $ssp->ssp_id;
-                    //dd($newlySavedId);
-                    //Save SSP Diagrams
-                    ResourceOrganizationalStructure::create([
-                        'ssp_id' => $newlySavedId,
-                        'ssp_mssn_critical' => '',
-                        'ssp_ofc_automation' => '',
-                        'ssp_web_presence' => '',
-                        'ssp_isdiagram' => $data['file_is_interface_chart'],
-                        'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
-                        'ssp_ict_orgchart' => '',
-                        'ssp_ict_orgplcmnt' => '',
-                    ]);
+                    return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
                 }
-                //Save Logs
-                $log->save_logs('Updated IS Strategy Record with ID number:');
             }
-            return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();
@@ -339,8 +383,12 @@ class IsStrategyController extends Controller
     //Get Proposed IS records to be displayed in table
     public function getPropISList(){
         try {
-            $query = ProposedISModel::orderBy('sys_rank', 'ASC')->orderBy('sys_id', 'ASC')->get();
-            return $query;
+            $query = ProposedISModel::orderBy('sys_rank', 'ASC')->orderBy('sys_id', 'ASC');
+            if(auth()->user()->usr_level != 1){
+                $query->where('sys_agn_id', auth()->user()->usr_agn_id);
+            }
+            
+            return $query->get();
         } catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();
@@ -350,8 +398,11 @@ class IsStrategyController extends Controller
     public function getDBReqList()
     {
         try {
-            $query = DatabaseRequiredModel::orderBy('db_name', 'ASC')->get();
-            return $query;
+            $query = DatabaseRequiredModel::orderBy('db_name', 'ASC');
+            if(auth()->user()->usr_level != 1){
+                $query->where('db_agn_id', auth()->user()->usr_agn_id);
+            }
+            return $query->get();
         } catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();

@@ -11,10 +11,12 @@ use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\LibraryOffices;
+use App\Models\AgencyProfileModel;
 use App\Models\PMFModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ICTEquipmentServices;
 use App\Models\ProjectOvisModel;
+use App\Models\ISPStatusModel;
 
 class IctProjectController extends Controller
 { 
@@ -66,38 +68,53 @@ class IctProjectController extends Controller
         $deliverable = isset($data['ict_deliverables']) && !preg_match('/^\s*•\s*$/', $data['ict_deliverables']) ? $data['ict_deliverables'] : '';
         
         if (auth()->user()->usr_id) {
-            $action = ($data['ict_proj_id'] > 0) ? 'Updated Existing ICT Project Entry: ' : 'Addew New Proposed ICT Project Entry: ';
-            $ict_project = ICTProjectsModel::updateOrCreate(
-                ['prj_id' => $data['ict_proj_id']],
-                [
-                    'prj_agn_id' => auth()->user()->usr_agn_id,
-                    'prj_name' => $data['ict_proj_name'],
-                    'prj_objectives' => $data['ict_objectives'],
-                    'prj_yr_start' => $data['ict_yr_from'],
-                    'prj_yr_end' => $data['ict_yr_to'],
-                    'prj_deliverables' => $deliverable,
-                    'prj_category' => $data['ict_project'],
-                    'prj_lead_agn_id' => 0,
-                    'prj_implmnt_agncy' => '',
-                ]
-            );
-            if($data['ict_proj_id'] == 0){
-                $ict_project->prj_rank = 0;
-                $ict_project->save;
-            }
-            //Update Lead agencies for Cross agency ICT Project
-            if($data['ict_project'] == 3){
-                ICTProjectsModel::where('prj_id', '=', $ict_project->prj_id)
-                ->update(
+            //Check if affiliated agency of the user is existing or not
+            if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                $action = ($data['ict_proj_id'] > 0) ? 'Updated Existing ICT Project Entry: ' : 'Addew New Proposed ICT Project Entry: ';
+                $ict_project = ICTProjectsModel::updateOrCreate(
+                    ['prj_id' => $data['ict_proj_id']],
                     [
-                        'prj_lead_agn_id' => $data['ict_lead_agency'],
-                        'prj_implmnt_agncy' => $data['ict_imp_agencies'],
+                        'prj_agn_id' => auth()->user()->usr_agn_id,
+                        'prj_name' => $data['ict_proj_name'],
+                        'prj_objectives' => $data['ict_objectives'],
+                        'prj_yr_start' => $data['ict_yr_from'],
+                        'prj_yr_end' => $data['ict_yr_to'],
+                        'prj_deliverables' => $deliverable,
+                        'prj_category' => $data['ict_project'],
+                        'prj_lead_agn_id' => 0,
+                        'prj_implmnt_agncy' => '',
                     ]
                 );
-            }
+                if($data['ict_proj_id'] == 0){
+                    $ict_project->prj_rank = 0;
+                    $ict_project->save;
+                }
+                //Update Lead agencies for Cross agency ICT Project
+                if($data['ict_project'] == 3){
+                    ICTProjectsModel::where('prj_id', '=', $ict_project->prj_id)
+                    ->update(
+                        [
+                            'prj_lead_agn_id' => $data['ict_lead_agency'],
+                            'prj_implmnt_agncy' => $data['ict_imp_agencies'],
+                        ]
+                    );
+                }
+                //Save or update status of submission
+                ISPStatusModel::create(
+                    [
+                        'sts_agn_id' => auth()->user()->usr_agn_id,
+                        'sts_time' => date('Y-m-d H:i:s'),
+                        'sts_stage' =>  '1',
+                        'sts_remarks' => '',
+                    ]
+                );
+                //Save Logs
+                $log->save_logs($action. $data['ict_proj_name']);
 
-            //Save Logs
-            $log->save_logs($action. $data['ict_proj_name']);
+                return response()->json(['status' => 'success', 'data' => null]);
+            }else{
+                return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
+            }
         }
     }
 
@@ -154,7 +171,7 @@ class IctProjectController extends Controller
     //Resource Requirements Functions...
 
     //Save Resource Requirements
-    public function storeResourceReq(Request $request){
+    public function storeResourceReq(Request $request, UserLogsController $log){
         $messages = [
             'required' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
@@ -165,9 +182,21 @@ class IctProjectController extends Controller
             'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
-            'units.*.rr_prop_unit' => 'required',
+            'units.*.rr_prop_unit' => 'required|gt:0',
             'units.*.rr_prop_cost' => 'required',
+            'units.*.rr_prop_year' => 'required',
         ], $messages);
+
+        $validator->after(function ($validator) use ($request) {
+            $years = array_column($request->input('units', []), 'rr_prop_year');
+            $duplicateIndexes = $this->getDuplicateIndices($years);
+
+            if (!empty($duplicateIndexes)) {
+                foreach ($duplicateIndexes as $index) {
+                    $validator->errors()->add("units.$index.rr_prop_year", "Selected year already exists.");
+                }
+            }
+        });
 
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
@@ -187,9 +216,14 @@ class IctProjectController extends Controller
         );
         // Find the record by its ID
         if($request->rr_id > 0){
-            $unit = EquipmentDistributionModel::find($request->rr_id);
+            $unit = EquipmentDistributionModel::where('dst_ict_id',$request->rr_id);
             $unit->delete();
+
+            $log->save_logs('Updated ICT Project Resource Requirements Record with ID number: ' . $request->rr_id);
+        }else{
+            $log->save_logs('Added new ICT Project Resource Requirements entry');
         }
+
         $lastInsertedId = $post->ict_id;
         $units = $request->units;
         foreach($units as $row){
@@ -197,10 +231,29 @@ class IctProjectController extends Controller
             $unit->dst_ict_id = $lastInsertedId;
             $unit->dst_year = $row['rr_prop_year'];
             $unit->dst_qty = $row['rr_prop_unit'];
-            $unit->dst_cost = $row['rr_prop_cost'];
+            $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
             $unit->save();
         }
 
+    }
+
+    // Function to get duplicate indices
+    private function getDuplicateIndices(array $values)
+    {
+        $valueCount = array_count_values($values);
+        $duplicates = array_filter($valueCount, function($count) {
+            return $count > 1;
+        });
+
+        $duplicateIndices = [];
+        foreach ($duplicates as $value => $count) {
+            $indices = array_keys($values, $value);
+            if (count($indices) > 1) {
+                $duplicateIndices = array_merge($duplicateIndices, $indices);
+            }
+        }
+
+        return $duplicateIndices;
     }
 
     //Get ICT Items
@@ -241,6 +294,7 @@ class IctProjectController extends Controller
 
         $nestedArray = [];
 
+
         foreach ($resources as $row) {
             $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
             $subCategory = $row['ict_group'];
@@ -251,7 +305,8 @@ class IctProjectController extends Controller
                 'res_id' => $row['res_id'],
                 'start' => $row['start'],
                 'end' => $row['end'],
-                'units' => EquipmentDistributionModel::where('dst_ict_id', $row['res_id'])->orderBy('dst_year', 'asc')->get()
+                'units' => EquipmentDistributionModel::where('dst_ict_id', $row['res_id'])->orderBy('dst_year', 'asc')->get(),
+                'years' => $this->getYears($id, $row['res_id']),
             ];
 
     
@@ -278,33 +333,108 @@ class IctProjectController extends Controller
         return response()->json($nestedArray);
     }
 
+    public function getYears(int $projID, int $resourceID){
+
+        //get project duration
+        $data = ICTProjectsModel::where('prj_id',$projID)->first();
+        $startYear = $data->prj_yr_start;
+        $endYear = $data->prj_yr_end;
+
+        // Fetch data from database for the specified range of years
+        $data = EquipmentDistributionModel::where('dst_ict_id', $resourceID)->whereBetween('dst_year', [$startYear, $endYear])
+        ->orderBy('dst_year')
+        ->get();
+
+        // Extract years and values from the fetched data
+        $yearsWithValues = $data->pluck('dst_qty', 'dst_year', )->toArray();
+        // Create an array containing all years within the range
+        $allYears = range($startYear, $endYear);
+
+        // Initialize an array to store the final result
+        $result = [];
+
+        // Loop through all years and populate the result array
+        foreach ($allYears as $year) {
+            // Check if the year has a corresponding value in the fetched data
+            if (isset($yearsWithValues[$year])) {
+                $result[] = [
+                    'year' => $year,
+                    'value' => $yearsWithValues[$year],
+                ];
+            } else {
+                // If no corresponding value found, add a default or null value
+                $result[] = [
+                    'year' => $year,
+                    'value' => '-',  // or any default value you want to set
+                ];
+            }
+        }
+
+        return $result;
+    }
+
     //Get resource requirements total
     public function getICTtotal(int $id){
 
-    
-        $coTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        //get project duration
+        $data = ICTProjectsModel::where('prj_id', $id)->first();
+        $startYear = $data->prj_yr_start;
+        $endYear = $data->prj_yr_end;
+
+        $years = range($startYear, $endYear);
+  
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 1)
+        ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
-        ->get();
+        ->get()
+        ->keyBy('dst_year');
 
+        // Ensure all years are included
+        $coTotal = collect($years)->map(function($year) use ($coTotal) {
+            return [
+                'year' => $year,
+                'total' => $coTotal->has($year) ? $coTotal->get($year)->total : 0
+            ];
+        });
         
-        $mooeTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 2)
+        ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
-        ->get();
+        ->get()
+        ->keyBy('dst_year');
 
-        $grandTotal = EquipmentDistributionModel::selectRaw('SUM(dst_qty) as total')
+        // Ensure all years are included
+        $mooeTotal = collect($years)->map(function($year) use ($mooeTotal) {
+            return [
+                'year' => $year,
+                'total' => $mooeTotal->has($year) ? $mooeTotal->get($year)->total : 0
+            ];
+        });
+
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
+        ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
-        ->get();
+        ->get()
+        ->keyBy('dst_year');
+
+        // Ensure all years are included
+        $grandTotal = collect($years)->map(function($year) use ($grandTotal) {
+            return [
+                'year' => $year,
+                'total' => $grandTotal->has($year) ? $grandTotal->get($year)->total : 0
+            ];
+        });
 
       
         return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
@@ -337,7 +467,7 @@ class IctProjectController extends Controller
     }
 
     //Delete resource requirement
-    public function destroyResourceReq(int $id){
+    public function destroyResourceReq(int $id, UserLogsController $log){
         try {
 
             $resource = ICTEquipmentServices::where('ict_id', $id);
@@ -346,6 +476,8 @@ class IctProjectController extends Controller
             $units = EquipmentDistributionModel::where('dst_ict_id', $id);
             $units->delete();
             
+            $log->save_logs('Deleted an ICT Project Resource Requirements entry');
+
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
@@ -355,7 +487,7 @@ class IctProjectController extends Controller
     //Performance Measurement Functions...
 
     //Save PMF
-    public function storePMF(Request $request){
+    public function storePMF(Request $request, UserLogsController $log){
 
         $messages = [
             'required' => 'This field is required.',
@@ -391,6 +523,10 @@ class IctProjectController extends Controller
         if($request->pmf_id > 0){
             $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovis->delete();
+
+            $log->save_logs('Updated Performance Measurement Framework Record with ID number: ' . $request->pmf_id);
+        }else{
+            $log->save_logs('Added new Performance Measurement Framework entry');
         }
 
         $lastInsertedId = $post->msm_id;
@@ -403,6 +539,7 @@ class IctProjectController extends Controller
             $ovis->ovi_target = $row['pmf_targets'];
             $ovis->save();
         }
+        
 
     }
 
@@ -447,7 +584,7 @@ class IctProjectController extends Controller
     }
 
     //Delete pmf
-    public function destroyPMF(int $id){
+    public function destroyPMF(int $id, UserLogsController $log){
         try {
 
             $pmf = PMFModel::where('msm_id', $id);
@@ -455,6 +592,8 @@ class IctProjectController extends Controller
 
             $ovis = ProjectOvisModel::where('ovi_msm_id', $id);
             $ovis->delete();
+
+            $log->save_logs('Deleted a Performance Measurement Framework entry');
             
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {

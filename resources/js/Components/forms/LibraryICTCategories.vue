@@ -31,22 +31,18 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveCategory">
-                                    Save
-                                </PrimaryButton>
+                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton> 
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveCategory">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                                @click="saveCategory">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form> 
                 </div>
@@ -84,7 +80,7 @@
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
-                                <div class="text-left">ICT Item Category</div>
+                                <div class="text-left">ICT ITEM CATEGORY</div>
                             </div>
                         </td>
                     </tr>

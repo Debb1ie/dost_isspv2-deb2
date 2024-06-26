@@ -70,15 +70,13 @@
                                 <p v-if="errors.usr_email" class="text-red-500 text-sm text-error">{{ errors.usr_email[0] }}</p>
                             </div>
                             <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6">
-                                <span class="flex flex-row label-text">Contact Details</span>
-                                <div class="mt-0 flex justify-between">
-                                    <TextInput id="usr_contact" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    v-model="frmModal.usr_contact" placeholder="Mobile No., Landline No., etc." @input="clearError('usr_contact')"/>
-                                </div>
+                            <div class="w-full md:w-3\/6"></div>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Contact Details</span>
+                            <TextAreaInput id="ict_objectives" rows="3" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                required v-model="frmModal.usr_contact" @input="clearError('usr_contact')"/>
                                 <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
-                            </div>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Position</span>
@@ -91,9 +89,6 @@
                             <span class="flex flex-row label-text">Access Level</span>
                                 <select name="usr_level" id="usr_level" @change="clearError('usr_level')"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.usr_level">
-                                        <option v-if="this.$page.props.auth.user.usr_level === 1" value="1">
-                                            ISSP Secretariat
-                                        </option>
                                         <option value="2" v-if="this.$page.props.auth.user.usr_level === 1">
                                             IS Planner
                                         </option>
@@ -135,9 +130,10 @@
                                 </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="saveUserAccount">
-                                    Update
+                                    Save
                                 </PrimaryButton>
                             </div>
+
                         </div>
                     </form> 
                 </div>
@@ -204,9 +200,11 @@
                              {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
                         </td>
                         <td class="border px-4 py-2">
-                             {{ row.agn_name }} ({{ row.agn_code  }})<br>
+                            <template v-if="row.agn_name">
+                                {{ row.agn_name }} ({{ row.agn_code }})<br>
+                            </template>
                              <template v-if="row.ofc_name">
-                                {{ row.ofc_name }} ({{ row.ofc_code }})<br>
+                                {{ row.ofc_name }} ({{ row.ofc_code }})
                             </template>
                         </td>
                         <td class="border px-4 py-2">
@@ -240,6 +238,7 @@ export default {
         SecondaryButton,
         TextInput,
         Modal,
+        TextAreaInput,
         'v-select': VueSelect,
     },
     props: ["data", "errors", "title"],
@@ -270,6 +269,7 @@ export default {
             sortBy: '', 
             sortDir: 'asc', 
             searchQuery: "",
+            showAgency: true
         };
     },
 
@@ -455,11 +455,21 @@ export default {
             try {
                 const response = await fetch("/get-agency-offices/" + id);
                 const ofcList = await response.json();
-                // Map sysList to array of objects with label and value properties
-                this.officeList = ofcList.map(item => ({
-                    ofc_id: item.ofc_id,
-                    ofc_name: item.ofc_name
-                }));
+                // Check if usr_level is 3 and filter by ofc_agn_id = 1
+                if (this.$page.props.auth.user.usr_level === 2) {
+                    this.officeList = ofcList
+                        .filter(item => item.ofc_agn_id === this.$page.props.auth.user.usr_agn_id) // Filter offices with ofc_agn_id = 1
+                        .map(item => ({
+                            ofc_id: item.ofc_id,
+                            ofc_name: item.ofc_name
+                        }));
+                } else {
+                    // If usr_level is not 3, simply map all offices
+                    this.officeList = ofcList.map(item => ({
+                        ofc_id: item.ofc_id,
+                        ofc_name: item.ofc_name
+                    }));
+                }
             } catch (error) {
                 console.error(error);
             }
@@ -476,15 +486,26 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'isExisting') {
+                    // Update errors object with validation errors
+                    //this.errors = response.data.errors;
+                    Swal.fire({
+                        icon: 'warning',
+                        title: response.data.errors,
+                    });
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else {
                     // Success case
+                    if (this.frmModal.usr_id == 0) {
+                        // Send invitation email
+                        this.sendInvite();
+                    }
                     Swal.fire({
                         icon: 'success',
                         title: msg,
@@ -503,6 +524,19 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        //Send invite confirmation email
+        async sendInvite() {
+            try {
+                const response = await axios.post('/send-invite-confirmation', {
+                    email: this.frmModal.usr_email,
+                    form: this.frmModal,
+                    url: route('login')
+                });
+                this.message = response.data.message;
+            } catch (error) {
+                this.message = error.response ? error.response.data.message : 'An error occurred';
             }
         },
         //Delete record for User Account
