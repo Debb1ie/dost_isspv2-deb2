@@ -5,6 +5,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import { ref } from 'vue';
 import Swal from "sweetalert2";
 
+
 const props = defineProps({
     email: String,
     token: String,
@@ -29,42 +30,77 @@ const toggleVisibility = (type) => {
 };
 
 const submitForm = () => {
-    if((form.password && form.password_confirmation) && (form.password == form.password_confirmation)) {
-        form.post(route('password.update'), {
-            onSuccess: (response) => {
-                Swal.fire({
-                    title: 'Your password has been succesfully reset.',
-                    icon: 'success',
-                    confirmButtonText: 'OK'
-                }).then(() => {
-                    form.post(route('/dashboard'));  
-                });
-            },
-            onError: (error) => {
-                Swal.fire({
-                    title: 'The email you entered is non-existing or the link has already expired.',
-                    icon: 'error',
-                    confirmButtonText: 'OK'
-                });
-                console.error('Password update failed:', error);
-            },
-        });
-    }else{
-        check_val('password');
-        check_val('password_confirmation');
+    let isValidPassword = true;
+    if (!check_val('password')) {
+        isValidPassword = false;
     }
+    if (!check_val('password_confirmation') && isValidPassword) {
+        isValidPassword = false;
+    }
+    if (form.password != '' && !validatePassword(form.password) && isValidPassword ){
+        isValidPassword = false;
+    }
+    if (!isValidPassword) {
+        return;
+    }
+    form.post(route('password.update'), {
+        onSuccess: (response) => {
+            Swal.fire({
+                title: 'Your password has been succesfully reset.',
+                icon: 'success',
+                confirmButtonText: 'OK'
+            }).then(() => {
+                form.post(route('/dashboard'));  
+            });
+        },
+        onError: (error) => {
+            Swal.fire({
+                title: 'The email you entered is non-existing or the link has already expired.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            console.error('Password update failed:', error);
+        },
+    });
 };
 
 const check_val = (field) => {
     const err = (field == 'password') ? "error_pwd1" : "error_pwd2";
     if(!form[field]){
         document.getElementById(err).innerText = "This field is required.";
+        return false;
     }else{
         if(field == 'password_confirmation' && form[field] != form.password){
             document.getElementById(err).innerText = "The Password Confirmation does not match.";
+            return false;
         }else{
             document.getElementById(err).innerText = "";
+            return true;
         }
+    }
+};
+
+const validatePassword = (field) => {
+    const password = field;
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumbers = /\d/.test(password);
+    const hasSpecialChars = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    const isValidLength = password.length >= 8;
+
+    // Combine all checks
+    const isValidPassword = hasUpperCase && hasLowerCase && hasNumbers && hasSpecialChars && isValidLength;
+
+    // Provide feedback to the user
+    // This is a simple example, you might want to update the UI or show messages
+    if (!isValidPassword) {
+        
+        document.getElementById('error_pwd1').innerText = "Password does not meet the requirements.";
+        return false;
+    } else {
+        
+        document.getElementById('error_pwd1').innerText = "";
+        return true;
     }
 };
 </script>
@@ -99,11 +135,23 @@ const check_val = (field) => {
                             <InputLabel for="password" class="font-bold lbl_login" value="New Password" />
                              <div class="relative">
                                 <!-- Font Awesome icon at the beginning -->
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-4">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4" >
                                     <!-- Your additional icon -->
                                     <font-awesome-icon icon="fa-solid fa-lock" color="#d1d5db" />
                                 </span>
-                                <input
+                                <tippy placement="top" interactive = "true" >
+                                    <template #content>
+                                        <b>Password Requirements:</b>
+                                        <ul class="list-disc list-inside">
+                                            <li><b>Length:</b> Your password must be at least 8 characters long.</li>
+                                            <li><b>Complexity:</b> Include a mix of uppercase and lowercase letters.</li>
+                                            <li><b>Numbers:</b> Use at least one numeric digit (0-9)</li>
+                                            <li><b>Special Characters:</b> Include at least one special character (eg., !, @, #, $, %)</li>
+                                            <li><b>Exclusions:</b> Avoid using easily guessable information like your name, username, or common words.</li>
+                                        </ul>
+                                    </template>
+                                    <input
+                                    ref="passwordInput"
                                     id="password"
                                     v-model="form.password"
                                     :type="showPassword ? 'text' : 'password'"
@@ -111,12 +159,15 @@ const check_val = (field) => {
                                     required
                                     autocomplete="new-password"
                                     @input="check_val('password')"
-                                />
+                                    name = password
+                                    />
+                                </tippy>
                                 <!-- Font Awesome icon with absolute positioning -->
                                 <span @click="toggleVisibility('password')" class="absolute inset-y-0 right-0 flex items-center pr-4">
                                     <font-awesome-icon v-if="showPassword" icon="fa-solid fa-eye-slash" color="#278FA6" />
                                     <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
                                 </span>
+                                
                             </div>
                             <p id="error_pwd1" class="mt-1 text-red-500 text-sm text-error"></p>
                             <InputError class="mt-2" :message="form.errors.password" />
@@ -189,3 +240,12 @@ const check_val = (field) => {
         </div>
     </div>
 </template>
+
+<script>
+    import { Tippy } from 'vue-tippy'
+    import 'tippy.js/dist/tippy.css'
+
+    export default {
+    components: [Tippy],
+    }
+</script>
