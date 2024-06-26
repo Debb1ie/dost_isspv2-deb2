@@ -77,7 +77,7 @@
         .button {
             background-color: #1b7090;
             border: none;
-            color: white;
+            color: white !important;
             padding: 10px 50px;
             text-align: center;
             text-decoration: none;
@@ -94,14 +94,14 @@
         <!-- Header -->
         <div class="header">
             <div style="width: 150px;display: flex; flex-direction: row; align-items: center;" >
-                <img src="{{ config('app.url') }}/storage/assets/dost_logo.png" alt="DOST Logo" width="60px">
-                <img src="{{ config('app.url') }}/storage/assets/dost_dx.png" alt="DOST DX Logo" width="70px">
+                <img src="{{ asset('storage/assets/dost_logo.png') }}" alt="DOST Logo" width="60px">
+                <img src="{{ asset('storage/assets/dost_dx.png') }}" alt="DOST DX Logo" width="70px">
             </div>
             <div style="width: 100%; padding-left: 20px;">
                 <h1 class="title">ISSP Integrated System</h1>
             </div>
             <div style="width: 80px; display: flex; justify-content: end;"> 
-                <img src="{{ config('app.url') }}/storage/assets/bagong_pilipinas.png" style="mix-blend-mode: multiply;" alt="Bagong Pilipinas Logo" width="70px" >
+                <img src="{{ asset('storage/assets/bagong_pilipinas.png') }}" style="mix-blend-mode: multiply;" alt="Bagong Pilipinas Logo" width="70px" >
             </div>
         </div>
 
@@ -117,7 +117,7 @@
             </div>
             <div style="line-height: 1; margin: 20px 0;">
                 <p>To begin, click the button or link below </p>
-                <a href="{{ $url }}"><button class="button">Login to ISSP Integrated System</button></a>
+                <a href="{{ $url }}" class = "button">Login to ISSP Integrated System</a>
                 <p><a href="{{ $url }}" style="font-size: 10; color: #3092ca;">Click here to access the ISSP Integrated System</a></p>
             </div>
             <p>Thank you and have a productive day ahead!</p>
