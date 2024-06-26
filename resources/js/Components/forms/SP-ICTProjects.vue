@@ -573,7 +573,7 @@
                                     <div v-show="!editMode">
                                         <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel
                                         </SecondaryButton>
-                                        <PrimaryButton type="button" class="bg-sidebar text-base" style="margin-right:0 !important"
+                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
                                             @click="saveResourceRequirements" v-show="!editMode">
                                             Save
                                         </PrimaryButton>

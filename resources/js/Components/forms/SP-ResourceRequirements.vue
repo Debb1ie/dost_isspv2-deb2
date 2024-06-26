@@ -437,12 +437,13 @@
                                 errors.ict_exist[0] }}
                             </p>
                             </div>
+                            <!-- style="margin-right:0 !important" -->
                             <div class="footer-end">
                                 <div class="mt-8  flex flex-row justify-end">
                                     <div v-show="!editMode">
                                         <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel
                                         </SecondaryButton>
-                                        <PrimaryButton type="button" class="bg-sidebar text-base" style="margin-right:0 !important"
+                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
                                             @click="saveResourceRequirements" v-show="!editMode">
                                             Save
                                         </PrimaryButton>
@@ -660,7 +661,7 @@
                                     <div v-show="!editMode">
                                         <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel
                                         </SecondaryButton>
-                                        <PrimaryButton type="button" class="bg-sidebar text-base" style="margin-right:0 !important"
+                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
                                             @click="saveResourceRequirements" v-show="!editMode">
                                             Save
                                         </PrimaryButton>
