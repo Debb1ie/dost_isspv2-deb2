@@ -70,13 +70,15 @@
                                 <p v-if="errors.usr_email" class="text-red-500 text-sm text-error">{{ errors.usr_email[0] }}</p>
                             </div>
                             <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row label-text">Contact Details</span>
+                                <TextAreaInput id="ict_objectives" rows="1" type="text" class="my-1 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                    required v-model="frmModal.usr_contact" @input="clearError('usr_contact')" placeholder = "Mobile No, Landline no, etc."/>
+                                <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
+                            </div>
                         </div>
                         <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Contact Details</span>
-                            <TextAreaInput id="ict_objectives" rows="3" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
-                                required v-model="frmModal.usr_contact" @input="clearError('usr_contact')"/>
-                                <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
+                            
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Position</span>
@@ -354,7 +356,7 @@ export default {
             } else {
                 if(field == 'usr_office'){
                     //alert(this.frmModal.usr_level);
-                    if(this.frmModal.usr_level == 4){
+                    if(this.frmModal.usr_level === 4){
                         // If the field is empty, show the error message again
                         this.errors[field] = ['This field is required.'];
                     }else{

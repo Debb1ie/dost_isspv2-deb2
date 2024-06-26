@@ -74,8 +74,8 @@ class UserAccountController extends Controller
                 $commonRules['usr_email'] .= '|unique:tblusers,email,' . $request->usr_id . ',usr_id';
             }
 
-            // Additional rules for ict_project == 2
-            $additionalRules = $request->usr_level == 4 || $request->usr_level == '' ? [
+            // Additional rules for usr_level == 4
+            $additionalRules = $request->usr_level == 4 ? [
                 'usr_office' => 'required',
             ] : [];
             // Merge common rules and additional rules
