@@ -182,3 +182,10 @@ createInertiaApp({
         color: "#4B5563",
     },
 });
+
+import PdfViewer from './Components/PdfViewer.vue';
+
+const app = createApp({});
+app.component('pdf-viewer', PdfViewer);
+app.mount('#app');
+

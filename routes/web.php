@@ -129,6 +129,11 @@ Route::middleware([
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);
 
+        // Manage PDF
+        Route::get('/pdf-viewer', function () {
+            return view('pdf-viewer');
+        });
+
         //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);
 
