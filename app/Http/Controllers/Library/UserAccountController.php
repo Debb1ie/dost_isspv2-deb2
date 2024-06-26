@@ -63,7 +63,6 @@ class UserAccountController extends Controller
                 'usr_lname' => 'required',
                 'usr_email' => 'required|email',
                 'usr_contact' => 'required',
-                'usr_position' => 'required',
                 'usr_level' => 'required',
                 'usr_agency' => 'required',
             ];
@@ -74,7 +73,7 @@ class UserAccountController extends Controller
                 $commonRules['usr_email'] .= '|unique:tblusers,email,' . $request->usr_id . ',usr_id';
             }
 
-            // Additional rules for usr_level == 4
+            // Additional rules for ict_project == 2
             $additionalRules = $request->usr_level == 4 ? [
                 'usr_office' => 'required',
             ] : [];

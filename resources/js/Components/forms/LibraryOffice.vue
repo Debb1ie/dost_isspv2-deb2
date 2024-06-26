@@ -158,7 +158,7 @@
                         <td class="border px-4 py-2">
                              {{ row.ofc_code }}
                         </td>
-                        <td class="border px-4 py-2">
+                        <td class="border px-4 py-2 truncate-text">
                             {{ row.ofc_name }}
                         </td>
                         <td class="border px-4 py-2">

@@ -60,7 +60,7 @@
                             </div>
                         </div>
                         <div class="flex justify-between mt-5 mx-5">
-                            <div class="w-full md:w-3\/6">
+                            <div class="w-full md:w-3\/6 mt-5">
                                 <span class="flex flex-row label-text">Email Address</span>
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="usr_email" type="text"
@@ -72,13 +72,10 @@
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6">
                                 <span class="flex flex-row label-text">Contact Details</span>
-                                <TextAreaInput id="ict_objectives" rows="1" type="text" class="my-1 block w-full border-1 border-gray-400 rounded-md bxs-none"
-                                    required v-model="frmModal.usr_contact" @input="clearError('usr_contact')" placeholder = "Mobile No, Landline no, etc."/>
-                                <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
+                                <TextAreaInput id="usr_contact" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                    required v-model="frmModal.usr_contact" @input="clearError('usr_contact')" placeholder="Mobile No., Landline No., etc."/>
+                                    <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
                             </div>
-                        </div>
-                        <div class="mt-5 mx-5">
-                            
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Position</span>
@@ -201,7 +198,7 @@
                         <td class="border px-4 py-2">
                              {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
                         </td>
-                        <td class="border px-4 py-2">
+                        <td class="border px-4 py-2 truncate-text">
                             <template v-if="row.agn_name">
                                 {{ row.agn_name }} ({{ row.agn_code }})<br>
                             </template>

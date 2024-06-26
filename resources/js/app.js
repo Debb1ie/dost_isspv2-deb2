@@ -1,6 +1,6 @@
 import "./bootstrap";
 
-import { createApp, h } from "vue";
+import { createApp, h, reactive  } from "vue";
 import { createInertiaApp } from "@inertiajs/vue3";
 import { ZiggyVue } from "../../vendor/tightenco/ziggy/dist/vue.m";
 
@@ -167,6 +167,12 @@ library.add(
 const appName =
     window.document.getElementsByTagName("title")[0]?.innerText || "ISSP";
 
+// Provide a reactive global variable for selected calendar year
+const globalState = reactive({
+    globalStartCY: 0,
+    globalEndCY: 0
+  });
+
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
 
@@ -176,6 +182,7 @@ createInertiaApp({
             .use(plugin)
             .use(ZiggyVue, Ziggy)
             .component("font-awesome-icon", FontAwesomeIcon)
+            .provide('globalState', globalState)
             .mount(el);
     },
     progress: {

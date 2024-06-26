@@ -195,8 +195,12 @@ export default {
                 this.errors[field] = ['This field is required.'];
             }
         },
-        error_msg() {
-            this.errors.file_func_chart = ['This field is required.'];
+        error_msg(value) {
+            if(value == true){
+                this.errors.file_org_chart = ['This field is required.'];
+            }else{
+                this.errors.file_org_chart = [''];
+            }
         },
         clearErrorChart(){
             if (this.file_fic instanceof File && this.file_fic.type.startsWith('image/')) {
