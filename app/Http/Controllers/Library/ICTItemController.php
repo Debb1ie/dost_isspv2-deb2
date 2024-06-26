@@ -25,7 +25,7 @@ class ICTItemController extends Controller
         try{
             $messages = [
                 'required' => 'This field is required.',
-                'itm_name.unique' => 'ICT Item Name already exists.',
+                'itm_name.unique' => 'Item Name already exists.',
             ];
             $rules = [
                 'itm_category' => 'required',
