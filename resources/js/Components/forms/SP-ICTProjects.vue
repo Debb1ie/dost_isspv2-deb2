@@ -6,23 +6,28 @@
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
                     <select name="ict_project" id="ict_project" @change="changeICTProject"
-                            class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" v-model="ict_project" ref="ictProjectSelect">
-                            <option value="1">
-                                Internal ICT Projects
-                            </option>
-                            <option value="2">
-                                Grants-In-Aid (GIA) Projects
-                            </option>
-                            <option value="3">
-                               Cross-Agency ICT Projects
-                            </option>
+                        class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        v-model="ict_project" ref="ictProjectSelect">
+                        <option value="1">
+                            Internal ICT Projects
+                        </option>
+                        <option value="2">
+                            Grants-In-Aid (GIA) Projects
+                        </option>
+                        <option value="3">
+                            Cross-Agency ICT Projects
+                        </option>
                     </select>
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
-                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
-                        <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                        <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery"
+                            placeholder="Search..."
+                            class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
+                            @click="toggleSearch" />
+                        <button type="button" @click="openModal(true)"
+                            class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
@@ -32,12 +37,13 @@
                         <thead class="border bg-content text-white">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
-                                <td class="prj_id"></td>          
-                                <td class="d-none"></td>          
+                                <td class="prj_id"></td>
+                                <td class="d-none"></td>
                                 <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title text-white"
                                     style="width: 65%;color:white !important">
                                     <div class="flex items-center">
-                                        <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('prj_name')">
+                                        <div class="flex flex-col gap-0 mr-1" style="cursor:default"
+                                            @click="sortColumn('prj_name')">
                                             <!-- Render both up and down arrows -->
                                             <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                             <span class="hover:text-gray-500">▼</span>
@@ -59,31 +65,48 @@
                                 </td>
                             </tr>
                         </thead>
-                        <draggable v-model="filteredDataProj " tag="tbody" item-key="prj_id" ghost-class="ghost-class" @end="updateProjRank">
-                            <template #item="{ element, index }">
-                                <tr class="border text-sm mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 cursor-pointer mb-10">
-                                    <td scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
-                                    <td class="d-none">{{ element.prj_category }}</td>
-                                    <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
-                                        {{ element.prj_name }}
-                                    </td>
-                                    <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
-                                        {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
-                                    </td>
-                                    <td class="border px-4 py-2 text-center">
-                                        <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_rr(index,element.prj_id,true)">
-                                            <font-awesome-icon icon="fa-solid fa-code-branch" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
-                                        </button>
-                                    </td>
-                                    <td class="border px-4 py-2 text-center">
-                                        <button type="button" class="bg-sidebar rounded-full px-3 mx-2" @click="openModal_pmf(index,element.prj_id,true)">
-                                            <font-awesome-icon icon="fa-solid fa-gauge-high" class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            </template>
-                        </draggable>
-                    </table> 
+                        <template v-if="tableData.length > 0">
+                            <draggable v-model="filteredDataProj" tag="tbody" item-key="prj_id"
+                                ghost-class="ghost-class" @end="updateProjRank">
+                                <template #item="{ element, index }">
+                                    <tr
+                                        class="border text-sm mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 cursor-pointer mb-10">
+                                        <td scope="row" class="px-2 text-center drag-cursor"><font-awesome-icon
+                                                icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor"
+                                                color="#9ca3af" /></td>
+                                        <td class="d-none">{{ element.prj_category }}</td>
+                                        <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
+                                            {{ element.prj_name }}
+                                        </td>
+                                        <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
+                                            {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
+                                        </td>
+                                        <td class="border px-4 py-2 text-center">
+                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2"
+                                                @click="openModal_rr(index, element.prj_id, true)">
+                                                <font-awesome-icon icon="fa-solid fa-code-branch"
+                                                    class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
+                                            </button>
+                                        </td>
+                                        <td class="border px-4 py-2 text-center">
+                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2"
+                                                @click="openModal_pmf(index, element.prj_id, true)">
+                                                <font-awesome-icon icon="fa-solid fa-gauge-high"
+                                                    class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </draggable>
+                        </template>
+                        <template v-else>
+                            <tr>
+                                <td colspan="5"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    No data to display</td>
+                            </tr>
+                        </template>
+                    </table>
                 </div>
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
                 <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
@@ -112,10 +135,11 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Name / Title of ICT Project
                                 &nbsp;<span class="text-red-500">*</span></span>
-                                <TextInput id="ict_proj_name" type="text"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name','ict_proj')"/>
-                                <p v-if="errors_ict.ict_proj_name" class="text-red-500 text-sm text-error">{{ errors_ict.ict_proj_name[0] }}</p>
+                            <TextInput id="ict_proj_name" type="text"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
+                                v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" />
+                            <p v-if="errors_ict.ict_proj_name" class="text-red-500 text-sm text-error">{{
+                                errors_ict.ict_proj_name[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <div class="flex justify-left gap-6 pb-4">
@@ -124,14 +148,18 @@
                                     <span class="flex flex-row label-text">Duration
                                         &nbsp;<span class="text-red-500">*</span></span>
                                     <div class="relative">
-                                        <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')">
+                                        <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker
+                                            hide-input-icon
+                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')">
                                             <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
+                                                <font-awesome-icon icon="fa-solid fa-calendar-days"
+                                                    class="input-slot-image mt-1" />
                                             </template>
                                         </VueDatePicker>
                                     </div>
-                                    <p v-if="errors_ict.ict_yr_from" class="text-red-500 text-sm text-error">{{ errors_ict.ict_yr_from[0] }}</p>
+                                    <p v-if="errors_ict.ict_yr_from" class="text-red-500 text-sm text-error">{{
+                                        errors_ict.ict_yr_from[0] }}</p>
                                 </div>
                                 <!-- Year To -->
                                 <div class="flex-grow md:w-3\/6 relative">
@@ -139,58 +167,72 @@
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
                                     <div class="relative">
-                                        <VueDatePicker text-input
-                                            v-model="frmModICT.ict_yr_to" 
-                                            year-picker 
-                                            hide-input-icon 
-                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                            ref="datepicker" 
-                                            @closed="checkDateTo('ict_yr_from','ict_yr_to')"
-                                        >
+                                        <VueDatePicker text-input v-model="frmModICT.ict_yr_to" year-picker
+                                            hide-input-icon
+                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')">
                                             <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
+                                                <font-awesome-icon icon="fa-solid fa-calendar-days"
+                                                    class="input-slot-image mt-1" />
                                             </template>
                                         </VueDatePicker>
                                     </div>
-                                    <p v-if="errors_ict.ict_yr_to" class="text-red-500 text-sm text-error">{{ errors_ict.ict_yr_to[0] }}</p>
+                                    <p v-if="errors_ict.ict_yr_to" class="text-red-500 text-sm text-error">{{
+                                        errors_ict.ict_yr_to[0] }}</p>
                                 </div>
                             </div>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Objectives
                                 &nbsp;<span class="text-red-500">*</span></span>
-                                <p class="note-lbl mt-2">
-                                    List specific objectives.
-                                </p>
-                            <TextAreaInput id="ict_objectives" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
-                                required v-model="frmModICT.ict_objectives" @input="clearError('ict_objectives','ict_proj')"/>
-                                <p v-if="errors_ict.ict_objectives" class="text-red-500 text-sm text-error">{{ errors_ict.ict_objectives[0] }}</p>
+                            <p class="note-lbl mt-2">
+                                List specific objectives.
+                            </p>
+                            <TextAreaInput id="ict_objectives" rows="4" type="text"
+                                class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
+                                v-model="frmModICT.ict_objectives" @input="clearError('ict_objectives', 'ict_proj')" />
+                            <p v-if="errors_ict.ict_objectives" class="text-red-500 text-sm text-error">{{
+                                errors_ict.ict_objectives[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Deliverables
                                 &nbsp;<span class="text-red-500">*</span></span>
-                                <p class="note-lbl mt-2">
-                                  List deliverables (e.g. policies for issuance, trainings to be conducted, covered ISs and DBs, infrastructure, etc.)
-                                </p>
-                            <TextAreaInput id="ict_deliverables" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
-                                required v-model="frmModICT.ict_deliverables" @input="clearError('ict_deliverables','ict_proj')" @keydown.enter.prevent="addBullet"/>
-                                <p v-if="errors_ict.ict_deliverables" class="text-red-500 text-sm text-error">{{ errors_ict.ict_deliverables[0] }}</p>
+                            <p class="note-lbl mt-2">
+                                List deliverables (e.g. policies for issuance, trainings to be conducted, covered ISs
+                                and DBs,
+                                infrastructure, etc.)
+                            </p>
+                            <TextAreaInput id="ict_deliverables" rows="4" type="text"
+                                class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
+                                v-model="frmModICT.ict_deliverables" @input="clearError('ict_deliverables', 'ict_proj')"
+                                @keydown.enter.prevent="addBullet" />
+                            <p v-if="errors_ict.ict_deliverables" class="text-red-500 text-sm text-error">{{
+                                errors_ict.ict_deliverables[0] }}</p>
                         </div>
                         <div v-show="isCrossAgency">
-                           <!-- Lead Agency -->
-                          <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text">Lead Agency&nbsp;<span class="text-red-500">*</span></span>
-                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency" v-model="frmModICT.ict_lead_agency" :options="agenciesArray"
-                                    label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency" @update:modelValue="clearError('ict_lead_agency', 'ict_proj')"></v-select>
-                                <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{ errors_ict.ict_lead_agency[0] }}</p>
-                          </div>
-                          <!-- Implementing Agencies -->
-                          <div class="mt-6 mx-5">
-                              <span class="flex flex-row label-text">Implementing Agencies&nbsp;<span class="text-red-500">*</span></span>
-                                  <v-select multiple class="my-1 block border-gray-400 w-full rounded-md" id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
-                                      label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Implementing Agency" @update:modelValue="checkSelectedValue"></v-select>
-                              <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{ errors_ict.ict_imp_agencies[0] }}</p>
-                          </div>
+                            <!-- Lead Agency -->
+                            <div class="mt-6 mx-5">
+                                <span class="flex flex-row label-text">Lead Agency&nbsp;<span
+                                        class="text-red-500">*</span></span>
+                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency"
+                                    v-model="frmModICT.ict_lead_agency" :options="agenciesArray" label="agn_name"
+                                    :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency"
+                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')"></v-select>
+                                <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{
+                                    errors_ict.ict_lead_agency[0] }}</p>
+                            </div>
+                            <!-- Implementing Agencies -->
+                            <div class="mt-6 mx-5">
+                                <span class="flex flex-row label-text">Implementing Agencies&nbsp;<span
+                                        class="text-red-500">*</span></span>
+                                <v-select multiple class="my-1 block border-gray-400 w-full rounded-md"
+                                    id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
+                                    label="agn_name" :reduce="agn_name => agn_name.agn_id"
+                                    placeholder="Select Implementing Agency"
+                                    @update:modelValue="checkSelectedValue"></v-select>
+                                <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{
+                                    errors_ict.ict_imp_agencies[0] }}</p>
+                            </div>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
@@ -199,8 +241,7 @@
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
-                                    @click="delRecord('ict_proj')">
+                                <SecondaryButton class="border-btn text-base" @click="delRecord('ict_proj')">
                                     Delete
                                 </SecondaryButton>
                             </div>
@@ -210,19 +251,20 @@
                             </PrimaryButton>
                         </div>
                     </form>
-                </div>  
+                </div>
             </div>
         </Modal>
 
-         <!-- Resource Requirements Modal -->
-         <Modal :show="isOpen_rr" maxWidth="custom" bgColor="custom">
+        <!-- Resource Requirements Modal -->
+        <Modal :show="isOpen_rr" maxWidth="custom" bgColor="custom">
             <div class="w-full rounded-lg mx-auto">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
                             <span class="flex-grow text-center">Resource Requirements</span>
                             <button @click="closeModal_rr()">
-                                <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full" color="#fff" />
+                                <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full"
+                                    color="#fff" />
                             </button>
                         </p>
                     </div>
@@ -230,7 +272,8 @@
                 <div class="mt-3 text-gray-700">
                     <form>
                         <div class="border-b border-white"></div>
-                        <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12 ml-10 mr-10 mb-8">
+                        <div
+                            class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12 ml-10 mr-10 mb-8">
                             <div class="flex items-center justify-between">
                                 <!-- Text -->
                                 <p class="font-bold text-black mt-5 ml-5">
@@ -239,7 +282,8 @@
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
-                                    <button type="button" @click="openModal_add_rr(true)" class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                                    <button type="button" @click="openModal_add_rr(true)"
+                                        class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
                                 </div>
@@ -259,11 +303,12 @@
                                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                                 </td>
-                                                <td :colspan="res_years" scope="colgroup" class="mx-5 p-3 text-center text-white">
+                                                <td :colspan="res_years" scope="colgroup"
+                                                    class="mx-5 p-3 text-center text-white">
                                                     <b>PROPOSED NUMBER OF UNITS</b>
                                                 </td>
-                                            </tr>           
-                                            <tr  class="border mx-5 p-3 text-black text-center bg-sky-100">
+                                            </tr>
+                                            <tr class="border mx-5 p-3 text-black text-center bg-sky-100">
                                                 <!-- bg-container -->
                                                 <td v-for="n in res_years" :key="n" scope="col"
                                                     class="mx-5 border-white text-black text-center border-r-2 border-b-2">
@@ -272,76 +317,93 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                                <tr v-if="res_years > 0"><td></td></tr>
-                                                <tr v-else>
-                                                    <td :colspan="res_years + 3" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        No data to display.
-                                                    </td>
-                                                </tr>
-                                                <template v-for="(subCategories, category) in resources" :key="category">
+                                            <tr v-if="resources.length == 0">
+                                                <td :colspan="res_years + 3"
+                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    No data to display.
+                                                </td>
+                                            </tr>
+                                            <tr v-else>
+                                                <td></td>
+                                            </tr>
+                                            <template v-for="(subCategories, category) in resources" :key="category">
                                                 <!-- Row for Category -->
                                                 <tr>
-                                                    <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category }}</td>
+                                                    <td :colspan="res_years + 3"
+                                                        class="py-1 px-5 text-left align-text-top">{{ category }}</td>
                                                 </tr>
                                                 <!-- Rows for Sub-Category-->
-                                                <template v-for="(items, subCategory) in subCategories" :key="subCategory">
+                                                <template v-for="(items, subCategory) in subCategories"
+                                                    :key="subCategory">
                                                     <tr>
-                                                    <td :colspan="res_years + 3" class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        {{ subCategory }}</td>
+                                                        <td :colspan="res_years + 3"
+                                                            class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ subCategory }}</td>
                                                     </tr>
                                                     <!-- Rows for Items -->
                                                     <template v-for="(offices, item) in items" :key="item">
-                                                            <template v-for="(row, index) in offices" >
-                                                            <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer" @click="editResReq(row.res_id)">
-                                                                <td class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <template v-for="(row, index) in offices">
+                                                            <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer"
+                                                                @click="editResReq(row.res_id)">
+                                                                <td
+                                                                    class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                                     <span v-if="index == 0">
                                                                         <ul class="list-disc pl-16">
-                                                                            <li >{{ row.item }}</li>
+                                                                            <li>{{ row.item }}</li>
                                                                         </ul>
                                                                     </span>
                                                                 </td>
-                                                                <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{ row.office }}</td>
-                                                                <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
+                                                                <td
+                                                                    class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                    {{ row.office }}</td>
+                                                                <td v-for="(unit, unitIndex) in row.years"
+                                                                    :key="unitIndex"
                                                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                                                     {{ unit.value }}
                                                                 </td>
-                                                              
+
                                                             </tr>
-                                                            </template>
                                                         </template>
                                                     </template>
                                                 </template>
-                                                <!-- Display CO total     -->
-                                                <template v-if="coTotal > 0">
-                                                    <tr class="bg-sky-100">
-                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total CO</td>
-                                                        <td v-for="(row, index) in res_co_total" :key="index"
-                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{  row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                        </td>
-                                                    </tr>
-                                                </template>
-                                                <!-- Display MOOE total     -->
-                                                <template v-if="mooeTotal > 0">
-                                                    <tr class="bg-sky-100">
-                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">Total MOOE</td>
-                                                        <td v-for="(row, index) in res_mooe_total" :key="index"
-                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{  row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                        </td>
-                                                    </tr>
-                                                </template>
-                                                <!-- Display grand total     -->
-                                                <template v-if="res_grand_total.length > 0">
-                                                    <tr class="bg-sky-100">
-                                                        <td colspan="2" class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">Total</td>
-                                                        <td v-for="(row, index) in res_grand_total" :key="index"
-                                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                        </td>
-                                                    </tr>
-                                                </template>
-                                            
+                                            </template>
+                                            <!-- Display CO total     -->
+                                            <template v-if="coTotal > 0">
+                                                <tr class="bg-sky-100">
+                                                    <td colspan="2"
+                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        Total CO</td>
+                                                    <td v-for="(row, index) in res_co_total" :key="index"
+                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <!-- Display MOOE total     -->
+                                            <template v-if="mooeTotal > 0">
+                                                <tr class="bg-sky-100">
+                                                    <td colspan="2"
+                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        Total MOOE</td>
+                                                    <td v-for="(row, index) in res_mooe_total" :key="index"
+                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <!-- Display grand total     -->
+                                            <template v-if="grandTotal > 0">
+                                                <tr class="bg-sky-100">
+                                                    <td colspan="2"
+                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
+                                                        Total</td>
+                                                    <td v-for="(row, index) in res_grand_total" :key="index"
+                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                    </td>
+                                                </tr>
+                                            </template>
+
                                         </tbody>
 
                                     </table>
@@ -349,17 +411,17 @@
                             </div>
                         </div>
                     </form>
-                </div>  
+                </div>
             </div>
         </Modal>
 
-         <!-- Add Resource Requirements Modal -->
+        <!-- Add Resource Requirements Modal -->
         <Modal :show="isOpen_add_rr">
             <div class="rounded-pnl sm\:max-w-4xl">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
-                            <label>Resource Requirements</label>  
+                            <label>Resource Requirements</label>
                             <button @click="closeModal_add_rr()">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
@@ -374,47 +436,64 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
-                                <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
-                                    <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" placeholder="Select ICT Item">
-                                    </v-select>
-                                <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{ errors_rr.rr_ict_item[0] }}</p>
+                            <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
+                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
+                                class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
+                                >
+                            </v-select>
+                            <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{
+                                errors_rr.rr_ict_item[0]
+                                }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
-                                <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                                    <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" placeholder="Select Allotment Class">
-                                </v-select>
-                                <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{ errors_rr.rr_allot_class[0] }}</p>
+                            <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
+                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
+                                class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
+                                >
+                            </v-select>
+                            <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{
+                                errors_rr.rr_allot_class[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Office</span>
-                                <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be displayed</p>
-                                    <v-select v-model="frmResReq.rr_office" :options="officeOptions" class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" placeholder="Select Office"></v-select>
-                                <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{ errors_rr.rr_office[0] }}</p>
+                            <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be
+                                displayed
+                            </p>
+                            <v-select v-model="frmResReq.rr_office" :options="officeOptions"
+                                class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
+                                ></v-select>
+                            <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{
+                                errors_rr.rr_office[0] }}
+                            </p>
                         </div>
                         <div class="mt-6 mx-5">
                             <div class="flex space-x-4 mt-4">
                                 <div class="flex-1">
-                                    <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed per Year</span>
+                                    <span class="flex flex-row label-text mb-1">Proposed Number of Units to be Deployed
+                                        per
+                                        Year</span>
                                     <p class="text-xs text-gray-500 mb-1">Specfiy the number of units to be deployed</p>
                                 </div>
                                 <div class="w-40 pl-14">
-                                    Total: <span class="font-bold text-lg" style="color: #0B6687">{{ formatCurrency(totalCost) }}</span></div>
-                                </div>
+                                    Total: <span class="font-bold text-lg" style="color: #0B6687">{{
+                                        formatCurrency(totalCost)
+                                        }}</span></div>
+                            </div>
 
                             <div class="flex space-x-4 mt-4">
                                 <div class="flex-1">
-                                            <span class="flex flex-row label-text mb-1">Year</span>
-                                        </div>
+                                    <span class="flex flex-row label-text mb-1">Year</span>
+                                </div>
                                 <div class="flex-1">
-                                            <span class="flex flex-row label-text mb-1">Number of Units</span>
-                                        </div>
+                                    <span class="flex flex-row label-text mb-1">Number of Units</span>
+                                </div>
                                 <div class="flex-1">
-                                            <span class="flex flex-row label-text mb-1 pl-3">Cost</span>
-                                        </div>
+                                    <span class="flex flex-row label-text mb-1 pl-3">Cost</span>
+                                </div>
                                 <div class="w-7"></div>
                             </div>
 
@@ -422,47 +501,55 @@
                                 <div class="flex space-x-4">
                                     <div class="flex-1">
                                         <div class="relative">
-                                                <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                                <VueDatePicker text-input year-picker hide-input-icon class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" ref="datepicker" 
-                                                :min-date="minDate"
-                                                :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
+                                            <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
+                                            <VueDatePicker text-input year-picker hide-input-icon
+                                                class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                                ref="datepicker" :min-date="minDate" :max-date="maxDate"
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)">
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
-                                                    <template #clear-icon="">
-                                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                                    </template>
-                                                </VueDatePicker>
-                                                <p v-if="errors_rr[`units.${index}.rr_prop_year`]" class="text-red-500 text-sm mt-1 text-error">
+                                                <template #clear-icon="">
+                                                    <font-awesome-icon icon="fa-solid fa-calendar-days"
+                                                        class="input-slot-image mt-1" />
+                                                </template>
+                                            </VueDatePicker>
+                                            <p v-if="errors_rr[`units.${index}.rr_prop_year`]"
+                                                class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_rr[`units.${index}.rr_prop_year`][0] }}
                                             </p>
-                                            </div>
+                                        </div>
                                     </div>
                                     <div class="flex-1">
-                                        <TextInput v-model="item.rr_prop_unit" @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit','frm')" 
-                                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                                />
-                                            <p v-if="errors_rr[`units.${index}.rr_prop_unit`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_rr[`units.${index}.rr_prop_unit`][0] }}
-                                            </p>
+                                        <TextInput v-model="item.rr_prop_unit"
+                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
+                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
+                                        <p v-if="errors_rr[`units.${index}.rr_prop_unit`]"
+                                            class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors_rr[`units.${index}.rr_prop_unit`][0] }}
+                                        </p>
                                     </div>
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_cost"
-                                                class="focus:outline-none focus:ring-0 border-0 border-gray-300 square-md shadow-none  bg-white w-full block rounded-md" 
-                                                placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `units.${index}.rr_prop_cost`, 'rr_prop_cost','frm')" readonly/>
-                                                <!-- @blur="formatAmount(item, 'rr_prop_cost')" -->
-                                            <p v-if="errors_rr[`units.${index}.rr_prop_cost`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_rr[`units.${index}.rr_prop_cost`][0] }} </p>
+                                            class="focus:outline-none focus:ring-0 border-0 border-gray-300 square-md shadow-none  bg-white w-full block rounded-md"
+                                            placeholder="Amount in Peso (₱)"
+                                            @input="handleInput($event, item, `units.${index}.rr_prop_cost`, 'rr_prop_cost', 'frm')"
+                                            readonly />
+                                        <!-- @blur="formatAmount(item, 'rr_prop_cost')" -->
+                                        <p v-if="errors_rr[`units.${index}.rr_prop_cost`]"
+                                            class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors_rr[`units.${index}.rr_prop_cost`][0] }} </p>
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
-                                         <!-- Button add and minus -->
-                                         <div v-if="index === 0">
-                                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl cursor-pointer" style="color: #0B6687"
-                                                    @click="addRowUnit(index)" />
-                                            </div>
-                                            <div v-if="index > 0">
-                                                <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl cursor-pointer" style="color: #0B6687"
-                                                    @click="removeRowUnit(index)" />
-                                            </div>
+                                        <!-- Button add and minus -->
+                                        <div v-if="index === 0">
+                                            <font-awesome-icon icon="fa-solid fa-circle-plus"
+                                                class="text-xl cursor-pointer" style="color: #0B6687"
+                                                @click="addRowUnit(index)" />
+                                        </div>
+                                        <div v-if="index > 0">
+                                            <font-awesome-icon icon="fa-solid fa-circle-minus"
+                                                class="text-xl cursor-pointer" style="color: #0B6687"
+                                                @click="removeRowUnit(index)" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -475,8 +562,7 @@
                                 <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
-                                    @click="delResReq()">
+                                <SecondaryButton class="border-btn text-base" @click="delResReq()">
                                     Delete
                                 </SecondaryButton>
                             </div>
@@ -486,7 +572,7 @@
                             </PrimaryButton>
                         </div>
                     </form>
-                </div>  
+                </div>
             </div>
         </Modal>
 
@@ -498,7 +584,8 @@
                         <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
                             <span class="flex-grow text-center">Performance Measurement Framework</span>
                             <button @click="closeModal_pmf()">
-                                <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full" color="#fff" />
+                                <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full"
+                                    color="#fff" />
                             </button>
                         </p>
                     </div>
@@ -506,16 +593,18 @@
                 <div class="mt-3 text-gray-700">
                     <form>
                         <div class="border-b border-white"></div>
-                        <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12 ml-10 mr-10 mb-8">
+                        <div
+                            class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12 ml-10 mr-10 mb-8">
                             <div class="flex items-center justify-between">
                                 <!-- Text -->
                                 <p class="font-bold text-black mt-5 ml-5">
-                                   {{ ict_proj_name_pmf }}
+                                    {{ ict_proj_name_pmf }}
                                 </p>
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
-                                    <button type="button" @click="openModal_add_pmf(true)" class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                                    <button type="button" @click="openModal_add_pmf(true)"
+                                        class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
                                 </div>
@@ -551,36 +640,51 @@
                                                     class="text-center p-4 text-white border-r-2 border-white font-bold uppercase">
                                                     responsible to collect data
                                                 </th>
-                                            </tr>     
+                                            </tr>
                                         </thead>
                                         <tbody>
                                             <template v-if="pmfs.length === 0">
                                                 <tr>
-                                                    <td colspan="6" class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">No data to display.</td>
+                                                    <td colspan="6"
+                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        No data to display.</td>
                                                 </tr>
                                             </template>
                                             <template v-else>
-                                                <tr v-for="(row, index) in pmfs" :key="index" class="border text-sm mx-5 text-left bg-white hover:bg-gray-200 cursor-pointer" @click="editPMF(row.id)">
-                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        <span class="font-bold mb-3 block" v-if="index === 0 || row.hierarchy !== pmfs[index - 1].hierarchy">{{  row.hierarchy }}</span> 
-                                                        {{  row.outcome }}</td>
-                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                <tr v-for="(row, index) in pmfs" :key="index"
+                                                    class="border text-sm mx-5 text-left bg-white hover:bg-gray-200 cursor-pointer"
+                                                    @click="editPMF(row.id)">
+                                                    <td
+                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <span class="font-bold mb-3 block"
+                                                            v-if="index === 0 || row.hierarchy !== pmfs[index - 1].hierarchy">{{
+                                                            row.hierarchy }}</span>
+                                                        {{ row.outcome }}
+                                                    </td>
+                                                    <td
+                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                         <ul v-for="(rovi, iovi) in row.ovi" key="iovi">
                                                             <li class="mb-2">{{ rovi.ovi_indicator }}</li>
                                                         </ul>
                                                     </td>
-                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    <td
+                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                         <ul v-for="(rbase, ibase) in row.base" key="ibase">
                                                             <li class="mb-2">{{ rbase.ovi_baseline }}</li>
                                                         </ul>
                                                     </td>
-                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    <td
+                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                         <ul v-for="(rtgts, itgts) in row.targets" key="itgts">
                                                             <li class="mb-2">{{ rtgts.ovi_target }}</li>
                                                         </ul>
                                                     </td>
-                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{  row.methods }}</td>
-                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">{{  row.responsible }}</td>
+                                                    <td
+                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        {{ row.methods }}</td>
+                                                    <td
+                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        {{ row.responsible }}</td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -589,17 +693,17 @@
                             </div>
                         </div>
                     </form>
-                </div>  
+                </div>
             </div>
         </Modal>
 
-         <!-- Add Performance Measurement Framework Modal -->
-         <Modal :show="isOpen_add_pmf">
+        <!-- Add Performance Measurement Framework Modal -->
+        <Modal :show="isOpen_add_pmf">
             <div class="rounded-pnl sm\:max-w-4xl">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
-                            <label>Performance Measurement Framework</label>  
+                            <label>Performance Measurement Framework</label>
                             <button @click="closeModal_add_pmf()">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
@@ -614,48 +718,66 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Hierarchy Type</span>
-                                    <v-select :options="hTypeOptions" v-model="frmPMF.pmf_type" class="my-1 block border-gray-400 w-full rounded-md" id="pmf_type" 
-                                        label="label" @update:modelValue="(value) => handleSelectChange(value, 'pmf_type')" placeholder="Select Hierarchy Type">
-                                    </v-select>
-                                <p v-if="errors_pmf.pmf_type" class="text-red-500 text-sm text-error">{{ errors_pmf.pmf_type[0] }}</p>
+                            <v-select :options="hTypeOptions" v-model="frmPMF.pmf_type"
+                                class="my-1 block border-gray-400 w-full rounded-md" id="pmf_type" label="label"
+                                @update:modelValue="(value) => handleSelectChange(value, 'pmf_type')"
+                                placeholder="Select Hierarchy Type">
+                            </v-select>
+                            <p v-if="errors_pmf.pmf_type" class="text-red-500 text-sm text-error">{{
+                                errors_pmf.pmf_type[0] }}
+                            </p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Hierarchy of Targeted Results</span>
-                                <p class="text-xs text-gray-500 mb-2">Write the hierarchy of outcomes of the ICT Project</p>
-                                <TextAreaInput id="pmf_target" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
-                                required v-model="frmPMF.pmf_target" @input="clearError('pmf_target','ict_pmf')"/>
-                                <p v-if="errors_pmf.pmf_target" class="text-red-500 text-sm text-error">{{ errors_pmf.pmf_target[0] }}</p>
+                            <p class="text-xs text-gray-500 mb-2">Write the hierarchy of outcomes of the ICT Project</p>
+                            <TextAreaInput id="pmf_target" rows="4" type="text"
+                                class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
+                                v-model="frmPMF.pmf_target" @input="clearError('pmf_target', 'ict_pmf')" />
+                            <p v-if="errors_pmf.pmf_target" class="text-red-500 text-sm text-error">{{
+                                errors_pmf.pmf_target[0]
+                                }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Data Collection Methods</span>
-                                <p class="text-xs text-gray-500 mb-2">Identify data collection method for gathering the requried data</p>
-                                <TextAreaInput id="pmf_methods" rows="4" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
-                                required v-model="frmPMF.pmf_methods" @input="clearError('pmf_methods','ict_pmf')"/>
-                                <p v-if="errors_pmf.pmf_methods" class="text-red-500 text-sm text-error">{{ errors_pmf.pmf_methods[0] }}</p>
+                            <p class="text-xs text-gray-500 mb-2">Identify data collection method for gathering the
+                                requried
+                                data</p>
+                            <TextAreaInput id="pmf_methods" rows="4" type="text"
+                                class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
+                                v-model="frmPMF.pmf_methods" @input="clearError('pmf_methods', 'ict_pmf')" />
+                            <p v-if="errors_pmf.pmf_methods" class="text-red-500 text-sm text-error">{{
+                                errors_pmf.pmf_methods[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Responsible to Collect Data</span>
-                                <p class="text-xs text-gray-500 mb-2">Identify the Unit. Internal or external to the agency, responsible for collecting the data</p>
-                                <TextInput id="pmf_resp_coll_data" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
-                                required v-model="frmPMF.pmf_resp_coll_data" @input="clearError('pmf_resp_coll_data','ict_pmf')"/>
-                                <p v-if="errors_pmf.pmf_resp_coll_data" class="text-red-500 text-sm text-error">{{ errors_pmf.pmf_resp_coll_data[0] }}</p>
+                            <p class="text-xs text-gray-500 mb-2">Identify the Unit. Internal or external to the agency,
+                                responsible for collecting the data</p>
+                            <TextInput id="pmf_resp_coll_data" type="text"
+                                class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
+                                v-model="frmPMF.pmf_resp_coll_data"
+                                @input="clearError('pmf_resp_coll_data', 'ict_pmf')" />
+                            <p v-if="errors_pmf.pmf_resp_coll_data" class="text-red-500 text-sm text-error">{{
+                                errors_pmf.pmf_resp_coll_data[0] }}</p>
                         </div>
-                        
+
                         <div class="mt-6 mx-5">
 
                             <div class="flex space-x-4">
                                 <div class="flex-1">
-                                            <span class="flex flex-row label-text mb-1">OVI</span>
-                                            <p class="text-xs text-gray-500 mb-1">Measurable indicators that will prove that the outcomes and outputs have been achieved</p>
-                                        </div>
+                                    <span class="flex flex-row label-text mb-1">OVI</span>
+                                    <p class="text-xs text-gray-500 mb-1">Measurable indicators that will prove that the
+                                        outcomes and outputs have been achieved</p>
+                                </div>
                                 <div class="flex-1">
-                                            <span class="flex flex-row label-text mb-1">Baseline Data</span>
-                                            <p class="text-xs text-gray-500 mb-1">Stat corresponding baseline data</p>
-                                        </div>
+                                    <span class="flex flex-row label-text mb-1">Baseline Data</span>
+                                    <p class="text-xs text-gray-500 mb-1">Stat corresponding baseline data</p>
+                                </div>
                                 <div class="flex-1">
-                                            <span class="flex flex-row label-text mb-1">Targets</span>
-                                            <p class="text-xs text-gray-500 mb-1">Enumerate targets of the project for each OVI using the baseline data</p>
-                                        </div>
+                                    <span class="flex flex-row label-text mb-1">Targets</span>
+                                    <p class="text-xs text-gray-500 mb-1">Enumerate targets of the project for each OVI
+                                        using
+                                        the baseline data</p>
+                                </div>
                                 <div class="w-7"></div>
                             </div>
 
@@ -663,33 +785,39 @@
                                 <div class="flex space-x-4 mt-6">
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_indicator"
-                                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                                @input="clearError(`ovis.${index}.pmf_indicator`,'ict_pmf')"/>
-                                            <p v-if="errors_pmf[`ovis.${index}.pmf_indicator`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_pmf[`ovis.${index}.pmf_indicator`][0] }}
-                                            </p>
+                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
+                                            @input="clearError(`ovis.${index}.pmf_indicator`, 'ict_pmf')" />
+                                        <p v-if="errors_pmf[`ovis.${index}.pmf_indicator`]"
+                                            class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors_pmf[`ovis.${index}.pmf_indicator`][0] }}
+                                        </p>
                                     </div>
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_base_data"
-                                                class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" @input="clearError(`ovis.${index}.pmf_base_data`,'ict_pmf')"/>
-                                            <p v-if="errors_pmf[`ovis.${index}.pmf_base_data`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_pmf[`ovis.${index}.pmf_base_data`][0] }} </p>
+                                            class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
+                                            @input="clearError(`ovis.${index}.pmf_base_data`, 'ict_pmf')" />
+                                        <p v-if="errors_pmf[`ovis.${index}.pmf_base_data`]"
+                                            class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors_pmf[`ovis.${index}.pmf_base_data`][0] }} </p>
                                     </div>
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_targets"
-                                                class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" 
-                                                @input="clearError(`ovis.${index}.pmf_targets`,'ict_pmf')" />
-                                            <p v-if="errors_pmf[`ovis.${index}.pmf_targets`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_pmf[`ovis.${index}.pmf_targets`][0] }} </p>
+                                            class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
+                                            @input="clearError(`ovis.${index}.pmf_targets`, 'ict_pmf')" />
+                                        <p v-if="errors_pmf[`ovis.${index}.pmf_targets`]"
+                                            class="text-red-500 text-sm mt-1 text-error">
+                                            {{ errors_pmf[`ovis.${index}.pmf_targets`][0] }} </p>
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
                                         <div v-if="index === 0">
-                                                <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl cursor-pointer" style="color: #0B6687"
+                                            <font-awesome-icon icon="fa-solid fa-circle-plus"
+                                                class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="addRowPMF(index)" />
                                         </div>
                                         <div v-if="index > 0">
-                                            <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl cursor-pointer" style="color: #0B6687"
+                                            <font-awesome-icon icon="fa-solid fa-circle-minus"
+                                                class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="removeRowPMF(index)" />
                                         </div>
                                     </div>
@@ -703,8 +831,7 @@
                                 <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
-                                    @click="delPMF()">
+                                <SecondaryButton class="border-btn text-base" @click="delPMF()">
                                     Delete
                                 </SecondaryButton>
                             </div>
@@ -714,17 +841,20 @@
                             </PrimaryButton>
                         </div>
                     </form>
-                </div>  
+                </div>
             </div>
         </Modal>
 
     </div>
 </template>
+
 <style>
 @import "vue-select/dist/vue-select.css";
 </style>
+
 <script>
-import { reactive, ref, toHandlers } from "vue";
+
+import { reactive, ref, toHandlers, inject } from "vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
@@ -736,6 +866,7 @@ import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
 
+
 export default {
     components: {
         PrimaryButton,
@@ -745,7 +876,7 @@ export default {
         Modal,
         'v-select': VueSelect,
         VueDatePicker,
-        draggable
+        draggable,
     },
     props: ["data", "errors", "title"],
     data() {
@@ -769,11 +900,11 @@ export default {
 
             //Resource Requirements variables
             frmResReq: {
-                    rr_id: 0,   
-                    rr_ict_item: "",
-                    rr_allot_class: "",
-                    rr_office: "",
-                },
+                rr_id: 0,
+                rr_ict_item: "",
+                rr_allot_class: "",
+                rr_office: "",
+            },
             resources: [],
             res_years: 3,
             resources_units: [],
@@ -790,17 +921,18 @@ export default {
             officeOptions: [],
             ictOptions: [],
             allotmentOptions: [
-                                {value: 1, label: 'Capital Outlay'},
-                                {value: 2, label: 'Maintenance and Other Operating Expenses'}
-                            ],
-            units: reactive([{rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""}]),
+                { value: 1, label: 'Capital Outlay' },
+                { value: 2, label: 'Maintenance and Other Operating Expenses' }
+            ],
+            units: reactive([{ rr_prop_year: "", rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: "" }]),
             totalCost: 0,
             mooeTotal: 0,
             coTotal: 0,
+            grandTotal: 0,
 
             //Performance Measurement Frameworks variables
             frmPMF: {
-                pmf_id: 0,   
+                pmf_id: 0,
                 pmf_type: "",
                 pmf_target: "",
                 pmf_methods: "",
@@ -811,11 +943,11 @@ export default {
             res_years: 3,
             pmf_ovi: [],
             hTypeOptions: [
-                                {value: 1, label: 'Intermediate Outcome'},
-                                {value: 2, label: 'Immediate Outcome'},
-                                {value: 3, label: 'Outputs'}
-                            ],
-            ovis: reactive([{pmf_indicator: "", pmf_base_data: "", pmf_targets: ""}]),
+                { value: 1, label: 'Intermediate Outcome' },
+                { value: 2, label: 'Immediate Outcome' },
+                { value: 3, label: 'Outputs' }
+            ],
+            ovis: reactive([{ pmf_indicator: "", pmf_base_data: "", pmf_targets: "" }]),
 
 
             //Modal and validations
@@ -836,48 +968,60 @@ export default {
             errors_rr: {},
             errors_pmf: {},
             agenciesArray: [],
-            sortBy: '', 
-            sortDir: 'asc', 
+            sortBy: '',
+            sortDir: 'asc',
             showNoRecord: false,
 
+            //selected calendar year
+            startCY: null,
+            endCY: null,
 
         };
     },
     computed: {
-    filteredDataComp() {
-        if (!this.searchQuery) {
-            this.tableData;
+        filteredDataComp() {
+            if (!this.searchQuery) {
+                this.tableData;
+                return this.tableData.filter(item => item.prj_category == this.ict_project);
+                //return this.getICTProjects();
+            } else {
+                const searchLower = this.searchQuery.toLowerCase();
+                return this.tableData.filter(row =>
+                    row.prj_name.toLowerCase().includes(searchLower) ||
+                    row.prj_yr_start.toLowerCase().includes(searchLower) ||
+                    row.prj_yr_end.toLowerCase().includes(searchLower) &&
+                    row.prj_category == this.ict_project
+                );
+            }
+        },
+        filterbyType() {
             return this.tableData.filter(item => item.prj_category == this.ict_project);
-            //return this.getICTProjects();
-        } else {
-            const searchLower = this.searchQuery.toLowerCase();
-            return this.tableData.filter(row =>
-                row.prj_name.toLowerCase().includes(searchLower) ||
-                row.prj_yr_start.toLowerCase().includes(searchLower) ||
-                row.prj_yr_end.toLowerCase().includes(searchLower) &&
-                row.prj_category == this.ict_project
-            );
         }
     },
-    filterbyType(){
-        return this.tableData.filter(item => item.prj_category == this.ict_project);
-    }
-    },
-    mounted(){
+    mounted() {
+        //Get selected calendar year
+        this.getSelCY();
+
         this.loadAgencies();
         this.getICTProjects();
         this.def_del();
         this.filteredData = this.tableData;
         this.filteredDataProj = this.filterbyType;
-        
+
 
         //Resource Requirements
         this.fetchOfficeOptions();
         this.fetchIctOptions();
     },
     methods: {
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
+
         getCSRFToken() {
-        return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
 
         formatCurrency(value) {
@@ -892,31 +1036,31 @@ export default {
             if (value === 0) {
                 return '₱ 0.00';
             }
-            
+
             return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
-        
+
         //ICT Projects functions
         updateFilteredDataProj() {
             this.filteredDataProj = this.filteredDataComp;
         },
         checkDateFrom(start, end) {
             if (this.frmModICT[start] > this.frmModICT[end]) {
-            this.errors_ict[start] = ['Start Year should be earlier than or equal to End Year.'];
+                this.errors_ict[start] = ['Start Year should be earlier than or equal to End Year.'];
             } else {
-            this.errors_ict[start] = [''];
-            this.errors_ict[end] = [''];
+                this.errors_ict[start] = [''];
+                this.errors_ict[end] = [''];
             }
         },
         checkDateTo(start, end) {
             if (this.frmModICT[end] < this.frmModICT[start]) {
-            this.errors_ict[end] = ['End Year should be later than or equal to Start Year.'];
+                this.errors_ict[end] = ['End Year should be later than or equal to Start Year.'];
             } else {
-            this.errors_ict[start] = [''];
-            this.errors_ict[end] = [''];
+                this.errors_ict[start] = [''];
+                this.errors_ict[end] = [''];
             }
         },
-        changeICTProject(e){
+        changeICTProject(e) {
             var name = e.target.options[e.target.options.selectedIndex].text;
             var value = e.target.options[e.target.options.selectedIndex].value;
             this.ict_project_name = name;
@@ -932,79 +1076,79 @@ export default {
             // Call the changeICTProject method directly
             this.changeICTProject(event);
         },
-        incrementYear: function(yr){
+        incrementYear: function (yr) {
             return yr;
         },
         //Fetch details of ICT project to be updated
         edit_data: function (id) {
             this.editMode = true;
             axios
-            .get("/get-info-proj/" + id)
-            .then((res) => {
-                res.data.forEach((item) => {
-                    // Map each item to a new object with desired property names
-                    this.frmModICT = {
-                        ict_proj_id: id,
-                        ict_proj_name: item.prj_name,
-                        ict_yr_from: item.prj_yr_start,
-                        ict_yr_to: item.prj_yr_end,
-                        ict_objectives: item.prj_objectives,
-                        ict_deliverables: item.prj_deliverables,
-                        ict_lead_agency: item.prj_lead_agn_id,
-                    };
-                    const imp_agns = item.prj_implmnt_agncy.split(',');
-                    const imp_agns_with_names = imp_agns.map(agn_id => {
-                        const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
-                        //console.log("Agency Object:", agency);
-                        return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
+                .get("/get-info-proj/" + id)
+                .then((res) => {
+                    res.data.forEach((item) => {
+                        // Map each item to a new object with desired property names
+                        this.frmModICT = {
+                            ict_proj_id: id,
+                            ict_proj_name: item.prj_name,
+                            ict_yr_from: item.prj_yr_start,
+                            ict_yr_to: item.prj_yr_end,
+                            ict_objectives: item.prj_objectives,
+                            ict_deliverables: item.prj_deliverables,
+                            ict_lead_agency: item.prj_lead_agn_id,
+                        };
+                        const imp_agns = item.prj_implmnt_agncy.split(',');
+                        const imp_agns_with_names = imp_agns.map(agn_id => {
+                            const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
+                            //console.log("Agency Object:", agency);
+                            return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
+                        });
+                        // Setting the selected agencies in the v-model
+                        this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
+                        this.check_type(item.prj_category);
+                        this.showHiddenFields(item.prj_category);
                     });
-                    // Setting the selected agencies in the v-model
-                    this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
-                    this.check_type(item.prj_category);
-                    this.showHiddenFields(item.prj_category);
+                    this.isOpen = true;
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
                 });
-                this.isOpen = true;
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
         },
         //Show hidden fields if ICT Project is Cross Agency
         showHiddenFields(value) {
-            if(value == 3){
+            if (value == 3) {
                 return this.isCrossAgency = true;
-            }else{
+            } else {
                 return this.isCrossAgency = false;
             }
         },
         closeModal() {
-        this.isOpen = false;
-        this.resetModalFields();
-        this.editMode = false;
+            this.isOpen = false;
+            this.resetModalFields();
+            this.editMode = false;
         },
         resetModalFields() {
-        this.frmModICT = {
-            ict_proj_id: 0,
-            ict_proj_name: "",
-            ict_yr_from: new Date().getFullYear(),
-            ict_yr_to: new Date().getFullYear(),
-            ict_objectives: "",
-            ict_deliverables: "",
-            ict_lead_agency: "",
-            ict_imp_agencies: [],
-        }
-        this.errors_ict = {};
-        this.isCrossAgency = false;
-        this.editedIndex = -1;
-        this.editMode = false;
+            this.frmModICT = {
+                ict_proj_id: 0,
+                ict_proj_name: "",
+                ict_yr_from: new Date().getFullYear(),
+                ict_yr_to: new Date().getFullYear(),
+                ict_objectives: "",
+                ict_deliverables: "",
+                ict_lead_agency: "",
+                ict_imp_agencies: [],
+            }
+            this.errors_ict = {};
+            this.isCrossAgency = false;
+            this.editedIndex = -1;
+            this.editMode = false;
         },
         //Check ICT Project type
-        check_type(value){
+        check_type(value) {
             return this.ict_project_name = (value == '1') ? 'Internal ICT Projects' : (value == '2') ? 'Grants-In-Aid (GIA) Projects' : 'Cross-Agency ICT Projects';
         },
         addBullet() {
-        // Add a bullet point at the end of the current text followed by a newline
-        this.frmModICT.ict_deliverables += '\n\u2022 ';
+            // Add a bullet point at the end of the current text followed by a newline
+            this.frmModICT.ict_deliverables += '\n\u2022 ';
         },
         async saveICTProject() {
             try {
@@ -1069,8 +1213,9 @@ export default {
         },
         //Get ICT PRojects List
         async getICTProjects() {
+
             await axios
-                .get("/get-ict-projects")
+                .get("/get-ict-projects/" + this.startCY + "/" + this.endCY)
                 .then((res) => {
                     this.tableData = res.data;
                     // this.filterbyProjType(this.ict_project);
@@ -1078,6 +1223,7 @@ export default {
                 })
                 .catch();
         },
+
         //Load agencies
         async loadAgencies() {
             try {
@@ -1110,16 +1256,16 @@ export default {
             });
         },
         toggleSearch() {
-        this.searchExpanded = !this.searchExpanded;
+            this.searchExpanded = !this.searchExpanded;
         },
         filterTable() {
-        //   const query = this.searchQuery.toLowerCase();
-        //   this.filteredData = this.tableData.filter((item) => item.prj_name.toLowerCase().includes(query));
+            //   const query = this.searchQuery.toLowerCase();
+            //   this.filteredData = this.tableData.filter((item) => item.prj_name.toLowerCase().includes(query));
             this.filteredDataComp;
             this.showNoRecord = this.filteredDataComp.length === 0;
         },
         clearError(field, frm) {
-            if(frm == 'ict_proj'){
+            if (frm == 'ict_proj') {
                 // Check if the field is not empty
                 if (this.frmModICT[field]) {
                     // Clear error for a specific field
@@ -1128,7 +1274,7 @@ export default {
                     // If the field is empty, show the error message again
                     this.errors_ict[field] = ['This field is required.'];
                 }
-            }else if (frm == 'ict_pmf'){
+            } else if (frm == 'ict_pmf') {
                 // Check if the field is not empty
                 if (this.ovis.length > 0) {
                     // Clear error for a specific field
@@ -1136,42 +1282,42 @@ export default {
                 } else {
                     // If the field is empty, show the error message again
                     this.errors_pmf[field] = ['This field is required.'];
-                }   
-            }  
+                }
+            }
         },
         checkSelectedValue(value) {
             if (value.length > 0) {
                 // Extract the relevant property from the object (e.g., id)
-                this.errors_ict.ict_imp_agencies  = [''];
-            }else{
-                this.errors_ict.ict_imp_agencies  = ['This field is required.'];
+                this.errors_ict.ict_imp_agencies = [''];
+            } else {
+                this.errors_ict.ict_imp_agencies = ['This field is required.'];
             }
         },
         //Delete record for ICT Project
-        delRecord(type){
+        delRecord(type) {
             const val_id = type === 'ict_proj' ? this.frmModICT.ict_proj_id : 0;//insert other id values
             Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        //Delete from the database if entry is from existing
-                        if(val_id){
-                            try {
-                                fetch('/del-ict_proj/' + val_id + '/' + type, {
-                                    method: "DELETE",
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        "X-CSRF-TOKEN": this.getCSRFToken(),
-                                    },
-                                })
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed == true) {
+                    //Delete from the database if entry is from existing
+                    if (val_id) {
+                        try {
+                            fetch('/del-ict_proj/' + val_id + '/' + type, {
+                                method: "DELETE",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                                },
+                            })
                                 .then((response) => {
                                     if (!response.ok) {
                                         throw new Error("Network response was not ok");
@@ -1193,20 +1339,20 @@ export default {
                                     // Handle error
                                     console.error("Failed to delete data:", error.message);
                                 });
-                            } catch (error) {
-                                // Handle network errors or other unexpected errors
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Oops...',
-                                    text: 'There was a problem with the form submission.',
-                                    });
-                                console.error('There was a problem with the fetch operation:', error);
-                            }
+                        } catch (error) {
+                            // Handle network errors or other unexpected errors
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: 'There was a problem with the form submission.',
+                            });
+                            console.error('There was a problem with the fetch operation:', error);
                         }
                     }
-                });  
+                }
+            });
         },
-        def_del(){
+        def_del() {
             if (this.frmModICT.ict_deliverables == "") {
                 this.frmModICT.ict_deliverables = '\u2022 ';
             }
@@ -1269,21 +1415,21 @@ export default {
 
         //Resoure Requirements functions
         // Validate select elements in add resource requirements
-        handleSelectChange: function(value, id) {
+        handleSelectChange: function (value, id) {
 
 
-                if (typeof value === 'object' && value !== null) {
+            if (typeof value === 'object' && value !== null) {
 
-                    this.errors_rr[id] = [''];
-                    if(id == "rr_ict_item"){
-                        this.ict_item_name = value.label;
-                        this.getItemCost(value.value);
-                    }else if(id == "pmf_type"){
-                        this.errors_pmf[id] = [''];
-                    }
-                }else{
-                    this.errors_rr[id] = ['This field is required.'];
+                this.errors_rr[id] = [''];
+                if (id == "rr_ict_item") {
+                    this.ict_item_name = value.label;
+                    this.getItemCost(value.value);
+                } else if (id == "pmf_type") {
+                    this.errors_pmf[id] = [''];
                 }
+            } else {
+                this.errors_rr[id] = ['This field is required.'];
+            }
         },
         openModal: function () {
             this.def_del();
@@ -1295,16 +1441,16 @@ export default {
             this.frmResReq.rr_id = 0;
             this.getICTProjectData();
         },
-        addRowUnit: function() {
-            if(this.year == null){
+        addRowUnit: function () {
+            if (this.year == null) {
                 this.year = this.ict_start_year;
             }
-            
-            if(this.year != null && this.year < this.ict_end_year){
-                const unitsLength = this.units.length; 
+
+            if (this.year != null && this.year < this.ict_end_year) {
+                const unitsLength = this.units.length;
                 this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
 
-                if(this.ict_item_cost > 0){
+                if (this.ict_item_cost > 0) {
                     const percentagePerYear = 0.2;
                     const cost = parseFloat(this.ict_item_cost);
                     // Calculate the new cost with 20% increment
@@ -1314,10 +1460,10 @@ export default {
                     this.totalCost += parseFloat(this.ict_item_cost);
                 }
 
-                this.units.push({rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost:  this.formatCurrency(this.ict_item_cost)});
+                this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
             }
         },
-        removeRowUnit: function(index) {
+        removeRowUnit: function (index) {
             if (this.units.length > 1) {
                 Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1336,17 +1482,17 @@ export default {
                             title: 'Successfully Deleted.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
-                            const removePesoComma =  this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit =  this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                            const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
+                            const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
                             this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
-                            const unitsLength = this.units.length; 
+                            const unitsLength = this.units.length;
                             this.year = this.units[unitsLength - 1].rr_prop_year;
                             this.errors_rr[`units.${index}.rr_prop_year`] = [''];
                         });
                     }
-                });  
+                });
             }
         },
         openModal_rr: function (index, proj_id) {
@@ -1374,7 +1520,7 @@ export default {
             //reset add resource requirements modal form
             this.year = null;
             this.units.splice(0); // Clear existing data
-            this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.ict_item_cost}]);
+            this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.ict_item_cost }]);
             this.frmResReq.rr_ict_item = null;
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
@@ -1382,54 +1528,54 @@ export default {
             this.totalCost = 0;
             this.errors_rr = [];
         },
-        handleDatePicker(index){
+        handleDatePicker(index) {
 
             const value = this.units[index].rr_prop_year;
 
-           //display validations
-           for (let i = 0; i < this.units.length; i++) {
-                if (i != index && this.units[i].rr_prop_year == value){
+            //display validations
+            for (let i = 0; i < this.units.length; i++) {
+                if (i != index && this.units[i].rr_prop_year == value) {
                     this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year already exists.'];
                     break;
-                } else{
-                    if (i != index && this.units[i].rr_prop_year < value){
+                } else {
+                    if (i != index && this.units[i].rr_prop_year < value) {
                         this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be earlier than end year.'];
-                    } else{
+                    } else {
                         this.errors_rr[`units.${index}.rr_prop_year`] = [''];
                     }
                 }
             }
 
             //clear error for selected year that is later than end year
-            if((this.units.length - 1) == index){
+            if ((this.units.length - 1) == index) {
                 for (let i = 0; i < this.units.length; i++) {
-                    if (this.units[i].rr_prop_year < value){
+                    if (this.units[i].rr_prop_year < value) {
                         this.errors_rr[`units.${i}.rr_prop_year`] = [''];
-                    } 
+                    }
                 }
             }
-            
+
             //validate if selected year is earlier than previous year
-            if(this.units[index - 1].rr_prop_year > value){
+            if (this.units[index - 1].rr_prop_year > value) {
                 this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be later than previous year.']
             }
 
             //Calculate total cost 
-            if(this.ict_item_cost > 0){
+            if (this.ict_item_cost > 0) {
                 const yearDiff = value - this.units[0].rr_prop_year;
-             
+
                 let percentagePerYear = 0.2;
                 let initialCost = this.units[0].rr_prop_cost;
                 let cost = parseFloat(initialCost.replace(/[₱,]/g, ''));
 
-                for(let i = 0; i < yearDiff; i++){
+                for (let i = 0; i < yearDiff; i++) {
                     cost = cost + (cost * percentagePerYear);
                 }
                 this.ict_item_cost = parseFloat(cost);
                 this.units[index].rr_prop_cost = this.formatCurrency(cost);
 
                 let total = 0;
-                for(let i = 0; i < this.units.length; i++){
+                for (let i = 0; i < this.units.length; i++) {
                     const unitCost = this.units[i].rr_prop_cost;
                     total = total + parseFloat(unitCost.replace(/[₱,]/g, ''));
                 }
@@ -1441,28 +1587,42 @@ export default {
 
         },
         // Validate input in proposed deployed units per year in add resource requirements
-        handleInput(event, item, err, field, type) {
+        handleInput(event, item, err, field, type, index) {
             item[field] = event.target.value; // Ensure v-model binding
-            
+
             if (type === 'frm') {
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors_rr[err] = item[field] ? null : ['This field is required.'];
                 } else {
                     this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
-                }   
+
+                    const cost = this.units[index].rr_prop_unit_cost;
+                    const qty = this.units[index].rr_prop_unit;
+                    const computed = qty * cost;
+                    this.units[index].rr_prop_cost = this.formatCurrency(computed);
+
+                    let total = 0;
+                    for (let i = 0; i < this.units.length; i++) {
+                        let val = this.units[i].rr_prop_cost;
+                        total += parseFloat(val.replace(/[₱,]/g, ''));
+                    }
+
+                    this.totalCost = total;
+                   
+                }
             } else {
                 // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
             }
         },
         formatAmount(item, field) {
 
-            if(!item[field]){
+            if (!item[field]) {
                 const value = parseFloat(item.replace(/,/g, ''));
                 const roundedValue = value.toFixed(2);
                 const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 return formattedValue;
-            }else{
+            } else {
                 const value = parseFloat(item[field].replace(/,/g, ''));
                 const roundedValue = value.toFixed(2);
                 const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1470,95 +1630,97 @@ export default {
             }
         },
         //Delete resource requirement
-        delResReq(){
+        delResReq() {
             Swal.fire({
-                    title: "Are you sure you want to delete this record?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        try {
-                            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                            const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
-                            this.closeModal_add_rr();
-                            this.getResourceRequirements(this.ict_proj_id);
-                            console.log('Item deleted:', response.data);
-                        } catch (error) {
-                            console.error('Error deleting item:', error);
-                        }
+                title: "Are you sure you want to delete this record?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed == true) {
+                    try {
+                        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                        const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
+                        this.closeModal_add_rr();
+                        this.getResourceRequirements(this.ict_proj_id);
+                        console.log('Item deleted:', response.data);
+                    } catch (error) {
+                        console.error('Error deleting item:', error);
                     }
-                });
+                }
+            });
         },
         //Get ICT equipment cost
-        async getItemCost(id){
+        async getItemCost(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-            .get("/get-item-cost/" + id)
-            .then((res) => {
-                const formattedCost = this.formatCurrency(parseFloat(res.data));
-                if(this.units.length > 0){
-                    
-                    let percentagePerYear = 0.2;
-                    let cost = parseFloat(res.data);
-                    let unitCosts = ref([]);
-                    let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
-                    let minDate = parseInt(this.minDate);
+                .get("/get-item-cost/" + id)
+                .then((res) => {
+                    const formattedCost = this.formatCurrency(parseFloat(res.data));
+                    if (this.units.length > 0) {
 
-                    //create complete list of year with 20% increment per year
-                    for(let i = 0; i < duration; i++){
-                        const newItem = {year: minDate++, value: cost};
-                        unitCosts.value.push(newItem);
-                        cost = cost + (cost * percentagePerYear);
-                    }
-               
-                    //display cost if input year matched in complete list
-                    this.units.forEach((item1,index) => {
-                        const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
+                        let percentagePerYear = 0.2;
+                        let cost = parseFloat(res.data);
+                        let unitCosts = ref([]);
+                        let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
+                        let minDate = parseInt(this.minDate);
 
-                        if (match) {
-                            this.units[index].rr_prop_cost = this.formatCurrency(match.value);
-                            this.totalCost = this.totalCost + match.value;
-                            this.ict_item_cost = match.value;
-                        } else {
-                            console.log(`No match found for item: ${item1.rr_prop_year}`);
+                        //create complete list of year with 20% increment per year
+                        for (let i = 0; i < duration; i++) {
+                            const newItem = { year: minDate++, value: cost };
+                            unitCosts.value.push(newItem);
+                            cost = cost + (cost * percentagePerYear);
                         }
-                    });
 
-                }else{
-                    this.ict_item_cost = res.data;
-                    this.totalCost = parseFloat(res.data);
-                    this.units[0].rr_prop_cost = formattedCost;
-                }
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
+                        //display cost if input year matched in complete list
+                        this.units.forEach((item1, index) => {
+                            const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
+
+                            if (match) {
+                                this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                this.units[index].rr_prop_unit_cost = match.value;
+                                this.totalCost = this.totalCost + match.value;
+                                this.ict_item_cost = match.value;
+                            } else {
+                                console.log(`No match found for item: ${item1.rr_prop_year}`);
+                            }
+                        });
+
+                    } else {
+                        this.ict_item_cost = res.data;
+                        this.totalCost = parseFloat(res.data);
+                        this.units[0].rr_prop_cost = formattedCost;
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
         },
         //Get ICT project info for add/edit resource requirements
         async getICTProjectData() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
-                .get('/get-project-duration/' + this.ict_proj_id)
-                .then((res) => {
-                    res.data.forEach((item) => {
-                        this.ict_start_year = item.prj_yr_start;
-                        this.ict_end_year = item.prj_yr_end;
-                        this.minDate = item.prj_yr_start;
-                        this.maxDate = new Date(item.prj_yr_end, 11, 31);
+                    .get('/get-project-duration/' + this.ict_proj_id)
+                    .then((res) => {console.log(res);
+                        res.data.forEach((item) => {
+                            this.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
+                            this.ict_start_year = item.prj_yr_start;
+                            this.ict_end_year = item.prj_yr_end;
+                            this.minDate = item.prj_yr_start;
+                            this.maxDate = new Date(item.prj_yr_end, 11, 31);
+                        });
+                        this.units.splice(0); // Clear existing data
+                        this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
+                    })
+                    .catch((error) => {
+                        console.error('Error fetching IS data:', error);
                     });
-                    this.units.splice(0); // Clear existing data
-                    this.units = reactive([{rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(0)}]);
-                })
-                .catch((error) => {
-                    console.error('Error fetching IS data:', error);
-                });
             } catch (error) {
                 console.error('Error fetching data:', error);
             }
@@ -1582,13 +1744,13 @@ export default {
                 formData.append('rr_item_name', this.ict_item_name);
                 formData.append('rr_proj_id', this.ict_proj_id);
 
-                if(this.frmResReq.rr_ict_item){
+                if (this.frmResReq.rr_ict_item) {
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
                 }
-                if(this.frmResReq.rr_allot_class){
+                if (this.frmResReq.rr_allot_class) {
                     formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
                 }
-                if(this.frmResReq.rr_office){
+                if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
 
@@ -1622,67 +1784,73 @@ export default {
                     icon: 'error',
                     title: 'Oops...',
                     text: 'There was a problem with the form submission.',
-                    });
+                });
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
         //Get resource requirements
-        async getResourceRequirements(proj_id){
+        async getResourceRequirements(proj_id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-            .get("/get-project-resources/" +  proj_id)
-            .then((res) => {
-                this.resources = res.data;
-                // console.log(res.data);
-                if(res.data.length == 0){
-                    this.res_years = 0;
-                }else{
-                    Object.entries(res.data).forEach(([category, subCategories]) => {
-                        Object.entries(subCategories).forEach(([subCategory, items]) => {
-                            Object.entries(items).forEach(([item, office]) => {
-                                office.forEach((row, index) => {
-                                    this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                .get("/get-project-resources/" + proj_id)
+                .then((res) => {
+                    this.resources = res.data;
+                    
+                    this.coTotal = 0;
+                    this.mooeTotal = 0;
+                    this.grandTotal = 0;
+
+                    if (res.data.length == 0) {
+                        // this.res_years = 0;
+                    } else {
+                        Object.entries(res.data).forEach(([category, subCategories]) => {
+                            Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                Object.entries(items).forEach(([item, office]) => {
+                                    office.forEach((row, index) => {
+                                        this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                    });
                                 });
                             });
                         });
-                    });
 
-                    axios
-                    .get("/get-ict-total/" +  proj_id)
-                    .then((res) => {
-                        this.coTotal = 0;
-                        this.mooeTotal = 0;
-                        this.res_co_total = res.data['co'];
-                        this.res_co_total.forEach((row) => {
-                            this.coTotal += parseFloat(row.total);
-                        });
+                        axios
+                            .get("/get-ict-total/" + proj_id)
+                            .then((res) => {
 
-                        this.res_mooe_total = res.data['mooe'];
-                        this.res_mooe_total.forEach((row) => {
-                            this.mooeTotal += parseFloat(row.total);
-                        });
+                                this.res_co_total = res.data['co'];
+                                this.res_co_total.forEach((row) => {
+                                    this.coTotal += parseFloat(row.total);
+                                });
 
-                        this.res_grand_total = res.data['gtotal'];
-                    
-                    })
-                    .catch((error) => {
-                        console.error('Error fetching IS data:', error);
-                    });
+                                this.res_mooe_total = res.data['mooe'];
+                                this.res_mooe_total.forEach((row) => {
+                                    this.mooeTotal += parseFloat(row.total);
+                                });
+
+                                this.res_grand_total = res.data['gtotal'];
+                                this.res_grand_total.forEach((row) => {
+                                    this.grandTotal += parseFloat(row.total);
+                                });
+
+                            })
+                            .catch((error) => {
+                                console.error('Error fetching IS data:', error);
+                            });
 
 
-                } 
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
         },
         async fetchIctOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-ict-items');
                 this.ictOptions = response.data.map(item => ({
-                value: item.itm_id,
-                label: item.itm_name,
+                    value: item.itm_id,
+                    label: item.itm_name,
                 }));
             } catch (error) {
                 console.error('Error fetching data:', error);
@@ -1690,26 +1858,25 @@ export default {
         },
         async fetchOfficeOptions() {
             try {
-                
+
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-agency-offices');
                 this.officeOptions = response.data.map(item => ({
-                value: item.ofc_id,
-                label: item.ofc_name,
+                    value: item.ofc_id,
+                    label: item.ofc_name,
                 }));
             } catch (error) {
                 console.error('Error fetching data:', error);
             }
         },
-        async editResReq(id){
+        async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-            .get("/get-item-info/" + id)
-            .then((res) => {
-                console.log(res);
+                .get("/get-item-info/" + id)
+                .then((res) => {
                     //display data
                     res.data["item"].forEach((row) => {
-                        
+
                         this.frmResReq.rr_id = row.ict_id;
                         this.ict_item_name = row.ict_name;
                         const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
@@ -1739,7 +1906,7 @@ export default {
                     this.units.splice(0)
                     res.data["units"].forEach((row) => {
                         this.ict_item_cost = row.dst_cost;
-                        this.units.push({rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost)});
+                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost) });
                         this.year = row.dst_year;
                         this.totalCost += parseFloat(row.dst_cost);
                         this.ict_item_cost = row.dst_cost;
@@ -1747,10 +1914,10 @@ export default {
 
                     this.isOpen_add_rr = true;
                     this.editMode = true;
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
         },
         //Performance Measurement Framework functions
         openModal_pmf: function (index, proj_id) {
@@ -1771,7 +1938,7 @@ export default {
             this.editMode = false;
             //reset add pmf modal form
             this.ovis.splice(0); // Clear existing data
-            this.ovis = reactive([{pmf_indicator: "", pmf_baselinse: "", pmf_targets: ""}]);
+            this.ovis = reactive([{ pmf_indicator: "", pmf_baselinse: "", pmf_targets: "" }]);
             this.frmPMF.pmf_type = "";
             this.frmPMF.pmf_target = "";
             this.frmPMF.pmf_methods = "";
@@ -1781,10 +1948,10 @@ export default {
             this.isOpen_add_pmf = true;
             this.frmResReq.pmf_id = 0;
         },
-        addRowPMF: function() {
-            this.ovis.push({rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: ""});
+        addRowPMF: function () {
+            this.ovis.push({ rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: "" });
         },
-        removeRowPMF: function(index) {
+        removeRowPMF: function (index) {
             if (this.ovis.length > 1) {
                 Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1806,7 +1973,7 @@ export default {
                             this.ovis.splice(index, 1);
                         });
                     }
-                });  
+                });
             }
         },
         //Save PMF
@@ -1825,7 +1992,7 @@ export default {
                 formData.append('pmf_id', this.frmPMF.pmf_id ?? 0);
                 formData.append('pmf_prj_id', this.ict_proj_id);
 
-                if(this.frmPMF.pmf_type){
+                if (this.frmPMF.pmf_type) {
                     formData.append('pmf_type', this.frmPMF.pmf_type.value);
                 }
 
@@ -1833,10 +2000,10 @@ export default {
                 formData.append('pmf_methods', this.frmPMF.pmf_methods);
                 formData.append('pmf_resp_coll_data', this.frmPMF.pmf_resp_coll_data);
 
-      
+
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-pmf', formData);
-                
+
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_pmf = response.data.errors;
@@ -1865,91 +2032,92 @@ export default {
                     icon: 'error',
                     title: 'Oops...',
                     text: 'There was a problem with the form submission.',
-                    });
+                });
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
         //Get PMF        
-        async getPMF(proj_id){
+        async getPMF(proj_id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-            .get("/get-pmf/" +  proj_id)
-            .then((res) => {
-                this.pmfs = res.data;
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
+                .get("/get-pmf/" + proj_id)
+                .then((res) => {
+                    this.pmfs = res.data;
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
         },
         //Edit PMF
-        async editPMF(id){
+        async editPMF(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-            .get("/get-pmf-info/" + id)
-            .then((res) => {
-                
-                //display datacon
-                res.data["pmf"].forEach((row) => {
-                    
-                    this.frmPMF.pmf_id = row.msm_id;
-                    const option = this.hTypeOptions.find(option => option.value === parseInt(row.msm_hierarchy));
-                    if (option) {
-                        this.frmPMF.pmf_type = option;
-                    } else {
-                        console.warn(`Option not found`);
-                    }
+                .get("/get-pmf-info/" + id)
+                .then((res) => {
 
-                    this.frmPMF.pmf_target = row.msm_outcome;
-                    this.frmPMF.pmf_methods = row.msm_method;
-                    this.frmPMF.pmf_resp_coll_data = row.msm_rspnsble;
+                    //display datacon
+                    res.data["pmf"].forEach((row) => {
+
+                        this.frmPMF.pmf_id = row.msm_id;
+                        const option = this.hTypeOptions.find(option => option.value === parseInt(row.msm_hierarchy));
+                        if (option) {
+                            this.frmPMF.pmf_type = option;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
+
+                        this.frmPMF.pmf_target = row.msm_outcome;
+                        this.frmPMF.pmf_methods = row.msm_method;
+                        this.frmPMF.pmf_resp_coll_data = row.msm_rspnsble;
+                    });
+
+                    //display list of proposed units per year
+                    this.ovis.splice(0)
+                    res.data["ovis"].forEach((row) => {
+                        this.ovis.push({ pmf_indicator: row.ovi_indicator, pmf_base_data: row.ovi_baseline, pmf_targets: row.ovi_target });
+                    });
+
+                    this.openModal_add_pmf();
+                    this.editMode = true;
+
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
                 });
-
-                //display list of proposed units per year
-                this.ovis.splice(0)
-                res.data["ovis"].forEach((row) => {
-                    this.ovis.push({pmf_indicator: row.ovi_indicator, pmf_base_data: row.ovi_baseline, pmf_targets: row.ovi_target});
-                });
-
-                this.openModal_add_pmf();
-                this.editMode = true;
-
-            })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
-            });
         },
         //Delete resource requirement
-        delPMF(){
+        delPMF() {
             Swal.fire({
-                    title: "Are you sure you want to delete this record?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        try {
-                            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                            const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
-                            this.closeModal_add_pmf();
-                            this.getPMF(this.ict_proj_id);
-                            console.log('Item deleted:', response.data);
-                        } catch (error) {
-                            console.error('Error deleting item:', error);
-                        }
+                title: "Are you sure you want to delete this record?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed == true) {
+                    try {
+                        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                        const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
+                        this.closeModal_add_pmf();
+                        this.getPMF(this.ict_proj_id);
+                        console.log('Item deleted:', response.data);
+                    } catch (error) {
+                        console.error('Error deleting item:', error);
                     }
-                });
+                }
+            });
         },
     },
     watch: {
         filteredDataComp(newVal) {
             this.filteredDataProj = newVal;
             //console.log(this.filteredDataProj);
-        }
+        },
     },
 };
+
 </script>
