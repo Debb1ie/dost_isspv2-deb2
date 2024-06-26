@@ -327,8 +327,9 @@ export default {
                     }
                 });
                 if (response.data.status === 'validation') {
-                    // Update errors object with validation errors
+                    // Update errors object with validation errrs
                     this.errors = response.data.errors;
+                    console.log(this.errors);
                 }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
