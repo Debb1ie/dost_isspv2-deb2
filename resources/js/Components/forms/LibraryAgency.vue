@@ -188,7 +188,7 @@
                         <td class="border px-4 py-2">
                              {{ row.agn_code }}
                         </td>
-                        <td class="border px-4 py-2">
+                        <td class="border px-4 py-2 truncate-text">
                             {{ row.agn_name }}
                         </td>
                         <td class="border px-4 py-2">
