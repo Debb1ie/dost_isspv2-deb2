@@ -68,7 +68,8 @@ const submit = () => {
                         <img src="/storage/assets/bagong_pilipinas.png" style="width: 43px;height: 42px" alt="Logo">
                     </div>
                 </div>
-                <div class="mt-10"></div>
+                <div class="mt-14"></div>
+                <p class="sys_title">ISSP Integrated System</p>
                 <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
                     <form @submit.prevent="submit">
                         <div class="text-2xl font-bold text-center">

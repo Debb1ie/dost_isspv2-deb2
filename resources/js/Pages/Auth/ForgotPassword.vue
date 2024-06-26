@@ -9,10 +9,27 @@ defineProps({
 });
 
 const form = useForm({
-    email: '',
+    email: 'required|email',
 });
 
+// Simple email validation function
+const isValidEmail = (email) => {
+    const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@(([^<>()[\]\.,;:\s@"]+\.)+[^<>()[\]\.,;:\s@"]{2,})$/i;
+    return re.test(String(email).toLowerCase());
+};
+
 const submit = () => {
+    // Validate email before submitting
+    if(form.email === '') {
+        form.errors.email = "This field is required";
+        return;
+    }
+    if (!isValidEmail(form.email)) {
+        // Manually update the form's error state or show an alert
+        form.errors.email = "Please enter a valid email address.";
+        return; // Stop the submission
+    }
+
     form.post(route('password.email'), {
         onSuccess: (response) => {
             form.post(route('login'));
@@ -23,12 +40,7 @@ const submit = () => {
             });
         },
         onError: (error) => {
-            Swal.fire({
-                title: 'The email you entered is non-existing or invalid. Please try again.',
-                icon: 'error',
-                confirmButtonText: 'OK'
-            });
-            console.error('Email sending failed:', error);
+            console.log(error);
         },
     });
 };
@@ -52,12 +64,13 @@ const submit = () => {
                         <img src="/storage/assets/bagong_pilipinas.png" style="width: 43px;height: 42px" alt="Logo">
                     </div>
                 </div>
-                <div class="mt-10"></div>
+                <div class="mt-14"></div>
+                <p class="sys_title">ISSP Integrated System</p>
                 <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
                     <form @submit.prevent="submit">
                         <div class="text-2xl font-bold text-center">
                             <p class="mt-4 login-lbl">Forgot Password?</p>
-                            <label class="mt-6 lbl_login ml-2 opacity-50">Enter the email address associated with your account.</label>
+                            <label class="mt-6 lbl_login ml-2 opacity-50">Enter the email address associated with your account</label>
                         </div>
                         <div class="ml-2 mt-8 relative">
                             <InputLabel for="email" class="font-bold lbl_login" value="Email Address" />
@@ -70,9 +83,8 @@ const submit = () => {
                                 <input
                                     id="email"
                                     v-model="form.email"
-                                    type="email"
+                                    type="text"
                                     class="mt-2 block w-full rounded-lg pl-10"
-                                    required
                                     autofocus
                                     autocomplete="username"
                                 />
