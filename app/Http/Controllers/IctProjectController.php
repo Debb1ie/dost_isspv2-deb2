@@ -168,12 +168,13 @@ class IctProjectController extends Controller
     public function storeResourceReq(Request $request, UserLogsController $log){
         $messages = [
             'required' => 'This field is required.',
+            'rr_ict_item.unique' => 'The selected ICT Item already exists.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
             // 'units.*.rr_prop_cost.gt' => 'Cost must be greater than 0.',
         ];
         
         $validator = Validator::make($request->all(), [
-            'rr_ict_item' => 'required',
+            'rr_ict_item' => 'required|unique:tblict_equipment_services,ict_itm_id',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
             'units.*.rr_prop_unit' => 'required|gt:0',

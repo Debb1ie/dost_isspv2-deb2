@@ -320,14 +320,14 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-if="res_years > 0">
-                                                <td></td>
-                                            </tr>
-                                            <tr v-else>
+                                            <tr v-if="resources.length == 0">
                                                 <td :colspan="res_years + 3"
                                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                                     No data to display.
                                                 </td>
+                                            </tr>
+                                            <tr v-else>
+                                                <td></td>
                                             </tr>
                                             <template v-for="(subCategories, category) in resources" :key="category">
                                                 <!-- Row for Category -->
@@ -395,7 +395,7 @@
                                                 </tr>
                                             </template>
                                             <!-- Display grand total     -->
-                                            <template v-if="res_grand_total.length > 0">
+                                            <template v-if="grandTotal > 0">
                                                 <tr class="bg-sky-100">
                                                     <td colspan="2"
                                                         class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
@@ -443,7 +443,7 @@
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
-                                placeholder="Select ICT Item">
+                                >
                             </v-select>
                             <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_ict_item[0]
@@ -455,7 +455,7 @@
                             <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
-                                placeholder="Select Allotment Class">
+                                >
                             </v-select>
                             <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_allot_class[0] }}</p>
@@ -468,7 +468,7 @@
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
-                                placeholder="Select Office"></v-select>
+                                ></v-select>
                             <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_office[0] }}
                             </p>
@@ -523,7 +523,7 @@
                                     </div>
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
-                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm')"
+                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors_rr[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -936,10 +936,11 @@ export default {
                 { value: 1, label: 'Capital Outlay' },
                 { value: 2, label: 'Maintenance and Other Operating Expenses' }
             ],
-            units: reactive([{ rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: "" }]),
+            units: reactive([{ rr_prop_year: "", rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: "" }]),
             totalCost: 0,
             mooeTotal: 0,
             coTotal: 0,
+            grandTotal: 0,
 
             //Performance Measurement Frameworks variables
             frmPMF: {
@@ -1462,7 +1463,7 @@ export default {
                     this.totalCost += parseFloat(this.ict_item_cost);
                 }
 
-                this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+                this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
             }
         },
         removeRowUnit: function (index) {
@@ -1522,7 +1523,7 @@ export default {
             //reset add resource requirements modal form
             this.year = null;
             this.units.splice(0); // Clear existing data
-            this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.ict_item_cost }]);
+            this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.ict_item_cost }]);
             this.frmResReq.rr_ict_item = null;
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
@@ -1589,7 +1590,7 @@ export default {
 
         },
         // Validate input in proposed deployed units per year in add resource requirements
-        handleInput(event, item, err, field, type) {
+        handleInput(event, item, err, field, type, index) {
             item[field] = event.target.value; // Ensure v-model binding
 
             if (type === 'frm') {
@@ -1598,6 +1599,20 @@ export default {
                 } else {
                     this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
+
+                    const cost = this.units[index].rr_prop_unit_cost;
+                    const qty = this.units[index].rr_prop_unit;
+                    const computed = qty * cost;
+                    this.units[index].rr_prop_cost = this.formatCurrency(computed);
+
+                    let total = 0;
+                    for (let i = 0; i < this.units.length; i++) {
+                        let val = this.units[i].rr_prop_cost;
+                        total += parseFloat(val.replace(/[₱,]/g, ''));
+                    }
+
+                    this.totalCost = total;
+                   
                 }
             } else {
                 // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
@@ -1671,6 +1686,7 @@ export default {
 
                             if (match) {
                                 this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                this.units[index].rr_prop_unit_cost = match.value;
                                 this.totalCost = this.totalCost + match.value;
                                 this.ict_item_cost = match.value;
                             } else {
@@ -1694,15 +1710,16 @@ export default {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
                     .get('/get-project-duration/' + this.ict_proj_id)
-                    .then((res) => {
+                    .then((res) => {console.log(res);
                         res.data.forEach((item) => {
+                            this.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
                             this.ict_start_year = item.prj_yr_start;
                             this.ict_end_year = item.prj_yr_end;
                             this.minDate = item.prj_yr_start;
                             this.maxDate = new Date(item.prj_yr_end, 11, 31);
                         });
                         this.units.splice(0); // Clear existing data
-                        this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(0) }]);
+                        this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
                     })
                     .catch((error) => {
                         console.error('Error fetching IS data:', error);
@@ -1781,9 +1798,13 @@ export default {
                 .get("/get-project-resources/" + proj_id)
                 .then((res) => {
                     this.resources = res.data;
-                    // console.log(res.data);
+                    
+                    this.coTotal = 0;
+                    this.mooeTotal = 0;
+                    this.grandTotal = 0;
+
                     if (res.data.length == 0) {
-                        this.res_years = 0;
+                        // this.res_years = 0;
                     } else {
                         Object.entries(res.data).forEach(([category, subCategories]) => {
                             Object.entries(subCategories).forEach(([subCategory, items]) => {
@@ -1798,8 +1819,7 @@ export default {
                         axios
                             .get("/get-ict-total/" + proj_id)
                             .then((res) => {
-                                this.coTotal = 0;
-                                this.mooeTotal = 0;
+
                                 this.res_co_total = res.data['co'];
                                 this.res_co_total.forEach((row) => {
                                     this.coTotal += parseFloat(row.total);
@@ -1811,6 +1831,9 @@ export default {
                                 });
 
                                 this.res_grand_total = res.data['gtotal'];
+                                this.res_grand_total.forEach((row) => {
+                                    this.grandTotal += parseFloat(row.total);
+                                });
 
                             })
                             .catch((error) => {
@@ -1854,7 +1877,6 @@ export default {
             await axios
                 .get("/get-item-info/" + id)
                 .then((res) => {
-                    console.log(res);
                     //display data
                     res.data["item"].forEach((row) => {
 

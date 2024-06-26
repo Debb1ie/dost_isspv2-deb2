@@ -23605,11 +23605,13 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
       units: (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
         rr_prop_year: "",
         rr_prop_unit: "",
+        rr_prop_unit_cost: "",
         rr_prop_cost: ""
       }]),
       totalCost: 0,
       mooeTotal: 0,
       coTotal: 0,
+      grandTotal: 0,
       //Performance Measurement Frameworks variables
       frmPMF: {
         pmf_id: 0,
@@ -24178,6 +24180,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         this.units.push({
           rr_prop_year: this.year,
           rr_prop_unit: "",
+          rr_prop_unit_cost: this.ict_item_cost,
           rr_prop_cost: this.formatCurrency(this.ict_item_cost)
         });
       }
@@ -24243,6 +24246,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
       this.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
         rr_prop_year: this.ict_start_year,
         rr_prop_unit: "",
+        rr_prop_unit_cost: "",
         rr_prop_cost: this.ict_item_cost
       }]);
       this.frmResReq.rr_ict_item = null;
@@ -24303,7 +24307,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
       }
     },
     // Validate input in proposed deployed units per year in add resource requirements
-    handleInput: function handleInput(event, item, err, field, type) {
+    handleInput: function handleInput(event, item, err, field, type, index) {
       item[field] = event.target.value; // Ensure v-model binding
 
       if (type === 'frm') {
@@ -24312,6 +24316,16 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         } else {
           this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
           item[field] = event.target.value.replace(/[^0-9.]/g, '');
+          var cost = this.units[index].rr_prop_unit_cost;
+          var qty = this.units[index].rr_prop_unit;
+          var computed = qty * cost;
+          this.units[index].rr_prop_cost = this.formatCurrency(computed);
+          var total = 0;
+          for (var i = 0; i < this.units.length; i++) {
+            var val = this.units[i].rr_prop_cost;
+            total += parseFloat(val.replace(/[₱,]/g, ''));
+          }
+          this.totalCost = total;
         }
       } else {
         // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
@@ -24398,6 +24412,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                     });
                     if (match) {
                       _this13.units[index].rr_prop_cost = _this13.formatCurrency(match.value);
+                      _this13.units[index].rr_prop_unit_cost = match.value;
                       _this13.totalCost = _this13.totalCost + match.value;
                       _this13.ict_item_cost = match.value;
                     } else {
@@ -24430,7 +24445,9 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
               _context6.next = 4;
               return axios.get('/get-project-duration/' + _this14.ict_proj_id).then(function (res) {
+                console.log(res);
                 res.data.forEach(function (item) {
+                  _this14.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
                   _this14.ict_start_year = item.prj_yr_start;
                   _this14.ict_end_year = item.prj_yr_end;
                   _this14.minDate = item.prj_yr_start;
@@ -24440,6 +24457,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                 _this14.units = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)([{
                   rr_prop_year: _this14.ict_start_year,
                   rr_prop_unit: "",
+                  rr_prop_unit_cost: "",
                   rr_prop_cost: _this14.formatCurrency(0)
                 }]);
               })["catch"](function (error) {
@@ -24545,9 +24563,11 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
               _context8.next = 3;
               return axios.get("/get-project-resources/" + proj_id).then(function (res) {
                 _this16.resources = res.data;
-                // console.log(res.data);
+                _this16.coTotal = 0;
+                _this16.mooeTotal = 0;
+                _this16.grandTotal = 0;
                 if (res.data.length == 0) {
-                  _this16.res_years = 0;
+                  // this.res_years = 0;
                 } else {
                   Object.entries(res.data).forEach(function (_ref2) {
                     var _ref3 = _slicedToArray(_ref2, 2),
@@ -24568,8 +24588,6 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                     });
                   });
                   axios.get("/get-ict-total/" + proj_id).then(function (res) {
-                    _this16.coTotal = 0;
-                    _this16.mooeTotal = 0;
                     _this16.res_co_total = res.data['co'];
                     _this16.res_co_total.forEach(function (row) {
                       _this16.coTotal += parseFloat(row.total);
@@ -24579,6 +24597,9 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
                       _this16.mooeTotal += parseFloat(row.total);
                     });
                     _this16.res_grand_total = res.data['gtotal'];
+                    _this16.res_grand_total.forEach(function (row) {
+                      _this16.grandTotal += parseFloat(row.total);
+                    });
                   })["catch"](function (error) {
                     console.error('Error fetching IS data:', error);
                   });
@@ -24666,7 +24687,6 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this19.getCSRFToken();
               _context11.next = 3;
               return axios.get("/get-item-info/" + id).then(function (res) {
-                console.log(res);
                 //display data
                 res.data["item"].forEach(function (row) {
                   _this19.frmResReq.rr_id = row.ict_id;
@@ -40717,12 +40737,12 @@ var _hoisted_90 = {
 var _hoisted_91 = {
   key: 0
 };
-var _hoisted_92 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */);
-var _hoisted_93 = [_hoisted_92];
-var _hoisted_94 = {
+var _hoisted_92 = ["colspan"];
+var _hoisted_93 = {
   key: 1
 };
-var _hoisted_95 = ["colspan"];
+var _hoisted_94 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */);
+var _hoisted_95 = [_hoisted_94];
 var _hoisted_96 = ["colspan"];
 var _hoisted_97 = ["colspan"];
 var _hoisted_98 = ["onClick"];
@@ -41444,10 +41464,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           scope: "col",
           "class": "mx-5 border-white text-black text-center border-r-2 border-b-2"
         }, " Year " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(n), 1 /* TEXT */);
-      }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [$data.res_years > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_91, _hoisted_93)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+      }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [$data.resources.length == 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_91, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
         colspan: $data.res_years + 3,
         "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-      }, " No data to display. ", 8 /* PROPS */, _hoisted_95)])), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.resources, function (subCategories, category) {
+      }, " No data to display. ", 8 /* PROPS */, _hoisted_92)])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_93, _hoisted_95)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.resources, function (subCategories, category) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: category
         }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Row for Category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
@@ -41487,7 +41507,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           key: index,
           "class": "font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
         }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.total === 0 ? '-' : $options.formatCurrency(row.total)), 1 /* TEXT */);
-      }), 128 /* KEYED_FRAGMENT */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Display grand total     "), $data.res_grand_total.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_107, [_hoisted_108, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.res_grand_total, function (row, index) {
+      }), 128 /* KEYED_FRAGMENT */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Display grand total     "), $data.grandTotal > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_107, [_hoisted_108, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.res_grand_total, function (row, index) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
           key: index,
           "class": "font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
@@ -41519,8 +41539,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })],
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_ict_item",
-        label: "label",
-        placeholder: "Select ICT Item"
+        label: "label"
       }, null, 8 /* PROPS */, ["options", "modelValue"]), $data.errors_rr.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_117, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_118, [_hoisted_119, _hoisted_120, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         modelValue: $data.frmResReq.rr_allot_class,
         "onUpdate:modelValue": [_cache[29] || (_cache[29] = function ($event) {
@@ -41531,8 +41550,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         options: $data.allotmentOptions,
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_allot_class",
-        label: "label",
-        placeholder: "Select Allotment Class"
+        label: "label"
       }, null, 8 /* PROPS */, ["modelValue", "options"]), $data.errors_rr.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_121, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_122, [_hoisted_123, _hoisted_124, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         modelValue: $data.frmResReq.rr_office,
         "onUpdate:modelValue": [_cache[31] || (_cache[31] = function ($event) {
@@ -41543,8 +41561,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         options: $data.officeOptions,
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_office",
-        label: "label",
-        placeholder: "Select Office"
+        label: "label"
       }, null, 8 /* PROPS */, ["modelValue", "options"]), $data.errors_rr.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_125, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_126, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_127, [_hoisted_128, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_129, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_130, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _hoisted_131, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.units, function (item, index) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
           key: index,
@@ -41579,7 +41596,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return item.rr_prop_unit = $event;
           },
           onInput: function onInput($event) {
-            return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_unit"), 'rr_prop_unit', 'frm');
+            return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_unit"), 'rr_prop_unit', 'frm', index);
           },
           "class": "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
         }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors_rr["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_137, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_138, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
