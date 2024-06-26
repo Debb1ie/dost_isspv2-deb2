@@ -21572,6 +21572,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         if (field == 'usr_office') {
           //alert(this.frmModal.usr_level);
           if (this.frmModal.usr_level == 4) {
+          if (this.frmModal.usr_level == 4) {
             // If the field is empty, show the error message again
             this.errors[field] = ['This field is required.'];
           } else {
