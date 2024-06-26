@@ -29268,6 +29268,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_4__);
 /* harmony import */ var vue_tippy__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! vue-tippy */ "./node_modules/vue-tippy/dist/vue-tippy.esm-browser.js");
 /* harmony import */ var tippy_js_dist_tippy_css__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! tippy.js/dist/tippy.css */ "./node_modules/tippy.js/dist/tippy.css");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
 
 
 
@@ -29292,7 +29298,8 @@ var __default__ = {
       token: props.token,
       email: props.email,
       password: '',
-      password_confirmation: ''
+      password_confirmation: '',
+      remember: false
     });
     var showPassword = (0,vue__WEBPACK_IMPORTED_MODULE_3__.ref)(false);
     var showConfirmPassword = (0,vue__WEBPACK_IMPORTED_MODULE_3__.ref)(false);
@@ -29324,7 +29331,9 @@ var __default__ = {
             icon: 'success',
             confirmButtonText: 'OK'
           }).then(function () {
-            form.post(route('/dashboard'));
+            form.transform(function (data) {
+              return _objectSpread({}, data);
+            }).post(route("login"));
           });
         },
         onError: function onError(error) {
@@ -29366,7 +29375,7 @@ var __default__ = {
       // Provide feedback to the user
       // This is a simple example, you might want to update the UI or show messages
       if (!isValidPassword) {
-        document.getElementById('error_pwd1').innerText = "Password does not meet the requirements.";
+        document.getElementById('error_pwd1').innerText = "Password must be strong.";
         return false;
       } else {
         document.getElementById('error_pwd1').innerText = "";

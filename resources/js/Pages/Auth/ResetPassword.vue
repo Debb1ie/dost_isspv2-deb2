@@ -16,6 +16,7 @@ const form = useForm({
     email: props.email,
     password: '',
     password_confirmation: '',
+    remember: false,
 });
 
 const showPassword = ref(false);
@@ -50,7 +51,9 @@ const submitForm = () => {
                 icon: 'success',
                 confirmButtonText: 'OK'
             }).then(() => {
-                form.post(route('/dashboard'));  
+                form.transform((data) => ({
+                    ...data
+                })).post(route("login"));
             });
         },
         onError: (error) => {
@@ -95,7 +98,7 @@ const validatePassword = (field) => {
     // This is a simple example, you might want to update the UI or show messages
     if (!isValidPassword) {
         
-        document.getElementById('error_pwd1').innerText = "Password does not meet the requirements.";
+        document.getElementById('error_pwd1').innerText = "Password must be strong.";
         return false;
     } else {
         
