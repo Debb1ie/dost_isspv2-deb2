@@ -49,10 +49,8 @@ class OfficeController extends Controller
             ];
             // Conditionally add the unique rule only if id is 0
             if ($request->ofc_id == 0) {
-                $rules['ofc_code'] .= '|unique:tbldost_agency_offices';
                 $rules['ofc_name'] .= '|unique:tbldost_agency_offices';
             }else{
-                $rules['ofc_code'] .= '|unique:tbldost_agency_offices,ofc_code,' . $request->ofc_id . ',ofc_id';
                 $rules['ofc_name'] .= '|unique:tbldost_agency_offices,ofc_name,' . $request->ofc_id . ',ofc_id';
             }
 

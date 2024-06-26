@@ -21222,6 +21222,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 _this3.errors = response.data.errors;
+                console.log(_this3.errors);
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
