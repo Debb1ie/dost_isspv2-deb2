@@ -180,6 +180,40 @@ class UserAccountController extends Controller
     //Delete user account record
     public function deleteUser($id){
         try{
+            // Retrieve usr_office, usr_agency, and usr_level columns for the user
+            $user = User::where('usr_id', $id)->first(['usr_agn_id', 'usr_level']);
+
+            $usrAgnId = $user->usr_agn_id; 
+            $usrLevel = $user->usr_level; 
+
+            if($usrLevel == 2){
+                AgencyProfileModel::where('agn_id', $usrAgnId)
+                ->update(
+                    [
+                        'agn_isp_fname' => "",
+                        'agn_isp_mi' => "",
+                        'agn_isp_lname' =>  "",
+                        'agn_isp_sfx' => "",
+                        'agn_isp_office' => "",
+                        'agn_isp_position' => "",
+                        'agn_isp_contact' => "",
+                        'agn_isp_email' => "",
+                    ]
+                );
+            }else if($usrLevel == 3){
+                AgencyProfileModel::where('agn_id', $usrAgnId)
+                ->update(
+                    [
+                        'agn_cntct_fname' => "",
+                        'agn_cntct_mi' => "",
+                        'agn_cntct_lname' =>  "",
+                        'agn_cntct_sfx' => "",
+                        'agn_cntct_num' => "",
+                        'agn_cntct_email' => "",
+                    ]
+                );
+            }
+
             User::where('usr_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);

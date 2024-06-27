@@ -184,4 +184,9 @@ class AgencyProfileController extends Controller
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
+
+    public function getVisionMission(){
+        $get_data = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->first();
+        return response()->json($get_data);
+    }
 }
