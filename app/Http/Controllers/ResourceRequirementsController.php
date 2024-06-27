@@ -280,6 +280,7 @@ class ResourceRequirementsController extends Controller
         }
 
         $resources = $resources->where('res_category', $id)
+        ->where('res_agn_id', auth()->user()->usr_agn_id)
         ->orderBy('res_classif', 'asc')
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
@@ -432,7 +433,8 @@ class ResourceRequirementsController extends Controller
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
         ->where('res_aclass', 1)
-        ->whereBetween('dst_year', [$startYear, $endYear]);
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->where('res_agn_id', auth()->user()->usr_agn_id);
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
@@ -466,7 +468,8 @@ class ResourceRequirementsController extends Controller
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
         ->where('res_aclass', 2)
-        ->whereBetween('dst_year', [$startYear, $endYear]);
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->where('res_agn_id', auth()->user()->usr_agn_id);
 
         
 
@@ -501,7 +504,8 @@ class ResourceRequirementsController extends Controller
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
-        ->whereBetween('dst_year', [$startYear, $endYear]);
+        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->where('res_agn_id', auth()->user()->usr_agn_id);
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
