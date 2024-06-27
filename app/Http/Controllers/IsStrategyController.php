@@ -35,6 +35,7 @@ class IsStrategyController extends Controller
 
         return response()->json($is_list);
     }
+    
 
     //Get Information System details
     public function getInfoSys($id){

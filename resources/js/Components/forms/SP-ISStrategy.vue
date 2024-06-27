@@ -308,13 +308,12 @@
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
-                                    <div class="relative">
+                                    <div class="relative date-picker-group">
                                         <VueDatePicker text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')">
-                                            <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                            </template>
+                                        ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" placeholder="From" postion="left">
                                         </VueDatePicker>
+                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
+                                        @click="triggerDatePicker" />
                                     </div>
                                     <p v-if="errors_prop.is_sched_from" class="text-red-500 text-sm text-error">{{ errors_prop.is_sched_from[0] }}</p>
                                 </div>
@@ -324,7 +323,7 @@
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
-                                    <div class="relative">
+                                    <div class="relative date-picker-group">
                                         <VueDatePicker text-input
                                             v-model="frmModalProp.is_sched_to" 
                                             year-picker 
@@ -332,11 +331,11 @@
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                             ref="datepicker" 
                                             @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')"
+                                            placeholder="To"
                                         >
-                                            <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                            </template>
                                         </VueDatePicker>
+                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
+                                        @click="triggerDatePicker" />
                                     </div>
                                     <p v-if="errors_prop.is_sched_to" class="text-red-500 text-sm text-error">{{ errors_prop.is_sched_to[0] }}</p>
                                 </div>
@@ -486,7 +485,7 @@
                                 <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
                             </div>
                             <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                label="sys_name" placeholder="Enter IS Served"></v-select> 
+                                label="sys_name" placeholder="Enter IS Served" :options = "islistArray" :reduce="sys_name => sys_name.sys_id" @keydown.enter="handleNewTag"></v-select>
                         </div>
                         <div class="mt-5 mx-5">
                             <div class="flex justify-left gap-6 pb-4">
@@ -496,13 +495,12 @@
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
-                                    <div class="relative">
+                                    <div class="relative date-picker-group">
                                         <VueDatePicker text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')">
-                                            <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                            </template>
+                                        ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" placeholder="From">
                                         </VueDatePicker>
+                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
+                                        @click="triggerDatePicker" />
                                     </div>
                                     <p v-if="errors_dr.db_sched_from" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_from[0] }}</p>
                                 </div>
@@ -512,7 +510,7 @@
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
-                                    <div class="relative">
+                                    <div class="relative date-picker-group">
                                         <VueDatePicker text-input
                                             v-model="frmModalDR.db_sched_to" 
                                             year-picker 
@@ -520,11 +518,12 @@
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                             ref="datepicker" 
                                             @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')"
+                                            placeholder="To"
                                         >
-                                            <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                            </template>
                                         </VueDatePicker>
+                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
+                                        @click="triggerDatePicker" />
+                                    
                                     </div>
                                     <p v-if="errors_dr.db_sched_to" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_to[0] }}</p>
                                 </div>
@@ -653,10 +652,10 @@ export default {
                 is_name: "",
                 is_db_required: [],
                 is_description: "",
-                is_sched_from: new Date().getFullYear(),
-                is_sched_to: new Date().getFullYear(),
-                is_status: 1,
-                is_dev_strat: 1,
+                is_sched_from: null,
+                is_sched_to: null,
+                is_status: "",
+                is_dev_strat: "",
                 is_comp_scheme: "",
                 is_int_users: "",
                 is_ext_users: "",
@@ -666,8 +665,8 @@ export default {
                 db_id: 0,
                 is_db_name: "",
                 is_db_description: "",
-                db_sched_from: new Date().getFullYear(),
-                db_sched_to: new Date().getFullYear(),
+                db_sched_from: null,
+                db_sched_to: null,
                 is_db_served:[],
                 is_db_status: 1,
                 is_db_data_archiving: "",
@@ -766,6 +765,15 @@ export default {
                 this.showNoRecord_db = this.filteredData_db().length === 0;
             }
         },
+        triggerDatePicker(event) {
+            // Find the nearest .date-picker-group container
+            const container = event.target.closest('.date-picker-group');
+            if (!container) return;
+
+            // Find the input within this container and click it to trigger the date picker
+            const input = container.querySelector('input');
+            if (input) input.click();
+        },
         updateFilteredDataIS() {
             this.filteredDataIS = this.filteredData_prop;
         },
@@ -818,6 +826,8 @@ export default {
             }
         },
         checkDateFrom(form, start, end) {
+            
+
             const formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
             const errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
 
@@ -961,7 +971,7 @@ export default {
         //load proposed IS list
         async loadISList() {
             try {
-                const response = await fetch("/get-sel-is");
+                const response = await fetch("/get-is-list");
                 const sysList = await response.json();
                 // Map sysList to array of objects with label and value properties
                 this.islistArray = sysList.map(sys => ({
@@ -1075,7 +1085,7 @@ export default {
                 .get("/get-is-list")
                 .then((res) => {
                     this.tableData_prop = res.data;
-                    //console.log(res.data);
+                    // console.log(res.data);
                 })
                 .catch();
         },
@@ -1085,7 +1095,7 @@ export default {
                 .get("/get-dbreq-list")
                 .then((res) => {
                     this.tableData_db = res.data;
-                    //console.log(res.data);
+                    // console.log(res.data);
                 })
                 .catch();
         },
@@ -1419,6 +1429,16 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
+        handleNewTag() {
+            console.log(this.frmModalDR.is_db_served);
+            // Assuming frmModalDR.is_db_served contains sys_id values of selected items
+            const newTagIsUndefined = this.frmModalDR.is_db_served.some(tag => tag === undefined);
+
+            if (newTagIsUndefined) {
+                this.closeModal_dr();
+                this.openModal_prop();
+            }
+        },
     },
     watch: {
         filteredData_prop(newVal) {
@@ -1438,6 +1458,7 @@ export default {
         if (this.proposed_ntwrk_layout_chart) {
             this.file_nl = this.proposed_ntwrk_layout_chart;
         }
+
     }
 };
 </script>
