@@ -422,15 +422,15 @@
                         <!-- save, delete and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal_prop()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_prop()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord('is')">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveModProp">
                                 Save
                             </PrimaryButton>
@@ -592,15 +592,15 @@
                         <!-- save, delete and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal_dr()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_dr()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord('db')">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveModDR">
                                 Save
                             </PrimaryButton>

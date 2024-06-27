@@ -421,14 +421,14 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel</SecondaryButton> 
+                                <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal()">Cancel</SecondaryButton> 
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="delResReq()">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveResourceRequirements">
                                 Save
                             </PrimaryButton>
@@ -625,15 +625,15 @@
                     <!-- save and update button -->
                     <div class="mt-8 flex flex-row justify-end">
                         <div v-show="!editMode">
-                            <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel</SecondaryButton>
+                            <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal()">Cancel</SecondaryButton>
                         </div>
                         <div class="flex flex-row gap-1" v-show="editMode">
-                            <SecondaryButton class="border-btn text-base"
+                            <SecondaryButton class="border-btn text-base no_spacing"
                                 @click="delResReq()">
                                 Delete
                             </SecondaryButton>
                         </div>
-                        <PrimaryButton type="button" class="bg-sidebar text-base"
+                        <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                             @click="saveResourceRequirements" v-show="!editMode">
                             Save
                         </PrimaryButton>

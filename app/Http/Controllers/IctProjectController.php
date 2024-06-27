@@ -25,7 +25,7 @@ class IctProjectController extends Controller
     {
         $messages = [
             'required' => 'This field is required.',
-            'ict_proj_name.unique' => 'Name of Database Required already exists.',
+            'ict_proj_name.unique' => 'Name / Title of ICT Project already exists.',
             'ict_yr_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
             'ict_yr_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
         ];
@@ -45,8 +45,8 @@ class IctProjectController extends Controller
                 }
             ],
         ];
-         //Check validation for Existing record
-         if ($request->ict_proj_id == 0) {
+        //Check validation for Existing record
+        if ($request->ict_proj_id == 0) {
             $commonRules['ict_proj_name'] .= '|unique:tblict_projects,prj_name';
         }
         // Additional rules for ict_project == Cross Agency

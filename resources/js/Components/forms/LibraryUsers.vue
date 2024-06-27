@@ -119,17 +119,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                     @click="saveUserAccount">
                                     Invite
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                     @click="saveUserAccount">
                                     Save
                                 </PrimaryButton>
