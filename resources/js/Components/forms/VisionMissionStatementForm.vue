@@ -215,7 +215,6 @@ export default {
             try {
                 const response = await axios.get('/get-vision-mission');
                 this.$page.props.agency_profile2 = response.data;
-                console.log(response.data);
                 this.updateForm(); // Update the form with the fetched data
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
