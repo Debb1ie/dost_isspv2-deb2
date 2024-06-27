@@ -81,7 +81,7 @@ class IsStrategyController extends Controller
             $id = $request->sys_id;
             $messages = [
                 'required' => 'This field is required.',
-                'is_name.unique' => 'Name of Proposed IS already exists.',
+                'is_name.unique' => 'Name of Information System / Sub-System already exists.',
                 'is_sched_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
                 'is_sched_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
             ];
@@ -200,7 +200,7 @@ class IsStrategyController extends Controller
             $id = $request->db_id;
             $messages = [
                 'required' => 'This field is required.',
-                'is_db_name.unique' => 'Name of Database Required already exists.',
+                'is_db_name.unique' => 'Name of Database already exists.',
                 'db_sched_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
                 'db_sched_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
             ];

@@ -523,7 +523,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully deleted ICT Budget.',
+                            title: 'Current Annual ICT Budget deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             budget.splice(index, 1);
@@ -559,7 +559,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully deleted ICT Use Item.',
+                            title: 'ICT Use Item deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             ict_use.splice(index, 1);
@@ -820,7 +820,7 @@ export default {
                     }
                 });
                 //alert(this.major_final_output);
-                if (typeof this.major_final_output === 'object') {
+                if (typeof this.major_final_output === 'object' && this.major_final_output !== null) {
                     // Extract the relevant property from the object (e.g., id)
                     this.major_final_output = this.major_final_output.mfo_desc; 
                 }else if(this.major_final_output !== null && this.major_final_output !== 'null' && this.major_final_output !== 'undefined'){
@@ -865,7 +865,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Strategic Concerns for ICT Use ' + msg + ' successfully.',
+                        title: 'Strategic Concern for ICT Use ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         if(this.ssp_id > 0){
@@ -1182,7 +1182,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully deleted Strategic Concern for ICT Use.',
+                            title: 'Strategic Concern for ICT Use deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.getStrategicConcerns();

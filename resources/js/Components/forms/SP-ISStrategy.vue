@@ -477,6 +477,18 @@
                             <p v-if="errors_dr.is_db_description" class="text-red-500 text-sm text-error">{{ errors_dr.is_db_description[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Information System/s Served</span>
+                            <p class="note-lbl mt-2">
+                                Identify the IS that will make use of the database identified. Press "Enter" to add record.
+                            </p>
+                             <!-- Display list of IS under this Database when in Edit Mode  -->
+                             <div v-show="editMode" class="mt-2">
+                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
+                            </div>
+                            <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
+                                label="sys_name" placeholder="Enter IS Served"></v-select> 
+                        </div>
+                        <div class="mt-5 mx-5">
                             <div class="flex justify-left gap-6 pb-4">
                                 <!-- Year From -->
                                 <div class="flex-grow md:w-3\/8 relative">
@@ -517,18 +529,6 @@
                                     <p v-if="errors_dr.db_sched_to" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_to[0] }}</p>
                                 </div>
                             </div>
-                        </div>
-                        <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Information System/s Served</span>
-                            <p class="note-lbl mt-2">
-                                Identify the IS that will make use of the database identified. Press "Enter" to add record.
-                            </p>
-                             <!-- Display list of IS under this Database when in Edit Mode  -->
-                             <div v-show="editMode" class="mt-2">
-                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
-                            </div>
-                            <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                label="sys_name" placeholder="Enter IS Served"></v-select> 
                         </div>
                         <div class="mt-6 mx-5">
                             <div class="flex justify-left gap-6 pb-4">
@@ -904,6 +904,32 @@ export default {
                 this.errors_prop.is_db_required  = [''];
             }
         },
+        // handleDeselectClick(event) {
+        //     // Prevent default action of the button
+        //     event.preventDefault();
+        //     Swal.fire({
+        //         title: "Are you sure you want to delete this item?",
+        //         icon: "warning",
+        //         showCancelButton: true,
+        //         confirmButtonColor: "#ea0606",
+        //         cancelButtonColor: "#8392ab",
+        //         confirmButtonText: "Delete",
+        //         cancelButtonText: "Cancel",
+        //         reverseButtons: true,
+        //         focusCancel: true,
+        //     }).then((result) => {
+        //         if (result.isConfirmed) {
+        //             const optionLabel = event.target.getAttribute('aria-label');
+        //             const selectedOptionIndex = this.frmModalProp.is_db_required.findIndex(option => option.label === optionLabel);
+        //             if (selectedOptionIndex !== -1) {
+        //                 this.frmModalProp.is_db_required.splice(selectedOptionIndex, 1);
+        //             }
+        //         }else {
+        //             // User canceled deletion
+        //             console.log('Deletion canceled');
+        //         }
+        //     });
+        // },
         //check Proposed IS Status
         check_status(value){
             return this.is_status = (value == '1') ? 'For Development' : 'For Enhancement';

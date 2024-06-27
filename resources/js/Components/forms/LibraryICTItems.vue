@@ -356,7 +356,7 @@ export default {
             try {
                 const msg = this.editMode === false ? 'added' : 'updated';
                 //alert(this.frmModal.itm_unit);
-                if (typeof this.frmModal.itm_unit === 'object') {
+                if (typeof this.frmModal.itm_unit === 'object' && this.frmModal.itm_unit !== null) {
                     // Extract the relevant property from the object (e.g., id)
                     this.frmModal.itm_unit = this.frmModal.itm_unit.itm_unit; 
                 }else if(this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null' && this.frmModal.itm_unit !== 'undefined'){
