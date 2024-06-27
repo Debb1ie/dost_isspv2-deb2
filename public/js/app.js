@@ -18202,7 +18202,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
       if (!file) return;
       if (!['image/jpeg', 'image/png'].includes(file.type)) {
-        this.errorMessage = 'Please upload a file in JPEG or PNG format only.';
+        this.errorMessage = 'Please upload a file in JPEG and PNG format only.';
         this.fileName = "";
         return;
       }
@@ -28340,12 +28340,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ["data", "errors", "title"],
   data: function data() {
     return {
-      form: {
-        agn_legal_basis: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mndt_legal !== null ? this.$page.props.agency_profile2.agn_mndt_legal : '',
-        agn_functions: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mndt_func !== null ? this.$page.props.agency_profile2.agn_mndt_func : '',
-        agn_mission: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_vision !== null ? this.$page.props.agency_profile2.agn_vision : '',
-        agn_vision: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mission !== null ? this.$page.props.agency_profile2.agn_mission : ''
-      },
+      form: this.initializeForm(),
       file_fic: null,
       file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
       errors: {}
@@ -28405,7 +28400,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   title: 'Mandate saved successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  window.location.reload();
+                  _this.getVisionMission();
                 });
               }
               _context.next = 15;
@@ -28456,9 +28451,52 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     callDeleteImage: function callDeleteImage() {
       // Call deleteImage() from the imported component FileUpload.vue
       this.$refs.img_file.deleteImage();
+    },
+    getVisionMission: function getVisionMission() {
+      var _this2 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var response;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
+            case 0:
+              _context2.prev = 0;
+              _context2.next = 3;
+              return axios__WEBPACK_IMPORTED_MODULE_7__["default"].get('/get-vision-mission');
+            case 3:
+              response = _context2.sent;
+              _this2.$page.props.agency_profile2 = response.data;
+              console.log(response.data);
+              _this2.updateForm(); // Update the form with the fetched data
+              _context2.next = 12;
+              break;
+            case 9:
+              _context2.prev = 9;
+              _context2.t0 = _context2["catch"](0);
+              console.error('There was a problem with the fetch operation:', _context2.t0);
+            case 12:
+            case "end":
+              return _context2.stop();
+          }
+        }, _callee2, null, [[0, 9]]);
+      }))();
+    },
+    initializeForm: function initializeForm() {
+      // Initialize form with default values or with values from agency_profile2
+      return {
+        agn_legal_basis: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_legal ? this.$page.props.agency_profile2.agn_mndt_legal : '',
+        agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
+        agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
+        agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : ''
+      };
+    },
+    updateForm: function updateForm() {
+      // Update form and file_func_chart with the new data
+      this.form = this.initializeForm();
+      this.file_func_chart = this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_func_chart ? this.$page.props.agency_profile2.agn_func_chart : '';
     }
   },
   mounted: function mounted() {
+    this.getVisionMission();
     // If there's an initial value, set it to the file property
     if (this.file_func_chart) {
       this.file_fic = this.file_func_chart;
@@ -45847,9 +45885,7 @@ var _hoisted_5 = {
 };
 var _hoisted_6 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Legal Basis  "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "text-red-500"
-}, "*")], -1 /* HOISTED */);
+}, "Legal Basis  ", -1 /* HOISTED */);
 var _hoisted_7 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
@@ -45859,9 +45895,7 @@ var _hoisted_8 = {
 };
 var _hoisted_9 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Functions  "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "text-red-500"
-}, "*")], -1 /* HOISTED */);
+}, "Functions  ", -1 /* HOISTED */);
 var _hoisted_10 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
@@ -45885,9 +45919,7 @@ var _hoisted_15 = {
 };
 var _hoisted_16 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Vision Statement  "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "text-red-500"
-}, "*")], -1 /* HOISTED */);
+}, "Vision Statement  ", -1 /* HOISTED */);
 var _hoisted_17 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
@@ -45911,9 +45943,7 @@ var _hoisted_22 = {
 };
 var _hoisted_23 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Mission Statement  "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "text-red-500"
-}, "*")], -1 /* HOISTED */);
+}, "Mission Statement  ", -1 /* HOISTED */);
 var _hoisted_24 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"

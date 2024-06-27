@@ -84,7 +84,7 @@ export default {
             if (!file) return;
 
             if (!['image/jpeg', 'image/png'].includes(file.type)) {
-                this.errorMessage = 'Please upload a file in JPEG or PNG format only.';
+                this.errorMessage = 'Please upload a file in JPEG and PNG format only.';
                 this.fileName = "";
                 return;
             }
