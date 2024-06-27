@@ -29,8 +29,8 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <!-- <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" /> -->
-                        <!-- <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/> -->
+                        <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
                         <button type="button" @click="openModal(true)"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
@@ -791,6 +791,10 @@ export default {
             //selected calendar year
             startCY: null,
             endCY: null,
+
+            //search
+            searchQuery: null,
+            searchExpanded: false,
         };
     },
     mounted() {
@@ -827,6 +831,21 @@ export default {
 
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
+
+        filterTable() {
+            this.getResourceRequirements(this.rr_category);
+        },
+        toggleSearch() {
+            if(this.searchQuery != null){
+                this.searchQuery = null;
+                this.getResourceRequirements(this.rr_category);
+            }
+            this.searchExpanded = !this.searchExpanded;
+
+            setTimeout(() => {
+                    this.$refs.inputElement.focus();
+            }, 100);
         },
         formatCurrency(value) {
             // Parse the value to a float
@@ -1185,14 +1204,17 @@ export default {
                     if (this.frmResReq.rr_ongoing_proj) {
                         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
                         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
+                        formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
                     }
                     if (this.frmResReq.rr_system) {
                         formData.append('rr_system', this.frmResReq.rr_system.value);
                         formData.append('rr_system', this.frmResReq.rr_system.value);
+                        formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
                     }
                     if (this.frmResReq.rr_database) {
                         formData.append('rr_database', this.frmResReq.rr_database.value);
                         formData.append('rr_database', this.frmResReq.rr_database.value);
+                        formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
                     }
 
                 }
@@ -1232,9 +1254,10 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(cat_id) {
+            
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-resource-req/" + cat_id + "/" + this.startCY + "/" + this.endCY)
+                .get("/get-resource-req/" + cat_id + "/" + this.startCY + "/" + this.endCY + "/" + this.searchQuery)
                 .then((res) => {
                     this.resources = res.data;
                     this.coTotal = 0;
@@ -1272,7 +1295,7 @@ export default {
                         }
 
                         axios
-                            .get("/get-res-req-total/" + cat_id)
+                            .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
                             .then((res) => {
 
                                 this.res_co_total = res.data['co'];

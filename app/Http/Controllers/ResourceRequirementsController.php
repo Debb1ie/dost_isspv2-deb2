@@ -182,6 +182,7 @@ class ResourceRequirementsController extends Controller
                 'res_name' => $request->rr_item_name,
                 'res_classif' => $request->rr_classif,
                 'res_classif_related' => $classif_rel,
+                'res_classif_rel_name' => $request->rr_classif_rel_name,
             ]
         );
         // Find the record by its ID
@@ -227,7 +228,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id, $startCY, $endCY){
+    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
         ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
@@ -247,7 +248,37 @@ class ResourceRequirementsController extends Controller
         if($startCY > 0 && $endCY > 0){
             $resources = $resources->join('tblissps', 'res_agn_id', '=', 'ssp_agn_id')->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
         }
-       
+
+        //search resource requirements
+        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+        if(!is_null($search)){
+    
+            $index = false;
+            $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+            $allot = 0;
+    
+            foreach ($allotClassArray as $key => $value) {
+                if (stripos($value, $search) !== false) {
+                    $index = $key;
+                    break;
+                }
+            }
+            
+            if ($index !== false) {
+                $allot = $index + 1;
+            } else {
+                // echo "Keyword not found in the array.";
+            }
+
+            $resources = $resources->where(function ($query) use ($search, $allot) {
+                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                      ->orWhere('res_name', 'LIKE', '%' . $search . '%')
+                      ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                      ->orWhere('res_aclass', 'LIKE', $allot)
+                      ->orWhere('res_classif_rel_name', 'LIKE', '%' . $search . '%');
+            });
+        }
+
         $resources = $resources->where('res_category', $id)
         ->orderBy('res_classif', 'asc')
         ->orderBy('res_aclass', 'asc')
@@ -381,7 +412,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resource requirements total
-    public function getResourceTotal(int $catID){
+    public function getResourceTotal(int $catID, string $search = null){
 
         //get project duration
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
@@ -393,13 +424,29 @@ class ResourceRequirementsController extends Controller
         $endYear = $duration->end;
 
         $years = range($startYear, $endYear);
-  
+
         $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->join('tblresource_requirements', 'dst_res_id','=','res_id')
+        ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
         ->where('res_aclass', 1)
-        ->whereBetween('dst_year', [$startYear, $endYear])
-        ->groupBy('dst_year')
+        ->whereBetween('dst_year', [$startYear, $endYear]);
+
+        //search resource requirements
+        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+        if(!is_null($search)){
+    
+            $coTotal = $coTotal->where(function ($query) use ($search) {
+                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                    ->orWhere('res_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('res_classif_rel_name', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $coTotal = $coTotal->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
         ->get()
         ->keyBy('dst_year');
@@ -414,10 +461,28 @@ class ResourceRequirementsController extends Controller
         
         $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->join('tblresource_requirements', 'dst_res_id','=','res_id')
+        ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
         ->where('res_aclass', 2)
-        ->whereBetween('dst_year', [$startYear, $endYear])
-        ->groupBy('dst_year')
+        ->whereBetween('dst_year', [$startYear, $endYear]);
+
+        
+
+        //search resource requirements
+        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+        if(!is_null($search)){
+
+            $mooeTotal = $mooeTotal->where(function ($query) use ($search) {
+                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                    ->orWhere('res_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('res_classif_rel_name', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $mooeTotal = $mooeTotal->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
         ->get()
         ->keyBy('dst_year');
@@ -432,9 +497,43 @@ class ResourceRequirementsController extends Controller
 
         $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->leftJoin('tblresource_requirements', 'dst_res_id','=','res_id')
+        ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
-        ->whereBetween('dst_year', [$startYear, $endYear])
-        ->groupBy('dst_year')
+        ->whereBetween('dst_year', [$startYear, $endYear]);
+
+        //search resource requirements
+        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+        if(!is_null($search)){
+    
+            $index = false;
+            $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+            $allot = 0;
+    
+            foreach ($allotClassArray as $key => $value) {
+                if (stripos($value, $search) !== false) {
+                    $index = $key;
+                    break;
+                }
+            }
+            
+            if ($index !== false) {
+                $allot = $index + 1;
+            } else {
+                // echo "Keyword not found in the array.";
+            }
+
+            $grandTotal = $grandTotal->where(function ($query) use ($search, $allot) {
+                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                    ->orWhere('res_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('res_aclass', 'LIKE', $allot)
+                    ->orWhere('res_classif_rel_name', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $grandTotal = $grandTotal->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
         ->get()
         ->keyBy('dst_year');

@@ -42,6 +42,7 @@
         "hchs-vue-charts": "^1.2.8",
         "jspdf": "^2.5.1",
         "mdvue": "0.0.1",
+        "npm": "^10.8.1",
         "sweetalert2": "^11.6.13",
         "verte": "^0.0.12",
         "vue-quill-editor": "^3.0.6",
