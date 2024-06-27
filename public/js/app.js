@@ -28465,19 +28465,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             case 3:
               response = _context2.sent;
               _this2.$page.props.agency_profile2 = response.data;
-              console.log(response.data);
               _this2.updateForm(); // Update the form with the fetched data
-              _context2.next = 12;
+              _context2.next = 11;
               break;
-            case 9:
-              _context2.prev = 9;
+            case 8:
+              _context2.prev = 8;
               _context2.t0 = _context2["catch"](0);
               console.error('There was a problem with the fetch operation:', _context2.t0);
-            case 12:
+            case 11:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 9]]);
+        }, _callee2, null, [[0, 8]]);
       }))();
     },
     initializeForm: function initializeForm() {
