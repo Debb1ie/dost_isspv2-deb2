@@ -25408,6 +25408,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     checkDateTo: function checkDateTo(form, start, end) {
       var formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
       var errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
+      if (!(form === 'frmModalProp') && !(formData[end] == '')) {
+        var validDateRange = this.getValidDateRangeIS();
+        for (var i = 0; i < validDateRange.length; i++) {
+          var formDataEnd = formData[end];
+          var range = validDateRange[i];
+          var rangeStart = parseInt(range.sys_yr_start, 10);
+          var rangeEnd = parseInt(range.sys_yr_end, 10);
+          if (formDataEnd < rangeStart || formDataEnd > rangeEnd) {
+            errors[end] = ['End Year should be within the valid date range of the IS systems.'];
+            return;
+          } else {
+            errors[end] = [''];
+          }
+        }
+      }
       if (formData[end] < formData[start]) {
         errors[end] = ['End Year should be later than or equal to Start Year.'];
       } else {
@@ -25418,12 +25433,46 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     checkDateFrom: function checkDateFrom(form, start, end) {
       var formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
       var errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
+      if (!(form === 'frmModalProp') && !(formData[start] == '')) {
+        var validDateRange = this.getValidDateRangeIS();
+        // console.log(validDateRange);
+        for (var i = 0; i < validDateRange.length; i++) {
+          var formDataStart = formData[start];
+          var range = validDateRange[i];
+          var rangeStart = parseInt(range.sys_yr_start, 10);
+          var rangeEnd = parseInt(range.sys_yr_end, 10);
+          if (formDataStart < rangeStart || formDataStart > rangeEnd) {
+            errors[start] = ['Start Year should be within the valid date range of the IS systems.'];
+            return;
+          } else {
+            errors[start] = [''];
+          }
+        }
+      }
       if (formData[start] > formData[end]) {
         errors[start] = ['Start Year should be earlier than or equal to End Year.'];
       } else {
         errors[start] = [''];
         errors[end] = [''];
       }
+    },
+    getValidDateRangeIS: function getValidDateRangeIS() {
+      var _this3 = this;
+      var validDateRange = [];
+      this.frmModalDR.is_db_served.forEach(function (item) {
+        var is = _this3.tableData_prop.find(function (is) {
+          return is.sys_id === item;
+        });
+        if (is) {
+          validDateRange.push({
+            sys_id: is.sys_id,
+            sys_name: is.sys_name,
+            sys_yr_start: is.sys_yr_start,
+            sys_yr_end: is.sys_yr_end
+          });
+        }
+      });
+      return validDateRange;
     },
     changePage: function changePage(pageNumber) {
       this.currentPage = pageNumber;
@@ -25465,10 +25514,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         is_name: "",
         is_db_required: [],
         is_description: "",
-        is_sched_from: new Date().getFullYear(),
-        is_sched_to: new Date().getFullYear(),
-        is_status: 1,
-        is_dev_strat: 1,
+        is_sched_from: null,
+        is_sched_to: null,
+        is_status: "",
+        is_dev_strat: "",
         is_comp_scheme: "",
         is_int_users: "",
         is_ext_users: "",
@@ -25480,8 +25529,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         db_id: 0,
         is_db_name: "",
         is_db_description: "",
-        db_sched_from: new Date().getFullYear(),
-        db_sched_to: new Date().getFullYear(),
+        db_sched_from: null,
+        db_sched_to: null,
         is_db_served: [],
         is_db_status: 1,
         is_db_data_archiving: "",
@@ -25537,7 +25586,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //load database required list
     loadDbReqs: function loadDbReqs() {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var response, dbList;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
@@ -25553,7 +25602,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             case 6:
               dbList = _context.sent;
               // Map sysList to array of objects with label and value properties
-              _this3.dbreqsArray = dbList.map(function (db) {
+              _this4.dbreqsArray = dbList.map(function (db) {
                 return {
                   db_name: db.db_name
                 };
@@ -25573,7 +25622,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //load proposed IS list
     loadISList: function loadISList() {
-      var _this4 = this;
+      var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var response, sysList;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
@@ -25589,13 +25638,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             case 6:
               sysList = _context2.sent;
               // Map sysList to array of objects with label and value properties
-              _this4.islistArray = sysList.map(function (sys) {
+              _this5.islistArray = sysList.map(function (sys) {
                 return {
                   sys_name: sys.sys_name,
                   sys_id: sys.sys_id
                 };
               });
-              console.log(_this4.islistArray);
+              console.log(_this5.islistArray);
               _context2.next = 14;
               break;
             case 11:
@@ -25611,21 +25660,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Save Modal Proposed IS
     saveModProp: function saveModProp() {
-      var _this5 = this;
+      var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var msg, response;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
-              msg = _this5.editMode === false ? 'added' : 'updated'; //validate values and heck for any empty or invalid inputs
+              msg = _this6.editMode === false ? 'added' : 'updated'; //validate values and heck for any empty or invalid inputs
               _context3.prev = 1;
-              _this5.frmModalProp.is_sched_from = parseInt(_this5.frmModalProp.is_sched_from);
-              _this5.frmModalProp.is_sched_to = parseInt(_this5.frmModalProp.is_sched_to);
+              _this6.frmModalProp.is_sched_from = parseInt(_this6.frmModalProp.is_sched_from);
+              _this6.frmModalProp.is_sched_to = parseInt(_this6.frmModalProp.is_sched_to);
               _context3.next = 6;
-              return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-proposed-is', _this5.frmModalProp, {
+              return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-proposed-is', _this6.frmModalProp, {
                 headers: {
                   'Content-Type': 'application/json',
-                  "X-CSRF-TOKEN": _this5.getCSRFToken()
+                  "X-CSRF-TOKEN": _this6.getCSRFToken()
                 }
               });
             case 6:
@@ -25633,7 +25682,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               console.log(response.data);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this5.errors_prop = response.data.errors;
+                _this6.errors_prop = response.data.errors;
               } else if (response.data.status === 'invalid') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -25641,7 +25690,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   title: 'Non-existing affiliated Agency!',
                   text: response.data.error
                 }).then(function () {
-                  _this5.closeModal_prop();
+                  _this6.closeModal_prop();
                 });
               } else {
                 // Success case
@@ -25651,9 +25700,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table proposed IS
-                  _this5.loadISList();
-                  _this5.getPropISList();
-                  _this5.closeModal_prop();
+                  _this6.loadISList();
+                  _this6.getPropISList();
+                  _this6.closeModal_prop();
                 });
               }
               _context3.next = 15;
@@ -25676,21 +25725,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     saveModDR: function saveModDR() {
-      var _this6 = this;
+      var _this7 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         var msg, response;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
-              msg = _this6.editMode === false ? 'added' : 'updated';
+              msg = _this7.editMode === false ? 'added' : 'updated';
               _context4.prev = 1;
-              _this6.frmModalDR.db_sched_from = parseInt(_this6.frmModalDR.db_sched_from);
-              _this6.frmModalDR.db_sched_to = parseInt(_this6.frmModalDR.db_sched_to);
+              _this7.frmModalDR.db_sched_from = parseInt(_this7.frmModalDR.db_sched_from);
+              _this7.frmModalDR.db_sched_to = parseInt(_this7.frmModalDR.db_sched_to);
               _context4.next = 6;
-              return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-db-req', _this6.frmModalDR, {
+              return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-db-req', _this7.frmModalDR, {
                 headers: {
                   'Content-Type': 'application/json',
-                  "X-CSRF-TOKEN": _this6.getCSRFToken()
+                  "X-CSRF-TOKEN": _this7.getCSRFToken()
                 }
               });
             case 6:
@@ -25698,7 +25747,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               console.log(response.data);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this6.errors_dr = response.data.errors;
+                _this7.errors_dr = response.data.errors;
               } else if (response.data.status === 'invalid') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -25706,7 +25755,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   title: 'Non-existing affiliated Agency!',
                   text: response.data.error
                 }).then(function () {
-                  _this6.closeModal_dr();
+                  _this7.closeModal_dr();
                 });
               } else {
                 // Success case
@@ -25716,9 +25765,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table database required
-                  _this6.loadDbReqs();
-                  _this6.getDBReqList();
-                  _this6.closeModal_dr();
+                  _this7.loadDbReqs();
+                  _this7.getDBReqList();
+                  _this7.closeModal_dr();
                 });
               }
               _context4.next = 15;
@@ -25742,22 +25791,22 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //get proposed is list
     getPropISList: function getPropISList() {
-      var _this7 = this;
+      var _this8 = this;
       axios__WEBPACK_IMPORTED_MODULE_13__["default"].get("/get-is-list").then(function (res) {
-        _this7.tableData_prop = res.data;
+        _this8.tableData_prop = res.data;
         // console.log(res.data);
       })["catch"]();
     },
     //get database required list
     getDBReqList: function getDBReqList() {
-      var _this8 = this;
+      var _this9 = this;
       axios__WEBPACK_IMPORTED_MODULE_13__["default"].get("/get-dbreq-list").then(function (res) {
-        _this8.tableData_db = res.data;
+        _this9.tableData_db = res.data;
         // console.log(res.data);
       })["catch"]();
     },
     sortColumn: function sortColumn(tbl, column) {
-      var _this9 = this;
+      var _this10 = this;
       // Toggle sorting direction if sorting the same column
       if (this.sortBy === column) {
         this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
@@ -25773,12 +25822,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       dataTable.sort(function (a, b) {
         var aValue = a[column] || '';
         var bValue = b[column] || '';
-        return _this9.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+        return _this10.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
       });
     },
     //Save Agency Profile Information  
     saveISStrategy: function saveISStrategy() {
-      var _this10 = this;
+      var _this11 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var formData, response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
@@ -25787,15 +25836,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               _context5.prev = 0;
               // Create a FormData object
               formData = new FormData();
-              formData.append('ssp_id', _this10.ssp_id);
-              formData.append('file_is_interface_chart', _this10.file_is === undefined || _this10.file_is === null || _this10.file_is === '' ? '' : _this10.file_is);
-              formData.append('proposed_ntwrk_layout_chart', _this10.file_nl === undefined || _this10.file_nl === null || _this10.file_nl === '' ? '' : _this10.file_nl);
+              formData.append('ssp_id', _this11.ssp_id);
+              formData.append('file_is_interface_chart', _this11.file_is === undefined || _this11.file_is === null || _this11.file_is === '' ? '' : _this11.file_is);
+              formData.append('proposed_ntwrk_layout_chart', _this11.file_nl === undefined || _this11.file_nl === null || _this11.file_nl === '' ? '' : _this11.file_nl);
               console.log(formData.toString());
               _context5.next = 8;
               return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/store-is-strat', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
-                  "X-CSRF-TOKEN": _this10.getCSRFToken()
+                  "X-CSRF-TOKEN": _this11.getCSRFToken()
                 }
               });
             case 8:
@@ -25803,7 +25852,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               console.log(response.data);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this10.errors = response.data.errors;
+                _this11.errors = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -25919,12 +25968,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Fetch details information system to be updated
     getInfoSys: function getInfoSys(id) {
-      var _this11 = this;
+      var _this12 = this;
       axios__WEBPACK_IMPORTED_MODULE_13__["default"].get("/get-info-sys/" + id).then(function (res) {
-        _this11.resetProp(); // Clear existing data
+        _this12.resetProp(); // Clear existing data
         res.data.forEach(function (item) {
           // Map each item to a new object with desired property names
-          _this11.frmModalProp = {
+          _this12.frmModalProp = {
             sys_id: id,
             is_parent_name: item.sys_parent,
             is_name: item.sys_name,
@@ -25939,7 +25988,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             is_sys_owner: item.sys_owner
           };
           var db_names = item.sys_dbname.split('|');
-          _this11.frmModalProp.is_db_required = db_names.map(function (db) {
+          _this12.frmModalProp.is_db_required = db_names.map(function (db) {
             return db;
           });
         });
@@ -25949,13 +25998,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Fetch details information system to be updated
     getDBReqs: function getDBReqs(id) {
-      var _this12 = this;
+      var _this13 = this;
       axios__WEBPACK_IMPORTED_MODULE_13__["default"].get("/get-db-req/" + id).then(function (res) {
         //Fetch Database required data
-        _this12.resetDR(); // Clear existing data
+        _this13.resetDR(); // Clear existing data
         res.data.database_required.forEach(function (item) {
           // Map each item to a new object with desired property names
-          _this12.frmModalDR = {
+          _this13.frmModalDR = {
             db_id: id,
             is_db_name: item.db_name,
             is_db_description: item.db_desc,
@@ -25968,13 +26017,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             is_db_ext_users: item.db_ext_user
           };
           var is_names = item.db_infosys.split('|');
-          _this12.frmModalDR.is_db_served = is_names.map(function (is_name) {
+          _this13.frmModalDR.is_db_served = is_names.map(function (is_name) {
             return is_name;
           });
         });
 
         //Fetch Proposed IS Served
-        _this12.db_is_served = res.data.proposed_is_served;
+        _this13.db_is_served = res.data.proposed_is_served;
         // res.data.proposed_is_served.forEach((item) => {
         //     //console.log(item.sys_name);
         //     this.db_is_served = item.sys_name;
@@ -25985,7 +26034,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Delete record for Proposed IS or Database Required
     delRecord: function delRecord(type) {
-      var _this13 = this;
+      var _this14 = this;
       var msg = type === 'is' ? 'Proposed IS' : 'Database Required';
       var val_id = type === 'is' ? this.frmModalProp.sys_id : this.frmModalDR.db_id;
       sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -26007,7 +26056,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this13.getCSRFToken()
+                  "X-CSRF-TOKEN": _this14.getCSRFToken()
                 }
               }).then(function (response) {
                 if (!response.ok) {
@@ -26022,13 +26071,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   if (type == 'is') {
-                    _this13.loadISList();
-                    _this13.getPropISList();
-                    _this13.closeModal_prop();
+                    _this14.loadISList();
+                    _this14.getPropISList();
+                    _this14.closeModal_prop();
                   } else {
-                    _this13.loadDbReqs();
-                    _this13.getDBReqList();
-                    _this13.closeModal_dr();
+                    _this14.loadDbReqs();
+                    _this14.getDBReqList();
+                    _this14.closeModal_dr();
                   }
                 });
               })["catch"](function (error) {
@@ -26082,7 +26131,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Update Proposed IS
     updatePropISRank: function updatePropISRank() {
-      var _this14 = this;
+      var _this15 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         var tableRowValues, formData, response, msg, currentDateTime;
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
@@ -26090,7 +26139,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             case 0:
               _context6.prev = 0;
               //get table rows from ICT Projects
-              tableRowValues = _this14.filteredDataIS.map(function (row, index) {
+              tableRowValues = _this15.filteredDataIS.map(function (row, index) {
                 return {
                   ranking: index + 1,
                   sys_id: row.sys_id
@@ -26103,18 +26152,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               return axios__WEBPACK_IMPORTED_MODULE_13__["default"].post('/update-rank', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
-                  "X-CSRF-TOKEN": _this14.getCSRFToken()
+                  "X-CSRF-TOKEN": _this15.getCSRFToken()
                 }
               });
             case 7:
               response = _context6.sent;
               if (response.data.status === 'success') {
                 msg = document.getElementById('msg-rank');
-                currentDateTime = _this14.getCurrentDateTime();
+                currentDateTime = _this15.getCurrentDateTime();
                 msg.innerText = "***Successfully updated Ranking as of: ".concat(currentDateTime, "***");
                 msg.style.display = 'block'; // Ensure the message is visible
-                _this14.getPropISList();
-                _this14.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+                _this15.getPropISList();
+                _this15.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
               }
               _context6.next = 14;
               break;
@@ -26130,7 +26179,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     handleNewTag: function handleNewTag() {
-      console.log(this.frmModalDR.is_db_served);
+      // console.log(this.frmModalDR.is_db_served);
       // Assuming frmModalDR.is_db_served contains sys_id values of selected items
       var newTagIsUndefined = this.frmModalDR.is_db_served.some(function (tag) {
         return tag === undefined;

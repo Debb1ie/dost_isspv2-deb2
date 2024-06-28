@@ -818,6 +818,23 @@ export default {
             const formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
             const errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
 
+            
+            if(!(form === 'frmModalProp') && !(formData[end] == '')){
+                const validDateRange = this.getValidDateRangeIS();
+
+                for (let i = 0; i < validDateRange.length; i++) {
+                    const formDataEnd = formData[end];
+                    const range = validDateRange[i];
+                    const rangeStart = parseInt(range.sys_yr_start, 10);
+                    const rangeEnd = parseInt(range.sys_yr_end, 10);
+                    if (formDataEnd < rangeStart || formDataEnd > rangeEnd) {
+                        errors[end] = ['End Year should be within the valid date range of the IS systems.'];
+                        return;
+                    } else {
+                        errors[end] = [''];
+                    }
+                }
+            }
             if (formData[end] < formData[start]) {
                 errors[end] = ['End Year should be later than or equal to Start Year.'];
             } else {
@@ -826,17 +843,46 @@ export default {
             }
         },
         checkDateFrom(form, start, end) {
-            
-
             const formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
             const errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
-
+            
+            if(!(form === 'frmModalProp') && !(formData[start] == '')){
+                const validDateRange = this.getValidDateRangeIS();
+                // console.log(validDateRange);
+                for (let i = 0; i < validDateRange.length; i++) {
+                    const formDataStart = formData[start];
+                    const range = validDateRange[i];
+                    const rangeStart = parseInt(range.sys_yr_start, 10);
+                    const rangeEnd = parseInt(range.sys_yr_end, 10);
+                    if (formDataStart < rangeStart || formDataStart > rangeEnd) {
+                        errors[start] = ['Start Year should be within the valid date range of the IS systems.'];
+                        return;
+                    } else {
+                        errors[start] = [''];
+                    }
+                }
+            }
             if (formData[start] > formData[end]) {
                 errors[start] = ['Start Year should be earlier than or equal to End Year.'];
             } else {
                 errors[start] = [''];
                 errors[end] = [''];
             }
+        },
+        getValidDateRangeIS() {
+            let validDateRange = [];
+            this.frmModalDR.is_db_served.forEach((item) => {
+                const is = this.tableData_prop.find(is => is.sys_id === item);
+                if (is) {
+                    validDateRange.push({
+                        sys_id: is.sys_id,
+                        sys_name: is.sys_name,
+                        sys_yr_start: is.sys_yr_start,
+                        sys_yr_end: is.sys_yr_end
+                    });
+                }
+            });
+            return validDateRange;
         },
         changePage(pageNumber) {
             this.currentPage = pageNumber;
@@ -880,10 +926,10 @@ export default {
                 is_name: "",
                 is_db_required: [],
                 is_description: "",
-                is_sched_from: new Date().getFullYear(),
-                is_sched_to: new Date().getFullYear(),
-                is_status: 1,
-                is_dev_strat: 1,
+                is_sched_from: null,
+                is_sched_to: null,
+                is_status: "",
+                is_dev_strat: "",
                 is_comp_scheme: "",
                 is_int_users: "",
                 is_ext_users: "",
@@ -896,8 +942,8 @@ export default {
                 db_id: 0,
                 is_db_name: "",
                 is_db_description: "",
-                db_sched_from: new Date().getFullYear(),
-                db_sched_to: new Date().getFullYear(),
+                db_sched_from: null,
+                db_sched_to: null,
                 is_db_served: [],
                 is_db_status: 1,
                 is_db_data_archiving: "",
@@ -1430,7 +1476,7 @@ export default {
             }
         },
         handleNewTag() {
-            console.log(this.frmModalDR.is_db_served);
+            // console.log(this.frmModalDR.is_db_served);
             // Assuming frmModalDR.is_db_served contains sys_id values of selected items
             const newTagIsUndefined = this.frmModalDR.is_db_served.some(tag => tag === undefined);
 
