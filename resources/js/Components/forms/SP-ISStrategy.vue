@@ -829,7 +829,7 @@ export default {
                     const rangeStart = parseInt(range.sys_yr_start, 10);
                     const rangeEnd = parseInt(range.sys_yr_end, 10);
                     if (formDataEnd < rangeStart || formDataEnd > rangeEnd) {
-                        errors[end] = ['End Year should be within the valid date range of the IS systems.'];
+                        errors[end] = ['End Year should be within the valid date range of the IS system/s.'];
                         return;
                     } else {
                         errors[end] = [''];
@@ -856,7 +856,7 @@ export default {
                     const rangeStart = parseInt(range.sys_yr_start, 10);
                     const rangeEnd = parseInt(range.sys_yr_end, 10);
                     if (formDataStart < rangeStart || formDataStart > rangeEnd) {
-                        errors[start] = ['Start Year should be within the valid date range of the IS systems.'];
+                        errors[start] = ['Start Year should be within the valid date range of the IS system/s.'];
                         return;
                     } else {
                         errors[start] = [''];

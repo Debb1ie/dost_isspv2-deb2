@@ -198,17 +198,47 @@ class IsStrategyController extends Controller
     public function saveDBRequired(Request $request, UserLogsController $log)
     {
         try{
+            Validator::extend('withinRange', function ($attribute, $value, $parameters, $validator) use ($request) {
+                $sys_serve = $request->input('is_db_served');
+                $starts = IsStrategyController::getValidISDate($sys_serve, true); 
+                $ends = IsStrategyController::getValidISDate($sys_serve, false); 
+
+                $value = strtotime($value); 
+
+                $isWithinAllRanges = true; // Initialize flag as true
+
+                foreach ($starts as $index => $start) {
+                    $start = strtotime($start); 
+                    $end = strtotime($ends[$index]); 
+                    // Check if $value falls within the current range
+                    if (!($value >= $start && $value <= $end)) {
+                        $isWithinAllRanges = false; // $value is not within at least one range
+                        break; // No need to check further
+                    }
+                }
+                $validator->addReplacer('withinRange', function ($message, $attribute, $rule, $parameters) {
+                    if ($attribute === 'db_sched_from') {
+                        return 'Start Year should be within the valid date range of the IS system/s.';
+                    } elseif ($attribute === 'db_sched_to') {
+                        return 'End Year should be within the valid date range of the IS system/s.';
+                    }
+                    return $message; // Default message if attribute is not matched
+                });
+                return $isWithinAllRanges;
+            }, ":attribute");
             $id = $request->db_id;
             $messages = [
                 'required' => 'This field is required.',
                 'is_db_name.unique' => 'Name of Database already exists.',
                 'db_sched_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
                 'db_sched_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
+                'db_sched_from.withinRange' => 'Start Year should be within the valid date range of the IS system/s.',
+                'db_sched_to.withinRange' => 'End Year should be within the valid date range of the IS system/s.',
             ];
              //Check additional validation for Start year and End year
             $rules = [
-                'db_sched_from' => 'required|before_or_equal:db_sched_to',
-                'db_sched_to' => 'required|after_or_equal:db_sched_from',
+                'db_sched_from' => 'required|before_or_equal:db_sched_to|withinRange',
+                'db_sched_to' => 'required|after_or_equal:db_sched_from|withinRange',
                 'is_db_name' => 'required',
                 'is_db_status' => 'required',
                 'is_db_description' => 'required',
@@ -272,6 +302,24 @@ class IsStrategyController extends Controller
             DB::rollBack();
             
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
+
+    //getValidDate('some is name', false) -> returns all possible end dates in an array
+    private static function getValidISDate($names, $isStart){
+        try {
+            // Use whereIn to match any names in the $names array
+            $query = ProposedISModel::whereIn('sys_name', $names);
+    
+            if($isStart){
+                $results = $query->orderBy('sys_yr_start', 'ASC')->pluck('sys_yr_start')->toArray();
+            }else{
+                $results = $query->orderBy('sys_yr_end', 'ASC')->pluck('sys_yr_end')->toArray();
+            }
+            return $results;
+        } catch (\Exception $e) {
+            // Display the error message
+            return $e->getMessage();
         }
     }
 
