@@ -485,7 +485,7 @@
                                 <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
                             </div>
                             <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                label="sys_name" placeholder="Enter IS Served" :options = "islistArray" :reduce="sys_name => sys_name.sys_id" @keydown.enter="handleNewTag"></v-select>
+                                label="sys_name" placeholder="Enter IS Served" :options = "islistArray" :reduce="sys_name => sys_name.sys_name" @keydown.enter="handleNewTag"></v-select>
                         </div>
                         <div class="mt-5 mx-5">
                             <div class="flex justify-left gap-6 pb-4">
@@ -628,6 +628,7 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
+import { faTags } from "@fortawesome/free-solid-svg-icons";
 
 export default {
     components: {
@@ -1478,9 +1479,13 @@ export default {
         handleNewTag() {
             // console.log(this.frmModalDR.is_db_served);
             // Assuming frmModalDR.is_db_served contains sys_id values of selected items
-            const newTagIsUndefined = this.frmModalDR.is_db_served.some(tag => tag === undefined);
-
-            if (newTagIsUndefined) {
+            const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
+            // Check if any tag matches any sys_name in tableData_prop
+            const isMatch = tags.some(tag => 
+                this.tableData_prop.some(item => item.sys_name === tag)
+            );
+            console.log(isMatch);
+            if (!isMatch) {
                 this.closeModal_dr();
                 this.openModal_prop();
             }

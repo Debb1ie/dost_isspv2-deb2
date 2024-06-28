@@ -25224,6 +25224,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
 
 
+
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     InputLabel: _InputLabel_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
@@ -26179,12 +26180,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     handleNewTag: function handleNewTag() {
+      var _this16 = this;
       // console.log(this.frmModalDR.is_db_served);
       // Assuming frmModalDR.is_db_served contains sys_id values of selected items
-      var newTagIsUndefined = this.frmModalDR.is_db_served.some(function (tag) {
-        return tag === undefined;
+      var tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
+      // Check if any tag matches any sys_name in tableData_prop
+      var isMatch = tags.some(function (tag) {
+        return _this16.tableData_prop.some(function (item) {
+          return item.sys_name === tag;
+        });
       });
-      if (newTagIsUndefined) {
+      console.log(isMatch);
+      if (!isMatch) {
         this.closeModal_dr();
         this.openModal_prop();
       }
@@ -43954,7 +43961,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         placeholder: "Enter IS Served",
         options: $data.islistArray,
         reduce: function reduce(sys_name) {
-          return sys_name.sys_id;
+          return sys_name.sys_name;
         },
         onKeydown: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)($options.handleNewTag, ["enter"])
       }, null, 8 /* PROPS */, ["modelValue", "options", "reduce", "onKeydown"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_156, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_157, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Year From "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_158, [_hoisted_159, _hoisted_160, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_161, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
