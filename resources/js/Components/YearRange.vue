@@ -74,9 +74,11 @@ export default {
     },
     displayText() {
       if (this.startYear && this.endYear) {
-        return `CY ${this.startYear} - ${this.endYear}`;
+        // return `CY ${this.startYear} - ${this.endYear}`;
+        return `${this.startYear} - ${this.endYear}`;
       }
-      return 'Select Cycle Year';
+      // return 'Select Cycle Year';
+      return 'Select Year';
     }
   },
   methods: {
@@ -98,7 +100,7 @@ export default {
         this.globalState.globalEndCY = this.endYear;
 
 
-        sharedState.setSelectedYear(this.startYear);
+        // sharedState.setSelectedYear(this.startYear);
    
       }
     },
