@@ -111,8 +111,8 @@ class IctProjectController extends Controller
 
             if($start > 0 && $end > 0){
                 // Query to select rows where year_column is between min and max years
-                $query = $query->where('prj_yr_start', '>=', $start)
-                ->where('prj_yr_end', '<=', $end);
+                $query = $query->where('prj_yr_start', '<=', $end)
+                ->where('prj_yr_end', '>=', $start);
             }
 
             $query =  $query->get();

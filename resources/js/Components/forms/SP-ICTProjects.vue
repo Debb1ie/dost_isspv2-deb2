@@ -888,8 +888,9 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
-import { extractIdentifiers } from "vue/compiler-sfc";
+// import { extractIdentifiers } from "vue/compiler-sfc";
 
+import { mapGetters } from 'vuex';
 
 export default {
     components: {
@@ -999,7 +1000,6 @@ export default {
             //selected calendar year
             startCY: null,
             endCY: null,
-
         };
     },
     computed: {
@@ -1020,10 +1020,12 @@ export default {
         },
         filterbyType() {
             return this.tableData.filter(item => item.prj_category == this.ict_project);
-        }
+        },
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
     },
     mounted() {
-        //Get selected calendar year
+        //Get selected calendar year if has selected value initially
         this.getSelCY();
 
         this.loadAgencies();
@@ -1032,22 +1034,26 @@ export default {
         this.filteredData = this.tableData;
         this.filteredDataProj = this.filterbyType;
 
-
         //Resource Requirements
         this.fetchOfficeOptions();
         this.fetchIctOptions();
     },
     methods: {
+        getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
+
+        //function to be call if year changes
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                this.getICTProjects();
+            }
+        },
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
-
-        getCSRFToken() {
-            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
-        },
-
         formatCurrency(value) {
             // Parse the value to a float
             const numberValue = parseFloat(value);
@@ -1229,12 +1235,21 @@ export default {
         //Get ICT PRojects List
         async getICTProjects() {
 
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else{ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }
+
             await axios
-                .get("/get-ict-projects/" + this.startCY + "/" + this.endCY)
+                .get("/get-ict-projects/" + start + "/" + end)
                 .then((res) => {
+                    console.log(res);
                     this.tableData = res.data;
-                    // this.filterbyProjType(this.ict_project);
-                    //console.log(res.data);
                 })
                 .catch();
         },
@@ -1806,6 +1821,7 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(proj_id) {
+            console.log('Function called in Component A');
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
                 .get("/get-project-resources/" + proj_id)
@@ -2132,6 +2148,8 @@ export default {
             this.filteredDataProj = newVal;
             //console.log(this.filteredDataProj);
         },
+        startYear: 'checkYears',
+        endYear: 'checkYears'
     },
 };
 
