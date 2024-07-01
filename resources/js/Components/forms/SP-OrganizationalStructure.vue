@@ -432,7 +432,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import { reactive, toRefs, ref } from 'vue';
+import { reactive, toRefs, ref, inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -458,7 +458,7 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            agn_name: this.$page.props.agency_profile !== null && this.$page.props.agency_profile.agn_name !== null ? this.$page.props.agency_profile.agn_name : '-',
+            agn_name: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_name !== null ? this.$page.props.get_org_chart.agn_name : '-',
             ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
             //modal
             isOpen: false,
@@ -488,6 +488,10 @@ export default {
             sortDir: 'asc',
             MFOsArray: [],
             fundSourcesArray: [],
+
+            //selected calendar year
+            startCY: null,
+            endCY: null,
         };
     },
 
@@ -762,6 +766,7 @@ export default {
                 });
                 //append ISSP ID
                 formData.append('ssp_id', this.ssp_id);
+                formData.append('ssp_year', this.startCY);
                 console.log(formData.toString());
                 //const response = await axios.post('/store-is-strat', formData);
                 const response = await axios.post('/store-org-struct', formData, {
@@ -1190,7 +1195,12 @@ export default {
                         });
                     }
                 });  
-        }
+        },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
     },
     mounted() {
         this.loadMFOs();
@@ -1198,6 +1208,14 @@ export default {
         this.getStrategicConcerns();
         this.calculateTotals();
         this.fetchBudgetData();
-    }
+        //Get selected calendar year
+        this.getSelCY();
+    },
+    // watch: {
+    //     selectedYear(newYear) {
+    //         console.log('Selected year Budget: ' + newYear);
+    //         //this.loadData(newYear);
+    //     }
+    // },
 };
 </script>

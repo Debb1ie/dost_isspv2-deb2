@@ -76451,7 +76451,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   props: ["data", "errors", "title"],
   data: function data() {
     return {
-      agn_name: this.$page.props.agency_profile !== null && this.$page.props.agency_profile.agn_name !== null ? this.$page.props.agency_profile.agn_name : '-',
+      agn_name: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_name !== null ? this.$page.props.get_org_chart.agn_name : '-',
       ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
       //modal
       isOpen: false,
@@ -76480,7 +76480,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       searchInput: '',
       sortDir: 'asc',
       MFOsArray: [],
-      fundSourcesArray: []
+      fundSourcesArray: [],
+      //selected calendar year
+      startCY: null,
+      endCY: null
     };
   },
   setup: function setup() {
@@ -76776,16 +76779,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
               //append ISSP ID
               formData.append('ssp_id', _this4.ssp_id);
+              formData.append('ssp_year', _this4.startCY);
               console.log(formData.toString());
               //const response = await axios.post('/store-is-strat', formData);
-              _context2.next = 8;
+              _context2.next = 9;
               return axios__WEBPACK_IMPORTED_MODULE_10__["default"].post('/store-org-struct', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 8:
+            case 9:
               response = _context2.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -76815,10 +76819,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   window.location.reload();
                 });
               }
-              _context2.next = 17;
+              _context2.next = 18;
               break;
-            case 13:
-              _context2.prev = 13;
+            case 14:
+              _context2.prev = 14;
               _context2.t0 = _context2["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -76827,11 +76831,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context2.t0);
-            case 17:
+            case 18:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 13]]);
+        }, _callee2, null, [[0, 14]]);
       }))();
     },
     saveStratConcerns: function saveStratConcerns() {
@@ -77285,6 +77289,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           });
         }
       });
+    },
+    getSelCY: function getSelCY() {
+      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
+      this.startCY = globalState.globalStartCY;
+      this.endCY = globalState.globalEndCY;
     }
   },
   mounted: function mounted() {
@@ -77293,7 +77302,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     this.getStrategicConcerns();
     this.calculateTotals();
     this.fetchBudgetData();
-  }
+    //Get selected calendar year
+    this.getSelCY();
+  } // watch: {
+  //     selectedYear(newYear) {
+  //         console.log('Selected year Budget: ' + newYear);
+  //         //this.loadData(newYear);
+  //     }
+  // },
 });
 
 /***/ }),
