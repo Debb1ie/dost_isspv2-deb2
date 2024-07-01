@@ -12,10 +12,12 @@ use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\LibraryOffices;
+use App\Models\AgencyProfileModel;
 use App\Models\PMFModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ICTEquipmentServices;
 use App\Models\ProjectOvisModel;
+use App\Models\ISPStatusModel;
 
 class IctProjectController extends Controller
 { 
@@ -67,38 +69,53 @@ class IctProjectController extends Controller
         $deliverable = isset($data['ict_deliverables']) && !preg_match('/^\s*•\s*$/', $data['ict_deliverables']) ? $data['ict_deliverables'] : '';
         
         if (auth()->user()->usr_id) {
-            $action = ($data['ict_proj_id'] > 0) ? 'Updated Existing ICT Project Entry: ' : 'Addew New Proposed ICT Project Entry: ';
-            $ict_project = ICTProjectsModel::updateOrCreate(
-                ['prj_id' => $data['ict_proj_id']],
-                [
-                    'prj_agn_id' => auth()->user()->usr_agn_id,
-                    'prj_name' => $data['ict_proj_name'],
-                    'prj_objectives' => $data['ict_objectives'],
-                    'prj_yr_start' => $data['ict_yr_from'],
-                    'prj_yr_end' => $data['ict_yr_to'],
-                    'prj_deliverables' => $deliverable,
-                    'prj_category' => $data['ict_project'],
-                    'prj_lead_agn_id' => 0,
-                    'prj_implmnt_agncy' => '',
-                ]
-            );
-            if($data['ict_proj_id'] == 0){
-                $ict_project->prj_rank = 0;
-                $ict_project->save;
-            }
-            //Update Lead agencies for Cross agency ICT Project
-            if($data['ict_project'] == 3){
-                ICTProjectsModel::where('prj_id', '=', $ict_project->prj_id)
-                ->update(
+            //Check if affiliated agency of the user is existing or not
+            if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                $action = ($data['ict_proj_id'] > 0) ? 'Updated Existing ICT Project Entry: ' : 'Addew New Proposed ICT Project Entry: ';
+                $ict_project = ICTProjectsModel::updateOrCreate(
+                    ['prj_id' => $data['ict_proj_id']],
                     [
-                        'prj_lead_agn_id' => $data['ict_lead_agency'],
-                        'prj_implmnt_agncy' => $data['ict_imp_agencies'],
+                        'prj_agn_id' => auth()->user()->usr_agn_id,
+                        'prj_name' => $data['ict_proj_name'],
+                        'prj_objectives' => $data['ict_objectives'],
+                        'prj_yr_start' => $data['ict_yr_from'],
+                        'prj_yr_end' => $data['ict_yr_to'],
+                        'prj_deliverables' => $deliverable,
+                        'prj_category' => $data['ict_project'],
+                        'prj_lead_agn_id' => 0,
+                        'prj_implmnt_agncy' => '',
                     ]
                 );
-            }
+                if($data['ict_proj_id'] == 0){
+                    $ict_project->prj_rank = 0;
+                    $ict_project->save;
+                }
+                //Update Lead agencies for Cross agency ICT Project
+                if($data['ict_project'] == 3){
+                    ICTProjectsModel::where('prj_id', '=', $ict_project->prj_id)
+                    ->update(
+                        [
+                            'prj_lead_agn_id' => $data['ict_lead_agency'],
+                            'prj_implmnt_agncy' => $data['ict_imp_agencies'],
+                        ]
+                    );
+                }
+                //Save or update status of submission
+                ISPStatusModel::create(
+                    [
+                        'sts_agn_id' => auth()->user()->usr_agn_id,
+                        'sts_time' => date('Y-m-d H:i:s'),
+                        'sts_stage' =>  '1',
+                        'sts_remarks' => '',
+                    ]
+                );
+                //Save Logs
+                $log->save_logs($action. $data['ict_proj_name']);
 
-            //Save Logs
-            $log->save_logs($action. $data['ict_proj_name']);
+                return response()->json(['status' => 'success', 'data' => null]);
+            }else{
+                return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
+            }
         }
     }
 

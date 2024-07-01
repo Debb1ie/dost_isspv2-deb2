@@ -130,9 +130,10 @@
                                 </SecondaryButton>
                                 <PrimaryButton type="button" class="bg-sidebar text-base"
                                     @click="saveUserAccount">
-                                    Update
+                                    Save
                                 </PrimaryButton>
                             </div>
+
                         </div>
                     </form> 
                 </div>
@@ -485,15 +486,26 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'isExisting') {
+                    // Update errors object with validation errors
+                    //this.errors = response.data.errors;
+                    Swal.fire({
+                        icon: 'warning',
+                        title: response.data.errors,
+                    });
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else {
                     // Success case
+                    if (this.frmModal.usr_id == 0) {
+                        // Send invitation email
+                        this.sendInvite();
+                    }
                     Swal.fire({
                         icon: 'success',
                         title: msg,
@@ -512,6 +524,19 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        //Send invite confirmation email
+        async sendInvite() {
+            try {
+                const response = await axios.post('/send-invite-confirmation', {
+                    email: this.frmModal.usr_email,
+                    form: this.frmModal,
+                    url: route('login')
+                });
+                this.message = response.data.message;
+            } catch (error) {
+                this.message = error.response ? error.response.data.message : 'An error occurred';
             }
         },
         //Delete record for User Account

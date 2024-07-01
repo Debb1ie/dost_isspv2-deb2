@@ -33,7 +33,10 @@ class ItemCategoryController extends Controller
             // Conditionally add the unique rule only if id is 0
             if ($request->cat_id == 0) {
                 $rules['cat_name'] .= '|unique:tbl_library_item_category';
+            }else{
+                $rules['cat_name'] .= '|unique:tbl_library_item_category,cat_name,' . $request->cat_id . ',cat_id';
             }
+            
             $validator = Validator::make($request->all(), $rules, $messages);      
     
             if ($validator->fails()) {

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Controllers\Controller;
 use App\Models\LibraryOffices;
+use App\Models\AgencyProfileModel;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -51,7 +52,11 @@ class OfficeController extends Controller
             if ($request->ofc_id == 0) {
                 $rules['ofc_code'] .= '|unique:tbldost_agency_offices';
                 $rules['ofc_name'] .= '|unique:tbldost_agency_offices';
+            }else{
+                $rules['ofc_code'] .= '|unique:tbldost_agency_offices,ofc_code,' . $request->ofc_id . ',ofc_id';
+                $rules['ofc_name'] .= '|unique:tbldost_agency_offices,ofc_name,' . $request->ofc_id . ',ofc_id';
             }
+
             $validator = Validator::make($request->all(), $rules, $messages);   
     
             if ($validator->fails()) {
@@ -60,31 +65,36 @@ class OfficeController extends Controller
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
-                //Save or update agency record
-                $action = ($data['ofc_id'] > 0) ? 'Updated Existing Office Entry: ' : 'Added New Office Entry: ';
-                $middle_initial = empty($data['ofc_head_mi']) ? '' : (Str::endsWith($data['ofc_head_mi'], '.') ? $data['ofc_head_mi'] : $data['ofc_head_mi'].'.');
-                
-                $data['ofc_agency'] = auth()->user()->usr_agn_id;
+                //Check if affiliated agency of the user is existing or not
+                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                    //Save or update agency record
+                    $action = ($data['ofc_id'] > 0) ? 'Updated Existing Office Entry: ' : 'Added New Office Entry: ';
+                    $middle_initial = empty($data['ofc_head_mi']) ? '' : (Str::endsWith($data['ofc_head_mi'], '.') ? $data['ofc_head_mi'] : $data['ofc_head_mi'].'.');
+                    
+                    $data['ofc_agency'] = auth()->user()->usr_agn_id;
 
-                //Save or update agency record
-                LibraryOffices::updateOrCreate(
-                    ['ofc_id' => $data['ofc_id']],
-                    [
-                        'ofc_agn_id' => $data['ofc_agency'],
-                        'ofc_code' => strtoupper($data['ofc_code']),
-                        'ofc_name' =>  $data['ofc_name'],
-                        'ofc_head_fname' => $data['ofc_head_fname'],
-                        'ofc_head_mi' => $middle_initial,
-                        'ofc_head_lname' => $data['ofc_head_lname'],
-                        'ofc_head_sfx' => $data['ofc_head_sfx'],
-                        'ofc_ofc_id' => $data['ofc_parent'],
-                    ]
-                );
+                    //Save or update agency record
+                    LibraryOffices::updateOrCreate(
+                        ['ofc_id' => $data['ofc_id']],
+                        [
+                            'ofc_agn_id' => $data['ofc_agency'],
+                            'ofc_code' => strtoupper($data['ofc_code']),
+                            'ofc_name' =>  $data['ofc_name'],
+                            'ofc_head_fname' => $data['ofc_head_fname'],
+                            'ofc_head_mi' => $middle_initial,
+                            'ofc_head_lname' => $data['ofc_head_lname'],
+                            'ofc_head_sfx' => $data['ofc_head_sfx'],
+                            'ofc_ofc_id' => $data['ofc_parent'],
+                        ]
+                    );
 
-                //Save Logs
-                $log->save_logs($action . $data['ofc_name']);
+                    //Save Logs
+                    $log->save_logs($action . $data['ofc_name']);
 
-                return response()->json(['status' => 'success', 'data' => null]);
+                    return response()->json(['status' => 'success', 'data' => null]);
+                }else{
+                    return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
+                }
             }
         }catch (Exception $e) {
             // Rollback database changes

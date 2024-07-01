@@ -10,24 +10,31 @@ use App\Models\ProposedISModel;
 use App\Models\ICTProjectsModel;
 use App\Models\fundingSourceModel;
 use App\Models\AgencyProfileModel;
+use App\Models\LibraryOffices;
 use App\Models\ISPStatusModel;
+use App\Models\ICTEquipmentServices;
+use App\Models\ResourceRequirementsModel;
 use Illuminate\Http\Request;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function dashboardPage()
     {
-        //return Inertia::render('Dashboard', ['userData' => $userData]); 
-        return Inertia::render('Dashboard');
+        $user = Auth::user();
+        if ($user->usr_firstLogin == 0){
+            return Inertia::render('Auth/UpdatePassword'); 
+        }
+        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
+        return Inertia::render('Dashboard', ['check_status' => $cnt_status]);
     }
 
     public function updateStatus($status, UserLogsController $log){
         //Save or update status of submission
-        ISPStatusModel::updateOrCreate(
-            ['sts_agn_id' => auth()->user()->usr_agn_id],
+        ISPStatusModel::create(
             [
                 'sts_agn_id' => auth()->user()->usr_agn_id,
                 'sts_time' => date('Y-m-d H:i:s'),
@@ -44,22 +51,55 @@ class DashboardController extends Controller
 
     public function getTotalBudgetData()
     {
-        $giaTotal = fundingSourceModel::where('fnd_source', 'GIA')->sum('fnd_amount');
-        $gaaTotal = fundingSourceModel::where('fnd_source', 'GAA')->sum('fnd_amount');
+        //SP302 and 401 ang basis
+        //Display HR Data for System Secretariat / Agency Focal Person and others
+        if(auth()->user()->usr_level == 1){
+            //ICT Equipment Resources - SP302
+            $coAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 1)->sum('dst_cost');
+            $mooeAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 2)->sum('dst_cost');
+            $psAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 3)->sum('dst_cost');
+            //Resource Requirements - SP401
+            $coAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 1)->sum('dst_cost');
+            $mooeAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 2)->sum('dst_cost');
+            $psAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 3)->sum('dst_cost');
+        }else{
+            //ICT Equipment Resources - SP302
+            $coAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 1)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            $mooeAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 2)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            $psAmount1 = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')->where('ict_aclass', 3)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            //Resource Requirements - SP401
+            $coAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 1)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            $mooeAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 2)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+            $psAmount2 = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')->where('res_aclass', 3)->where('ict_agn_id', auth()->user()->usr_agn_id)->sum('dst_cost');
+        }
+        //Total costs per account classification
+        $coAmount = $coAmount1 + $coAmount2;
+        $mooeAmount = $mooeAmount1 + $mooeAmount2;
+        $psAmount = $psAmount1 + $psAmount2;
 
         return response()->json([
-            'gia' => $giaTotal,
-            'gaa' => $gaaTotal,
-            'budgetTotal' => $giaTotal + $gaaTotal,
+            'co' => $coAmount,
+            'mooe' => $mooeAmount,
+            'ps' => $psAmount,
+            'totalAmount' => $coAmount + $mooeAmount + $psAmount,
         ]);
     }
 
     public function fetchHRData()
     {
-        $plantilla = HumanResourceModel::sum('ssp_prmnt_male') + HumanResourceModel::sum('ssp_prmnt_female');
-        $contractOfService = HumanResourceModel::sum('ssp_cos_male') + HumanResourceModel::sum('ssp_cos_female');
-        $nonPermanent = HumanResourceModel::sum('ssp_nprmnt_male') + HumanResourceModel::sum('ssp_nprmnt_female');
-    
+        //Display HR Data for System Secretariat / Agency Focal Person and others
+        if(auth()->user()->usr_level == 1){
+            $plantilla = HumanResourceModel::sum('ssp_prmnt_male') + HumanResourceModel::sum('ssp_prmnt_female');
+            $contractOfService = HumanResourceModel::sum('ssp_cos_male') + HumanResourceModel::sum('ssp_cos_female');
+            $nonPermanent = HumanResourceModel::sum('ssp_nprmnt_male') + HumanResourceModel::sum('ssp_nprmnt_female');
+        }else{
+            $getHRData = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->first();
+            $plantilla = $getHRData->ssp_prmnt_male + $getHRData->ssp_prmnt_female;
+            $contractOfService = $getHRData->ssp_cos_male + $getHRData->ssp_cos_female;
+            $nonPermanent = $getHRData->ssp_nprmnt_male + $getHRData->ssp_nprmnt_female;
+        }
+        
+        //Get total employees
         $totalHR = $plantilla + $contractOfService + $nonPermanent;
     
         $hrData = [
@@ -74,8 +114,14 @@ class DashboardController extends Controller
 
     public function getInfoSystemsData()
     {
-        $forDevelopment = ProposedISModel::where('sys_status', 1)->count();
-        $forEnhancement = ProposedISModel::where('sys_status', 2)->count();
+        //Display IS Data for System Secretariat / Agency Focal Person and others
+        if(auth()->user()->usr_level == 1){
+            $forDevelopment = ProposedISModel::where('sys_status', 1)->count();
+            $forEnhancement = ProposedISModel::where('sys_status', 2)->count();
+        }else{
+            $forDevelopment = ProposedISModel::where('sys_status', 1)->where('sys_agn_id', auth()->user()->usr_agn_id)->count();
+            $forEnhancement = ProposedISModel::where('sys_status', 2)->where('sys_agn_id', auth()->user()->usr_agn_id)->count();
+        }
 
         $totalIS = $forDevelopment + $forEnhancement;
 
@@ -90,14 +136,21 @@ class DashboardController extends Controller
 
     public function getICTProjectsData()
     {
-        $ip = ICTProjectsModel::where('prj_category', 'IP')->count();
-        $gia = ICTProjectsModel::where('prj_category', 'GIA')->count();
-        $ca = ICTProjectsModel::where('prj_category', 'CA')->count();
-
-        $totalICTProjects = $ip + $gia + $ca;
+        //Display ICT Projects Data for System Secretariat / Agency Focal Person and others
+        if(auth()->user()->usr_level == 1){
+            $gaa = ICTProjectsModel::where('prj_category', 1)->count();
+            $gia = ICTProjectsModel::where('prj_category', 2)->count();
+            $ca = ICTProjectsModel::where('prj_category', 3)->count();
+        }else{
+            $gaa = ICTProjectsModel::where('prj_category', 1)->where('prj_agn_id', auth()->user()->usr_agn_id)->count();
+            $gia = ICTProjectsModel::where('prj_category', 2)->where('prj_agn_id', auth()->user()->usr_agn_id)->count();
+            $ca = ICTProjectsModel::where('prj_category', 3)->where('prj_agn_id', auth()->user()->usr_agn_id)->count();
+        } 
+         //Internal Projects = GAA, GIA, Cross Agency / CA
+        $totalICTProjects = $gaa + $gia + $ca;
 
         $ictProjectsData = [
-            'ip' => $ip,
+            'gaa' => $gaa,
             'gia' => $gia,
             'ca' => $ca,
             'totalICTProjects' => $totalICTProjects
@@ -108,8 +161,13 @@ class DashboardController extends Controller
 
     public function getAgencyProfiles()
     {
-        $agencies = AgencyProfileModel::all();
-        return response()->json($agencies);
+        if(auth()->user()->usr_level == 1){
+            $agencies = AgencyProfileModel::all();
+            return response()->json($agencies);
+        }else{
+            $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
+            return response()->json($offices);
+        }
     }
 
     public function firstLoginPage()

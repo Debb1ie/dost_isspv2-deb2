@@ -12,6 +12,9 @@ use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\InviteConfirmation;
+use Illuminate\Support\Facades\Session;
 
 class UserAccountController extends Controller
 {
@@ -67,6 +70,8 @@ class UserAccountController extends Controller
             // Conditionally add the unique rule only if id is 0
             if ($request->usr_id == 0) {
                 $commonRules['usr_email'] .= '|unique:tblusers,email';
+            }else{
+                $commonRules['usr_email'] .= '|unique:tblusers,email,' . $request->usr_id . ',usr_id';
             }
 
             // Additional rules for ict_project == 2
@@ -81,6 +86,16 @@ class UserAccountController extends Controller
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
+
+            //Check if there's already an existing User in a particular agency
+            $existingUser = User::where('usr_agn_id', $request->usr_agency)
+                    ->where('usr_level', $request->usr_level)
+                    ->where('usr_id', '!=', $request->usr_id)
+                    ->first();
+            if($existingUser){
+                return response()->json(['status' => 'isExisting', 'errors' => "There's already an existing User under this Agency. Please try again."]);
+            }
+
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
@@ -88,7 +103,7 @@ class UserAccountController extends Controller
                 $action = ($data['usr_id'] > 0) ? 'Updated Existing User Account: ' : 'Added New User Account: ';
                 $middle_initial = empty($data['usr_mname']) ? '' : (Str::endsWith($data['usr_mname'], '.') ? $data['usr_mname'] : $data['usr_mname'].'.');
                 //Save or update agency record
-                User::updateOrCreate(
+                $user = User::updateOrCreate(
                     ['usr_id' => $data['usr_id']],
                     [
                         'usr_fname' => $data['usr_fname'],
@@ -105,6 +120,17 @@ class UserAccountController extends Controller
                         'usr_active' => 1,
                     ]
                 );
+                // Conditionally set the password only if usr_id is 0
+                if ($data['usr_id'] == 0) {
+                    $systemGeneratedPassword = "Dost@" . rand(1000, 9999);
+                    Session::put('systemGeneratedPassword', $systemGeneratedPassword);
+                    $user->password = bcrypt($systemGeneratedPassword);
+                    $user->save();
+
+                    //Set User is first Login to true
+                    $user->usr_firstLogin = 0;
+                    $user->save();
+                }
                 //Update Agency Profile for ISP Planner or Agency Focal person
                 $agency = new AgencyProfileModel;
                 if($data['usr_level'] == 2){
@@ -161,4 +187,21 @@ class UserAccountController extends Controller
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
+
+    //Send invite notification to the created user
+    public function sendInviteConfirmation(Request $request) {
+        $email = $request->input('email');
+        $form = $request->input('form');
+        $url = $request->input('url');
+        $password = Session::get('systemGeneratedPassword') ?? '';
+        
+        try {
+            Mail::to($email)->send(new InviteConfirmation($form, $password, $url));
+            Session::forget('systemGeneratedPassword');
+
+            return response()->json(['message' => 'Invite confirmation sent successfully'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Failed to send invite confirmation: ' . $e->getMessage()], 500);
+        }
+    } 
 }
