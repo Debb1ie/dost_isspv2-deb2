@@ -55,7 +55,7 @@
                             </div>
                             <div class="my-3 w-full relative">
                                 <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_no" readonly />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full text-sm brk-word" v-model="frmAgency.agn_cntct_no" readonly />
                             </div>
                         </div>
                     </div>
@@ -178,7 +178,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveAgencyProfile">
                         Save
                     </button>
@@ -341,8 +341,12 @@ export default {
                 this.errors[field] = ['This field is required.'];
             }
         },
-        error_msg() {
-            this.errors.file_org_chart = ['This field is required.'];
+        error_msg(value) {
+            if(value == true){
+                this.errors.file_org_chart = ['This field is required.'];
+            }else{
+                this.errors.file_org_chart = [''];
+            }
         },
         clearErrorChart(){
             if (this.file_oc instanceof File && this.file_oc.type.startsWith('image/')) {

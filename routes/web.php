@@ -61,6 +61,7 @@ Route::middleware([
         Route::resource('/agency-profile', AgencyProfileController::class);
         Route::get('/get-agencies', [AgencyProfileController::class, 'getAgencies']);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
+        Route::get('/get-vision-mission', [AgencyProfileController::class, 'getVisionMission']);
         Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
         Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
 
@@ -92,7 +93,7 @@ Route::middleware([
         Route::delete('/del-is_strat/{id}/{type}', [IsStrategyController::class, 'deleteISStrat']);
         
         //Manage ICT Project
-        Route::get('/get-ict-projects', [IctProjectController::class, 'getICTProjects']);
+        Route::get('/get-ict-projects/{start}/{end}', [IctProjectController::class, 'getICTProjects']);
         Route::get('/get-resource-reqs', [IctProjectController::class, 'getResourceReqsList']);
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
@@ -126,8 +127,8 @@ Route::middleware([
         
         //Office Productivity, Continuing Costs
         Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
-        Route::get('/get-resource-req/{id}', [ResourceRequirementsController::class, 'getResourceRequirements']);
-        Route::get('/get-res-req-total/{id}', [ResourceRequirementsController::class, 'getResourceTotal']);
+        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}', [ResourceRequirementsController::class, 'getResourceRequirements']);
+        Route::get('/get-res-req-total/{id}/{search?}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
        

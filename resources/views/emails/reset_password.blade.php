@@ -65,6 +65,7 @@
 
         h2 {
             color: #1b7090;
+            font-weight: 800;
         }
 
         .message {
@@ -82,17 +83,9 @@
             line-height: 10px;
             padding: 0 50px;
         }
-        .button {
-            background-color: #1b7090;
-            border: none;
-            color: white;
-            padding: 10px 50px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 14px;
-            border-radius: 8px;
-            cursor: pointer;
+        
+        a {
+            cursor: default; /* Set default cursor */
         }
     </style>
 </head>

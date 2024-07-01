@@ -5,7 +5,7 @@
         <div class="drop-zone rounded-lg"
             @dragover.prevent="handleDragOver" @drop="handleDrop">
             <center><div v-if="imageUrl" class="image-preview"> 
-                <span class="delete-icon" @click="deleteImage" color="red">&#10006;</span>
+                <!-- <span class="delete-icon" @click="deleteImage" color="red">&#10006;</span> -->
                 <img :src="imageUrl" alt="Uploaded Image" />
                 <span class="ml-2 text-gray-700">{{ fileName }}</span>
                 <hr class="mt-5 img-hr">
@@ -84,14 +84,15 @@ export default {
             if (!file) return;
 
             if (!['image/jpeg', 'image/png'].includes(file.type)) {
-                this.errorMessage = 'Please upload a valid image format (JPG|JPEG|PNG).';
+                this.errorMessage = 'Please upload a file in JPEG and PNG format only.';
                 this.fileName = "";
                 return;
             }
 
             if (file.size > 10 * 1024 * 1024) {
-                this.errorMessage = 'Image size exceeds 10 MB limit.';
+                this.errorMessage = 'The file you are trying to upload is too large. Please ensure it is 10MB or less.';
                 this.fileName = "";
+                this.$emit('error-message', false);
                 return;
             }
 
@@ -114,7 +115,7 @@ export default {
             this.imageUrl = null;
             this.fileName = "";
             this.$refs.fileInput.value = '';
-            this.$emit('error-message');
+            this.$emit('error-message', true);
             //this.errorMessage = 'This field is required.';
             this.$emit('file-selected', '', this.modelName);
         },

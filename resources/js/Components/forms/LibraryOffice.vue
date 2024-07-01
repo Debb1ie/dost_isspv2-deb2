@@ -84,15 +84,15 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveOffice">
                                 Save
                             </PrimaryButton>
@@ -158,7 +158,7 @@
                         <td class="border px-4 py-2">
                              {{ row.ofc_code }}
                         </td>
-                        <td class="border px-4 py-2">
+                        <td class="border px-4 py-2 truncate-text">
                             {{ row.ofc_name }}
                         </td>
                         <td class="border px-4 py-2">
@@ -327,8 +327,9 @@ export default {
                     }
                 });
                 if (response.data.status === 'validation') {
-                    // Update errors object with validation errors
+                    // Update errors object with validation errrs
                     this.errors = response.data.errors;
+                    console.log(this.errors);
                 }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({

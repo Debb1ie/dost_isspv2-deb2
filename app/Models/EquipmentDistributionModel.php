@@ -9,7 +9,7 @@ class EquipmentDistributionModel extends Model
 {
     use HasFactory;
     protected $table = 'tblict_equipment_distributions';
-    protected $primaryKey = 'dst_ict_id';
+    // protected $primaryKey = 'dst_res_id';
     protected $fillable = [
         'dst_ict_id',
         'dst_res_id',

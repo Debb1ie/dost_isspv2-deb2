@@ -25,7 +25,7 @@ class ICTItemController extends Controller
         try{
             $messages = [
                 'required' => 'This field is required.',
-                'itm_name.unique' => 'ICT Item Name already exists.',
+                'itm_name.unique' => 'Item Name already exists.',
             ];
             $rules = [
                 'itm_category' => 'required',
@@ -37,6 +37,8 @@ class ICTItemController extends Controller
             // Conditionally add the unique rule only if id is 0
             if ($request->itm_id == 0) {
                 $rules['itm_name'] .= '|unique:tblobject_items';
+            }else{
+                $rules['itm_name'] .= '|unique:tblobject_items,itm_name,' . $request->itm_id . ',itm_id';
             }
             $validator = Validator::make($request->all(), $rules, $messages);  
     

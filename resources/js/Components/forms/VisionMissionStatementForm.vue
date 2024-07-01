@@ -14,14 +14,14 @@
                 </p>
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Legal Basis
-                        &nbsp;<span class="text-red-500">*</span></span>
+                        &nbsp;</span>
                     <TextAreaInput id="agn_legal_basis" type="text" rows="4" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
                         required v-model="form.agn_legal_basis"  @input="clearError('agn_legal_basis')"/>
                         <p v-if="errors.agn_legal_basis" class="text-red-500 text-sm text-error">{{ errors.agn_legal_basis[0] }}</p>
                 </div>
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Functions
-                        &nbsp;<span class="text-red-500">*</span></span>
+                        &nbsp;</span>
                     <TextAreaInput id="agn_functions" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
                         required v-model="form.agn_functions"  @input="clearError('agn_functions')"/>
                         <p v-if="errors.agn_functions" class="text-red-500 text-sm text-error">{{ errors.agn_functions[0] }}</p>
@@ -39,7 +39,7 @@
                 </p>
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Vision Statement
-                        &nbsp;<span class="text-red-500">*</span></span>
+                        &nbsp;</span>
                     <TextAreaInput id="agn_vision" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
                         required v-model="form.agn_vision"  @input="clearError('agn_vision')"/>
                         <p v-if="errors.agn_vision" class="text-red-500 text-sm text-error">{{ errors.agn_vision[0] }}</p>
@@ -57,7 +57,7 @@
                 </p>
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Mission Statement
-                        &nbsp;<span class="text-red-500">*</span></span>
+                        &nbsp;</span>
                     <TextAreaInput id="agn_mission" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
                         required v-model="form.agn_mission" @input="clearError('agn_mission')"/>
                         <p v-if="errors.agn_mission" class="text-red-500 text-sm text-error">{{ errors.agn_mission[0] }}</p>
@@ -82,7 +82,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveVisionMission">
                         Save
                     </button>
@@ -113,12 +113,7 @@ export default {
 
     data() {
         return {
-            form: {
-                agn_legal_basis: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mndt_legal !== null ? this.$page.props.agency_profile2.agn_mndt_legal : '',
-                agn_functions: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mndt_func !== null ? this.$page.props.agency_profile2.agn_mndt_func : '',
-                agn_mission: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_vision !== null ? this.$page.props.agency_profile2.agn_vision : '',
-                agn_vision: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_mission !== null ? this.$page.props.agency_profile2.agn_mission : '',
-            },
+            form: this.initializeForm(),
             file_fic: null,
             file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
             errors: {},
@@ -172,7 +167,7 @@ export default {
                         title: 'Mandate saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        this.getVisionMission();
                     });
                 }
             } catch (error) {
@@ -195,8 +190,12 @@ export default {
                 this.errors[field] = ['This field is required.'];
             }
         },
-        error_msg() {
-            this.errors.file_func_chart = ['This field is required.'];
+        error_msg(value) {
+            if(value == true){
+                this.errors.file_org_chart = ['This field is required.'];
+            }else{
+                this.errors.file_org_chart = [''];
+            }
         },
         clearErrorChart(){
             if (this.file_fic instanceof File && this.file_fic.type.startsWith('image/')) {
@@ -210,9 +209,34 @@ export default {
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file.deleteImage();
+        },
+
+        async getVisionMission() {
+            try {
+                const response = await axios.get('/get-vision-mission');
+                this.$page.props.agency_profile2 = response.data;
+                this.updateForm(); // Update the form with the fetched data
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        initializeForm() {
+            // Initialize form with default values or with values from agency_profile2
+            return {
+                agn_legal_basis: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_legal ? this.$page.props.agency_profile2.agn_mndt_legal : '',
+                agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
+                agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
+                agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : '',
+            };
+        },
+        updateForm() {
+            // Update form and file_func_chart with the new data
+            this.form = this.initializeForm();
+            this.file_func_chart = this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_func_chart ? this.$page.props.agency_profile2.agn_func_chart : '';
         }
     },
     mounted() {
+        this.getVisionMission();
         // If there's an initial value, set it to the file property
         if (this.file_func_chart) {
             this.file_fic = this.file_func_chart;

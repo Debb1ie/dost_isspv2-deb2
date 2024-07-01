@@ -30,24 +30,43 @@ const toggleVisibility = (type) => {
 };
 
 const submit = () => {
-    form.put(route('user-password.update'), {
-        onSuccess: (response) => {
-            Swal.fire({
-                title: 'Password has been successfully updated.',
-                icon: 'success',
-                confirmButtonText: 'OK'
-            });
-        },
-        onError: (error) => {
-            Swal.fire({
-                title: 'Error!',
-                text: 'Incorrect current password.',
-                icon: 'error',
-                confirmButtonText: 'OK'
-            });
-            console.error('Password update failed:', error);
-        },
-    });
+    if((form.password && form.password_confirmation) && (form.password == form.password_confirmation)) {
+        form.put(route('user-password.update'), {
+            onSuccess: (response) => {
+                Swal.fire({
+                    title: 'Password has been successfully updated.',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                });
+            },
+            onError: (error) => {
+                // Swal.fire({
+                //     title: 'Error!',
+                //     text: 'Incorrect current password.',
+                //     icon: 'error',
+                //     confirmButtonText: 'OK'
+                // });
+                document.getElementById('error_cur_pwd').innerText = error;
+                console.error('Password update failed:', error);
+            },
+        });
+    }else{
+        check_val('password');
+        check_val('password_confirmation');
+    } 
+};
+
+const check_val = (field) => {
+    const err = (field == 'password') ? "error_pwd1" : "error_pwd2";
+    if(!form[field]){
+        document.getElementById(err).innerText = "This field is required.";
+    }else{
+        if(field == 'password_confirmation' && form[field] != form.password){
+            document.getElementById(err).innerText = "The Password Confirmation does not match.";
+        }else{
+            document.getElementById(err).innerText = "";
+        }
+    }
 };
 </script>
 
@@ -69,7 +88,8 @@ const submit = () => {
                         <img src="/storage/assets/bagong_pilipinas.png" style="width: 43px;height: 42px" alt="Logo">
                     </div>
                 </div>
-                <div class="mt-10"></div>
+                <div class="mt-14"></div>
+                <p class="sys_title">ISSP Integrated System</p>
                 <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
                     <form @submit.prevent="submit">
                         <div class="text-2xl font-bold text-center">
@@ -91,6 +111,7 @@ const submit = () => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
+
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
                                 <span @click="toggleVisibility('currentPassword')" class="absolute inset-y-0 right-0 flex items-center pr-4">
@@ -98,8 +119,7 @@ const submit = () => {
                                     <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
                                 </span>
                             </div>
-                            <p id="error_pwd" class="mt-1 text-red-500 text-sm text-error"></p>
-                            <InputError class="mt-2" :message="form.errors.password" />
+                            <p id="error_cur_pwd" class="mt-1 text-red-500 text-sm text-error"></p>
                         </div>
                         <div class="mt-6 ml-2 relative">
                             <InputLabel for="password" class="font-bold lbl_login" value="New Password" />
@@ -122,8 +142,7 @@ const submit = () => {
                                     <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
                                 </span>
                             </div>
-                            <p id="error_pwd" class="mt-1 text-red-500 text-sm text-error"></p>
-                            <InputError class="mt-2" :message="form.errors.password" />
+                            <p id="error_pwd1" class="mt-1 text-red-500 text-sm text-error"></p>
                         </div>
                         <div class="mt-6 ml-2 relative">
                             <InputLabel for="password_confirmation" class="font-bold lbl_login" value="Confirm Password" />
@@ -147,12 +166,11 @@ const submit = () => {
                                     <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
                                 </span>
                             </div>
-                            <p id="error_pwd" class="mt-1 text-red-500 text-sm text-error"></p>
-                            <InputError class="mt-2" :message="form.errors.password" />
+                            <p id="error_pwd2" class="mt-1 text-red-500 text-sm text-error"></p>
                         </div>
                         <div class="flex mt-10 text-center">
                             <button
-                                class="w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center"
+                                class="w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center"
                                 :class="{ 'opacity-25': form.processing }"
                                 :disabled="form.processing"
                             >

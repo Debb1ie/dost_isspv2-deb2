@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 use App\Http\Controllers\UserLogsController;
 
@@ -25,7 +26,7 @@ class IctProjectController extends Controller
     {
         $messages = [
             'required' => 'This field is required.',
-            'ict_proj_name.unique' => 'Name of Database Required already exists.',
+            'ict_proj_name.unique' => 'Name / Title of ICT Project already exists.',
             'ict_yr_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
             'ict_yr_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
         ];
@@ -45,8 +46,8 @@ class IctProjectController extends Controller
                 }
             ],
         ];
-         //Check validation for Existing record
-         if ($request->ict_proj_id == 0) {
+        //Check validation for Existing record
+        if ($request->ict_proj_id == 0) {
             $commonRules['ict_proj_name'] .= '|unique:tblict_projects,prj_name';
         }
         // Additional rules for ict_project == Cross Agency
@@ -119,11 +120,22 @@ class IctProjectController extends Controller
     }
 
     //Get List of ICT Projects
-    public function getICTProjects()
+    public function getICTProjects($start, $end)
     {
         try {
-            $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC')->get();
+            $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
+
+
+            if($start > 0 && $end > 0){
+                // Query to select rows where year_column is between min and max years
+                $query = $query->where('prj_yr_start', '>=', $start)
+                ->where('prj_yr_end', '<=', $end);
+            }
+
+            $query =  $query->get();
+
             return $query;
+
         } catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();
@@ -171,7 +183,7 @@ class IctProjectController extends Controller
     //Resource Requirements Functions...
 
     //Save Resource Requirements
-    public function storeResourceReq(Request $request){
+    public function storeResourceReq(Request $request, UserLogsController $log){
         $messages = [
             'required' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
@@ -198,9 +210,31 @@ class IctProjectController extends Controller
             }
         });
 
+        //validate if entry is exsiting already
+        $check_if_existing = ICTEquipmentServices::where('ict_prj_id', $request->rr_proj_id)
+        ->where('ict_itm_id',$request->rr_ict_item)
+        ->where('ict_aclass',$request->rr_allot_class)
+        ->where('ict_category',$request->rr_proj_cat)
+        ->where('ict_ofc_id',$request->rr_office)
+        ->where('ict_agn_id',auth()->user()->usr_agn_id);
+        
+        if($request->rr_id > 0){
+            $check_if_existing =  $check_if_existing->where('ict_id', '!=', $request->rr_id);
+        }
+        
+        $check_if_existing =  $check_if_existing->exists();
+        
+        if($check_if_existing){
+            
+            $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
+
+       
 
         $post = ICTEquipmentServices::updateOrCreate(
             ['ict_id' => $request->rr_id],
@@ -216,9 +250,14 @@ class IctProjectController extends Controller
         );
         // Find the record by its ID
         if($request->rr_id > 0){
-            $unit = EquipmentDistributionModel::find($request->rr_id);
+            $unit = EquipmentDistributionModel::where('dst_ict_id',$request->rr_id);
             $unit->delete();
+
+            $log->save_logs('Updated ICT Project Resource Requirements Record with ID number: ' . $request->rr_id);
+        }else{
+            $log->save_logs('Added new ICT Project Resource Requirements entry');
         }
+
         $lastInsertedId = $post->ict_id;
         $units = $request->units;
         foreach($units as $row){
@@ -275,16 +314,17 @@ class IctProjectController extends Controller
 
     //Get project resources
     public function getProjectResources(int $id){
-        $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_name as office')
+        $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_code as office')
         ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
         ->where('ict_prj_id', $id)
+        ->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->orderBy('ict_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
-        ->orderBy('ofc_name', 'asc')
+        ->orderBy('ofc_code', 'asc')
         ->get();
 
         $nestedArray = [];
@@ -382,6 +422,7 @@ class IctProjectController extends Controller
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 1)
+        ->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
@@ -400,6 +441,7 @@ class IctProjectController extends Controller
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 2)
+        ->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
@@ -417,6 +459,7 @@ class IctProjectController extends Controller
         $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
+        ->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
@@ -462,7 +505,7 @@ class IctProjectController extends Controller
     }
 
     //Delete resource requirement
-    public function destroyResourceReq(int $id){
+    public function destroyResourceReq(int $id, UserLogsController $log){
         try {
 
             $resource = ICTEquipmentServices::where('ict_id', $id);
@@ -471,6 +514,8 @@ class IctProjectController extends Controller
             $units = EquipmentDistributionModel::where('dst_ict_id', $id);
             $units->delete();
             
+            $log->save_logs('Deleted an ICT Project Resource Requirements entry');
+
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
@@ -480,7 +525,7 @@ class IctProjectController extends Controller
     //Performance Measurement Functions...
 
     //Save PMF
-    public function storePMF(Request $request){
+    public function storePMF(Request $request, UserLogsController $log){
 
         $messages = [
             'required' => 'This field is required.',
@@ -516,6 +561,10 @@ class IctProjectController extends Controller
         if($request->pmf_id > 0){
             $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovis->delete();
+
+            $log->save_logs('Updated Performance Measurement Framework Record with ID number: ' . $request->pmf_id);
+        }else{
+            $log->save_logs('Added new Performance Measurement Framework entry');
         }
 
         $lastInsertedId = $post->msm_id;
@@ -528,6 +577,7 @@ class IctProjectController extends Controller
             $ovis->ovi_target = $row['pmf_targets'];
             $ovis->save();
         }
+        
 
     }
 
@@ -572,7 +622,7 @@ class IctProjectController extends Controller
     }
 
     //Delete pmf
-    public function destroyPMF(int $id){
+    public function destroyPMF(int $id, UserLogsController $log){
         try {
 
             $pmf = PMFModel::where('msm_id', $id);
@@ -580,6 +630,8 @@ class IctProjectController extends Controller
 
             $ovis = ProjectOvisModel::where('ovi_msm_id', $id);
             $ovis->delete();
+
+            $log->save_logs('Deleted a Performance Measurement Framework entry');
             
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {

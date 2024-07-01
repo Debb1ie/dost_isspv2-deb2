@@ -24,7 +24,7 @@ class FundingSourceController extends Controller
         try{
             $messages = [
                 'required' => 'This field is required.',
-                'fnd_code.unique' => 'Funding Source Code / Alias already exists.',
+                'fnd_code.unique' => 'Funding Source Code already exists.',
                 'fnd_name.unique' => 'Funding Source Name already exists.',
             ];
             $rules = [
@@ -36,7 +36,11 @@ class FundingSourceController extends Controller
             if ($request->fnd_id == 0) {
                 $rules['fnd_code'] .= '|unique:tbl_library_funding_source';
                 $rules['fnd_name'] .= '|unique:tbl_library_funding_source';
+            }else{
+                $rules['fnd_code'] .= '|unique:tbl_library_funding_source,fnd_code,' . $request->fnd_id . ',fnd_id';
+                $rules['fnd_name'] .= '|unique:tbl_library_funding_source,fnd_name,' . $request->fnd_id . ',fnd_id';
             }
+            
             $validator = Validator::make($request->all(), $rules, $messages);    
     
             if ($validator->fails()) {

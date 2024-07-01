@@ -38,6 +38,7 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
                                     v-model="frmModal.usr_mname" placeholder="M.I."/>
                                 </div>
+                                <p v-if="errors.usr_mname" class="text-red-500 text-sm text-error">{{ errors.usr_mname[0] }}</p>
                             </div>
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6">
@@ -57,10 +58,11 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                     v-model="frmModal.usr_sfx" placeholder="Suffix"/>
                                 </div>
+                                <p v-if="errors.usr_sfx" class="text-red-500 text-sm text-error">{{ errors.usr_sfx[0] }}</p>
                             </div>
                         </div>
                         <div class="flex justify-between mt-5 mx-5">
-                            <div class="w-full md:w-3\/6">
+                            <div class="w-full md:w-3\/6 mt-5">
                                 <span class="flex flex-row label-text">Email Address</span>
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="usr_email" type="text"
@@ -70,13 +72,12 @@
                                 <p v-if="errors.usr_email" class="text-red-500 text-sm text-error">{{ errors.usr_email[0] }}</p>
                             </div>
                             <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6"></div>
-                        </div>
-                        <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Contact Details</span>
-                            <TextAreaInput id="ict_objectives" rows="3" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
-                                required v-model="frmModal.usr_contact" @input="clearError('usr_contact')"/>
-                                <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
+                            <div class="w-full md:w-3\/6 mt-5">
+                                <span class="flex flex-row label-text">Contact Details</span>
+                                <TextAreaInput id="usr_contact" type="text" class="my-1 block w-full border-1 border-gray-400 rounded-md bxs-none" rows="1"
+                                    required v-model="frmModal.usr_contact" @input="clearError('usr_contact')" placeholder="Mobile No., Landline No., etc."/>
+                                    <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
+                            </div>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Position</span>
@@ -118,17 +119,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                     @click="saveUserAccount">
                                     Invite
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                     @click="saveUserAccount">
                                     Save
                                 </PrimaryButton>
@@ -199,7 +200,7 @@
                         <td class="border px-4 py-2">
                              {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
                         </td>
-                        <td class="border px-4 py-2">
+                        <td class="border px-4 py-2 truncate-text">
                             <template v-if="row.agn_name">
                                 {{ row.agn_name }} ({{ row.agn_code }})<br>
                             </template>
@@ -354,7 +355,7 @@ export default {
             } else {
                 if(field == 'usr_office'){
                     //alert(this.frmModal.usr_level);
-                    if(this.frmModal.usr_level == 4){
+                    if(this.frmModal.usr_level === 4){
                         // If the field is empty, show the error message again
                         this.errors[field] = ['This field is required.'];
                     }else{
@@ -486,14 +487,21 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'isExisting') {
+                    // Update errors object with validation errors
+                    //this.errors = response.data.errors;
+                    Swal.fire({
+                        icon: 'warning',
+                        title: response.data.errors,
+                    });
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else {
                     // Success case
                     if (this.frmModal.usr_id == 0) {
                         // Send invitation email
