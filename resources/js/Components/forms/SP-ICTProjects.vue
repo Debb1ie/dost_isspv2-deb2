@@ -1952,7 +1952,7 @@ export default {
                         text: response.data.error,
                     });
                 } else {
-                    const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements successfully saved.';
+                    const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements added successfully.';
                     // Success case
                     Swal.fire({
                         icon: 'success',
