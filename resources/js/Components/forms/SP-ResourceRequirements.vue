@@ -29,8 +29,8 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <!-- <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" /> -->
-                        <!-- <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/> -->
+                        <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
                         <button type="button" @click="openModal(true)"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
@@ -62,70 +62,22 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-if="res_years > 0">
-                                <td></td>
-                            </tr>
-                            <tr v-else>
-                                <td :colspan="res_years + 3"
-                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    No data to display.
-                                </td>
-                            </tr>
-
-                            <!-- Display Office Productivity -->
-                            <template v-if="rr_category == 1" v-for="(subCategories, category) in resources"
-                                :key="category">
-                                <!-- Row for Category -->
-                                <tr>
-                                    <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category
-                                        }}</td>
-                                </tr>
-                                <!-- Rows for Sub-Category-->
-                                <template v-for="(items, subCategory) in subCategories" :key="subCategory">
-                                    <tr>
-                                        <td :colspan="res_years + 3"
-                                            class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                            {{ subCategory }}</td>
-                                    </tr>
-                                    <!-- Rows for Items -->
-                                    <template v-for="(offices, item) in items" :key="item">
-                                        <template v-for="(row, index) in offices">
-                                            <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer"
-                                                @click="editResReq(row.res_id)">
-                                                <td
-                                                    class="py-3 px-5 font-bold text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    <span v-if="index == 0">
-                                                        <ul class="list-disc pl-16">
-                                                            <li>{{ row.item }}</li>
-                                                        </ul>
-                                                    </span>
-                                                </td>
-                                                <td
-                                                    class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    {{ row.office }}</td>
-                                                <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
-                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    {{ unit.value }}
-                                                </td>
-
-                                            </tr>
-                                        </template>
-                                    </template>
-                                </template>
-                            </template>
-                            <!-- Display Continuing Costs -->
-                            <template v-if="rr_category == 2" v-for="(categories, main) in resources" :key="main">
-                                <!-- Row for Main -->
+                            <template v-if="resources.length == 0">
                                 <tr>
                                     <td :colspan="res_years + 3"
-                                        class="py-1 px-5 text-left align-text-top font-bold underline underline-offset-4 uppercase">
-                                        {{ main }}</td>
+                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        No data to display.
+                                    </td>
                                 </tr>
-                                <template v-for="(subCategories, category) in categories" :key="category">
+                            </template>
+                            <template v-else>
+                                <!-- Display Office Productivity -->
+                                <template v-if="rr_category == 1" v-for="(subCategories, category) in resources"
+                                    :key="category">
                                     <!-- Row for Category -->
                                     <tr>
-                                        <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{
-                                            category }}</td>
+                                        <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{ category
+                                            }}</td>
                                     </tr>
                                     <!-- Rows for Sub-Category-->
                                     <template v-for="(items, subCategory) in subCategories" :key="subCategory">
@@ -160,42 +112,90 @@
                                         </template>
                                     </template>
                                 </template>
-                            </template>
-                            <!-- Display CO total     -->
-                            <template v-if="coTotal > 0">
-                                <tr class="bg-sky-100">
-                                    <td colspan="2"
-                                        class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
-                                        Total CO</td>
-                                    <td v-for="(row, index) in res_co_total" :key="index"
-                                        class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                    </td>
-                                </tr>
-                            </template>
-                            <!-- Display MOOE total     -->
-                            <template v-if="mooeTotal > 0">
-                                <tr class="bg-sky-100">
-                                    <td colspan="2"
-                                        class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
-                                        Total MOOE</td>
-                                    <td v-for="(row, index) in res_mooe_total" :key="index"
-                                        class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                    </td>
-                                </tr>
-                            </template>
-                            <!-- Display grand total     -->
-                            <template v-if="res_grand_total.length > 0">
-                                <tr class="bg-sky-100">
-                                    <td colspan="2"
-                                        class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
-                                        Total</td>
-                                    <td v-for="(row, index) in res_grand_total" :key="index"
-                                        class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                        {{ row.total === "0.00" ? '-' : formatCurrency(row.total) }}
-                                    </td>
-                                </tr>
+                                <!-- Display Continuing Costs -->
+                                <template v-if="rr_category == 2" v-for="(categories, main) in resources" :key="main">
+                                    <!-- Row for Main -->
+                                    <tr>
+                                        <td :colspan="res_years + 3"
+                                            class="py-1 px-5 text-left align-text-top font-bold underline underline-offset-4 uppercase">
+                                            {{ main }}</td>
+                                    </tr>
+                                    <template v-for="(subCategories, category) in categories" :key="category">
+                                        <!-- Row for Category -->
+                                        <tr>
+                                            <td :colspan="res_years + 3" class="py-1 px-5 text-left align-text-top">{{
+                                                category }}</td>
+                                        </tr>
+                                        <!-- Rows for Sub-Category-->
+                                        <template v-for="(items, subCategory) in subCategories" :key="subCategory">
+                                            <tr>
+                                                <td :colspan="res_years + 3"
+                                                    class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    {{ subCategory }}</td>
+                                            </tr>
+                                            <!-- Rows for Items -->
+                                            <template v-for="(offices, item) in items" :key="item">
+                                                <template v-for="(row, index) in offices">
+                                                    <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer"
+                                                        @click="editResReq(row.res_id)">
+                                                        <td
+                                                            class="py-3 px-5 font-bold text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            <span v-if="index == 0">
+                                                                <ul class="list-disc pl-16">
+                                                                    <li>{{ row.item }}</li>
+                                                                </ul>
+                                                            </span>
+                                                        </td>
+                                                        <td
+                                                            class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ row.office }}</td>
+                                                        <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
+                                                            class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ unit.value }}
+                                                        </td>
+
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </template>
+                                    </template>
+                                </template>
+                                <!-- Display CO total     -->
+                                <template v-if="coTotal > 0">
+                                    <tr class="bg-sky-100">
+                                        <td colspan="2"
+                                            class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
+                                            Total CO</td>
+                                        <td v-for="(row, index) in res_co_total" :key="index"
+                                            class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                        </td>
+                                    </tr>
+                                </template>
+                                <!-- Display MOOE total     -->
+                                <template v-if="mooeTotal > 0">
+                                    <tr class="bg-sky-100">
+                                        <td colspan="2"
+                                            class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
+                                            Total MOOE</td>
+                                        <td v-for="(row, index) in res_mooe_total" :key="index"
+                                            class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                        </td>
+                                    </tr>
+                                </template>
+                                <!-- Display grand total     -->
+                                <template v-if="grandTotal > 0">
+                                    <tr class="bg-sky-100">
+                                        <td colspan="2"
+                                            class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
+                                            Total</td>
+                                        <td v-for="(row, index) in res_grand_total" :key="index"
+                                            class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                            {{ row.total === "0.00" ? '-' : formatCurrency(row.total) }}
+                                        </td>
+                                    </tr>
+                                </template>
                             </template>
                         </tbody>
 
@@ -302,7 +302,7 @@
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
-                                placeholder="Select ICT Item">
+                                >
                             </v-select>
                             <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{
                                 errors.rr_ict_item[0] }}</p>
@@ -313,7 +313,7 @@
                             <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
-                                placeholder="Select Allotment Class">
+                                >
                             </v-select>
 
                             <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{
@@ -328,7 +328,7 @@
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
-                                placeholder="Select Office"></v-select>
+                                ></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
                         </div>
@@ -382,7 +382,7 @@
                                     </div>
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
-                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm')"
+                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -419,19 +419,34 @@
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
                         <!-- save and update button -->
-                        <div class="mt-8 flex flex-row justify-end">
-                            <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal()">Cancel</SecondaryButton> 
+                        <div class="footer flex justify-between items-center px-4 py-2">
+                            <div class="footer-start">
+                                <p v-if="errors.ict_exist" class="text-red-500 text-sm text-error">{{
+                                errors.ict_exist[0] }}
+                            </p>
                             </div>
-                            <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="delResReq()">
-                                    Delete
-                                </SecondaryButton>
+                            <!-- style="margin-right:0 !important" -->
+                            <div class="footer-end">
+                                <div class="mt-8  flex flex-row justify-end">
+                                    <div v-show="!editMode">
+                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel
+                                        </SecondaryButton>
+                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
+                                            @click="saveResourceRequirements" v-show="!editMode">
+                                            Save
+                                        </PrimaryButton>
+                                    </div>
+                                    <div class="flex flex-row gap-1" v-show="editMode">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                            Delete
+                                        </SecondaryButton>
+                                        <PrimaryButton type="button" class="bg-sidebar text-base"
+                                            @click="saveResourceRequirements">
+                                            Update
+                                        </PrimaryButton>
+                                    </div>
+                                </div>    
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                                @click="saveResourceRequirements">
-                                Save
-                            </PrimaryButton>
                         </div>
                     </form>
                 </div>
@@ -463,7 +478,7 @@
                             <v-select :options="classificationOptions" v-model="frmResReq.rr_classification"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_classif" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')"
-                                placeholder="Select Classification">
+                                >
                             </v-select>
                             <p v-if="errors.rr_classif" class="text-red-500 text-sm text-error">{{ errors.rr_classif[0]
                                 }}</p>
@@ -474,7 +489,7 @@
                             <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ongoing_proj" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')"
-                                placeholder="Select Ongoing ICT Project">
+                                >
                             </v-select>
                             <p v-if="errors.rr_ongoing_proj" class="text-red-500 text-sm text-error">{{
                                 errors.rr_ongoing_proj[0] }}</p>
@@ -485,7 +500,7 @@
                             <v-select :options="infoSysOptions" v-model="frmResReq.rr_system"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_system" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_system')"
-                                placeholder="Select Operational Information System">
+                                >
                             </v-select>
                             <p v-if="errors.rr_system" class="text-red-500 text-sm text-error">{{ errors.rr_system[0] }}
                             </p>
@@ -496,7 +511,7 @@
                             <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_database" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_database')"
-                                placeholder="Select Operation Database">
+                                >
                             </v-select>
                             <p v-if="errors.rr_database" class="text-red-500 text-sm text-error">{{
                                 errors.rr_database[0] }}</p>
@@ -507,7 +522,7 @@
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
-                                placeholder="Select ICT Item">
+                                >
                             </v-select>
                             <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{
                                 errors.rr_ict_item[0] }}</p>
@@ -518,7 +533,7 @@
                             <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
-                                placeholder="Select Allotment Class">
+                                >
                             </v-select>
                             <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{
                                 errors.rr_allot_class[0]
@@ -532,7 +547,7 @@
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
-                                placeholder="Select Office"></v-select>
+                                ></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
                         </div>
@@ -586,7 +601,7 @@
                                     </div>
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
-                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm')"
+                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -616,32 +631,45 @@
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="removeRowUnit(index)" />
                                         </div>
+                                    </div>
                                 </div>
                             </div>
+                            <div class="mb-6"></div>
                         </div>
-                        <div class="mb-6"></div>
-                    </div>
-                    <div class="border-b border-gray-400 mt-8"></div>
-                    <!-- save and update button -->
-                    <div class="mt-8 flex flex-row justify-end">
-                        <div v-show="!editMode">
-                            <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal()">Cancel</SecondaryButton>
+                        <div class="border-b border-gray-400 mt-8"></div>
+                        <!-- save and update button -->
+                        <div class="footer flex justify-between items-center px-4 py-2">
+                            <div class="footer-start">
+                                <p v-if="errors.ict_exist" class="text-red-500 text-sm text-error">{{
+                                errors.ict_exist[0] }}
+                            </p>
+                            </div>
+                            <div class="footer-end">
+                                <div class="mt-8  flex flex-row justify-end">
+                                    <div v-show="!editMode">
+                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel
+                                        </SecondaryButton>
+                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
+                                            @click="saveResourceRequirements" v-show="!editMode">
+                                            Save
+                                        </PrimaryButton>
+                                    </div>
+                                    <div class="flex flex-row gap-1" v-show="editMode">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                            Delete
+                                        </SecondaryButton>
+                                        <PrimaryButton type="button" class="bg-sidebar text-base"
+                                            @click="saveResourceRequirements">
+                                            Update
+                                        </PrimaryButton>
+                                    </div>
+                                </div>    
+                            </div>
                         </div>
-                        <div class="flex flex-row gap-1" v-show="editMode">
-                            <SecondaryButton class="border-btn text-base no_spacing"
-                                @click="delResReq()">
-                                Delete
-                            </SecondaryButton>
-                        </div>
-                        <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                            @click="saveResourceRequirements" v-show="!editMode">
-                            Save
-                        </PrimaryButton>
-                    </div>
-                </form>
-            </div>  
-        </div>
-    </Modal>
+                    </form>
+                </div>
+            </div>
+        </Modal>
 
     </div>
 </template>
@@ -723,7 +751,7 @@ export default {
                 { value: 2, label: 'Operational Information System' },
                 { value: 3, label: 'Operational Database' }
             ],
-            units: reactive([{ rr_year: "", rr_unit: "", rr_cost: "" }]),
+            units: reactive([{ rr_year: "", rr_unit: "", rr_prop_unit_cost: "", rr_cost: "" }]),
             totalCost: 0,
             mooeTotal: 0,
             coTotal: 0,
@@ -751,6 +779,10 @@ export default {
             //selected calendar year
             startCY: null,
             endCY: null,
+
+            //search
+            searchQuery: null,
+            searchExpanded: false,
         };
     },
     mounted() {
@@ -788,6 +820,21 @@ export default {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
+
+        filterTable() {
+            this.getResourceRequirements(this.rr_category);
+        },
+        toggleSearch() {
+            if(this.searchQuery != null){
+                this.searchQuery = null;
+                this.getResourceRequirements(this.rr_category);
+            }
+            this.searchExpanded = !this.searchExpanded;
+
+            setTimeout(() => {
+                    this.$refs.inputElement.focus();
+            }, 100);
+        },
         formatCurrency(value) {
             // Parse the value to a float
             const numberValue = parseFloat(value);
@@ -815,12 +862,18 @@ export default {
         },
         openModal: function () {
             this.units.splice(0); // Clear existing data
-            this.units = reactive([{ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(0) }]);
+            this.units = reactive([{ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
 
             if (this.rr_category == 1) {
                 this.isOpen_add_op = true;
             } else {
                 this.isOpen_add_cc = true;
+                const option4 = this.classificationOptions.find(option => option.value === 1);
+                        if (option4) {
+                            this.frmResReq.rr_classification = option4;
+                        } else {
+                            console.warn(`Option not found`);
+                        }
             }
         },
         addRowUnit: function () {
@@ -834,7 +887,7 @@ export default {
                 this.totalCost += parseFloat(this.ict_item_cost);
             }
             this.currentYear++;
-            this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+            this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
         },
         removeRowUnit: function (index) {
             if (this.units.length > 1) {
@@ -878,7 +931,7 @@ export default {
             this.editMode = false;
             this.currentYear = new Date().getFullYear();
             this.units.splice(0); // Clear existing data
-            this.units = reactive([{ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_cost: this.formatCurrency(0) }]);
+            this.units = reactive([{ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
             this.frmResReq.rr_ict_item = null;
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
@@ -947,7 +1000,7 @@ export default {
             }
         },
         // Validate input in proposed deployed units per year in add resource requirements
-        handleInput(event, item, err, field, type) {
+        handleInput(event, item, err, field, type, index) {
             item[field] = event.target.value; // Ensure v-model binding
 
             if (type === 'frm') {
@@ -956,6 +1009,19 @@ export default {
                 } else {
                     this.errors[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
+
+                    const cost = this.units[index].rr_prop_unit_cost;
+                    const qty = this.units[index].rr_prop_unit;
+                    const computed = qty * cost;
+                    this.units[index].rr_prop_cost = this.formatCurrency(computed);
+
+                    let total = 0;
+                    for (let i = 0; i < this.units.length; i++) {
+                        let val = this.units[i].rr_prop_cost;
+                        total += parseFloat(val.replace(/[₱,]/g, ''));
+                    }
+
+                    this.totalCost = total;
                 }
             } else {
                 // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
@@ -1011,6 +1077,7 @@ export default {
 
                             if (match) {
                                 this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                this.units[index].rr_prop_unit_cost = match.value;
                                 this.totalCost = this.totalCost + match.value;
                                 this.ict_item_cost = match.value;
                             } else {
@@ -1055,7 +1122,7 @@ export default {
         async fetchOngoingICTProjOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-ict-projects');
+                const response = await axios.get("/get-ict-projects/" + this.startCY + "/" + this.endCY);
                 this.ongoingProjOptions = response.data.map(item => ({
                     value: item.prj_id,
                     label: item.prj_name,
@@ -1103,7 +1170,7 @@ export default {
                 });
 
                 formData.append('rr_id', this.frmResReq.rr_id ?? 0);
-                formData.append('rr_proj_id', this.ict_proj_id);
+                // formData.append('rr_proj_id', this.ict_proj_id);
                 formData.append('rr_proj_cat', this.rr_category);
                 formData.append('rr_item_name', this.ict_item_name);
 
@@ -1116,6 +1183,7 @@ export default {
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
+            
 
                 if (this.frmResReq.rr_classification) {
                     let classificationValue = this.frmResReq.rr_classification.value;
@@ -1123,24 +1191,27 @@ export default {
 
                     if (this.frmResReq.rr_ongoing_proj) {
                         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
+                        formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
+                        formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
                     }
                     if (this.frmResReq.rr_system) {
                         formData.append('rr_system', this.frmResReq.rr_system.value);
+                        formData.append('rr_system', this.frmResReq.rr_system.value);
+                        formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
                     }
                     if (this.frmResReq.rr_database) {
                         formData.append('rr_database', this.frmResReq.rr_database.value);
+                        formData.append('rr_database', this.frmResReq.rr_database.value);
+                        formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
                     }
 
-                    let classif_rel = (classificationValue == 1) ? this.frmResReq.rr_ongoing_proj.value : ((classificationValue == 2) ? this.frmResReq.rr_system.value : this.frmResReq.rr_database.value)
-                    formData.append('rr_classif_rel', classif_rel);
-                } else {
-                    formData.append('rr_classif', 0);
                 }
 
                 const response = await axios.post('/store-resource-req', formData);
                 console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
+                console.log(response.data.errors);
                     this.errors = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
@@ -1171,16 +1242,21 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(cat_id) {
+            
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-resource-req/" + cat_id + "/" + this.startCY + "/" + this.endCY)
+                .get("/get-resource-req/" + cat_id + "/" + this.startCY + "/" + this.endCY + "/" + this.searchQuery)
                 .then((res) => {
                     this.resources = res.data;
+                    this.coTotal = 0;
+                    this.mooeTotal = 0;
+                    this.grandTotal = 0;
+
                     if (res.data.length == 0) {
-                        this.res_years = 0;
-                        this.res_co_total = 0;
-                        this.res_mooe_total = 0;
-                        this.res_grand_total = 0;
+                        // this.res_years = 0;
+                        // this.res_co_total = 0;
+                        // this.res_mooe_total = 0;
+                        // this.res_grand_total = 0;
                     } else {
                         if (this.rr_category == 1) {
                             Object.entries(res.data).forEach(([category, subCategories]) => {
@@ -1207,10 +1283,9 @@ export default {
                         }
 
                         axios
-                            .get("/get-res-req-total/" + cat_id)
+                            .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
                             .then((res) => {
-                                this.coTotal = 0;
-                                this.mooeTotal = 0;
+
                                 this.res_co_total = res.data['co'];
                                 this.res_co_total.forEach((row) => {
                                     this.coTotal += parseFloat(row.total);
@@ -1222,6 +1297,9 @@ export default {
                                 });
 
                                 this.res_grand_total = res.data['gtotal'];
+                                this.res_grand_total.forEach((row) => {
+                                    this.grandTotal += parseFloat(row.total);
+                                });
 
                             })
                             .catch((error) => {

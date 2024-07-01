@@ -310,93 +310,93 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-if="resources.length == 0">
-                                                <td :colspan="res_years + 3"
-                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    No data to display.
-                                                </td>
-                                            </tr>
-                                            <tr v-else>
-                                                <td></td>
-                                            </tr>
-                                            <template v-for="(subCategories, category) in resources" :key="category">
-                                                <!-- Row for Category -->
+                                            <template v-if="resources.length == 0">
                                                 <tr>
                                                     <td :colspan="res_years + 3"
-                                                        class="py-1 px-5 text-left align-text-top">{{ category }}</td>
+                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        No data to display.
+                                                    </td>
                                                 </tr>
-                                                <!-- Rows for Sub-Category-->
-                                                <template v-for="(items, subCategory) in subCategories"
-                                                    :key="subCategory">
+                                            </template>
+                                            <template v-else>
+                                                <template v-for="(subCategories, category) in resources" :key="category">
+                                                    <!-- Row for Category -->
                                                     <tr>
                                                         <td :colspan="res_years + 3"
-                                                            class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                            {{ subCategory }}</td>
+                                                            class="py-1 px-5 text-left align-text-top">{{ category }}</td>
                                                     </tr>
-                                                    <!-- Rows for Items -->
-                                                    <template v-for="(offices, item) in items" :key="item">
-                                                        <template v-for="(row, index) in offices">
-                                                            <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer"
-                                                                @click="editResReq(row.res_id)">
-                                                                <td
-                                                                    class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                    <span v-if="index == 0">
-                                                                        <ul class="list-disc pl-16">
-                                                                            <li>{{ row.item }}</li>
-                                                                        </ul>
-                                                                    </span>
-                                                                </td>
-                                                                <td
-                                                                    class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                    {{ row.office }}</td>
-                                                                <td v-for="(unit, unitIndex) in row.years"
-                                                                    :key="unitIndex"
-                                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                    {{ unit.value }}
-                                                                </td>
+                                                    <!-- Rows for Sub-Category-->
+                                                    <template v-for="(items, subCategory) in subCategories"
+                                                        :key="subCategory">
+                                                        <tr>
+                                                            <td :colspan="res_years + 3"
+                                                                class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                {{ subCategory }}</td>
+                                                        </tr>
+                                                        <!-- Rows for Items -->
+                                                        <template v-for="(offices, item) in items" :key="item">
+                                                            <template v-for="(row, index) in offices">
+                                                                <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer"
+                                                                    @click="editResReq(row.res_id)">
+                                                                    <td
+                                                                        class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        <span v-if="index == 0">
+                                                                            <ul class="list-disc pl-16">
+                                                                                <li>{{ row.item }}</li>
+                                                                            </ul>
+                                                                        </span>
+                                                                    </td>
+                                                                    <td
+                                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        {{ row.office }}</td>
+                                                                    <td v-for="(unit, unitIndex) in row.years"
+                                                                        :key="unitIndex"
+                                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        {{ unit.value }}
+                                                                    </td>
 
-                                                            </tr>
+                                                                </tr>
+                                                            </template>
                                                         </template>
                                                     </template>
                                                 </template>
+                                                <!-- Display CO total     -->
+                                                <template v-if="coTotal > 0">
+                                                    <tr class="bg-sky-100">
+                                                        <td colspan="2"
+                                                            class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            Total CO</td>
+                                                        <td v-for="(row, index) in res_co_total" :key="index"
+                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <!-- Display MOOE total     -->
+                                                <template v-if="mooeTotal > 0">
+                                                    <tr class="bg-sky-100">
+                                                        <td colspan="2"
+                                                            class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            Total MOOE</td>
+                                                        <td v-for="(row, index) in res_mooe_total" :key="index"
+                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <!-- Display grand total     -->
+                                                <template v-if="grandTotal > 0">
+                                                    <tr class="bg-sky-100">
+                                                        <td colspan="2"
+                                                            class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
+                                                            Total</td>
+                                                        <td v-for="(row, index) in res_grand_total" :key="index"
+                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
                                             </template>
-                                            <!-- Display CO total     -->
-                                            <template v-if="coTotal > 0">
-                                                <tr class="bg-sky-100">
-                                                    <td colspan="2"
-                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        Total CO</td>
-                                                    <td v-for="(row, index) in res_co_total" :key="index"
-                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                    </td>
-                                                </tr>
-                                            </template>
-                                            <!-- Display MOOE total     -->
-                                            <template v-if="mooeTotal > 0">
-                                                <tr class="bg-sky-100">
-                                                    <td colspan="2"
-                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        Total MOOE</td>
-                                                    <td v-for="(row, index) in res_mooe_total" :key="index"
-                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                    </td>
-                                                </tr>
-                                            </template>
-                                            <!-- Display grand total     -->
-                                            <template v-if="grandTotal > 0">
-                                                <tr class="bg-sky-100">
-                                                    <td colspan="2"
-                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
-                                                        Total</td>
-                                                    <td v-for="(row, index) in res_grand_total" :key="index"
-                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                    </td>
-                                                </tr>
-                                            </template>
-
                                         </tbody>
 
                                     </table>
@@ -548,21 +548,37 @@
                             </div>
                             <div class="mb-6"></div>
                         </div>
+
                         <div class="border-b border-gray-400 mt-8"></div>
+
                         <!-- save and update button -->
-                        <div class="mt-8 flex flex-row justify-end">
-                            <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal_add_rr()">Cancel</SecondaryButton>
+                        <div class="footer flex justify-between items-center px-4 py-2">
+                            <div class="footer-start">
+                                <p v-if="errors_rr.ict_exist" class="text-red-500 text-sm text-error">{{
+                                errors_rr.ict_exist[0] }}
+                            </p>
                             </div>
-                            <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="delResReq()">
-                                    Delete
-                                </SecondaryButton>
+                            <div class="footer-end">
+                                <div class="mt-8  flex flex-row justify-end">
+                                    <div v-show="!editMode">
+                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel
+                                        </SecondaryButton>
+                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
+                                            @click="saveResourceRequirements" v-show="!editMode">
+                                            Save
+                                        </PrimaryButton>
+                                    </div>
+                                    <div class="flex flex-row gap-1" v-show="editMode">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                            Delete
+                                        </SecondaryButton>
+                                        <PrimaryButton type="button" class="bg-sidebar text-base"
+                                            @click="saveResourceRequirements">
+                                            Update
+                                        </PrimaryButton>
+                                    </div>
+                                </div>    
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                                @click="saveResourceRequirements">
-                                Save
-                            </PrimaryButton>
                         </div>
                     </form>
                 </div>
@@ -969,6 +985,7 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
+import { extractIdentifiers } from "vue/compiler-sfc";
 
 
 export default {
@@ -1923,6 +1940,7 @@ export default {
 
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-ict-resource', formData);
+                
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_rr = response.data.errors;
@@ -1962,7 +1980,6 @@ export default {
                 .get("/get-project-resources/" + proj_id)
                 .then((res) => {
                     this.resources = res.data;
-                    
                     this.coTotal = 0;
                     this.mooeTotal = 0;
                     this.grandTotal = 0;

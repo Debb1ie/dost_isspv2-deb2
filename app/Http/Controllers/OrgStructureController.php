@@ -114,7 +114,7 @@ class OrgStructureController extends Controller
                     $data = $request->all();
                     // Save/Update human resource data
                     $humanResource = HumanResourceModel::updateOrCreate(
-                        ['ssp_id' => $data['ssp_id'], 'ssp_agn_id' => auth()->user()->usr_agn_id],
+                        ['ssp_id' => $data['ssp_id'], 'ssp_agn_id' => auth()->user()->usr_agn_id, [DB::raw('YEAR(ssp_date)'), '=', $data['ssp_year']]],
                         [
                             'ssp_agn_id' => auth()->user()->usr_agn_id,
                             'ssp_date' => date('Y-m-d'),
