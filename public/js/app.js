@@ -74707,7 +74707,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
           if (result.isConfirmed == true) {
             sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
               icon: 'success',
-              title: 'Successfully Deleted.',
+              title: 'OVI, Baseline Date and Targets deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               var removePesoComma = _this11.units[index].rr_prop_cost.replace(/[₱,]/g, '');
