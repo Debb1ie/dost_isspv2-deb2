@@ -177,7 +177,7 @@ class UserAccountController extends Controller
     //Delete user account record
     public function deleteUser($id){
         try{
-            User::where('usr_id', $id)->delete();
+            User::where('usr_id', $id)->update(['usr_active' => 0]);
     
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {

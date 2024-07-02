@@ -144,7 +144,8 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <!-- @input="filterTable" -->
+                        <input v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -190,30 +191,37 @@
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             EMAIL
                         </td>
+                        <!-- <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            STATUS
+                        </td> -->
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.usr_id"
-                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                        @click="edit_data(index)">
-                        <td class="border px-4 py-2">
-                             {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            <template v-if="row.agn_name">
-                                {{ row.agn_name }} ({{ row.agn_code }})<br>
-                            </template>
-                             <template v-if="row.ofc_name">
-                                {{ row.ofc_name }} ({{ row.ofc_code }})
-                            </template>
-                        </td>
-                        <td class="border px-4 py-2">
-                             {{ row.role_name }}
-                        </td>
-                        <td class="border px-4 py-2">
-                             {{ row.email }}
-                        </td>
-                    </tr>
+                        <tr v-for="(row,index) in filteredData" :key="row.usr_id"
+                            class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm" 
+                       
+                            @click="edit_data(row.usr_id)">
+                            <td class="border px-4 py-2">
+                                {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
+                            </td>
+                            <td class="border px-4 py-2">
+                                <template v-if="row.agn_name">
+                                    {{ row.agn_name }} ({{ row.agn_code }})<br>
+                                </template>
+                                <template v-if="row.ofc_name">
+                                    {{ row.ofc_name }} ({{ row.ofc_code }})
+                                </template>
+                            </td>
+                            <td class="border px-4 py-2">
+                                {{ row.role_name }}
+                            </td>
+                            <td class="border px-4 py-2">
+                                {{ row.email }}
+                            </td>
+                            <!-- <td class="border px-4 py-2">
+                                {{ row.usr_active }}
+                            </td> -->
+                        </tr>
                 </tbody>
             </table>
         </div>
@@ -275,25 +283,44 @@ export default {
 
     computed: {
         //
+   
         filteredData() {
-            if (!this.searchQuery) {
-                return this.tableData;
-            } else {
-                const searchLower = this.searchQuery.toLowerCase();
-                return this.tableData.filter(row =>
-                    row.usr_fname.toLowerCase().includes(searchLower) ||
-                    row.usr_lname.toLowerCase().includes(searchLower) ||
-                    row.agn_name.toLowerCase().includes(searchLower) ||
-                    row.agn_code.toLowerCase().includes(searchLower) ||
-                    (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
-                    (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
-                    row.role_name.toLowerCase().includes(searchLower) ||
-                    row.email.toLowerCase().includes(searchLower)
-                );
+        const searchLower = this.searchQuery.toLowerCase();
+        return this.tableData.filter(row => {
+            
+            const found =
+            row.usr_fname.toLowerCase().includes(searchLower) ||
+            row.usr_lname.toLowerCase().includes(searchLower) ||
+            row.agn_name.toLowerCase().includes(searchLower) ||
+            row.agn_code.toLowerCase().includes(searchLower) ||
+            (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
+            (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
+            row.role_name.toLowerCase().includes(searchLower) ||
+            row.email.toLowerCase().includes(searchLower);
+
+            if(row.usr_active === 1 && searchLower == ''){
+                return found;
+            }else if(searchLower != ''){
+                return found || (row.usr_active === 0 && found);
             }
+
+        });
         },
     },
     methods: {
+      
+    doesRowMatchSearch(row, searchLower) {
+      return (
+        row.usr_fname.toLowerCase().includes(searchLower) ||
+        row.usr_lname.toLowerCase().includes(searchLower) ||
+        row.agn_name.toLowerCase().includes(searchLower) ||
+        row.agn_code.toLowerCase().includes(searchLower) ||
+        (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
+        (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
+        row.role_name.toLowerCase().includes(searchLower) ||
+        row.email.toLowerCase().includes(searchLower)
+      );
+    },
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -417,9 +444,9 @@ export default {
             return uniqueData;
         },
         //Edit User Accounts record
-        edit_data(index) {
+        edit_data(id) {
             this.editMode = true;
-            const record = this.tableData[index];
+            const record = this.tableData.find(row => row.usr_id === id);
             this.frmModal = {
                 usr_id : record.usr_id,
                 usr_fname : record.usr_fname,
