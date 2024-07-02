@@ -80,6 +80,7 @@ class AgencyController extends Controller
                         'agn_head_mi' => $middle_initial,
                         'agn_head_lname' => $data['agn_head_lname'],
                         'agn_head_sfx' => $data['agn_head_sfx'],
+                        'agn_dt_added' => date('Y-m-d'),
                     ]);
                 }else{
                     $action = "Added New Agency/Institution Entry: " . $data['agn_name'];

@@ -614,6 +614,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import { inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -628,7 +629,7 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
-import { faTags } from "@fortawesome/free-solid-svg-icons";
+import { mapGetters } from 'vuex';
 
 export default {
     components: {
@@ -679,11 +680,11 @@ export default {
                 is_isp : "",
                 is_net_bandwidth: ""
             },
-            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
+            ssp_id: 0,
             file_is: null,
-            file_is_interface_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_isdiagram !== null ? this.$page.props.get_strat.ssp_isdiagram : '',
+            file_is_interface_chart: '',
             file_nl: null,
-            proposed_ntwrk_layout_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ntwrklayout !== null ? this.$page.props.get_strat.ssp_ntwrklayout : '',
+            proposed_ntwrk_layout_chart: '',
             errors: {},
             errors_prop: {},
             errors_dr: {},
@@ -708,7 +709,11 @@ export default {
             showSearchInput_db: false,
             searchInput_db: '',
             showNoRecord_is: false,
-            showNoRecord_db: false
+            showNoRecord_db: false,
+
+            //selected calendar year
+            startCY: null,
+            endCY: null,
         };
     },
 
@@ -750,6 +755,8 @@ export default {
         filteredAndPaginatedData2() {
             return this.filteredData_db();
         },
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
     },
 
     methods: {
@@ -1018,7 +1025,7 @@ export default {
         //load proposed IS list
         async loadISList() {
             try {
-                const response = await fetch("/get-is-list");
+                const response = await fetch("/get-sel-is");
                 const sysList = await response.json();
                 // Map sysList to array of objects with label and value properties
                 this.islistArray = sysList.map(sys => ({
@@ -1126,10 +1133,52 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
+        //Get Oranizational Structure data
+        getISStratData: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
+            axios
+                .get("/get-org-structure/" + start + "/" + end)
+                .then((res) => {
+                    //this.tableData = res.data;
+                    this.ssp_id = res.data.ssp_id;
+                    this.file_is_interface_chart = res.data.ssp_isdiagram;
+                    this.proposed_ntwrk_layout_chart = res.data.ssp_ntwrklayout;
+                    this.file_is = this.file_is_interface_chart;
+                    this.file_nl = this.proposed_ntwrk_layout_chart;
+                    //fix this tomorrow
+                    this.handleFileSelected_ic(this.file_is_interface_chart);
+                    //file_is_interface_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_isdiagram !== null ? this.$page.props.get_strat.ssp_isdiagram : '',
+                    //proposed_ntwrk_layout_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ntwrklayout !== null ? this.$page.props.get_strat.ssp_ntwrklayout : '',
+                })
+                .catch();
+        },
         //get proposed is list
         getPropISList: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
             axios
-                .get("/get-is-list")
+                .get("/get-is-list/" + start + "/" + end)
                 .then((res) => {
                     this.tableData_prop = res.data;
                     // console.log(res.data);
@@ -1138,8 +1187,20 @@ export default {
         },
         //get database required list
         getDBReqList: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
             axios
-                .get("/get-dbreq-list")
+                .get("/get-dbreq-list/" + start + "/" + end)
                 .then((res) => {
                     this.tableData_db = res.data;
                     // console.log(res.data);
@@ -1171,7 +1232,9 @@ export default {
             try {
                 // Create a FormData object
                 const formData = new FormData();
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
                 formData.append('ssp_id', this.ssp_id);
+                formData.append('ssp_year', startYear);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
                 formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
                 console.log(formData.toString());
@@ -1490,26 +1553,32 @@ export default {
                 this.openModal_prop();
             }
         },
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                this.getISStratData();
+            }
+        },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
     },
     watch: {
         filteredData_prop(newVal) {
             this.filteredDataIS = newVal;
             //console.log(this.filteredDataProj);
-        }
+        },
+        startYear: 'checkYears',
+        endYear: 'checkYears'
     },
     mounted() {
+        this.getSelCY();
+        this.getISStratData();
         this.loadDbReqs();
         this.loadISList();
         this.getPropISList();
         this.getDBReqList();
-        // If there's an initial value, set it to the file property
-        if (this.file_is_interface_chart) {
-            this.file_is = this.file_is_interface_chart;
-        }
-        if (this.proposed_ntwrk_layout_chart) {
-            this.file_nl = this.proposed_ntwrk_layout_chart;
-        }
-
     }
 };
 </script>

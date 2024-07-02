@@ -16,6 +16,39 @@ use Carbon\Carbon;
 
 class OrgStructureController extends Controller
 {
+    //Get ORganizational Structure data of agency based on selected year/s
+    public function getOrgStructure($start, $end){
+        try {
+            if($start > 0 && $end > 0){
+                $query = DB::table('tblissps AS isp')
+                ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
+                // Query to select rows where year_column is between min and max years
+                $latestRecord= $query->where(function ($query) use ($start, $end) {
+                    $query->where('isp.ssp_date', 'LIKE', '%' . $start . '%')
+                          ->orWhere('isp.ssp_date', 'LIKE', '%' . $end . '%');
+                })
+                ->orderBy('isp.ssp_date', 'DESC')->first();
+
+                //  // Check if records are found in the range
+                // if (!$latestRecord) {
+                //     $latestRecordBefore = DB::table('tblissps AS isp')
+                //         ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                //         ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
+                //         ->where('isp.ssp_date', '<', $start . '-01-01')
+                //         ->orderBy('isp.ssp_date', 'DESC')
+                //         ->first();
+                //     dd($latestRecordBefore);
+                //     // Return the latest record before the start date, if found
+                //     return $latestRecordBefore;
+                return $latestRecord;
+            }
+        } catch (\Exception $e) {
+            // Display the error message
+            return $e->getMessage();
+        }
+    }
+
     public function getStrategicConcerns($id)
     {
         $get_ict_use = DB::table('tblagency_mfos AS mfo')
@@ -112,12 +145,13 @@ class OrgStructureController extends Controller
                 if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
                     // Access request data
                     $data = $request->all();
+                    $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
                     // Save/Update human resource data
                     $humanResource = HumanResourceModel::updateOrCreate(
-                        ['ssp_id' => $data['ssp_id'], 'ssp_agn_id' => auth()->user()->usr_agn_id, [DB::raw('YEAR(ssp_date)'), '=', $data['ssp_year']]],
+                        ['ssp_id' => $sspID, 'ssp_agn_id' => auth()->user()->usr_agn_id, [DB::raw('YEAR(ssp_date)'), '=', $data['ssp_year']]],
                         [
                             'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => date('Y-m-d'),
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $data['ssp_year'] ? date('Y-m-d') : $data['ssp_year'].'-01-01',
                             'ssp_prmnt_male' => $data['male_filled_up'],
                             'ssp_prmnt_female' => $data['female_filled_up'],
                             'ssp_cos_male' => $data['male_contractual'],

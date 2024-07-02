@@ -374,17 +374,17 @@ class IsStrategyController extends Controller
                     //Update IS Strat additional information
                     //$cnt_rec = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->count();
                     $ssp_id = $data['ssp_id'];
-                    if($ssp_id){
-                    ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
-                        ->update([
-                            'ssp_isdiagram' => $data['file_is_interface_chart'],
-                            'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
-                        ]);
+                    if($ssp_id > 0){
+                        ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
+                            ->update([
+                                'ssp_isdiagram' => $data['file_is_interface_chart'],
+                                'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
+                            ]);
                     }else{
                         //Save initial value to ISSP table
                         $ssp = HumanResourceModel::create([
                             'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => date('Y-m-d'),
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $data['ssp_year'] ? date('Y-m-d') : $data['ssp_year'].'-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
                             'ssp_cos_male' => 0,
@@ -397,9 +397,7 @@ class IsStrategyController extends Controller
                         //Save SSP Diagrams
                         ResourceOrganizationalStructure::create([
                             'ssp_id' => $newlySavedId,
-                            'ssp_mssn_critical' => '',
-                            'ssp_ofc_automation' => '',
-                            'ssp_web_presence' => '',
+                            'ssp_ict_situation' => '',
                             'ssp_isdiagram' => $data['file_is_interface_chart'],
                             'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
                             'ssp_ict_orgchart' => '',
@@ -430,11 +428,13 @@ class IsStrategyController extends Controller
         }
     }
     //Get Proposed IS records to be displayed in table
-    public function getPropISList(){
+    public function getPropISList($start, $end){
         try {
             $query = ProposedISModel::orderBy('sys_rank', 'ASC')->orderBy('sys_id', 'ASC');
             if(auth()->user()->usr_level != 1){
-                $query->where('sys_agn_id', auth()->user()->usr_agn_id);
+                $query->where('sys_agn_id', auth()->user()->usr_agn_id)
+                ->where('sys_yr_start', '<=', $end)
+                ->where('sys_yr_end', '>=', $start);
             }
             
             return $query->get();
@@ -444,12 +444,14 @@ class IsStrategyController extends Controller
         }
     }
     //Get Database Required records to be displayed in table
-    public function getDBReqList()
+    public function getDBReqList($start, $end)
     {
         try {
             $query = DatabaseRequiredModel::orderBy('db_name', 'ASC');
             if(auth()->user()->usr_level != 1){
-                $query->where('db_agn_id', auth()->user()->usr_agn_id);
+                $query->where('db_agn_id', auth()->user()->usr_agn_id)
+                ->where('db_yr_start', '<=', $end)
+                ->where('db_yr_end', '>=', $start);
             }
             return $query->get();
         } catch (\Exception $e) {

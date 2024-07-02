@@ -444,6 +444,8 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
 
+import { mapGetters } from 'vuex';
+
 export default {
     components: {
         InputLabel,
@@ -459,18 +461,18 @@ export default {
     data() {
         return {
             agn_name: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_name !== null ? this.$page.props.get_org_chart.agn_name : '-',
-            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
             //modal
             isOpen: false,
             editMode: false,
             formOrgStructure: {
-                male_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_male !== null ? this.$page.props.get_strat.ssp_prmnt_male : '',
-                female_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_female !== null ? this.$page.props.get_strat.ssp_prmnt_female : '',
-                male_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_male !== null ? this.$page.props.get_strat.ssp_cos_male : '',
-                female_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_female !== null ? this.$page.props.get_strat.ssp_cos_female : '',
-                male_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_male !== null ? this.$page.props.get_strat.ssp_nprmnt_male : '',
-                female_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_female !== null ? this.$page.props.get_strat.ssp_nprmnt_female : '',
-                present_ict_situation: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_situation !== null ? this.$page.props.get_strat.ssp_ict_situation : '',
+                ssp_id: 0,
+                male_filled_up: '',
+                female_filled_up: '',
+                male_contractual: '',
+                female_contractual: '',
+                male_non_permanent: '',
+                female_non_permanent: '',
+                present_ict_situation: '',
             },
             //strat concerns modal
             mfo_id: 0,
@@ -628,6 +630,8 @@ export default {
         filteredAndPaginatedData() {
             return this.filteredData();
         },
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
     },
 
     methods: {
@@ -715,10 +719,45 @@ export default {
         getRowsByStratConcernType(rows, type) {
             return rows.filter((row) => row.strat_concern_type === type);
         },
+        //Get Oranizational Structure data
+        getOrgStructureData: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
+            axios
+                .get("/get-org-structure/" + start + "/" + end)
+                .then((res) => {
+                    //this.tableData = res.data;
+                    this.formOrgStructure = {
+                        ssp_id: res.data.ssp_id,
+                        male_filled_up: res.data.ssp_prmnt_male,
+                        female_filled_up: res.data.ssp_prmnt_female,
+                        male_contractual: res.data.ssp_cos_male,
+                        female_contractual: res.data.ssp_cos_female,
+                        male_non_permanent: res.data.ssp_nprmnt_male,
+                        female_non_permanent: res.data.ssp_nprmnt_female,
+                        present_ict_situation: res.data.ssp_ict_situation,
+                    };
+                    this.getStrategicConcerns();
+                    this.calculateTotals();
+                    this.fetchBudgetData();
+                    this.errors.present_ict_situation = null;
+                })
+                .catch();
+        },
         //Get Strategic Concerns for ICT Use data
         getStrategicConcerns: function () {
             axios
-                .get("/get-strat-concerns/" + this.ssp_id)
+                .get("/get-strat-concerns/" + this.formOrgStructure.ssp_id)
                 .then((res) => {
                     this.tableData = res.data;
                     console.log(this.tableData);
@@ -728,23 +767,26 @@ export default {
         //Get ICT Budget
         fetchBudgetData: function () {
             axios
-                .get("/get-ict-budget/" + this.ssp_id)
+                .get("/get-ict-budget/" + this.formOrgStructure.ssp_id)
                 .then((res) => {
                     if(res.data.length > 0){
                         this.budget.splice(0); // Clear existing data
-                    }
-                    res.data.forEach((item, index) => {
-                        // Map each item to a new object with desired property names
-                        const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
-                        const roundedValue = value.toFixed(2);
-                        const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                        const newItem = {
-                            budget_fnd_time: item.fnd_time,
-                            budget_src_fund: item.fnd_source,
-                            budget_amount: formattedValue
-                        };
-                        this.budget.push(newItem); // Assign each mapped item to budget using the index
-                    });
+                        res.data.forEach((item, index) => {
+                            // Map each item to a new object with desired property names
+                            const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
+                            const roundedValue = value.toFixed(2);
+                            const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            const newItem = {
+                                budget_fnd_time: item.fnd_time,
+                                budget_src_fund: item.fnd_source,
+                                budget_amount: formattedValue
+                            };
+                            this.budget.push(newItem); // Assign each mapped item to budget using the index
+                        });
+                    }else{
+                        this.budget.splice(0); 
+                        this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
+                    }    
                 })
                 .catch((error) => {
                     console.error('Error fetching budget data:', error);
@@ -765,8 +807,9 @@ export default {
                     }
                 });
                 //append ISSP ID
-                formData.append('ssp_id', this.ssp_id);
-                formData.append('ssp_year', this.startCY);
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                formData.append('ssp_id', this.formOrgStructure.ssp_id);
+                formData.append('ssp_year', startYear);
                 console.log(formData.toString());
                 //const response = await axios.post('/store-is-strat', formData);
                 const response = await axios.post('/store-org-struct', formData, {
@@ -834,11 +877,13 @@ export default {
                     this.major_final_output = '';
                 }
                 //append ISSP ID and others
-                formData.append('ssp_id', this.ssp_id);
+                formData.append('ssp_id', this.formOrgStructure.ssp_id);
                 formData.append('mfo_id', this.mfo_id);
                 formData.append('ops_id', this.ops_id);
                 formData.append('major_final_output', this.major_final_output);
                 formData.append('critical_mngt', this.critical_mngt);
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                formData.append('ssp_year', startYear);
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -873,7 +918,7 @@ export default {
                         title: 'Strategic Concern for ICT Use ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        if(this.ssp_id > 0){
+                        if(this.formOrgStructure.ssp_id > 0){
                             this.loadMFOs();
                             this.getStrategicConcerns();
                             this.closeModal();
@@ -1196,6 +1241,11 @@ export default {
                     }
                 });  
         },
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                this.getOrgStructureData();
+            }
+        },
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
@@ -1203,19 +1253,18 @@ export default {
         },
     },
     mounted() {
+        this.getOrgStructureData();
         this.loadMFOs();
         this.loadFundSources();
-        this.getStrategicConcerns();
-        this.calculateTotals();
-        this.fetchBudgetData();
+        //this.getStrategicConcerns();
+        //this.calculateTotals();
+        //this.fetchBudgetData();
         //Get selected calendar year
         this.getSelCY();
     },
-    // watch: {
-    //     selectedYear(newYear) {
-    //         console.log('Selected year Budget: ' + newYear);
-    //         //this.loadData(newYear);
-    //     }
-    // },
+    watch: {
+        startYear: 'checkYears',
+        endYear: 'checkYears'
+    },
 };
 </script>

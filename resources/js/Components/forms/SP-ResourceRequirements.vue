@@ -692,7 +692,7 @@ import Modal from "../Modal.vue";
 import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
-
+import { mapGetters } from 'vuex';
 export default {
     components: {
         InputLabel,
@@ -755,26 +755,21 @@ export default {
             totalCost: 0,
             mooeTotal: 0,
             coTotal: 0,
-
+            year: 0,
             errors: {},
 
             isOpen_add_op: false,
             isOpen_add_cc: false,
             editMode: false,
 
-            year: 0,
-
+            //uploaded files
             ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
-
             file_existing_ictos: null,
             existing_ict_org_struct_upload: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : '',
-
             file_proposed_ictos: null,
             proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
-
             file_placement_ictos: null,
             placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
-
 
             //selected calendar year
             startCY: null,
@@ -783,7 +778,15 @@ export default {
             //search
             searchQuery: null,
             searchExpanded: false,
+            
+            //selected calendar year
+            startCY: null,
+            endCY: null,
         };
+    },
+    computed: {
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
     },
     mounted() {
         //Get selected calendar year
@@ -811,16 +814,23 @@ export default {
 
     },
     methods: {
-        getSelCY() {
-            const globalState = inject('globalState');
-            this.startCY = globalState.globalStartCY;
-            this.endCY = globalState.globalEndCY;
-        },
 
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
 
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
+        //function to be call if year changes
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                console.log(this.startYear,this.endYear);
+                this.getResourceRequirements(this.rr_category);
+            }
+        },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
         },
@@ -1243,10 +1253,21 @@ export default {
         //Get resource requirements
         async getResourceRequirements(cat_id) {
             
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else{ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }
+            
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-resource-req/" + cat_id + "/" + this.startCY + "/" + this.endCY + "/" + this.searchQuery)
+                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery)
                 .then((res) => {
+                    console.log(res);
                     this.resources = res.data;
                     this.coTotal = 0;
                     this.mooeTotal = 0;
@@ -1555,6 +1576,10 @@ export default {
         },
 
     },
+    watch: {
+        startYear: 'checkYears',
+        endYear: 'checkYears'
+    }
 };
 
 </script>
