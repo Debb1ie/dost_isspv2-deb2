@@ -24536,7 +24536,10 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
         if (this.ict_item_cost > 0) {
           var percentagePerYear = 0.2;
-          var cost = parseFloat(this.ict_item_cost);
+          // const cost = parseFloat(this.ict_item_cost);
+          var cost = this.units[this.units.length - 1].rr_prop_cost;
+          var clean_cost = cost.replace(/[₱,]/g, '');
+          cost = parseFloat(clean_cost);
           // Calculate the new cost with 20% increment
           var newCost = cost + cost * percentagePerYear;
           // Store the result as a number, formatted to two decimal places
@@ -27413,7 +27416,11 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
     addRowUnit: function addRowUnit() {
       if (this.ict_item_cost > 0) {
         var percentagePerYear = 0.2;
-        var cost = parseFloat(this.ict_item_cost);
+        // const cost = parseFloat(this.ict_item_cost);
+
+        var cost = this.units[this.units.length - 1].rr_prop_cost;
+        var clean_cost = cost.replace(/[₱,]/g, '');
+        cost = parseFloat(clean_cost);
         // Calculate the new cost with 20% increment
         var newCost = cost + cost * percentagePerYear;
         // Store the result as a number, formatted to two decimal places
