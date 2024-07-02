@@ -18,7 +18,7 @@ const form = useForm({
 });
 const showPassword = ref(false);
 const submitForm = () => {
-     if (form.email && form.password) {
+     if (form.email && form.password && isValidEmail(form.email)) {
          // Include the remember me functionality
          const remember = form.remember ? "on" : "";
 
@@ -36,12 +36,8 @@ const submitForm = () => {
             },
         }); 
     }else{
-        if(!form.email){
-            document.getElementById('error_email').innerText = "This field is required.";
-        }
-        if(!form.password){
-            document.getElementById('error_pwd').innerText = "This field is required.";
-        }
+        check_val('email');
+        check_val('password');
     } 
 };
 
@@ -51,7 +47,16 @@ const check_val = (field) => {
         document.getElementById(err).innerText = "This field is required.";
     }else{
         document.getElementById(err).innerText = "";
+        // Validate email format
+        if (field == 'email' && !isValidEmail(form.email)) {
+            document.getElementById('error_email').innerText = "Please input a valid email address.";
+        }
     }
+};
+
+const isValidEmail = (email) => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
+    return regex.test(email);
 };
 
 const togglePasswordVisibility = () => {

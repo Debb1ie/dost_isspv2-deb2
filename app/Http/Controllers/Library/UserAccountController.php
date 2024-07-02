@@ -56,6 +56,8 @@ class UserAccountController extends Controller
                 'required' => 'This field is required.',
                 'usr_email.email' => 'Please enter a valid email address.',
                 'usr_email.unique' => 'Email Address already exists.',
+                'usr_mname.max' => 'Middle Initial should not exceed 5 characters.',
+                'usr_sfx.max' => 'Suffix should not exceed 10 characters.',
             ];
             // Define common validation rules
             $commonRules = [
@@ -63,9 +65,10 @@ class UserAccountController extends Controller
                 'usr_lname' => 'required',
                 'usr_email' => 'required|email',
                 'usr_contact' => 'required',
-                'usr_position' => 'required',
                 'usr_level' => 'required',
                 'usr_agency' => 'required',
+                'usr_mname' => 'max:5',
+                'usr_sfx' => 'max:10',
             ];
             // Conditionally add the unique rule only if id is 0
             if ($request->usr_id == 0) {
@@ -75,7 +78,7 @@ class UserAccountController extends Controller
             }
 
             // Additional rules for ict_project == 2
-            $additionalRules = $request->usr_level == 4 || $request->usr_level == '' ? [
+            $additionalRules = $request->usr_level == 4 ? [
                 'usr_office' => 'required',
             ] : [];
             // Merge common rules and additional rules
@@ -177,6 +180,40 @@ class UserAccountController extends Controller
     //Delete user account record
     public function deleteUser($id){
         try{
+            // Retrieve usr_office, usr_agency, and usr_level columns for the user
+            $user = User::where('usr_id', $id)->first(['usr_agn_id', 'usr_level']);
+
+            $usrAgnId = $user->usr_agn_id; 
+            $usrLevel = $user->usr_level; 
+
+            if($usrLevel == 2){
+                AgencyProfileModel::where('agn_id', $usrAgnId)
+                ->update(
+                    [
+                        'agn_isp_fname' => "",
+                        'agn_isp_mi' => "",
+                        'agn_isp_lname' =>  "",
+                        'agn_isp_sfx' => "",
+                        'agn_isp_office' => "",
+                        'agn_isp_position' => "",
+                        'agn_isp_contact' => "",
+                        'agn_isp_email' => "",
+                    ]
+                );
+            }else if($usrLevel == 3){
+                AgencyProfileModel::where('agn_id', $usrAgnId)
+                ->update(
+                    [
+                        'agn_cntct_fname' => "",
+                        'agn_cntct_mi' => "",
+                        'agn_cntct_lname' =>  "",
+                        'agn_cntct_sfx' => "",
+                        'agn_cntct_num' => "",
+                        'agn_cntct_email' => "",
+                    ]
+                );
+            }
+
             User::where('usr_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);

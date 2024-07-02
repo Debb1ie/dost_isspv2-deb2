@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Auth;
+use App\Models\VisionMissionStatement;
+use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -17,94 +20,103 @@ class ReportController extends Controller
         return Inertia::render('Report');
     }
 
-    public function generatePDF() {
-        $data = [
-            'title' => 'test',
-            'cy' => '2024-2026',
-        ];
+    public function generatePDF($file) {
+        $agency_id = Auth::user()->usr_agn_id;
 
-        $pdf = Pdf::loadView('pdf.test', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
-    }
+        switch($file) {
+            case 1:
+                $agn_profile = VisionMissionStatement::where('agn_id', $agency_id)->first();
+                
+                $data = [
+                    'title' => 'Part I. A. Department/Agency Vision/Mission Statement',
+                    'cy' => '2024-2026',
+                    'legal_basis' => $agn_profile->agn_mndt_legal,
+                    'functions' => $agn_profile->agn_mndt_func,
+                    'vision' => $agn_profile->agn_vision,
+                    'mission' => $agn_profile->agn_mission,
+                ];
+                $mfo =  DB::select("
+                    SELECT c.mfo_desc AS 'mfo'
+                    FROM tbldost_agencies a
+                    INNER JOIN tblissps b ON a.agn_id = b.ssp_agn_id
+                    INNER JOIN tblagency_mfos c ON b.ssp_id = c.mfo_ssp_id
+                    WHERE a.agn_id = " . $agency_id
+                );
+                $pdf = Pdf::loadView('pdf.part1-a', compact('data', 'mfo'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
 
-    public function generatePart3A() {
-        $data = [
-            'title' => 'Part III. A.',
-            'cy' => '2024-2026',
-        ];
+            case 2:
+                $data = DB::select("
+                    SELECT 
+                        a.agn_isp_fname AS 'fname', 
+                        a.agn_isp_mi AS 'mi', 
+                        a.agn_isp_lname AS 'lname', 
+                        a.agn_isp_sfx AS 'sfx', 
+                        a.agn_isp_position AS 'position', 
+                        a.agn_isp_office AS 'office', 
+                        a.agn_isp_email AS 'email', 
+                        a.agn_isp_contact AS 'contact',
+                        f.total_fund AS 'fund',
+                        e.total_employee AS 'total_employee',
+                        a.agn_regional AS 'regional', 
+                        a.agn_provincial AS 'provincial', 
+                        a.agn_other_offices AS 'other_offices'
+                    FROM tbldost_agencies a
+                    LEFT JOIN (
+                        SELECT 
+                            SUM(fnd.fnd_amount) AS total_fund, 
+                            i.ssp_agn_id
+                        FROM tblagency_fund_sources fnd
+                        INNER JOIN tblissps i ON fnd.fnd_ssp_id = i.ssp_id
+                        GROUP BY i.ssp_agn_id
+                    ) f ON a.agn_id = f.ssp_agn_id
+                    LEFT JOIN (
+                        SELECT 
+                            (i.ssp_prmnt_male + i.ssp_prmnt_female + i.ssp_cos_male + i.ssp_cos_female + i.ssp_nprmnt_male + i.ssp_nprmnt_female) AS total_employee,
+                            i.ssp_agn_id
+                        FROM tblissps i
+                    ) e ON a.agn_id = e.ssp_agn_id
+                    WHERE a.agn_id =
+                " . $agency_id);
+                $headerData = [
+                    'title' => 'Part I. B. Department/Agency Profile',
+                    'cy' => '2024-2026',
+                ];
+                $isDeptWide = false; //if user level 1 all // if user level 3 page 2 ang igenerate
+                $view = 'part1-b-1';
+                if(!$isDeptWide) {
+                    $data = $data[0];
+                    $view = 'part1-b';
+                }
+                $pdf = Pdf::loadView('pdf.' . $view, compact('data', 'headerData'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
 
-        $pdf = Pdf::loadView('pdf.part3a', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
-    }
-
-    public function generatePart3B() {
-        $data = [
-            'title' => 'Part III. B.',
-            'cy' => '2024-2026',
-        ];
-
-        $pdf = Pdf::loadView('pdf.part3b', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
-    }
-
-    public function generatePart3C() {
-        $data = [
-            'title' => 'Part III. C.',
-            'cy' => '2024-2026',
-        ];
-
-        $pdf = Pdf::loadView('pdf.part3c', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
-    }
-
-    public function generatePart4A() {
-        $data = [
-            'title' => 'Part IV. A.',
-            'cy' => '2024-2026',
-        ];
-
-        $pdf = Pdf::loadView('pdf.part4a', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
-    }
-
-    public function generatePart4B() {
-        $data = [
-            'title' => 'Part IV. B.',
-            'cy' => '2024-2026',
-        ];
-
-        $pdf = Pdf::loadView('pdf.part4b', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
-    }
-
-    public function generatePart5AB() {
-        $data = [
-            'title' => 'Part V. A-B.',
-            'cy' => '2024-2026',
-        ];
-
-        $pdf = Pdf::loadView('pdf.part5ab', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
-    }
-
-    public function generatePart5C() {
-        $data = [
-            'title' => 'Part V. C.',
-            'cy' => '2024-2026',
-        ];
-
-        $pdf = Pdf::loadView('pdf.part5c', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
-    }
-
-    public function generatePart5D() {
-        $data = [
-            'title' => 'Part V. D.',
-            'cy' => '2024-2026',
-        ];
-
-        $pdf = Pdf::loadView('pdf.part5d', compact('data'))->setPaper('a4', 'landscape');
-        return $pdf->stream();
+            default:
+                $data = [
+                    'title' => 'Part I. A. Department/Agency Vision/Mission Statement',
+                    'cy' => '2024-2026',
+                ];
+                $dict = [
+                    'part1-a',
+                    'part1-b',
+                    'part1-c',
+                    'part1-d',
+                    'part1-e',
+                    'part2-a',
+                    'part2-b',
+                    'part2-c',
+                    'part2-d',
+                ];
+                if ($file > 8) {
+                    return abort(404, 'Template not found');
+                }
+                $pdf = Pdf::loadView('pdf.' . $dict[$file], compact('data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();   
+                break;  
+        }
+        
     }
     
 }

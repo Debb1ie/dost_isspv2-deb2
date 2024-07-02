@@ -16,6 +16,7 @@ class ResourceRequirementsModel extends Model
         'res_category',
         'res_classif',
         'res_classif_related',
+        'res_classif_rel_name',
         'res_aclass',
         'res_itm_id',
         'res_name',
