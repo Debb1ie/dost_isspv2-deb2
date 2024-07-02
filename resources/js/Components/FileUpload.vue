@@ -45,7 +45,7 @@ export default {
         };
     },
     mounted() {
-        console.log('Initial value:', this.initialValue);
+        // console.log('Initial value:', this.initialValue);
         // Set initial value if provided
         if (this.initialValue) {
             this.fileName = this.initialValue;

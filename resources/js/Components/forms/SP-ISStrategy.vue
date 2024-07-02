@@ -40,12 +40,12 @@
                 </div>
                 <hr class="title-hr ml-5" style="margin-top:-6px" />
                 <table class="w-full border-2 border-collapse border-gray-300 mt-6">
-                    <thead class="border bg-container">
+                    <thead class="">
                         <!-- columns (head) -->
                         <tr class="border mx-5 p-3 text-white">
-                            <td class="d-none"></td>
-                            <td class="sys_id"></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 thead-title">
+                            <td class="mx-5 py-3 pl-5 d-none"></td>
+                            <td class="mx-5 py-3 pl-5 sys_id"></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 <div class="flex items-center">
                                     <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('is','sys_name')">
                                         <!-- Render both up and down arrows -->
@@ -55,13 +55,13 @@
                                     <div class="text-center">NAME OF IS / SUB-SYSTEM</div>
                                 </div>
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 STATUS
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 DEV. STRATEGY
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 SYSTEM OWNER
                             </td>
                         </tr>
@@ -238,7 +238,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveISStrategy">
                         Save
                     </button>
@@ -288,7 +288,7 @@
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
-                                        style="color: #0B6687" @click="addNewDR" />
+                                        style="color: #0B6687" @click="openModal_dr(true)" />
                                 </button>
                             </div>
                             <p v-if="errors_prop.is_db_required" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_required[0] }}</p>
@@ -355,10 +355,10 @@
                                     <select name="is_status" id="is_status"
                                             class="my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Status"
                                             v-model="frmModalProp.is_status" @change="clearError('is_status','prop')">
-                                            <option value="1">
+                                            <option value="0">
                                                 For Development
                                             </option>
-                                            <option value="2">
+                                            <option value="1">
                                                 For Enhancement 
                                             </option>
                                     </select>
@@ -371,16 +371,16 @@
                                     <select name="is_dev_strat" id="is_dev_strat"
                                             class="my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Strategy"
                                             v-model="frmModalProp.is_dev_strat" @change="clearError('is_dev_strat','prop')">
-                                            <option value="1">
+                                            <option value="0">
                                                 Adopt
                                             </option>
-                                            <option value="2">
+                                            <option value="1">
                                                 In-House
                                             </option>
-                                            <option value="3">
+                                            <option value="2">
                                                 Outsource
                                             </option>
-                                            <option value="4">
+                                            <option value="3">
                                                 In-House and Outsource
                                             </option>
                                     </select>
@@ -432,17 +432,21 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal_prop()">Cancel</SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveModProp">
+                                    Save
+                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delRecord('is')">
                                     Delete
                                 </SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveModProp">
+                                    Update
+                                </PrimaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
-                                @click="saveModProp">
-                                Save
-                            </PrimaryButton>
                         </div>
                     </form>
                 </div>
@@ -551,13 +555,13 @@
                                     <select name="is_db_status" id="is_db_status"
                                         class="my-1 block w-72 h-10 border-gray-400 rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Status"
                                         v-model="frmModalDR.is_db_status" @change="clearError('is_db_status','db')">
-                                        <option value="1">
+                                        <option value="0">
                                             For Build-up
                                         </option>
-                                        <option value="2">
+                                        <option value="1">
                                             For Conversion
                                         </option>
-                                        <option value="3">
+                                        <option value="2">
                                             For Migration
                                         </option>
                                     </select>
@@ -609,17 +613,21 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal_dr()">Cancel</SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveModDR">
+                                    Save
+                                </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base"
                                     @click="delRecord('db')">
                                     Delete
                                 </SecondaryButton>
+                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                    @click="saveModDR">
+                                    Update
+                                </PrimaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
-                                @click="saveModDR">
-                                Save
-                            </PrimaryButton>
                         </div>
                     </form>
                 </div>  
@@ -671,8 +679,8 @@ export default {
                 is_description: "",
                 is_sched_from: new Date().getFullYear(),
                 is_sched_to: new Date().getFullYear(),
-                is_status: 1,
-                is_dev_strat: 1,
+                is_status: 0,
+                is_dev_strat: 0,
                 is_comp_scheme: "",
                 is_int_users: "",
                 is_ext_users: "",
@@ -685,7 +693,7 @@ export default {
                 db_sched_from: new Date().getFullYear(),
                 db_sched_to: new Date().getFullYear(),
                 is_db_served:[],
-                is_db_status: 1,
+                is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
                 is_db_int_users: "",
@@ -866,10 +874,7 @@ export default {
             this.resetProp();
             this.editMode = false;
         },
-        addNewDR: function () {
-            this.editMode = false;
-            this.openModal_dr(true);
-        },
+
         openModal_dr: function () {
             this.isOpen_dr = true;
         },
@@ -888,8 +893,8 @@ export default {
                 is_description: "",
                 is_sched_from: new Date().getFullYear(),
                 is_sched_to: new Date().getFullYear(),
-                is_status: 1,
-                is_dev_strat: 1,
+                is_status: 0,
+                is_dev_strat: 0,
                 is_comp_scheme: "",
                 is_int_users: "",
                 is_ext_users: "",
@@ -905,7 +910,7 @@ export default {
                 db_sched_from: new Date().getFullYear(),
                 db_sched_to: new Date().getFullYear(),
                 is_db_served: [],
-                is_db_status: 1,
+                is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
                 is_db_int_users: "",
@@ -922,17 +927,17 @@ export default {
         },
         //check Proposed IS Status
         check_status(value){
-            return this.is_status = (value == '1') ? 'For Development' : 'For Enhancement';
+            return this.is_status = (value == '0') ? 'For Development' : 'For Enhancement';
         },
 
         //check Dev. Strategy
         check_strat(value){
-            return this.dev_strat = (value == '1') ? 'Adopt' : (value == '2') ? 'In-House' : (value == '3') ? 'Outsource' : 'In-House and Outsource';
+            return this.dev_strat = (value == '0') ? 'Adopt' : (value == '1') ? 'In-House' : (value == '2') ? 'Outsource' : 'In-House and Outsource';
         },
 
         //check DB Status
         check_stat_db(value){
-            return this.db_status = (value == '1') ? 'For Build-up' : (value == '2') ? 'For Conversion'  : 'For Migration';
+            return this.db_status = (value == '0') ? 'For Build-up' : (value == '1') ? 'For Conversion'  : 'For Migration';
         },
 
         //load database required list
@@ -980,15 +985,6 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_prop = response.data.errors;
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    }).then(() => {
-                        this.closeModal_prop();
-                    });
                 }else{
                     // Success case
                     Swal.fire({
@@ -1027,15 +1023,6 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_dr = response.data.errors;
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    }).then(() => {
-                        this.closeModal_dr();
-                    });
                 }else{
                     // Success case
                     Swal.fire({
@@ -1118,21 +1105,14 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                }else if (response.data.status === 'failed') {
+                } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    });
-                }else {
+                } else {
                     // Success case
                     Swal.fire({
                         icon: 'success',

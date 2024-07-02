@@ -826,7 +826,7 @@ export default {
 
     },
     methods: {
-
+        //TODO::creat function to get uploads when initial value or dynamic value CY of uploaded files
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -1532,7 +1532,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved Agency Profile.',
+                        title: 'Successfully Saved ICT Organizational Structure.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         window.location.reload();
