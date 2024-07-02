@@ -137,11 +137,15 @@ Route::middleware([
 
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);
-
-        // Manage PDF
-        Route::get('/pdf-viewer', function () {
-            return view('pdf-viewer');
-        });
+        Route::get('/report/pdf', [ReportController::class, "generatePDF"]);
+        Route::get('/report/part3a', [ReportController::class, "generatePart3A"]);
+        Route::get('/report/part3b', [ReportController::class, "generatePart3B"]);
+        Route::get('/report/part3c', [ReportController::class, "generatePart3C"]);
+        Route::get('/report/part4a', [ReportController::class, "generatePart4A"]);
+        Route::get('/report/part4b', [ReportController::class, "generatePart4B"]);
+        Route::get('/report/part5ab', [ReportController::class, "generatePart5AB"]);
+        Route::get('/report/part5c', [ReportController::class, "generatePart5C"]);
+        Route::get('/report/part5d', [ReportController::class, "generatePart5D"]);
 
         //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);

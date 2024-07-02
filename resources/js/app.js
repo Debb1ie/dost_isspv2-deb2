@@ -183,9 +183,4 @@ createInertiaApp({
     },
 });
 
-import PdfViewer from './Components/PdfViewer.vue';
-
-const app = createApp({});
-app.component('pdf-viewer', PdfViewer);
-app.mount('#app');
 
