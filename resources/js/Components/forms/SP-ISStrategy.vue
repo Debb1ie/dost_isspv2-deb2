@@ -1556,6 +1556,8 @@ export default {
         checkYears() {
             if (this.startYear && this.endYear) {
                 this.getISStratData();
+                this.getPropISList();
+                this.getDBReqList();
             }
         },
         getSelCY() {

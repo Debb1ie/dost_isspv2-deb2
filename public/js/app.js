@@ -28232,6 +28232,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     checkYears: function checkYears() {
       if (this.startYear && this.endYear) {
         this.getISStratData();
+        this.getPropISList();
+        this.getDBReqList();
       }
     },
     getSelCY: function getSelCY() {

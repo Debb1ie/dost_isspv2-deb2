@@ -20,27 +20,23 @@ class OrgStructureController extends Controller
     public function getOrgStructure($start, $end){
         try {
             if($start > 0 && $end > 0){
-                $query = DB::table('tblissps AS isp')
-                ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
-                // Query to select rows where year_column is between min and max years
-                $latestRecord= $query->where(function ($query) use ($start, $end) {
-                    $query->where('isp.ssp_date', 'LIKE', '%' . $start . '%')
-                          ->orWhere('isp.ssp_date', 'LIKE', '%' . $end . '%');
-                })
-                ->orderBy('isp.ssp_date', 'DESC')->first();
+                // $query = DB::table('tblissps AS isp')
+                // ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                // ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
+                // // Query to select rows where year_column is between min and max years
+                // $latestRecord= $query->where(function ($query) use ($start, $end) {
+                //     $query->where('isp.ssp_date', 'LIKE', '%' . $start . '%')
+                //           ->orWhere('isp.ssp_date', 'LIKE', '%' . $end . '%');
+                // })
+                // ->orderBy('isp.ssp_date', 'DESC')->first();
 
-                //  // Check if records are found in the range
-                // if (!$latestRecord) {
-                //     $latestRecordBefore = DB::table('tblissps AS isp')
-                //         ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                //         ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
-                //         ->where('isp.ssp_date', '<', $start . '-01-01')
-                //         ->orderBy('isp.ssp_date', 'DESC')
-                //         ->first();
-                //     dd($latestRecordBefore);
-                //     // Return the latest record before the start date, if found
-                //     return $latestRecordBefore;
+                $latestRecord = DB::table('tblissps AS isp')
+                        ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                        ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
+                        ->where('isp.ssp_date', '>=', $start . '-01-01')
+                        ->where('isp.ssp_date', '<=', $end . '-12-31')
+                        ->orderBy('isp.ssp_date', 'DESC')
+                        ->first();
                 return $latestRecord;
             }
         } catch (\Exception $e) {
