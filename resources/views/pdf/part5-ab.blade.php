@@ -6,8 +6,22 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title> {{ $data['title'] }} </title>
     <style>
-        body{
-           margin: 16px;
+        body {
+            margin: 16px;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+        .pagenum {
+            position: absolute;
+            bottom: 2px;
+            right: 50px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8;
+            font-style: italic;
+        }
+        .pagenum:before {
+            content: "Page " counter(page) " of 1"; /* Set total page manually */
         }
         .header .logo {
             position: absolute;
@@ -17,12 +31,12 @@
         .title {
             padding-left: 100px;
         }
-        .header .title{
+        .header .title {
             line-height: 0.2;
             text-align: center;
         }
         .title h2 {
-            font-size: 16;
+            font-size: 16px;
         }
         hr {
             margin-top: -2px;
@@ -59,7 +73,7 @@
             counter-increment: section;
         }
         ol > li:before {
-            margin-right: 20px; 
+            margin-right: 20px;
             content: counter(section, upper-alpha) ". ";
             font-weight: bold;
         }
@@ -78,6 +92,7 @@
         ul {
             list-style-type: disc;
         }
+
         ul li {
             margin-top: 10px;
         }
@@ -86,8 +101,7 @@
         }
 
         .message-body {
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 10;
+            font-size: 10px;
         }
         .no-margin {
             margin: 0;
@@ -99,46 +113,30 @@
             margin-left: 0.75in;
         }
 
-        .table-3c td {
-            line-height: .8;         
-            padding-right: 15px;
-        }
-
         /* Table styling */
         table {
-            width: 95%;
+            width: 80%;
             border-collapse: collapse;
             margin-top: 15px;
-            margin-right: 0.1in;
-            margin-left: 0.1in;
+            margin-left: 33px;
         }
         table, th, td {
             border: 1px solid black;
-        }
-        th, td {
             padding: 8px;
             text-align: left;
         }
         /* Column width styling */
-        colgroup col:nth-child(1) {
-            width: 25%;
+        table td:first-child {
+            width: 70%;
         }
-        colgroup col:nth-child(2) {
-            width: 75%;
-        }
-
-        /* Enforce column widths */
-        th:nth-child(1), td:nth-child(1) {
-            width: 40%;
-        }
-        th:nth-child(2), td:nth-child(2) {
-            width: 60%;
+        table td:nth-child(2),
+        table td:nth-child(3),
+        table td:nth-child(4) {
+            width: 10%;
         }
     </style>
-
 </head>
 <body>
-    
     {{-- Header --}}
     <div class="header">
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
@@ -148,49 +146,96 @@
         </div>
     </div>
     <hr>
-
+    {{-- Page Number --}}
+    <div class="pagenum"></div>
     {{-- Body --}}
     <div class="container">
         {{-- Subtitle --}}
         <div class="subtitle-container">
-            <h4>PART III. DETAILED DESCRIPTION OF ICT PROJECTS</h4>
+            <h4>PART V. DEVELOPMENT AND INVESTMENT PROGRAM</h4>
         </div>
         {{-- Content --}}
         <div class="message-body">
-            <ol type="A" start="2">
-                <li><b>CROSS-AGENCY ICT PROJECTS</b>
-                    <!-- Table starts here -->
+            <ol>
+                <li><b>ICT PROJECTS IMPLEMENTATION SCHEDULE</b>
                     <table>
-                        <colgroup>
-                            <col>
-                            <col>
-                        </colgroup>
                         <tr>
-                            <th>1   NAME/TITLE</th>
-                            <th>RANK:</th>
+                            <th>NAME OF ICT PROJECT/S</th>
+                            <th>YEAR 1</th>
+                            <th>YEAR 2</th>
+                            <th>YEAR 3</th>
                         </tr>
                         <tr>
-                            <th>2   OBJECTIVES</th>
+                            <td><i>Example:</i></td>
+                            <td></td>
+                            <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <th>3   DURATION</th>
+                            <td><i>1. Development of Strategic Information Systems</i></td>
+                            <td></td>
+                            <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <th>4   DELIVERABLES</th>
+                            <td><i>2. Upgrade of Network and Infrastructure</i></td>
                             <td></td>
-                        </tr>
-                        <tr>
-                            <th>5   LEAD AGENCY</th>
                             <td></td>
-                        </tr>
-                        <tr>
-                            <th>6   IMPLEMENTING AGENCIES</th>
                             <td></td>
-                        </tr>
+                        </tr>   
                     </table>
-                    <!-- Table ends here -->
+                </li>
+                <li><b>INFORMATION SYSTEMS (IS) IMPLEMENTATION SCHEDULE</b>
+                    <table>
+                        <tr>
+                            <th>NAME OF INFORMATION SYSTEMS/ SUB-SYSTEMS OR MODULES</th>
+                            <th>YEAR 1</th>
+                            <th>YEAR 2</th>
+                            <th>YEAR 3</th>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><i>Example:</i></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><i>1. Enhanced e-Filing and Payment System (eFPS)</i></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><i>1.1 eFiling</i></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><i>1.2 ePayment</i></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><i>2. AIM-P System</i></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>   
+                    </table>
                 </li>
             </ol>
         </div>

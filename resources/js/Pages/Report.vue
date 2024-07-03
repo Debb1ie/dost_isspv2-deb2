@@ -70,6 +70,14 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal -->
+    <div v-if="isModalVisible" class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
+      <div class="bg-white w-3/4 h-3/4 p-5 rounded shadow-lg">
+        <button @click="closeModal" class="float-right mb-2 text-black px-4 py-2 rounded font-semibold">X</button>
+        <iframe :src="pdfUrl" width="100%" height="90%" class="border-0"></iframe>
+      </div>
+    </div>
   </SystemLayout>
 </template>
 
@@ -87,6 +95,8 @@ export default {
       rpt_cy_end: "",
       years: [],
       selectedSection: null,
+      isModalVisible: false,
+      pdfUrl: ''
     };
   },
   mounted() {
@@ -131,9 +141,11 @@ export default {
         responseType: 'blob'
       })
       .then(response => {
+        this.isModalVisible = true;
         const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
-        window.open(url);
-        window.URL.revokeObjectURL(url);
+        this.pdfUrl = url;
+        // window.open(url);
+        // window.URL.revokeObjectURL(url);
       })
       .catch(error => {
         let message = 'There was an error';
@@ -152,6 +164,9 @@ export default {
         console.error("There was an error posting the data:", error);
       });
     },
+    closeModal() {
+      this.isModalVisible = false;
+    },    
     populateYears() {
         const latestYear = (new Date().getFullYear()) + 5;
         const earliestYear = 2020;
@@ -175,4 +190,8 @@ export default {
 };
 </script>
 
-
+<style scoped>
+.modal-content {
+  padding: 10px;
+}
+</style>

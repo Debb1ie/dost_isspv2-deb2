@@ -6,11 +6,22 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title> {{ $data['title'] }} </title>
     <style>
-        /* *{
-            border: 1px solid red;
-        } */
         body{
            margin: 16px;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+        .pagenum {
+            position: absolute;
+            bottom: 2px;
+            right: 50px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8;
+            font-style: italic;
+        }
+        .pagenum:before {
+            content: "Page " counter(page) " of 1"; /* Set total page manually */
         }
         .header .logo {
             position: absolute;
@@ -121,7 +132,8 @@
 
 </head>
 <body>
-    
+    {{-- Page Number --}}
+    <div class="pagenum"></div>
     {{-- Header --}}
     <div class="header">
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">

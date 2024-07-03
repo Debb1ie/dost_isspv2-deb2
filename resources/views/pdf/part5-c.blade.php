@@ -8,7 +8,20 @@
     <style>
         body {
             margin: 16px;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+        .pagenum {
+            position: absolute;
+            bottom: 2px;
+            right: 50px;
             font-family: Arial, Helvetica, sans-serif;
+            font-size: 8;
+            font-style: italic;
+        }
+        .pagenum:before {
+            content: "Page " counter(page) " of 1"; /* Set total page manually */
         }
         .header .logo {
             position: absolute;
@@ -102,28 +115,34 @@
 
         /* Table styling */
         table {
-            width: 80%;
+            width: 90%;
             border-collapse: collapse;
             margin-top: 15px;
-            margin-left: 33px;
+            margin-left: 30px;
+            table-layout: fixed; 
         }
         table, th, td {
             border: 1px solid black;
             padding: 8px;
             text-align: left;
         }
-        /* Column width styling */
-        table td:first-child {
-            width: 70%;
+
+        colgroup col:first-child {
+            width: 40%; 
         }
-        table td:nth-child(2),
-        table td:nth-child(3),
-        table td:nth-child(4) {
+        colgroup col:nth-child(2),
+        colgroup col:nth-child(3),
+        colgroup col:nth-child(4) {
+            width: 20%; 
+        }
+        colgroup col.subcol {
             width: 10%;
         }
     </style>
 </head>
 <body>
+    {{-- Page Number --}}
+    <div class="pagenum"></div>
     {{-- Header --}}
     <div class="header">
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
@@ -143,86 +162,67 @@
         {{-- Content --}}
         <div class="message-body">
             <ol>
-                <li><b>ICT PROJECTS IMPLEMENTATION SCHEDULE</b>
+                <li><b>SUMMARY OF INVESTMENTS</b>
                     <table>
-                        <tr>
-                            <th>NAME OF ICT PROJECT/S</th>
-                            <th>YEAR 1</th>
-                            <th>YEAR 2</th>
-                            <th>YEAR 3</th>
-                        </tr>
-                        <tr>
-                            <td><i>Example:</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>1. Development of Strategic Information Systems</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>2. Upgrade of Network and Infrastructure</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>   
+                        <colgroup>
+                            <col style="width: 40%;">
+                            <colgroup>
+                                <col class="subcol">
+                                <col class="subcol">
+                            </colgroup>
+                            <colgroup>
+                                <col class="subcol">
+                                <col class="subcol">
+                            </colgroup>
+                            <colgroup>
+                                <col class="subcol">
+                                <col class="subcol">
+                            </colgroup>
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>ITEM1 
+                                    (Allotment Class/Object of Expenditures)</th>
+                                <th colspan="2">YEAR 1</th>
+                                <th colspan="2">YEAR 2</th>
+                                <th colspan="2">YEAR 3</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i></i></td>
+                                <th>PHYSICAL 
+                                    TARGETS</th>
+                                <th>COST</th>
+                                <th>PHYSICAL 
+                                    TARGETS</th>
+                                <th>COST</th>
+                                <th>PHYSICAL 
+                                    TARGETS</th>
+                                <th>COST</th>
+                            </tr>
+                            <tr>
+                                <td><i></i></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td><i></i></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>   
+                        </tbody>
                     </table>
                 </li>
-                <li><b>INFORMATION SYSTEMS (IS) IMPLEMENTATION SCHEDULE</b>
-                    <table>
-                        <tr>
-                            <th>NAME OF INFORMATION SYSTEMS/ SUB-SYSTEMS OR MODULES</th>
-                            <th>YEAR 1</th>
-                            <th>YEAR 2</th>
-                            <th>YEAR 3</th>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>Example:</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>1. Enhanced e-Filing and Payment System (eFPS)</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>1.1 eFiling</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>1.2 ePayment</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>2. AIM-P System</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>   
-                    </table>
-                </li>
+                
             </ol>
         </div>
     </div>
