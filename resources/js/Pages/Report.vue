@@ -16,14 +16,24 @@
               required
               autofocus
             />
-            <select name="rpt_cy" id="rpt_cy"
-                    class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                    v-model="rpt_cy" required>
-              <option value="" selected disabled>Select CY</option>
-              <option value="2024-2026">CY 2024-2026</option>
-            </select>
+            <div class="flex space-x-4">
+              <select name="rpt_cy_start" id="rpt_cy_start"
+                      class="mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                      v-model="rpt_cy_start" required>
+                <option value="" selected disabled>CY Start</option>
+                <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
+              </select>
+              <select name="rpt_cy_end" id="rpt_cy_end"
+                      class="mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                      :disabled="!rpt_cy_start"
+                      v-model="rpt_cy_end" required>
+                <option value="" selected disabled>CY End</option>
+                <option v-for="year in cyEndOptions" :key="year" :value="year">{{ year }}</option>
+              </select>
+            </div>
             <select name="rpt_section" id="rpt_section"
                     class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                    :disabled="!rpt_cy_end"
                     v-model="selectedSection">
               <option value="null" selected disabled>Select Section</option>
               <option value="Part I. A.">Part I. A. Department/Agency Vision/Mission Statement</option>
@@ -47,7 +57,6 @@
               <option value="Part V. D. Year 2">Part V. D. Year 2 Cost Breakdown</option>
               <option value="Part V. D. Year 3">Part V. D. Year 3 Cost Breakdown</option>
             </select>
-
             <div class="w-full flex flex-row justify-end mt-12">
               <div class="flex flex-row gap-3">
                 <button type="button"
@@ -65,18 +74,23 @@
 </template>
 
 <script>
+import axios from 'axios';
 import SystemLayout from "../Layouts/SystemLayout.vue";
+import Swal from "sweetalert2";
 
 export default {
   components: { SystemLayout },
   data() {
     return {
       rpt_type: 'Information Systems Strategic Plan',
-      rpt_cy: "",
+      rpt_cy_start: "",
+      rpt_cy_end: "",
+      years: [],
       selectedSection: null,
-      pdfUrl: '/storage/assets/ISSP-TEMPLATE-NEWEST.pdf',  // Replace with the actual path to your PDF document
-      pageNumber: null // Null means render all pages
     };
+  },
+  mounted() {
+    this.populateYears();
   },
   methods: {
     previewSpecificPage() {
@@ -106,10 +120,57 @@ export default {
       const pdfNumber = sectionPageMap[this.selectedSection] || null;
       // window.location.href = '/report/pdf/' + pdfNumber;
 
-      const routeData = '/report/pdf/' + pdfNumber;
-      window.open(routeData, '_blank');
-
-}
+       // Post data to the route
+       axios.post('/report/pdf', {
+        rpt_type: this.rpt_type,
+        rpt_cy_start: this.rpt_cy_start,
+        rpt_cy_end: this.rpt_cy_end,
+        selectedSection: pdfNumber,
+        pdfNumber: pdfNumber
+      }, {
+        responseType: 'blob'
+      })
+      .then(response => {
+        const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+        window.open(url);
+        window.URL.revokeObjectURL(url);
+      })
+      .catch(error => {
+        let message = 'There was an error';
+        if(this.rpt_cy_start == '') {
+          message = 'CY Start is required';
+        } else if (this.rpt_cy_end == '') {
+          message = 'CY End is required';
+        } else if (!(pdfNumber > 0)) {
+          message = 'Select a section first';
+        }
+        Swal.fire({
+                title: message,
+                icon: 'error',
+                confirmButtonText: 'OK'
+            }); 
+        console.error("There was an error posting the data:", error);
+      });
+    },
+    populateYears() {
+        const latestYear = (new Date().getFullYear()) + 5;
+        const earliestYear = 2020;
+        for (let year = latestYear; year >= earliestYear; year--) {
+          this.years.push(year);
+        }
+    },
+    updateCyEndOptions() {
+      if (this.rpt_cy_start) {
+        this.cyEndOptions = this.years.filter(year => year >= this.rpt_cy_start);
+      } else {
+        this.cyEndOptions = [];
+      }
+    },
+  },
+  computed: {
+    cyEndOptions() {
+      return this.rpt_cy_start ? this.years.filter(year => year >= this.rpt_cy_start) : this.years;
+    },
   }
 };
 </script>

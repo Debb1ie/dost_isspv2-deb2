@@ -20,16 +20,31 @@ class ReportController extends Controller
         return Inertia::render('Report');
     }
 
-    public function generatePDF($file) {
+    public function generatePDF(Request $request) {
+         // Validate the incoming request data
+         $validated = $request->validate([
+            'rpt_type' => 'required|string|max:255',
+            'rpt_cy_start' => 'required|integer',
+            'rpt_cy_end' => 'required|integer',
+            'selectedSection' => 'required|integer',
+            'pdfNumber' => 'required|integer',
+        ]);
+        // Retrieve the validated input data
+        $rptType = $validated['rpt_type'];
+        $cyStart = $validated['rpt_cy_start'];
+        $cyEnd = $validated['rpt_cy_end'];
+        $selectedSection = $validated['selectedSection'];
+        $pdfNumber = $validated['pdfNumber'];
+        // Auth User agency id
         $agency_id = Auth::user()->usr_agn_id;
-
-        switch($file) {
+        $user_level = Auth::user()->usr_level;
+        // Selects which pdf to preview
+        switch($selectedSection) {
             case 1:
                 $agn_profile = VisionMissionStatement::where('agn_id', $agency_id)->first();
-                
                 $data = [
                     'title' => 'Part I. A. Department/Agency Vision/Mission Statement',
-                    'cy' => '2024-2026',
+                    'cy' => $cyStart . '-' . $cyEnd,
                     'legal_basis' => $agn_profile->agn_mndt_legal,
                     'functions' => $agn_profile->agn_mndt_func,
                     'vision' => $agn_profile->agn_vision,
@@ -77,13 +92,13 @@ class ReportController extends Controller
                             i.ssp_agn_id
                         FROM tblissps i
                     ) e ON a.agn_id = e.ssp_agn_id
-                    WHERE a.agn_id =
-                " . $agency_id);
+                    WHERE a.agn_id = ?", [$agency_id]);
+                // Header data
                 $headerData = [
                     'title' => 'Part I. B. Department/Agency Profile',
-                    'cy' => '2024-2026',
+                    'cy' => $cyStart . '-' . $cyEnd,
                 ];
-                $isDeptWide = false; //if user level 1 all // if user level 3 page 2 ang igenerate
+                $isDeptWide = ($user_level == 1); //if user level 1 all // if user level 3 page 2 ang igenerate
                 $view = 'part1-b-1';
                 if(!$isDeptWide) {
                     $data = $data[0];
@@ -109,10 +124,10 @@ class ReportController extends Controller
                     'part2-c',
                     'part2-d',
                 ];
-                if ($file > 8) {
+                if ($selectedSection > 8) {
                     return abort(404, 'Template not found');
                 }
-                $pdf = Pdf::loadView('pdf.' . $dict[$file], compact('data'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.' . $dict[$selectedSection], compact('data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();   
                 break;  
         }
