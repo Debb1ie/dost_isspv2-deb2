@@ -108,8 +108,18 @@ class ReportController extends Controller
                     'part2-b',
                     'part2-c',
                     'part2-d',
+                    'part3-a',
+                    'part3-b',
+                    'part3-c',
+                    'part4-a',
+                    'part4-b',
+                    'part5-ab',
+                    'part5-c',
+                    'part5-d-1',
+                    'part5-d-2',
+                    'part5-d-3',
                 ];
-                if ($file > 8) {
+                if ($file > 19) {
                     return abort(404, 'Template not found');
                 }
                 $pdf = Pdf::loadView('pdf.' . $dict[$file], compact('data'))->setPaper('a4', 'landscape');

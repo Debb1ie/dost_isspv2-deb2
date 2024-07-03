@@ -61,6 +61,14 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal -->
+    <div v-if="isModalVisible" class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
+      <div class="bg-white w-3/4 h-3/4 p-5 rounded shadow-lg">
+        <button @click="closeModal" class="float-right mb-2 text-black px-4 py-2 rounded font-semibold">X</button>
+        <iframe :src="pdfUrl" width="100%" height="90%" class="border-0"></iframe>
+      </div>
+    </div>
   </SystemLayout>
 </template>
 
@@ -74,8 +82,9 @@ export default {
       rpt_type: 'Information Systems Strategic Plan',
       rpt_cy: "",
       selectedSection: null,
-      pdfUrl: '/storage/assets/ISSP-TEMPLATE-NEWEST.pdf',  // Replace with the actual path to your PDF document
-      pageNumber: null // Null means render all pages
+      pdfUrl: '/storage/assets/ISSP-TEMPLATE-NEWEST.pdf', 
+      pageNumber: null,
+      isModalVisible: false
     };
   },
   methods: {
@@ -104,14 +113,20 @@ export default {
       };
 
       const pdfNumber = sectionPageMap[this.selectedSection] || null;
-      // window.location.href = '/report/pdf/' + pdfNumber;
-
       const routeData = '/report/pdf/' + pdfNumber;
-      window.open(routeData, '_blank');
 
-}
+      this.pdfUrl = routeData;
+      this.isModalVisible = true;
+    },
+    closeModal() {
+      this.isModalVisible = false;
+    }
   }
 };
 </script>
 
-
+<style scoped>
+.modal-content {
+  padding: 10px;
+}
+</style>
