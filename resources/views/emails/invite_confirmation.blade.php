@@ -86,7 +86,7 @@
         .button {
             background-color: #1b7090;
             border: none;
-            color: white;
+            color: white !important;
             padding: 10px 50px;
             text-align: center;
             text-decoration: none;
@@ -139,7 +139,7 @@
             </div>
             <div style="line-height: 1; margin: 20px 0;">
                 <p>To begin, click the button or link below </p>
-                <a href="{{ $url }}"><button class="button">Login to ISSP Integrated System</button></a>
+                <a href="{{ $url }}" class = "button">Login to ISSP Integrated System</a>
                 <p><a href="{{ $url }}" style="font-size: 10; color: #3092ca;">Click here to access the ISSP Integrated System</a></p>
             </div>
             <p>Thank you and have a productive day ahead!</p>

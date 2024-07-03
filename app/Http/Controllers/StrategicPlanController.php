@@ -13,6 +13,7 @@ use App\Models\VisionMissionStatement;
 
 class StrategicPlanController extends Controller
 {
+    //Get ORganizational Structure data of agency based on selected year/s
     public function index()
     {
         $get_strat = DB::table('tblissps AS isp')
@@ -25,14 +26,14 @@ class StrategicPlanController extends Controller
             $get_strat = null;
         }
 
-        $get_org_chart = VisionMissionStatement::select('agn_ict_orgchart')->where('agn_id', auth()->user()->usr_agn_id)->first();
+        $get_org_chart = DB::table('tbldost_agencies AS agn')->select('pfl.agn_ict_orgchart','agn.agn_name')
+        ->join('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
+        ->where('agn.agn_id', auth()->user()->usr_agn_id)->first();
 
         if (!$get_org_chart) {
             $get_org_chart = null;
         }
-
-        $get_agn_name = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
-        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agency_profile' => $get_agn_name, 'get_org_chart' => $get_org_chart]);
+        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'get_org_chart' => $get_org_chart]);
     }
 
     //Update Ranking from table data

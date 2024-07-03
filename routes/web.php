@@ -59,8 +59,10 @@ Route::middleware([
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
+        Route::get('/get-agency-profile', [AgencyProfileController::class, 'getAgencyProfile']);
         Route::get('/get-agencies', [AgencyProfileController::class, 'getAgencies']);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
+        Route::get('/get-vision-mission', [AgencyProfileController::class, 'getVisionMission']);
         Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
         Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
 
@@ -69,7 +71,7 @@ Route::middleware([
         Route::post('/update-rank', [StrategicPlanController::class, 'updateRanking']);
 
         // Manage Strategic Plan > Organizational Structure
-        Route::get('/get-org-structure', [OrgStructureController::class, 'getOrgStructure']);
+        Route::get('/get-org-structure/{start}/{end}', [OrgStructureController::class, 'getOrgStructure']);
         Route::get('/get-strat-concerns/{id}', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('/get-ict-budget/{id}', [OrgStructureController::class, 'getICTBudget']);
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
@@ -81,9 +83,9 @@ Route::middleware([
 
         // Manage Strategic Plan > IS Strategy
         Route::get('/get-sel-dbreq', [IsStrategyController::class, 'getDBReqs']);
-        Route::get('/get-dbreq-list', [IsStrategyController::class, 'getDBReqList']);
+        Route::get('/get-dbreq-list/{start}/{end}', [IsStrategyController::class, 'getDBReqList']);
         Route::get('/get-sel-is', [IsStrategyController::class, 'getPropIS']);
-        Route::get('/get-is-list', [IsStrategyController::class, 'getPropISList']);
+        Route::get('/get-is-list/{start}/{end}', [IsStrategyController::class, 'getPropISList']);
         Route::get('/get-info-sys/{id}', [IsStrategyController::class, 'getInfoSys']);
         Route::get('/get-db-req/{id}', [IsStrategyController::class, 'getDBReq']);
         Route::post('/store-proposed-is', [IsStrategyController::class, 'saveProposedIS']);
@@ -126,8 +128,8 @@ Route::middleware([
         
         //Office Productivity, Continuing Costs
         Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
-        Route::get('/get-resource-req/{id}/{start}/{end}', [ResourceRequirementsController::class, 'getResourceRequirements']);
-        Route::get('/get-res-req-total/{id}', [ResourceRequirementsController::class, 'getResourceTotal']);
+        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}', [ResourceRequirementsController::class, 'getResourceRequirements']);
+        Route::get('/get-res-req-total/{id}/{search?}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
        

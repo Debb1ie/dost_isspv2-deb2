@@ -40,12 +40,12 @@
                 </div>
                 <hr class="title-hr ml-5" style="margin-top:-6px" />
                 <table class="w-full border-2 border-collapse border-gray-300 mt-6">
-                    <thead class="border bg-container">
+                    <thead class="">
                         <!-- columns (head) -->
                         <tr class="border mx-5 p-3 text-white">
-                            <td class="d-none"></td>
-                            <td class="sys_id"></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 thead-title">
+                            <td class="mx-5 py-3 pl-5 d-none"></td>
+                            <td class="mx-5 py-3 pl-5 sys_id"></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 <div class="flex items-center">
                                     <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('is','sys_name')">
                                         <!-- Render both up and down arrows -->
@@ -55,13 +55,13 @@
                                     <div class="text-center">NAME OF IS / SUB-SYSTEM</div>
                                 </div>
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 STATUS
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 DEV. STRATEGY
                             </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container">
                                 SYSTEM OWNER
                             </td>
                         </tr>
@@ -238,7 +238,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveISStrategy">
                         Save
                     </button>
@@ -286,7 +286,7 @@
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
-                                        style="color: #0B6687" @click="addNewDR" />
+                                        style="color: #0B6687" @click="openModal_dr(true)" />
                                 </button>
                             </div>
                             <p v-if="errors_prop.is_db_required" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_required[0] }}</p>
@@ -308,13 +308,12 @@
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
-                                    <div class="relative">
+                                    <div class="relative date-picker-group">
                                         <VueDatePicker text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')">
-                                            <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                            </template>
+                                        ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" placeholder="From" postion="left">
                                         </VueDatePicker>
+                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
+                                        @click="triggerDatePicker" />
                                     </div>
                                     <p v-if="errors_prop.is_sched_from" class="text-red-500 text-sm text-error">{{ errors_prop.is_sched_from[0] }}</p>
                                 </div>
@@ -324,7 +323,7 @@
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
-                                    <div class="relative">
+                                    <div class="relative date-picker-group">
                                         <VueDatePicker text-input
                                             v-model="frmModalProp.is_sched_to" 
                                             year-picker 
@@ -332,11 +331,11 @@
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                             ref="datepicker" 
                                             @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')"
+                                            placeholder="To"
                                         >
-                                            <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                            </template>
                                         </VueDatePicker>
+                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
+                                        @click="triggerDatePicker" />
                                     </div>
                                     <p v-if="errors_prop.is_sched_to" class="text-red-500 text-sm text-error">{{ errors_prop.is_sched_to[0] }}</p>
                                 </div>
@@ -350,10 +349,10 @@
                                     <select name="is_status" id="is_status"
                                             class="my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Status"
                                             v-model="frmModalProp.is_status" @change="clearError('is_status','prop')">
-                                            <option value="1">
+                                            <option value="0">
                                                 For Development
                                             </option>
-                                            <option value="2">
+                                            <option value="1">
                                                 For Enhancement 
                                             </option>
                                     </select>
@@ -365,16 +364,16 @@
                                     <select name="is_dev_strat" id="is_dev_strat"
                                             class="my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Strategy"
                                             v-model="frmModalProp.is_dev_strat" @change="clearError('is_dev_strat','prop')">
-                                            <option value="1">
+                                            <option value="0">
                                                 Adopt
                                             </option>
-                                            <option value="2">
+                                            <option value="1">
                                                 In-House
                                             </option>
-                                            <option value="3">
+                                            <option value="2">
                                                 Outsource
                                             </option>
-                                            <option value="4">
+                                            <option value="3">
                                                 In-House and Outsource
                                             </option>
                                     </select>
@@ -422,15 +421,15 @@
                         <!-- save, delete and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal_prop()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_prop()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord('is')">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveModProp">
                                 Save
                             </PrimaryButton>
@@ -477,48 +476,6 @@
                             <p v-if="errors_dr.is_db_description" class="text-red-500 text-sm text-error">{{ errors_dr.is_db_description[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
-                            <div class="flex justify-left gap-6 pb-4">
-                                <!-- Year From -->
-                                <div class="flex-grow md:w-3\/8 relative">
-                                    <span class="flex flex-row label-text">Implementation Schedule</span>
-                                    <p class="note-lbl mt-2">
-                                        Indicate the year you intend to develop the IS, sub-system or module.
-                                    </p>
-                                    <div class="relative">
-                                        <VueDatePicker text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')">
-                                            <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                            </template>
-                                        </VueDatePicker>
-                                    </div>
-                                    <p v-if="errors_dr.db_sched_from" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_from[0] }}</p>
-                                </div>
-                                <!-- Year To -->
-                                <div class="flex-grow md:w-3\/6 relative">
-                                    <span class="flex flex-row gap-2">
-                                        <span class="flex flex-row label-text text-white">-</span>
-                                    </span>
-                                    <p class="note-lbl mt-2 text-white">-</p>
-                                    <div class="relative">
-                                        <VueDatePicker text-input
-                                            v-model="frmModalDR.db_sched_to" 
-                                            year-picker 
-                                            hide-input-icon 
-                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                            ref="datepicker" 
-                                            @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')"
-                                        >
-                                            <template #clear-icon="">
-                                                <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image mt-1" />
-                                            </template>
-                                        </VueDatePicker>
-                                    </div>
-                                    <p v-if="errors_dr.db_sched_to" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_to[0] }}</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Information System/s Served</span>
                             <p class="note-lbl mt-2">
                                 Identify the IS that will make use of the database identified. Press "Enter" to add record.
@@ -528,7 +485,49 @@
                                 <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
                             </div>
                             <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                label="sys_name" placeholder="Enter IS Served"></v-select> 
+                                label="sys_name" placeholder="Enter IS Served" :options = "islistArray" :reduce="sys_name => sys_name.sys_name" @keydown.enter="handleNewTag"></v-select>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <div class="flex justify-left gap-6 pb-4">
+                                <!-- Year From -->
+                                <div class="flex-grow md:w-3\/8 relative">
+                                    <span class="flex flex-row label-text">Implementation Schedule</span>
+                                    <p class="note-lbl mt-2">
+                                        Indicate the year you intend to develop the IS, sub-system or module.
+                                    </p>
+                                    <div class="relative date-picker-group">
+                                        <VueDatePicker text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                        ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" placeholder="From">
+                                        </VueDatePicker>
+                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
+                                        @click="triggerDatePicker" />
+                                    </div>
+                                    <p v-if="errors_dr.db_sched_from" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_from[0] }}</p>
+                                </div>
+                                <!-- Year To -->
+                                <div class="flex-grow md:w-3\/6 relative">
+                                    <span class="flex flex-row gap-2">
+                                        <span class="flex flex-row label-text text-white">-</span>
+                                    </span>
+                                    <p class="note-lbl mt-2 text-white">-</p>
+                                    <div class="relative date-picker-group">
+                                        <VueDatePicker text-input
+                                            v-model="frmModalDR.db_sched_to" 
+                                            year-picker 
+                                            hide-input-icon 
+                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                            ref="datepicker" 
+                                            @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')"
+                                            placeholder="To"
+                                        >
+                                        </VueDatePicker>
+                                        <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
+                                        @click="triggerDatePicker" />
+                                    
+                                    </div>
+                                    <p v-if="errors_dr.db_sched_to" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_to[0] }}</p>
+                                </div>
+                            </div>
                         </div>
                         <div class="mt-6 mx-5">
                             <div class="flex justify-left gap-6 pb-4">
@@ -538,13 +537,13 @@
                                     <select name="is_db_status" id="is_db_status"
                                         class="my-1 block w-72 h-10 border-gray-400 rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Status"
                                         v-model="frmModalDR.is_db_status" @change="clearError('is_db_status','db')">
-                                        <option value="1">
+                                        <option value="0">
                                             For Build-up
                                         </option>
-                                        <option value="2">
+                                        <option value="1">
                                             For Conversion
                                         </option>
-                                        <option value="3">
+                                        <option value="2">
                                             For Migration
                                         </option>
                                     </select>
@@ -592,15 +591,15 @@
                         <!-- save, delete and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal_dr()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_dr()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord('db')">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveModDR">
                                 Save
                             </PrimaryButton>
@@ -615,6 +614,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import { inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -629,6 +629,7 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
+import { mapGetters } from 'vuex';
 
 export default {
     components: {
@@ -653,10 +654,10 @@ export default {
                 is_name: "",
                 is_db_required: [],
                 is_description: "",
-                is_sched_from: new Date().getFullYear(),
-                is_sched_to: new Date().getFullYear(),
-                is_status: 1,
-                is_dev_strat: 1,
+                is_sched_from: null,
+                is_sched_to: null,
+                is_status: "",
+                is_dev_strat: "",
                 is_comp_scheme: "",
                 is_int_users: "",
                 is_ext_users: "",
@@ -666,10 +667,10 @@ export default {
                 db_id: 0,
                 is_db_name: "",
                 is_db_description: "",
-                db_sched_from: new Date().getFullYear(),
-                db_sched_to: new Date().getFullYear(),
+                db_sched_from: null,
+                db_sched_to: null,
                 is_db_served:[],
-                is_db_status: 1,
+                is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
                 is_db_int_users: "",
@@ -679,11 +680,11 @@ export default {
                 is_isp : "",
                 is_net_bandwidth: ""
             },
-            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
             file_is: null,
-            file_is_interface_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_isdiagram !== null ? this.$page.props.get_strat.ssp_isdiagram : '',
             file_nl: null,
-            proposed_ntwrk_layout_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ntwrklayout !== null ? this.$page.props.get_strat.ssp_ntwrklayout : '',
+            ssp_id: 0,
+            file_is_interface_chart: '',
+            proposed_ntwrk_layout_chart: '',
             errors: {},
             errors_prop: {},
             errors_dr: {},
@@ -708,7 +709,11 @@ export default {
             showSearchInput_db: false,
             searchInput_db: '',
             showNoRecord_is: false,
-            showNoRecord_db: false
+            showNoRecord_db: false,
+
+            //selected calendar year
+            startCY: null,
+            endCY: null,
         };
     },
 
@@ -750,8 +755,43 @@ export default {
         filteredAndPaginatedData2() {
             return this.filteredData_db();
         },
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
     },
+    mounted() {
+        this.getSelCY();
+        this.getISStratData().then(() => {
+            // After getISStratData() completes
+            //alert(this.file_is_interface_chart); // Check the value here
 
+            // Assign values based on fetched data
+            if (this.file_is_interface_chart) {
+                this.file_is = this.file_is_interface_chart;
+            }
+            if (this.proposed_ntwrk_layout_chart) {
+                this.file_nl = this.proposed_ntwrk_layout_chart;
+            }
+
+            // Call other async methods using Promise.all() for parallel execution
+            Promise.all([
+                this.loadDbReqs(),
+                this.loadISList(),
+                this.getPropISList(),
+                this.getDBReqList()
+            ]).then(() => {
+        // All async operations completed successfully
+        console.log('All data loaded successfully.');
+            // You can add further logic here if needed
+        }).catch(error => {
+        console.error('Error loading additional data:', error);
+            // Handle error if necessary
+        });
+
+    }).catch(error => {
+        console.error('Error fetching initial data:', error);
+        // Handle error if necessary
+    });
+    },
     methods: {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -765,6 +805,15 @@ export default {
                 this.filteredData_db();
                 this.showNoRecord_db = this.filteredData_db().length === 0;
             }
+        },
+        triggerDatePicker(event) {
+            // Find the nearest .date-picker-group container
+            const container = event.target.closest('.date-picker-group');
+            if (!container) return;
+
+            // Find the input within this container and click it to trigger the date picker
+            const input = container.querySelector('input');
+            if (input) input.click();
         },
         updateFilteredDataIS() {
             this.filteredDataIS = this.filteredData_prop;
@@ -810,6 +859,23 @@ export default {
             const formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
             const errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
 
+            
+            if(!(form === 'frmModalProp') && !(formData[end] == '')){
+                const validDateRange = this.getValidDateRangeIS();
+
+                for (let i = 0; i < validDateRange.length; i++) {
+                    const formDataEnd = formData[end];
+                    const range = validDateRange[i];
+                    const rangeStart = parseInt(range.sys_yr_start, 10);
+                    const rangeEnd = parseInt(range.sys_yr_end, 10);
+                    if (formDataEnd < rangeStart || formDataEnd > rangeEnd) {
+                        errors[end] = ['End Year should be within the valid date range of the IS system/s.'];
+                        return;
+                    } else {
+                        errors[end] = [''];
+                    }
+                }
+            }
             if (formData[end] < formData[start]) {
                 errors[end] = ['End Year should be later than or equal to Start Year.'];
             } else {
@@ -820,13 +886,44 @@ export default {
         checkDateFrom(form, start, end) {
             const formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
             const errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
-
+            
+            if(!(form === 'frmModalProp') && !(formData[start] == '')){
+                const validDateRange = this.getValidDateRangeIS();
+                // console.log(validDateRange);
+                for (let i = 0; i < validDateRange.length; i++) {
+                    const formDataStart = formData[start];
+                    const range = validDateRange[i];
+                    const rangeStart = parseInt(range.sys_yr_start, 10);
+                    const rangeEnd = parseInt(range.sys_yr_end, 10);
+                    if (formDataStart < rangeStart || formDataStart > rangeEnd) {
+                        errors[start] = ['Start Year should be within the valid date range of the IS system/s.'];
+                        return;
+                    } else {
+                        errors[start] = [''];
+                    }
+                }
+            }
             if (formData[start] > formData[end]) {
                 errors[start] = ['Start Year should be earlier than or equal to End Year.'];
             } else {
                 errors[start] = [''];
                 errors[end] = [''];
             }
+        },
+        getValidDateRangeIS() {
+            let validDateRange = [];
+            this.frmModalDR.is_db_served.forEach((item) => {
+                const is = this.tableData_prop.find(is => is.sys_id === item);
+                if (is) {
+                    validDateRange.push({
+                        sys_id: is.sys_id,
+                        sys_name: is.sys_name,
+                        sys_yr_start: is.sys_yr_start,
+                        sys_yr_end: is.sys_yr_end
+                    });
+                }
+            });
+            return validDateRange;
         },
         changePage(pageNumber) {
             this.currentPage = pageNumber;
@@ -850,10 +947,7 @@ export default {
             this.resetProp();
             this.editMode = false;
         },
-        addNewDR: function () {
-            this.editMode = false;
-            this.openModal_dr(true);
-        },
+
         openModal_dr: function () {
             this.isOpen_dr = true;
         },
@@ -870,10 +964,10 @@ export default {
                 is_name: "",
                 is_db_required: [],
                 is_description: "",
-                is_sched_from: new Date().getFullYear(),
-                is_sched_to: new Date().getFullYear(),
-                is_status: 1,
-                is_dev_strat: 1,
+                is_sched_from: null,
+                is_sched_to: null,
+                is_status: "",
+                is_dev_strat: "",
                 is_comp_scheme: "",
                 is_int_users: "",
                 is_ext_users: "",
@@ -886,10 +980,10 @@ export default {
                 db_id: 0,
                 is_db_name: "",
                 is_db_description: "",
-                db_sched_from: new Date().getFullYear(),
-                db_sched_to: new Date().getFullYear(),
+                db_sched_from: null,
+                db_sched_to: null,
                 is_db_served: [],
-                is_db_status: 1,
+                is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
                 is_db_int_users: "",
@@ -904,19 +998,45 @@ export default {
                 this.errors_prop.is_db_required  = [''];
             }
         },
+        // handleDeselectClick(event) {
+        //     // Prevent default action of the button
+        //     event.preventDefault();
+        //     Swal.fire({
+        //         title: "Are you sure you want to delete this item?",
+        //         icon: "warning",
+        //         showCancelButton: true,
+        //         confirmButtonColor: "#ea0606",
+        //         cancelButtonColor: "#8392ab",
+        //         confirmButtonText: "Delete",
+        //         cancelButtonText: "Cancel",
+        //         reverseButtons: true,
+        //         focusCancel: true,
+        //     }).then((result) => {
+        //         if (result.isConfirmed) {
+        //             const optionLabel = event.target.getAttribute('aria-label');
+        //             const selectedOptionIndex = this.frmModalProp.is_db_required.findIndex(option => option.label === optionLabel);
+        //             if (selectedOptionIndex !== -1) {
+        //                 this.frmModalProp.is_db_required.splice(selectedOptionIndex, 1);
+        //             }
+        //         }else {
+        //             // User canceled deletion
+        //             console.log('Deletion canceled');
+        //         }
+        //     });
+        // },
         //check Proposed IS Status
         check_status(value){
-            return this.is_status = (value == '1') ? 'For Development' : 'For Enhancement';
+            return this.is_status = (value == '0') ? 'For Development' : 'For Enhancement';
         },
 
         //check Dev. Strategy
         check_strat(value){
-            return this.dev_strat = (value == '1') ? 'Adopt' : (value == '2') ? 'In-House' : (value == '3') ? 'Outsource' : 'In-House and Outsource';
+            return this.dev_strat = (value == '0') ? 'Adopt' : (value == '1') ? 'In-House' : (value == '2') ? 'Outsource' : 'In-House and Outsource';
         },
 
         //check DB Status
         check_stat_db(value){
-            return this.db_status = (value == '1') ? 'For Build-up' : (value == '2') ? 'For Conversion'  : 'For Migration';
+            return this.db_status = (value == '0') ? 'For Build-up' : (value == '1') ? 'For Conversion'  : 'For Migration';
         },
 
         //load database required list
@@ -964,15 +1084,6 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_prop = response.data.errors;
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    }).then(() => {
-                        this.closeModal_prop();
-                    });
                 }else{
                     // Success case
                     Swal.fire({
@@ -1011,15 +1122,6 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_dr = response.data.errors;
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    }).then(() => {
-                        this.closeModal_dr();
-                    });
                 }else{
                     // Success case
                     Swal.fire({
@@ -1043,23 +1145,83 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
+        //Get Oranizational Structure data
+        async getISStratData() {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
+            const response = await fetch("/get-org-structure/" + start + "/" + end);
+            const data = await response.json();
+            this.ssp_id = data.ssp_id;
+            this.file_is_interface_chart = data.ssp_isdiagram;
+            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout;
+            // await axios
+            //     .fetch()
+            //     .then((res) => {
+            //         //this.tableData = res.data;
+                    
+            //         //this.file_is = this.file_is_interface_chart;
+            //         //this.file_nl = this.proposed_ntwrk_layout_chart;
+                    
+                    
+            //         alert(this.file_is);
+            //         //alert(this.file_is_interface_chart);
+            //         //fix this tomorrow
+            //         //file_is_interface_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_isdiagram !== null ? this.$page.props.get_strat.ssp_isdiagram : '',
+            //         //proposed_ntwrk_layout_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ntwrklayout !== null ? this.$page.props.get_strat.ssp_ntwrklayout : '',
+            //     })
+            //     .catch();
+        },
         //get proposed is list
         getPropISList: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
             axios
-                .get("/get-is-list")
+                .get("/get-is-list/" + start + "/" + end)
                 .then((res) => {
                     this.tableData_prop = res.data;
-                    //console.log(res.data);
+                    // console.log(res.data);
                 })
                 .catch();
         },
         //get database required list
         getDBReqList: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
             axios
-                .get("/get-dbreq-list")
+                .get("/get-dbreq-list/" + start + "/" + end)
                 .then((res) => {
                     this.tableData_db = res.data;
-                    //console.log(res.data);
+                    // console.log(res.data);
                 })
                 .catch();
         },
@@ -1088,7 +1250,9 @@ export default {
             try {
                 // Create a FormData object
                 const formData = new FormData();
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
                 formData.append('ssp_id', this.ssp_id);
+                formData.append('ssp_year', startYear);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
                 formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
                 console.log(formData.toString());
@@ -1102,21 +1266,14 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                }else if (response.data.status === 'failed') {
+                } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    });
-                }else {
+                } else {
                     // Success case
                     Swal.fire({
                         icon: 'success',
@@ -1393,25 +1550,40 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
+        handleNewTag() {
+            // console.log(this.frmModalDR.is_db_served);
+            // Assuming frmModalDR.is_db_served contains sys_id values of selected items
+            const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
+            // Check if any tag matches any sys_name in tableData_prop
+            const isMatch = tags.some(tag => 
+                this.tableData_prop.some(item => item.sys_name === tag)
+            );
+            console.log(isMatch);
+            if (!isMatch) {
+                this.closeModal_dr();
+                this.openModal_prop();
+            }
+        },
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                this.getISStratData();
+                this.getPropISList();
+                this.getDBReqList();
+            }
+        },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
     },
     watch: {
         filteredData_prop(newVal) {
             this.filteredDataIS = newVal;
             //console.log(this.filteredDataProj);
-        }
+        },
+        startYear: 'checkYears',
+        endYear: 'checkYears',
     },
-    mounted() {
-        this.loadDbReqs();
-        this.loadISList();
-        this.getPropISList();
-        this.getDBReqList();
-        // If there's an initial value, set it to the file property
-        if (this.file_is_interface_chart) {
-            this.file_is = this.file_is_interface_chart;
-        }
-        if (this.proposed_ntwrk_layout_chart) {
-            this.file_nl = this.proposed_ntwrk_layout_chart;
-        }
-    }
 };
 </script>

@@ -5,7 +5,7 @@
         <div class="drop-zone rounded-lg"
             @dragover.prevent="handleDragOver" @drop="handleDrop">
             <center><div v-if="imageUrl" class="image-preview"> 
-                <span class="delete-icon" @click="deleteImage" color="red">&#10006;</span>
+                <!-- <span class="delete-icon" @click="deleteImage" color="red">&#10006;</span> -->
                 <img :src="imageUrl" alt="Uploaded Image" />
                 <span class="ml-2 text-gray-700">{{ fileName }}</span>
                 <hr class="mt-5 img-hr">
@@ -47,14 +47,23 @@ export default {
     mounted() {
         console.log('Initial value:', this.initialValue);
         // Set initial value if provided
-        if (this.initialValue) {
-            this.fileName = this.initialValue;
-            // Optional: Load the image preview if needed
-            this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
-            this.$emit('file-selected', this.initialValue, this.modelName);
-        }
+        this.displayImage(this.initialValue);
+        // if (this.initialValue) {
+        //     this.fileName = this.initialValue;
+        //     // Optional: Load the image preview if needed
+        //     this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
+        //     this.$emit('file-selected', this.initialValue, this.modelName);
+        // }
     },
     methods: {
+        displayImage(file){
+            if (file) {
+                this.fileName = file;
+                // Optional: Load the image preview if needed
+                this.imageUrl = `/storage/file_uploads/${this.fileName}`;
+                this.$emit('file-selected', this.fileName, this.modelName);
+            }
+        },
         handleFileInputChange(event) {
             const file = event.target.files[0];
             if (file) {
@@ -84,7 +93,7 @@ export default {
             if (!file) return;
 
             if (!['image/jpeg', 'image/png'].includes(file.type)) {
-                this.errorMessage = 'Please upload a file in JPEG or PNG format only.';
+                this.errorMessage = 'Please upload a file in JPEG and PNG format only.';
                 this.fileName = "";
                 return;
             }

@@ -38,6 +38,7 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
                                     v-model="frmModal.usr_mname" placeholder="M.I."/>
                                 </div>
+                                <p v-if="errors.usr_mname" class="text-red-500 text-sm text-error">{{ errors.usr_mname[0] }}</p>
                             </div>
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6">
@@ -57,6 +58,7 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                     v-model="frmModal.usr_sfx" placeholder="Suffix"/>
                                 </div>
+                                <p v-if="errors.usr_sfx" class="text-red-500 text-sm text-error">{{ errors.usr_sfx[0] }}</p>
                             </div>
                         </div>
                         <div class="flex justify-between mt-5 mx-5">
@@ -70,9 +72,9 @@
                                 <p v-if="errors.usr_email" class="text-red-500 text-sm text-error">{{ errors.usr_email[0] }}</p>
                             </div>
                             <div class="w-16"></div>
-                            <div class="w-full md:w-3\/6">
+                            <div class="w-full md:w-3\/6 mt-5">
                                 <span class="flex flex-row label-text">Contact Details</span>
-                                <TextAreaInput id="usr_contact" type="text" class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none"
+                                <TextAreaInput id="usr_contact" type="text" class="my-1 block w-full border-1 border-gray-400 rounded-md bxs-none" rows="1"
                                     required v-model="frmModal.usr_contact" @input="clearError('usr_contact')" placeholder="Mobile No., Landline No., etc."/>
                                     <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
                             </div>
@@ -117,17 +119,17 @@
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
                                 <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                     @click="saveUserAccount">
                                     Invite
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
+                                <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                     @click="saveUserAccount">
                                     Save
                                 </PrimaryButton>
@@ -143,7 +145,8 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <!-- @input="filterTable" -->
+                        <input v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -189,30 +192,37 @@
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             EMAIL
                         </td>
+                        <!-- <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                            STATUS
+                        </td> -->
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.usr_id"
-                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                        @click="edit_data(index)">
-                        <td class="border px-4 py-2">
-                             {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
-                        </td>
-                        <td class="border px-4 py-2 truncate-text">
-                            <template v-if="row.agn_name">
-                                {{ row.agn_name }} ({{ row.agn_code }})<br>
-                            </template>
-                             <template v-if="row.ofc_name">
-                                {{ row.ofc_name }} ({{ row.ofc_code }})
-                            </template>
-                        </td>
-                        <td class="border px-4 py-2">
-                             {{ row.role_name }}
-                        </td>
-                        <td class="border px-4 py-2">
-                             {{ row.email }}
-                        </td>
-                    </tr>
+                        <tr v-for="(row,index) in filteredData" :key="row.usr_id"
+                            class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm" 
+                       
+                            @click="edit_data(row.usr_id)">
+                            <td class="border px-4 py-2">
+                                {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
+                            </td>
+                            <td class="border px-4 py-2">
+                                <template v-if="row.agn_name">
+                                    {{ row.agn_name }} ({{ row.agn_code }})<br>
+                                </template>
+                                <template v-if="row.ofc_name">
+                                    {{ row.ofc_name }} ({{ row.ofc_code }})
+                                </template>
+                            </td>
+                            <td class="border px-4 py-2">
+                                {{ row.role_name }}
+                            </td>
+                            <td class="border px-4 py-2">
+                                {{ row.email }}
+                            </td>
+                            <!-- <td class="border px-4 py-2">
+                                {{ row.usr_active }}
+                            </td> -->
+                        </tr>
                 </tbody>
             </table>
         </div>
@@ -274,25 +284,44 @@ export default {
 
     computed: {
         //
+   
         filteredData() {
-            if (!this.searchQuery) {
-                return this.tableData;
-            } else {
-                const searchLower = this.searchQuery.toLowerCase();
-                return this.tableData.filter(row =>
-                    row.usr_fname.toLowerCase().includes(searchLower) ||
-                    row.usr_lname.toLowerCase().includes(searchLower) ||
-                    row.agn_name.toLowerCase().includes(searchLower) ||
-                    row.agn_code.toLowerCase().includes(searchLower) ||
-                    (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
-                    (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
-                    row.role_name.toLowerCase().includes(searchLower) ||
-                    row.email.toLowerCase().includes(searchLower)
-                );
+        const searchLower = this.searchQuery.toLowerCase();
+        return this.tableData.filter(row => {
+            
+            const found =
+            row.usr_fname.toLowerCase().includes(searchLower) ||
+            row.usr_lname.toLowerCase().includes(searchLower) ||
+            row.agn_name.toLowerCase().includes(searchLower) ||
+            row.agn_code.toLowerCase().includes(searchLower) ||
+            (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
+            (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
+            row.role_name.toLowerCase().includes(searchLower) ||
+            row.email.toLowerCase().includes(searchLower);
+
+            if(row.usr_active === 1 && searchLower == ''){
+                return found;
+            }else if(searchLower != ''){
+                return found || (row.usr_active === 0 && found);
             }
+
+        });
         },
     },
     methods: {
+      
+    doesRowMatchSearch(row, searchLower) {
+      return (
+        row.usr_fname.toLowerCase().includes(searchLower) ||
+        row.usr_lname.toLowerCase().includes(searchLower) ||
+        row.agn_name.toLowerCase().includes(searchLower) ||
+        row.agn_code.toLowerCase().includes(searchLower) ||
+        (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
+        (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
+        row.role_name.toLowerCase().includes(searchLower) ||
+        row.email.toLowerCase().includes(searchLower)
+      );
+    },
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -353,7 +382,7 @@ export default {
             } else {
                 if(field == 'usr_office'){
                     //alert(this.frmModal.usr_level);
-                    if(this.frmModal.usr_level == 4){
+                    if(this.frmModal.usr_level === 4){
                         // If the field is empty, show the error message again
                         this.errors[field] = ['This field is required.'];
                     }else{
@@ -416,9 +445,9 @@ export default {
             return uniqueData;
         },
         //Edit User Accounts record
-        edit_data(index) {
+        edit_data(id) {
             this.editMode = true;
-            const record = this.tableData[index];
+            const record = this.tableData.find(row => row.usr_id === id);
             this.frmModal = {
                 usr_id : record.usr_id,
                 usr_fname : record.usr_fname,

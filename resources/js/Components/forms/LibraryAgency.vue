@@ -38,24 +38,12 @@
                             <span class="flex flex-row label-text">Agency Group</span>
                             <select name="agn_group" id="agn_group" @change="clearError('agn_group')"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.agn_group">
-                                    <option value="0">
-                                        Office of the Secretary
-                                    </option>
-                                    <option value="1">
-                                        Regional Offices
-                                    </option>
-                                    <option value="2">
-                                        Sectoral Planning Councils
-                                    </option>
-                                    <option value="3">
-                                        Collegial Bodies
-                                    </option>
-                                    <option value="4">
-                                       Research and Development Institutes
-                                    </option>
-                                    <option value="5">
-                                        Scientific and Technical Service Institutes
-                                    </option>
+                                    <option value="1">Office of the Secretary</option>
+                                    <option value="2">Regional Offices</option>
+                                    <option value="3">Sectoral Planning Councils</option>
+                                    <option value="4">Collegial Bodies</option>
+                                    <option value="5">Research and Development Institutes</option>
+                                    <option value="6">Scientific and Technical Service Institutes</option>
                             </select>
                             <p v-if="errors.agn_group" class="text-red-500 text-sm text-error">{{ errors.agn_group[0] }}</p>
                         </div>
@@ -111,15 +99,15 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton> 
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton> 
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveAgency">
                                 Save
                             </PrimaryButton>
@@ -409,7 +397,6 @@ export default {
             }
         },
         //Delete agency record
-        //Delete record for ICT Project
         delRecord(){
             Swal.fire({
                 title: "Are you sure you want to delete this item?",

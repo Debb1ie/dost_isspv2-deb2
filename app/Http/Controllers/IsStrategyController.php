@@ -35,6 +35,7 @@ class IsStrategyController extends Controller
 
         return response()->json($is_list);
     }
+    
 
     //Get Information System details
     public function getInfoSys($id){
@@ -81,7 +82,7 @@ class IsStrategyController extends Controller
             $id = $request->sys_id;
             $messages = [
                 'required' => 'This field is required.',
-                'is_name.unique' => 'Name of Proposed IS already exists.',
+                'is_name.unique' => 'Name of Information System / Sub-System already exists.',
                 'is_sched_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
                 'is_sched_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
             ];
@@ -197,17 +198,47 @@ class IsStrategyController extends Controller
     public function saveDBRequired(Request $request, UserLogsController $log)
     {
         try{
+            Validator::extend('withinRange', function ($attribute, $value, $parameters, $validator) use ($request) {
+                $sys_serve = $request->input('is_db_served');
+                $starts = IsStrategyController::getValidISDate($sys_serve, true); 
+                $ends = IsStrategyController::getValidISDate($sys_serve, false); 
+
+                $value = strtotime($value); 
+
+                $isWithinAllRanges = true; // Initialize flag as true
+
+                foreach ($starts as $index => $start) {
+                    $start = strtotime($start); 
+                    $end = strtotime($ends[$index]); 
+                    // Check if $value falls within the current range
+                    if (!($value >= $start && $value <= $end)) {
+                        $isWithinAllRanges = false; // $value is not within at least one range
+                        break; // No need to check further
+                    }
+                }
+                $validator->addReplacer('withinRange', function ($message, $attribute, $rule, $parameters) {
+                    if ($attribute === 'db_sched_from') {
+                        return 'Start Year should be within the valid date range of the IS system/s.';
+                    } elseif ($attribute === 'db_sched_to') {
+                        return 'End Year should be within the valid date range of the IS system/s.';
+                    }
+                    return $message; // Default message if attribute is not matched
+                });
+                return $isWithinAllRanges;
+            }, ":attribute");
             $id = $request->db_id;
             $messages = [
                 'required' => 'This field is required.',
-                'is_db_name.unique' => 'Name of Database Required already exists.',
+                'is_db_name.unique' => 'Name of Database already exists.',
                 'db_sched_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
                 'db_sched_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
+                'db_sched_from.withinRange' => 'Start Year should be within the valid date range of the IS system/s.',
+                'db_sched_to.withinRange' => 'End Year should be within the valid date range of the IS system/s.',
             ];
              //Check additional validation for Start year and End year
             $rules = [
-                'db_sched_from' => 'required|before_or_equal:db_sched_to',
-                'db_sched_to' => 'required|after_or_equal:db_sched_from',
+                'db_sched_from' => 'required|before_or_equal:db_sched_to|withinRange',
+                'db_sched_to' => 'required|after_or_equal:db_sched_from|withinRange',
                 'is_db_name' => 'required',
                 'is_db_status' => 'required',
                 'is_db_description' => 'required',
@@ -274,6 +305,24 @@ class IsStrategyController extends Controller
         }
     }
 
+    //getValidDate('some is name', false) -> returns all possible end dates in an array
+    private static function getValidISDate($names, $isStart){
+        try {
+            // Use whereIn to match any names in the $names array
+            $query = ProposedISModel::whereIn('sys_name', $names);
+    
+            if($isStart){
+                $results = $query->orderBy('sys_yr_start', 'ASC')->pluck('sys_yr_start')->toArray();
+            }else{
+                $results = $query->orderBy('sys_yr_end', 'ASC')->pluck('sys_yr_end')->toArray();
+            }
+            return $results;
+        } catch (\Exception $e) {
+            // Display the error message
+            return $e->getMessage();
+        }
+    }
+
     //Save IS Strategy w/ diagrams
     public function saveISStrategy(Request $request, UserLogsController $log) {
         try {   
@@ -325,17 +374,17 @@ class IsStrategyController extends Controller
                     //Update IS Strat additional information
                     //$cnt_rec = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->count();
                     $ssp_id = $data['ssp_id'];
-                    if($ssp_id){
-                    ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
-                        ->update([
-                            'ssp_isdiagram' => $data['file_is_interface_chart'],
-                            'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
-                        ]);
+                    if($ssp_id > 0){
+                        ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
+                            ->update([
+                                'ssp_isdiagram' => $data['file_is_interface_chart'],
+                                'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
+                            ]);
                     }else{
                         //Save initial value to ISSP table
                         $ssp = HumanResourceModel::create([
                             'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => date('Y-m-d'),
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $data['ssp_year'] ? date('Y-m-d') : $data['ssp_year'].'-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
                             'ssp_cos_male' => 0,
@@ -348,9 +397,7 @@ class IsStrategyController extends Controller
                         //Save SSP Diagrams
                         ResourceOrganizationalStructure::create([
                             'ssp_id' => $newlySavedId,
-                            'ssp_mssn_critical' => '',
-                            'ssp_ofc_automation' => '',
-                            'ssp_web_presence' => '',
+                            'ssp_ict_situation' => '',
                             'ssp_isdiagram' => $data['file_is_interface_chart'],
                             'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
                             'ssp_ict_orgchart' => '',
@@ -381,11 +428,13 @@ class IsStrategyController extends Controller
         }
     }
     //Get Proposed IS records to be displayed in table
-    public function getPropISList(){
+    public function getPropISList($start, $end){
         try {
             $query = ProposedISModel::orderBy('sys_rank', 'ASC')->orderBy('sys_id', 'ASC');
             if(auth()->user()->usr_level != 1){
-                $query->where('sys_agn_id', auth()->user()->usr_agn_id);
+                $query->where('sys_agn_id', auth()->user()->usr_agn_id)
+                ->where('sys_yr_start', '<=', $end)
+                ->where('sys_yr_end', '>=', $start);
             }
             
             return $query->get();
@@ -395,12 +444,14 @@ class IsStrategyController extends Controller
         }
     }
     //Get Database Required records to be displayed in table
-    public function getDBReqList()
+    public function getDBReqList($start, $end)
     {
         try {
             $query = DatabaseRequiredModel::orderBy('db_name', 'ASC');
             if(auth()->user()->usr_level != 1){
-                $query->where('db_agn_id', auth()->user()->usr_agn_id);
+                $query->where('db_agn_id', auth()->user()->usr_agn_id)
+                ->where('db_yr_start', '<=', $end)
+                ->where('db_yr_end', '>=', $start);
             }
             return $query->get();
         } catch (\Exception $e) {

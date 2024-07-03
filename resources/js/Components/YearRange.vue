@@ -53,7 +53,7 @@
 
 <script>
 import { inject } from 'vue';
-// import { sharedState } from '../sharedStat';
+import { mapActions } from 'vuex';
 
 export default {
   data() {
@@ -74,33 +74,36 @@ export default {
     },
     displayText() {
       if (this.startYear && this.endYear) {
-        return `CY ${this.startYear} - ${this.endYear}`;
+        // return `CY ${this.startYear} - ${this.endYear}`;
+        return `${this.startYear} - ${this.endYear}`;
       }
-      return 'Select Cycle Year';
+      // return 'Select Cycle Year';
+      return 'Select Year';
     }
   },
   methods: {
-    getYearsRange(start, end) {
-      const years = [];
-      for (let year = start; year >= end; year--) {
-        years.push(year);
-      }
-      return years;
-    },
+    ...mapActions(['updateYears']),
     updateCustomYearRange() {
       if (this.startYear && this.endYear) {
         const customRange = `${this.startYear}-${this.endYear}`;
         this.$emit('input', customRange);
         this.dropdownVisible = false;
 
-        //update global variables
+        //update global variables to be use in get function upon clicking the tab in strat plan
         this.globalState.globalStartCY = this.startYear;
         this.globalState.globalEndCY = this.endYear;
 
-
-        sharedState.setSelectedYear(this.startYear);
-   
+        //updating the selected year should trigger getICTProjcts() 
+        //in SP-ICTProjects.vue and dynamically update the displayed data in the table
+        this.updateYears({ startYear: this.startYear, endYear: this.endYear });
       }
+    },
+    getYearsRange(start, end) {
+      const years = [];
+      for (let year = start; year >= end; year--) {
+        years.push(year);
+      }
+      return years;
     },
     toggleDropdown() {
       this.dropdownVisible = !this.dropdownVisible;

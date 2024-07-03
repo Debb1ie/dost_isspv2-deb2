@@ -11,6 +11,22 @@ defineProps({
 const form = useForm({
     email: '',
 });
+const validateEmail = () => {
+    if (!form.email) {
+        document.getElementById('error_email').innerText = "This field is required.";
+    } else {
+        // Clear previous error message
+        document.getElementById('error_email').innerText = "";
+        // Validate email format
+        if (!isValidEmail(form.email)) {
+            document.getElementById('error_email').innerText = "Please input a valid email address.";
+        }
+    }
+};
+const isValidEmail = (email) => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
+    return regex.test(email);
+};
 
 const submitForm = () => {
     if(form.email && isValidEmail(form.email)) {
@@ -35,22 +51,7 @@ const submitForm = () => {
     }
     
 };
-const validateEmail = () => {
-    if (!form.email) {
-        document.getElementById('error_email').innerText = "This field is required.";
-    } else {
-        // Clear previous error message
-        document.getElementById('error_email').innerText = "";
-        // Validate email format
-        if (!isValidEmail(form.email)) {
-            document.getElementById('error_email').innerText = "Please input a valid email address.";
-        }
-    }
-};
-const isValidEmail = (email) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
-    return regex.test(email);
-};
+
 </script>
 
 <template>
@@ -90,9 +91,8 @@ const isValidEmail = (email) => {
                                 <input
                                     id="email"
                                     v-model="form.email"
-                                    type="email"
+                                    type="text"
                                     class="mt-2 block w-full rounded-lg pl-10"
-                                    required
                                     autofocus
                                     autocomplete="username"
                                     @input="validateEmail()"

@@ -707,6 +707,10 @@
   overflow-wrap: break-word;
 }
 
+.no_spacing{
+  letter-spacing: 0;
+}
+
 
 
 

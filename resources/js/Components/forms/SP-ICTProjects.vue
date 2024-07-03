@@ -133,8 +133,7 @@
                         <input type="hidden" v-model="frmModICT.ict_proj_id" />
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
-                            <span class="flex flex-row label-text">Name / Title of ICT Project
-                                &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Name / Title of ICT Project</span>
                             <TextInput id="ict_proj_name" type="text"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
                                 v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" />
@@ -145,8 +144,7 @@
                             <div class="flex justify-left gap-6 pb-4">
                                 <!-- Year From -->
                                 <div class="flex-grow md:w-3\/8 relative">
-                                    <span class="flex flex-row label-text">Duration
-                                        &nbsp;<span class="text-red-500">*</span></span>
+                                    <span class="flex flex-row label-text">Duration</span>
                                     <div class="relative">
                                         <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker
                                             hide-input-icon
@@ -183,8 +181,7 @@
                             </div>
                         </div>
                         <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Objectives
-                                &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Objectives</span>
                             <p class="note-lbl mt-2">
                                 List specific objectives.
                             </p>
@@ -195,12 +192,10 @@
                                 errors_ict.ict_objectives[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
-                            <span class="flex flex-row label-text">Deliverables
-                                &nbsp;<span class="text-red-500">*</span></span>
+                            <span class="flex flex-row label-text">Deliverables</span>
                             <p class="note-lbl mt-2">
                                 List deliverables (e.g. policies for issuance, trainings to be conducted, covered ISs
-                                and DBs,
-                                infrastructure, etc.)
+                                and DBs, infrastructure, etc.)
                             </p>
                             <TextAreaInput id="ict_deliverables" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
@@ -212,24 +207,22 @@
                         <div v-show="isCrossAgency">
                             <!-- Lead Agency -->
                             <div class="mt-6 mx-5">
-                                <span class="flex flex-row label-text">Lead Agency&nbsp;<span
-                                        class="text-red-500">*</span></span>
+                                <span class="flex flex-row label-text">Lead Agency</span>
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency"
                                     v-model="frmModICT.ict_lead_agency" :options="agenciesArray" label="agn_name"
                                     :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency"
-                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')"></v-select>
+                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn"></v-select>
                                 <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_lead_agency[0] }}</p>
                             </div>
                             <!-- Implementing Agencies -->
                             <div class="mt-6 mx-5">
-                                <span class="flex flex-row label-text">Implementing Agencies&nbsp;<span
-                                        class="text-red-500">*</span></span>
+                                <span class="flex flex-row label-text">Implementing Agencies</span>
                                 <v-select multiple class="my-1 block border-gray-400 w-full rounded-md"
                                     id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
-                                    @update:modelValue="checkSelectedValue"></v-select>
+                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn"></v-select>
                                 <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_imp_agencies[0] }}</p>
                             </div>
@@ -238,14 +231,14 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base" @click="delRecord('ict_proj')">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="delRecord('ict_proj')">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveICTProject">
                                 Save
                             </PrimaryButton>
@@ -317,93 +310,93 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-if="resources.length == 0">
-                                                <td :colspan="res_years + 3"
-                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                    No data to display.
-                                                </td>
-                                            </tr>
-                                            <tr v-else>
-                                                <td></td>
-                                            </tr>
-                                            <template v-for="(subCategories, category) in resources" :key="category">
-                                                <!-- Row for Category -->
+                                            <template v-if="resources.length == 0">
                                                 <tr>
                                                     <td :colspan="res_years + 3"
-                                                        class="py-1 px-5 text-left align-text-top">{{ category }}</td>
+                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        No data to display.
+                                                    </td>
                                                 </tr>
-                                                <!-- Rows for Sub-Category-->
-                                                <template v-for="(items, subCategory) in subCategories"
-                                                    :key="subCategory">
+                                            </template>
+                                            <template v-else>
+                                                <template v-for="(subCategories, category) in resources" :key="category">
+                                                    <!-- Row for Category -->
                                                     <tr>
                                                         <td :colspan="res_years + 3"
-                                                            class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                            {{ subCategory }}</td>
+                                                            class="py-1 px-5 text-left align-text-top">{{ category }}</td>
                                                     </tr>
-                                                    <!-- Rows for Items -->
-                                                    <template v-for="(offices, item) in items" :key="item">
-                                                        <template v-for="(row, index) in offices">
-                                                            <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer"
-                                                                @click="editResReq(row.res_id)">
-                                                                <td
-                                                                    class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                    <span v-if="index == 0">
-                                                                        <ul class="list-disc pl-16">
-                                                                            <li>{{ row.item }}</li>
-                                                                        </ul>
-                                                                    </span>
-                                                                </td>
-                                                                <td
-                                                                    class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                    {{ row.office }}</td>
-                                                                <td v-for="(unit, unitIndex) in row.years"
-                                                                    :key="unitIndex"
-                                                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                    {{ unit.value }}
-                                                                </td>
+                                                    <!-- Rows for Sub-Category-->
+                                                    <template v-for="(items, subCategory) in subCategories"
+                                                        :key="subCategory">
+                                                        <tr>
+                                                            <td :colspan="res_years + 3"
+                                                                class="indent-7 py-1 italic font-bold px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                {{ subCategory }}</td>
+                                                        </tr>
+                                                        <!-- Rows for Items -->
+                                                        <template v-for="(offices, item) in items" :key="item">
+                                                            <template v-for="(row, index) in offices">
+                                                                <tr class="bg-sky-100 hover:bg-gray-100 hover:cursor-pointer"
+                                                                    @click="editResReq(row.res_id)">
+                                                                    <td
+                                                                        class="py-3 px-5 font-extrabold text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        <span v-if="index == 0">
+                                                                            <ul class="list-disc pl-16">
+                                                                                <li>{{ row.item }}</li>
+                                                                            </ul>
+                                                                        </span>
+                                                                    </td>
+                                                                    <td
+                                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        {{ row.office }}</td>
+                                                                    <td v-for="(unit, unitIndex) in row.years"
+                                                                        :key="unitIndex"
+                                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                        {{ unit.value }}
+                                                                    </td>
 
-                                                            </tr>
+                                                                </tr>
+                                                            </template>
                                                         </template>
                                                     </template>
                                                 </template>
+                                                <!-- Display CO total     -->
+                                                <template v-if="coTotal > 0">
+                                                    <tr class="bg-sky-100">
+                                                        <td colspan="2"
+                                                            class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            Total CO</td>
+                                                        <td v-for="(row, index) in res_co_total" :key="index"
+                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <!-- Display MOOE total     -->
+                                                <template v-if="mooeTotal > 0">
+                                                    <tr class="bg-sky-100">
+                                                        <td colspan="2"
+                                                            class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            Total MOOE</td>
+                                                        <td v-for="(row, index) in res_mooe_total" :key="index"
+                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <!-- Display grand total     -->
+                                                <template v-if="grandTotal > 0">
+                                                    <tr class="bg-sky-100">
+                                                        <td colspan="2"
+                                                            class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
+                                                            Total</td>
+                                                        <td v-for="(row, index) in res_grand_total" :key="index"
+                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
                                             </template>
-                                            <!-- Display CO total     -->
-                                            <template v-if="coTotal > 0">
-                                                <tr class="bg-sky-100">
-                                                    <td colspan="2"
-                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        Total CO</td>
-                                                    <td v-for="(row, index) in res_co_total" :key="index"
-                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                    </td>
-                                                </tr>
-                                            </template>
-                                            <!-- Display MOOE total     -->
-                                            <template v-if="mooeTotal > 0">
-                                                <tr class="bg-sky-100">
-                                                    <td colspan="2"
-                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        Total MOOE</td>
-                                                    <td v-for="(row, index) in res_mooe_total" :key="index"
-                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                    </td>
-                                                </tr>
-                                            </template>
-                                            <!-- Display grand total     -->
-                                            <template v-if="grandTotal > 0">
-                                                <tr class="bg-sky-100">
-                                                    <td colspan="2"
-                                                        class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
-                                                        Total</td>
-                                                    <td v-for="(row, index) in res_grand_total" :key="index"
-                                                        class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
-                                                    </td>
-                                                </tr>
-                                            </template>
-
                                         </tbody>
 
                                     </table>
@@ -555,21 +548,37 @@
                             </div>
                             <div class="mb-6"></div>
                         </div>
+
                         <div class="border-b border-gray-400 mt-8"></div>
+
                         <!-- save and update button -->
-                        <div class="mt-8 flex flex-row justify-end">
-                            <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel</SecondaryButton>
+                        <div class="footer flex justify-between items-center px-4 py-2">
+                            <div class="footer-start">
+                                <p v-if="errors_rr.ict_exist" class="text-red-500 text-sm text-error">{{
+                                errors_rr.ict_exist[0] }}
+                            </p>
                             </div>
-                            <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base" @click="delResReq()">
-                                    Delete
-                                </SecondaryButton>
+                            <div class="footer-end">
+                                <div class="mt-8  flex flex-row justify-end">
+                                    <div v-show="!editMode">
+                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel
+                                        </SecondaryButton>
+                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
+                                            @click="saveResourceRequirements" v-show="!editMode">
+                                            Save
+                                        </PrimaryButton>
+                                    </div>
+                                    <div class="flex flex-row gap-1" v-show="editMode">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                            Delete
+                                        </SecondaryButton>
+                                        <PrimaryButton type="button" class="bg-sidebar text-base"
+                                            @click="saveResourceRequirements">
+                                            Update
+                                        </PrimaryButton>
+                                    </div>
+                                </div>    
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
-                                @click="saveResourceRequirements">
-                                Save
-                            </PrimaryButton>
                         </div>
                     </form>
                 </div>
@@ -828,14 +837,14 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base" @click="delPMF()">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="delPMF()">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="savePMF">
                                 Save
                             </PrimaryButton>
@@ -845,6 +854,117 @@
             </div>
         </Modal>
 
+        <!-- Agency Modal -->
+        <Modal :show="isOpen_agn">
+            <div class="rounded-pnl sm\:max-w-4xl">
+                <div>
+                    <div>
+                        <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
+                             Agency / Institution
+                            <button @click="closeModal_agn()">
+                                <div>
+                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
+                                        style="color: #000" />
+                                </div>
+                            </button>
+                        </p>
+                    </div>
+                </div>
+                <!-- form -->
+                <div class="m-3 text-gray-700">
+                    <form>
+                        <div class="border-b border-gray-400"></div>
+                        <div class="mt-6 mx-5">
+                            <input type="hidden" v-model="frmModal.agn_id"/>
+                            <span class="flex flex-row label-text">Name of Agency</span>
+                            <TextInput id="agn_name" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    required v-model="frmModal.agn_name" @input="clearError('agn_name','agn')"/>
+                                <p v-if="errors.agn_name" class="text-red-500 text-sm text-error">{{ errors.agn_name[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Alias <i>(short name)</i></span>
+                            <TextInput id="agn_code" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
+                                    required v-model="frmModal.agn_code" @input="clearError('agn_code','agn')"/>
+                                <p v-if="errors.agn_code" class="text-red-500 text-sm text-error">{{ errors.agn_code[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Agency Group</span>
+                            <select name="agn_group" id="agn_group" @change="clearError('agn_group','agn')"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.agn_group">
+                                    <option value="1">Office of the Secretary</option>
+                                    <option value="2">Regional Offices</option>
+                                    <option value="3">Sectoral Planning Councils</option>
+                                    <option value="4">Collegial Bodies</option>
+                                    <option value="5">Research and Development Institutes</option>
+                                    <option value="6">Scientific and Technical Service Institutes</option>
+                            </select>
+                            <p v-if="errors.agn_group" class="text-red-500 text-sm text-error">{{ errors.agn_group[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Agency Official Website Link</span>
+                            <TextInput id="agn_website" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    required v-model="frmModal.agn_website" @input="isValidUrl"/>
+                                <p v-if="errors.agn_website" class="text-red-500 text-sm text-error">{{ errors.agn_website[0] }}</p>
+                        </div>
+                        <div class="flex justify-between mt-10 mx-5">
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row label-text">Name of Agency Head</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="agn_head_fname" type="text"
+                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
+                                        v-model="frmModal.agn_head_fname" @input="clearError('agn_head_fname','agn')" placeholder="First Name"/>
+                                </div>
+                                <p v-if="errors.agn_head_fname" class="text-red-500 text-sm text-error">{{ errors.agn_head_fname[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="agn_head_mi" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
+                                    max:8 v-model="frmModal.agn_head_mi" placeholder="M.I."/>
+                                </div>
+                                <p v-if="errors.agn_head_mi" class="text-red-500 text-sm text-error">{{ errors.agn_head_mi[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="agn_head_lname" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    required v-model="frmModal.agn_head_lname" @input="clearError('agn_head_lname','agn')" placeholder="Surname"/>
+                                </div>
+                                <p v-if="errors.agn_head_lname" class="text-red-500 text-sm text-error">{{ errors.agn_head_lname[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="agn_head_sfx" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    v-model="frmModal.agn_head_sfx" placeholder="Suffix"/>
+                                </div>
+                                <p v-if="errors.agn_head_sfx" class="text-red-500 text-sm text-error">{{ errors.agn_head_sfx[0] }}</p>
+                            </div>
+                        </div>
+                        <div class="border-b border-gray-400 mt-8"></div>
+                        <!-- save and update button -->
+                        <div class="mt-8 flex flex-row justify-end">
+                            <div class="flex flex-row gap-1">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_agn()">Cancel</SecondaryButton> 
+                            </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
+                                @click="saveAgency">
+                                Save
+                            </PrimaryButton>
+                        </div>
+                    </form> 
+                </div>
+            </div>
+        </Modal>
     </div>
 </template>
 
@@ -865,7 +985,9 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
+// import { extractIdentifiers } from "vue/compiler-sfc";
 
+import { mapGetters } from 'vuex';
 
 export default {
     components: {
@@ -896,6 +1018,18 @@ export default {
                 ict_deliverables: "",
                 ict_lead_agency: "",
                 ict_imp_agencies: [],
+            },
+            //Agency
+            frmModal: {
+                agn_id: 0,
+                agn_name: "",
+                agn_alias: "",
+                agn_group: "",
+                agn_website: "",
+                agn_head_fname: "",
+                agn_head_mi: "",
+                agn_head_lname: "",
+                agn_head_sfx: ""
             },
 
             //Resource Requirements variables
@@ -956,6 +1090,7 @@ export default {
             isOpen_add_rr: false,
             isOpen_pmf: false,
             isOpen_add_pmf: false,
+            isOpen_agn: false,
             editMode: false,
             isCrossAgency: false,
             tableData: [],
@@ -964,6 +1099,7 @@ export default {
             searchExpanded: false,
             filteredDataProj: [],
             filteredData: [],
+            errors: {},
             errors_ict: {},
             errors_rr: {},
             errors_pmf: {},
@@ -975,7 +1111,6 @@ export default {
             //selected calendar year
             startCY: null,
             endCY: null,
-
         };
     },
     computed: {
@@ -996,10 +1131,12 @@ export default {
         },
         filterbyType() {
             return this.tableData.filter(item => item.prj_category == this.ict_project);
-        }
+        },
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
     },
     mounted() {
-        //Get selected calendar year
+        //Get selected calendar year if has selected value initially
         this.getSelCY();
 
         this.loadAgencies();
@@ -1008,22 +1145,26 @@ export default {
         this.filteredData = this.tableData;
         this.filteredDataProj = this.filterbyType;
 
-
         //Resource Requirements
         this.fetchOfficeOptions();
         this.fetchIctOptions();
     },
     methods: {
+        getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
+
+        //function to be call if year changes
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                this.getICTProjects();
+            }
+        },
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
-
-        getCSRFToken() {
-            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
-        },
-
         formatCurrency(value) {
             // Parse the value to a float
             const numberValue = parseFloat(value);
@@ -1142,6 +1283,27 @@ export default {
             this.editedIndex = -1;
             this.editMode = false;
         },
+        openModal_agn: function () {
+            this.isOpen_agn = true;
+        },
+        closeModal_agn: function () {
+            this.isOpen_agn = false;
+            this.reset_agn();
+        },
+        reset_agn(){
+            this.frmModal = {
+                agn_id: 0,
+                agn_name: "",
+                agn_alias: "",
+                agn_group: "",
+                agn_website: "",
+                agn_head_fname: "",
+                agn_head_mi: "",
+                agn_head_lname: "",
+                agn_head_sfx: ""
+            };
+            this.errors = {};
+        },
         //Check ICT Project type
         check_type(value) {
             return this.ict_project_name = (value == '1') ? 'Internal ICT Projects' : (value == '2') ? 'Grants-In-Aid (GIA) Projects' : 'Cross-Agency ICT Projects';
@@ -1214,12 +1376,21 @@ export default {
         //Get ICT PRojects List
         async getICTProjects() {
 
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else{ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }
+
             await axios
-                .get("/get-ict-projects/" + this.startCY + "/" + this.endCY)
+                .get("/get-ict-projects/" + start + "/" + end)
                 .then((res) => {
+                    console.log(res);
                     this.tableData = res.data;
-                    // this.filterbyProjType(this.ict_project);
-                    //console.log(res.data);
                 })
                 .catch();
         },
@@ -1283,6 +1454,14 @@ export default {
                     // If the field is empty, show the error message again
                     this.errors_pmf[field] = ['This field is required.'];
                 }
+            }else{
+                if (this.frmModal[field]) {
+                    // Clear error for a specific field
+                    this.errors[field] = null;
+                } else {
+                    // If the field is empty, show the error message again
+                    this.errors[field] = ['This field is required.'];
+                }
             }
         },
         checkSelectedValue(value) {
@@ -1292,6 +1471,26 @@ export default {
             } else {
                 this.errors_ict.ict_imp_agencies = ['This field is required.'];
             }
+        },
+        //Validate if Website is a valid URL
+        isValidUrl() {
+            // Regular expression for URL validation
+            const urlRegex = new RegExp('^(https?:\\/\\/)?' + // Protocol
+                '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|' + // Domain name
+                '((\\d{1,3}\\.){3}\\d{1,3}))' + // OR IP (v4) address
+                '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*' + // Port and path
+                '(\\?[;&a-z\\d%_.~+=-]*)?' + // Query string
+                '(\\#[-a-z\\d_]*)?$', 'i'); // Fragment locator
+            
+            if(this.frmModal.agn_website){
+                if(urlRegex.test(this.frmModal.agn_website)){
+                    this.errors.agn_website = [''];
+                }else{
+                    this.errors.agn_website = ['Please enter a valid website URL.'];
+                }
+            }else{
+                this.clearError('agn_website','agn');
+            } 
         },
         //Delete record for ICT Project
         delRecord(type) {
@@ -1452,7 +1651,10 @@ export default {
 
                 if (this.ict_item_cost > 0) {
                     const percentagePerYear = 0.2;
-                    const cost = parseFloat(this.ict_item_cost);
+                    // const cost = parseFloat(this.ict_item_cost);
+                    let cost = this.units[this.units.length - 1].rr_prop_cost;
+                    let clean_cost = cost.replace(/[₱,]/g, '');
+                    cost = parseFloat(clean_cost);
                     // Calculate the new cost with 20% increment
                     const newCost = cost + (cost * percentagePerYear);
                     // Store the result as a number, formatted to two decimal places
@@ -1479,7 +1681,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: 'OVI, Baseline Date and Targets deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -1756,6 +1958,7 @@ export default {
 
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-ict-resource', formData);
+                
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_rr = response.data.errors;
@@ -1767,7 +1970,7 @@ export default {
                         text: response.data.error,
                     });
                 } else {
-                    const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements successfully saved.';
+                    const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements added successfully.';
                     // Success case
                     Swal.fire({
                         icon: 'success',
@@ -1790,12 +1993,12 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(proj_id) {
+            console.log('Function called in Component A');
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
                 .get("/get-project-resources/" + proj_id)
                 .then((res) => {
                     this.resources = res.data;
-                    
                     this.coTotal = 0;
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
@@ -2111,12 +2314,53 @@ export default {
                 }
             });
         },
+        //Save new Agency record
+        async saveAgency() {
+            try {
+                const response = await axios.post('/store-agency', this.frmModal, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errors
+                    this.errors = response.data.errors;
+                } else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                } else {
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Agency / Institution added successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        this.loadAgencies();
+                        this.closeModal_agn();
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
     },
     watch: {
         filteredDataComp(newVal) {
             this.filteredDataProj = newVal;
             //console.log(this.filteredDataProj);
         },
+        startYear: 'checkYears',
+        endYear: 'checkYears'
     },
 };
 

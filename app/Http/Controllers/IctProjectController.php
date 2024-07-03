@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 use App\Http\Controllers\UserLogsController;
 
@@ -25,7 +26,7 @@ class IctProjectController extends Controller
     {
         $messages = [
             'required' => 'This field is required.',
-            'ict_proj_name.unique' => 'Name of Database Required already exists.',
+            'ict_proj_name.unique' => 'Name / Title of ICT Project already exists.',
             'ict_yr_from.before_or_equal' => 'Start Year should be earlier than or equal to End Year.',
             'ict_yr_to.after_or_equal' => 'End Year should be later than or equal to Start Year.',
         ];
@@ -45,8 +46,8 @@ class IctProjectController extends Controller
                 }
             ],
         ];
-         //Check validation for Existing record
-         if ($request->ict_proj_id == 0) {
+        //Check validation for Existing record
+        if ($request->ict_proj_id == 0) {
             $commonRules['ict_proj_name'] .= '|unique:tblict_projects,prj_name';
         }
         // Additional rules for ict_project == Cross Agency
@@ -127,8 +128,8 @@ class IctProjectController extends Controller
 
             if($start > 0 && $end > 0){
                 // Query to select rows where year_column is between min and max years
-                $query = $query->where('prj_yr_start', '>=', $start)
-                ->where('prj_yr_end', '<=', $end);
+                $query = $query->where('prj_yr_start', '<=', $end)
+                ->where('prj_yr_end', '>=', $start);
             }
 
             $query =  $query->get();
@@ -185,13 +186,12 @@ class IctProjectController extends Controller
     public function storeResourceReq(Request $request, UserLogsController $log){
         $messages = [
             'required' => 'This field is required.',
-            'rr_ict_item.unique' => 'The selected ICT Item already exists.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
             // 'units.*.rr_prop_cost.gt' => 'Cost must be greater than 0.',
         ];
         
         $validator = Validator::make($request->all(), [
-            'rr_ict_item' => 'required|unique:tblict_equipment_services,ict_itm_id',
+            'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
             'units.*.rr_prop_unit' => 'required|gt:0',
@@ -210,9 +210,31 @@ class IctProjectController extends Controller
             }
         });
 
+        //validate if entry is exsiting already
+        $check_if_existing = ICTEquipmentServices::where('ict_prj_id', $request->rr_proj_id)
+        ->where('ict_itm_id',$request->rr_ict_item)
+        ->where('ict_aclass',$request->rr_allot_class)
+        ->where('ict_category',$request->rr_proj_cat)
+        ->where('ict_ofc_id',$request->rr_office)
+        ->where('ict_agn_id',auth()->user()->usr_agn_id);
+        
+        if($request->rr_id > 0){
+            $check_if_existing =  $check_if_existing->where('ict_id', '!=', $request->rr_id);
+        }
+        
+        $check_if_existing =  $check_if_existing->exists();
+        
+        if($check_if_existing){
+            
+            $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
+
+       
 
         $post = ICTEquipmentServices::updateOrCreate(
             ['ict_id' => $request->rr_id],
@@ -292,16 +314,17 @@ class IctProjectController extends Controller
 
     //Get project resources
     public function getProjectResources(int $id){
-        $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_name as office')
+        $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_code as office')
         ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
         ->where('ict_prj_id', $id)
+        ->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->orderBy('ict_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
-        ->orderBy('ofc_name', 'asc')
+        ->orderBy('ofc_code', 'asc')
         ->get();
 
         $nestedArray = [];
@@ -399,6 +422,7 @@ class IctProjectController extends Controller
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 1)
+        ->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
@@ -417,6 +441,7 @@ class IctProjectController extends Controller
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 2)
+        ->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
@@ -434,6 +459,7 @@ class IctProjectController extends Controller
         $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
         ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
+        ->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')

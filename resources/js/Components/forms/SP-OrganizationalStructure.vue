@@ -344,7 +344,7 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Major Final Output (MFO) / Organizational Outcome</span>
-                            <p class="note-lbl">
+                            <p class="note-lbl mt-2">
                                 List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad
                             </p>
                                 <v-select single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
@@ -360,40 +360,47 @@
                                 v-model="critical_mngt" @input="onInputChange($event, 'critical_mngt','mod')"/>
                                 <p v-if="errors_mod.critical_mngt" class="text-red-500 text-sm text-error">{{ errors_mod.critical_mngt[0] }}</p>
                         </div>
-                        <div class="mt-6 mx-5">
-                            <div v-for="(item, index) in ict_use" :key="index" class="flex justify-left gap-6 pb-4">
-                                <!-- problems -->
-                                <input type="hidden" v-model="item.con_id"/>
-                                <input type="hidden" v-model="item.int_time"/>
-                                <div class="md:w-3\/8">
-                                    <span v-if="index === 0" class="flex flex-row label-text">Problems</span>
-                                    <p v-if="index === 0" class="note-lbl mt-2">
-                                        Refer to the barriers/obstacles that hinder or cause delay in the 
-                                        performance of the business operations/activities identified
-                                    </p>
-                                    <TextAreaInput id="problem" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
+                        <div class="mt-6 mx-2">
+                            <div class="flex space-x-4">
+                                <div class="flex-1 ml-4">
+                                    <span class="flex flex-row label-text mb-1">Problems</span>
+                                    <p class="text-xs text-gray-500 mb-1">Refer to the barriers/obstacles that hinder or cause delay in the 
+                                        performance of the business operations/activities identified</p>
+                                </div>
+                                <div class="flex-1">
+                                    <span class="flex flex-row label-text mb-1">Intended Use of ICT</span>
+                                    <p class="text-xs text-gray-500 mb-1">Indicate the intended ICT solution to address the problems cited</p>
+                                </div>
+                                <div class="w-7"></div>
+                            </div>
+                            <div v-for="(item, index) in ict_use" :key="index" class="mt-1">
+                                <div class="flex space-x-4 mt-2">
+                                    <input type="hidden" v-model="item.con_id" readonly/>
+                                    <input type="hidden" v-model="item.int_time" readonly/>
+                                    <div class="flex-1">
+                                        <TextAreaInput id="problem" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
                                         v-model="item.problem"  @input="handleInput($event, item, `ict_use.${index}.problem`, 'problem','mod')"/>
                                         <p v-if="errors_mod[`ict_use.${index}.problem`]" class="text-red-500 text-sm mt-1 text-error">
                                         {{ errors_mod[`ict_use.${index}.problem`][0] }} </p>
-                                </div>
-                                <!-- intended use -->
-                                <div class="flex-grow md:w-3\/8">
-                                    <span v-if="index === 0" class="flex flex-row label-text">Intended Use of ICT</span>
-                                    <p v-if="index === 0" class="note-lbl mt-2">
-                                        Indicate the intended ICT solution to address the problems cited
-                                    </p>
-                                    <TextAreaInput id="intended" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
+                                    </div>
+                                    <div class="flex-1">
+                                        <TextAreaInput id="intended" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bxs-none rounded-md"
                                         v-model="item.intended"  @input="handleInput($event, item, `ict_use.${index}.intended`, 'intended', 'mod')"/>
                                         <p v-if="errors_mod[`ict_use.${index}.intended`]" class="text-red-500 text-sm mt-1 text-error">
                                         {{ errors_mod[`ict_use.${index}.intended`][0] }} </p>
-                                </div>
-                                <!-- Button add and minus -->
-                                <div class="flex flex-col justify-center">
-                                    <div v-if="index === 0">
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" class="text-xl" style="color: #0B6687" @click="addICT_Use(index)" />
                                     </div>
-                                    <div v-if="index > 0">
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus" class="text-xl" style="color: #0B6687" @click="removeICT_Use(index, item.con_id, 'ict_use')" />
+                                    <div class="w-7 flex items-center justify-left h-auto">
+                                        <!-- Button add and minus -->
+                                        <div v-if="index === 0">
+                                            <font-awesome-icon icon="fa-solid fa-circle-plus"
+                                                class="text-xl cursor-pointer" style="color: #0B6687"
+                                                @click="addICT_Use(index)" />
+                                        </div>
+                                        <div v-if="index > 0">
+                                            <font-awesome-icon icon="fa-solid fa-circle-minus"
+                                                class="text-xl cursor-pointer" style="color: #0B6687"
+                                                @click="removeICT_Use(index, item.con_id, 'ict_use')" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -402,15 +409,15 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord('strat-concern')">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveStratConcerns">
                                 Save
                             </PrimaryButton>
@@ -425,7 +432,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import { reactive, toRefs } from 'vue';
+import { reactive, toRefs, ref, inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -436,6 +443,8 @@ import Modal from "../Modal.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
+
+import { mapGetters } from 'vuex';
 
 export default {
     components: {
@@ -451,19 +460,19 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            agn_name: this.$page.props.agency_profile !== null && this.$page.props.agency_profile.agn_name !== null ? this.$page.props.agency_profile.agn_name : '-',
-            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
+            agn_name: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_name !== null ? this.$page.props.get_org_chart.agn_name : '-',
             //modal
             isOpen: false,
             editMode: false,
             formOrgStructure: {
-                male_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_male !== null ? this.$page.props.get_strat.ssp_prmnt_male : '',
-                female_filled_up: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_prmnt_female !== null ? this.$page.props.get_strat.ssp_prmnt_female : '',
-                male_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_male !== null ? this.$page.props.get_strat.ssp_cos_male : '',
-                female_contractual: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_cos_female !== null ? this.$page.props.get_strat.ssp_cos_female : '',
-                male_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_male !== null ? this.$page.props.get_strat.ssp_nprmnt_male : '',
-                female_non_permanent: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_nprmnt_female !== null ? this.$page.props.get_strat.ssp_nprmnt_female : '',
-                present_ict_situation: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_situation !== null ? this.$page.props.get_strat.ssp_ict_situation : '',
+                ssp_id: 0,
+                male_filled_up: '',
+                female_filled_up: '',
+                male_contractual: '',
+                female_contractual: '',
+                male_non_permanent: '',
+                female_non_permanent: '',
+                present_ict_situation: '',
             },
             //strat concerns modal
             mfo_id: 0,
@@ -479,10 +488,12 @@ export default {
             showSearchInput: false,
             searchInput: '',
             sortDir: 'asc',
-            errors: {},
-            errors_mod: {},
             MFOsArray: [],
             fundSourcesArray: [],
+
+            //selected calendar year
+            startCY: null,
+            endCY: null,
         };
     },
 
@@ -490,12 +501,11 @@ export default {
         const getCSRFToken = (function() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         });
+        const errors = ref({});
+        const errors_mod = ref({});
         //Current Annual ICT Budget
         const budget = reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]);
-
-        const addRowBudget = () => {
-            budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
-        };
+    
         const removeRow = (index, use_time, type) => {
             if (budget.length > 1) {
                 Swal.fire({
@@ -514,10 +524,12 @@ export default {
                         if(use_time){
                             delStratConcern(use_time, type);
                         }
+                        errors.value[`budget.${index}.budget_src_fund`] = [];
+                        errors.value[`budget.${index}.budget_amount`] = [];
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully deleted ICT Budget.',
+                            title: 'Current Annual ICT Budget deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             budget.splice(index, 1);
@@ -526,12 +538,9 @@ export default {
                 });  
             }
         };
-        //Strategic Concerns
+        //Strategic Concerns for ICT Use
         const ict_use = reactive([{ con_id: 0, int_time: "", problem: "", intended: "" }]);
 
-        const addICT_Use = () => {
-            ict_use.push({ con_id: 0, int_time: "", problem: "", intended: "" });
-        };
         const removeICT_Use = (index, id, type) => {
             if (ict_use.length > 1) {
                 Swal.fire({
@@ -550,10 +559,13 @@ export default {
                         if(id){
                             delStratConcern(id, type);
                         }
+                         // Clear error messages
+                         errors_mod.value[`ict_use.${index}.problem`] = [];
+                         errors_mod.value[`ict_use.${index}.intended`] = [];
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully deleted ICT Use Item.',
+                            title: 'ICT Use Item deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             ict_use.splice(index, 1);
@@ -597,9 +609,9 @@ export default {
         return {
             budget,
             ict_use,
-            addRowBudget,
+            errors,
+            errors_mod,
             removeRow,
-            addICT_Use,
             removeICT_Use,
             delStratConcern,
             getCSRFToken
@@ -618,6 +630,8 @@ export default {
         filteredAndPaginatedData() {
             return this.filteredData();
         },
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
     },
 
     methods: {
@@ -697,7 +711,7 @@ export default {
             const value = parseFloat(item[field].replace(/,/g, ''));
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            item[field] = formattedValue;
+            item[field] =  isNaN(value) ? '' : formattedValue;
         },
         hasStratConcernType(rows, type) {
             return rows.some((row) => row.strat_concern_type === type);
@@ -705,10 +719,45 @@ export default {
         getRowsByStratConcernType(rows, type) {
             return rows.filter((row) => row.strat_concern_type === type);
         },
+        //Get Oranizational Structure data
+        getOrgStructureData: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
+            axios
+                .get("/get-org-structure/" + start + "/" + end)
+                .then((res) => {
+                    //this.tableData = res.data;
+                    this.formOrgStructure = {
+                        ssp_id: res.data.ssp_id,
+                        male_filled_up: res.data.ssp_prmnt_male,
+                        female_filled_up: res.data.ssp_prmnt_female,
+                        male_contractual: res.data.ssp_cos_male,
+                        female_contractual: res.data.ssp_cos_female,
+                        male_non_permanent: res.data.ssp_nprmnt_male,
+                        female_non_permanent: res.data.ssp_nprmnt_female,
+                        present_ict_situation: res.data.ssp_ict_situation,
+                    };
+                    this.getStrategicConcerns();
+                    this.calculateTotals();
+                    this.fetchBudgetData();
+                    this.errors.present_ict_situation = null;
+                })
+                .catch();
+        },
         //Get Strategic Concerns for ICT Use data
         getStrategicConcerns: function () {
             axios
-                .get("/get-strat-concerns/" + this.ssp_id)
+                .get("/get-strat-concerns/" + this.formOrgStructure.ssp_id)
                 .then((res) => {
                     this.tableData = res.data;
                     console.log(this.tableData);
@@ -718,23 +767,26 @@ export default {
         //Get ICT Budget
         fetchBudgetData: function () {
             axios
-                .get("/get-ict-budget/" + this.ssp_id)
+                .get("/get-ict-budget/" + this.formOrgStructure.ssp_id)
                 .then((res) => {
                     if(res.data.length > 0){
                         this.budget.splice(0); // Clear existing data
-                    }
-                    res.data.forEach((item, index) => {
-                        // Map each item to a new object with desired property names
-                        const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
-                        const roundedValue = value.toFixed(2);
-                        const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                        const newItem = {
-                            budget_fnd_time: item.fnd_time,
-                            budget_src_fund: item.fnd_source,
-                            budget_amount: formattedValue
-                        };
-                        this.budget.push(newItem); // Assign each mapped item to budget using the index
-                    });
+                        res.data.forEach((item, index) => {
+                            // Map each item to a new object with desired property names
+                            const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
+                            const roundedValue = value.toFixed(2);
+                            const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            const newItem = {
+                                budget_fnd_time: item.fnd_time,
+                                budget_src_fund: item.fnd_source,
+                                budget_amount: formattedValue
+                            };
+                            this.budget.push(newItem); // Assign each mapped item to budget using the index
+                        });
+                    }else{
+                        this.budget.splice(0); 
+                        this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
+                    }    
                 })
                 .catch((error) => {
                     console.error('Error fetching budget data:', error);
@@ -755,7 +807,9 @@ export default {
                     }
                 });
                 //append ISSP ID
-                formData.append('ssp_id', this.ssp_id);
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                formData.append('ssp_id', this.formOrgStructure.ssp_id);
+                formData.append('ssp_year', startYear);
                 console.log(formData.toString());
                 //const response = await axios.post('/store-is-strat', formData);
                 const response = await axios.post('/store-org-struct', formData, {
@@ -814,7 +868,7 @@ export default {
                     }
                 });
                 //alert(this.major_final_output);
-                if (typeof this.major_final_output === 'object') {
+                if (typeof this.major_final_output === 'object' && this.major_final_output !== null) {
                     // Extract the relevant property from the object (e.g., id)
                     this.major_final_output = this.major_final_output.mfo_desc; 
                 }else if(this.major_final_output !== null && this.major_final_output !== 'null' && this.major_final_output !== 'undefined'){
@@ -823,11 +877,13 @@ export default {
                     this.major_final_output = '';
                 }
                 //append ISSP ID and others
-                formData.append('ssp_id', this.ssp_id);
+                formData.append('ssp_id', this.formOrgStructure.ssp_id);
                 formData.append('mfo_id', this.mfo_id);
                 formData.append('ops_id', this.ops_id);
                 formData.append('major_final_output', this.major_final_output);
                 formData.append('critical_mngt', this.critical_mngt);
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                formData.append('ssp_year', startYear);
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -859,10 +915,10 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Strategic Concerns for ICT Use ' + msg + ' successfully.',
+                        title: 'Strategic Concern for ICT Use ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        if(this.ssp_id > 0){
+                        if(this.formOrgStructure.ssp_id > 0){
                             this.loadMFOs();
                             this.getStrategicConcerns();
                             this.closeModal();
@@ -1021,6 +1077,54 @@ export default {
                 this.errors_mod[err] = item[field] ? null : ['This field is required.'];
             }
         },
+        //Add ICT USe Row
+        addICT_Use() {
+            for (let i = 0; i < this.ict_use.length; i++) {
+                const item = this.ict_use[i];
+
+                // Check if problem or intended field is empty
+                if (item.problem === "" && item.intended === "") {
+                    // Handle empty fields (example: log to console or set an error flag)
+                    this.errors_mod[`ict_use.${i}.problem`]  = ['This field is required.'];
+                    this.errors_mod[`ict_use.${i}.intended`]  = ['This field is required.'];
+                    return;
+                }else if(item.problem === ""){
+                    this.errors_mod[`ict_use.${i}.problem`]  = ['This field is required.'];
+                    return;
+                }else if(item.intended === ""){
+                    this.errors_mod[`ict_use.${i}.intended`]  = ['This field is required.'];
+                    return;
+                }else{
+                    this.errors_mod[`ict_use.${i}.problem`] = [''];
+                    this.errors_mod[`ict_use.${i}.intended`] = [''];
+                }
+            }
+            this.ict_use.push({ con_id: 0, int_time: "", problem: "", intended: "" });
+        },
+        //Add ICT Budget Row
+        addRowBudget() {
+            for (let i = 0; i < this.budget.length; i++) {
+                const item = this.budget[i];
+
+                // Check if budget_src_fund or budget_amount field is empty
+                if (item.budget_src_fund === "" && item.budget_amount === "") {
+                    // Handle empty fields (example: log to console or set an error flag)
+                    this.errors[`budget.${i}.budget_src_fund`]  = ['This field is required.'];
+                    this.errors[`budget.${i}.budget_amount`]  = ['This field is required.'];
+                    return;
+                }else if(item.budget_src_fund === ""){
+                    this.errors[`budget.${i}.budget_src_fund`]  = ['This field is required.'];
+                    return;
+                }else if(item.budget_amount === ""){
+                    this.errors[`budget.${i}.budget_amount`]  = ['This field is required.'];
+                    return;
+                }else{
+                    this.errors[`budget.${i}.budget_src_fund`] = [''];
+                    this.errors[`budget.${i}.budget_amount`] = [''];
+                }
+            }
+            this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
+        },
         validateNumber: function(event, field) {
             this.calculateTotals();
             if (!this.formOrgStructure[field]) {
@@ -1128,7 +1232,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully deleted Strategic Concern for ICT Use.',
+                            title: 'Strategic Concern for ICT Use deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.getStrategicConcerns();
@@ -1136,14 +1240,31 @@ export default {
                         });
                     }
                 });  
-        }
+        },
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                this.getOrgStructureData();
+            }
+        },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
     },
     mounted() {
+        this.getOrgStructureData();
         this.loadMFOs();
         this.loadFundSources();
-        this.getStrategicConcerns();
-        this.calculateTotals();
-        this.fetchBudgetData();
-    }
+        //this.getStrategicConcerns();
+        //this.calculateTotals();
+        //this.fetchBudgetData();
+        //Get selected calendar year
+        this.getSelCY();
+    },
+    watch: {
+        startYear: 'checkYears',
+        endYear: 'checkYears'
+    },
 };
 </script>
