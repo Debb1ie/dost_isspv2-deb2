@@ -45153,19 +45153,19 @@ var _hoisted_13 = {
   "class": "w-full border-2 border-collapse border-gray-300 mt-6"
 };
 var _hoisted_14 = {
-  "class": ""
+  "class": "border bg-container"
 };
 var _hoisted_15 = {
   "class": "border mx-5 p-3 text-white"
 };
 var _hoisted_16 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-3 pl-5 d-none"
+  "class": "d-none"
 }, null, -1 /* HOISTED */);
 var _hoisted_17 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-3 pl-5 sys_id"
+  "class": "sys_id"
 }, null, -1 /* HOISTED */);
 var _hoisted_18 = {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container"
+  "class": "mx-5 py-2 pl-5 text-left border-r-2 thead-title"
 };
 var _hoisted_19 = {
   "class": "flex items-center"
@@ -45183,13 +45183,13 @@ var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
   "class": "text-center"
 }, "NAME OF IS / SUB-SYSTEM", -1 /* HOISTED */);
 var _hoisted_23 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container"
+  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
 }, " STATUS ", -1 /* HOISTED */);
 var _hoisted_24 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container"
+  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
 }, " DEV. STRATEGY ", -1 /* HOISTED */);
 var _hoisted_25 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title border bg-container"
+  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
 }, " SYSTEM OWNER ", -1 /* HOISTED */);
 var _hoisted_26 = ["onClick"];
 var _hoisted_27 = {
