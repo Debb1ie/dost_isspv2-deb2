@@ -37,7 +37,8 @@ class OrgStructureController extends Controller
                         ->where('isp.ssp_date', '<=', $end . '-12-31')
                         ->orderBy('isp.ssp_date', 'DESC')
                         ->first();
-                return $latestRecord;
+
+                return response()->json($latestRecord);
             }
         } catch (\Exception $e) {
             // Display the error message

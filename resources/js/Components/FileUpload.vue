@@ -47,14 +47,23 @@ export default {
     mounted() {
         console.log('Initial value:', this.initialValue);
         // Set initial value if provided
-        if (this.initialValue) {
-            this.fileName = this.initialValue;
-            // Optional: Load the image preview if needed
-            this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
-            this.$emit('file-selected', this.initialValue, this.modelName);
-        }
+        this.displayImage(this.initialValue);
+        // if (this.initialValue) {
+        //     this.fileName = this.initialValue;
+        //     // Optional: Load the image preview if needed
+        //     this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
+        //     this.$emit('file-selected', this.initialValue, this.modelName);
+        // }
     },
     methods: {
+        displayImage(file){
+            if (file) {
+                this.fileName = file;
+                // Optional: Load the image preview if needed
+                this.imageUrl = `/storage/file_uploads/${this.fileName}`;
+                this.$emit('file-selected', this.fileName, this.modelName);
+            }
+        },
         handleFileInputChange(event) {
             const file = event.target.files[0];
             if (file) {

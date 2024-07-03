@@ -814,7 +814,7 @@ export default {
 
     },
     methods: {
-
+        //TODO::creat function to get uploads when initial value or dynamic value CY of uploaded files
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -889,7 +889,11 @@ export default {
         addRowUnit: function () {
             if (this.ict_item_cost > 0) {
                 const percentagePerYear = 0.2;
-                const cost = parseFloat(this.ict_item_cost);
+                // const cost = parseFloat(this.ict_item_cost);
+                
+                let cost = this.units[this.units.length - 1].rr_prop_cost;
+                let clean_cost = cost.replace(/[₱,]/g, '');
+                cost = parseFloat(clean_cost);
                 // Calculate the new cost with 20% increment
                 const newCost = cost + (cost * percentagePerYear);
                 // Store the result as a number, formatted to two decimal places
@@ -1557,7 +1561,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved Agency Profile.',
+                        title: 'Successfully Saved ICT Organizational Structure.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         window.location.reload();
