@@ -1,11 +1,10 @@
 <template>
     <div class="image-upload rounded-lg"> 
         <input type="file" ref="fileInput" :name="modelName" @change="handleFileInputChange" accept="image/jpeg, image/png"
-            style="display: none;" required />
+            style="display: none;" :disabled="disabled" required />
         <div class="drop-zone rounded-lg"
-            @dragover.prevent="handleDragOver" @drop="handleDrop">
+            @dragover.prevent="disabled ? null : handleDragOver" @drop="disabled ? null : handleDrop">
             <center><div v-if="imageUrl" class="image-preview"> 
-                <!-- <span class="delete-icon" @click="deleteImage" color="red">&#10006;</span> -->
                 <img :src="imageUrl" alt="Uploaded Image" />
                 <span class="ml-2 text-gray-700">{{ fileName }}</span>
                 <hr class="mt-5 img-hr">
@@ -16,7 +15,7 @@
             <p class="mt-4 text-base">Drag your file/s here</p>
             <p class="mt-4 text-base">or</p>
             <button type="button" @click="openFileInput"
-                class="mt-4 hover:bg-blue-600 text-base">
+                class="mt-4 hover:bg-blue-600 text-base" :disabled="disabled">
                 Browse
             </button>
             <p class="mt-5 text-sm text-gray-400">Maximum file size: 10 MB</p>
@@ -35,6 +34,10 @@ export default {
         initialValue: {
             type: String,
             default: ''
+        },
+        disabled: {
+            type: Boolean,
+            default: false
         }
     },
     data() {

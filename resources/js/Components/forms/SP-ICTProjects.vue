@@ -26,7 +26,7 @@
                             class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
                             @click="toggleSearch" />
-                        <button type="button" @click="openModal(true)"
+                        <button type="button" @click="openModal(true)" :disabled="isDisabled"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -136,7 +136,7 @@
                             <span class="flex flex-row label-text">Name / Title of ICT Project</span>
                             <TextInput id="ict_proj_name" type="text"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" />
+                                v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" :disabled="isDisabled"/>
                             <p v-if="errors_ict.ict_proj_name" class="text-red-500 text-sm text-error">{{
                                 errors_ict.ict_proj_name[0] }}</p>
                         </div>
@@ -149,7 +149,7 @@
                                         <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker
                                             hide-input-icon
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')">
+                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -168,7 +168,7 @@
                                         <VueDatePicker text-input v-model="frmModICT.ict_yr_to" year-picker
                                             hide-input-icon
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')">
+                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -187,7 +187,7 @@
                             </p>
                             <TextAreaInput id="ict_objectives" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
-                                v-model="frmModICT.ict_objectives" @input="clearError('ict_objectives', 'ict_proj')" />
+                                v-model="frmModICT.ict_objectives" @input="clearError('ict_objectives', 'ict_proj')" :readonly="isDisabled"/>
                             <p v-if="errors_ict.ict_objectives" class="text-red-500 text-sm text-error">{{
                                 errors_ict.ict_objectives[0] }}</p>
                         </div>
@@ -200,7 +200,7 @@
                             <TextAreaInput id="ict_deliverables" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
                                 v-model="frmModICT.ict_deliverables" @input="clearError('ict_deliverables', 'ict_proj')"
-                                @keydown.enter.prevent="addBullet" />
+                                @keydown.enter.prevent="addBullet" :readonly="isDisabled"/>
                             <p v-if="errors_ict.ict_deliverables" class="text-red-500 text-sm text-error">{{
                                 errors_ict.ict_deliverables[0] }}</p>
                         </div>
@@ -211,7 +211,7 @@
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency"
                                     v-model="frmModICT.ict_lead_agency" :options="agenciesArray" label="agn_name"
                                     :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency"
-                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn"></v-select>
+                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_lead_agency[0] }}</p>
                             </div>
@@ -222,7 +222,7 @@
                                     id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
-                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn"></v-select>
+                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_imp_agencies[0] }}</p>
                             </div>
@@ -234,12 +234,12 @@
                                 <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="delRecord('ict_proj')">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="delRecord('ict_proj')" :disabled="isDisabled">
                                     Delete
                                 </SecondaryButton>
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                                @click="saveICTProject">
+                                @click="saveICTProject" :disabled="isDisabled">
                                 Save
                             </PrimaryButton>
                         </div>
@@ -275,7 +275,7 @@
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
-                                    <button type="button" @click="openModal_add_rr(true)"
+                                    <button type="button" @click="openModal_add_rr(true)" :disabled="isDisabled"
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
@@ -432,7 +432,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" :disabled="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -444,7 +444,7 @@
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
                             <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :disabled="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{
@@ -457,7 +457,7 @@
                             </p>
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" :disabled="isDisabled"
                                 ></v-select>
                             <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_office[0] }}
@@ -498,7 +498,7 @@
                                             <VueDatePicker text-input year-picker hide-input-icon
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                                 ref="datepicker" :min-date="minDate" :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)">
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" :disabled="isDisabled">
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days"
@@ -514,7 +514,7 @@
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
                                             @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
-                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
+                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" :readonly="isDisabled"/>
                                         <p v-if="errors_rr[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_rr[`units.${index}.rr_prop_unit`][0] }}
@@ -536,12 +536,12 @@
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowUnit(index)" />
+                                                @click="!isDisabled && addRowUnit(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRowUnit(index)" />
+                                                @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
                                     </div>
                                 </div>
@@ -564,16 +564,16 @@
                                         <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base" 
-                                            @click="saveResourceRequirements" v-show="!editMode">
+                                            @click="saveResourceRequirements" v-show="!editMode" :disabled="isDisabled">
                                             Save
                                         </PrimaryButton>
                                     </div>
                                     <div class="flex flex-row gap-1" v-show="editMode">
-                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()" :disabled="isDisabled">
                                             Delete
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base"
-                                            @click="saveResourceRequirements">
+                                            @click="saveResourceRequirements" :disabled="isDisabled">
                                             Update
                                         </PrimaryButton>
                                     </div>
@@ -612,7 +612,7 @@
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
-                                    <button type="button" @click="openModal_add_pmf(true)"
+                                    <button type="button" @click="openModal_add_pmf(true)" :disabled="isDisabled"
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
@@ -730,7 +730,7 @@
                             <v-select :options="hTypeOptions" v-model="frmPMF.pmf_type"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="pmf_type" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'pmf_type')"
-                                placeholder="Select Hierarchy Type">
+                                placeholder="Select Hierarchy Type" :disabled="isDisabled">
                             </v-select>
                             <p v-if="errors_pmf.pmf_type" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_type[0] }}
@@ -741,7 +741,7 @@
                             <p class="text-xs text-gray-500 mb-2">Write the hierarchy of outcomes of the ICT Project</p>
                             <TextAreaInput id="pmf_target" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
-                                v-model="frmPMF.pmf_target" @input="clearError('pmf_target', 'ict_pmf')" />
+                                v-model="frmPMF.pmf_target" @input="clearError('pmf_target', 'ict_pmf')" :readonly="isDisabled"/>
                             <p v-if="errors_pmf.pmf_target" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_target[0]
                                 }}</p>
@@ -753,7 +753,7 @@
                                 data</p>
                             <TextAreaInput id="pmf_methods" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
-                                v-model="frmPMF.pmf_methods" @input="clearError('pmf_methods', 'ict_pmf')" />
+                                v-model="frmPMF.pmf_methods" @input="clearError('pmf_methods', 'ict_pmf')" :readonly="isDisabled"/>
                             <p v-if="errors_pmf.pmf_methods" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_methods[0] }}</p>
                         </div>
@@ -764,7 +764,7 @@
                             <TextInput id="pmf_resp_coll_data" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
                                 v-model="frmPMF.pmf_resp_coll_data"
-                                @input="clearError('pmf_resp_coll_data', 'ict_pmf')" />
+                                @input="clearError('pmf_resp_coll_data', 'ict_pmf')" :readonly="isDisabled"/>
                             <p v-if="errors_pmf.pmf_resp_coll_data" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_resp_coll_data[0] }}</p>
                         </div>
@@ -795,7 +795,7 @@
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_indicator"
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                            @input="clearError(`ovis.${index}.pmf_indicator`, 'ict_pmf')" />
+                                            @input="clearError(`ovis.${index}.pmf_indicator`, 'ict_pmf')" :readonly="isDisabled"/>
                                         <p v-if="errors_pmf[`ovis.${index}.pmf_indicator`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_pmf[`ovis.${index}.pmf_indicator`][0] }}
@@ -804,7 +804,7 @@
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_base_data"
                                             class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                            @input="clearError(`ovis.${index}.pmf_base_data`, 'ict_pmf')" />
+                                            @input="clearError(`ovis.${index}.pmf_base_data`, 'ict_pmf')" :readonly="isDisabled"/>
                                         <p v-if="errors_pmf[`ovis.${index}.pmf_base_data`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_pmf[`ovis.${index}.pmf_base_data`][0] }} </p>
@@ -812,7 +812,7 @@
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_targets"
                                             class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                            @input="clearError(`ovis.${index}.pmf_targets`, 'ict_pmf')" />
+                                            @input="clearError(`ovis.${index}.pmf_targets`, 'ict_pmf')" :readonly="isDisabled"/>
                                         <p v-if="errors_pmf[`ovis.${index}.pmf_targets`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_pmf[`ovis.${index}.pmf_targets`][0] }} </p>
@@ -821,14 +821,14 @@
                                         <!-- Button add and minus -->
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowPMF(index)" />
+                                                class="text-xl cursor-pointer" :class="{'text-gray-400': isDisabled, 'text-blue-600': !isDisabled}"
+                                                @click="!isDisabled && addRowPMF(index)"/>
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRowPMF(index)" />
-                                        </div>
+                                                class="text-xl cursor-pointer" :class="{'text-gray-400': isDisabled, 'text-blue-600': !isDisabled}"
+                                                @click="!isDisabled && removeRowPMF(index)"/>
+</div>
                                     </div>
                                 </div>
                             </div>
@@ -840,13 +840,13 @@
                                 <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="delPMF()">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="delPMF()" :disabled="isDisabled">
                                     Delete
                                 </SecondaryButton>
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                                @click="savePMF">
-                                Save
+                                @click="savePMF" :disabled="isDisabled">
+                                Save1
                             </PrimaryButton>
                         </div>
                     </form>
@@ -879,20 +879,20 @@
                             <span class="flex flex-row label-text">Name of Agency</span>
                             <TextInput id="agn_name" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.agn_name" @input="clearError('agn_name','agn')"/>
+                                    required v-model="frmModal.agn_name" @input="clearError('agn_name','agn')" :readonly="isDisabled"/>
                                 <p v-if="errors.agn_name" class="text-red-500 text-sm text-error">{{ errors.agn_name[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Alias <i>(short name)</i></span>
                             <TextInput id="agn_code" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
-                                    required v-model="frmModal.agn_code" @input="clearError('agn_code','agn')"/>
+                                    required v-model="frmModal.agn_code" @input="clearError('agn_code','agn')" :readonly="isDisabled"/>
                                 <p v-if="errors.agn_code" class="text-red-500 text-sm text-error">{{ errors.agn_code[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Agency Group</span>
                             <select name="agn_group" id="agn_group" @change="clearError('agn_group','agn')"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.agn_group">
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.agn_group" :disabled="isDisabled">
                                     <option value="1">Office of the Secretary</option>
                                     <option value="2">Regional Offices</option>
                                     <option value="3">Sectoral Planning Councils</option>
@@ -906,7 +906,7 @@
                             <span class="flex flex-row label-text">Agency Official Website Link</span>
                             <TextInput id="agn_website" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.agn_website" @input="isValidUrl"/>
+                                    required v-model="frmModal.agn_website" @input="isValidUrl" :readonly="isDisabled"/>
                                 <p v-if="errors.agn_website" class="text-red-500 text-sm text-error">{{ errors.agn_website[0] }}</p>
                         </div>
                         <div class="flex justify-between mt-10 mx-5">
@@ -915,7 +915,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_fname" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal.agn_head_fname" @input="clearError('agn_head_fname','agn')" placeholder="First Name"/>
+                                        v-model="frmModal.agn_head_fname" @input="clearError('agn_head_fname','agn')" placeholder="First Name" :readonly="isDisabled"/>
                                 </div>
                                 <p v-if="errors.agn_head_fname" class="text-red-500 text-sm text-error">{{ errors.agn_head_fname[0] }}</p>
                             </div>
@@ -925,7 +925,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_mi" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
-                                    max:8 v-model="frmModal.agn_head_mi" placeholder="M.I."/>
+                                    max:8 v-model="frmModal.agn_head_mi" placeholder="M.I." :readonly="isDisabled"/>
                                 </div>
                                 <p v-if="errors.agn_head_mi" class="text-red-500 text-sm text-error">{{ errors.agn_head_mi[0] }}</p>
                             </div>
@@ -935,7 +935,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_lname" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.agn_head_lname" @input="clearError('agn_head_lname','agn')" placeholder="Surname"/>
+                                    required v-model="frmModal.agn_head_lname" @input="clearError('agn_head_lname','agn')" placeholder="Surname" :readonly="isDisabled"/>
                                 </div>
                                 <p v-if="errors.agn_head_lname" class="text-red-500 text-sm text-error">{{ errors.agn_head_lname[0] }}</p>
                             </div>
@@ -945,7 +945,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_sfx" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    v-model="frmModal.agn_head_sfx" placeholder="Suffix"/>
+                                    v-model="frmModal.agn_head_sfx" placeholder="Suffix" :readonly="isDisabled"/>
                                 </div>
                                 <p v-if="errors.agn_head_sfx" class="text-red-500 text-sm text-error">{{ errors.agn_head_sfx[0] }}</p>
                             </div>
@@ -957,7 +957,7 @@
                                 <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_agn()">Cancel</SecondaryButton> 
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                                @click="saveAgency">
+                                @click="saveAgency" :disabled="isDisabled">
                                 Save
                             </PrimaryButton>
                         </div>
@@ -973,7 +973,7 @@
 </style>
 
 <script>
-
+import disableMixin from "../mixin/disableFormMixin.js"; 
 import { reactive, ref, toHandlers, inject } from "vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -999,6 +999,7 @@ export default {
         VueDatePicker,
         draggable,
     },
+    mixins: [disableMixin],
     props: ["data", "errors", "title"],
     data() {
         return {

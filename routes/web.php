@@ -50,6 +50,8 @@ Route::middleware([
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
 
+        Route::get('/get-sp-ap-conditions', [DashboardController::class, 'getSPAPConditions']);
+
         Route::get('/api/total-budget-data', [DashboardController::class, 'getTotalBudgetData']);
         Route::get('/api/hr-data', [DashboardController::class, 'fetchHRData']);
         Route::get('/api/info-systems-data', [DashboardController::class, 'getInfoSystemsData']);
