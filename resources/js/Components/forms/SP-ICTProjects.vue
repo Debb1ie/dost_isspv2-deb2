@@ -1678,7 +1678,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: 'OVI, Baseline Date and Targets deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -1967,7 +1967,7 @@ export default {
                         text: response.data.error,
                     });
                 } else {
-                    const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements successfully saved.';
+                    const title = (this.editMode == true) ? 'Resource Requirements successfully updated.' : 'Resource Requirements added successfully.';
                     // Success case
                     Swal.fire({
                         icon: 'success',

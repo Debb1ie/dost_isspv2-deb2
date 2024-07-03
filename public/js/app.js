@@ -26302,7 +26302,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (result.isConfirmed == true) {
             sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
               icon: 'success',
-              title: 'Successfully Deleted.',
+              title: 'OVI, Baseline Date and Targets deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               var removePesoComma = _this11.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -26623,7 +26623,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   text: response.data.error
                 });
               } else {
-                title = _this15.editMode == true ? 'Resource Requirements successfully updated.' : 'Resource Requirements successfully saved.'; // Success case
+                title = _this15.editMode == true ? 'Resource Requirements successfully updated.' : 'Resource Requirements added successfully.'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                   icon: 'success',
                   title: title,
