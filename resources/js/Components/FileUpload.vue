@@ -48,12 +48,6 @@ export default {
         console.log('Initial value:', this.initialValue);
         // Set initial value if provided
         this.displayImage(this.initialValue);
-        // if (this.initialValue) {
-        //     this.fileName = this.initialValue;
-        //     // Optional: Load the image preview if needed
-        //     this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
-        //     this.$emit('file-selected', this.initialValue, this.modelName);
-        // }
     },
     methods: {
         displayImage(file){
@@ -62,6 +56,11 @@ export default {
                 // Optional: Load the image preview if needed
                 this.imageUrl = `/storage/file_uploads/${this.fileName}`;
                 this.$emit('file-selected', this.fileName, this.modelName);
+            }else{
+                this.imageUrl = null;
+                this.fileName = "";
+                this.$refs.fileInput.value = '';
+                this.$emit('file-selected', '', this.modelName);
             }
         },
         handleFileInputChange(event) {

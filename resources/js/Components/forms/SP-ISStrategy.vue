@@ -771,26 +771,16 @@ export default {
             if (this.proposed_ntwrk_layout_chart) {
                 this.file_nl = this.proposed_ntwrk_layout_chart;
             }
-
-            // Call other async methods using Promise.all() for parallel execution
-            Promise.all([
-                this.loadDbReqs(),
-                this.loadISList(),
-                this.getPropISList(),
-                this.getDBReqList()
-            ]).then(() => {
-        // All async operations completed successfully
-        console.log('All data loaded successfully.');
-            // You can add further logic here if needed
         }).catch(error => {
-        console.error('Error loading additional data:', error);
+            console.error('Error fetching initial data:', error);
             // Handle error if necessary
         });
 
-    }).catch(error => {
-        console.error('Error fetching initial data:', error);
-        // Handle error if necessary
-    });
+        // Other synchronous operations
+        this.loadDbReqs();
+        this.loadISList();
+        this.getPropISList();
+        this.getDBReqList();
     },
     methods: {
         getCSRFToken() {
@@ -1162,24 +1152,10 @@ export default {
             const response = await fetch("/get-org-structure/" + start + "/" + end);
             const data = await response.json();
             this.ssp_id = data.ssp_id;
-            this.file_is_interface_chart = data.ssp_isdiagram;
-            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout;
-            // await axios
-            //     .fetch()
-            //     .then((res) => {
-            //         //this.tableData = res.data;
-                    
-            //         //this.file_is = this.file_is_interface_chart;
-            //         //this.file_nl = this.proposed_ntwrk_layout_chart;
-                    
-                    
-            //         alert(this.file_is);
-            //         //alert(this.file_is_interface_chart);
-            //         //fix this tomorrow
-            //         //file_is_interface_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_isdiagram !== null ? this.$page.props.get_strat.ssp_isdiagram : '',
-            //         //proposed_ntwrk_layout_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ntwrklayout !== null ? this.$page.props.get_strat.ssp_ntwrklayout : '',
-            //     })
-            //     .catch();
+            this.file_is_interface_chart = data.ssp_isdiagram !== null ? data.ssp_isdiagram : '';
+            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout !== null ? data.ssp_ntwrklayout : '';
+            this.$refs.img_file1.displayImage(this.file_is_interface_chart);
+            this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
         },
         //get proposed is list
         getPropISList: function () {

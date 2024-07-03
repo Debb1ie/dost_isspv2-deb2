@@ -20092,12 +20092,6 @@ __webpack_require__.r(__webpack_exports__);
     console.log('Initial value:', this.initialValue);
     // Set initial value if provided
     this.displayImage(this.initialValue);
-    // if (this.initialValue) {
-    //     this.fileName = this.initialValue;
-    //     // Optional: Load the image preview if needed
-    //     this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
-    //     this.$emit('file-selected', this.initialValue, this.modelName);
-    // }
   },
   methods: {
     displayImage: function displayImage(file) {
@@ -20106,6 +20100,11 @@ __webpack_require__.r(__webpack_exports__);
         // Optional: Load the image preview if needed
         this.imageUrl = "/storage/file_uploads/".concat(this.fileName);
         this.$emit('file-selected', this.fileName, this.modelName);
+      } else {
+        this.imageUrl = null;
+        this.fileName = "";
+        this.$refs.fileInput.value = '';
+        this.$emit('file-selected', '', this.modelName);
       }
     },
     handleFileInputChange: function handleFileInputChange(event) {
@@ -27353,20 +27352,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       if (_this2.proposed_ntwrk_layout_chart) {
         _this2.file_nl = _this2.proposed_ntwrk_layout_chart;
       }
-
-      // Call other async methods using Promise.all() for parallel execution
-      Promise.all([_this2.loadDbReqs(), _this2.loadISList(), _this2.getPropISList(), _this2.getDBReqList()]).then(function () {
-        // All async operations completed successfully
-        console.log('All data loaded successfully.');
-        // You can add further logic here if needed
-      })["catch"](function (error) {
-        console.error('Error loading additional data:', error);
-        // Handle error if necessary
-      });
     })["catch"](function (error) {
       console.error('Error fetching initial data:', error);
       // Handle error if necessary
     });
+
+    // Other synchronous operations
+    this.loadDbReqs();
+    this.loadISList();
+    this.getPropISList();
+    this.getDBReqList();
   },
   methods: {
     getCSRFToken: function getCSRFToken() {
@@ -27820,24 +27815,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 6:
               data = _context5.sent;
               _this9.ssp_id = data.ssp_id;
-              _this9.file_is_interface_chart = data.ssp_isdiagram;
-              _this9.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout;
-              // await axios
-              //     .fetch()
-              //     .then((res) => {
-              //         //this.tableData = res.data;
-
-              //         //this.file_is = this.file_is_interface_chart;
-              //         //this.file_nl = this.proposed_ntwrk_layout_chart;
-
-              //         alert(this.file_is);
-              //         //alert(this.file_is_interface_chart);
-              //         //fix this tomorrow
-              //         //file_is_interface_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_isdiagram !== null ? this.$page.props.get_strat.ssp_isdiagram : '',
-              //         //proposed_ntwrk_layout_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ntwrklayout !== null ? this.$page.props.get_strat.ssp_ntwrklayout : '',
-              //     })
-              //     .catch();
-            case 10:
+              _this9.file_is_interface_chart = data.ssp_isdiagram !== null ? data.ssp_isdiagram : '';
+              _this9.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout !== null ? data.ssp_ntwrklayout : '';
+              _this9.$refs.img_file1.displayImage(_this9.file_is_interface_chart);
+              _this9.$refs.img_file2.displayImage(_this9.proposed_ntwrk_layout_chart);
+            case 12:
             case "end":
               return _context5.stop();
           }
@@ -31641,7 +31623,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }).post(route("login"), {
           onFinish: function onFinish(response) {
             if (response.onError) {
-              document.getElementById('error_email').innerText = "Invalid Email Address / Password.";
+              document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
             } else {
               form.reset("password");
             }
