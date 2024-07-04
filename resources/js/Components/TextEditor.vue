@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ckeditor :editor="editor" v-model="internalValue" :config="editorConfig"></ckeditor>
+    <ckeditor :editor="editor" v-model="internalValue" :config="editorConfig" :isReadOnly="isReadOnly"></ckeditor>
   </div>
 </template>
 
@@ -16,6 +16,10 @@ export default {
     modelValue: {
       type: String,
       default: ''
+    },
+    isReadOnly: { // New prop for controlling read-only mode
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -24,15 +28,8 @@ export default {
       internalValue: this.modelValue,
       editorConfig: {
         // CKEditor configuration options
-        // ckfinder: {
-        //   uploadUrl: 'your-upload-url',
-        // },
-        // toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|', 'undo', 'redo'],
-        // image: {
-        //   toolbar: ['imageTextAlternative', '|', 'imageStyle:full', 'imageStyle:side'],
-        //   styles: ['full', 'side']
-        // },
-        height: '250px' // Set the height here
+        height: '250px', // Set the height here
+        // Add or modify other configuration options as needed
       },
     };
   },
@@ -43,6 +40,9 @@ export default {
     modelValue(newValue) {
       this.internalValue = newValue;
     }
+  },
+  mounted() {
+    this.editorConfig = { ...this.editorConfig, isReadOnly: this.isReadOnly }; // Apply read-only mode based on prop
   }
 };
 </script>

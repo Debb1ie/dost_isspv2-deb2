@@ -1,5 +1,5 @@
 <template>
-    <div class="mx-5 p-5 text-gray-700 bg-content border-content">
+    <div class="mx-5 p-5 text-gray-700 bg-content border-content" v-disable-all="isDisabled">
         <form @submit.prevent="submit">
             <!-- Human resource -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
@@ -179,7 +179,7 @@
                             <!-- Button add and minus -->
                             <div class="mt-4" v-if="index === 0">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl" style="color: #0B6687"
-                                    @click="addRowBudget(index)" />
+                                    @click="!isDisabled && addRowBudget(index)" />
                             </div>
                             <div class="mt-4" v-if="index > 0">
                                 <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl" style="color: #0B6687"
@@ -204,7 +204,7 @@
                 </p>
                 <!-- text editor -->
                 <div class="px-5 static mt-4">
-                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" ></TextEditor>    
+                    <TextEditor v-model="formOrgStructure.present_ict_situation" :isReadOnly="isDisabled" @update:modelValue="getValue" class="w-full"></TextEditor> 
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -219,7 +219,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @input="triggerSearch" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
                         <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
@@ -325,12 +325,12 @@
 
         <!-- modal -->
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             Strategic Concerns for ICT Use
-                            <button @click="closeModal()">
+                            <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -394,12 +394,12 @@
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addICT_Use(index)" />
+                                                @click="!isDisabled && addICT_Use(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeICT_Use(index, item.con_id, 'ict_use')" />
+                                                @click="!isDisabled && removeICT_Use(index, item.con_id, 'ict_use')" />
                                         </div>
                                     </div>
                                 </div>
@@ -409,7 +409,7 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base no_spacing"
@@ -432,6 +432,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import disableMixin from "../mixin/disableFormMixin.js"; 
 import { reactive, toRefs, ref, inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -455,6 +456,7 @@ export default {
         Modal,
         'v-select': VueSelect,
     },
+    mixins: [disableMixin],
     props: ["data", "errors", "title"],
     data() {
         return {

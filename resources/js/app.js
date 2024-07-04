@@ -12,6 +12,10 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 /* import specific icons */
 // import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
+// custom directives - for disabling forms(relevant to submission status of is)
+import disableAll from './Directives/disabledAllInputsDirectives.js';
+
+
 import {
     faGripVertical, //slider
     faEye,
@@ -183,6 +187,7 @@ createInertiaApp({
             .use(ZiggyVue, Ziggy)
             .component("font-awesome-icon", FontAwesomeIcon)
             .provide('globalState', globalState)
+            .directive('disable-all', disableAll)
             .mount(el);
     },
     progress: {

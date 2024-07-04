@@ -16,8 +16,6 @@ export default {
         const stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
         // Will be disabled
         const isDisabledCondition = stsStage >= 2;
-
-        console.log('isDisabledCondition', isDisabledCondition);
         return isDisabledCondition; // Corrected to return the condition directly
         
     }
