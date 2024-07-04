@@ -138,7 +138,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_reg_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_reg_offices" placeholder="0" @input="clearError('oc_no_reg_offices')"/>
+                                v-model="frmAgency.oc_no_reg_offices" @input="clearError('oc_no_reg_offices')"/>
                         </div>
                         <p v-if="errors.oc_no_reg_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_reg_offices[0] }}</p>
                     </div>
@@ -148,7 +148,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_prov_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_prov_offices" placeholder="0" @input="clearError('oc_no_prov_offices')"/>
+                                v-model="frmAgency.oc_no_prov_offices" @input="clearError('oc_no_prov_offices')"/>
                         </div>
                         <p v-if="errors.oc_no_prov_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_prov_offices[0] }}</p>
                     </div>
@@ -168,7 +168,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_actual_plntlla_pos" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_actual_plntlla_pos" placeholder="0" @input="clearError('oc_no_actual_plntlla_pos')"/>
+                                v-model="frmAgency.oc_no_actual_plntlla_pos"  @input="clearError('oc_no_actual_plntlla_pos')"/>
                         </div>
                         <p v-if="errors.oc_no_actual_plntlla_pos" class="text-red-500 text-sm text-error">{{ errors.oc_no_actual_plntlla_pos[0] }}</p>
                         <div class="mb-8"></div>

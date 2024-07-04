@@ -1151,9 +1151,9 @@ export default {
             }
             const response = await fetch("/get-org-structure/" + start + "/" + end);
             const data = await response.json();
-            this.ssp_id = data.ssp_id;
-            this.file_is_interface_chart = data.ssp_isdiagram !== null ? data.ssp_isdiagram : '';
-            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout !== null ? data.ssp_ntwrklayout : '';
+            this.ssp_id = data.ssp_id ?? 0;
+            this.file_is_interface_chart = data.ssp_isdiagram ?? '';
+            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
             this.$refs.img_file1.displayImage(this.file_is_interface_chart);
             this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
         },

@@ -57,7 +57,7 @@
 
                                 <!-- total filled up -->
                                 <td id="total-filled-up"
-                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">{{ totalEmp.totalFilledUpElement }}
                                 </td>
                             </tr>
 
@@ -85,7 +85,7 @@
 
                                 <!-- total contractual -->
                                 <td id="total-contractual"
-                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">{{ totalEmp.totalContractualElement }}
                                 </td>
                             </tr>
 
@@ -113,7 +113,7 @@
 
                                 <!-- total non-permanent -->
                                 <td id="total-non-permanent"
-                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">{{ totalEmp.totalNonPermanentElement }}
                                 </td>
                             </tr>
                             <tr>
@@ -122,15 +122,15 @@
                                 </td>
                                 <!-- total male -->
                                 <td id="total-male"
-                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-r-2 border-b-2">
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-r-2 border-b-2">{{ totalEmp.totalMaleElement }}
                                 </td>
                                 <!-- total female -->
                                 <td id="total-female"
-                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-r-2 border-b-2">
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-r-2 border-b-2">{{ totalEmp.totalFemaleElement }}
                                 </td>
                                 <!-- total overall -->
                                 <td id="total-employees"
-                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">
+                                    class="py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2">{{ totalEmp.totalEmployeesElement }}
                                 </td>
                             </tr>
                         </tbody>
@@ -474,6 +474,15 @@ export default {
                 female_non_permanent: '',
                 present_ict_situation: '',
             },
+            //Total HR employees
+            totalEmp : {
+                totalFilledUpElement: '',
+                totalContractualElement: '',
+                totalNonPermanentElement: '',
+                totalMaleElement: '',
+                totalFemaleElement: '',
+                totalEmployeesElement: '',
+            },
             //strat concerns modal
             mfo_id: 0,
             ops_id: 0,
@@ -738,21 +747,42 @@ export default {
                 .then((res) => {
                     //this.tableData = res.data;
                     this.formOrgStructure = {
-                        ssp_id: res.data.ssp_id,
-                        male_filled_up: res.data.ssp_prmnt_male,
-                        female_filled_up: res.data.ssp_prmnt_female,
-                        male_contractual: res.data.ssp_cos_male,
-                        female_contractual: res.data.ssp_cos_female,
-                        male_non_permanent: res.data.ssp_nprmnt_male,
-                        female_non_permanent: res.data.ssp_nprmnt_female,
-                        present_ict_situation: res.data.ssp_ict_situation,
+                        ssp_id: res.data.ssp_id ?? 0,
+                        male_filled_up: res.data.ssp_prmnt_male ?? '', 
+                        female_filled_up: res.data.ssp_prmnt_female ?? '',
+                        male_contractual: res.data.ssp_cos_male ?? '',
+                        female_contractual: res.data.ssp_cos_female ?? '',
+                        male_non_permanent: res.data.ssp_nprmnt_male ?? '',
+                        female_non_permanent: res.data.ssp_nprmnt_female ?? '',
+                        present_ict_situation: res.data.ssp_ict_situation ?? '',
+                    };
+                    //Get total numbers of Employees
+                    const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
+                    const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
+                    const totalNonPmnt = this.formOrgStructure.male_non_permanent + this.formOrgStructure.female_non_permanent;
+                    const totalMale = this.formOrgStructure.male_filled_up + this.formOrgStructure.male_contractual + this.formOrgStructure.male_non_permanent;
+                    const totalFemale = this.formOrgStructure.female_filled_up + this.formOrgStructure.female_contractual + this.formOrgStructure.female_non_permanent;
+                    const totalEmployees = totalMale + totalFemale;
+                    this.totalEmp = {
+                        totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
+                        totalContractualElement:  totalCOS >= 0 ? totalCOS : '',
+                        totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
+                        totalMaleElement: totalMale >= 0 ? totalMale : '',
+                        totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
+                        totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
                     };
                     this.getStrategicConcerns();
-                    this.calculateTotals();
                     this.fetchBudgetData();
-                    this.errors.present_ict_situation = null;
+                    this.errors = {};
                 })
                 .catch();
+        },
+        validateValue(value){
+            if(value !== null || value !== 'undefined'){
+                return value;
+            }else{
+                return '';
+            }
         },
         //Get Strategic Concerns for ICT Use data
         getStrategicConcerns: function () {
@@ -808,7 +838,6 @@ export default {
                 });
                 //append ISSP ID
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
-                formData.append('ssp_id', this.formOrgStructure.ssp_id);
                 formData.append('ssp_year', startYear);
                 console.log(formData.toString());
                 //const response = await axios.post('/store-is-strat', formData);
@@ -877,7 +906,7 @@ export default {
                     this.major_final_output = '';
                 }
                 //append ISSP ID and others
-                formData.append('ssp_id', this.formOrgStructure.ssp_id);
+                formData.append('ssp_id', this.formOrgStructure.ssp_id ?? 0);
                 formData.append('mfo_id', this.mfo_id);
                 formData.append('ops_id', this.ops_id);
                 formData.append('major_final_output', this.major_final_output);
@@ -979,13 +1008,6 @@ export default {
             const maleNonPermanentInputs = document.querySelectorAll('.male-non-permanent-input');
             const femaleNonPermanentInputs = document.querySelectorAll('.female-non-permanent-input');
 
-            const totalFilledUpElement = document.getElementById('total-filled-up');
-            const totalContractualElement = document.getElementById('total-contractual');
-            const totalNonPermanentElement = document.getElementById('total-non-permanent');
-            const totalMaleElement = document.getElementById('total-male');
-            const totalFemaleElement = document.getElementById('total-female');
-            const totalEmployeesElement = document.getElementById('total-employees');
-
             // variables to store totals
             let totalFilledUp = 0;
             let totalContractual = 0;
@@ -1044,12 +1066,14 @@ export default {
             totalEmployees = totalMale + totalFemale;
 
             // updating the HTML elements with calculated totals
-            totalFilledUpElement.textContent = totalFilledUp.toString();
-            totalContractualElement.textContent = totalContractual.toString();
-            totalNonPermanentElement.textContent = totalNonPermanent.toString();
-            totalMaleElement.textContent = totalMale.toString();
-            totalFemaleElement.textContent = totalFemale.toString();
-            totalEmployeesElement.textContent = totalEmployees.toString();
+            this.totalEmp = {
+                totalFilledUpElement: totalFilledUp.toString(),
+                totalContractualElement: totalContractual.toString(),
+                totalNonPermanentElement: totalNonPermanent.toString(),
+                totalMaleElement: totalMale.toString(),
+                totalFemaleElement: totalFemale.toString(),
+                totalEmployeesElement: totalEmployees.toString(),
+            };
         },
 
         onInputChange(event, field, frm) {
