@@ -20100,9 +20100,7 @@ __webpack_require__.r(__webpack_exports__);
       imageUrl: null,
       fileName: '',
       // Initialize with empty string
-      errorMessage: null,
-      //set initial value if any in resource requirements
-      initialFile: null
+      errorMessage: null
     };
   },
   mounted: function mounted() {
@@ -20114,14 +20112,8 @@ __webpack_require__.r(__webpack_exports__);
       this.imageUrl = "/storage/file_uploads/".concat(this.initialValue);
       this.$emit('file-selected', this.initialValue, this.modelName);
     }
-    this.setInitialFile();
   },
   methods: {
-    setInitialFile: function setInitialFile() {
-      // const dataTransfer = new DataTransfer();
-      // dataTransfer.items.add(this.initialFile);
-      // this.$refs.fileInput.files = dataTransfer.files;
-    },
     handleFileInputChange: function handleFileInputChange(event) {
       var file = event.target.files[0];
       if (file) {
@@ -20180,6 +20172,14 @@ __webpack_require__.r(__webpack_exports__);
       this.$emit('error-message', true);
       //this.errorMessage = 'This field is required.';
       this.$emit('file-selected', '', this.modelName);
+    }
+  },
+  watch: {
+    //retreive file uploads from method in resource requirements
+    initialValue: function initialValue(newVal) {
+      this.fileName = newVal;
+      this.imageUrl = "/storage/file_uploads/".concat(newVal);
+      this.$emit('file-selected', newVal, this.modelName);
     }
   }
 });
@@ -26955,6 +26955,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios.get("/get-item-info/" + id).then(function (res) {
                 //display data
                 res.data["item"].forEach(function (row) {
+                  _this19.ict_item_cost = parseFloat(row.itm_cost);
                   _this19.frmResReq.rr_id = row.ict_id;
                   _this19.ict_item_name = row.ict_name;
                   var option = _this19.ictOptions.find(function (option) {
@@ -26986,16 +26987,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 //display list of proposed units per year
                 _this19.units.splice(0);
                 res.data["units"].forEach(function (row) {
-                  _this19.ict_item_cost = row.dst_cost;
                   _this19.units.push({
                     rr_prop_year: row.dst_year,
                     rr_prop_unit: row.dst_qty,
+                    rr_prop_unit_cost: _this19.ict_item_cost,
                     rr_prop_cost: _this19.formatCurrency(row.dst_cost)
                   });
-                  _this19.year = row.dst_year;
                   _this19.totalCost += parseFloat(row.dst_cost);
-                  _this19.ict_item_cost = row.dst_cost;
+                  _this19.ict_item_cost = _this19.ict_item_cost + _this19.ict_item_cost * .2;
+                  _this19.year = row.dst_year;
                 });
+                _this19.ict_item_cost = _this19.units[_this19.units.length - 1].rr_prop_unit_cost;
                 _this19.isOpen_add_rr = true;
                 _this19.editMode = true;
               })["catch"](function (error) {
@@ -30123,6 +30125,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 diagrams.forEach(function (row) {
                   _this10.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
                   _this10.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                  _this10.file_proposed_ictos = row.ssp_ict_orgchart;
+                  _this10.file_placement_ictos = row.ssp_ict_orgplcmnt;
                 });
                 axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-res-req-total/" + cat_id + "/" + _this10.searchQuery).then(function (res) {
                   _this10.res_co_total = res.data['co'];
@@ -30161,6 +30165,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-res-info/" + id).then(function (res) {
                 //display data
                 res.data["item"].forEach(function (row) {
+                  _this11.ict_item_cost = parseFloat(row.itm_cost);
                   _this11.frmResReq.rr_id = row.res_id;
                   _this11.ict_item_name = row.res_name;
                   var option = _this11.ictOptions.find(function (option) {
@@ -30230,15 +30235,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 //display list of proposed units per year
                 _this11.units.splice(0);
                 res.data["units"].forEach(function (row) {
-                  _this11.ict_item_cost = row.dst_cost;
+                  ;
                   _this11.units.push({
                     rr_prop_year: row.dst_year,
                     rr_prop_unit: row.dst_qty,
+                    rr_prop_unit_cost: _this11.ict_item_cost,
                     rr_prop_cost: _this11.formatCurrency(row.dst_cost)
                   });
                   _this11.totalCost += parseFloat(row.dst_cost);
-                  _this11.ict_item_cost = row.dst_cost;
+                  _this11.ict_item_cost = _this11.ict_item_cost + _this11.ict_item_cost * .2;
+                  _this11.currentYear = row.dst_year;
                 });
+                _this11.ict_item_cost = _this11.units[_this11.units.length - 1].rr_prop_unit_cost;
                 if (_this11.rr_category == 1) {
                   _this11.isOpen_add_op = true;
                 } else {
@@ -30356,7 +30364,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveICTStructure: function saveICTStructure() {
       var _this13 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
-        var formData, response;
+        var formData, start, end, response;
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
           while (1) switch (_context10.prev = _context10.next) {
             case 0:
@@ -30369,15 +30377,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData.append('existing_ict_org_struct_upload', _this13.file_existing_ictos === undefined || _this13.file_existing_ictos === null || _this13.file_existing_ictos === '' ? '' : _this13.file_existing_ictos);
               formData.append('proposed_ict_org_struct_upload', _this13.file_proposed_ictos === undefined || _this13.file_proposed_ictos === null || _this13.file_proposed_ictos === '' ? '' : _this13.file_proposed_ictos);
               formData.append('placement_ict_org_struct_upload', _this13.file_placement_ictos === undefined || _this13.file_placement_ictos === null || _this13.file_placement_ictos === '' ? '' : _this13.file_placement_ictos);
-              _context10.next = 9;
+              if (_this13.startYear > 0 && _this13.endYear > 0) {
+                //dynamic year value
+                formData.append('start_year', _this13.startYear);
+              } else {
+                // initial year value if any
+                formData.append('start_year', _this13.startCY);
+              }
+              _context10.next = 10;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].post('/store-ict-structure', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   'X-CSRF-TOKEN': _this13.getCSRFToken()
                 }
               });
-            case 9:
+            case 10:
               response = _context10.sent;
+              console.log(response);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 _this13.errors = response.data.errors;
@@ -30398,10 +30414,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   window.location.reload();
                 });
               }
-              _context10.next = 17;
+              _context10.next = 19;
               break;
-            case 13:
-              _context10.prev = 13;
+            case 15:
+              _context10.prev = 15;
               _context10.t0 = _context10["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -30410,11 +30426,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context10.t0);
-            case 17:
+            case 19:
             case "end":
               return _context10.stop();
           }
-        }, _callee10, null, [[0, 13]]);
+        }, _callee10, null, [[0, 15]]);
       }))();
     }
   },

@@ -819,7 +819,6 @@ export default {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
@@ -1313,10 +1312,13 @@ export default {
                     }
 
                     let diagrams = res.data['diagrams'];
-                    
+
                     diagrams.forEach((row) => {
                         this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
                         this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+
+                        this.file_proposed_ictos = row.ssp_ict_orgchart;
+                        this.file_placement_ictos = row.ssp_ict_orgplcmnt;
                     });
 
                     axios
@@ -1356,6 +1358,7 @@ export default {
                     //display data
                     res.data["item"].forEach((row) => {
 
+                        this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.res_id;
                         this.ict_item_name = row.res_name;
                         const option = this.ictOptions.find(option => option.value === row.res_itm_id);
@@ -1414,13 +1417,15 @@ export default {
 
                     //display list of proposed units per year
                     this.units.splice(0)
-                    res.data["units"].forEach((row) => {
-                        this.ict_item_cost = row.dst_cost;
-                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost) });
+                    res.data["units"].forEach((row) => {;
+                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(row.dst_cost) });
                         this.totalCost += parseFloat(row.dst_cost);
-                        this.ict_item_cost = row.dst_cost;
+                        this.ict_item_cost = this.ict_item_cost + (this.ict_item_cost * .2);
+                        this.currentYear = row.dst_year;
+                       
                     });
-
+                    this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
+                   
                     if (this.rr_category == 1) {
                         this.isOpen_add_op = true;
                     } else {
@@ -1547,15 +1552,25 @@ export default {
                 formData.append('proposed_ict_org_struct_upload', this.file_proposed_ictos === undefined || this.file_proposed_ictos === null || this.file_proposed_ictos === '' ? '' : this.file_proposed_ictos);
                 formData.append('placement_ict_org_struct_upload', this.file_placement_ictos === undefined || this.file_placement_ictos === null || this.file_placement_ictos === '' ? '' : this.file_placement_ictos);
 
+                let start,end;
+
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    formData.append('start_year', this.startYear);
+                }else{ // initial year value if any
+                    formData.append('start_year', this.startCY);
+                }
+
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data',
-                        'X-CSRF-TOKEN': this.getCSRFToken()
+                        headers: {
+                            'Content-Type': 'multipart/form-data',
+                            'X-CSRF-TOKEN': this.getCSRFToken()
+                        }
                     }
-                }
                 );
 
+
+                console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;

@@ -42,9 +42,6 @@ export default {
             imageUrl: null,
             fileName: '', // Initialize with empty string
             errorMessage: null,
-
-            //set initial value if any in resource requirements
-            initialFile: null
         };
     },
     mounted() {
@@ -56,15 +53,8 @@ export default {
             this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
             this.$emit('file-selected', this.initialValue, this.modelName);
         }
-
-        this.setInitialFile();
     },
     methods: {
-        setInitialFile() {
-        // const dataTransfer = new DataTransfer();
-        // dataTransfer.items.add(this.initialFile);
-        // this.$refs.fileInput.files = dataTransfer.files;
-        },
         handleFileInputChange(event) {
             const file = event.target.files[0];
             if (file) {
@@ -129,6 +119,14 @@ export default {
             //this.errorMessage = 'This field is required.';
             this.$emit('file-selected', '', this.modelName);
         },
+    },
+    watch: {
+        //retreive file uploads from method in resource requirements
+        initialValue(newVal) {
+            this.fileName = newVal;
+            this.imageUrl = `/storage/file_uploads/${newVal}`;
+            this.$emit('file-selected', newVal, this.modelName);
+        }
     },
 };
 </script>

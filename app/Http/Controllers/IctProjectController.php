@@ -499,7 +499,11 @@ class IctProjectController extends Controller
 
     //Get item info
     public function getItemInfo(int $id){
-        $item = ICTEquipmentServices::where('ict_id',$id)->get();
+        $item = ICTEquipmentServices::selectRaw('tblict_equipment_services.*, itm_cost')
+        ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
+        ->where('ict_id',$id)
+        ->get();
+
         $units = EquipmentDistributionModel::where('dst_ict_id',$id)->get();
         return response()->json(['item'=>$item, 'units'=>$units]);
     }

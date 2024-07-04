@@ -92,6 +92,19 @@ class ResourceRequirementsController extends Controller
             }
         }
 
+        //check if existiing
+        if($request->start_year > 0){
+
+        }else{
+            $exist = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->first();
+
+            if($exist){
+                
+            }else{
+                
+            }
+        }
+
         ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
             ->update([
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
@@ -588,7 +601,11 @@ class ResourceRequirementsController extends Controller
 
      //Get resource requirement info
      public function getResourceInfo(int $id){
-        $item = ResourceRequirementsModel::where('res_id',$id)->get();
+        $item = ResourceRequirementsModel::selectRaw('tblresource_requirements.*, itm_cost')
+        ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+        ->where('res_id',$id)
+        ->get();
+        
         $units = EquipmentDistributionModel::where('dst_res_id',$id)->get();
         return response()->json(['item'=>$item, 'units'=>$units]);
      }

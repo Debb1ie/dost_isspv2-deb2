@@ -2098,6 +2098,7 @@ export default {
                     //display data
                     res.data["item"].forEach((row) => {
 
+                        this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.ict_id;
                         this.ict_item_name = row.ict_name;
                         const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
@@ -2126,12 +2127,12 @@ export default {
                     //display list of proposed units per year
                     this.units.splice(0)
                     res.data["units"].forEach((row) => {
-                        this.ict_item_cost = row.dst_cost;
-                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost) });
-                        this.year = row.dst_year;
+                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(row.dst_cost) });
                         this.totalCost += parseFloat(row.dst_cost);
-                        this.ict_item_cost = row.dst_cost;
+                        this.ict_item_cost = this.ict_item_cost + (this.ict_item_cost * .2);
+                        this.year = row.dst_year;
                     });
+                    this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
 
                     this.isOpen_add_rr = true;
                     this.editMode = true;
