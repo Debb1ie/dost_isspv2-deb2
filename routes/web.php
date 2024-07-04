@@ -50,11 +50,11 @@ Route::middleware([
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
 
-        Route::get('/api/total-budget-data', [DashboardController::class, 'getTotalBudgetData']);
-        Route::get('/api/hr-data', [DashboardController::class, 'fetchHRData']);
-        Route::get('/api/info-systems-data', [DashboardController::class, 'getInfoSystemsData']);
-        Route::get('/api/ict-projects-data', [DashboardController::class, 'getICTProjectsData']);
-        Route::get('/api/agency-profiles', [DashboardController::class, 'getAgencyProfiles']);
+        Route::get('/api/total-budget-data/{start}/{end}', [DashboardController::class, 'getTotalBudgetData']);
+        Route::get('/api/hr-data/{start}/{end}', [DashboardController::class, 'fetchHRData']);
+        Route::get('/api/info-systems-data/{start}/{end}', [DashboardController::class, 'getInfoSystemsData']);
+        Route::get('/api/ict-projects-data/{start}/{end}', [DashboardController::class, 'getICTProjectsData']);
+        Route::get('/api/agency-profiles/{start}/{end}', [DashboardController::class, 'getAgencyProfiles']);
         Route::post('/update-status/{status}', [DashboardController::class, 'updateStatus']);
 
         //Manage Agency Profile
