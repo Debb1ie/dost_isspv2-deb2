@@ -15,7 +15,7 @@
             <p class="mt-4 text-base">Drag your file/s here</p>
             <p class="mt-4 text-base">or</p>
             <button type="button" @click="openFileInput"
-                class="mt-4 hover:bg-blue-600 text-base" :disabled="disabled">
+                class="mt-4 hover:bg-blue-600 text-base disabled:cursor-not-allowed" :disabled="disabled">
                 Browse
             </button>
             <p class="mt-5 text-sm text-gray-400">Maximum file size: 10 MB</p>

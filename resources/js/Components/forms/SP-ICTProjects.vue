@@ -27,6 +27,7 @@
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
                             @click="toggleSearch" />
                         <button type="button" @click="openModal(true)" :disabled="isDisabled"
+                        :class="{'cursor-not-allowed': isDisabled}" 
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -276,6 +277,7 @@
                                 <div class="flex items-center">
                                     <!-- Input Box -->
                                     <button type="button" @click="openModal_add_rr(true)" :disabled="isDisabled"
+                                    :class="{'cursor-not-allowed': isDisabled}" 
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
@@ -535,11 +537,13 @@
                                         <!-- Button add and minus -->
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
+                                            :class="{'cursor-not-allowed': isDisabled}" 
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="!isDisabled && addRowUnit(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
+                                            :class="{'cursor-not-allowed': isDisabled}" 
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
@@ -613,6 +617,7 @@
                                 <div class="flex items-center">
                                     <!-- Input Box -->
                                     <button type="button" @click="openModal_add_pmf(true)" :disabled="isDisabled"
+                                    :class="{'cursor-not-allowed': isDisabled}" 
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
@@ -821,12 +826,12 @@
                                         <!-- Button add and minus -->
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" :class="{'text-gray-400': isDisabled, 'text-blue-600': !isDisabled}"
+                                            class="text-xl cursor-pointer" style="color: #0B6687" :class="{'cursor-not-allowed': isDisabled}"
                                                 @click="!isDisabled && addRowPMF(index)"/>
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" :class="{'text-gray-400': isDisabled, 'text-blue-600': !isDisabled}"
+                                            class="text-xl cursor-pointer" style="color: #0B6687" :class="{'cursor-not-allowed': isDisabled}"
                                                 @click="!isDisabled && removeRowPMF(index)"/>
 </div>
                                     </div>

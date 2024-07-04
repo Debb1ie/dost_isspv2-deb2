@@ -32,6 +32,7 @@
                         <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
                         <button type="button" @click="openModal(true)" :disabled="isDisabled"
+                        :class="{'cursor-not-allowed': isDisabled}"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -270,6 +271,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <!-- Save button -->
                 <button type="button"
+                :class="{'cursor-not-allowed': isDisabled}"
                     class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                     @click="saveICTStructure" :disabled="isDisabled">
                     Save
@@ -405,11 +407,13 @@
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
+                                                :class="{'cursor-not-allowed': isDisabled}"
                                                 @click="!isDisabled && addRowUnit(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
+                                                :class="{'cursor-not-allowed': isDisabled}"
                                                 @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
                                     </div>
@@ -625,11 +629,13 @@
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
+                                                :class="{'cursor-not-allowed': isDisabled}"
                                                 @click="!isDisabled && addRowUnit(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
+                                                :class="{'cursor-not-allowed': isDisabled}"
                                                 @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
                                     </div>
