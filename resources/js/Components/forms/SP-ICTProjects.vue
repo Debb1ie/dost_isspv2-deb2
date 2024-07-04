@@ -1,12 +1,12 @@
 <template>
-    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
+    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar" v-disable-all="isDisabled">
         <form>
             <!-- ICT Projects -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-11 mb-10">
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
                     <select name="ict_project" id="ict_project" @change="changeICTProject"
-                        class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] never-disable"
                         v-model="ict_project" ref="ictProjectSelect">
                         <option value="1">
                             Internal ICT Projects
@@ -23,7 +23,7 @@
                         <!-- Input Box -->
                         <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery"
                             placeholder="Search..."
-                            class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                            class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input never-disable" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
                             @click="toggleSearch" />
                         <button type="button" @click="openModal(true)" :disabled="isDisabled"
@@ -83,14 +83,14 @@
                                             {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
                                         </td>
                                         <td class="border px-4 py-2 text-center">
-                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2"
+                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
                                                 @click="openModal_rr(index, element.prj_id, true)">
                                                 <font-awesome-icon icon="fa-solid fa-code-branch"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
                                         </td>
                                         <td class="border px-4 py-2 text-center">
-                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2"
+                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
                                                 @click="openModal_pmf(index, element.prj_id, true)">
                                                 <font-awesome-icon icon="fa-solid fa-gauge-high"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
@@ -115,12 +115,12 @@
         </form>
         <!-- modal -->
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <!-- <label id="ict_proj_type"></label>   -->{{ ict_project_name }}
-                            <button @click="closeModal()">
+                            <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -212,7 +212,7 @@
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency"
                                     v-model="frmModICT.ict_lead_agency" :options="agenciesArray" label="agn_name"
                                     :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency"
-                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
+                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn" :selectable="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_lead_agency[0] }}</p>
                             </div>
@@ -223,7 +223,7 @@
                                     id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
-                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
+                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :selectable="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_imp_agencies[0] }}</p>
                             </div>
@@ -232,7 +232,7 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base no_spacing" @click="delRecord('ict_proj')" :disabled="isDisabled">
@@ -251,12 +251,12 @@
 
         <!-- Resource Requirements Modal -->
         <Modal :show="isOpen_rr" maxWidth="custom" bgColor="custom">
-            <div class="w-full rounded-lg mx-auto">
+            <div class="w-full rounded-lg mx-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
                             <span class="flex-grow text-center">Resource Requirements</span>
-                            <button @click="closeModal_rr()">
+                            <button @click="closeModal_rr()" class="never-disable">
                                 <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full"
                                     color="#fff" />
                             </button>
@@ -412,12 +412,12 @@
 
         <!-- Add Resource Requirements Modal -->
         <Modal :show="isOpen_add_rr">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <label>Resource Requirements</label>
-                            <button @click="closeModal_add_rr()">
+                            <button @click="closeModal_add_rr()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -434,7 +434,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" :disabled="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" :selectable="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -446,7 +446,7 @@
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
                             <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :disabled="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :selectable="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{
@@ -459,7 +459,7 @@
                             </p>
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" :disabled="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" :selectable="isDisabled"
                                 ></v-select>
                             <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_office[0] }}
@@ -565,7 +565,7 @@
                             <div class="footer-end">
                                 <div class="mt-8  flex flex-row justify-end">
                                     <div v-show="!editMode">
-                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel
+                                        <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal_add_rr()">Cancel
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base" 
                                             @click="saveResourceRequirements" v-show="!editMode" :disabled="isDisabled">
@@ -591,12 +591,12 @@
 
         <!-- Performance Measurement Framework Modal -->
         <Modal :show="isOpen_pmf" maxWidth="custom" bgColor="custom">
-            <div class="w-full rounded-lg mx-auto">
+            <div class="w-full rounded-lg mx-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
                             <span class="flex-grow text-center">Performance Measurement Framework</span>
-                            <button @click="closeModal_pmf()">
+                            <button @click="closeModal_pmf()" class="never-disable">
                                 <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full"
                                     color="#fff" />
                             </button>
@@ -713,12 +713,12 @@
 
         <!-- Add Performance Measurement Framework Modal -->
         <Modal :show="isOpen_add_pmf">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <label>Performance Measurement Framework</label>
-                            <button @click="closeModal_add_pmf()">
+                            <button @click="closeModal_add_pmf()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -735,7 +735,7 @@
                             <v-select :options="hTypeOptions" v-model="frmPMF.pmf_type"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="pmf_type" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'pmf_type')"
-                                placeholder="Select Hierarchy Type" :disabled="isDisabled">
+                                placeholder="Select Hierarchy Type" :selectable="isDisabled">
                             </v-select>
                             <p v-if="errors_pmf.pmf_type" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_type[0] }}
@@ -842,7 +842,7 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base mr-2 no_spacing never-disable" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base no_spacing" @click="delPMF()" :disabled="isDisabled">
@@ -861,12 +861,12 @@
 
         <!-- Agency Modal -->
         <Modal :show="isOpen_agn">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                              Agency / Institution
-                            <button @click="closeModal_agn()">
+                            <button @click="closeModal_agn()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -959,7 +959,7 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_agn()">Cancel</SecondaryButton> 
+                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal_agn()">Cancel</SecondaryButton> 
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveAgency" :disabled="isDisabled">
