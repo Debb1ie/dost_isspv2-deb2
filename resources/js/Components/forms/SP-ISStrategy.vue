@@ -171,7 +171,7 @@
                             </td>
                             <td class="border px-4 py-2">
                                 <ul>
-                                    <li class="li-blt" v-for="item in row.db_infosys.split('|')">{{ item }}</li>
+                                    <li class="li-blt" v-for="item in row.db_infosys.split(',')">{{ item }}</li>
                                 </ul>
                             </td>
                             <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
@@ -301,9 +301,9 @@
                                 <p v-if="errors_prop.is_description" class="text-red-500 text-sm text-error">{{ errors_prop.is_description[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
-                            <div class="flex justify-left gap-6 pb-4">
+                            <div class="flex justify-between gap-6 pb-4">
                                 <!-- isp -->
-                                <div class="flex-grow md:w-3\/8 relative">
+                                <div class="flex-grow md:flex-shrink-0 w-30 relative">
                                     <span class="flex flex-row label-text">Implementation Schedule</span>
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
@@ -318,7 +318,7 @@
                                     <p v-if="errors_prop.is_sched_from" class="text-red-500 text-sm text-error">{{ errors_prop.is_sched_from[0] }}</p>
                                 </div>
                                 <!-- internet bandwidth -->
-                                <div class="flex-grow md:w-3\/6 relative">
+                                <div class="flex-grow md:flex-shrink-0 relative">
                                     <span class="flex flex-row gap-2">
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
@@ -349,10 +349,10 @@
                                     <select name="is_status" id="is_status"
                                             class="my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Status"
                                             v-model="frmModalProp.is_status" @change="clearError('is_status','prop')">
-                                            <option value="0">
+                                            <option value="1">
                                                 For Development
                                             </option>
-                                            <option value="1">
+                                            <option value="2">
                                                 For Enhancement 
                                             </option>
                                     </select>
@@ -364,16 +364,16 @@
                                     <select name="is_dev_strat" id="is_dev_strat"
                                             class="my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Strategy"
                                             v-model="frmModalProp.is_dev_strat" @change="clearError('is_dev_strat','prop')">
-                                            <option value="0">
+                                            <option value="1">
                                                 Adopt
                                             </option>
-                                            <option value="1">
+                                            <option value="2">
                                                 In-House
                                             </option>
-                                            <option value="2">
+                                            <option value="3">
                                                 Outsource
                                             </option>
-                                            <option value="3">
+                                            <option value="4">
                                                 In-House and Outsource
                                             </option>
                                     </select>
@@ -484,13 +484,27 @@
                              <div v-show="editMode" class="mt-2">
                                 <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
                             </div>
-                            <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                label="sys_name" placeholder="Enter IS Served" :options = "islistArray" :reduce="sys_name => sys_name.sys_name" @keydown.enter="handleNewTag"></v-select>
+                            <div class="flex flex-wrap items-center mt-2">
+                                <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
+                                    {{ tag }}
+                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
+                                        &#x2715;
+                                    </span>
+                                </span>
+                                <input type="text"
+                                    id="is_db_served"
+                                    class="block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                    v-model="frmModalDR.is_db_served"
+                                    @keydown.enter="handleNewTag"
+                                >
+                            </div>
+                            <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
+                                hide-details="true"></v-select> -->
                         </div>
                         <div class="mt-5 mx-5">
-                            <div class="flex justify-left gap-6 pb-4">
+                            <div class="flex justify-between gap-6 pb-4">
                                 <!-- Year From -->
-                                <div class="flex-grow md:w-3\/8 relative">
+                                <div class="flex-grow md:flex-shrink-0 w-30 relative">
                                     <span class="flex flex-row label-text">Implementation Schedule</span>
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
@@ -505,7 +519,7 @@
                                     <p v-if="errors_dr.db_sched_from" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_from[0] }}</p>
                                 </div>
                                 <!-- Year To -->
-                                <div class="flex-grow md:w-3\/6 relative">
+                                <div class="flex-grow md:flex-shrink-0 relative">
                                     <span class="flex flex-row gap-2">
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
@@ -537,13 +551,13 @@
                                     <select name="is_db_status" id="is_db_status"
                                         class="my-1 block w-72 h-10 border-gray-400 rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" placeholder="Select Status"
                                         v-model="frmModalDR.is_db_status" @change="clearError('is_db_status','db')">
-                                        <option value="0">
+                                        <option value="1">
                                             For Build-up
                                         </option>
-                                        <option value="1">
+                                        <option value="2">
                                             For Conversion
                                         </option>
-                                        <option value="2">
+                                        <option value="3">
                                             For Migration
                                         </option>
                                     </select>
@@ -669,7 +683,7 @@ export default {
                 is_db_description: "",
                 db_sched_from: null,
                 db_sched_to: null,
-                is_db_served:[],
+                is_db_served:'',
                 is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
@@ -679,7 +693,8 @@ export default {
             item_is: {
                 is_isp : "",
                 is_net_bandwidth: ""
-            },
+            },  
+            tagsISServed: [],
             file_is: null,
             file_nl: null,
             ssp_id: 0,
@@ -902,7 +917,8 @@ export default {
         },
         getValidDateRangeIS() {
             let validDateRange = [];
-            this.frmModalDR.is_db_served.forEach((item) => {
+            this.tagsISServed.forEach((item) => {
+            // this.frmModalDR.is_db_served.forEach((item) => {
                 const is = this.tableData_prop.find(is => is.sys_id === item);
                 if (is) {
                     validDateRange.push({
@@ -1016,17 +1032,17 @@ export default {
         // },
         //check Proposed IS Status
         check_status(value){
-            return this.is_status = (value == '0') ? 'For Development' : 'For Enhancement';
+            return this.is_status = (value == '1') ? 'For Development' : 'For Enhancement';
         },
 
         //check Dev. Strategy
         check_strat(value){
-            return this.dev_strat = (value == '0') ? 'Adopt' : (value == '1') ? 'In-House' : (value == '2') ? 'Outsource' : 'In-House and Outsource';
+            return this.dev_strat = (value == '1') ? 'Adopt' : (value == '2') ? 'In-House' : (value == '3') ? 'Outsource' : 'In-House and Outsource';
         },
 
         //check DB Status
         check_stat_db(value){
-            return this.db_status = (value == '0') ? 'For Build-up' : (value == '1') ? 'For Conversion'  : 'For Migration';
+            return this.db_status = (value == '1') ? 'For Build-up' : (value == '2') ? 'For Conversion'  : 'For Migration';
         },
 
         //load database required list
@@ -1100,6 +1116,7 @@ export default {
         async saveModDR(){
             const msg = this.editMode === false ? 'added' : 'updated';
             try {
+                this.frmModalDR.is_db_served = this.tagsISServed;
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
                 const response = await axios.post('/store-db-req', this.frmModalDR, {
@@ -1389,9 +1406,11 @@ export default {
                             is_db_owner: item.db_owner,
                             is_db_int_users: item.db_int_user,
                             is_db_ext_users: item.db_ext_user,
+                            is_db_served: item.db_infosys
                         };
-                        const is_names = item.db_infosys.split('|');
-                        this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
+                        this.handleNewTag();
+                        // const is_names = item.db_infosys.split(',');
+                        // this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
                     });
 
                     //Fetch Proposed IS Served
@@ -1527,18 +1546,33 @@ export default {
             }
         },
         handleNewTag() {
-            // console.log(this.frmModalDR.is_db_served);
-            // Assuming frmModalDR.is_db_served contains sys_id values of selected items
-            const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
-            // Check if any tag matches any sys_name in tableData_prop
-            const isMatch = tags.some(tag => 
-                this.tableData_prop.some(item => item.sys_name === tag)
-            );
-            console.log(isMatch);
-            if (!isMatch) {
-                this.closeModal_dr();
-                this.openModal_prop();
-            }
+            // // console.log(this.frmModalDR.is_db_served);
+            // // Assuming frmModalDR.is_db_served contains sys_id values of selected items
+            // const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
+            // // Check if any tag matches any sys_name in tableData_prop
+            // const isMatch = tags.some(tag => 
+            //     this.tableData_prop.some(item => item.sys_name === tag)
+            // );
+            // console.log(isMatch);
+            // if (!isMatch) {
+            //     this.closeModal_dr();
+            //     this.openModal_prop();
+            // }
+            // Split tagInput by commas and trim whitespace
+            const newTags = this.frmModalDR.is_db_served.split(',').map(tag => tag.trim());
+            
+            // Add newTags to tags array if not already present
+            newTags.forEach(tag => {
+                if (tag && !this.tagsISServed.includes(tag)) {
+                    this.tagsISServed.push(tag);
+                }
+            });
+            // Clear tagInput
+            this.frmModalDR.is_db_served = '';
+        },
+        removeTag(index) {
+            // Remove tag from tags array
+            this.tagsISServed.splice(index, 1);
         },
         checkYears() {
             if (this.startYear && this.endYear) {

@@ -258,7 +258,7 @@ class IsStrategyController extends Controller
             //Save Database required
             $infosys = $request->input('is_db_served');
             // Convert the array to a string with "|" delimiter
-            $infosys_val = implode('|', $infosys);
+            $infosys_val = implode(',', $infosys);
             if (auth()->user()->usr_id) {
                 //Check if affiliated agency of the user is existing or not
                 if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
