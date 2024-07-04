@@ -100448,7 +100448,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       var stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
       // Will be disabled
-      var isDisabledCondition = stsStage >= 2;
+      var isDisabledCondition = stsStage == 2;
       return isDisabledCondition; // Corrected to return the condition directly
     }
   },
