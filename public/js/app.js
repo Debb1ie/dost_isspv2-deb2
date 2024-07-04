@@ -68901,6 +68901,11 @@ __webpack_require__.r(__webpack_exports__);
     modelValue: {
       type: String,
       "default": ''
+    },
+    readonly: {
+      // Add readonly prop
+      type: Boolean,
+      "default": false
     }
   },
   data: function data() {
@@ -68909,16 +68914,9 @@ __webpack_require__.r(__webpack_exports__);
       internalValue: this.modelValue,
       editorConfig: {
         // CKEditor configuration options
-        // ckfinder: {
-        //   uploadUrl: 'your-upload-url',
-        // },
-        // toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|', 'undo', 'redo'],
-        // image: {
-        //   toolbar: ['imageTextAlternative', '|', 'imageStyle:full', 'imageStyle:side'],
-        //   styles: ['full', 'side']
-        // },
-        height: '250px' // Set the height here
-      }
+        height: '250px'
+      },
+      editorInstance: null
     };
   },
   watch: {
@@ -68927,6 +68925,24 @@ __webpack_require__.r(__webpack_exports__);
     },
     modelValue: function modelValue(newValue) {
       this.internalValue = newValue;
+    },
+    readonly: function readonly(newValue) {
+      this.toggleReadOnlyMode(newValue);
+    }
+  },
+  methods: {
+    onEditorReady: function onEditorReady(editor) {
+      this.editorInstance = editor;
+      this.toggleReadOnlyMode(this.readonly);
+    },
+    toggleReadOnlyMode: function toggleReadOnlyMode(isReadOnly) {
+      if (this.editorInstance) {
+        if (isReadOnly) {
+          this.editorInstance.enableReadOnlyMode('textEditorReadOnly');
+        } else {
+          this.editorInstance.disableReadOnlyMode('textEditorReadOnly');
+        }
+      }
     }
   }
 });
@@ -82714,14 +82730,15 @@ __webpack_require__.r(__webpack_exports__);
 
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_ckeditor = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("ckeditor");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_ckeditor, {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_ckeditor, {
     editor: $data.editor,
     modelValue: $data.internalValue,
     "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
       return $data.internalValue = $event;
     }),
-    config: $data.editorConfig
-  }, null, 8 /* PROPS */, ["editor", "modelValue", "config"])]);
+    config: $data.editorConfig,
+    onReady: $options.onEditorReady
+  }, null, 8 /* PROPS */, ["editor", "modelValue", "config", "onReady"]);
 }
 
 /***/ }),
@@ -94991,9 +95008,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "onUpdate:modelValue": [_cache[12] || (_cache[12] = function ($event) {
       return $data.formOrgStructure.present_ict_situation = $event;
     }), $options.getValue],
-    isReadOnly: _ctx.isDisabled,
-    "class": "w-full"
-  }, null, 8 /* PROPS */, ["modelValue", "isReadOnly", "onUpdate:modelValue"]), $setup.errors.present_ict_situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_55, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.errors.present_ict_situation[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_56]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Strategic Concerns for ICt Use "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _hoisted_59, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), $data.showSearchInput ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
+    "class": "w-full",
+    readonly: _ctx.isDisabled,
+    id: "textEditorReadOnly"
+  }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "readonly"]), $setup.errors.present_ict_situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_55, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.errors.present_ict_situation[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_56]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Strategic Concerns for ICt Use "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _hoisted_59, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), $data.showSearchInput ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
     key: 0,
     onInput: _cache[13] || (_cache[13] = function () {
       return $options.triggerSearch && $options.triggerSearch.apply($options, arguments);
