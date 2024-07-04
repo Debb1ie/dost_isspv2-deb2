@@ -49,11 +49,9 @@ class AgencyController extends Controller
             
             // Conditionally add the unique rule only if agn_id is 0
             if ($request->agn_id == 0) {
-                $rules['agn_code'] .= '|unique:tbldost_agencies';
                 $rules['agn_name'] .= '|unique:tbldost_agencies';
                 $rules['agn_website'] .= '|unique:tbldost_agencies';
             }else{
-                $rules['agn_code'] .= '|unique:tbldost_agencies,agn_code,' . $request->agn_id . ',agn_id';
                 $rules['agn_name'] .= '|unique:tbldost_agencies,agn_name,' . $request->agn_id . ',agn_id';
                 $rules['agn_website'] .= '|unique:tbldost_agencies,agn_website,' . $request->agn_id . ',agn_id';
             }
@@ -80,6 +78,7 @@ class AgencyController extends Controller
                         'agn_head_mi' => $middle_initial,
                         'agn_head_lname' => $data['agn_head_lname'],
                         'agn_head_sfx' => $data['agn_head_sfx'],
+                        'agn_dt_added' => date('Y-m-d'),
                     ]);
                 }else{
                     $action = "Added New Agency/Institution Entry: " . $data['agn_name'];

@@ -15,6 +15,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 // custom directives - for disabling forms(relevant to submission status of is)
 import disableAll from './Directives/disabledAllInputsDirectives.js';
 
+import store from './storeSelectedYear.js'; //store dynamically selected year from the side menu
 
 import {
     faGripVertical, //slider
@@ -171,7 +172,8 @@ library.add(
 const appName =
     window.document.getElementsByTagName("title")[0]?.innerText || "ISSP";
 
-// Provide a reactive global variable for selected calendar year
+// store selected year from the side menu to be use in get function before clicking a tab in strat plan
+// if no selected year, import store from './storeSelectedYear.js' will be use for dynamic retreival of the selected year
 const globalState = reactive({
     globalStartCY: 0,
     globalEndCY: 0
@@ -185,6 +187,7 @@ createInertiaApp({
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue, Ziggy)
+            .use(store)
             .component("font-awesome-icon", FontAwesomeIcon)
             .provide('globalState', globalState)
             .directive('disable-all', disableAll)

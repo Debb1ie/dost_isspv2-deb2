@@ -173,7 +173,7 @@
                             </td>
                             <td class="border px-4 py-2">
                                 <ul>
-                                    <li class="li-blt" v-for="item in row.db_infosys.split('|')">{{ item }}</li>
+                                    <li class="li-blt" v-for="item in row.db_infosys.split(',')">{{ item }}</li>
                                 </ul>
                             </td>
                             <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
@@ -241,7 +241,7 @@
                 <div class="flex flex-row gap-3">
                     <button type="button"
                         :class="{'cursor-not-allowed': isDisabled}" 
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveISStrategy">
                         Save
                     </button>
@@ -289,7 +289,7 @@
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
-                                        style="color: #0B6687" @click="!isDisabled && addNewDR" :class="{'cursor-not-allowed': isDisabled}" />
+                                        style="color: #0B6687" @click="!isDisabled && openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}"/>
                                 </button>
                             </div>
                             <p v-if="errors_prop.is_db_required" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_required[0] }}</p>
@@ -304,9 +304,9 @@
                                 <p v-if="errors_prop.is_description" class="text-red-500 text-sm text-error">{{ errors_prop.is_description[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
-                            <div class="flex justify-left gap-6 pb-4">
+                            <div class="flex justify-between gap-6 pb-4">
                                 <!-- isp -->
-                                <div class="flex-grow md:w-3\/8 relative">
+                                <div class="flex-grow md:flex-shrink-0 w-30 relative">
                                     <span class="flex flex-row label-text">Implementation Schedule</span>
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
@@ -321,7 +321,7 @@
                                     <p v-if="errors_prop.is_sched_from" class="text-red-500 text-sm text-error">{{ errors_prop.is_sched_from[0] }}</p>
                                 </div>
                                 <!-- internet bandwidth -->
-                                <div class="flex-grow md:w-3\/6 relative">
+                                <div class="flex-grow md:flex-shrink-0 relative">
                                     <span class="flex flex-row gap-2">
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
@@ -487,13 +487,27 @@
                              <div v-show="editMode" class="mt-2">
                                 <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
                             </div>
-                            <v-select :selectable="isDisabled" multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                label="sys_name" placeholder="Enter IS Served" :options = "islistArray" :reduce="sys_name => sys_name.sys_name" @keydown.enter="handleNewTag"></v-select>
+                            <div class="flex flex-wrap items-center mt-2">
+                                <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
+                                    {{ tag }}
+                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
+                                        &#x2715;
+                                    </span>
+                                </span>
+                                <input type="text"
+                                    id="is_db_served"
+                                    class="block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                    v-model="frmModalDR.is_db_served"
+                                    @keydown.enter="handleNewTag"
+                                >
+                            </div>
+                            <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
+                                hide-details="true"></v-select> -->
                         </div>
                         <div class="mt-5 mx-5">
-                            <div class="flex justify-left gap-6 pb-4">
+                            <div class="flex justify-between gap-6 pb-4">
                                 <!-- Year From -->
-                                <div class="flex-grow md:w-3\/8 relative">
+                                <div class="flex-grow md:flex-shrink-0 w-30 relative">
                                     <span class="flex flex-row label-text">Implementation Schedule</span>
                                     <p class="note-lbl mt-2">
                                         Indicate the year you intend to develop the IS, sub-system or module.
@@ -508,7 +522,7 @@
                                     <p v-if="errors_dr.db_sched_from" class="text-red-500 text-sm text-error">{{ errors_dr.db_sched_from[0] }}</p>
                                 </div>
                                 <!-- Year To -->
-                                <div class="flex-grow md:w-3\/6 relative">
+                                <div class="flex-grow md:flex-shrink-0 relative">
                                     <span class="flex flex-row gap-2">
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
@@ -618,6 +632,7 @@
 </style>
 <script>
 import disableMixin from "../mixin/disableFormMixin.js"; 
+import { inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -632,7 +647,7 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
-import { faTags } from "@fortawesome/free-solid-svg-icons";
+import { mapGetters } from 'vuex';
 
 export default {
     components: {
@@ -673,8 +688,8 @@ export default {
                 is_db_description: "",
                 db_sched_from: null,
                 db_sched_to: null,
-                is_db_served:[],
-                is_db_status: 1,
+                is_db_served:'',
+                is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
                 is_db_int_users: "",
@@ -683,12 +698,13 @@ export default {
             item_is: {
                 is_isp : "",
                 is_net_bandwidth: ""
-            },
-            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
+            },  
+            tagsISServed: [],
             file_is: null,
-            file_is_interface_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_isdiagram !== null ? this.$page.props.get_strat.ssp_isdiagram : '',
             file_nl: null,
-            proposed_ntwrk_layout_chart: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ntwrklayout !== null ? this.$page.props.get_strat.ssp_ntwrklayout : '',
+            ssp_id: 0,
+            file_is_interface_chart: '',
+            proposed_ntwrk_layout_chart: '',
             errors: {},
             errors_prop: {},
             errors_dr: {},
@@ -713,7 +729,11 @@ export default {
             showSearchInput_db: false,
             searchInput_db: '',
             showNoRecord_is: false,
-            showNoRecord_db: false
+            showNoRecord_db: false,
+
+            //selected calendar year
+            startCY: null,
+            endCY: null,
         };
     },
 
@@ -755,8 +775,33 @@ export default {
         filteredAndPaginatedData2() {
             return this.filteredData_db();
         },
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
     },
+    mounted() {
+        this.getSelCY();
+        this.getISStratData().then(() => {
+            // After getISStratData() completes
+            //alert(this.file_is_interface_chart); // Check the value here
 
+            // Assign values based on fetched data
+            if (this.file_is_interface_chart) {
+                this.file_is = this.file_is_interface_chart;
+            }
+            if (this.proposed_ntwrk_layout_chart) {
+                this.file_nl = this.proposed_ntwrk_layout_chart;
+            }
+        }).catch(error => {
+            console.error('Error fetching initial data:', error);
+            // Handle error if necessary
+        });
+
+        // Other synchronous operations
+        this.loadDbReqs();
+        this.loadISList();
+        this.getPropISList();
+        this.getDBReqList();
+    },
     methods: {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -877,7 +922,8 @@ export default {
         },
         getValidDateRangeIS() {
             let validDateRange = [];
-            this.frmModalDR.is_db_served.forEach((item) => {
+            this.tagsISServed.forEach((item) => {
+            // this.frmModalDR.is_db_served.forEach((item) => {
                 const is = this.tableData_prop.find(is => is.sys_id === item);
                 if (is) {
                     validDateRange.push({
@@ -912,10 +958,7 @@ export default {
             this.resetProp();
             this.editMode = false;
         },
-        addNewDR: function () {
-            this.editMode = false;
-            this.openModal_dr(true);
-        },
+
         openModal_dr: function () {
             this.isOpen_dr = true;
         },
@@ -951,7 +994,7 @@ export default {
                 db_sched_from: null,
                 db_sched_to: null,
                 is_db_served: [],
-                is_db_status: 1,
+                is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
                 is_db_int_users: "",
@@ -1023,7 +1066,7 @@ export default {
         //load proposed IS list
         async loadISList() {
             try {
-                const response = await fetch("/get-is-list");
+                const response = await fetch("/get-sel-is");
                 const sysList = await response.json();
                 // Map sysList to array of objects with label and value properties
                 this.islistArray = sysList.map(sys => ({
@@ -1052,15 +1095,6 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_prop = response.data.errors;
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    }).then(() => {
-                        this.closeModal_prop();
-                    });
                 }else{
                     // Success case
                     Swal.fire({
@@ -1087,6 +1121,7 @@ export default {
         async saveModDR(){
             const msg = this.editMode === false ? 'added' : 'updated';
             try {
+                this.frmModalDR.is_db_served = this.tagsISServed;
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
                 const response = await axios.post('/store-db-req', this.frmModalDR, {
@@ -1099,15 +1134,6 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_dr = response.data.errors;
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    }).then(() => {
-                        this.closeModal_dr();
-                    });
                 }else{
                     // Success case
                     Swal.fire({
@@ -1131,10 +1157,44 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
+        //Get Oranizational Structure data
+        async getISStratData() {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
+            const response = await fetch("/get-org-structure/" + start + "/" + end);
+            const data = await response.json();
+            this.ssp_id = data.ssp_id ?? 0;
+            this.file_is_interface_chart = data.ssp_isdiagram ?? '';
+            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
+            this.$refs.img_file1.displayImage(this.file_is_interface_chart);
+            this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+        },
         //get proposed is list
         getPropISList: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
             axios
-                .get("/get-is-list")
+                .get("/get-is-list/" + start + "/" + end)
                 .then((res) => {
                     this.tableData_prop = res.data;
                     // console.log(res.data);
@@ -1143,8 +1203,20 @@ export default {
         },
         //get database required list
         getDBReqList: function () {
+            let start,end;
+
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+               start = this.startYear;
+               end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+               start = this.startCY;
+               end = this.endCY;
+            }else{
+               start = new Date().getFullYear();
+               end = new Date().getFullYear();
+            }
             axios
-                .get("/get-dbreq-list")
+                .get("/get-dbreq-list/" + start + "/" + end)
                 .then((res) => {
                     this.tableData_db = res.data;
                     // console.log(res.data);
@@ -1176,7 +1248,9 @@ export default {
             try {
                 // Create a FormData object
                 const formData = new FormData();
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
                 formData.append('ssp_id', this.ssp_id);
+                formData.append('ssp_year', startYear);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
                 formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
                 console.log(formData.toString());
@@ -1190,21 +1264,14 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                }else if (response.data.status === 'failed') {
+                } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                }else if (response.data.status === 'invalid') {
-                    // Handle other failure cases, if any
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Non-existing affiliated Agency!',
-                        text: response.data.error,
-                    });
-                }else {
+                } else {
                     // Success case
                     Swal.fire({
                         icon: 'success',
@@ -1344,9 +1411,11 @@ export default {
                             is_db_owner: item.db_owner,
                             is_db_int_users: item.db_int_user,
                             is_db_ext_users: item.db_ext_user,
+                            is_db_served: item.db_infosys
                         };
-                        const is_names = item.db_infosys.split('|');
-                        this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
+                        this.handleNewTag();
+                        // const is_names = item.db_infosys.split(',');
+                        // this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
                     });
 
                     //Fetch Proposed IS Served
@@ -1482,39 +1551,54 @@ export default {
             }
         },
         handleNewTag() {
-            // console.log(this.frmModalDR.is_db_served);
-            // Assuming frmModalDR.is_db_served contains sys_id values of selected items
-            const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
-            // Check if any tag matches any sys_name in tableData_prop
-            const isMatch = tags.some(tag => 
-                this.tableData_prop.some(item => item.sys_name === tag)
-            );
-            console.log(isMatch);
-            if (!isMatch) {
-                this.closeModal_dr();
-                this.openModal_prop();
+            // // console.log(this.frmModalDR.is_db_served);
+            // // Assuming frmModalDR.is_db_served contains sys_id values of selected items
+            // const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
+            // // Check if any tag matches any sys_name in tableData_prop
+            // const isMatch = tags.some(tag => 
+            //     this.tableData_prop.some(item => item.sys_name === tag)
+            // );
+            // console.log(isMatch);
+            // if (!isMatch) {
+            //     this.closeModal_dr();
+            //     this.openModal_prop();
+            // }
+            // Split tagInput by commas and trim whitespace
+            const newTags = this.frmModalDR.is_db_served.split(',').map(tag => tag.trim());
+            
+            // Add newTags to tags array if not already present
+            newTags.forEach(tag => {
+                if (tag && !this.tagsISServed.includes(tag)) {
+                    this.tagsISServed.push(tag);
+                }
+            });
+            // Clear tagInput
+            this.frmModalDR.is_db_served = '';
+        },
+        removeTag(index) {
+            // Remove tag from tags array
+            this.tagsISServed.splice(index, 1);
+        },
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                this.getISStratData();
+                this.getPropISList();
+                this.getDBReqList();
             }
+        },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
         },
     },
     watch: {
         filteredData_prop(newVal) {
             this.filteredDataIS = newVal;
             //console.log(this.filteredDataProj);
-        }
+        },
+        startYear: 'checkYears',
+        endYear: 'checkYears',
     },
-    mounted() {
-        this.loadDbReqs();
-        this.loadISList();
-        this.getPropISList();
-        this.getDBReqList();
-        // If there's an initial value, set it to the file property
-        if (this.file_is_interface_chart) {
-            this.file_is = this.file_is_interface_chart;
-        }
-        if (this.proposed_ntwrk_layout_chart) {
-            this.file_nl = this.proposed_ntwrk_layout_chart;
-        }
-
-    }
 };
 </script>
