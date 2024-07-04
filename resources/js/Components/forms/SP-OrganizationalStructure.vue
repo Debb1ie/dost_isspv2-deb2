@@ -178,15 +178,15 @@
                             </div>
                             <!-- Button add and minus -->
                             <div class="mt-4" v-if="index === 0">
-                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl" 
-                                    :class="{'cursor-not-allowed': isDisabled}" 
-                                    style="color: #0B6687"
+                                    <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                    :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
                                     @click="!isDisabled && addRowBudget(index)" />
                             </div>
                             <div class="mt-4" v-if="index > 0">
-                                <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl" 
-                                :class="{'cursor-not-allowed': isDisabled}" 
-                                style="color: #0B6687"
+                                <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
                                     @click="removeRow(index, item.budget_fnd_time,'budget')" />
                             </div>
                         </div>
@@ -397,14 +397,14 @@
                                         <!-- Button add and minus -->
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                :class="{'cursor-not-allowed': isDisabled}" 
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
                                                 @click="!isDisabled && addICT_Use(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                :class="{'cursor-not-allowed': isDisabled}" 
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
                                                 @click="!isDisabled && removeICT_Use(index, item.con_id, 'ict_use')" />
                                         </div>
                                     </div>
