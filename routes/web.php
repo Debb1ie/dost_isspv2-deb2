@@ -61,6 +61,7 @@ Route::middleware([
         Route::resource('/agency-profile', AgencyProfileController::class);
         Route::get('/get-agencies', [AgencyProfileController::class, 'getAgencies']);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
+        Route::get('/get-vision-mission', [AgencyProfileController::class, 'getVisionMission']);
         Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
         Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
 

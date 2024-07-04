@@ -23,13 +23,13 @@
                             <input type="hidden" v-model="frmModal.itm_id"/>
                             <span class="flex flex-row label-text">Item Category</span>
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="itm_category" v-model="frmModal.itm_category" :options="itemCategories"
-                                    label="cat_name" :reduce="cat_name => cat_name.cat_id" placeholder="Select Category" @update:modelValue="clearError('itm_category')"></v-select>
+                                    label="cat_name" :reduce="cat_name => cat_name.cat_id" @update:modelValue="clearError('itm_category')"></v-select>
                                 <p v-if="errors.itm_category" class="text-red-500 text-sm text-error">{{ errors.itm_category[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Parent Item</span>
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="itm_parent" v-model="frmModal.itm_parent" :options="itemsList"
-                                    label="itm_name" :reduce="itm_name => itm_name.itm_id" placeholder="Select Parent Item" @update:modelValue="clearError('itm_parent')"></v-select>   
+                                    label="itm_name" :reduce="itm_name => itm_name.itm_id" @update:modelValue="clearError('itm_parent')"></v-select>   
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Item Name</span>
@@ -67,15 +67,15 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
                             </div>
-                            <PrimaryButton type="button" class="bg-sidebar text-base"
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveItem">
                                 Save
                             </PrimaryButton>
@@ -137,7 +137,7 @@
                         <td class="border px-4 py-2">
                             ₱ {{ formatCurrency(row.estimated_cost) }} / {{ row.itm_unit }}
                         </td>
-                        <td class="border px-4 py-2">
+                        <td class="border px-4 py-2 truncate-text">
                             {{ row.itm_desc }}
                         </td>
                     </tr>
@@ -269,7 +269,7 @@ export default {
         handleInput(event, field) {
             if (this.frmModal.itm_cost) {
                 // Clear error for a specific field
-                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? [''] : [''];
+                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid input!'] : [''];
             } else {
                 // If the field is empty, show the error message again
                 this.errors[field] = ['This field is required.'];
@@ -356,7 +356,7 @@ export default {
             try {
                 const msg = this.editMode === false ? 'added' : 'updated';
                 //alert(this.frmModal.itm_unit);
-                if (typeof this.frmModal.itm_unit === 'object') {
+                if (typeof this.frmModal.itm_unit === 'object' && this.frmModal.itm_unit !== null) {
                     // Extract the relevant property from the object (e.g., id)
                     this.frmModal.itm_unit = this.frmModal.itm_unit.itm_unit; 
                 }else if(this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null' && this.frmModal.itm_unit !== 'undefined'){
