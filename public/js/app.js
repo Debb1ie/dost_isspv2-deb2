@@ -20100,7 +20100,9 @@ __webpack_require__.r(__webpack_exports__);
       imageUrl: null,
       fileName: '',
       // Initialize with empty string
-      errorMessage: null
+      errorMessage: null,
+      //set initial value if any in resource requirements
+      initialFile: null
     };
   },
   mounted: function mounted() {
@@ -20112,8 +20114,14 @@ __webpack_require__.r(__webpack_exports__);
       this.imageUrl = "/storage/file_uploads/".concat(this.initialValue);
       this.$emit('file-selected', this.initialValue, this.modelName);
     }
+    this.setInitialFile();
   },
   methods: {
+    setInitialFile: function setInitialFile() {
+      // const dataTransfer = new DataTransfer();
+      // dataTransfer.items.add(this.initialFile);
+      // this.$refs.fileInput.files = dataTransfer.files;
+    },
     handleFileInputChange: function handleFileInputChange(event) {
       var file = event.target.files[0];
       if (file) {
@@ -26408,31 +26416,38 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.frmResReq.rr_id = 0;
       this.getICTProjectData();
     },
-    addRowUnit: function addRowUnit() {
-      if (this.year == null) {
-        this.year = this.ict_start_year;
-      }
-      if (this.year != null && this.year < this.ict_end_year) {
-        var unitsLength = this.units.length;
-        this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
-        if (this.ict_item_cost > 0) {
-          var percentagePerYear = 0.2;
-          // const cost = parseFloat(this.ict_item_cost);
-          var cost = this.units[this.units.length - 1].rr_prop_cost;
-          var clean_cost = cost.replace(/[₱,]/g, '');
-          cost = parseFloat(clean_cost);
-          // Calculate the new cost with 20% increment
-          var newCost = cost + cost * percentagePerYear;
-          // Store the result as a number, formatted to two decimal places
-          this.ict_item_cost = parseFloat(newCost);
-          this.totalCost += parseFloat(this.ict_item_cost);
+    addRowUnit: function addRowUnit(index) {
+      if (this.units[index].rr_prop_unit && parseInt(this.units[index].rr_prop_cost.replace(/[₱,]/g, '')) > 0) {
+        if (this.year == null) {
+          this.year = this.ict_start_year;
         }
-        this.units.push({
-          rr_prop_year: this.year,
-          rr_prop_unit: "",
-          rr_prop_unit_cost: this.ict_item_cost,
-          rr_prop_cost: this.formatCurrency(this.ict_item_cost)
-        });
+        if (this.year != null && this.year < this.ict_end_year) {
+          var unitsLength = this.units.length;
+          this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
+          if (this.ict_item_cost > 0) {
+            var percentagePerYear = 0.2;
+            var cost = parseFloat(this.ict_item_cost);
+
+            // Calculate the new cost with 20% increment
+            var newCost = cost + cost * percentagePerYear;
+            // Store the result as a number, formatted to two decimal places
+            this.ict_item_cost = parseFloat(newCost);
+            this.totalCost += parseFloat(this.ict_item_cost);
+          }
+          this.units.push({
+            rr_prop_year: this.year,
+            rr_prop_unit: "",
+            rr_prop_unit_cost: this.ict_item_cost,
+            rr_prop_cost: this.formatCurrency(this.ict_item_cost)
+          });
+        }
+      } else {
+        this.errors_rr["units.".concat(index, ".rr_prop_unit")] = ['This field is required.'];
+        if (this.frmResReq.rr_ict_item) {
+          this.errors_rr["rr_ict_item"] = [''];
+        } else {
+          this.errors_rr["rr_ict_item"] = ['This field is required.'];
+        }
       }
     },
     removeRowUnit: function removeRowUnit(index) {
@@ -26456,9 +26471,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               var removePesoComma = _this11.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-              var removePesoCommaLastUnit = _this11.units[_this11.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+              // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
               _this11.totalCost = _this11.totalCost - parseFloat(removePesoComma);
-              _this11.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+              // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
               _this11.units.splice(index, 1);
               var unitsLength = _this11.units.length;
               _this11.year = _this11.units[unitsLength - 1].rr_prop_year;
@@ -27026,12 +27041,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.isOpen_add_pmf = true;
       this.frmResReq.pmf_id = 0;
     },
-    addRowPMF: function addRowPMF() {
-      this.ovis.push({
-        rr_prop_year: "",
-        rr_prop_unit: "",
-        rr_prop_cost: ""
-      });
+    addRowPMF: function addRowPMF(index) {
+      if (this.ovis[index].pmf_indicator && this.ovis[index].pmf_base_data && this.ovis[index].pmf_targets) {
+        this.ovis.push({
+          pmf_indicator: "",
+          pmf_base_data: "",
+          pmf_targets: ""
+        });
+      } else {
+        if (this.ovis[index].pmf_indicator == '') {
+          this.errors_pmf["ovis.".concat(index, ".pmf_indicator")] = ['This field is required.'];
+        }
+        if (this.ovis[index].pmf_base_data == '') {
+          this.errors_pmf["ovis.".concat(index, ".pmf_base_data")] = ['This field is required.'];
+        }
+        if (this.ovis[index].pmf_targets == '') {
+          this.errors_pmf["ovis.".concat(index, ".pmf_targets")] = ['This field is required.'];
+        }
+      }
     },
     removeRowPMF: function removeRowPMF(index) {
       var _this20 = this;
@@ -29417,7 +29444,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       totalCost: 0,
       mooeTotal: 0,
       coTotal: 0
-    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : ''), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : ''), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "startCY", null), "endCY", null);
+    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", null), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", null), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "startCY", null), "endCY", null);
   },
   computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_13__.mapGetters)(['startYear', 'endYear'])),
   mounted: function mounted() {
@@ -29436,15 +29463,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     if (this.existing_ict_org_struct_upload) {
       this.file_existing_ictos = this.existing_ict_org_struct_upload;
     }
-    if (this.proposed_ict_org_struct_upload) {
-      this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
-    }
-    if (this.placement_ict_org_struct_upload) {
-      this.file_placement_ictos = this.placement_ict_org_struct_upload;
-    }
+    // if (this.proposed_ict_org_struct_upload) {
+    //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
+    // }
+    // if (this.placement_ict_org_struct_upload) {
+    //     this.file_placement_ictos = this.placement_ict_org_struct_upload;
+    // }
   },
   methods: {
-    //TODO::creat function to get uploads when initial value or dynamic value CY of uploaded files
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },
@@ -29523,27 +29549,32 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }
       }
     },
-    addRowUnit: function addRowUnit() {
-      if (this.ict_item_cost > 0) {
-        var percentagePerYear = 0.2;
-        // const cost = parseFloat(this.ict_item_cost);
-
-        var cost = this.units[this.units.length - 1].rr_prop_cost;
-        var clean_cost = cost.replace(/[₱,]/g, '');
-        cost = parseFloat(clean_cost);
-        // Calculate the new cost with 20% increment
-        var newCost = cost + cost * percentagePerYear;
-        // Store the result as a number, formatted to two decimal places
-        this.ict_item_cost = parseFloat(newCost);
-        this.totalCost += parseFloat(this.ict_item_cost);
+    addRowUnit: function addRowUnit(index) {
+      if (this.units[index].rr_prop_unit && parseInt(this.units[index].rr_prop_cost.replace(/[₱,]/g, '')) > 0) {
+        if (this.ict_item_cost > 0) {
+          var percentagePerYear = 0.2;
+          var cost = parseFloat(this.ict_item_cost);
+          // Calculate the new cost with 20% increment
+          var newCost = cost + cost * percentagePerYear;
+          // Store the result as a number, formatted to two decimal places
+          this.ict_item_cost = parseFloat(newCost);
+          this.totalCost += parseFloat(this.ict_item_cost);
+        }
+        this.currentYear++;
+        this.units.push({
+          rr_prop_year: this.currentYear,
+          rr_prop_unit: "",
+          rr_prop_unit_cost: this.ict_item_cost,
+          rr_prop_cost: this.formatCurrency(this.ict_item_cost)
+        });
+      } else {
+        this.errors["units.".concat(index, ".rr_prop_unit")] = ['This field is required.'];
+        if (this.frmResReq.rr_ict_item) {
+          this.errors["rr_ict_item"] = [''];
+        } else {
+          this.errors["rr_ict_item"] = ['This field is required.'];
+        }
       }
-      this.currentYear++;
-      this.units.push({
-        rr_prop_year: this.currentYear,
-        rr_prop_unit: "",
-        rr_prop_unit_cost: this.ict_item_cost,
-        rr_prop_cost: this.formatCurrency(this.ict_item_cost)
-      });
     },
     removeRowUnit: function removeRowUnit(index) {
       var _this2 = this;
@@ -29566,9 +29597,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               var removePesoComma = _this2.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-              var removePesoCommaLastUnit = _this2.units[_this2.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+              // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
               _this2.totalCost = _this2.totalCost - parseFloat(removePesoComma);
-              _this2.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+              // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
               _this2.units.splice(index, 1);
               var unitsLength = _this2.units.length;
               _this2.year = _this2.units[unitsLength - 1].rr_prop_year;
@@ -30040,77 +30071,75 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context8.next = 4;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery).then(function (res) {
                 console.log(res);
-                _this10.resources = res.data;
+                _this10.resources = res.data['resources'];
                 _this10.coTotal = 0;
                 _this10.mooeTotal = 0;
                 _this10.grandTotal = 0;
-                if (res.data.length == 0) {
-                  // this.res_years = 0;
-                  // this.res_co_total = 0;
-                  // this.res_mooe_total = 0;
-                  // this.res_grand_total = 0;
+                if (_this10.rr_category == 1) {
+                  Object.entries(res.data['resources']).forEach(function (_ref2) {
+                    var _ref3 = _slicedToArray(_ref2, 2),
+                      category = _ref3[0],
+                      subCategories = _ref3[1];
+                    Object.entries(subCategories).forEach(function (_ref4) {
+                      var _ref5 = _slicedToArray(_ref4, 2),
+                        subCategory = _ref5[0],
+                        items = _ref5[1];
+                      Object.entries(items).forEach(function (_ref6) {
+                        var _ref7 = _slicedToArray(_ref6, 2),
+                          item = _ref7[0],
+                          office = _ref7[1];
+                        office.forEach(function (row, index) {
+                          _this10.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                        });
+                      });
+                    });
+                  });
                 } else {
-                  if (_this10.rr_category == 1) {
-                    Object.entries(res.data).forEach(function (_ref2) {
-                      var _ref3 = _slicedToArray(_ref2, 2),
-                        category = _ref3[0],
-                        subCategories = _ref3[1];
-                      Object.entries(subCategories).forEach(function (_ref4) {
-                        var _ref5 = _slicedToArray(_ref4, 2),
-                          subCategory = _ref5[0],
-                          items = _ref5[1];
-                        Object.entries(items).forEach(function (_ref6) {
-                          var _ref7 = _slicedToArray(_ref6, 2),
-                            item = _ref7[0],
-                            office = _ref7[1];
+                  Object.entries(res.data['resources']).forEach(function (_ref8) {
+                    var _ref9 = _slicedToArray(_ref8, 2),
+                      main = _ref9[0],
+                      categories = _ref9[1];
+                    Object.entries(categories).forEach(function (_ref10) {
+                      var _ref11 = _slicedToArray(_ref10, 2),
+                        category = _ref11[0],
+                        subCategories = _ref11[1];
+                      Object.entries(subCategories).forEach(function (_ref12) {
+                        var _ref13 = _slicedToArray(_ref12, 2),
+                          subCategory = _ref13[0],
+                          items = _ref13[1];
+                        Object.entries(items).forEach(function (_ref14) {
+                          var _ref15 = _slicedToArray(_ref14, 2),
+                            item = _ref15[0],
+                            office = _ref15[1];
                           office.forEach(function (row, index) {
                             _this10.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                           });
                         });
                       });
                     });
-                  } else {
-                    Object.entries(res.data).forEach(function (_ref8) {
-                      var _ref9 = _slicedToArray(_ref8, 2),
-                        main = _ref9[0],
-                        categories = _ref9[1];
-                      Object.entries(categories).forEach(function (_ref10) {
-                        var _ref11 = _slicedToArray(_ref10, 2),
-                          category = _ref11[0],
-                          subCategories = _ref11[1];
-                        Object.entries(subCategories).forEach(function (_ref12) {
-                          var _ref13 = _slicedToArray(_ref12, 2),
-                            subCategory = _ref13[0],
-                            items = _ref13[1];
-                          Object.entries(items).forEach(function (_ref14) {
-                            var _ref15 = _slicedToArray(_ref14, 2),
-                              item = _ref15[0],
-                              office = _ref15[1];
-                            office.forEach(function (row, index) {
-                              _this10.res_years = parseInt(row.end) - parseInt(row.start) + 1;
-                            });
-                          });
-                        });
-                      });
-                    });
-                  }
-                  axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-res-req-total/" + cat_id + "/" + _this10.searchQuery).then(function (res) {
-                    _this10.res_co_total = res.data['co'];
-                    _this10.res_co_total.forEach(function (row) {
-                      _this10.coTotal += parseFloat(row.total);
-                    });
-                    _this10.res_mooe_total = res.data['mooe'];
-                    _this10.res_mooe_total.forEach(function (row) {
-                      _this10.mooeTotal += parseFloat(row.total);
-                    });
-                    _this10.res_grand_total = res.data['gtotal'];
-                    _this10.res_grand_total.forEach(function (row) {
-                      _this10.grandTotal += parseFloat(row.total);
-                    });
-                  })["catch"](function (error) {
-                    console.error('Error fetching IS data:', error);
                   });
                 }
+                var diagrams = res.data['diagrams'];
+                diagrams.forEach(function (row) {
+                  _this10.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
+                  _this10.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                });
+                axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-res-req-total/" + cat_id + "/" + _this10.searchQuery).then(function (res) {
+                  _this10.res_co_total = res.data['co'];
+                  _this10.res_co_total.forEach(function (row) {
+                    _this10.coTotal += parseFloat(row.total);
+                  });
+                  _this10.res_mooe_total = res.data['mooe'];
+                  _this10.res_mooe_total.forEach(function (row) {
+                    _this10.mooeTotal += parseFloat(row.total);
+                  });
+                  _this10.res_grand_total = res.data['gtotal'];
+                  _this10.res_grand_total.forEach(function (row) {
+                    _this10.grandTotal += parseFloat(row.total);
+                  });
+                })["catch"](function (error) {
+                  console.error('Error fetching IS data:', error);
+                });
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
@@ -44671,7 +44700,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
           },
           readonly: ""
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors_rr["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_136, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_137, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_138, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors_rr["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_136, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_rr["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_137, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_138, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": "text-xl cursor-pointer",
           style: {
@@ -44680,7 +44709,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return $options.addRowUnit(index);
           }
-        }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_139, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_139, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-minus",
           "class": "text-xl cursor-pointer",
           style: {
@@ -44871,7 +44900,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onInput: function onInput($event) {
             return $options.clearError("ovis.".concat(index, ".pmf_targets"), 'ict_pmf');
           }
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors_pmf["ovis.".concat(index, ".pmf_targets")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_206, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pmf["ovis.".concat(index, ".pmf_targets")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_207, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_208, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors_pmf["ovis.".concat(index, ".pmf_targets")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_206, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pmf["ovis.".concat(index, ".pmf_targets")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_207, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.ovis.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_208, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": "text-xl cursor-pointer",
           style: {
@@ -44880,7 +44909,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return $options.addRowPMF(index);
           }
-        }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_209, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.ovis.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_209, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-minus",
           "class": "text-xl cursor-pointer",
           style: {
@@ -47891,7 +47920,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
           },
           readonly: ""
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_91, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_92, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_91, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_92, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": "text-xl cursor-pointer",
           style: {
@@ -47900,7 +47929,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return $options.addRowUnit(index);
           }
-        }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-minus",
           "class": "text-xl cursor-pointer",
           style: {

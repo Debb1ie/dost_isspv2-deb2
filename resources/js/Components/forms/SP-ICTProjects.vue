@@ -538,12 +538,12 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="addRowUnit(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="removeRowUnit(index)" />
@@ -824,12 +824,12 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === ovis.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="addRowPMF(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < ovis.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="removeRowPMF(index)" />
@@ -1650,30 +1650,38 @@ export default {
             this.frmResReq.rr_id = 0;
             this.getICTProjectData();
         },
-        addRowUnit: function () {
-            if (this.year == null) {
-                this.year = this.ict_start_year;
-            }
-
-            if (this.year != null && this.year < this.ict_end_year) {
-                const unitsLength = this.units.length;
-                this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
-
-                if (this.ict_item_cost > 0) {
-                    const percentagePerYear = 0.2;
-                    // const cost = parseFloat(this.ict_item_cost);
-                    let cost = this.units[this.units.length - 1].rr_prop_cost;
-                    let clean_cost = cost.replace(/[₱,]/g, '');
-                    cost = parseFloat(clean_cost);
-                    // Calculate the new cost with 20% increment
-                    const newCost = cost + (cost * percentagePerYear);
-                    // Store the result as a number, formatted to two decimal places
-                    this.ict_item_cost = parseFloat(newCost);
-                    this.totalCost += parseFloat(this.ict_item_cost);
+        addRowUnit: function (index) {
+            if(this.units[index].rr_prop_unit && parseInt(this.units[index].rr_prop_cost.replace(/[₱,]/g, '')) > 0){
+                if (this.year == null) {
+                    this.year = this.ict_start_year;
                 }
 
-                this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+                if (this.year != null && this.year < this.ict_end_year) {
+                    const unitsLength = this.units.length;
+                    this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
+
+                    if (this.ict_item_cost > 0) {
+                        const percentagePerYear = 0.2;
+                        let cost = parseFloat(this.ict_item_cost);
+                        
+                        // Calculate the new cost with 20% increment
+                        const newCost = cost + (cost * percentagePerYear);
+                        // Store the result as a number, formatted to two decimal places
+                        this.ict_item_cost = parseFloat(newCost);
+                        this.totalCost += parseFloat(this.ict_item_cost);
+                    }
+
+                    this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+                }
+            }else{
+                this.errors_rr[`units.${index}.rr_prop_unit`] = ['This field is required.'];
+                if(this.frmResReq.rr_ict_item){
+                    this.errors_rr[`rr_ict_item`] = [''];
+                }else{
+                    this.errors_rr[`rr_ict_item`] = ['This field is required.'];
+                }
             }
+            
         },
         removeRowUnit: function (index) {
             if (this.units.length > 1) {
@@ -1695,9 +1703,9 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                            // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
-                            this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+                            // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
                             const unitsLength = this.units.length;
                             this.year = this.units[unitsLength - 1].rr_prop_year;
@@ -2161,8 +2169,20 @@ export default {
             this.isOpen_add_pmf = true;
             this.frmResReq.pmf_id = 0;
         },
-        addRowPMF: function () {
-            this.ovis.push({ rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: "" });
+        addRowPMF: function (index) {
+            if(this.ovis[index].pmf_indicator && this.ovis[index].pmf_base_data && this.ovis[index].pmf_targets){
+                this.ovis.push({ pmf_indicator: "", pmf_base_data: "", pmf_targets: "" });
+            }else{
+                if(this.ovis[index].pmf_indicator == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_indicator`] = ['This field is required.'];
+                }
+                if(this.ovis[index].pmf_base_data == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_base_data`] = ['This field is required.'];
+                }
+                if(this.ovis[index].pmf_targets == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_targets`] = ['This field is required.'];
+                }
+            }
         },
         removeRowPMF: function (index) {
             if (this.ovis.length > 1) {

@@ -368,20 +368,20 @@ class ResourceRequirementsController extends Controller
             }
         }
         
-        // $get_strat = DB::table('tblissps AS isp')
-        // ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt')
-        // ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-        // ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
+        $get_strat = DB::table('tblissps AS isp')
+        ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt')
+        ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+        ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
 
-        // if($startCY > 0 && $endCY > 0){
-        //     $get_strat = $get_strat->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
-        // }
+        if($startCY > 0 && $endCY > 0){
+            $get_strat = $get_strat->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
+        }
 
-        // $get_strat = $get_strat->first();
+        $get_strat = $get_strat->get();
 
-        // if (!$get_strat) {
-        //  $get_strat = null;
-        // }
+        if (!$get_strat) {
+         $get_strat = null;
+        }
 
         // $get_org_chart = VisionMissionStatement::select('agn_ict_orgchart')->where('agn_id', auth()->user()->usr_agn_id);
         
@@ -396,8 +396,8 @@ class ResourceRequirementsController extends Controller
         //     $get_org_chart = null;
         // }
         
-        // return response()->json(['resources' => $nestedArray, 'diagrams' => $get_strat, 'chart' => $get_org_chart]);
-        return response()->json($nestedArray);
+        return response()->json(['resources' => $nestedArray, 'diagrams' => $get_strat]);
+        // return response()->json($nestedArray);
     }
 
     public function getYears(int $catID, int $resourceID){

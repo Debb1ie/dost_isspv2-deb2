@@ -402,12 +402,12 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="addRowUnit(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 class="text-xl cursor-pointer" style="color: #0B6687"
                                                 @click="removeRowUnit(index)" />
@@ -767,9 +767,11 @@ export default {
             file_existing_ictos: null,
             existing_ict_org_struct_upload: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : '',
             file_proposed_ictos: null,
-            proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
+            // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
+            proposed_ict_org_struct_upload: null,
             file_placement_ictos: null,
-            placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
+            // placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
+            placement_ict_org_struct_upload: null,
 
             //selected calendar year
             startCY: null,
@@ -805,16 +807,15 @@ export default {
         if (this.existing_ict_org_struct_upload) {
             this.file_existing_ictos = this.existing_ict_org_struct_upload;
         }
-        if (this.proposed_ict_org_struct_upload) {
-            this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
-        }
-        if (this.placement_ict_org_struct_upload) {
-            this.file_placement_ictos = this.placement_ict_org_struct_upload;
-        }
+        // if (this.proposed_ict_org_struct_upload) {
+        //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
+        // }
+        // if (this.placement_ict_org_struct_upload) {
+        //     this.file_placement_ictos = this.placement_ict_org_struct_upload;
+        // }
 
     },
     methods: {
-        //TODO::creat function to get uploads when initial value or dynamic value CY of uploaded files
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -886,22 +887,30 @@ export default {
                         }
             }
         },
-        addRowUnit: function () {
-            if (this.ict_item_cost > 0) {
-                const percentagePerYear = 0.2;
-                // const cost = parseFloat(this.ict_item_cost);
+        addRowUnit: function (index) {
+            if(this.units[index].rr_prop_unit && parseInt(this.units[index].rr_prop_cost.replace(/[₱,]/g, '')) > 0){
+                if (this.ict_item_cost > 0) {
+                    const percentagePerYear = 0.2;
+                    let cost = parseFloat(this.ict_item_cost);
+                    // Calculate the new cost with 20% increment
+                    const newCost = cost + (cost * percentagePerYear);
+                    // Store the result as a number, formatted to two decimal places
+                    this.ict_item_cost = parseFloat(newCost);
+                    this.totalCost += parseFloat(this.ict_item_cost);
+                }
                 
-                let cost = this.units[this.units.length - 1].rr_prop_cost;
-                let clean_cost = cost.replace(/[₱,]/g, '');
-                cost = parseFloat(clean_cost);
-                // Calculate the new cost with 20% increment
-                const newCost = cost + (cost * percentagePerYear);
-                // Store the result as a number, formatted to two decimal places
-                this.ict_item_cost = parseFloat(newCost);
-                this.totalCost += parseFloat(this.ict_item_cost);
+                this.currentYear++;
+                this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+            }else{
+                this.errors[`units.${index}.rr_prop_unit`] = ['This field is required.'];
+                if(this.frmResReq.rr_ict_item){
+                    this.errors[`rr_ict_item`] = [''];
+                }else{
+                    this.errors[`rr_ict_item`] = ['This field is required.'];
+                }
             }
-            this.currentYear++;
-            this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+
+
         },
         removeRowUnit: function (index) {
             if (this.units.length > 1) {
@@ -923,9 +932,9 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                            // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
-                            this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+                            // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
                             const unitsLength = this.units.length;
                             this.year = this.units[unitsLength - 1].rr_prop_year;
@@ -1272,19 +1281,15 @@ export default {
                 .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery)
                 .then((res) => {
                     console.log(res);
-                    this.resources = res.data;
+                    this.resources = res.data['resources'];
                     this.coTotal = 0;
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
+                    
 
-                    if (res.data.length == 0) {
-                        // this.res_years = 0;
-                        // this.res_co_total = 0;
-                        // this.res_mooe_total = 0;
-                        // this.res_grand_total = 0;
-                    } else {
-                        if (this.rr_category == 1) {
-                            Object.entries(res.data).forEach(([category, subCategories]) => {
+                    
+                    if (this.rr_category == 1) {
+                            Object.entries(res.data['resources']).forEach(([category, subCategories]) => {
                                 Object.entries(subCategories).forEach(([subCategory, items]) => {
                                     Object.entries(items).forEach(([item, office]) => {
                                         office.forEach((row, index) => {
@@ -1293,46 +1298,50 @@ export default {
                                     });
                                 });
                             });
-                        } else {
-                            Object.entries(res.data).forEach(([main, categories]) => {
-                                Object.entries(categories).forEach(([category, subCategories]) => {
-                                    Object.entries(subCategories).forEach(([subCategory, items]) => {
-                                        Object.entries(items).forEach(([item, office]) => {
-                                            office.forEach((row, index) => {
-                                                this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
-                                            });
+                    } else {
+                        Object.entries(res.data['resources']).forEach(([main, categories]) => {
+                            Object.entries(categories).forEach(([category, subCategories]) => {
+                                Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                    Object.entries(items).forEach(([item, office]) => {
+                                        office.forEach((row, index) => {
+                                            this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
                                         });
                                     });
                                 });
                             });
-                        }
+                        });
+                    }
 
-                        axios
-                            .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
-                            .then((res) => {
+                    let diagrams = res.data['diagrams'];
+                    
+                    diagrams.forEach((row) => {
+                        this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
+                        this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                    });
 
-                                this.res_co_total = res.data['co'];
-                                this.res_co_total.forEach((row) => {
-                                    this.coTotal += parseFloat(row.total);
-                                });
+                    axios
+                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
+                        .then((res) => {
 
-                                this.res_mooe_total = res.data['mooe'];
-                                this.res_mooe_total.forEach((row) => {
-                                    this.mooeTotal += parseFloat(row.total);
-                                });
-
-                                this.res_grand_total = res.data['gtotal'];
-                                this.res_grand_total.forEach((row) => {
-                                    this.grandTotal += parseFloat(row.total);
-                                });
-
-                            })
-                            .catch((error) => {
-                                console.error('Error fetching IS data:', error);
+                            this.res_co_total = res.data['co'];
+                            this.res_co_total.forEach((row) => {
+                                this.coTotal += parseFloat(row.total);
                             });
 
+                            this.res_mooe_total = res.data['mooe'];
+                            this.res_mooe_total.forEach((row) => {
+                                this.mooeTotal += parseFloat(row.total);
+                            });
 
-                    }
+                            this.res_grand_total = res.data['gtotal'];
+                            this.res_grand_total.forEach((row) => {
+                                this.grandTotal += parseFloat(row.total);
+                            });
+
+                        })
+                        .catch((error) => {
+                            console.error('Error fetching IS data:', error);
+                        });
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);

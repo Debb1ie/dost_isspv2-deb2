@@ -41,7 +41,10 @@ export default {
         return {
             imageUrl: null,
             fileName: '', // Initialize with empty string
-            errorMessage: null
+            errorMessage: null,
+
+            //set initial value if any in resource requirements
+            initialFile: null
         };
     },
     mounted() {
@@ -53,8 +56,15 @@ export default {
             this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
             this.$emit('file-selected', this.initialValue, this.modelName);
         }
+
+        this.setInitialFile();
     },
     methods: {
+        setInitialFile() {
+        // const dataTransfer = new DataTransfer();
+        // dataTransfer.items.add(this.initialFile);
+        // this.$refs.fileInput.files = dataTransfer.files;
+        },
         handleFileInputChange(event) {
             const file = event.target.files[0];
             if (file) {
