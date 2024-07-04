@@ -19061,23 +19061,54 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
-/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
+/* harmony import */ var _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @vuepic/vue-datepicker */ "./node_modules/@vuepic/vue-datepicker/dist/vue-datepicker.js");
+/* harmony import */ var _vuepic_vue_datepicker_dist_main_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @vuepic/vue-datepicker/dist/main.css */ "./node_modules/@vuepic/vue-datepicker/dist/main.css");
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
 function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter); }
+function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i]; return arr2; }
+
+
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
+  components: {
+    VueDatePicker: _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
   data: function data() {
+    var currentYear = new Date().getFullYear() + 10;
+    var initialYear = 1900;
+    var yearList = [];
+    for (var year = initialYear; year <= currentYear; year++) {
+      yearList.push(year);
+    }
     return {
       dropdownVisible: false,
       startYear: '',
       endYear: '',
       years: this.getYearsRange(new Date().getFullYear() + 10, 2000),
-      globalState: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState')
+      globalState: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState'),
+      //select year v2
+      yearList: yearList,
+      selectedYears: [],
+      // Array to store selected years
+      previouslySelectedYear: null,
+      // Track previously selected year
+      selectedRange: {
+        startYear: null,
+        endYear: null
+      },
+      isDropdownOpen: false,
+      selectedYear: null
     };
   },
   computed: {
@@ -19097,9 +19128,49 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
       }
       // return 'Select Cycle Year';
       return 'Select Year';
+    },
+    //select years v2 functions
+    isSelected: function isSelected() {
+      var _this2 = this;
+      return function (year) {
+        return _this2.selectedYears.includes(year);
+      };
+    },
+    isBetween: function isBetween() {
+      return function (year, range) {
+        if (!range || !range.startYear || !range.endYear) return false;
+        return year > range.startYear && year < range.endYear;
+      };
+    },
+    buttonText: function buttonText() {
+      if (this.selectedYears.length === 0) {
+        return "Select Year";
+      } else if (this.selectedYears.length === 1) {
+        return this.selectedYears[0];
+      } else {
+        var sortedYears = _toConsumableArray(this.selectedYears).sort();
+        return "".concat(sortedYears[0], " - ").concat(sortedYears[1]);
+      }
     }
   },
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapActions)(['updateYears'])), {}, {
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)(['updateYears'])), {}, {
+    getYearsRange: function getYearsRange(start, end) {
+      var years = [];
+      for (var year = start; year >= end; year--) {
+        years.push(year);
+      }
+      return years;
+    },
+    toggleDropdown: function toggleDropdown() {
+      this.dropdownVisible = !this.dropdownVisible;
+    },
+    //select years v2 functions
+    clearSelectedYears: function clearSelectedYears() {
+      this.selectedYears = [];
+      this.previouslySelectedYear = null;
+      this.selectedRange.startYear = null;
+      this.selectedRange.endYear = null;
+    },
     updateCustomYearRange: function updateCustomYearRange() {
       if (this.startYear && this.endYear) {
         var customRange = "".concat(this.startYear, "-").concat(this.endYear);
@@ -19118,15 +19189,70 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         });
       }
     },
-    getYearsRange: function getYearsRange(start, end) {
-      var years = [];
-      for (var year = start; year >= end; year--) {
-        years.push(year);
+    handleCheckboxChange: function handleCheckboxChange(selectedYear) {
+      var isSelected = this.selectedYears.includes(selectedYear);
+
+      // Update selection based on previously selected year and current selection state
+      if (isSelected) {
+        // Selecting a year
+        if (!this.previouslySelectedYear || selectedYear < this.previouslySelectedYear) {
+          // Start of range or new starting point
+          this.selectedYears = [selectedYear];
+          this.selectedRange.startYear = selectedYear;
+          this.selectedRange.endYear = selectedYear;
+        } else if (selectedYear > this.previouslySelectedYear) {
+          // End of range or selecting within previously selected range
+          this.selectedRange.endYear = selectedYear;
+        }
+      } else {
+        // Deselecting a year
+        var index = this.selectedYears.indexOf(selectedYear);
+        if (index > -1) {
+          this.selectedYears.splice(index, 1);
+        }
+
+        // Update range if needed after deselection
+        if (this.selectedYears.length === 1) {
+          this.selectedRange.startYear = this.selectedYears[0];
+          this.selectedRange.endYear = this.selectedYears[0];
+        } else {
+          this.selectedRange.startYear = null;
+          this.selectedRange.endYear = null;
+        }
       }
-      return years;
+
+      // Update previously selected year for future reference
+      this.previouslySelectedYear = isSelected ? selectedYear : null;
     },
-    toggleDropdown: function toggleDropdown() {
-      this.dropdownVisible = !this.dropdownVisible;
+    updateSelectionRange: function updateSelectionRange(selectedYear, isSelected) {
+      if (isSelected) {
+        // Selecting a year
+        if (!this.previouslySelectedYear || selectedYear < this.previouslySelectedYear) {
+          // Start of range or new starting point
+          this.selectedYears = [selectedYear];
+        } else if (selectedYear > this.previouslySelectedYear) {
+          // Selecting within previously selected range or new end year
+          var startIndex = Math.min(this.selectedYears.indexOf(this.previouslySelectedYear), this.selectedYears.indexOf(selectedYear));
+          var endIndex = Math.max(this.selectedYears.indexOf(this.previouslySelectedYear), this.selectedYears.indexOf(selectedYear)) + 1;
+          // Ensure starting point remains selected
+          this.selectedYears.splice(startIndex, 1, this.previouslySelectedYear);
+          // Clear existing selection (if any) within the range (excluding start and end)
+          this.selectedYears.splice(startIndex + 1, endIndex - startIndex - 2);
+          // Add all years between previously selected and current year (inclusive)
+          for (var year = this.previouslySelectedYear + 1; year < selectedYear; year++) {
+            this.selectedYears.push(year);
+          }
+        }
+      } else {
+        // Deselecting a year
+        var index = this.selectedYears.indexOf(selectedYear);
+        if (index > -1) {
+          this.selectedYears.splice(index, 1);
+        }
+      }
+    },
+    toggleDropdown2: function toggleDropdown2() {
+      this.isDropdownOpen = !this.isDropdownOpen;
     }
   })
 });
@@ -32354,12 +32480,12 @@ var _hoisted_11 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, "Select End Year", -1 /* HOISTED */);
 var _hoisted_12 = ["value"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" remove pr-12 for select years v2 "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <button @click=\"toggleDropdown2\" class=\"block w-48 mx-auto p-2 order-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700\">{{ buttonText }} \n      <font-awesome-icon icon=\"fa-solid fa-caret-down\" class=\"ml-6\"/></button>\n    <div v-if=\"isDropdownOpen\" class=\"absolute left-0 right-0 top-0 h-52 w-56 mx-auto px-3 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none\">\n      <button  @click=\"toggleDropdown2\" class=\" w-48 mx-auto p-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700\">{{ buttonText }}\n        <font-awesome-icon icon=\"fa-solid fa-caret-up\" class=\"ml-6\"/></button>\n      \n     \n      <div class=\"h-24 overflow-y-auto pt-5\">\n        <div class=\"grid grid-cols-3 gap-0\">\n          <label v-for=\"year in yearList\" :key=\"year\" \n            :class=\"{\n              'bg-white': !isSelected(year) && !isBetween(year, selectedRange),\n              'bg-blue-300 text-white': isSelected(year),\n              'bg-gray-300': isBetween(year, selectedRange)\n            }\"\n            class=\"p-2 cursor-pointer text-cyan-800 font-extrabold\">\n            <input\n            ref=\"yearElement\"\n            class=\"hidden\"\n            type=\"checkbox\"\n            :id=\"year\"\n            v-model=\"selectedYears\"\n            :value=\"year\"\n            @change=\"handleCheckboxChange(year)\"\n            >\n            <span>{{ year }}</span>\n          </label>\n        </div>\n       </div>\n\n       <div class=\"flex items-center justify-center gap-2 pt-2\">\n        <button @click=\"clearSelectedYears\" class=\"items-center w-full p-2 bg-gray-300 rounded-lg font-semibold text-black text-sm capitalize hover:bg-gray-400 focus:bg-gray-400 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15\">Clear</button>\n        <button class=\" text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800  focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15\">Apply</button>\n       </div>\n    </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     onClick: _cache[0] || (_cache[0] = function () {
       return $options.toggleDropdown && $options.toggleDropdown.apply($options, arguments);
     }),
-    "class": "block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong",
+    "class": "block w-full mx-auto pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong",
     id: "yearRangeButton",
     "aria-expanded": "true",
     "aria-haspopup": "true"

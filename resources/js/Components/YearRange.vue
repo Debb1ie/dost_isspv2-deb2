@@ -1,10 +1,48 @@
 <template>
   <div class="relative inline-block pr-12">
+    <!-- remove pr-12 for select years v2 -->
+
+    <!-- <button @click="toggleDropdown2" class="block w-48 mx-auto p-2 order-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">{{ buttonText }} 
+      <font-awesome-icon icon="fa-solid fa-caret-down" class="ml-6"/></button>
+    <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-52 w-56 mx-auto px-3 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+      <button  @click="toggleDropdown2" class=" w-48 mx-auto p-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">{{ buttonText }}
+        <font-awesome-icon icon="fa-solid fa-caret-up" class="ml-6"/></button>
+      
+     
+      <div class="h-24 overflow-y-auto pt-5">
+        <div class="grid grid-cols-3 gap-0">
+          <label v-for="year in yearList" :key="year" 
+            :class="{
+              'bg-white': !isSelected(year) && !isBetween(year, selectedRange),
+              'bg-blue-300 text-white': isSelected(year),
+              'bg-gray-300': isBetween(year, selectedRange)
+            }"
+            class="p-2 cursor-pointer text-cyan-800 font-extrabold">
+            <input
+            ref="yearElement"
+            class="hidden"
+            type="checkbox"
+            :id="year"
+            v-model="selectedYears"
+            :value="year"
+            @change="handleCheckboxChange(year)"
+            >
+            <span>{{ year }}</span>
+          </label>
+        </div>
+       </div>
+
+       <div class="flex items-center justify-center gap-2 pt-2">
+        <button @click="clearSelectedYears" class="items-center w-full p-2 bg-gray-300 rounded-lg font-semibold text-black text-sm capitalize hover:bg-gray-400 focus:bg-gray-400 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15">Clear</button>
+        <button class=" text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800  focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15">Apply</button>
+       </div>
+    </div> -->
+
     <div>
       <button
         type="button"
         @click="toggleDropdown"
-        class="block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong"
+        class="block w-full mx-auto pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong"
         id="yearRangeButton"
         aria-expanded="true"
         aria-haspopup="true"
@@ -12,7 +50,6 @@
         {{ displayText }}
       </button>
     </div>
-
     <div
       v-show="dropdownVisible"
       class="origin-top-right absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none ml-10"
@@ -48,21 +85,45 @@
         </div>
       </div>
     </div>
+
   </div>
 </template>
 
 <script>
 import { inject } from 'vue';
 import { mapActions } from 'vuex';
+import VueDatePicker from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css'
 
 export default {
+  components: {
+    VueDatePicker
+  },
   data() {
+    const currentYear = new Date().getFullYear() + 10;
+    const initialYear = 1900;
+    const yearList = [];
+    for (let year = initialYear; year <= currentYear; year++) {
+      yearList.push(year);
+    }
+
     return {
       dropdownVisible: false,
       startYear: '',
       endYear: '',
       years: this.getYearsRange(new Date().getFullYear() + 10, 2000),
-      globalState: inject('globalState')
+      globalState: inject('globalState'),
+
+      //select year v2
+      yearList,
+      selectedYears: [], // Array to store selected years
+      previouslySelectedYear: null, // Track previously selected year
+      selectedRange: {
+        startYear: null,
+        endYear: null,
+      },
+      isDropdownOpen: false,
+      selectedYear: null,
     };
   },
   computed: {
@@ -79,10 +140,48 @@ export default {
       }
       // return 'Select Cycle Year';
       return 'Select Year';
-    }
+    },
+    //select years v2 functions
+    isSelected() {
+      return (year) => this.selectedYears.includes(year);
+    },
+    isBetween() {
+      return (year, range) => {
+        if (!range || !range.startYear || !range.endYear) return false;
+        return year > range.startYear && year < range.endYear;
+      };
+    },
+    buttonText() {
+      if (this.selectedYears.length === 0) {
+        return "Select Year";
+      } else if (this.selectedYears.length === 1) {
+        return this.selectedYears[0];
+      } else {
+        const sortedYears = [...this.selectedYears].sort();
+        return `${sortedYears[0]} - ${sortedYears[1]}`;
+      }
+    },
   },
   methods: {
     ...mapActions(['updateYears']),
+    getYearsRange(start, end) {
+      const years = [];
+      for (let year = start; year >= end; year--) {
+        years.push(year);
+      }
+      return years;
+    },
+    toggleDropdown() {
+      this.dropdownVisible = !this.dropdownVisible;
+    },
+
+    //select years v2 functions
+    clearSelectedYears(){
+      this.selectedYears = [];
+      this.previouslySelectedYear  = null;
+      this.selectedRange.startYear  = null;
+      this.selectedRange.endYear  = null;
+    },
     updateCustomYearRange() {
       if (this.startYear && this.endYear) {
         const customRange = `${this.startYear}-${this.endYear}`;
@@ -98,16 +197,71 @@ export default {
         this.updateYears({ startYear: this.startYear, endYear: this.endYear });
       }
     },
-    getYearsRange(start, end) {
-      const years = [];
-      for (let year = start; year >= end; year--) {
-        years.push(year);
+    handleCheckboxChange(selectedYear) {
+      const isSelected = this.selectedYears.includes(selectedYear);
+
+      // Update selection based on previously selected year and current selection state
+      if (isSelected) {
+        // Selecting a year
+        if (!this.previouslySelectedYear || selectedYear < this.previouslySelectedYear) {
+          // Start of range or new starting point
+          this.selectedYears = [selectedYear];
+          this.selectedRange.startYear = selectedYear;
+          this.selectedRange.endYear = selectedYear;
+        } else if (selectedYear > this.previouslySelectedYear) {
+          // End of range or selecting within previously selected range
+          this.selectedRange.endYear = selectedYear;
+        }
+      } else {
+        // Deselecting a year
+        const index = this.selectedYears.indexOf(selectedYear);
+        if (index > -1) {
+          this.selectedYears.splice(index, 1);
+        }
+
+        // Update range if needed after deselection
+        if (this.selectedYears.length === 1) {
+          this.selectedRange.startYear = this.selectedYears[0];
+          this.selectedRange.endYear = this.selectedYears[0];
+        } else {
+          this.selectedRange.startYear = null;
+          this.selectedRange.endYear = null;
+        }
       }
-      return years;
+
+      // Update previously selected year for future reference
+      this.previouslySelectedYear = isSelected ? selectedYear : null;
     },
-    toggleDropdown() {
-      this.dropdownVisible = !this.dropdownVisible;
-    }
+    updateSelectionRange(selectedYear, isSelected) {
+    if (isSelected) {
+      // Selecting a year
+        if (!this.previouslySelectedYear || selectedYear < this.previouslySelectedYear) {
+          // Start of range or new starting point
+          this.selectedYears = [selectedYear];
+        } else if (selectedYear > this.previouslySelectedYear) {
+          // Selecting within previously selected range or new end year
+          const startIndex = Math.min(this.selectedYears.indexOf(this.previouslySelectedYear), this.selectedYears.indexOf(selectedYear));
+          const endIndex = Math.max(this.selectedYears.indexOf(this.previouslySelectedYear), this.selectedYears.indexOf(selectedYear)) + 1;
+          // Ensure starting point remains selected
+          this.selectedYears.splice(startIndex, 1, this.previouslySelectedYear);
+          // Clear existing selection (if any) within the range (excluding start and end)
+          this.selectedYears.splice(startIndex + 1, endIndex - startIndex - 2);
+          // Add all years between previously selected and current year (inclusive)
+          for (let year = this.previouslySelectedYear + 1; year < selectedYear; year++) {
+            this.selectedYears.push(year);
+          }
+        }
+      } else {
+        // Deselecting a year
+        const index = this.selectedYears.indexOf(selectedYear);
+        if (index > -1) {
+          this.selectedYears.splice(index, 1);
+        }
+      }
+    },
+    toggleDropdown2() {
+      this.isDropdownOpen = !this.isDropdownOpen;
+    },
   }
 };
 </script>
