@@ -711,7 +711,17 @@
   letter-spacing: 0;
 }
 
-
+.sts-agn{
+  border-radius: 20px;
+  margin-right:3rem;
+  margin-left: 1rem;
+  background-color: #D9D9D9;
+  color: #026F97;
+  font-weight: 700;
+  text-align: left;
+  width: 80%;
+  border-color: #278FA6;
+}
 
 
 
