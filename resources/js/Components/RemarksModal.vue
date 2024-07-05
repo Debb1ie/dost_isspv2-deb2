@@ -25,8 +25,8 @@
                     <input type="hidden"/>
                     <span class="flex flex-row label-text">Remarks</span>
                     <TextInput id="remarks" type="text"
-                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" placeholder="Write a Comment"
-                        v-model = "remarks" required @input="clearError"/>
+                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                        v-model = "remarks" required @input="clearError" @keyup.enter ="validateAndConfirm"/>
                     <p v-if="errors.remarks" class="text-red-500 text-sm text-error">{{ errors.remarks }}</p>
                 </div>
                 <div class="border-b border-gray-400 mt-8"></div>
