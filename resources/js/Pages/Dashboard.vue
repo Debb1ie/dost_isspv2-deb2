@@ -10,26 +10,20 @@
                 <div class="text-right w-full mt-6">
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
                     <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
-                        <span>Submit</span>
+                        <span>For Approval</span>
                     </button>
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         For Review/Approval
                     </h1>
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
-                        Approved
+                        Submitted
                     </h1>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 1" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
-                        <span>For revision</span>
-                    </h1>
-                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('4')">
-                        <span>Approve</span>
+                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 2 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
+                        <span>Submit</span>
                     </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
-                        <span>For revision</span>
-                    </h1>
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
-                        <span>Approved</span>
+                        <span>Submitted</span>
                     </h1>
                 </div>
             </div>
@@ -114,6 +108,9 @@
                                     <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
                                         <b>Last Update </b>
                                     </td>
+                                    <button v-if = "this.$page.props.check_status.sts_stage === 5" rowspan="2" scope="col" class="mx-6 pl-5 sel-rmrk" @click = "reviseAll">
+                                        <b>Revise All</b>
+                                    </button>
                                 </tr>
                             </thead>
                             <tbody class="text-gray-300 bg-sidebar">
@@ -123,17 +120,20 @@
                                         {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                    <td v-if="agency.sts_stage_desc === 'In Preparation' || agency.sts_stage === 'No Activity' " class="pt-2 px-5 text-left align-middle">{{ agency.sts_stage_desc }}</td>
-                                    <select v-else-if = "agency.sts_stage !== 'In Preparation'" class="mt-1 py-2 sts-agn text-left" @change ="checkStatus($event.target.value, agency.sts_agn_id)" v-model = "agency.sts_stage">
-                                        <option value="2"> For Review/Approval</option>
-                                        <option value="3"> For Revision</option>
-                                        <option value="4"> Approved</option>
-                                        <option value="5"> Submitted</option>
-                                        <option value="6"> Reviewed</option>
-                                        <option value="7"> Submitted to DICT</option>
-                                        <option value="8"> Completed</option>
-                                    </select>
-                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>   
+                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.sts_stage_desc }}</td>
+                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
+                                    <label v-if = "agency.sts_stage === '5'">
+                                        <input
+                                            v-bind="$attrs"
+                                            class="input"
+                                            type="checkbox"
+                                            :value = "agency.agn_id"
+                                            v-model="checked[agency.agn_id]"
+                                            @change="toggleSwitch(agency.sts_agn_id)"
+                                        />
+                                        <span class="switch-admin " data-tooltip ="For Revision" title = "For revision"></span>
+                                    </label>
+                                    <label v-else></label>
                                 </tr>
                             </tbody>
                         </table>
@@ -235,6 +235,8 @@ export default {
             remarks: '',
             id: 0,
             status: 0,
+            checked: {},
+            isAll: 0
         };
     },
     computed: {
@@ -336,32 +338,17 @@ export default {
         },
         async updateRecord(status){
             try {
-                fetch('/update-status/' + status, {
-                    method: "POST",
+                await axios.post('/update-status/' + status, {
                     headers: {
-                        "Content-Type": "application/json",
                         "X-CSRF-TOKEN": this.getCSRFToken(),
-                    },
-                })
-                .then((response) => {
-                    if (!response.ok) {
-                        throw new Error("Network response was not ok");
                     }
-                    // return response.json();
-                })
-                .then((data) => {
-                    // Handle success
-                    Swal.fire({
-                        icon: 'success',
-                        title: "ISSP record's status updated successfully.",
-                        confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        window.location.reload();
-                    });
-                })
-                .catch((error) => {
-                    // Handle error
-                    console.error("Failed to delete data:", error.message);
+                });
+                Swal.fire({
+                    icon: 'success',
+                    title: "ISSP record's status updated successfully.",
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    window.location.reload();
                 });
             } catch (error) {
                 // Handle network errors or other unexpected errors
@@ -387,22 +374,14 @@ export default {
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
-        async updateRecordFromAdmin(status, id, remarks){
+        async updateRecordFromAdmin(status, id, remarks) {
                 try {
-                fetch('/update-status-admin/' + status + '/' + id + '/' + remarks, {
-                    method: "POST",
+                await axios.post('/update-status-admin/' + status + '/' + id + '/' + remarks, {
                     headers: {
                         "Content-Type": "application/json",
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     },
                 })
-                .then((response) => {
-                    if (!response.ok) {
-                        throw new Error("Network response was not ok");
-                    }
-                    // return response.json();
-                })
-                .then((data) => {
                     // Handle success
                     Swal.fire({
                         icon: 'success',
@@ -411,11 +390,6 @@ export default {
                     }).then(() => {
                         window.location.reload();
                     });
-                })
-                .catch((error) => {
-                    // Handle error
-                    console.error("Failed to delete data:", error.message);
-                });
             } catch (error) {
                 // Handle network errors or other unexpected errors
                 Swal.fire({
@@ -426,25 +400,52 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
-        closeModal(){
+        closeModal() {
             this.isRemarks = false;
-            window.location.reload();
+                Object.keys(this.checked).forEach(key => {
+                this.checked[key] = false;
+            });
         },
         submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
-            this.updateRecordFromAdmin(this.status, this.id, this.remarks);
+            console.log(updatedRemarks);
+            this.updateRecordFromAdmin('3', this.id, this.remarks);
             this.isRemarks = false;
         },
-        checkStatus(status, id) {
-            if(status == '3'){
-                    this.status = status;
-                    this.id = id;
-                    this.isRemarks = true;
+        openModal(id) {
+            this.id = id;
+            this.isRemarks = true;
+        },
+        toggleSwitch(agn_id) {
+            this.checked[agn_id] = true;
+
+            if (this.checked[agn_id]) {
+                this.openModal(agn_id);
             }
-            else {
-                this.updateRecordFromAdmin(status, id, null);
+        },
+        async reviseAll() {
+            const agenciesToRevise = this.agencies.filter(agency => agency.sts_stage === '5');
+            
+            try {
+                for (const agency of agenciesToRevise) {
+                await this.updateRecordFromAdmin('5', agency.agn_id, this.remarks);
+                }
+                Swal.fire({
+                icon: 'success',
+                title: 'All agencies with status 5 have been revised successfully.',
+                confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                window.location.reload();
+                });
+            }catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem revising agencies.',
+                    });
+                    console.error('Error revising agencies:', error);
             }
-        }
+        },
     },
     watch: {
         startYear: 'checkYears',
