@@ -711,6 +711,9 @@
   letter-spacing: 0;
 }
 
+.w-30 {
+  width: 30%;
+}
 .sts-agn{
   border-radius: 20px;
   margin-right:3rem;

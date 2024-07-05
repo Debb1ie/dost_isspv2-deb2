@@ -16,6 +16,7 @@ use App\Models\DatabaseRequiredModel;
 use App\Models\ResourceRequirementsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\VisionMissionStatement;
+use App\Models\HumanResourceModel;
 
 class ResourceRequirementsController extends Controller
 {
@@ -246,7 +247,8 @@ class ResourceRequirementsController extends Controller
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
 
         if($startCY > 0 && $endCY > 0){
-            $resources = $resources->join('tblissps', 'res_agn_id', '=', 'ssp_agn_id')->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
+            $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
+            ->whereBetween('dst_year' ,[$startCY, $endCY]);
         }
 
         //search resource requirements
@@ -285,7 +287,7 @@ class ResourceRequirementsController extends Controller
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
-        ->orderBy('ofc_code', 'asc')->get();
+        ->orderBy('ofc_code', 'asc')->groupBy('res_id')->get();
 
 
         //office productivity
@@ -366,6 +368,35 @@ class ResourceRequirementsController extends Controller
             }
         }
         
+        // $get_strat = DB::table('tblissps AS isp')
+        // ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt')
+        // ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+        // ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
+
+        // if($startCY > 0 && $endCY > 0){
+        //     $get_strat = $get_strat->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
+        // }
+
+        // $get_strat = $get_strat->first();
+
+        // if (!$get_strat) {
+        //  $get_strat = null;
+        // }
+
+        // $get_org_chart = VisionMissionStatement::select('agn_ict_orgchart')->where('agn_id', auth()->user()->usr_agn_id);
+        
+        
+        // if($startCY > 0 && $endCY > 0){
+        //     $get_org_chart = $get_org_chart->whereBetween(DB::raw('YEAR(agn_date)'),[$startCY, $endCY]);
+        // }
+        
+        // $get_org_chart = $get_org_chart->first();
+
+        // if (!$get_org_chart) {
+        //     $get_org_chart = null;
+        // }
+        
+        // return response()->json(['resources' => $nestedArray, 'diagrams' => $get_strat, 'chart' => $get_org_chart]);
         return response()->json($nestedArray);
     }
 
@@ -578,4 +609,6 @@ class ResourceRequirementsController extends Controller
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
         }
     }
+
+  
 }

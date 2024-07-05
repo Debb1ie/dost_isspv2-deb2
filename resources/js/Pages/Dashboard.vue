@@ -151,10 +151,12 @@
 </template>
 
 <script>
+import { inject } from 'vue';
 import SystemLayout from "../Layouts/SystemLayout.vue";
 import Chart from "../Components/Chart.vue";
 import axios from 'axios';
 import Swal from "sweetalert2";
+import { mapGetters } from 'vuex';
 import RemarksModal from "../Components/RemarksModal.vue";
 
 export default {
@@ -225,6 +227,9 @@ export default {
             totalIS: 0,
             totalICTProjects: 0,
             agencies: [],
+            //selected calendar year
+            startCY: null,
+            endCY: null,
             isRemarks: false,
             selectedStatus: null,
             remarks: '',
@@ -232,13 +237,28 @@ export default {
             status: 0,
         };
     },
-
+    computed: {
+        //listen to year changes from the side menu
+        ...mapGetters(['startYear', 'endYear'])
+    },
     created() {
-        this.fetchTotalBudgetData();
-        this.fetchHRChartData();
-        this.fetchInfoSystemsData();
-        this.fetchICTProjectsData();
-        this.fetchAgencyProfiles();
+        let start,end;
+
+        if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+            start = this.startYear;
+            end = this.endYear;
+        }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+            start = this.startCY;
+            end = this.endCY;
+        }else{
+            start = new Date().getFullYear();
+            end = new Date().getFullYear();
+        }
+        this.fetchTotalBudgetData(start, end);
+        this.fetchHRChartData(start, end);
+        this.fetchInfoSystemsData(start, end);
+        this.fetchICTProjectsData(start, end);
+        this.fetchAgencyProfiles(start, end);
     },
 
     // created: function () {},
@@ -246,8 +266,8 @@ export default {
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-        fetchAgencyProfiles() {
-            axios.get('/api/agency-profiles')
+        fetchAgencyProfiles(start, end) {
+            axios.get("/api/agency-profiles/" + start + "/" + end)
                 .then(response => {
                     this.agencies = response.data;
                 })
@@ -255,8 +275,8 @@ export default {
                     console.error('Error fetching agency profiles:', error);
                 });
         },
-        fetchTotalBudgetData() {
-            axios.get('/api/total-budget-data')
+        fetchTotalBudgetData(start, end) {
+            axios.get("/api/total-budget-data/" + start + "/" + end)
                 .then(response => {
                     const totalBudgetData = response.data;
                     this.totalBudgetChartData.datasets[0].data = [
@@ -270,8 +290,8 @@ export default {
                     console.error('Error fetching total budget data:', error);
                 });
         },
-        fetchHRChartData() {
-            axios.get('/api/hr-data')
+        fetchHRChartData(start, end) {
+            axios.get("/api/hr-data/" + start + "/" + end)
                 .then(response => {
                     const hrData = response.data;
                     this.totalHumanResourcesChartData.datasets[0].data = [
@@ -285,8 +305,8 @@ export default {
                     console.error('Error fetching HR chart data:', error);
                 });
         },
-        fetchInfoSystemsData() {
-            axios.get('/api/info-systems-data')
+        fetchInfoSystemsData(start, end) {
+            axios.get("/api/info-systems-data/" + start + "/" + end)
                 .then(response => {
                     const infoSystemsData = response.data;
                     this.totalInformationSystemsChartData.datasets[0].data = [
@@ -299,8 +319,8 @@ export default {
                     console.error('Error fetching Info Systems chart data:', error);
                 });
         },
-        fetchICTProjectsData() {
-            axios.get('/api/ict-projects-data')
+        fetchICTProjectsData(start, end) {
+            axios.get("/api/ict-projects-data/" + start + "/" + end)
                 .then(response => {
                     const ICTProjectsData = response.data;
                     this.totalICTProjectsChartData.datasets[0].data = [
@@ -352,6 +372,20 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+        },
+        checkYears() {
+            if (this.startYear && this.endYear) {
+                this.fetchTotalBudgetData(this.startYear, this.endYear);
+                this.fetchHRChartData(this.startYear, this.endYear);
+                this.fetchInfoSystemsData(this.startYear, this.endYear);
+                this.fetchICTProjectsData(this.startYear, this.endYear);
+                this.fetchAgencyProfiles(this.startYear, this.endYear);
+            }
+        },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
         },
         async updateRecordFromAdmin(status, id, remarks){
                 try {
@@ -411,6 +445,10 @@ export default {
                 this.updateRecordFromAdmin(status, id, null);
             }
         }
+    },
+    watch: {
+        startYear: 'checkYears',
+        endYear: 'checkYears',
     },
 };
 </script>
