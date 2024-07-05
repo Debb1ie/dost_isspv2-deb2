@@ -29446,7 +29446,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       totalCost: 0,
       mooeTotal: 0,
       coTotal: 0
-    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", null), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", null), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "startCY", null), "endCY", null);
+    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", null), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", null), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "startCY", null), "endCY", null);
   },
   computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_13__.mapGetters)(['startYear', 'endYear'])),
   mounted: function mounted() {
@@ -30122,12 +30122,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   });
                 }
                 var diagrams = res.data['diagrams'];
-                diagrams.forEach(function (row) {
-                  _this10.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
-                  _this10.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
-                  _this10.file_proposed_ictos = row.ssp_ict_orgchart;
-                  _this10.file_placement_ictos = row.ssp_ict_orgplcmnt;
-                });
+                if (diagrams.length > 0) {
+                  diagrams.forEach(function (row) {
+                    _this10.ssp_id = row.sspID;
+                    _this10.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
+                    _this10.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                    _this10.file_proposed_ictos = row.ssp_ict_orgchart;
+                    _this10.file_placement_ictos = row.ssp_ict_orgplcmnt;
+                  });
+                } else {
+                  _this10.ssp_id = 0;
+                  _this10.proposed_ict_org_struct_upload = null;
+                  _this10.placement_ict_org_struct_upload = null;
+                  _this10.file_proposed_ictos = null;
+                  _this10.file_placement_ictos = null;
+                }
                 axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-res-req-total/" + cat_id + "/" + _this10.searchQuery).then(function (res) {
                   _this10.res_co_total = res.data['co'];
                   _this10.res_co_total.forEach(function (row) {
@@ -30364,7 +30373,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveICTStructure: function saveICTStructure() {
       var _this13 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
-        var formData, start, end, response;
+        var formData, response;
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
           while (1) switch (_context10.prev = _context10.next) {
             case 0:

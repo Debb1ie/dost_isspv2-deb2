@@ -18,6 +18,7 @@ use App\Models\EquipmentDistributionModel;
 use App\Models\VisionMissionStatement;
 use App\Models\HumanResourceModel;
 
+use Carbon\Carbon;
 class ResourceRequirementsController extends Controller
 {
     public function index()
@@ -92,25 +93,81 @@ class ResourceRequirementsController extends Controller
             }
         }
 
-        //check if existiing
-        if($request->start_year > 0){
+        if($request->ssp_id > 0){  
+            //check if exsit in tblissp_diagrams
+            if($request->start_year > 0){
+                $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
+                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
 
-        }else{
-            $exist = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->first();
+                if($ssp_id){
+                    //update
+                    ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+                    ->update([
+                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                    ]);
+                }else{
+                    $newRecord = HumanResourceModel::create([
+                        'ssp_agn_id' => auth()->user()->usr_agn_id,
+                        'ssp_date' => $request->start_year,
+                    ]);
+        
+                    $sspID = $newRecord->ssp_id;
+        
+                    ResourceOrganizationalStructure::create([
+                        'ssp_id' => $sspID,
+                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                    ]);
+                }
 
-            if($exist){
-                
+
+                $ssp_id = optional(ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)->first())->ssp_id;
             }else{
                 
-            }
-        }
+                $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
+                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. date('Y') . '%')->first())->ssp_id;
 
-        ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
-            ->update([
-                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                'ssp_ict_orgplcmnt' => $data['proposed_ict_org_struct_upload'],
+                if($ssp_id){
+                    //update
+                    ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+                    ->update([
+                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                    ]);
+                }else{
+                    $newRecord = HumanResourceModel::create([
+                        'ssp_agn_id' => auth()->user()->usr_agn_id,
+                        'ssp_date' => now(),
+                    ]);
+        
+                    $sspID = $newRecord->ssp_id;
+        
+                    ResourceOrganizationalStructure::create([
+                        'ssp_id' => $sspID,
+                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                    ]);
+                }
+            }
+
+        }else{
+            
+            $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
+
+            $newRecord = HumanResourceModel::create([
+                'ssp_agn_id' => auth()->user()->usr_agn_id,
+                'ssp_date' => $year,
             ]);
 
+            $sspID = $newRecord->ssp_id;
+
+            ResourceOrganizationalStructure::create([
+                'ssp_id' => $sspID,
+                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            ]);
+        }
     }
 
     public function getResourceICTStruct()
@@ -382,12 +439,16 @@ class ResourceRequirementsController extends Controller
         }
         
         $get_strat = DB::table('tblissps AS isp')
-        ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt')
-        ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+        ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+        ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
         ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
 
         if($startCY > 0 && $endCY > 0){
+            //check if data exist for the selected year range
             $get_strat = $get_strat->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
+        }else{
+            //check if data exist for the current year
+            $get_strat = $get_strat->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%' . date('Y') . '%');
         }
 
         $get_strat = $get_strat->get();

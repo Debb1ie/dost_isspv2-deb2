@@ -763,7 +763,7 @@ export default {
             editMode: false,
 
             //uploaded files
-            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
+            ssp_id: 0,
             file_existing_ictos: null,
             existing_ict_org_struct_upload: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : '',
             file_proposed_ictos: null,
@@ -1312,14 +1312,21 @@ export default {
                     }
 
                     let diagrams = res.data['diagrams'];
-
-                    diagrams.forEach((row) => {
-                        this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
-                        this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
-
-                        this.file_proposed_ictos = row.ssp_ict_orgchart;
-                        this.file_placement_ictos = row.ssp_ict_orgplcmnt;
-                    });
+                    if(diagrams.length > 0){
+                        diagrams.forEach((row) => {
+                            this.ssp_id  = row.sspID;
+                            this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
+                            this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                            this.file_proposed_ictos = row.ssp_ict_orgchart;
+                            this.file_placement_ictos = row.ssp_ict_orgplcmnt;
+                        });
+                    }else{
+                        this.ssp_id = 0;
+                        this.proposed_ict_org_struct_upload = null;
+                        this.placement_ict_org_struct_upload = null;
+                        this.file_proposed_ictos = null;
+                        this.file_placement_ictos = null;
+                    }
 
                     axios
                         .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
@@ -1551,8 +1558,6 @@ export default {
                 formData.append('existing_ict_org_struct_upload', this.file_existing_ictos === undefined || this.file_existing_ictos === null || this.file_existing_ictos === '' ? '' : this.file_existing_ictos);
                 formData.append('proposed_ict_org_struct_upload', this.file_proposed_ictos === undefined || this.file_proposed_ictos === null || this.file_proposed_ictos === '' ? '' : this.file_proposed_ictos);
                 formData.append('placement_ict_org_struct_upload', this.file_placement_ictos === undefined || this.file_placement_ictos === null || this.file_placement_ictos === '' ? '' : this.file_placement_ictos);
-
-                let start,end;
 
                 if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                     formData.append('start_year', this.startYear);
