@@ -109,7 +109,7 @@
                                         <b>Last Update </b>
                                     </td>
                                     <td>
-                                    <button v-if = "this.$page.props.check_status.sts_stage === 5" class="sel-rmrk" @click = "reviseAll">
+                                    <button v-if = "checkSts() === true" class="sel-rmrk" @click = "reviseAll">
                                         <b>Revise All</b>
                                     </button>
                                     </td>
@@ -239,6 +239,8 @@ export default {
             id: 0,
             status: 0,
             checked: {},
+            sortBy: '', 
+            sortDir: 'asc',
         };
     },
     computed: {
@@ -404,10 +406,10 @@ export default {
                 await Promise.all(promises);
                 Swal.fire({
                     icon: 'success',
-                    title: "ISSP record's status updated successfully.",
+                    title: "Successfully set as For Revision.",
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
-                    window.location.reload();
+                    this.fetchAgencyProfiles(this.startYear, this.endYear);
                 });
             } catch (error) {
                 Swal.fire({
@@ -435,6 +437,33 @@ export default {
                 this.checked[agency.agn_id] = true;
             })
         },
+        checkSts(){
+            let submitted = false;
+            this.agencies.forEach(agency => {
+                if(agency.sts_stage === '5'){
+                    submitted = true;
+                    return submitted;
+                }
+            })
+            return submitted;
+        },
+        sortColumn(column) {
+            // Toggle sorting direction if sorting the same column
+
+            this.sortBy = column;
+            if (this.sortBy === column) {
+                this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                // Reset sorting direction when sorting a new column
+                this.sortDir = 'asc';
+            }
+
+            this.agencies.sort((a, b) => {
+                const aValue = a[column] || '';
+                const bValue = b[column] || '';
+                return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+            });
+        }
     },
     watch: {
         startYear: 'checkYears',
