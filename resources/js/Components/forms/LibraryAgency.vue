@@ -121,7 +121,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @keyup.enter="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -138,13 +138,12 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
+            <!-- <table class="w-full table-auto border border-collapse mr-6 mb-6">
                 <thead class="border bg-container">
                     <tr class="border mx-5 text-left">
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
                                 <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('agn_code')">
-                                    <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
@@ -154,7 +153,6 @@
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
                                 <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('agn_name')">
-                                    <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
@@ -187,7 +185,9 @@
                         </td>
                     </tr>
                 </tbody>
-            </table>
+            </table> -->
+            <table-infinite :key = "keyTable"
+            :search-query="searchQuery" :api-route="apiRoute" :columns="columns" :sortableColumns="sortableColumns" :tableRowID="tableRowID"></table-infinite>
         </div>
     </div>
 </template>
@@ -199,6 +199,7 @@ import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
+import TableInfinite from '../TableInfinite.vue';
 export default {
     components: {
         InputLabel,
@@ -207,6 +208,7 @@ export default {
         TextAreaInput,
         TextInput,
         Modal,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -232,6 +234,16 @@ export default {
             sortBy: '', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-agencies-library',
+            columns: {
+                'AGENCY CODE': 'agn_code',
+                'AGENCY / INSTITUTION': 'agn_name',
+                'AGENCY HEAD': ['agn_head_fname', 'agn_head_mi', 'agn_head_lname', 'agn_head_sfx'],
+                'OFFICIAL WEBSITE LINK': 'agn_website',
+            },
+            sortableColumns: ['AGENCY CODE', 'AGENCY / INSTITUTION'],
+            tableRowID: 'agn_id',
         };
     },
 
@@ -297,7 +309,8 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable += 1;
+            // this.filteredData;
         },
         clearError(field) {
             // Check if the field is not empty

@@ -17,10 +17,26 @@ use Illuminate\Support\Str;
 class AgencyController extends Controller
 {
     //Get List of Agencies / Institutions
-    public function getAgency()
+    public function getAgency(Request $request)
     {
-        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->get();
-        return $query;
+        $searchString = $request->input('searchString', '');
+        $orderByColumn = $request->input('orderByColumn', 'agn_code');
+        $orderDirection = $request->input('orderDirection', 'ASC');
+        $query = AgencyProfileModel::query();
+        if (!empty($searchString)) {
+            $query->where(function($q) use ($searchString) {
+                $q->where('agn_code', 'LIKE', "%{$searchString}%")
+                ->orWhere('agn_name', 'LIKE', "%{$searchString}%")
+                ->orWhere('agn_head_fname', 'LIKE', "%{$searchString}%")
+                ->orWhere('agn_head_lname', 'LIKE', "%{$searchString}%")
+                ->orWhere('agn_head_mi', 'LIKE', "%{$searchString}%")
+                ->orWhere('agn_head_sfx', 'LIKE', "%{$searchString}%")
+                ->orWhere('agn_website', 'LIKE', "%{$searchString}%");
+            });
+        }
+        $query->orderBy($orderByColumn, $orderDirection);
+
+        return $query->get();
     }
 
     //Save Agency / Institution record
