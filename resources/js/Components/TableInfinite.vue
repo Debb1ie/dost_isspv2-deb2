@@ -1,4 +1,4 @@
-<!-- HOW TO USE -->
+<!-- HOW TO USE only works on library(use mixin for the other/too complicated tables) -->
 
 <!-- CALLING THE COMPONENT - make sure to import the component
  <table-infinite :key = "keyTable" @row-clicked="edit_data" :defaultSort="sortBy"
