@@ -282,7 +282,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
                             <div class="flex justify-left gap-2">
-                                <v-select multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
+                                <v-select v-bind="$attrs" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
@@ -1003,6 +1003,26 @@ export default {
             } else {
                 this.errors_prop.is_db_required  = [''];
             }
+        },
+        validateDelete(event){
+            // const deselectedOption = event.detail.data;
+
+            Swal.fire({
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // If confirmed, prevent default deselect action
+                    this.deselect(event);
+                }
+            }); 
         },
         // handleDeselectClick(event) {
         //     // Prevent default action of the button

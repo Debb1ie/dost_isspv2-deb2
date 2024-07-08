@@ -19,7 +19,7 @@ class AgencyController extends Controller
     //Get List of Agencies / Institutions
     public function getAgency()
     {
-        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->get();
+        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->where('agn_code', '!=', 'DOST-CO')->get();
         return $query;
     }
 
@@ -83,7 +83,7 @@ class AgencyController extends Controller
                 }else{
                     $action = "Added New Agency/Institution Entry: " . $data['agn_name'];
                     AgencyProfileModel::create([
-                        'agn_code' => strtoupper($data['agn_code']),
+                        'agn_code1' => strtoupper($data['agn_code']),
                         'agn_name' => $data['agn_name'],
                         'agn_head_fname' => $data['agn_head_fname'],
                         'agn_head_mi' => $middle_initial,
@@ -129,16 +129,16 @@ class AgencyController extends Controller
     public function deleteAgency($id){
         try{
             //Update user's assigned agency ID
-            User::where('usr_agn_id', $id)->update(['usr_agn_id' => null, 'usr_ofc_id' => null]);
+            User::where('usr_agn_id', $id)->update(['usr_agn_id' => null, 'usr_ofc_id' => null, 'usr_active' => 0]);
 
             //Delete related SSP ID record
-            HumanResourceModel::where('ssp_agn_id', $id)->delete();
+            //HumanResourceModel::where('ssp_agn_id', $id)->delete();
 
             //Delete ISSP status related records
-            ISPStatusModel::where('sts_agn_id', $id)->delete();
+            //ISPStatusModel::where('sts_agn_id', $id)->delete();
 
             //Delete Agency record
-            AgencyProfileModel::where('agn_id', $id)->delete();
+            AgencyProfileModel::where('agn_id', $id)->update(['agn_isActive' => 0]);
     
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {

@@ -38,6 +38,9 @@ class UserAccountController extends Controller
             ->where('usr.usr_level', 3)
             ->OrWhere('usr.usr_level', 4);
         }
+        if(auth()->user()->usr_level === 1){
+             $query->where('usr.usr_level', '>', 1);
+        }
         return $query->get();
     }
 
@@ -214,7 +217,7 @@ class UserAccountController extends Controller
                 );
             }
 
-            User::where('usr_id', $id)->update(['usr_active' => 0]);
+            User::where('usr_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {
