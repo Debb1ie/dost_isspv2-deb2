@@ -351,7 +351,7 @@
                             <p class="note-lbl mt-2">
                                 List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad
                             </p>
-                                <v-select :selectable="isDisabled" single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
+                                <v-select :disabled="isDisabled" single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>
                                 <p v-if="errors_mod.major_final_output" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_output[0] }}</p>
                         </div>
@@ -1208,7 +1208,7 @@ export default {
         edit_strat_con: function (mfo_id, mfo_desc, ops_id, ops_desc) {
             this.mfo_id = mfo_id;
             this.ops_id = ops_id;
-            //this.major_final_output = mfo_desc;
+            this.major_final_output = mfo_desc;
             this.critical_mngt = ops_desc;
             this.editMode = true;
             
