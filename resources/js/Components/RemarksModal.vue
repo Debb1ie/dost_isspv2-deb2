@@ -24,9 +24,9 @@
                 <div class="mt-6 mx-5">
                     <input type="hidden"/>
                     <span class="flex flex-row label-text">Remarks</span>
-                    <TextInput id="remarks" type="text"
+                    <textarea id="remarks" type="text"
                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                        v-model = "remarks" required @input="clearError" @keyup.enter ="validateAndConfirm"/>
+                        v-model = "remarks" required @input="clearError" @keyup.enter ="validateAndConfirm"></textarea>
                     <p v-if="errors.remarks" class="text-red-500 text-sm text-error">{{ errors.remarks }}</p>
                 </div>
                 <div class="border-b border-gray-400 mt-8"></div>
@@ -49,7 +49,6 @@ import Modal from './Modal.vue';
 import { ref } from 'vue';
 import PrimaryButton from "./PrimaryButton.vue";
 import SecondaryButton from "./SecondaryButton.vue";
-import TextInput from "./TextInput.vue";
 import InputLabel from './InputLabel.vue';
 
 const emit = defineEmits(['close', 'confirm']);
@@ -72,7 +71,6 @@ defineProps({
     InputLabel,
     PrimaryButton,
     SecondaryButton,
-    TextInput,
     Modal,
 });
 
