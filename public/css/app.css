@@ -1469,9 +1469,6 @@ select {
 .mt-9 {
   margin-top: 2.25rem;
 }
-.mt-40 {
-  margin-top: 10rem;
-}
 .block {
   display: block;
 }
@@ -2324,9 +2321,6 @@ select {
 }
 .pt-8 {
   padding-top: 2rem;
-}
-.pt-20 {
-  padding-top: 5rem;
 }
 .text-left {
   text-align: left;

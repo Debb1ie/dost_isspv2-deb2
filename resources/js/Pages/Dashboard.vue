@@ -108,9 +108,11 @@
                                     <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
                                         <b>Last Update </b>
                                     </td>
-                                    <button v-if = "this.$page.props.check_status.sts_stage === 5" rowspan="2" scope="col" class="mx-6 pl-5 sel-rmrk" @click = "reviseAll">
+                                    <td>
+                                    <button v-if = "this.$page.props.check_status.sts_stage === 5" class="sel-rmrk" @click = "reviseAll">
                                         <b>Revise All</b>
                                     </button>
+                                    </td>
                                 </tr>
                             </thead>
                             <tbody class="text-gray-300 bg-sidebar">
@@ -122,18 +124,19 @@
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.sts_stage_desc }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
-                                    <label v-if = "agency.sts_stage === '5'">
-                                        <input
-                                            v-bind="$attrs"
-                                            class="input"
-                                            type="checkbox"
-                                            :value = "agency.agn_id"
-                                            v-model="checked[agency.agn_id]"
-                                            @change="toggleSwitch(agency.sts_agn_id)"
-                                        />
-                                        <span class="switch-admin " data-tooltip ="For Revision" title = "For revision"></span>
-                                    </label>
-                                    <label v-else></label>
+                                    <td class="pt-2 px-5 text-left align-middle">
+                                        <label v-if = "agency.sts_stage === '5'">
+                                            <input
+                                                class="input"
+                                                type="checkbox"
+                                                :value = "agency.agn_id"
+                                                v-model="checked[agency.agn_id]"
+                                                @change="toggleSwitch(agency.sts_agn_id)"
+                                            />
+                                            <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
+                                        </label>
+                                        <label v-else></label>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -236,7 +239,6 @@ export default {
             id: 0,
             status: 0,
             checked: {},
-            isAll: 0
         };
     },
     computed: {
@@ -375,76 +377,63 @@ export default {
             this.endCY = globalState.globalEndCY;
         },
         async updateRecordFromAdmin(status, id, remarks) {
-                try {
-                await axios.post('/update-status-admin/' + status + '/' + id + '/' + remarks, {
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRF-TOKEN": this.getCSRFToken(),
-                    },
-                })
-                    // Handle success
-                    Swal.fire({
-                        icon: 'success',
-                        title: "ISSP record's status updated successfully.",
-                        confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        window.location.reload();
-                    });
+            try {
+            await axios.post('/update-status-admin/' + status + '/' + id + '/' + remarks, {
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                },
+            })
+                // Handle success
             } catch (error) {
-                // Handle network errors or other unexpected errors
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'There was a problem with the form submission.',
-                });
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
         closeModal() {
             this.isRemarks = false;
-                Object.keys(this.checked).forEach(key => {
-                this.checked[key] = false;
-            });
+            this.checked = {};
         },
-        submitRemarks(updatedRemarks) {
+        async submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
             console.log(updatedRemarks);
-            this.updateRecordFromAdmin('3', this.id, this.remarks);
+            
+            const promises = Object.keys(this.checked).map(check => {
+                return this.updateRecordFromAdmin('3', check, this.remarks);
+            })
+            try {
+                await Promise.all(promises);
+                Swal.fire({
+                    icon: 'success',
+                    title: "ISSP record's status updated successfully.",
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    window.location.reload();
+                });
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                });
+            }
             this.isRemarks = false;
         },
-        openModal(id) {
-            this.id = id;
+        openModal() {
             this.isRemarks = true;
         },
         toggleSwitch(agn_id) {
             this.checked[agn_id] = true;
 
             if (this.checked[agn_id]) {
-                this.openModal(agn_id);
+                this.openModal();
             }
         },
         async reviseAll() {
-            const agenciesToRevise = this.agencies.filter(agency => agency.sts_stage === '5');
-            
-            try {
-                for (const agency of agenciesToRevise) {
-                await this.updateRecordFromAdmin('5', agency.agn_id, this.remarks);
-                }
-                Swal.fire({
-                icon: 'success',
-                title: 'All agencies with status 5 have been revised successfully.',
-                confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                window.location.reload();
-                });
-            }catch (error) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'There was a problem revising agencies.',
-                    });
-                    console.error('Error revising agencies:', error);
-            }
+            const submittedAgencies = this.agencies.filter(agency => agency.sts_stage === '5');
+            this.openModal();
+            submittedAgencies.forEach(agency => {
+                this.checked[agency.agn_id] = true;
+            })
         },
     },
     watch: {
