@@ -20641,6 +20641,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     this.fetchData();
   },
   methods: {
+    rowClicked: function rowClicked(index) {
+      // Emit an event named 'row-clicked' and pass the row data as payload
+      this.$emit('row-clicked', this.data[index]);
+    },
     fetchData: function fetchData() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -22029,9 +22033,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     //Edit agency record
-    edit_data: function edit_data(index) {
+    edit_data: function edit_data(rowData) {
       this.editMode = true;
-      var record = this.tableData[index];
+      var record = rowData;
       this.frmModal = {
         agn_id: record.agn_id,
         agn_code: record.agn_code,
@@ -34934,11 +34938,12 @@ var _hoisted_8 = ["onClick"];
 var _hoisted_9 = {
   "class": "text-left"
 };
-var _hoisted_10 = {
+var _hoisted_10 = ["onClick"];
+var _hoisted_11 = {
   key: 0,
   "class": "loading-container"
 };
-var _hoisted_11 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+var _hoisted_12 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
   "class": "fas fa-spinner fa-spin"
 }, null, -1 /* HOISTED */);
 function render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -34960,17 +34965,20 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $options.sortColumn(value, 'DESC');
       }
     }, "▼", 8 /* PROPS */, _hoisted_8)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(key), 1 /* TEXT */)])]);
-  }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.data, function (row) {
+  }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.data, function (row, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
       key: row[$props.tableRowID],
+      onClick: function onClick($event) {
+        return $options.rowClicked(index);
+      },
       "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
     }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($props.columns, function (value, key) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
         key: key,
         "class": "border px-4 py-2"
       }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.getCellValue(row, value)), 1 /* TEXT */);
-    }), 128 /* KEYED_FRAGMENT */))]);
-  }), 128 /* KEYED_FRAGMENT */))])])], 512 /* NEED_PATCH */), $data.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_10, [_hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome spinner ")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
+    }), 128 /* KEYED_FRAGMENT */))], 8 /* PROPS */, _hoisted_10);
+  }), 128 /* KEYED_FRAGMENT */))])])], 512 /* NEED_PATCH */), $data.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_11, [_hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome spinner ")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
 }
 
 /***/ }),
@@ -37262,14 +37270,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus",
     "class": "text-xl"
-  }), _hoisted_55])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <table class=\"w-full table-auto border border-collapse mr-6 mb-6\">\n                <thead class=\"border bg-container\">\n                    <tr class=\"border mx-5 text-left\">\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            <div class=\"flex items-center\">\n                                <div class=\"flex flex-col gap-0 mr-1\" style=\"cursor:default\" @click=\"sortColumn('agn_code')\">\n                                    <span style=\"margin-bottom: -8px;\" class=\"hover:text-gray-500\">▲</span>\n                                    <span class=\"hover:text-gray-500\">▼</span>\n                                </div>\n                                <div class=\"text-left\">AGENCY CODE</div>\n                            </div>\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            <div class=\"flex items-center\">\n                                <div class=\"flex flex-col gap-0 mr-1\" style=\"cursor:default\" @click=\"sortColumn('agn_name')\">\n                                    <span style=\"margin-bottom: -8px;\" class=\"hover:text-gray-500\">▲</span>\n                                    <span class=\"hover:text-gray-500\">▼</span>\n                                </div>\n                                <div class=\"text-left\">AGENCY / INSTITUTION</div>\n                            </div>\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            AGENCY HEAD\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            OFFICIAL WEBSITE LINK\n                        </td>\n                    </tr>\n                </thead>\n                <tbody>\n                    <tr v-for=\"(row,index) in filteredData\" :key=\"row.agn_id\"\n                        class=\"border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm\"\n                        @click=\"edit_data(index)\">\n                        <td class=\"border px-4 py-2\">\n                             {{ row.agn_code }}\n                        </td>\n                        <td class=\"border px-4 py-2 truncate-text\">\n                            {{ row.agn_name }}\n                        </td>\n                        <td class=\"border px-4 py-2\">\n                            {{ row.agn_head_fname }} {{ row.agn_head_mi }} {{ row.agn_head_lname }} {{ row.agn_head_sfx }}\n                        </td>\n                        <td class=\"border px-4 py-2\">\n                            {{ row.agn_website }}\n                        </td>\n                    </tr>\n                </tbody>\n            </table> "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_table_infinite, {
+  }), _hoisted_55])])])]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_table_infinite, {
     key: $data.keyTable,
+    onRowClicked: $options.edit_data,
     "search-query": $data.searchQuery,
     "api-route": $data.apiRoute,
     columns: $data.columns,
     sortableColumns: $data.sortableColumns,
     tableRowID: $data.tableRowID
-  }, null, 8 /* PROPS */, ["search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
+  }, null, 8 /* PROPS */, ["onRowClicked", "search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
 }
 
 /***/ }),

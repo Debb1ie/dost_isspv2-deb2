@@ -16,9 +16,9 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="row in data" :key="row[tableRowID]"
+                <tr v-for="(row, index) in data" :key="row[tableRowID]" @click="rowClicked(index)"
                 class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm">
-                    <td v-for="(value, key) in columns" :key="key"
+                    <td v-for="(value, key) in columns" :key="key" 
                     class="border px-4 py-2">{{ getCellValue(row, value) }}</td>
                 </tr>
             </tbody>
@@ -68,6 +68,10 @@ export default {
         this.fetchData();
     },
     methods: {
+        rowClicked(index) {
+            // Emit an event named 'row-clicked' and pass the row data as payload
+            this.$emit('row-clicked', this.data[index]);
+        },
         async fetchData() {
             // Only fetch data if there's more data to fetch
             if (!this.hasMoreData || this.loading) return;
