@@ -580,18 +580,19 @@
   
   /* Tooltip text */
   [data-tooltip]::after {
-  content: attr(title);
+  content: attr(data-tooltip);
   position: absolute;
-  top: -2px; /* Adjust as needed */
-  left: 50%;
+  top: -25px; /* Adjust as needed */
+  left: -55%;
   transform: translateX(-50%);
   background-color: #000;
   color: #fff;
-  padding: 5px 10px;
+  padding: 3px 6px;
   border-radius: 5px;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: transform 0.375s ease-in-out;
+  font-size: small;
   }
   
   /* Show tooltip on hover */
@@ -715,8 +716,81 @@
   width: 30%;
 }
 
+.sel-rmrk {
+  border-radius: 10px;
+  margin-left: 1rem;
+  background-color: #D9D9D9;
+  color: #026F97;
+  font-weight: 700;
+  text-align: center;
+  width: 80%;
+  display: block;
+  margin: 0 auto;
+  padding: 3px 0;
+}
 
-
+.switch-admin {
+  --switch-admin-container-width: 55px;
+  --switch-admin-size: calc(var(--switch-admin-container-width) / 2);
+  --light-gray: #e2e8f0;
+  --gray: #cbd5e0;
+  --dark-gray: #a0aec0;
+  --teal: #4fd1c5;
+  --dark-teal: #319795;
+  --gradient-bg: linear-gradient(to right, #278FA6, #F4BCBB); 
+  /* Vertically center the inner circle */
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: var(--switch-admin-size);
+  width: var(--switch-admin-container-width);
+  /* Make the container element rounded */
+  border-radius: var(--switch-admin-size);
+  background-color: var(--light-gray);
+  /* In case the label gets really long, the toggle shouldn't shrink. */
+  transition: background-color 0.25s ease-in-out;
+  border-style: solid;
+  border-width: 1px;
+  border-color: #026F97;
+  justify-content: center;
+  }
+  .switch-admin::before {
+  content: "";
+  position: absolute;
+  /* Move a little bit the inner circle to the right */
+  left: 1px;
+  height: calc(var(--switch-admin-size) - 4px);
+  width: calc(var(--switch-admin-size) - 4px);
+  /* Make the inner circle fully rounded */
+  border-radius: 9999px;
+  background-color: gray;
+  border: 2px solid var(--dark-gray);
+  transition: transform 0.375s ease-in-out;
+  }
+  .input:checked + .switch-admin {
+  background: linear-gradient(to right, #278FA6, #F4BCBB); 
+  
+  }
+  .input:checked + .switch-admin::before {
+  border-color: var(--teal);
+  /* Move the inner circle to the right */
+  transform: translateX(
+    calc(var(--switch-admin-container-width) - var(--switch-admin-size))
+  );
+  }
+  .input:focus + .switch-admin::before {
+  border-color: var(--gray);
+  }
+  .input:focus:checked + .switch-admin::before {
+  border-color: var(--dark-teal);
+  }
+  .input:disabled + .switch-admin {
+  background-color: var(--gray);
+  }
+  .input:disabled + .switch-admin::before {
+  background-color: var(--dark-gray);
+  border-color: var(--dark-gray);
+  }
 
 
 

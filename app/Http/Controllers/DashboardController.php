@@ -19,6 +19,7 @@ use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -43,6 +44,35 @@ class DashboardController extends Controller
             ]
         );
 
+        //Save Logs
+        $log->save_logs('Updated ISSP record Status to: ' . $status);
+
+        return response()->json(['status' => 'success', 'data' => null]);
+    }
+
+    public function updateStatusFromAdmin($status, $id, $remarks, UserLogsController $log){
+        //Save or update status of submission
+        if ($remarks == 'null'){
+            ISPStatusModel::create(
+                [
+                    'sts_agn_id' => $id,
+                    'sts_time' => date('Y-m-d H:i:s'),
+                    'sts_stage' =>  $status,
+                    'sts_remarks' => ''
+                ]
+            );
+        }
+        else{
+            ISPStatusModel::create(
+                [
+                    'sts_agn_id' => $id,
+                    'sts_time' => date('Y-m-d H:i:s'),
+                    'sts_stage' =>  $status,
+                    'sts_remarks' => $remarks
+                ]
+            );
+        }
+        
         //Save Logs
         $log->save_logs('Updated ISSP record Status to: ' . $status);
 
@@ -232,10 +262,73 @@ class DashboardController extends Controller
 
     public function getAgencyProfiles($start, $end)
     {
-        if(auth()->user()->usr_level == 1){
-            $agencies = AgencyProfileModel::all();
-            return response()->json($agencies);
-        }else{
+        if (auth()->user()->usr_level == 1) {
+            $latest_time = DB::table('tblissp_status AS status_time')
+                ->select('status_time.sts_agn_id', DB::raw('MAX(status_time.sts_time) AS latest_sts_time'))
+                ->groupBy('status_time.sts_agn_id');
+
+            $result = DB::table('tbldost_agencies AS agencies')
+                ->leftJoinSub($latest_time, 'latest_status', function ($join) {
+                    $join->on('agencies.agn_id', '=', 'latest_status.sts_agn_id');
+                })
+                ->leftJoin('tblissp_status AS status', function ($join) {
+                    $join->on('status.sts_agn_id', '=', 'agencies.agn_id')
+                        ->on('status.sts_time', '=', 'latest_status.latest_sts_time');
+                })
+                ->select(
+                    'agencies.agn_id',
+                    'agencies.agn_code',
+                    'agencies.agn_name',
+                    'agencies.agn_cntct_email',
+                    'agencies.agn_cntct_num',
+                    'agencies.agn_cntct_fname',
+                    'agencies.agn_cntct_mi',
+                    'agencies.agn_cntct_lname',
+                    'latest_status.latest_sts_time AS latest_sts_time',
+                    'status.sts_agn_id',
+                    DB::raw("DATE_FORMAT(latest_status.latest_sts_time, '%M %d, %Y') AS formatted_date"),
+                    DB::raw("CASE
+                        WHEN status.sts_stage = 1 THEN 'In Preparation'
+                        WHEN status.sts_stage = 2 THEN 'For Review/Approval'
+                        WHEN status.sts_stage = 3 THEN 'For Revision'
+                        WHEN status.sts_stage = 4 THEN 'Approved'
+                        WHEN status.sts_stage = 5 THEN 'Submitted'
+                        WHEN status.sts_stage = 6 THEN 'Reviewed'
+                        WHEN status.sts_stage = 7 THEN 'Submitted to DICT'
+                        WHEN status.sts_stage = 8 THEN 'Completed'
+                        ELSE 'No Activity'
+                        END AS sts_stage_desc"
+                ),
+                    DB::raw("CASE
+                        WHEN status.sts_stage = 1 THEN '1'
+                        WHEN status.sts_stage = 2 THEN '2'
+                        WHEN status.sts_stage = 3 THEN '3'
+                        WHEN status.sts_stage = 4 THEN '4'
+                        WHEN status.sts_stage = 5 THEN '5'
+                        WHEN status.sts_stage = 6 THEN '6'
+                        WHEN status.sts_stage = 7 THEN '7'
+                        WHEN status.sts_stage = 8 THEN '8'
+                        ELSE 'No Activity'
+                        END AS sts_stage"
+                    )
+                )
+                ->groupBy(
+                    'agencies.agn_id',
+                    'agencies.agn_code',
+                    'agencies.agn_name',
+                    'agencies.agn_cntct_email',
+                    'agencies.agn_cntct_num',
+                    'agencies.agn_cntct_fname',
+                    'agencies.agn_cntct_mi',
+                    'agencies.agn_cntct_lname',
+                    'latest_status.latest_sts_time',
+                    'status.sts_stage',
+                    'status.sts_agn_id'
+                )
+                ->get();
+
+            return response()->json($result);
+        } else {
             $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
             return response()->json($offices);
         }
