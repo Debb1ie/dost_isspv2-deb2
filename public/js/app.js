@@ -20623,13 +20623,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       type: String,
       "default": 'id'
     },
-    searchQuery: String
+    searchQuery: String,
+    defaultSort: {
+      type: String,
+      "default": 'id'
+    }
   },
+  emits: ['row-clicked'],
   data: function data() {
     return {
       data: [],
       search: this.searchQuery || '',
-      sortBy: this.sortableColumns.length > 0 ? this.columns[this.sortableColumns[0]] : 'id',
+      sortBy: this.defaultSort,
       sortDirection: 'ASC',
       page: 1,
       loading: false,
@@ -20703,24 +20708,35 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
     },
     getCellValue: function getCellValue(row, value) {
+      // if you want to add break lines per array (use the call back function method, and return an array)
       if (Array.isArray(value)) {
-        return value.map(function (key) {
+        var returnValue = value.map(function (key) {
           return row[key];
         }).join(' ');
+        return [returnValue];
       }
-      return row[value];
+      if (typeof value === 'function') {
+        // Execute the function and return its result directly
+        return value(row);
+      }
+
+      // Return a single value wrapped in an array for consistency
+      return [row[value]];
     },
     sortColumn: function sortColumn(column, order) {
       var currentColumn = this.sortBy;
       var curretnDirection = this.sortDirection;
+      console.log(this.apiRoute);
       if (column === currentColumn && order === curretnDirection) {
         return;
       }
+      // just refresh the variables
       this.sortBy = column;
       this.sortDirection = order;
       this.page = 1;
       this.data = [];
-      this.fetchData();
+      this.loading = false;
+      this.hasMoreData = true, this.fetchData();
     }
   },
   beforeDestroy: function beforeDestroy() {
@@ -21903,7 +21919,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       editMode: false,
       isOpen: false,
       tableData: [],
-      sortBy: '',
+      sortBy: 'agn_id',
       sortDir: 'asc',
       searchQuery: "",
       keyTable: 0,
@@ -22085,7 +22101,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table ict projects
-                  _this3.getAgencyList();
+                  _this3.filterTable();
                   _this3.closeModal();
                 });
               }
@@ -22143,7 +22159,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Agency / Institution deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this4.getAgencyList();
+                  _this4.filterTable();
                   _this4.closeModal();
                 });
               })["catch"](function (error) {
@@ -22190,10 +22206,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../TextInput.vue */ "./resources/js/Components/TextInput.vue");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony import */ var _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../TableInfinite.vue */ "./resources/js/Components/TableInfinite.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+
 
 
 
@@ -22208,7 +22226,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     SecondaryButton: _SecondaryButton_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
-    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
+    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
+    TableInfinite: _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_7__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -22223,9 +22242,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       editMode: false,
       isOpen: false,
       tableData: [],
-      sortBy: '',
+      sortBy: 'fnd_id',
       sortDir: 'asc',
-      searchQuery: ""
+      searchQuery: "",
+      keyTable: 0,
+      apiRoute: '/get-funding',
+      columns: {
+        'FUNDING SOURCE CODE': 'fnd_code',
+        'FUNDING SOURCE': 'fnd_name'
+      },
+      sortableColumns: ['FUNDING SOURCE CODE', 'FUNDING SOURCE'],
+      tableRowID: 'fnd_id'
     };
   },
   computed: {
@@ -22280,7 +22307,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
     },
     filterTable: function filterTable() {
-      this.filteredData;
+      this.keyTable++;
     },
     clearError: function clearError(field) {
       // Check if the field is not empty
@@ -22311,9 +22338,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     //Edit funding source record
-    edit_data: function edit_data(index) {
+    edit_data: function edit_data(rowData) {
       this.editMode = true;
-      var record = this.tableData[index];
+      var record = rowData;
       this.frmModal = {
         fnd_id: record.fnd_id,
         fnd_code: record.fnd_code,
@@ -22357,7 +22384,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table ict projects
-                  _this3.getFundingSources();
+                  _this3.filterTable();
                   _this3.closeModal();
                 });
               }
@@ -22415,7 +22442,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Funding Source deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this4.getFundingSources();
+                  _this4.filterTable();
                   _this4.closeModal();
                 });
               })["catch"](function (error) {
@@ -22462,10 +22489,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../TextInput.vue */ "./resources/js/Components/TextInput.vue");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony import */ var _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../TableInfinite.vue */ "./resources/js/Components/TableInfinite.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+
 
 
 
@@ -22479,7 +22508,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     PrimaryButton: _PrimaryButton_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
     SecondaryButton: _SecondaryButton_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
-    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
+    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
+    TableInfinite: _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_7__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -22493,9 +22523,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       editMode: false,
       isOpen: false,
       tableData: [],
-      sortBy: '',
+      sortBy: 'cat_id',
       sortDir: 'asc',
-      searchQuery: ""
+      searchQuery: "",
+      keyTable: 0,
+      apiRoute: '/get-category',
+      columns: {
+        'ICT ITEM CATEGORY': 'cat_name'
+      },
+      sortableColumns: ['ICT ITEM CATEGORY'],
+      tableRowID: 'cat_id'
     };
   },
   computed: {
@@ -22549,7 +22586,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
     },
     filterTable: function filterTable() {
-      this.filteredData;
+      this.keyTable++;
     },
     clearError: function clearError() {
       // Check if the field is not empty
@@ -22580,9 +22617,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     //Edit Item Category record
-    edit_data: function edit_data(index) {
+    edit_data: function edit_data(rowData) {
       this.editMode = true;
-      var record = this.tableData[index];
+      var record = rowData;
       this.frmModal = {
         cat_id: record.cat_id,
         cat_name: record.cat_name
@@ -22625,7 +22662,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table Item Category
-                  _this3.getItemCategories();
+                  _this3.filterTable();
                   _this3.closeModal();
                 });
               }
@@ -22683,7 +22720,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'ICT Item Category deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this4.getItemCategories();
+                  _this4.filterTable();
                   _this4.closeModal();
                 });
               })["catch"](function (error) {
@@ -22731,21 +22768,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_6__);
 /* harmony import */ var vue_select__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! vue-select */ "./node_modules/vue-select/dist/vue-select.es.js");
+/* harmony import */ var _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../TableInfinite.vue */ "./resources/js/Components/TableInfinite.vue");
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
 function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+
 
 
 
@@ -22762,7 +22796,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"]
+    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"],
+    TableInfinite: _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_8__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -22783,10 +22818,32 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       editMode: false,
       isOpen: false,
       tableData: [],
-      sortBy: '',
+      sortBy: 'itm_id',
       sortDir: 'asc',
       searchQuery: "",
-      unitsArray: []
+      unitsArray: [],
+      keyTable: 0,
+      apiRoute: '/get-items',
+      columns: {
+        'ICT ITEM': 'itm_name',
+        'ESTIMATED COST PER UOM': function ESTIMATEDCOSTPERUOM(row) {
+          var itemCostDate = new Date(row.itm_cost_date);
+          var currentDate = new Date();
+          var years = currentDate.getFullYear() - itemCostDate.getFullYear();
+          var months = currentDate.getMonth() - itemCostDate.getMonth();
+          var age = years - (months < 0 ? 1 : 0);
+          var interest_rate = 0.2;
+          var estimatedCost = row.itm_cost * Math.pow(1 + interest_rate, age);
+          var formatter = new Intl.NumberFormat('en-PH', {
+            style: 'currency',
+            currency: 'PHP'
+          });
+          return "₱" + formatter.format(estimatedCost).substring(1) + " / " + row.itm_unit;
+        },
+        'SPECIFICATIONS': 'itm_desc'
+      },
+      sortableColumns: ['ICT ITEM'],
+      tableRowID: 'itm_id'
     };
   },
   computed: {
@@ -22844,7 +22901,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
     },
     filterTable: function filterTable() {
-      this.filteredData;
+      this.keyTable++;
     },
     clearError: function clearError(field) {
       // Check if the field is not empty
@@ -22896,41 +22953,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         this.errors.itm_unit = ['This field is required.'];
       }
     },
-    //Get ICT PRojects List
-    getItemsList: function getItemsList() {
-      var _this2 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        return _regeneratorRuntime().wrap(function _callee$(_context) {
-          while (1) switch (_context.prev = _context.next) {
-            case 0:
-              _context.next = 2;
-              return axios.get("/get-items").then(function (res) {
-                _this2.tableData = res.data.map(function (row) {
-                  var itemCostDate = new Date(row.itm_cost_date);
-                  var currentDate = new Date();
-                  var years = currentDate.getFullYear() - itemCostDate.getFullYear();
-                  var months = currentDate.getMonth() - itemCostDate.getMonth();
-                  var age = years - (months < 0 ? 1 : 0);
-                  var interest_rate = 0.2;
-                  var estimatedCost = row.itm_cost * Math.pow(1 + interest_rate, age);
-                  return _objectSpread(_objectSpread({}, row), {}, {
-                    years_since_cost: age,
-                    estimated_cost: estimatedCost
-                  });
-                });
-              })["catch"]();
-            case 2:
-            case "end":
-              return _context.stop();
-          }
-        }, _callee);
-      }))();
+    getEstimatedCost: function getEstimatedCost(row) {
+      var itemCostDate = new Date(row.itm_cost_date);
+      var currentDate = new Date();
+      var years = currentDate.getFullYear() - itemCostDate.getFullYear();
+      var months = currentDate.getMonth() - itemCostDate.getMonth();
+      var age = years - (months < 0 ? 1 : 0);
+      var interest_rate = 0.2;
+      var estimatedCost = row.itm_cost * Math.pow(1 + interest_rate, age);
+      return estimatedCost;
     },
     //Edit agency record
-    edit_data: function edit_data(index) {
+    edit_data: function edit_data(rowData) {
       this.editMode = true;
-      var record = this.tableData[index];
-      var value = record.estimated_cost;
+      var record = rowData;
+      var value = this.getEstimatedCost(record);
       var roundedValue = value.toFixed(2);
       var formattedValue = parseFloat(roundedValue).toLocaleString(undefined, {
         minimumFractionDigits: 2,
@@ -22959,41 +22996,41 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     //Save Item record
     saveItem: function saveItem() {
-      var _this3 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+      var _this2 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var msg, formData, key, response;
-        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-          while (1) switch (_context2.prev = _context2.next) {
+        return _regeneratorRuntime().wrap(function _callee$(_context) {
+          while (1) switch (_context.prev = _context.next) {
             case 0:
-              _context2.prev = 0;
-              msg = _this3.editMode === false ? 'added' : 'updated'; //alert(this.frmModal.itm_unit);
-              if (_typeof(_this3.frmModal.itm_unit) === 'object' && _this3.frmModal.itm_unit !== null) {
+              _context.prev = 0;
+              msg = _this2.editMode === false ? 'added' : 'updated'; //alert(this.frmModal.itm_unit);
+              if (_typeof(_this2.frmModal.itm_unit) === 'object' && _this2.frmModal.itm_unit !== null) {
                 // Extract the relevant property from the object (e.g., id)
-                _this3.frmModal.itm_unit = _this3.frmModal.itm_unit.itm_unit;
-              } else if (_this3.frmModal.itm_unit !== null && _this3.frmModal.itm_unit !== 'null' && _this3.frmModal.itm_unit !== 'undefined') {
-                _this3.frmModal.itm_unit = _this3.frmModal.itm_unit;
+                _this2.frmModal.itm_unit = _this2.frmModal.itm_unit.itm_unit;
+              } else if (_this2.frmModal.itm_unit !== null && _this2.frmModal.itm_unit !== 'null' && _this2.frmModal.itm_unit !== 'undefined') {
+                _this2.frmModal.itm_unit = _this2.frmModal.itm_unit;
               } else {
-                _this3.frmModal.itm_unit = '';
+                _this2.frmModal.itm_unit = '';
               }
               formData = new FormData();
-              for (key in _this3.frmModal) {
-                if (_this3.frmModal[key]) {
-                  formData.append(key, _this3.frmModal[key]);
+              for (key in _this2.frmModal) {
+                if (_this2.frmModal[key]) {
+                  formData.append(key, _this2.frmModal[key]);
                 } else {
                   formData.append(key, '');
                 }
               }
-              _context2.next = 7;
+              _context.next = 7;
               return axios.post('/store-item', formData, {
                 headers: {
-                  "X-CSRF-TOKEN": _this3.getCSRFToken()
+                  "X-CSRF-TOKEN": _this2.getCSRFToken()
                 }
               });
             case 7:
-              response = _context2.sent;
+              response = _context.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this3.errors = response.data.errors;
+                _this2.errors = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -23009,34 +23046,33 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table ict projects
-                  _this3.getItemsList();
-                  _this3.loadItems();
-                  _this3.closeModal();
+                  _this2.filterTable();
+                  _this2.closeModal();
                 });
               }
-              _context2.next = 15;
+              _context.next = 15;
               break;
             case 11:
-              _context2.prev = 11;
-              _context2.t0 = _context2["catch"](0);
+              _context.prev = 11;
+              _context.t0 = _context["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context2.t0);
+              console.error('There was a problem with the fetch operation:', _context.t0);
             case 15:
             case "end":
-              return _context2.stop();
+              return _context.stop();
           }
-        }, _callee2, null, [[0, 11]]);
+        }, _callee, null, [[0, 11]]);
       }))();
     },
     //Delete agency record
     //Delete record for ICT Project
     delRecord: function delRecord() {
-      var _this4 = this;
+      var _this3 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
         title: "Are you sure you want to delete this item?",
         icon: "warning",
@@ -23050,13 +23086,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }).then(function (result) {
         if (result.isConfirmed == true) {
           //Delete from the database if entry is from existing
-          if (_this4.frmModal.itm_id) {
+          if (_this3.frmModal.itm_id) {
             try {
-              fetch('/del-item/' + _this4.frmModal.itm_id, {
+              fetch('/del-item/' + _this3.frmModal.itm_id, {
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this4.getCSRFToken()
+                  "X-CSRF-TOKEN": _this3.getCSRFToken()
                 }
               }).then(function (response) {
                 if (!response.ok) {
@@ -23069,9 +23105,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'ICT Item deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this4.getItemsList();
-                  _this4.loadItems();
-                  _this4.closeModal();
+                  _this3.filterTable();
+                  _this3.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -23092,23 +23127,23 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     //Load items list
     loadItems: function loadItems() {
-      var _this5 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+      var _this4 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var response, itemList, uniqueUnits;
-        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
-          while (1) switch (_context3.prev = _context3.next) {
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
             case 0:
-              _context3.prev = 0;
-              _context3.next = 3;
+              _context2.prev = 0;
+              _context2.next = 3;
               return fetch("/get-itemList");
             case 3:
-              response = _context3.sent;
-              _context3.next = 6;
+              response = _context2.sent;
+              _context2.next = 6;
               return response.json();
             case 6:
-              itemList = _context3.sent;
+              itemList = _context2.sent;
               // Map item names to array of objects with label and value properties
-              _this5.itemsList = itemList.map(function (item) {
+              _this4.itemsList = itemList.map(function (item) {
                 return {
                   itm_id: item.itm_id,
                   itm_name: item.itm_name
@@ -23119,64 +23154,63 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               uniqueUnits = _toConsumableArray(new Set(itemList.map(function (item) {
                 return item.itm_unit;
               }))); // Map unique item units to an array of objects with label and value properties
-              _this5.unitsArray = uniqueUnits.map(function (unit) {
+              _this4.unitsArray = uniqueUnits.map(function (unit) {
                 return {
                   itm_unit: unit
                 };
               });
-              _context3.next = 15;
+              _context2.next = 15;
               break;
             case 12:
-              _context3.prev = 12;
-              _context3.t0 = _context3["catch"](0);
-              console.error(_context3.t0);
+              _context2.prev = 12;
+              _context2.t0 = _context2["catch"](0);
+              console.error(_context2.t0);
             case 15:
             case "end":
-              return _context3.stop();
+              return _context2.stop();
           }
-        }, _callee3, null, [[0, 12]]);
+        }, _callee2, null, [[0, 12]]);
       }))();
     },
     //Load items list
     loadCategories: function loadCategories() {
-      var _this6 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+      var _this5 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var response, catList;
-        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
-          while (1) switch (_context4.prev = _context4.next) {
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+          while (1) switch (_context3.prev = _context3.next) {
             case 0:
-              _context4.prev = 0;
-              _context4.next = 3;
+              _context3.prev = 0;
+              _context3.next = 3;
               return fetch("/get-categories");
             case 3:
-              response = _context4.sent;
-              _context4.next = 6;
+              response = _context3.sent;
+              _context3.next = 6;
               return response.json();
             case 6:
-              catList = _context4.sent;
+              catList = _context3.sent;
               // Map sysList to array of objects with label and value properties
-              _this6.itemCategories = catList.map(function (item) {
+              _this5.itemCategories = catList.map(function (item) {
                 return {
                   cat_id: item.cat_id,
                   cat_name: item.cat_name
                 };
               });
-              _context4.next = 13;
+              _context3.next = 13;
               break;
             case 10:
-              _context4.prev = 10;
-              _context4.t0 = _context4["catch"](0);
-              console.error(_context4.t0);
+              _context3.prev = 10;
+              _context3.t0 = _context3["catch"](0);
+              console.error(_context3.t0);
             case 13:
             case "end":
-              return _context4.stop();
+              return _context3.stop();
           }
-        }, _callee4, null, [[0, 10]]);
+        }, _callee3, null, [[0, 10]]);
       }))();
     }
   },
   mounted: function mounted() {
-    this.getItemsList();
     this.loadItems();
     this.loadCategories();
   }
@@ -23204,10 +23238,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_6__);
 /* harmony import */ var vue_select__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! vue-select */ "./node_modules/vue-select/dist/vue-select.es.js");
+/* harmony import */ var _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../TableInfinite.vue */ "./resources/js/Components/TableInfinite.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+
 
 
 
@@ -23224,7 +23260,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"]
+    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"],
+    TableInfinite: _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_8__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -23246,9 +23283,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       editMode: false,
       isOpen: false,
       tableData: [],
-      sortBy: '',
+      sortBy: 'ofc_id',
       sortDir: 'asc',
-      searchQuery: ""
+      searchQuery: "",
+      keyTable: 0,
+      apiRoute: '/get-offices',
+      columns: {
+        'OFFICE CODE': 'ofc_code',
+        'OFFICE': 'ofc_name',
+        'OFFICE HEAD': ['ofc_head_fname', 'ofc_head_mi', 'ofc_head_lname', 'ofc_head_sfx']
+      },
+      sortableColumns: ['OFFICE CODE', 'OFFICE'],
+      tableRowID: 'ofc_id'
     };
   },
   computed: {
@@ -23308,7 +23354,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
     },
     filterTable: function filterTable() {
-      this.filteredData;
+      this.keyTable += 1;
     },
     clearError: function clearError(field) {
       // Check if the field is not empty
@@ -23320,28 +23366,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         this.errors[field] = ['This field is required.'];
       }
     },
-    //Get Offices List
-    getOfficeList: function getOfficeList() {
-      var _this2 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        return _regeneratorRuntime().wrap(function _callee$(_context) {
-          while (1) switch (_context.prev = _context.next) {
-            case 0:
-              _context.next = 2;
-              return axios.get("/get-offices").then(function (res) {
-                _this2.tableData = res.data;
-              })["catch"]();
-            case 2:
-            case "end":
-              return _context.stop();
-          }
-        }, _callee);
-      }))();
-    },
     //Edit agency record
-    edit_data: function edit_data(index) {
+    edit_data: function edit_data(rowData) {
       this.editMode = true;
-      var record = this.tableData[index];
+      var record = rowData;
       this.frmModal = {
         ofc_id: record.ofc_id,
         ofc_code: record.ofc_code,
@@ -23356,26 +23384,26 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     //Save Office record
     saveOffice: function saveOffice() {
-      var _this3 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+      var _this2 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var msg, response;
-        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-          while (1) switch (_context2.prev = _context2.next) {
+        return _regeneratorRuntime().wrap(function _callee$(_context) {
+          while (1) switch (_context.prev = _context.next) {
             case 0:
-              _context2.prev = 0;
-              msg = _this3.editMode === false ? 'added' : 'updated';
-              _context2.next = 4;
-              return axios.post('/store-office', _this3.frmModal, {
+              _context.prev = 0;
+              msg = _this2.editMode === false ? 'added' : 'updated';
+              _context.next = 4;
+              return axios.post('/store-office', _this2.frmModal, {
                 headers: {
-                  "X-CSRF-TOKEN": _this3.getCSRFToken()
+                  "X-CSRF-TOKEN": _this2.getCSRFToken()
                 }
               });
             case 4:
-              response = _context2.sent;
+              response = _context.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errrs
-                _this3.errors = response.data.errors;
-                console.log(_this3.errors);
+                _this2.errors = response.data.errors;
+                console.log(_this2.errors);
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
@@ -23390,7 +23418,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Non-existing affiliated Agency!',
                   text: response.data.error
                 }).then(function () {
-                  _this3.closeModal();
+                  _this2.closeModal();
                 });
               } else {
                 // Success case
@@ -23400,34 +23428,33 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table ict projects
-                  _this3.getOfficeList();
-                  _this3.loadOffices();
-                  _this3.closeModal();
+                  _this2.filterTable();
+                  _this2.closeModal();
                 });
               }
-              _context2.next = 12;
+              _context.next = 12;
               break;
             case 8:
-              _context2.prev = 8;
-              _context2.t0 = _context2["catch"](0);
+              _context.prev = 8;
+              _context.t0 = _context["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context2.t0);
+              console.error('There was a problem with the fetch operation:', _context.t0);
             case 12:
             case "end":
-              return _context2.stop();
+              return _context.stop();
           }
-        }, _callee2, null, [[0, 8]]);
+        }, _callee, null, [[0, 8]]);
       }))();
     },
     //Delete agency record
     //Delete record for ICT Project
     delRecord: function delRecord() {
-      var _this4 = this;
+      var _this3 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
         title: "Are you sure you want to delete this item?",
         icon: "warning",
@@ -23441,13 +23468,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }).then(function (result) {
         if (result.isConfirmed == true) {
           //Delete from the database if entry is from existing
-          if (_this4.frmModal.ofc_id) {
+          if (_this3.frmModal.ofc_id) {
             try {
-              fetch('/del-office/' + _this4.frmModal.ofc_id, {
+              fetch('/del-office/' + _this3.frmModal.ofc_id, {
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this4.getCSRFToken()
+                  "X-CSRF-TOKEN": _this3.getCSRFToken()
                 }
               }).then(function (response) {
                 if (!response.ok) {
@@ -23460,9 +23487,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Office deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this4.getOfficeList();
-                  _this4.loadOffices();
-                  _this4.closeModal();
+                  _this3.filterTable();
+                  _this3.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -23483,26 +23509,63 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     //Load items list
     loadAgencies: function loadAgencies() {
+      var _this4 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var response, agnList;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
+            case 0:
+              _context2.prev = 0;
+              _context2.next = 3;
+              return fetch("/get-agencies");
+            case 3:
+              response = _context2.sent;
+              _context2.next = 6;
+              return response.json();
+            case 6:
+              agnList = _context2.sent;
+              // Map sysList to array of objects with label and value properties
+              _this4.agencyList = agnList.map(function (item) {
+                return {
+                  agn_id: item.agn_id,
+                  agn_name: item.agn_name
+                };
+              });
+              _context2.next = 13;
+              break;
+            case 10:
+              _context2.prev = 10;
+              _context2.t0 = _context2["catch"](0);
+              console.error(_context2.t0);
+            case 13:
+            case "end":
+              return _context2.stop();
+          }
+        }, _callee2, null, [[0, 10]]);
+      }))();
+    },
+    //Load items list
+    loadOffices: function loadOffices() {
       var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var response, agnList;
+        var response, officeList;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
               _context3.next = 3;
-              return fetch("/get-agencies");
+              return fetch("/get-officeList");
             case 3:
               response = _context3.sent;
               _context3.next = 6;
               return response.json();
             case 6:
-              agnList = _context3.sent;
+              officeList = _context3.sent;
               // Map sysList to array of objects with label and value properties
-              _this5.agencyList = agnList.map(function (item) {
+              _this5.officeList = officeList.map(function (item) {
                 return {
-                  agn_id: item.agn_id,
-                  agn_name: item.agn_name
+                  ofc_id: item.ofc_id,
+                  ofc_name: item.ofc_name
                 };
               });
               _context3.next = 13;
@@ -23517,47 +23580,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           }
         }, _callee3, null, [[0, 10]]);
       }))();
-    },
-    //Load items list
-    loadOffices: function loadOffices() {
-      var _this6 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        var response, officeList;
-        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
-          while (1) switch (_context4.prev = _context4.next) {
-            case 0:
-              _context4.prev = 0;
-              _context4.next = 3;
-              return fetch("/get-officeList");
-            case 3:
-              response = _context4.sent;
-              _context4.next = 6;
-              return response.json();
-            case 6:
-              officeList = _context4.sent;
-              // Map sysList to array of objects with label and value properties
-              _this6.officeList = officeList.map(function (item) {
-                return {
-                  ofc_id: item.ofc_id,
-                  ofc_name: item.ofc_name
-                };
-              });
-              _context4.next = 13;
-              break;
-            case 10:
-              _context4.prev = 10;
-              _context4.t0 = _context4["catch"](0);
-              console.error(_context4.t0);
-            case 13:
-            case "end":
-              return _context4.stop();
-          }
-        }, _callee4, null, [[0, 10]]);
-      }))();
     }
   },
   mounted: function mounted() {
-    this.getOfficeList();
     this.loadAgencies();
     this.loadOffices();
   }
@@ -23585,10 +23610,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_6__);
 /* harmony import */ var vue_select__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! vue-select */ "./node_modules/vue-select/dist/vue-select.es.js");
+/* harmony import */ var _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../TableInfinite.vue */ "./resources/js/Components/TableInfinite.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+
 
 
 
@@ -23605,7 +23632,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"]
+    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"],
+    TableInfinite: _TableInfinite_vue__WEBPACK_IMPORTED_MODULE_8__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -23630,10 +23658,30 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       editMode: false,
       isOpen: false,
       tableData: [],
-      sortBy: '',
+      sortBy: 'usr_id',
       sortDir: 'asc',
       searchQuery: "",
-      showAgency: true
+      showAgency: true,
+      keyTable: 0,
+      apiRoute: '/get-users',
+      columns: {
+        'NAME': function NAME(row) {
+          var lname = row.usr_lname ? row.usr_lname : '';
+          var fname = row.usr_fname ? row.usr_fname : '';
+          var mname = row.usr_mname ? row.usr_mname : '';
+          var sfx = row.usr_sfx ? row.usr_sfx : '';
+          return "".concat(lname, ", ").concat(fname, " ").concat(mname, " ").concat(sfx);
+        },
+        'AGENCY/OFFICE': function AGENCYOFFICE(row) {
+          var agn_name = row.agn_name ? "".concat(row.agn_name, " (").concat(row.agn_code, ")") : '';
+          var ofc_name = row.ofc_name ? "".concat(row.ofc_name, " (").concat(row.ofc_code, ")") : '';
+          return [agn_name, ofc_name];
+        },
+        'ACCESS LEVEL': 'role_name',
+        'EMAIL': 'email'
+      },
+      sortableColumns: ['NAME', 'ACCESS LEVEL'],
+      tableRowID: 'ofc_id'
     };
   },
   computed: {
@@ -23704,7 +23752,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
     },
     filterTable: function filterTable() {
-      this.filteredData;
+      this.keyTable += 1;
     },
     clearError: function clearError(field) {
       // Check if the field is not empty
@@ -23751,25 +23799,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       //load offices based on selected Agency
       this.loadOffices(value);
     },
-    //Get User Accounts List
-    getUserList: function getUserList() {
-      var _this2 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        return _regeneratorRuntime().wrap(function _callee$(_context) {
-          while (1) switch (_context.prev = _context.next) {
-            case 0:
-              _context.next = 2;
-              return axios.get("/get-users").then(function (res) {
-                var uniqueData = _this2.makeDataDistinct(res.data);
-                _this2.tableData = uniqueData;
-              })["catch"]();
-            case 2:
-            case "end":
-              return _context.stop();
-          }
-        }, _callee);
-      }))();
-    },
     makeDataDistinct: function makeDataDistinct(data) {
       // Convert the data array to a Map to automatically remove duplicates
       var uniqueMap = new Map();
@@ -23785,11 +23814,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return uniqueData;
     },
     //Edit User Accounts record
-    edit_data: function edit_data(id) {
+    edit_data: function edit_data(rowData) {
       this.editMode = true;
-      var record = this.tableData.find(function (row) {
-        return row.usr_id === id;
-      });
+      var record = rowData;
       this.frmModal = {
         usr_id: record.usr_id,
         usr_fname: record.usr_fname,
@@ -23808,28 +23835,77 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     //Load items list
     loadAgencies: function loadAgencies() {
-      var _this3 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+      var _this2 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var response, agnList;
-        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-          while (1) switch (_context2.prev = _context2.next) {
+        return _regeneratorRuntime().wrap(function _callee$(_context) {
+          while (1) switch (_context.prev = _context.next) {
             case 0:
-              _context2.prev = 0;
-              _context2.next = 3;
+              _context.prev = 0;
+              _context.next = 3;
               return fetch("/get-agencies");
             case 3:
-              response = _context2.sent;
-              _context2.next = 6;
+              response = _context.sent;
+              _context.next = 6;
               return response.json();
             case 6:
-              agnList = _context2.sent;
+              agnList = _context.sent;
               // Map sysList to array of objects with label and value properties
-              _this3.agencyList = agnList.map(function (item) {
+              _this2.agencyList = agnList.map(function (item) {
                 return {
                   agn_id: item.agn_id,
                   agn_name: item.agn_name
                 };
               });
+              _context.next = 13;
+              break;
+            case 10:
+              _context.prev = 10;
+              _context.t0 = _context["catch"](0);
+              console.error(_context.t0);
+            case 13:
+            case "end":
+              return _context.stop();
+          }
+        }, _callee, null, [[0, 10]]);
+      }))();
+    },
+    loadOffices: function loadOffices(id) {
+      var _this3 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var response, ofcList;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
+            case 0:
+              _context2.prev = 0;
+              _context2.next = 3;
+              return fetch("/get-agency-offices/" + id);
+            case 3:
+              response = _context2.sent;
+              _context2.next = 6;
+              return response.json();
+            case 6:
+              ofcList = _context2.sent;
+              // Check if usr_level is 3 and filter by ofc_agn_id = 1
+              if (_this3.$page.props.auth.user.usr_level === 2) {
+                _this3.officeList = ofcList.filter(function (item) {
+                  return item.ofc_agn_id === _this3.$page.props.auth.user.usr_agn_id;
+                }) // Filter offices with ofc_agn_id = 1
+                .map(function (item) {
+                  return {
+                    ofc_id: item.ofc_id,
+                    ofc_name: item.ofc_name
+                  };
+                });
+              } else {
+                // If usr_level is not 3, simply map all offices
+                _this3.officeList = ofcList.map(function (item) {
+                  return {
+                    ofc_id: item.ofc_id,
+                    ofc_name: item.ofc_name
+                  };
+                });
+              }
               _context2.next = 13;
               break;
             case 10:
@@ -23843,76 +23919,27 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }, _callee2, null, [[0, 10]]);
       }))();
     },
-    loadOffices: function loadOffices(id) {
+    //Save User Account record
+    saveUserAccount: function saveUserAccount() {
       var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var response, ofcList;
+        var msg, response;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
-              _context3.next = 3;
-              return fetch("/get-agency-offices/" + id);
-            case 3:
-              response = _context3.sent;
-              _context3.next = 6;
-              return response.json();
-            case 6:
-              ofcList = _context3.sent;
-              // Check if usr_level is 3 and filter by ofc_agn_id = 1
-              if (_this4.$page.props.auth.user.usr_level === 2) {
-                _this4.officeList = ofcList.filter(function (item) {
-                  return item.ofc_agn_id === _this4.$page.props.auth.user.usr_agn_id;
-                }) // Filter offices with ofc_agn_id = 1
-                .map(function (item) {
-                  return {
-                    ofc_id: item.ofc_id,
-                    ofc_name: item.ofc_name
-                  };
-                });
-              } else {
-                // If usr_level is not 3, simply map all offices
-                _this4.officeList = ofcList.map(function (item) {
-                  return {
-                    ofc_id: item.ofc_id,
-                    ofc_name: item.ofc_name
-                  };
-                });
-              }
-              _context3.next = 13;
-              break;
-            case 10:
-              _context3.prev = 10;
-              _context3.t0 = _context3["catch"](0);
-              console.error(_context3.t0);
-            case 13:
-            case "end":
-              return _context3.stop();
-          }
-        }, _callee3, null, [[0, 10]]);
-      }))();
-    },
-    //Save User Account record
-    saveUserAccount: function saveUserAccount() {
-      var _this5 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        var msg, response;
-        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
-          while (1) switch (_context4.prev = _context4.next) {
-            case 0:
-              _context4.prev = 0;
-              msg = _this5.editMode === false ? 'Invitation Link sent succesfully.' : 'User Account updated successfully.';
-              _context4.next = 4;
-              return axios.post('/store-user', _this5.frmModal, {
+              msg = _this4.editMode === false ? 'Invitation Link sent succesfully.' : 'User Account updated successfully.';
+              _context3.next = 4;
+              return axios.post('/store-user', _this4.frmModal, {
                 headers: {
-                  "X-CSRF-TOKEN": _this5.getCSRFToken()
+                  "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
             case 4:
-              response = _context4.sent;
+              response = _context3.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this5.errors = response.data.errors;
+                _this4.errors = response.data.errors;
               } else if (response.data.status === 'isExisting') {
                 // Update errors object with validation errors
                 //this.errors = response.data.errors;
@@ -23929,9 +23956,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 });
               } else {
                 // Success case
-                if (_this5.frmModal.usr_id == 0) {
+                if (_this4.frmModal.usr_id == 0) {
                   // Send invitation email
-                  _this5.sendInvite();
+                  _this4.sendInvite();
                 }
                 sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                   icon: 'success',
@@ -23939,63 +23966,63 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table User Accounts
-                  _this5.getUserList();
-                  _this5.closeModal();
+                  _this4.filterTable();
+                  _this4.closeModal();
                 });
               }
-              _context4.next = 12;
+              _context3.next = 12;
               break;
             case 8:
-              _context4.prev = 8;
-              _context4.t0 = _context4["catch"](0);
+              _context3.prev = 8;
+              _context3.t0 = _context3["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context4.t0);
+              console.error('There was a problem with the fetch operation:', _context3.t0);
             case 12:
             case "end":
-              return _context4.stop();
+              return _context3.stop();
           }
-        }, _callee4, null, [[0, 8]]);
+        }, _callee3, null, [[0, 8]]);
       }))();
     },
     //Send invite confirmation email
     sendInvite: function sendInvite() {
-      var _this6 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
+      var _this5 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         var response;
-        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
-          while (1) switch (_context5.prev = _context5.next) {
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
+          while (1) switch (_context4.prev = _context4.next) {
             case 0:
-              _context5.prev = 0;
-              _context5.next = 3;
+              _context4.prev = 0;
+              _context4.next = 3;
               return axios.post('/send-invite-confirmation', {
-                email: _this6.frmModal.usr_email,
-                form: _this6.frmModal,
+                email: _this5.frmModal.usr_email,
+                form: _this5.frmModal,
                 url: route('login')
               });
             case 3:
-              response = _context5.sent;
-              _this6.message = response.data.message;
-              _context5.next = 10;
+              response = _context4.sent;
+              _this5.message = response.data.message;
+              _context4.next = 10;
               break;
             case 7:
-              _context5.prev = 7;
-              _context5.t0 = _context5["catch"](0);
-              _this6.message = _context5.t0.response ? _context5.t0.response.data.message : 'An error occurred';
+              _context4.prev = 7;
+              _context4.t0 = _context4["catch"](0);
+              _this5.message = _context4.t0.response ? _context4.t0.response.data.message : 'An error occurred';
             case 10:
             case "end":
-              return _context5.stop();
+              return _context4.stop();
           }
-        }, _callee5, null, [[0, 7]]);
+        }, _callee4, null, [[0, 7]]);
       }))();
     },
     //Delete record for User Account
     delRecord: function delRecord() {
-      var _this7 = this;
+      var _this6 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
         title: "Are you sure you want to delete this item?",
         icon: "warning",
@@ -24009,13 +24036,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }).then(function (result) {
         if (result.isConfirmed == true) {
           //Delete from the database if entry is from existing
-          if (_this7.frmModal.usr_id) {
+          if (_this6.frmModal.usr_id) {
             try {
-              fetch('/del-user/' + _this7.frmModal.usr_id, {
+              fetch('/del-user/' + _this6.frmModal.usr_id, {
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this7.getCSRFToken()
+                  "X-CSRF-TOKEN": _this6.getCSRFToken()
                 }
               }).then(function (response) {
                 if (!response.ok) {
@@ -24028,8 +24055,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'User Account deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this7.getUserList();
-                  _this7.closeModal();
+                  _this6.filterTable();
+                  _this6.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -24050,7 +24077,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   mounted: function mounted() {
-    this.getUserList();
     this.loadAgencies();
   }
 });
@@ -34975,8 +35001,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($props.columns, function (value, key) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
         key: key,
-        "class": "border px-4 py-2"
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.getCellValue(row, value)), 1 /* TEXT */);
+        "class": "border px-4 py-2 truncate-text"
+      }, [Array.isArray($options.getCellValue(row, value)) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        key: 0
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" If it's an array, use v-for to render each item "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.getCellValue(row, value), function (item, index) {
+        return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+          key: index
+        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item), 1 /* TEXT */);
+      }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        key: 1
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" If it's not an array, render the value directly "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.getCellValue(row, value)), 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */))]);
     }), 128 /* KEYED_FRAGMENT */))], 8 /* PROPS */, _hoisted_10);
   }), 128 /* KEYED_FRAGMENT */))])])], 512 /* NEED_PATCH */), $data.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_11, [_hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome spinner ")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
 }
@@ -37273,12 +37307,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }), _hoisted_55])])])]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_table_infinite, {
     key: $data.keyTable,
     onRowClicked: $options.edit_data,
+    defaultSort: $data.sortBy,
     "search-query": $data.searchQuery,
     "api-route": $data.apiRoute,
     columns: $data.columns,
     sortableColumns: $data.sortableColumns,
     tableRowID: $data.tableRowID
-  }, null, 8 /* PROPS */, ["onRowClicked", "search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
+  }, null, 8 /* PROPS */, ["onRowClicked", "defaultSort", "search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
 }
 
 /***/ }),
@@ -37363,64 +37398,13 @@ var _hoisted_21 = {
   "class": "flex flex-row justify-center items-center gap-2"
 };
 var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Add New", -1 /* HOISTED */);
-var _hoisted_23 = {
-  "class": "w-full table-auto border border-collapse mr-6 mb-6"
-};
-var _hoisted_24 = {
-  "class": "border bg-container"
-};
-var _hoisted_25 = {
-  "class": "border mx-5 text-left"
-};
-var _hoisted_26 = {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-};
-var _hoisted_27 = {
-  "class": "flex items-center"
-};
-var _hoisted_28 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  style: {
-    "margin-bottom": "-8px"
-  },
-  "class": "hover:text-gray-500"
-}, "▲", -1 /* HOISTED */);
-var _hoisted_29 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "hover:text-gray-500"
-}, "▼", -1 /* HOISTED */);
-var _hoisted_30 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "text-left"
-}, "FUNDING SOURCE CODE", -1 /* HOISTED */);
-var _hoisted_31 = {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-};
-var _hoisted_32 = {
-  "class": "flex items-center"
-};
-var _hoisted_33 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  style: {
-    "margin-bottom": "-8px"
-  },
-  "class": "hover:text-gray-500"
-}, "▲", -1 /* HOISTED */);
-var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "hover:text-gray-500"
-}, "▼", -1 /* HOISTED */);
-var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "text-left"
-}, "FUNDING SOURCE", -1 /* HOISTED */);
-var _hoisted_36 = ["onClick"];
-var _hoisted_37 = {
-  "class": "border px-4 py-2"
-};
-var _hoisted_38 = {
-  "class": "border px-4 py-2 truncate-text"
-};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_TextInput = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("TextInput");
   var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   var _component_Modal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Modal");
+  var _component_table_infinite = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("table-infinite");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen
   }, {
@@ -37495,9 +37479,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     _: 1 /* STABLE */
   }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    onInput: _cache[7] || (_cache[7] = function () {
+    onKeyup: _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function () {
       return $options.filterTable && $options.filterTable.apply($options, arguments);
-    }),
+    }, ["enter"])),
     "onUpdate:modelValue": _cache[8] || (_cache[8] = function ($event) {
       return $data.searchQuery = $event;
     }),
@@ -37516,31 +37500,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus",
     "class": "text-xl"
-  }), _hoisted_22])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[10] || (_cache[10] = function ($event) {
-      return $options.sortColumn('fnd_code');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_28, _hoisted_29]), _hoisted_30])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[11] || (_cache[11] = function ($event) {
-      return $options.sortColumn('fnd_name');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_33, _hoisted_34]), _hoisted_35])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredData, function (row, index) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-      key: row.fnd_id,
-      "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm",
-      onClick: function onClick($event) {
-        return $options.edit_data(index);
-      }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_37, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.fnd_code), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_38, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.fnd_name), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_36);
-  }), 128 /* KEYED_FRAGMENT */))])])])]);
+  }), _hoisted_22])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <table class=\"w-full table-auto border border-collapse mr-6 mb-6\">\n                <thead class=\"border bg-container\">\n                    <tr class=\"border mx-5 text-left\">\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            <div class=\"flex items-center\">\n                                <div class=\"flex flex-col gap-0 mr-1\" style=\"cursor:default\" @click=\"sortColumn('fnd_code')\">\n                                    <span style=\"margin-bottom: -8px;\" class=\"hover:text-gray-500\">▲</span>\n                                    <span class=\"hover:text-gray-500\">▼</span>\n                                </div>\n                                <div class=\"text-left\">FUNDING SOURCE CODE</div>\n                            </div>\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            <div class=\"flex items-center\">\n                                <div class=\"flex flex-col gap-0 mr-1\" style=\"cursor:default\" @click=\"sortColumn('fnd_name')\">\n                                    <span style=\"margin-bottom: -8px;\" class=\"hover:text-gray-500\">▲</span>\n                                    <span class=\"hover:text-gray-500\">▼</span>\n                                </div>\n                                <div class=\"text-left\">FUNDING SOURCE</div>\n                            </div>\n                        </td>\n                    </tr>\n                </thead>\n                <tbody>\n                    <tr v-for=\"(row,index) in filteredData\" :key=\"row.fnd_id\"\n                        class=\"border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm\"\n                        @click=\"edit_data(index)\">\n                        <td class=\"border px-4 py-2\">\n                             {{ row.fnd_code }}\n                        </td>\n                        <td class=\"border px-4 py-2 truncate-text\">\n                            {{ row.fnd_name }}\n                        </td>\n                    </tr>\n                </tbody>\n            </table> "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_table_infinite, {
+    key: $data.keyTable,
+    onRowClicked: $options.edit_data,
+    defaultSort: $data.sortBy,
+    "search-query": $data.searchQuery,
+    "api-route": $data.apiRoute,
+    columns: $data.columns,
+    sortableColumns: $data.sortableColumns,
+    tableRowID: $data.tableRowID
+  }, null, 8 /* PROPS */, ["onRowClicked", "defaultSort", "search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
 }
 
 /***/ }),
@@ -37615,43 +37584,13 @@ var _hoisted_18 = {
   "class": "flex flex-row justify-center items-center gap-2"
 };
 var _hoisted_19 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Add New", -1 /* HOISTED */);
-var _hoisted_20 = {
-  "class": "w-full table-auto border border-collapse mr-6 mb-6"
-};
-var _hoisted_21 = {
-  "class": "border bg-container"
-};
-var _hoisted_22 = {
-  "class": "border mx-5 text-left"
-};
-var _hoisted_23 = {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-};
-var _hoisted_24 = {
-  "class": "flex items-center"
-};
-var _hoisted_25 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  style: {
-    "margin-bottom": "-8px"
-  },
-  "class": "hover:text-gray-500"
-}, "▲", -1 /* HOISTED */);
-var _hoisted_26 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "hover:text-gray-500"
-}, "▼", -1 /* HOISTED */);
-var _hoisted_27 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "text-left"
-}, "ICT ITEM CATEGORY", -1 /* HOISTED */);
-var _hoisted_28 = ["onClick"];
-var _hoisted_29 = {
-  "class": "border px-4 py-2"
-};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_TextInput = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("TextInput");
   var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   var _component_Modal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Modal");
+  var _component_table_infinite = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("table-infinite");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen
   }, {
@@ -37713,9 +37652,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     _: 1 /* STABLE */
   }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    onInput: _cache[4] || (_cache[4] = function () {
+    onKeyup: _cache[4] || (_cache[4] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function () {
       return $options.filterTable && $options.filterTable.apply($options, arguments);
-    }),
+    }, ["enter"])),
     "onUpdate:modelValue": _cache[5] || (_cache[5] = function ($event) {
       return $data.searchQuery = $event;
     }),
@@ -37734,23 +37673,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus",
     "class": "text-xl"
-  }), _hoisted_19])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[7] || (_cache[7] = function ($event) {
-      return $options.sortColumn('cat_name');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_25, _hoisted_26]), _hoisted_27])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredData, function (row, index) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-      key: row.cat_id,
-      "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm",
-      onClick: function onClick($event) {
-        return $options.edit_data(index);
-      }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_29, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.cat_name), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_28);
-  }), 128 /* KEYED_FRAGMENT */))])])])]);
+  }), _hoisted_19])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_table_infinite, {
+    key: $data.keyTable,
+    onRowClicked: $options.edit_data,
+    defaultSort: $data.sortBy,
+    "search-query": $data.searchQuery,
+    "api-route": $data.apiRoute,
+    columns: $data.columns,
+    sortableColumns: $data.sortableColumns,
+    tableRowID: $data.tableRowID
+  }, null, 8 /* PROPS */, ["onRowClicked", "defaultSort", "search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
 }
 
 /***/ }),
@@ -37879,49 +37811,6 @@ var _hoisted_35 = {
   "class": "flex flex-row justify-center items-center gap-2"
 };
 var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Add New", -1 /* HOISTED */);
-var _hoisted_37 = {
-  "class": "w-full table-auto border border-collapse mr-6 mb-6"
-};
-var _hoisted_38 = {
-  "class": "border bg-container"
-};
-var _hoisted_39 = {
-  "class": "border mx-5 text-left"
-};
-var _hoisted_40 = {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-};
-var _hoisted_41 = {
-  "class": "flex items-center"
-};
-var _hoisted_42 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  style: {
-    "margin-bottom": "-8px"
-  },
-  "class": "hover:text-gray-500"
-}, "▲", -1 /* HOISTED */);
-var _hoisted_43 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "hover:text-gray-500"
-}, "▼", -1 /* HOISTED */);
-var _hoisted_44 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "text-left"
-}, "ICT ITEM", -1 /* HOISTED */);
-var _hoisted_45 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-}, " ESTIMATED COST PER UOM ", -1 /* HOISTED */);
-var _hoisted_46 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-}, " SPECIFICATIONS ", -1 /* HOISTED */);
-var _hoisted_47 = ["onClick"];
-var _hoisted_48 = {
-  "class": "border px-4 py-2"
-};
-var _hoisted_49 = {
-  "class": "border px-4 py-2"
-};
-var _hoisted_50 = {
-  "class": "border px-4 py-2 truncate-text"
-};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_v_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("v-select");
@@ -37930,6 +37819,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   var _component_Modal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Modal");
+  var _component_table_infinite = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("table-infinite");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen
   }, {
@@ -38054,9 +37944,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     _: 1 /* STABLE */
   }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    onInput: _cache[14] || (_cache[14] = function () {
+    onKeyup: _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function () {
       return $options.filterTable && $options.filterTable.apply($options, arguments);
-    }),
+    }, ["enter"])),
     "onUpdate:modelValue": _cache[15] || (_cache[15] = function ($event) {
       return $data.searchQuery = $event;
     }),
@@ -38075,23 +37965,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus",
     "class": "text-xl"
-  }), _hoisted_36])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[17] || (_cache[17] = function ($event) {
-      return $options.sortColumn('itm_name');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_42, _hoisted_43]), _hoisted_44])]), _hoisted_45, _hoisted_46])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredData, function (row, index) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-      key: row.itm_id,
-      "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm",
-      onClick: function onClick($event) {
-        return $options.edit_data(index);
-      }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_48, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.itm_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_49, " ₱ " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency(row.estimated_cost)) + " / " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.itm_unit), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.itm_desc), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_47);
-  }), 128 /* KEYED_FRAGMENT */))])])])]);
+  }), _hoisted_36])])])]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_table_infinite, {
+    key: $data.keyTable,
+    onRowClicked: $options.edit_data,
+    defaultSort: $data.sortBy,
+    "search-query": $data.searchQuery,
+    "api-route": $data.apiRoute,
+    columns: $data.columns,
+    sortableColumns: $data.sortableColumns,
+    tableRowID: $data.tableRowID
+  }, null, 8 /* PROPS */, ["onRowClicked", "defaultSort", "search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
 }
 
 /***/ }),
@@ -38241,64 +38124,6 @@ var _hoisted_42 = {
   "class": "flex flex-row justify-center items-center gap-2"
 };
 var _hoisted_43 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Add New", -1 /* HOISTED */);
-var _hoisted_44 = {
-  "class": "w-full table-auto border border-collapse mr-6 mb-6"
-};
-var _hoisted_45 = {
-  "class": "border bg-container"
-};
-var _hoisted_46 = {
-  "class": "border mx-5 text-left"
-};
-var _hoisted_47 = {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-};
-var _hoisted_48 = {
-  "class": "flex items-center"
-};
-var _hoisted_49 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  style: {
-    "margin-bottom": "-8px"
-  },
-  "class": "hover:text-gray-500"
-}, "▲", -1 /* HOISTED */);
-var _hoisted_50 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "hover:text-gray-500"
-}, "▼", -1 /* HOISTED */);
-var _hoisted_51 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "text-left"
-}, "OFFICE CODE", -1 /* HOISTED */);
-var _hoisted_52 = {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-};
-var _hoisted_53 = {
-  "class": "flex items-center"
-};
-var _hoisted_54 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  style: {
-    "margin-bottom": "-8px"
-  },
-  "class": "hover:text-gray-500"
-}, "▲", -1 /* HOISTED */);
-var _hoisted_55 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "hover:text-gray-500"
-}, "▼", -1 /* HOISTED */);
-var _hoisted_56 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "text-left"
-}, "OFFICE", -1 /* HOISTED */);
-var _hoisted_57 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-}, " OFFICE HEAD ", -1 /* HOISTED */);
-var _hoisted_58 = ["onClick"];
-var _hoisted_59 = {
-  "class": "border px-4 py-2"
-};
-var _hoisted_60 = {
-  "class": "border px-4 py-2 truncate-text"
-};
-var _hoisted_61 = {
-  "class": "border px-4 py-2"
-};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_v_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("v-select");
@@ -38306,6 +38131,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   var _component_Modal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Modal");
+  var _component_table_infinite = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("table-infinite");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen
   }, {
@@ -38439,9 +38265,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     _: 1 /* STABLE */
   }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    onInput: _cache[15] || (_cache[15] = function () {
+    onKeyup: _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function () {
       return $options.filterTable && $options.filterTable.apply($options, arguments);
-    }),
+    }, ["enter"])),
     "onUpdate:modelValue": _cache[16] || (_cache[16] = function ($event) {
       return $data.searchQuery = $event;
     }),
@@ -38460,31 +38286,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus",
     "class": "text-xl"
-  }), _hoisted_43])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_46, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[18] || (_cache[18] = function ($event) {
-      return $options.sortColumn('ofc_code');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_49, _hoisted_50]), _hoisted_51])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[19] || (_cache[19] = function ($event) {
-      return $options.sortColumn('ofc_name');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_54, _hoisted_55]), _hoisted_56])]), _hoisted_57])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredData, function (row, index) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-      key: row.ofc_id,
-      "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm",
-      onClick: function onClick($event) {
-        return $options.edit_data(index);
-      }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_59, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_code), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_60, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_61, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_head_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_head_mi) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_head_lname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_head_sfx), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_58);
-  }), 128 /* KEYED_FRAGMENT */))])])])]);
+  }), _hoisted_43])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <table class=\"w-full table-auto border border-collapse mr-6 mb-6\">\n                <thead class=\"border bg-container\">\n                    <tr class=\"border mx-5 text-left\">\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            <div class=\"flex items-center\">\n                                <div class=\"flex flex-col gap-0 mr-1\" style=\"cursor:default\" @click=\"sortColumn('ofc_code')\">\n                                    <span style=\"margin-bottom: -8px;\" class=\"hover:text-gray-500\">▲</span>\n                                    <span class=\"hover:text-gray-500\">▼</span>\n                                </div>\n                                <div class=\"text-left\">OFFICE CODE</div>\n                            </div>\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            <div class=\"flex items-center\">\n                                <div class=\"flex flex-col gap-0 mr-1\" style=\"cursor:default\" @click=\"sortColumn('ofc_name')\">\n                                    <span style=\"margin-bottom: -8px;\" class=\"hover:text-gray-500\">▲</span>\n                                    <span class=\"hover:text-gray-500\">▼</span>\n                                </div>\n                                <div class=\"text-left\">OFFICE</div>\n                            </div>\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            OFFICE HEAD\n                        </td>\n                    </tr>\n                </thead>\n                <tbody>\n                    <tr v-for=\"(row,index) in filteredData\" :key=\"row.ofc_id\"\n                        class=\"border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm\"\n                        @click=\"edit_data(index)\">\n                        <td class=\"border px-4 py-2\">\n                             {{ row.ofc_code }}\n                        </td>\n                        <td class=\"border px-4 py-2 truncate-text\">\n                            {{ row.ofc_name }}\n                        </td>\n                        <td class=\"border px-4 py-2\">\n                            {{ row.ofc_head_fname }} {{ row.ofc_head_mi }} {{ row.ofc_head_lname }} {{ row.ofc_head_sfx }}\n                        </td>\n                    </tr>\n                </tbody>\n            </table> "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_table_infinite, {
+    key: $data.keyTable,
+    onRowClicked: $options.edit_data,
+    defaultSort: $data.sortBy,
+    "search-query": $data.searchQuery,
+    "api-route": $data.apiRoute,
+    columns: $data.columns,
+    sortableColumns: $data.sortableColumns,
+    tableRowID: $data.tableRowID
+  }, null, 8 /* PROPS */, ["onRowClicked", "defaultSort", "search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
 }
 
 /***/ }),
@@ -38695,71 +38506,6 @@ var _hoisted_59 = {
   "class": "flex flex-row justify-center items-center gap-2"
 };
 var _hoisted_60 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Add New", -1 /* HOISTED */);
-var _hoisted_61 = {
-  "class": "w-full table-auto border border-collapse mr-6 mb-6"
-};
-var _hoisted_62 = {
-  "class": "border bg-container"
-};
-var _hoisted_63 = {
-  "class": "border mx-5 text-left"
-};
-var _hoisted_64 = {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-};
-var _hoisted_65 = {
-  "class": "flex items-center"
-};
-var _hoisted_66 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  style: {
-    "margin-bottom": "-8px"
-  },
-  "class": "hover:text-gray-500"
-}, "▲", -1 /* HOISTED */);
-var _hoisted_67 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "hover:text-gray-500"
-}, "▼", -1 /* HOISTED */);
-var _hoisted_68 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "text-left"
-}, "NAME", -1 /* HOISTED */);
-var _hoisted_69 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-}, " AGENCY / OFFICE ", -1 /* HOISTED */);
-var _hoisted_70 = {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-};
-var _hoisted_71 = {
-  "class": "flex items-center"
-};
-var _hoisted_72 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  style: {
-    "margin-bottom": "-8px"
-  },
-  "class": "hover:text-gray-500"
-}, "▲", -1 /* HOISTED */);
-var _hoisted_73 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "hover:text-gray-500"
-}, "▼", -1 /* HOISTED */);
-var _hoisted_74 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "text-left"
-}, "ACCESS LEVEL", -1 /* HOISTED */);
-var _hoisted_75 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
-}, " EMAIL ", -1 /* HOISTED */);
-var _hoisted_76 = ["onClick"];
-var _hoisted_77 = {
-  "class": "border px-4 py-2"
-};
-var _hoisted_78 = {
-  "class": "border px-4 py-2"
-};
-var _hoisted_79 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */);
-var _hoisted_80 = {
-  "class": "border px-4 py-2"
-};
-var _hoisted_81 = {
-  "class": "border px-4 py-2"
-};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _this = this;
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
@@ -38769,6 +38515,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   var _component_Modal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Modal");
+  var _component_table_infinite = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("table-infinite");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen
   }, {
@@ -38953,48 +38700,32 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     type: "text",
     placeholder: "Search...",
+    onKeyup: _cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function () {
+      return $options.filterTable && $options.filterTable.apply($options, arguments);
+    }, ["enter"])),
     "class": "btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.searchQuery]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.searchQuery]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-magnifying-glass",
     color: "white"
   })])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "submit",
     "class": "btn-circular square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
-    onClick: _cache[21] || (_cache[21] = function ($event) {
+    onClick: _cache[22] || (_cache[22] = function ($event) {
       return $options.openModal(true);
     })
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus",
     "class": "text-xl"
-  }), _hoisted_60])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[22] || (_cache[22] = function ($event) {
-      return $options.sortColumn('usr_lname');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_66, _hoisted_67]), _hoisted_68])]), _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[23] || (_cache[23] = function ($event) {
-      return $options.sortColumn('role_name');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_72, _hoisted_73]), _hoisted_74])]), _hoisted_75, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            STATUS\n                        </td> ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredData, function (row, index) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-      key: row.usr_id,
-      "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm",
-      onClick: function onClick($event) {
-        return $options.edit_data(row.usr_id);
-      }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_77, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_lname) + ", " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_mname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_sfx), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_78, [row.agn_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-      key: 0
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.agn_name) + " (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.agn_code) + ")", 1 /* TEXT */), _hoisted_79], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), row.ofc_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-      key: 1
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_name) + " (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_code) + ") ", 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_80, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.role_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_81, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.email), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <td class=\"border px-4 py-2\">\n                                {{ row.usr_active }}\n                            </td> ")], 8 /* PROPS */, _hoisted_76);
-  }), 128 /* KEYED_FRAGMENT */))])])])]);
+  }), _hoisted_60])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <table class=\"w-full table-auto border border-collapse mr-6 mb-6\">\n                <thead class=\"border bg-container\">\n                    <tr class=\"border mx-5 text-left\">\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            <div class=\"flex items-center\">\n                                <div class=\"flex flex-col gap-0 mr-1\" style=\"cursor:default\" @click=\"sortColumn('usr_lname')\">\n                                    <span style=\"margin-bottom: -8px;\" class=\"hover:text-gray-500\">▲</span>\n                                    <span class=\"hover:text-gray-500\">▼</span>\n                                </div>\n                                <div class=\"text-left\">NAME</div>\n                            </div>\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            AGENCY / OFFICE\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            <div class=\"flex items-center\">\n                                <div class=\"flex flex-col gap-0 mr-1\" style=\"cursor:default\" @click=\"sortColumn('role_name')\">\n                                    <span style=\"margin-bottom: -8px;\" class=\"hover:text-gray-500\">▲</span>\n                                    <span class=\"hover:text-gray-500\">▼</span>\n                                </div>\n                                <div class=\"text-left\">ACCESS LEVEL</div>\n                            </div>\n                        </td>\n                        <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                            EMAIL\n                        </td>\n                    </tr>\n                </thead>\n                <tbody>\n                        <tr v-for=\"(row,index) in filteredData\" :key=\"row.usr_id\"\n                            class=\"border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm\" \n                       \n                            @click=\"edit_data(row.usr_id)\">\n                            <td class=\"border px-4 py-2\">\n                                {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}\n                            </td>\n                            <td class=\"border px-4 py-2\">\n                                <template v-if=\"row.agn_name\">\n                                    {{ row.agn_name }} ({{ row.agn_code }})<br>\n                                </template>\n                                <template v-if=\"row.ofc_name\">\n                                    {{ row.ofc_name }} ({{ row.ofc_code }})\n                                </template>\n                            </td>\n                            <td class=\"border px-4 py-2\">\n                                {{ row.role_name }}\n                            </td>\n                            <td class=\"border px-4 py-2\">\n                                {{ row.email }}\n                            </td>\n                        </tr>\n                </tbody>\n            </table> "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_table_infinite, {
+    key: $data.keyTable,
+    onRowClicked: $options.edit_data,
+    defaultSort: $data.sortBy,
+    "search-query": $data.searchQuery,
+    "api-route": $data.apiRoute,
+    columns: $data.columns,
+    sortableColumns: $data.sortableColumns,
+    tableRowID: $data.tableRowID
+  }, null, 8 /* PROPS */, ["onRowClicked", "defaultSort", "search-query", "api-route", "columns", "sortableColumns", "tableRowID"]))])]);
 }
 
 /***/ }),
@@ -55802,7 +55533,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.table-container {\r\n    max-height: 500px; /* Adjust based on your needs */\r\n    overflow-y: auto; /* Enables vertical scrolling */\n}\n.scrollable-table {\r\n    min-height: 300px; /* Adjust based on your needs */\n}\n.loading-container {\r\n  text-align: center;\r\n  padding: 10px;\n}\n.fa-spinner {\r\n  font-size: 24px; /* Adjust size */\n}\r\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.table-container {\r\n    max-height: 500px; /* Adjust based on your needs */\r\n    overflow-y: auto; /* Enables vertical scrolling */\n}\n.loading-container {\r\n  text-align: center;\r\n  padding: 10px;\n}\n.fa-spinner {\r\n  font-size: 24px; /* Adjust size */\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 

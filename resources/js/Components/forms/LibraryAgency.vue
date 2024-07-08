@@ -136,7 +136,7 @@
                     </button>
                 </div>
             </div>
-            <table-infinite :key = "keyTable" @row-clicked="edit_data"
+            <table-infinite :key = "keyTable" @row-clicked="edit_data" :defaultSort="sortBy"
             :search-query="searchQuery" :api-route="apiRoute" :columns="columns" :sortableColumns="sortableColumns" :tableRowID="tableRowID"></table-infinite>
         </div>
     </div>
@@ -181,7 +181,7 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'agn_id', 
             sortDir: 'asc', 
             searchQuery: "",
             keyTable: 0,
@@ -345,7 +345,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
-                        this.getAgencyList();
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -395,7 +395,7 @@ export default {
                                     title: 'Agency / Institution deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.getAgencyList();
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })
