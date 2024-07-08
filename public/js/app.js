@@ -20758,17 +20758,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @vuepic/vue-datepicker */ "./node_modules/@vuepic/vue-datepicker/dist/vue-datepicker.js");
 /* harmony import */ var _vuepic_vue_datepicker_dist_main_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @vuepic/vue-datepicker/dist/main.css */ "./node_modules/@vuepic/vue-datepicker/dist/main.css");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
 function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 
 
@@ -20801,7 +20801,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         endYear: null
       },
       isDropdownOpen: false,
-      selectedYear: null
+      selectedYear: null,
+      buttonText: 'Select Year'
     };
   },
   computed: {
@@ -20834,16 +20835,6 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         if (!range || !range.startYear || !range.endYear) return false;
         return year > range.startYear && year < range.endYear;
       };
-    },
-    buttonText: function buttonText() {
-      if (this.selectedYears.length === 0) {
-        return "Select Year";
-      } else if (this.selectedYears.length === 1) {
-        return this.selectedYears[0];
-      } else {
-        var sortedYears = _toConsumableArray(this.selectedYears).sort();
-        return "".concat(sortedYears[0], " - ").concat(sortedYears[1]);
-      }
     }
   },
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)(['updateYears'])), {}, {
@@ -20857,12 +20848,45 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     toggleDropdown: function toggleDropdown() {
       this.dropdownVisible = !this.dropdownVisible;
     },
+    applySelectedYears: function applySelectedYears() {
+      if (this.selectedYears.length === 0) {
+        var buttonText = "Select Year";
+        this.buttonText = buttonText;
+        // return ;
+      } else if (this.selectedYears.length === 1) {
+        return this.selectedYears[0];
+      } else {
+        var sortedYears = _toConsumableArray(this.selectedYears).sort();
+        // return `${sortedYears[0]} - ${sortedYears[1]}`;
+        var _buttonText = "".concat(sortedYears[0], " - ").concat(sortedYears[1]);
+        this.buttonText = _buttonText;
+
+        //update global variables to be use in get function upon clicking the tab in strat plan
+        this.globalState.globalStartCY = sortedYears[0];
+        this.globalState.globalEndCY = sortedYears[1];
+
+        //updating the selected year should trigger getICTProjcts() 
+        //in SP-ICTProjects.vue and dynamically update the displayed data in the table
+        this.updateYears({
+          startYear: sortedYears[0],
+          endYear: sortedYears[1]
+        });
+        this.toggleDropdown2();
+      }
+    },
     //select years v2 functions
     clearSelectedYears: function clearSelectedYears() {
       this.selectedYears = [];
       this.previouslySelectedYear = null;
       this.selectedRange.startYear = null;
       this.selectedRange.endYear = null;
+      this.buttonText = "Select Year";
+      var currentYear = new Date().getFullYear();
+      this.updateYears({
+        startYear: currentYear,
+        endYear: currentYear
+      });
+      this.toggleDropdown2();
     },
     updateCustomYearRange: function updateCustomYearRange() {
       if (this.startYear && this.endYear) {
@@ -34721,82 +34745,73 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 
 var _hoisted_1 = {
-  "class": "relative inline-block pr-12"
+  "class": "relative inline-block"
 };
 var _hoisted_2 = {
-  "class": "origin-top-right absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none ml-10",
-  role: "menu",
-  "aria-orientation": "vertical",
-  "aria-labelledby": "yearRangeButton"
+  key: 0,
+  "class": "absolute left-0 right-0 top-0 h-56 w-56 mx-auto px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
 };
 var _hoisted_3 = {
-  "class": "py-1"
+  "class": "h-20 overflow-y-auto"
 };
 var _hoisted_4 = {
-  "class": "px-4 py-3"
+  "class": "grid grid-cols-3 gap-0"
 };
-var _hoisted_5 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-  "for": "startYear",
-  "class": "block text-sm font-medium text-gray-700"
-}, "Start Year", -1 /* HOISTED */);
-var _hoisted_6 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "",
-  disabled: ""
-}, "Select Start Year", -1 /* HOISTED */);
-var _hoisted_7 = ["value"];
-var _hoisted_8 = {
-  "class": "px-4 py-3"
+var _hoisted_5 = ["id", "value", "onChange"];
+var _hoisted_6 = {
+  "class": "flex items-center justify-center gap-2 pt-5"
 };
-var _hoisted_9 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-  "for": "endYear",
-  "class": "block text-sm font-medium text-gray-700"
-}, "End Year", -1 /* HOISTED */);
-var _hoisted_10 = ["disabled"];
-var _hoisted_11 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "",
-  disabled: ""
-}, "Select End Year", -1 /* HOISTED */);
-var _hoisted_12 = ["value"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" remove pr-12 for select years v2 "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <button @click=\"toggleDropdown2\" class=\"block w-48 mx-auto p-2 order-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700\">{{ buttonText }} \n      <font-awesome-icon icon=\"fa-solid fa-caret-down\" class=\"ml-6\"/></button>\n    <div v-if=\"isDropdownOpen\" class=\"absolute left-0 right-0 top-0 h-52 w-56 mx-auto px-3 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none\">\n      <button  @click=\"toggleDropdown2\" class=\" w-48 mx-auto p-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700\">{{ buttonText }}\n        <font-awesome-icon icon=\"fa-solid fa-caret-up\" class=\"ml-6\"/></button>\n      \n     \n      <div class=\"h-24 overflow-y-auto pt-5\">\n        <div class=\"grid grid-cols-3 gap-0\">\n          <label v-for=\"year in yearList\" :key=\"year\" \n            :class=\"{\n              'bg-white': !isSelected(year) && !isBetween(year, selectedRange),\n              'bg-blue-300 text-white': isSelected(year),\n              'bg-gray-300': isBetween(year, selectedRange)\n            }\"\n            class=\"p-2 cursor-pointer text-cyan-800 font-extrabold\">\n            <input\n            ref=\"yearElement\"\n            class=\"hidden\"\n            type=\"checkbox\"\n            :id=\"year\"\n            v-model=\"selectedYears\"\n            :value=\"year\"\n            @change=\"handleCheckboxChange(year)\"\n            >\n            <span>{{ year }}</span>\n          </label>\n        </div>\n       </div>\n\n       <div class=\"flex items-center justify-center gap-2 pt-2\">\n        <button @click=\"clearSelectedYears\" class=\"items-center w-full p-2 bg-gray-300 rounded-lg font-semibold text-black text-sm capitalize hover:bg-gray-400 focus:bg-gray-400 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15\">Clear</button>\n        <button class=\" text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800  focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15\">Apply</button>\n       </div>\n    </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    type: "button",
+  var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" remove pr-12 for select years v2 "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     onClick: _cache[0] || (_cache[0] = function () {
-      return $options.toggleDropdown && $options.toggleDropdown.apply($options, arguments);
+      return $options.toggleDropdown2 && $options.toggleDropdown2.apply($options, arguments);
     }),
-    "class": "block w-full mx-auto pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong",
-    id: "yearRangeButton",
-    "aria-expanded": "true",
-    "aria-haspopup": "true"
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.displayText), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [_hoisted_5, (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    id: "startYear",
-    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
-      return $data.startYear = $event;
+    "class": "block w-48 mx-auto p-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText) + " ", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    icon: "fa-solid fa-caret-down",
+    "class": "ml-6"
+  })]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    onClick: _cache[1] || (_cache[1] = function () {
+      return $options.toggleDropdown2 && $options.toggleDropdown2.apply($options, arguments);
     }),
-    onChange: _cache[2] || (_cache[2] = function () {
-      return $options.updateCustomYearRange && $options.updateCustomYearRange.apply($options, arguments);
-    }),
-    "class": "mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-  }, [_hoisted_6, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.years, function (year) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
+    "class": "w-full mx-auto mb-5 p-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText) + " ", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    icon: "fa-solid fa-caret-up",
+    "class": "ml-6"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.yearList, function (year) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", {
       key: year,
-      value: year
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 9 /* TEXT, PROPS */, _hoisted_7);
-  }), 128 /* KEYED_FRAGMENT */))], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.startYear]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [_hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    id: "endYear",
-    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
-      return $data.endYear = $event;
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
+        'bg-white': !$options.isSelected(year) && !$options.isBetween(year, $data.selectedRange),
+        'bg-blue-300': $options.isSelected(year),
+        'bg-gray-300': $options.isBetween(year, $data.selectedRange)
+      }, "p-2 cursor-pointer text-cyan-800 font-extrabold"])
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      ref_for: true,
+      ref: "yearElement",
+      "class": "hidden",
+      type: "checkbox",
+      id: year,
+      "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
+        return $data.selectedYears = $event;
+      }),
+      value: year,
+      onChange: function onChange($event) {
+        return $options.handleCheckboxChange(year);
+      }
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_5), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.selectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 1 /* TEXT */)], 2 /* CLASS */);
+  }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    onClick: _cache[3] || (_cache[3] = function () {
+      return $options.clearSelectedYears && $options.clearSelectedYears.apply($options, arguments);
     }),
-    onChange: _cache[4] || (_cache[4] = function () {
-      return $options.updateCustomYearRange && $options.updateCustomYearRange.apply($options, arguments);
+    "class": "items-center w-full p-2 bg-gray-300 rounded-lg font-semibold text-black text-sm capitalize hover:bg-gray-400 focus:bg-gray-400 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15"
+  }, "Clear"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    onClick: _cache[4] || (_cache[4] = function () {
+      return $options.applySelectedYears && $options.applySelectedYears.apply($options, arguments);
     }),
-    disabled: !$data.startYear,
-    "class": "mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-  }, [_hoisted_11, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredYears, function (year) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
-      key: year,
-      value: year
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 9 /* TEXT, PROPS */, _hoisted_12);
-  }), 128 /* KEYED_FRAGMENT */))], 40 /* PROPS, NEED_HYDRATION */, _hoisted_10), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.endYear]])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.dropdownVisible]])]);
+    "class": "text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15"
+  }, "Apply")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div>\n      <button\n        type=\"button\"\n        @click=\"toggleDropdown\"\n        class=\"block w-full mx-auto pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong\"\n        id=\"yearRangeButton\"\n        aria-expanded=\"true\"\n        aria-haspopup=\"true\"\n      >\n        {{ displayText }}\n      </button>\n    </div>\n    <div\n      v-show=\"dropdownVisible\"\n      class=\"origin-top-right absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none ml-10\"\n      role=\"menu\"\n      aria-orientation=\"vertical\"\n      aria-labelledby=\"yearRangeButton\"\n    >\n      <div class=\"py-1\">\n        <div class=\"px-4 py-3\">\n          <label for=\"startYear\" class=\"block text-sm font-medium text-gray-700\">Start Year</label>\n          <select\n            id=\"startYear\"\n            v-model=\"startYear\"\n            @change=\"updateCustomYearRange\"\n            class=\"mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md\"\n          >\n            <option value=\"\" disabled>Select Start Year</option>\n            <option v-for=\"year in years\" :key=\"year\" :value=\"year\">{{ year }}</option>\n          </select>\n        </div>\n        <div class=\"px-4 py-3\">\n          <label for=\"endYear\" class=\"block text-sm font-medium text-gray-700\">End Year</label>\n          <select\n            id=\"endYear\"\n            v-model=\"endYear\"\n            @change=\"updateCustomYearRange\"\n            :disabled=\"!startYear\"\n            class=\"mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md\"\n          >\n            <option value=\"\" disabled>Select End Year</option>\n            <option v-for=\"year in filteredYears\" :key=\"year\" :value=\"year\">{{ year }}</option>\n          </select>\n        </div>\n      </div>\n    </div> ")]);
 }
 
 /***/ }),
