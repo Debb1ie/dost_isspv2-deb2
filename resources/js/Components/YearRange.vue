@@ -1,16 +1,24 @@
 <template>
-  <div class="relative inline-block ">
-    <!-- remove pr-12 for select years v2 -->
+  <div class="relative px-8">
+    <button @click="toggleDropdown2" class="block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">
+      <div class="flex justify-between items-center px-3">
+          <div class="text-start">{{ buttonText }}</div>
+            <div class="text-end">
+              <font-awesome-icon
+                v-if="!isDropdownOpen"
+                icon="fa-solid fa-caret-down"
+              />
+              <font-awesome-icon
+                v-if="isDropdownOpen"
+                icon="fa-solid fa-caret-up"
+              />
+          </div>
+      </div>
+    </button>
+    <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+      
 
-    <button @click="toggleDropdown2" class="block w-48 mx-auto p-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">{{ buttonText }} 
-      <font-awesome-icon icon="fa-solid fa-caret-down" class="ml-6"/></button>
-    <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-56 w-56 mx-auto px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-      
-        <button  @click="toggleDropdown2" class="w-full mx-auto mb-5 p-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">
-          {{ buttonText }} <font-awesome-icon icon="fa-solid fa-caret-up" class="ml-6"/>
-        </button>
-      
-      <div class="h-20 overflow-y-auto">
+      <div class="h-20 overflow-y-auto mt-20">
         <div class="grid grid-cols-3 gap-0">
           <label v-for="year in yearList" :key="year" 
             :class="{
@@ -128,6 +136,23 @@ export default {
       buttonText: 'Select Year',
     };
   },
+  mounted() {
+    const startYear = localStorage.getItem("startYear");
+    const endYear = localStorage.getItem("endYear");
+    if (startYear && endYear) {
+      // Use the retrieved value
+      this.buttonText = `${startYear} - ${endYear}`;
+      this.globalState.globalStartCY = startYear;
+      this.globalState.globalEndCY = endYear;
+      this.selectedYears.push(parseInt(startYear));
+      this.selectedYears.push(parseInt(endYear));
+      this.selectedRange.startYear = startYear;
+      this.selectedRange.endYear = endYear;
+      // Perform actions based on the value
+    } else {
+      // LocalStorage doesn't have a value (handle this case)
+    }
+  },
   computed: {
     filteredYears() {
       if (this.startYear) {
@@ -183,10 +208,13 @@ export default {
         //update global variables to be use in get function upon clicking the tab in strat plan
         this.globalState.globalStartCY = sortedYears[0];
         this.globalState.globalEndCY = sortedYears[1];
-
         //updating the selected year should trigger getICTProjcts() 
         //in SP-ICTProjects.vue and dynamically update the displayed data in the table
         this.updateYears({ startYear: sortedYears[0], endYear: sortedYears[1] });
+
+        //store in local storage
+        localStorage.setItem("startYear", sortedYears[0]);
+        localStorage.setItem("endYear", sortedYears[1]);
 
         this.toggleDropdown2();
 
@@ -202,6 +230,7 @@ export default {
       this.buttonText = "Select Year";
       let currentYear = new Date().getFullYear();
       this.updateYears({ startYear: currentYear, endYear: currentYear });
+      localStorage.clear();
       this.toggleDropdown2();
 
     },
