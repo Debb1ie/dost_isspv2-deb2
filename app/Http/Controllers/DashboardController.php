@@ -325,6 +325,8 @@ class DashboardController extends Controller
                     'status.sts_stage',
                     'status.sts_agn_id'
                 )
+                ->where('status.sts_time', '>=', $start.'-01-01 00:00:00')
+                ->where('status.sts_time', '<=', $end. '-12-31 23:59:59')
                 ->get();
 
             return response()->json($result);

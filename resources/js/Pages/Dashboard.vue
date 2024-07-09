@@ -241,6 +241,8 @@ export default {
             checked: {},
             sortBy: '', 
             sortDir: 'asc',
+            start:'',
+            end:''
         };
     },
     computed: {
@@ -248,23 +250,21 @@ export default {
         ...mapGetters(['startYear', 'endYear'])
     },
     created() {
-        let start,end;
-
         if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-            start = this.startYear;
-            end = this.endYear;
+            this.start = this.startYear;
+            this.end = this.endYear;
         }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-            start = this.startCY;
-            end = this.endCY;
+            this.start = this.startCY;
+            this.end = this.endCY;
         }else{
-            start = new Date().getFullYear();
-            end = new Date().getFullYear();
+            this.start = new Date().getFullYear();
+            this.end = new Date().getFullYear();
         }
-        this.fetchTotalBudgetData(start, end);
-        this.fetchHRChartData(start, end);
-        this.fetchInfoSystemsData(start, end);
-        this.fetchICTProjectsData(start, end);
-        this.fetchAgencyProfiles(start, end);
+        this.fetchTotalBudgetData(this.start, this.end);
+        this.fetchHRChartData(this.start, this.end);
+        this.fetchInfoSystemsData(this.start, this.end);
+        this.fetchICTProjectsData(this.start, this.end);
+        this.fetchAgencyProfiles(this.start, this.end);
     },
 
     // created: function () {},
@@ -406,10 +406,10 @@ export default {
                 await Promise.all(promises);
                 Swal.fire({
                     icon: 'success',
-                    title: "Successfully set as For Revision.",
+                    title: 'Successfully updated status.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
-                    this.fetchAgencyProfiles(this.startYear, this.endYear);
+                    this.fetchAgencyProfiles(this.start, this.end);
                 });
             } catch (error) {
                 Swal.fire({

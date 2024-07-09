@@ -190,6 +190,7 @@ class UserAccountController extends Controller
             $usrLevel = $user->usr_level; 
 
             if($usrLevel == 2){
+                //IS Planner
                 AgencyProfileModel::where('agn_id', $usrAgnId)
                 ->update(
                     [
@@ -204,6 +205,7 @@ class UserAccountController extends Controller
                     ]
                 );
             }else if($usrLevel == 3){
+                //Agency Focal Person
                 AgencyProfileModel::where('agn_id', $usrAgnId)
                 ->update(
                     [

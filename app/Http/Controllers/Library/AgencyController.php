@@ -83,7 +83,7 @@ class AgencyController extends Controller
                 }else{
                     $action = "Added New Agency/Institution Entry: " . $data['agn_name'];
                     AgencyProfileModel::create([
-                        'agn_code1' => strtoupper($data['agn_code']),
+                        'agn_code' => strtoupper($data['agn_code']),
                         'agn_name' => $data['agn_name'],
                         'agn_head_fname' => $data['agn_head_fname'],
                         'agn_head_mi' => $middle_initial,
@@ -109,6 +109,7 @@ class AgencyController extends Controller
                         'agn_regional' => 0,
                         'agn_provincial' => 0,
                         'agn_other_offices' => 0,
+                        'agn_dt_added' => date('Y-m-d'),
                     ]);
                 }
 
