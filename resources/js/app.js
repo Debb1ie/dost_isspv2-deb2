@@ -12,6 +12,8 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 /* import specific icons */
 // import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
+import store from './storeSelectedYear.js'; //store dynamically selected year from the side menu
+
 import {
     faGripVertical, //slider
     faEye,
@@ -167,7 +169,8 @@ library.add(
 const appName =
     window.document.getElementsByTagName("title")[0]?.innerText || "ISSP";
 
-// Provide a reactive global variable for selected calendar year
+// store selected year from the side menu to be use in get function before clicking a tab in strat plan
+// if no selected year, import store from './storeSelectedYear.js' will be use for dynamic retreival of the selected year
 const globalState = reactive({
     globalStartCY: 0,
     globalEndCY: 0
@@ -181,6 +184,7 @@ createInertiaApp({
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue, Ziggy)
+            .use(store)
             .component("font-awesome-icon", FontAwesomeIcon)
             .provide('globalState', globalState)
             .mount(el);

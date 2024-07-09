@@ -29,7 +29,7 @@ const submitForm = () => {
         })).post(route("login"), {
             onFinish: (response) => {
                 if (response.onError) {
-                    document.getElementById('error_email').innerText = "Invalid Email Address / Password.";
+                    document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
                 } else {
                     form.reset("password");
                 }
