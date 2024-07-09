@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         /* *{
             border: 1px solid red;
@@ -125,6 +125,9 @@
         .indent-75 {
             margin-left: 0.75in;
         }
+        .indent-100 {
+            margin-left: 1in;
+        }
 
         .table-3c td {
             line-height: .8;         
@@ -142,7 +145,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -160,7 +163,10 @@
                     <b>PRESENT ICT SITUATION (STRATEGIC CHALLENGES)</b>
                 </li>
             </ol>
-            <div style="margin-bottom: 350px"></div>
+            <div class="indent-100" style="margin-bottom: 50px; padding-right: 40px; text-align: justify;">
+                @php echo $data->ict_situation @endphp
+            </div>
+            <div></div>
         </div>
     </div>
 </body>

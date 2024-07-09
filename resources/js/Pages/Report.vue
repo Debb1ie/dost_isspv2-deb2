@@ -144,8 +144,6 @@ export default {
         this.isModalVisible = true;
         const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
         this.pdfUrl = url;
-        // window.open(url);
-        // window.URL.revokeObjectURL(url);
       })
       .catch(error => {
         let message = 'There was an error';

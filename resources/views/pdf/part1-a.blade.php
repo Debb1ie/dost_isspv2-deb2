@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         /* *{
             border: 1px solid red;
@@ -142,7 +142,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -164,7 +164,7 @@
                                     <div>
                                         Legal Basis
                                         <p class="no-margin">
-                                            {{ $data['legal_basis'] }}
+                                            {{ $agency_profile->legal ?? ''}}
                                         </p>
                                     </div>
                                 </li>
@@ -172,7 +172,7 @@
                                     <div>
                                         Functions
                                         <p class="no-margin">
-                                            {{ $data['functions'] }}
+                                            {{ $agency_profile->function ?? ''}}
                                         </p>
                                     </div>
                                 </li>
@@ -182,7 +182,7 @@
                             Vision Statement
                             <div>
                                 <p class="indent-75 no-margin">
-                                    {{ $data['vision'] }}
+                                    {{ $agency_profile->vision ?? ''}}
                                 </p>
                             </div>
                         </li>
@@ -190,7 +190,7 @@
                             Mission Statement
                             <div class="indent-75">
                                 <p class="no-margin">
-                                    {{ $data['mission'] }}
+                                    {{ $agency_profile->mission ?? ''}}
                                 </p>
                                 {{-- <p class="no-margin">The DICT commits to: </p>
                                 <ul>
@@ -228,11 +228,11 @@
                             <table class="table-3c indent-50">
                                 @php $counter = 1;@endphp
                                 @foreach ($mfo as $item)
-                                <tr>
-                                    <td>MFO {{ $counter++ }}</td>
-                                    <td>:</td>
-                                    <td>{{ $item->mfo }}</td>
-                                </tr>
+                                    <tr>
+                                        <td>MFO {{ $counter++ }}</td>
+                                        <td>:</td>
+                                        <td>{{ $item->mfo }}</td>
+                                    </tr>
                                 @endforeach
                             </table>
                         </div>
