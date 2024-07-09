@@ -46,9 +46,9 @@ tableRowID: 'agn_id', --- define the row id(needed for vue refreshing)
 -->
 
 <template>
-    <div class="table-container" ref="scrollableTableContainer">
-        <table class="w-full table-auto border border-collapse mr-6 mb-6 scrollable-table">
-            <thead class="border bg-container">
+    <div class="table-container mb-6" ref="scrollableTableContainer">
+        <table class="w-full table-auto border border-collapse">
+            <thead class="border bg-container sticky top-[-1px]">
                 <tr class="border mx-5 text-left">
                     <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
                     v-for="(value, key) in columns" :key="key">
@@ -81,10 +81,11 @@ tableRowID: 'agn_id', --- define the row id(needed for vue refreshing)
                 </tr>
             </tbody>
         </table>
+        <div v-if="loading" class="loading-container">
+            <i class="fas fa-spinner fa-spin"></i> 
+        </div>
     </div>
-    <div v-if="loading" class="loading-container">
-        <i class="fas fa-spinner fa-spin"></i> <!-- Font Awesome spinner -->
-    </div>
+    
 </template>
 
 <script>

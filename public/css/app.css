@@ -1185,6 +1185,9 @@ select {
 .relative {
   position: relative;
 }
+.sticky {
+  position: sticky;
+}
 .inset-0 {
   inset: 0px;
 }
@@ -1215,6 +1218,9 @@ select {
 }
 .top-1\/2 {
   top: 50%;
+}
+.top-\[-1px\] {
+  top: -1px;
 }
 .z-0 {
   z-index: 0;
