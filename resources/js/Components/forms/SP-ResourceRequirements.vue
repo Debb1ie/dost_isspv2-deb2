@@ -788,11 +788,14 @@ export default {
     },
     computed: {
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     mounted() {
         //Get selected calendar year
         this.getSelCY();
+        //Get selected calendar year if has selected value initially
+        this.getSelAgency();
 
         //Resource Requirements
         this.fetchOfficeOptions();
@@ -824,10 +827,21 @@ export default {
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
+        },
         //function to be call if year changes
         checkYears() {
             if (this.startYear && this.endYear) {
                 console.log(this.startYear,this.endYear);
+                this.getResourceRequirements(this.rr_category);
+            }
+        },
+        //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
                 this.getResourceRequirements(this.rr_category);
             }
         },
@@ -1144,7 +1158,7 @@ export default {
         async fetchOngoingICTProjOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get("/get-ict-projects/" + this.startCY + "/" + this.endCY);
+                const response = await axios.get("/get-ict-projects/" + this.startCY + "/" + this.endCY + "/0");
                 this.ongoingProjOptions = response.data.map(item => ({
                     value: item.prj_id,
                     label: item.prj_name,
@@ -1274,10 +1288,14 @@ export default {
                start = this.startCY;
                end = this.endCY;
             }
+
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            
             
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery)
+                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
                 .then((res) => {
                     console.log(res);
                     this.resources = res.data['resources'];
@@ -1611,7 +1629,8 @@ export default {
     },
     watch: {
         startYear: 'checkYears',
-        endYear: 'checkYears'
+        endYear: 'checkYears',
+        agencyID: 'checkAgency',
     }
 };
 

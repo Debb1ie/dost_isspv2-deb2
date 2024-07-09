@@ -1155,7 +1155,6 @@ export default {
         //Get selected calendar year if has selected value initially
         this.getSelAgency();
 
-
         this.loadAgencies();
         this.getICTProjects();
         this.def_del();
@@ -1180,6 +1179,8 @@ export default {
         //function to be call if agency changes
         checkAgency() {
             if (this.agencyID) {
+                console.log("🚀 ~ checkAgency ~ this.agencyID:", this.agencyID)
+                
                 this.getICTProjects();
             }
         },
@@ -1417,7 +1418,7 @@ export default {
             }
 
             //check if initial or dynamic agency id variables has value
-            let agency = (this.initialAgencyID > 0) ? this.initialAgencyID : this.agencyID;
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
 
             await axios
                 .get("/get-ict-projects/" + start + "/" + end + "/" + agency)

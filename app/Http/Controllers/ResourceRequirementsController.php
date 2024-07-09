@@ -299,7 +299,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null){
+    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
         ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
@@ -316,14 +316,18 @@ class ResourceRequirementsController extends Controller
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
 
+        if(auth()->user()->usr_level == 3){
+            $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
+        }
+
+        if($agencyID > 0){
+            $resources = $resources->where('res_agn_id', $agencyID);
+        }
+
         if($startCY > 0 && $endCY > 0){
             $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
             ->whereBetween('dst_year' ,[$startCY, $endCY]);
         }
-
-        // if(auth()->user()->usr_level == 3){
-        //     $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
-        // }
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
@@ -356,7 +360,6 @@ class ResourceRequirementsController extends Controller
         }
 
         $resources = $resources->where('res_category', $id)
-        ->where('res_agn_id', auth()->user()->usr_agn_id)
         ->orderBy('res_classif', 'asc')
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')

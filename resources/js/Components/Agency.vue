@@ -51,7 +51,6 @@ export default {
     const agencyID = localStorage.getItem("agencyID");
     const agencyName = localStorage.getItem("agencyName");
     if (agencyID) {
-      console.log("🚀 ~ mounted ~ agencyID:", agencyID)
       // Use the retrieved value
       this.buttonText = agencyName;
       this.globalStateAgency.globalAgencyID = agencyID;
@@ -86,6 +85,7 @@ export default {
         }
     },
     filterAgency(id, name){
+        
         this.selectedAgencyID = id;
         this.buttonText = name;
         this.hideDropdown();

@@ -19510,7 +19510,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var agencyID = localStorage.getItem("agencyID");
     var agencyName = localStorage.getItem("agencyName");
     if (agencyID) {
-      console.log("🚀 ~ mounted ~ agencyID:", agencyID);
       // Use the retrieved value
       this.buttonText = agencyName;
       this.globalStateAgency.globalAgencyID = agencyID;
@@ -26024,6 +26023,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //function to be call if agency changes
     checkAgency: function checkAgency() {
       if (this.agencyID) {
+        console.log("🚀 ~ checkAgency ~ this.agencyID:", this.agencyID);
         this.getICTProjects();
       }
     },
@@ -26286,7 +26286,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
 
               //check if initial or dynamic agency id variables has value
-              agency = _this5.initialAgencyID > 0 ? _this5.initialAgencyID : _this5.agencyID;
+              agency = _this5.agencyID > 0 ? _this5.agencyID : _this5.initialAgencyID;
               _context2.next = 4;
               return axios.get("/get-ict-projects/" + start + "/" + end + "/" + agency).then(function (res) {
                 console.log(res);
@@ -29628,10 +29628,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       coTotal: 0
     }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", null), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", null), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "startCY", null), "endCY", null);
   },
-  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_13__.mapGetters)(['startYear', 'endYear'])),
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_13__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_13__.mapGetters)('agency', ['agencyID'])),
   mounted: function mounted() {
     //Get selected calendar year
     this.getSelCY();
+    //Get selected calendar year if has selected value initially
+    this.getSelAgency();
 
     //Resource Requirements
     this.fetchOfficeOptions();
@@ -29661,10 +29663,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
     },
+    //get initial global value of agency id
+    getSelAgency: function getSelAgency() {
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
+    },
     //function to be call if year changes
     checkYears: function checkYears() {
       if (this.startYear && this.endYear) {
         console.log(this.startYear, this.endYear);
+        this.getResourceRequirements(this.rr_category);
+      }
+    },
+    //function to be call if agency changes
+    checkAgency: function checkAgency() {
+      if (this.agencyID) {
         this.getResourceRequirements(this.rr_category);
       }
     },
@@ -30052,7 +30065,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context4.prev = 0;
               axios__WEBPACK_IMPORTED_MODULE_14__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this6.getCSRFToken();
               _context4.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-ict-projects/" + _this6.startCY + "/" + _this6.endCY);
+              return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-ict-projects/" + _this6.startCY + "/" + _this6.endCY + "/0");
             case 4:
               response = _context4.sent;
               _this6.ongoingProjOptions = response.data.map(function (item) {
@@ -30236,7 +30249,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getResourceRequirements: function getResourceRequirements(cat_id) {
       var _this10 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
-        var start, end;
+        var start, end, agency;
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) switch (_context8.prev = _context8.next) {
             case 0:
@@ -30249,9 +30262,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 start = _this10.startCY;
                 end = _this10.endCY;
               }
+
+              //check if initial or dynamic agency id variables has value
+              agency = _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID;
               axios__WEBPACK_IMPORTED_MODULE_14__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
-              _context8.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery).then(function (res) {
+              _context8.next = 5;
+              return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery + "/" + agency).then(function (res) {
                 console.log(res);
                 _this10.resources = res.data['resources'];
                 _this10.coTotal = 0;
@@ -30336,7 +30352,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
-            case 4:
+            case 5:
             case "end":
               return _context8.stop();
           }
@@ -30625,7 +30641,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   watch: {
     startYear: 'checkYears',
-    endYear: 'checkYears'
+    endYear: 'checkYears',
+    agencyID: 'checkAgency'
   }
 });
 
