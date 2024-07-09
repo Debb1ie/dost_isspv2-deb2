@@ -24,7 +24,7 @@ class UserAccountController extends Controller
         $searchString = $request->input('searchString', '');
         $orderByColumn = $request->input('orderByColumn', 'usr.usr_id');
         $orderDirection = $request->input('orderDirection', 'ASC');
-        $perPage = $request->input('perPage', 50); // Items per page for pagination
+        $perPage = 50; // Items per page for pagination
         $page = $request->input('page', 1); // Current page for infinite scrolling
     
         $query = DB::table('tblusers AS usr')
@@ -58,12 +58,16 @@ class UserAccountController extends Controller
                         ->where('usr.usr_level', 4);
                   });
         }
+       
+        
         if(auth()->user()->usr_level === 1){
              $query->where('usr.usr_level', '>', 1);
         }
+        // It seems we no longer delete users, this condition checks what are actives accounts
         $query->where('usr.usr_active', 1);
         // Apply ordering
         $query->orderBy($orderByColumn, $orderDirection);
+        
     
         // Use paginate method for infinite scrolling or simply limiting the number of results per page
         return $query->paginate($perPage, ['*'], 'page', $page);

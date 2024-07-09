@@ -721,7 +721,7 @@
   background-color: #D9D9D9;
   color: #026F97;
   font-weight: 700;
-  width: 10%;
+  width: 8%;
   display: block;
   padding: 3px 0;
   margin-left: auto;
@@ -790,7 +790,7 @@
   border-color: var(--dark-gray);
   }
 
-  .mb\-5 {
+  .btm-5 {
     margin-bottom: -5px;
   }
 

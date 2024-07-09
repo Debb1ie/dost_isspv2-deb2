@@ -1,5 +1,5 @@
 <template>
-    <div class="mx-5 p-5 text-gray-700 bg-content border-content">
+    <div class="mx-5 p-5 text-gray-700 bg-content border-content" v-disable-all="isDisabled">
         <form @submit.prevent="submit">
             <!-- Human resource -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
@@ -178,11 +178,15 @@
                             </div>
                             <!-- Button add and minus -->
                             <div class="mt-4" v-if="index === 0">
-                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-4 text-xl" style="color: #0B6687"
-                                    @click="addRowBudget(index)" />
+                                    <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                    :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                    @click="!isDisabled && addRowBudget(index)" />
                             </div>
                             <div class="mt-4" v-if="index > 0">
-                                <font-awesome-icon icon="fa-solid fa-circle-minus" class="mt-4 text-xl" style="color: #0B6687"
+                                <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
                                     @click="removeRow(index, item.budget_fnd_time,'budget')" />
                             </div>
                         </div>
@@ -204,7 +208,7 @@
                 </p>
                 <!-- text editor -->
                 <div class="px-5 static mt-4">
-                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" ></TextEditor>    
+                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" :readonly="isDisabled" id="textEditorReadOnly"></TextEditor> 
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -219,9 +223,9 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @input="triggerSearch" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
-                        <button type="button" @click="openModal(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                        <button type="button" @click="openModal(true)" class="disabled:cursor-not-allowed flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
@@ -282,7 +286,7 @@
                 <div class="flex flex-row gap-3">
                     <!-- Save button -->
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        class="disabled:cursor-not-allowed inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveOrgStructure">
                         Save
                     </button>
@@ -292,12 +296,12 @@
 
         <!-- modal -->
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             Strategic Concerns for ICT Use
-                            <button @click="closeModal()">
+                            <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -314,7 +318,7 @@
                             <p class="note-lbl mt-2">
                                 List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad
                             </p>
-                                <v-select single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
+                                <v-select :disabled="isDisabled" single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>
                                 <p v-if="errors_mod.major_final_output" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_output[0] }}</p>
                         </div>
@@ -360,13 +364,15 @@
                                         <!-- Button add and minus -->
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addICT_Use(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && addICT_Use(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeICT_Use(index, item.con_id, 'ict_use')" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && removeICT_Use(index, item.con_id, 'ict_use')" />
                                         </div>
                                     </div>
                                 </div>
@@ -376,7 +382,7 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base no_spacing"
@@ -399,6 +405,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import disableMixin from "../mixin/disableFormMixin.js"; 
 import { reactive, toRefs, ref, inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -424,6 +431,7 @@ export default {
         Modal,
         'v-select': VueSelect,
     },
+    mixins: [disableMixin],
     props: ["data", "errors", "title"],
     data() {
         return {
@@ -1154,7 +1162,7 @@ export default {
         edit_strat_con: function (mfo_id, mfo_desc, ops_id, ops_desc) {
             this.mfo_id = mfo_id;
             this.ops_id = ops_id;
-            //this.major_final_output = mfo_desc;
+            this.major_final_output = mfo_desc;
             this.critical_mngt = ops_desc;
             this.editMode = true;
             

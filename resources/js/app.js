@@ -12,6 +12,9 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 /* import specific icons */
 // import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
+// custom directives - for disabling forms(relevant to submission status of is)
+import disableAll from './Directives/disabledAllInputsDirectives.js';
+
 import store from './storeSelectedYear.js'; //store dynamically selected year from the side menu
 
 import {
@@ -187,6 +190,7 @@ createInertiaApp({
             .use(store)
             .component("font-awesome-icon", FontAwesomeIcon)
             .provide('globalState', globalState)
+            .directive('disable-all', disableAll)
             .mount(el);
     },
     progress: {

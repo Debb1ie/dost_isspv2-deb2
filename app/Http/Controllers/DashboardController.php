@@ -33,6 +33,18 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', ['check_status' => $cnt_status]);
     }
 
+    public function getSPAPConditions(){
+        $user = Auth::user();
+        
+        $usr_level = $user->usr_level;
+        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
+
+        return response()->json([
+            'usr_level' => $usr_level,
+            'checkStatus' => $cnt_status,
+        ]);
+    }
+
     public function updateStatus($status, UserLogsController $log){
         //Save or update status of submission
         ISPStatusModel::create(

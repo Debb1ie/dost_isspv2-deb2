@@ -1,6 +1,6 @@
-<template>
+<template >
     <!-- flash message -->
-    <div class="mx-5 p-5 text-gray-700 bg-content border-content">
+    <div class="mx-5 p-5 text-gray-700 bg-content border-content" v-disable-all="isDisabled">
         <form @submit.prevent="submit">
             <!-- IS Interface -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
@@ -31,9 +31,10 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch('is')" v-if="showSearchInput_is" type="text" v-model="searchInput_prop" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @input="triggerSearch('is')" v-if="showSearchInput_is" type="text" v-model="searchInput_prop" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
-                        <button type="button" @click="openModal_prop(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                        <button type="button" @click="openModal_prop(true)" :class="{'cursor-not-allowed': isDisabled}" 
+                        class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
@@ -130,9 +131,10 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch('db')" v-if="showSearchInput_db" type="text" v-model="searchInput_db" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @input="triggerSearch('db')" v-if="showSearchInput_db" type="text" v-model="searchInput_db" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('db')"/>
-                        <button type="button" @click="openModal_dr(true)" class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                        <button type="button" @click="openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}"  
+                        class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
@@ -238,6 +240,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
+                        :class="{'cursor-not-allowed': isDisabled}" 
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveISStrategy">
                         Save
@@ -246,13 +249,13 @@
             </div>
         </form>
          <!-- modal for proposed IS -->
-        <Modal :show="isOpen_prop">
-            <div class="rounded-pnl sm\:max-w-4xl">
+        <Modal :show="isOpen_prop" >
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             Proposed IS
-                            <button @click="closeModal_prop()">
+                            <button @click="closeModal_prop()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -268,7 +271,7 @@
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModalProp.sys_id"/>
                             <span class="flex flex-row label-text">Parent Information System</span>
-                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
+                                <v-select :selectable="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
                                     label="sys_name" :reduce="sys_name => sys_name.sys_id" placeholder="Select Parent IS"></v-select>
                                 <!-- <select v-model="frmModalProp.is_parent_name" class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" placeholder="Select IS" required></select> -->
                         </div>
@@ -282,11 +285,11 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
                             <div class="flex justify-left gap-2">
-                                <v-select v-bind="$attrs" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
+                                <v-select :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
-                                        style="color: #0B6687" @click="openModal_dr(true)" />
+                                        style="color: #0B6687" @click="!isDisabled && openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}"/>
                                 </button>
                             </div>
                             <p v-if="errors_prop.is_db_required" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_required[0] }}</p>
@@ -440,12 +443,12 @@
         </Modal>
          <!-- modal for database required -->
          <Modal :show="isOpen_dr">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl"  v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             Database Required
-                            <button @click="closeModal_dr()">
+                            <button @click="closeModal_dr()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -605,7 +608,7 @@
                         <!-- save, delete and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_dr()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal_dr()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
                                 <SecondaryButton class="border-btn text-base no_spacing"
@@ -628,6 +631,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import disableMixin from "../mixin/disableFormMixin.js"; 
 import { inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -659,6 +663,7 @@ export default {
         VueDatePicker,
         draggable
     },
+    mixins: [disableMixin],
     props: ["data", "errors", "title"],
     data() {
         return {

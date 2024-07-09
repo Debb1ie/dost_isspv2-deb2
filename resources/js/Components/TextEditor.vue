@@ -1,9 +1,8 @@
 <template>
-  <div>
-    <ckeditor :editor="editor" v-model="internalValue" :config="editorConfig"></ckeditor>
-  </div>
+  <ckeditor :editor="editor" v-model="internalValue" :config="editorConfig" @ready="onEditorReady"></ckeditor>
 </template>
-
+<!-- to disable, for sp and ap related, add :readonly="isDisabled" and the id="textEditorReadOnly"
+ And make sure to import the mixin/disableFormMixin.js -->
 <script>
 import CKEditor from '@ckeditor/ckeditor5-vue';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
@@ -16,6 +15,10 @@ export default {
     modelValue: {
       type: String,
       default: ''
+    },
+    readonly: { // Add readonly prop
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -24,16 +27,9 @@ export default {
       internalValue: this.modelValue,
       editorConfig: {
         // CKEditor configuration options
-        // ckfinder: {
-        //   uploadUrl: 'your-upload-url',
-        // },
-        // toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|', 'undo', 'redo'],
-        // image: {
-        //   toolbar: ['imageTextAlternative', '|', 'imageStyle:full', 'imageStyle:side'],
-        //   styles: ['full', 'side']
-        // },
-        height: '250px' // Set the height here
+        height: '250px'
       },
+      editorInstance: null,
     };
   },
   watch: {
@@ -42,59 +38,25 @@ export default {
     },
     modelValue(newValue) {
       this.internalValue = newValue;
+    },
+    readonly(newValue) {
+      this.toggleReadOnlyMode(newValue);
     }
+  },
+  methods: {
+    onEditorReady(editor) {
+      this.editorInstance = editor;
+      this.toggleReadOnlyMode(this.readonly);
+    },
+    toggleReadOnlyMode(isReadOnly) {
+      if (this.editorInstance) {
+        if (isReadOnly) {
+          this.editorInstance.enableReadOnlyMode('textEditorReadOnly');
+        } else {
+          this.editorInstance.disableReadOnlyMode('textEditorReadOnly');
+        }
+      }
+    },
   }
 };
 </script>
-<!-- <template>
-    <div class="overflow-hidden">
-        <main id="txtEditor">
-            <div class="text-editor-container overflow-hidden">
-                <Editor api-key="3j7e5h1qb2kwmkqofl59zvx02rosp4vy498wexqyb3bnoz98"
-                    :init="{
-                        selector: 'textarea',
-                        placeholder: 'Type something...',
-                        plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount linkchecker',
-                        toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
-                        menubar: false,
-                        setup(editor) {
-                        editor.on('Change', () => {
-                            $emit('update:modelValue', editor.getContent());
-                        });
-                        },
-                    }" style="position: fixed; bottom: 0; right: 0; z-index: 0; height:400px; overflow-y: auto;"
-                    v-model="modelValue"
-                    />
-            </div>
-        </main>
-    </div>
-</template>
-  <script>
-  import { defineComponent, toRefs } from 'vue';
-  import Editor from '@tinymce/tinymce-vue';
-  
-  export default defineComponent({
-    name: 'TextEditor',
-    components: { Editor },
-    props: {
-      modelValue: {
-        type: String,
-        default: '',
-      },
-    },
-    setup(props, { emit }) {
-      const { modelValue } = toRefs(props);
-  
-      return {
-        modelValue,
-      };
-    },
-  });
-  </script>
-  <style scoped>
-    .text-editor-container {
-        position: relative;
-        z-index: 0;
-        overflow-y: auto;
-    }
-  </style> -->

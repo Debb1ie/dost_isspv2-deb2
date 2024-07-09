@@ -126,7 +126,7 @@
                                         <span class="inline-block">
                                             {{ agency.sts_stage_desc }}
                                         </span>
-                                        <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 mb\-5">
+                                        <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
                                             <input
                                                 class="input"
                                                 type="checkbox"

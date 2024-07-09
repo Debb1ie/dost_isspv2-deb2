@@ -60,7 +60,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @keyup.enter="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -77,13 +77,12 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
+            <!-- <table class="w-full table-auto border border-collapse mr-6 mb-6">
                 <thead class="border bg-container">
                     <tr class="border mx-5 text-left">
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
                                 <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('fnd_code')">
-                                    <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
@@ -93,7 +92,6 @@
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
                                 <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('fnd_name')">
-                                    <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
@@ -114,7 +112,10 @@
                         </td>
                     </tr>
                 </tbody>
-            </table>
+            </table> -->
+
+            <table-infinite :key = "keyTable" @row-clicked="edit_data" :defaultSort="sortBy"
+            :search-query="searchQuery" :api-route="apiRoute" :columns="columns" :sortableColumns="sortableColumns" :tableRowID="tableRowID"></table-infinite>
         </div>
     </div>
 </template>
@@ -126,6 +127,7 @@ import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
+import TableInfinite from '../TableInfinite.vue';
 export default {
     components: {
         InputLabel,
@@ -134,6 +136,7 @@ export default {
         TextAreaInput,
         TextInput,
         Modal,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -150,9 +153,17 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'fnd_id', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-funding',
+            columns: {
+                'FUNDING SOURCE CODE': 'fnd_code',
+                'FUNDING SOURCE': 'fnd_name',
+            },
+            sortableColumns: ['FUNDING SOURCE CODE', 'FUNDING SOURCE'],
+            tableRowID: 'fnd_id',
         };
     },
 
@@ -209,7 +220,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable++;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -232,9 +243,9 @@ export default {
                 .catch();
         },
         //Edit funding source record
-        edit_data(index) {
+        edit_data(rowData) {
             this.editMode = true;
-            const record = this.tableData[index];
+            const record = rowData;
             this.frmModal = {
                 fnd_id : record.fnd_id,
                 fnd_code : record.fnd_code,
@@ -269,7 +280,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
-                        this.getFundingSources();
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -319,7 +330,7 @@ export default {
                                     title: 'Funding Source deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.getFundingSources();
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })
