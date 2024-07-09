@@ -279,39 +279,6 @@
                     </tbody>
                 </table>
                 <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
-                <div class="mt-4 flex justify-between p-5">
-                    <p class="text-center ml-4">
-                        Showing
-                        {{
-                        Math.min(
-                            paginatedData.length,
-                            pageSize * (currentPage - 1) + 1
-                        )
-                    }}
-                        to
-                        {{ Math.min(pageSize * currentPage, paginatedData.length) }} of
-                        {{ paginatedData.length }} entries
-                    </p>
-                    <nav>
-                        <ul class="pagination">
-                            <div class="flex justify-end px-6">
-                                <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="prevPage">Previous</a>
-                                </li>
-                                <li class="page-item" v-for="pageNumber in totalPages" :key="pageNumber"
-                                    :class="{ active: pageNumber === currentPage }">
-                                    <a class="page-link bg-container text-black  p-2 border-black border cursor-pointer"
-                                        @click="changePage(pageNumber)">{{ pageNumber }}</a>
-                                </li>
-                                <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="nextPage()">Next</a>
-                                </li>
-                            </div>
-                        </ul>
-                    </nav>
-                </div>
                 <div class="mb-6"></div>
             </div>  
 
@@ -498,8 +465,6 @@ export default {
             critical_mngt: "",
             //pagination and arrays
             tableData: [],
-            pageSize: 10, 
-            currentPage: 1, 
             showNoRecord: false,
             sortBy: '', 
             showSearchInput: false,
@@ -636,13 +601,9 @@ export default {
     },
 
     computed: {
-        totalPages() {
-            return Math.ceil(this.tableData.length / this.pageSize);
-        },
         paginatedData() {
-            const startIndex = (this.currentPage - 1) * this.pageSize;
-            const endIndex = startIndex + this.pageSize;
-            return this.tableData.slice(startIndex, endIndex);
+            // return this.tableData.slice(0, 50);
+            return this.tableData;
         },
         filteredAndPaginatedData() {
             return this.filteredData();
@@ -654,19 +615,6 @@ export default {
     methods: {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
-        },
-        changePage(pageNumber) {
-            this.currentPage = pageNumber;
-        },
-        prevPage() {
-            if (this.currentPage > 1) {
-                this.currentPage--;
-            }
-        },
-        nextPage(ttl_page) {
-            if (this.currentPage < ttl_page) {
-                this.currentPage++;
-            }
         },
         filteredData() {
             if (!this.searchInput) {
@@ -681,9 +629,8 @@ export default {
                 );
 
                 // Calculate pagination for the filtered data
-                const startIndex = (this.currentPage - 1) * this.pageSize;
-                const endIndex = startIndex + this.pageSize;
-                return filteredData.slice(startIndex, endIndex);
+                // return filteredData.slice(startIndex, endIndex);
+                return filteredData;
             }
         },
         toggleExpanded() {
@@ -706,6 +653,13 @@ export default {
             this.tableData.sort((a, b) => {
                 const aValue = a[column] || '';
                 const bValue = b[column] || '';
+                // Convert non-string values to strings for safe comparison
+                if (typeof aValue !== 'string') {
+                    aValue = String(aValue);
+                }
+                if (typeof bValue !== 'string') {
+                    bValue = String(bValue);
+                }
                 return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
             });
         },

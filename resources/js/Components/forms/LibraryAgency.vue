@@ -295,7 +295,7 @@ export default {
         //Get ICT PRojects List
         async getAgencyList() {
             await axios
-                .get("/get-agencies")
+                .get("/get-agency-list")
                 .then((res) => {
                     this.tableData = res.data;
                 })

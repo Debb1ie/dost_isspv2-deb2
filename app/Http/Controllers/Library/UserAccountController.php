@@ -58,9 +58,16 @@ class UserAccountController extends Controller
                         ->where('usr.usr_level', 4);
                   });
         }
+       
+        
+        if(auth()->user()->usr_level === 1){
+             $query->where('usr.usr_level', '>', 1);
+        }
+        // It seems we no longer delete users, this condition checks what are actives accounts
         $query->where('usr.usr_active', 1);
         // Apply ordering
         $query->orderBy($orderByColumn, $orderDirection);
+        
     
         // Use paginate method for infinite scrolling or simply limiting the number of results per page
         return $query->paginate($perPage, ['*'], 'page', $page);
@@ -212,6 +219,7 @@ class UserAccountController extends Controller
             $usrLevel = $user->usr_level; 
 
             if($usrLevel == 2){
+                //IS Planner
                 AgencyProfileModel::where('agn_id', $usrAgnId)
                 ->update(
                     [
@@ -226,6 +234,7 @@ class UserAccountController extends Controller
                     ]
                 );
             }else if($usrLevel == 3){
+                //Agency Focal Person
                 AgencyProfileModel::where('agn_id', $usrAgnId)
                 ->update(
                     [
@@ -239,7 +248,7 @@ class UserAccountController extends Controller
                 );
             }
 
-            User::where('usr_id', $id)->update(['usr_active' => 0]);
+            User::where('usr_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {
