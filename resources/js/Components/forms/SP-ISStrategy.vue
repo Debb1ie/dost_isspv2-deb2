@@ -309,7 +309,7 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <VueDatePicker text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                        <VueDatePicker :startDate = "startDate" text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                         ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" placeholder="From" postion="left">
                                         </VueDatePicker>
                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
@@ -325,6 +325,7 @@
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
                                         <VueDatePicker text-input
+                                            :startDate = "startDate"
                                             v-model="frmModalProp.is_sched_to" 
                                             year-picker 
                                             hide-input-icon 
@@ -510,7 +511,7 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <VueDatePicker text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                        <VueDatePicker :startDate = "startDate" text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                         ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" placeholder="From">
                                         </VueDatePicker>
                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
@@ -526,6 +527,7 @@
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
                                         <VueDatePicker text-input
+                                            :startDate = "startDate"
                                             v-model="frmModalDR.db_sched_to" 
                                             year-picker 
                                             hide-input-icon 
@@ -725,6 +727,8 @@ export default {
             searchInput_db: '',
             showNoRecord_is: false,
             showNoRecord_db: false,
+            prevdbVals: [],
+            startDate: new Date().getFullYear().toString(),
 
             //selected calendar year
             startCY: null,
@@ -997,7 +1001,35 @@ export default {
             },
             this.errors_dr = {}
         },
-        checkSelectedValue(value) {
+        async checkSelectedValue(value) {
+            if(value.length < this.prevdbVals.length) {
+                const result = await Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                });
+                
+                if (result.dismiss === Swal.DismissReason.cancel) {
+                    const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+                    missingDbs.forEach(db => {
+                        value.push(db);
+                        this.frmModalProp.is_db_required = [...value]
+                    });
+                }
+                else {
+                    console.log('Deleted');
+                    this.prevdbVals = value;
+                }
+            }
+            else {
+                this.prevdbVals = value;
+            }
             if (value.length === 0) {
                 this.errors_prop.is_db_required  = ['This field is required.'];
             } else {
