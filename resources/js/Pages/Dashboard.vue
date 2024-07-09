@@ -72,8 +72,13 @@
             <div class="mx-5" v-if="this.$page.props.auth.user.usr_level == 1">
                 <div class="my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
-                        <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
+                        <div class="flex justify-content items-center">
+                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
+                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
+                            <button v-if="checkSts() === true" class="sel-rmrk mr-6" @click="reviseAll">
+                                <b>Revise All</b>
+                            </button>
+                        </div>
                         <!-- table -->
                         <table class="mx-2 w-full border-0 border-collapse">
                             <thead class="border-0 mx-5 text-white bg-sidebar">
@@ -108,11 +113,6 @@
                                     <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
                                         <b>Last Update </b>
                                     </td>
-                                    <td>
-                                    <button v-if = "checkSts() === true" class="sel-rmrk" @click = "reviseAll">
-                                        <b>Revise All</b>
-                                    </button>
-                                    </td>
                                 </tr>
                             </thead>
                             <tbody class="text-gray-300 bg-sidebar">
@@ -122,10 +122,11 @@
                                         {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.sts_stage_desc }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
-                                        <label v-if = "agency.sts_stage === '5'">
+                                        <span class="inline-block">
+                                            {{ agency.sts_stage_desc }}
+                                        </span>
+                                        <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 mb\-5">
                                             <input
                                                 class="input"
                                                 type="checkbox"
@@ -137,6 +138,7 @@
                                         </label>
                                         <label v-else></label>
                                     </td>
+                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
                                 </tr>
                             </tbody>
                         </table>
