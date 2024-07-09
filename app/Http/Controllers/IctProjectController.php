@@ -125,6 +125,9 @@ class IctProjectController extends Controller
         try {
             $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
 
+            // if(auth()->user()->usr_level == 3){
+            //     $query = $query->where('prj_agn_id', auth()->user()->usr_agn_id);
+            // }
 
             if($start > 0 && $end > 0){
                 // Query to select rows where year_column is between min and max years

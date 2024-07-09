@@ -1,9 +1,10 @@
 <template>
     <div class="px-8">
-        <button @click="toggleDropdown" @blur="hideDropdown" class="block w-full mx-auto p-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700" id="menu-button">
+        <!-- TODO: blur event -->
+        <button @click="toggleDropdown" class="block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700" id="menu-button">
             
             <div class="flex justify-between items-center px-3">
-                <div class="text-start">{{ buttonText }}</div>
+                <div :class="{ 'text-ellipsis overflow-hidden text-nowrap w-36': buttonText.length > 10 }"class="text-start " >{{ buttonText }}</div>
                     <div class="text-end">
                     <font-awesome-icon
                         v-if="!isDropdownOpen"
@@ -17,12 +18,17 @@
             </div>
         </button>
 
-        <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-10 mt-2 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
-            <div class="py-1" role="none">
-            <!-- Active: "bg-gray-100 text-gray-900", Not Active: "text-gray-700" -->
-            <a href="#" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200" role="menuitem" tabindex="-1" id="menu-item-0">Account settings</a>
-            <a href="#" class="block px-4 py-2 text-sm text-cyan-700" role="menuitem" tabindex="-1" id="menu-item-1">Support</a>
-            <a href="#" class="block px-4 py-2 text-sm text-cyan-700" role="menuitem" tabindex="-1" id="menu-item-2">License</a>
+        <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-0 mt-2 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
+            <div  class="py-1" role="none">
+                <a v-if="buttonText != 'All Agencies'" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer" 
+                    @click="filterAgency(0, 'All Agencies')">All Agencies</a>
+                <template v-if="agenciesOptions" v-for="agency in agenciesOptions" :key="agency.value">
+                    <a v-if="buttonText != agency.label" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer"  
+                    @click="filterAgency(agency.value, agency.label)">{{  agency.label }}</a>
+                </template>
+                <template v-else>
+                    <a href="#" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200">No data to display.</a>
+                </template>
             </div>
         </div>
     </div>
@@ -36,44 +42,64 @@ export default {
 
     return {
         isDropdownOpen: false,
-        filterAgency: 0,
-        buttonText: 'Agency',
+        selectedAgencyID: 0,
+        buttonText: 'All Agencies',
+        agenciesOptions: [],
+        globalStateAgency: inject('globalStateAgency'),
     };
   },
-//   computed: {
-//     filteredYears() {
-//       if (this.startYear) {
-//         return this.years.filter(year => year >= this.startYear);
-//       }
-//       return this.years;
-//     },
-//     displayText() {
-//       if (this.startYear && this.endYear) {
-//         // return `CY ${this.startYear} - ${this.endYear}`;
-//         return `${this.startYear} - ${this.endYear}`;
-//       }
-//       // return 'Select Cycle Year';
-//       return 'Select Year';
-//     },
-//     //select years v2 functions
-//     isSelected() {
-//       return (year) => this.selectedYears.includes(year);
-//     },
-//     isBetween() {
-//       return (year, range) => {
-//         if (!range || !range.startYear || !range.endYear) return false;
-//         return year > range.startYear && year < range.endYear;
-//       };
-//     },
-//   },
+  mounted(){
+    this.fetchAgencies();
+    const agencyID = localStorage.getItem("agencyID");
+    const agencyName = localStorage.getItem("agencyName");
+    if (agencyID) {
+      console.log("🚀 ~ mounted ~ agencyID:", agencyID)
+      // Use the retrieved value
+      this.buttonText = agencyName;
+      this.globalStateAgency.globalAgencyID = agencyID;
+      this.selectedAgencyID = agencyID;
+      // Perform actions based on the value
+    } else {
+      // LocalStorage doesn't have a value (handle this case)
+    }
+  },
   methods: {
-    ...mapActions(['updateYears']),
+    ...mapActions(['updateAgency']),
+    getCSRFToken() {
+        return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+    },
     toggleDropdown() {
         this.isDropdownOpen = !this.isDropdownOpen;
     },
     hideDropdown() {
         this.isDropdownOpen = false;
     },
+    async fetchAgencies(){
+        try {
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            const response = await axios.get('/get-agencies');
+            console.log(response);
+            this.agenciesOptions = response.data.map(item => ({
+                value: item.agn_id,
+                label: item.agn_name,
+            }));
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    },
+    filterAgency(id, name){
+        this.selectedAgencyID = id;
+        this.buttonText = name;
+        this.hideDropdown();
+        
+        //store initial global agency id
+        this.globalStateAgency.globalAgencyID = id;
+        //update initial global agency id
+        this.updateAgency(id);
+        //store in local storage
+        localStorage.setItem("agencyID", id);
+        localStorage.setItem("agencyName", name);
+    }
   }
 };
 </script>

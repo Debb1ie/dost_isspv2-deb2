@@ -1,6 +1,6 @@
 <template>
   <div class="relative px-8">
-    <button @click="toggleDropdown2" class="block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">
+    <button @click="toggleDropdown" class="block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">
       <div class="flex justify-between items-center px-3">
           <div class="text-start">{{ buttonText }}</div>
             <div class="text-end">
@@ -117,13 +117,13 @@ export default {
     }
 
     return {
-      dropdownVisible: false,
-      startYear: '',
-      endYear: '',
-      years: this.getYearsRange(new Date().getFullYear() + 10, 2000),
-      globalState: inject('globalState'),
+      // dropdownVisible: false,
+      // startYear: '',
+      // endYear: '',
+      // years: this.getYearsRange(new Date().getFullYear() + 10, 2000),
 
       //select year v2
+      globalState: inject('globalState'),
       yearList,
       selectedYears: [], // Array to store selected years
       previouslySelectedYear: null, // Track previously selected year
@@ -154,12 +154,13 @@ export default {
     }
   },
   computed: {
-    filteredYears() {
-      if (this.startYear) {
-        return this.years.filter(year => year >= this.startYear);
-      }
-      return this.years;
-    },
+    // filteredYears() {
+    //   if (this.startYear) {
+    //     return this.years.filter(year => year >= this.startYear);
+    //   }
+    //   return this.years;
+    // },
+    //display selected year range as button text
     displayText() {
       if (this.startYear && this.endYear) {
         // return `CY ${this.startYear} - ${this.endYear}`;
@@ -168,10 +169,11 @@ export default {
       // return 'Select Cycle Year';
       return 'Select Year';
     },
-    //select years v2 functions
+    //set darker color for start and end year
     isSelected() {
       return (year) => this.selectedYears.includes(year);
     },
+    //set lighter color for years between the start and end year
     isBetween() {
       return (year, range) => {
         if (!range || !range.startYear || !range.endYear) return false;
@@ -180,17 +182,20 @@ export default {
     },
   },
   methods: {
+    //dynamically update and store selected year range
     ...mapActions(['updateYears']),
-    getYearsRange(start, end) {
-      const years = [];
-      for (let year = start; year >= end; year--) {
-        years.push(year);
-      }
-      return years;
-    },
-    toggleDropdown() {
-      this.dropdownVisible = !this.dropdownVisible;
-    },
+    // getYearsRange(start, end) {
+    //   const years = [];
+    //   for (let year = start; year >= end; year--) {
+    //     years.push(year);
+    //   }
+    //   return years;
+    // },
+    // toggleDropdown() {
+    //   this.dropdownVisible = !this.dropdownVisible;
+    // },
+
+    //set selected years to buttontext, global variable and localstorage
     applySelectedYears(){
       if (this.selectedYears.length === 0) {
         let buttonText = "Select Year";
@@ -211,7 +216,6 @@ export default {
         //updating the selected year should trigger getICTProjcts() 
         //in SP-ICTProjects.vue and dynamically update the displayed data in the table
         this.updateYears({ startYear: sortedYears[0], endYear: sortedYears[1] });
-
         //store in local storage
         localStorage.setItem("startYear", sortedYears[0]);
         localStorage.setItem("endYear", sortedYears[1]);
@@ -221,7 +225,7 @@ export default {
       }
 
     },
-    //select years v2 functions
+    //clear selected years to buttontext, global variable and localstorage
     clearSelectedYears(){
       this.selectedYears = [];
       this.previouslySelectedYear  = null;
@@ -234,6 +238,7 @@ export default {
       this.toggleDropdown2();
 
     },
+    //handle selection of years
     updateCustomYearRange() {
       if (this.startYear && this.endYear) {
         const customRange = `${this.startYear}-${this.endYear}`;
@@ -311,7 +316,8 @@ export default {
         }
       }
     },
-    toggleDropdown2() {
+    //show year selection dropdown
+    toggleDropdown() {
       this.isDropdownOpen = !this.isDropdownOpen;
     },
   }

@@ -2,7 +2,7 @@
 // to dynamically fetch data and display to the table
 import { createStore } from 'vuex';
 
-const store = createStore({
+const storeYear = createStore({
   state: {
     startYear: null,
     endYear: null
@@ -24,4 +24,4 @@ const store = createStore({
   }
 });
 
-export default store;
+export default storeYear;

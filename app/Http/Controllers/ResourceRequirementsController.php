@@ -321,6 +321,10 @@ class ResourceRequirementsController extends Controller
             ->whereBetween('dst_year' ,[$startCY, $endCY]);
         }
 
+        // if(auth()->user()->usr_level == 3){
+        //     $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
+        // }
+
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
         if(!is_null($search)){
