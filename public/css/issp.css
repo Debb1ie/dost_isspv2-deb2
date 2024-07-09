@@ -718,15 +718,13 @@
 
 .sel-rmrk {
   border-radius: 10px;
-  margin-left: 1rem;
   background-color: #D9D9D9;
   color: #026F97;
   font-weight: 700;
-  text-align: center;
-  width: 80%;
+  width: 10%;
   display: block;
-  margin: 0 auto;
   padding: 3px 0;
+  margin-left: auto;
 }
 
 .switch-admin {
@@ -792,6 +790,11 @@
   border-color: var(--dark-gray);
   }
 
+  .mb\-5 {
+    margin-bottom: -5px;
+  }
+
+ 
 
 
 

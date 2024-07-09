@@ -23,10 +23,10 @@
                 <div class="border-b border-gray-400"></div>
                 <div class="mt-6 mx-5">
                     <input type="hidden"/>
-                    <span class="flex flex-row label-text">Remarks</span>
+                    <span class="flex flex-row text-base">Remarks</span>
                     <textarea id="remarks" type="text"
-                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                        v-model = "remarks" required @input="clearError" @keyup.enter ="validateAndConfirm"></textarea>
+                        class="my-1 block w-72 border-gray-400 w-full rounded-md bxs-none" rows="4"
+                        v-model = "remarks" required @input="clearError"></textarea>
                     <p v-if="errors.remarks" class="text-red-500 text-sm text-error">{{ errors.remarks }}</p>
                 </div>
                 <div class="border-b border-gray-400 mt-8"></div>
@@ -75,6 +75,7 @@ defineProps({
 });
 
 const close = () => {
+    errors.value.remarks = null;
     emit('close');
 };
 
@@ -85,6 +86,8 @@ const confirm = () => {
 const clearError = () => {
     if (remarks.value) {
         errors.value.remarks = null;
+    }else{
+        errors.value.remarks = 'This field is required.';
     }
 };
 

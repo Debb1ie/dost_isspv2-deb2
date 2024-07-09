@@ -145,7 +145,7 @@ Route::middleware([
         Route::get('/library', [LibraryController::class, "libraryPage"]);
 
         //Library > Agency / Institution
-        Route::get('/get-agencies', [AgencyController::class, "getAgency"]);
+        Route::get('/get-agency-list', [AgencyController::class, "getAgency"]);
         Route::post('/store-agency', [AgencyController::class, "saveAgency"]);
         Route::delete('/del-agency/{id}', [AgencyController::class, "deleteAgency"]);
 
