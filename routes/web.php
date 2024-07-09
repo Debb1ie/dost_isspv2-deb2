@@ -93,7 +93,7 @@ Route::middleware([
         Route::delete('/del-is_strat/{id}/{type}', [IsStrategyController::class, 'deleteISStrat']);
         
         //Manage ICT Project
-        Route::get('/get-ict-projects/{start}/{end}', [IctProjectController::class, 'getICTProjects']);
+        Route::get('/get-ict-projects/{start}/{end}/{agencyID}', [IctProjectController::class, 'getICTProjects']);
         Route::get('/get-resource-reqs', [IctProjectController::class, 'getResourceReqsList']);
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);

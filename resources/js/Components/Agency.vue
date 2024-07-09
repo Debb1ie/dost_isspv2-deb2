@@ -20,8 +20,6 @@
 
         <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-0 mt-2 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
             <div  class="py-1" role="none">
-                <a v-if="buttonText != 'All Agencies'" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer" 
-                    @click="filterAgency(0, 'All Agencies')">All Agencies</a>
                 <template v-if="agenciesOptions" v-for="agency in agenciesOptions" :key="agency.value">
                     <a v-if="buttonText != agency.label" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer"  
                     @click="filterAgency(agency.value, agency.label)">{{  agency.label }}</a>
@@ -42,8 +40,8 @@ export default {
 
     return {
         isDropdownOpen: false,
-        selectedAgencyID: 0,
-        buttonText: 'All Agencies',
+        selectedAgencyID: 1,
+        buttonText: 'DOST Central Office',
         agenciesOptions: [],
         globalStateAgency: inject('globalStateAgency'),
     };
@@ -64,7 +62,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['updateAgency']),
+    ...mapActions('agency', ['updateAgency']),
     getCSRFToken() {
         return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },

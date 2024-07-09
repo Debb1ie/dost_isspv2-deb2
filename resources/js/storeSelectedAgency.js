@@ -1,8 +1,9 @@
 // this file serves as dynamic storing of the selected agency from the side menu 
 // to dynamically fetch data and display to the table
-import { createStore } from 'vuex';
+// import { createStore } from 'vuex';
 
-const storeAgency = createStore({
+const storeAgency = {
+  namespaced: true,
   state: {
     agencyID: null,
   },
@@ -19,6 +20,6 @@ const storeAgency = createStore({
   getters: {
     agencyID: (state) => state.agencyID,
   }
-});
+};
 
 export default storeAgency;

@@ -102,8 +102,7 @@
 import { inject } from 'vue';
 import { mapActions } from 'vuex';
 import VueDatePicker from '@vuepic/vue-datepicker';
-import '@vuepic/vue-datepicker/dist/main.css'
-
+import '@vuepic/vue-datepicker/dist/main.css';
 export default {
   components: {
     VueDatePicker
@@ -180,10 +179,11 @@ export default {
         return year > range.startYear && year < range.endYear;
       };
     },
+    // ...mapGetters(['year/updateYears']),
   },
   methods: {
     //dynamically update and store selected year range
-    ...mapActions(['updateYears']),
+    ...mapActions('year', ['updateYears']),
     // getYearsRange(start, end) {
     //   const years = [];
     //   for (let year = start; year >= end; year--) {
@@ -220,7 +220,7 @@ export default {
         localStorage.setItem("startYear", sortedYears[0]);
         localStorage.setItem("endYear", sortedYears[1]);
 
-        this.toggleDropdown2();
+        this.toggleDropdown();
 
       }
 
@@ -235,7 +235,7 @@ export default {
       let currentYear = new Date().getFullYear();
       this.updateYears({ startYear: currentYear, endYear: currentYear });
       localStorage.clear();
-      this.toggleDropdown2();
+      this.toggleDropdown();
 
     },
     //handle selection of years

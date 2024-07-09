@@ -12,8 +12,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 /* import specific icons */
 // import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
-import storeYear from './storeSelectedYear.js'; //store dynamically selected year from the side menu
-import storeAgency from './storeSelectedAgency.js'; //store dynamically selected year from the side menu
+import store from './store.js'; //store dynamically selected year from the side menu
 
 import {
     faGripVertical, //slider
@@ -191,8 +190,7 @@ createInertiaApp({
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue, Ziggy)
-            .use(storeYear)
-            .use(storeAgency)
+            .use(store)
             .component("font-awesome-icon", FontAwesomeIcon)
             .provide('globalState', globalState)
             .provide('globalStateAgency', globalStateAgency)

@@ -1118,9 +1118,12 @@ export default {
             sortDir: 'asc',
             showNoRecord: false,
 
-            //selected calendar year
+            //initial selected calendar year
             startCY: null,
             endCY: null,
+            
+            //selected agency for admin account
+            initialAgencyID: 0,
         };
     },
     computed: {
@@ -1143,11 +1146,15 @@ export default {
             return this.tableData.filter(item => item.prj_category == this.ict_project);
         },
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     mounted() {
         //Get selected calendar year if has selected value initially
         this.getSelCY();
+        //Get selected calendar year if has selected value initially
+        this.getSelAgency();
+
 
         this.loadAgencies();
         this.getICTProjects();
@@ -1170,10 +1177,22 @@ export default {
                 this.getICTProjects();
             }
         },
+        //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
+                this.getICTProjects();
+            }
+        },
+        //get initial global value of start and end year
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
+        },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
         formatCurrency(value) {
             // Parse the value to a float
@@ -1388,6 +1407,7 @@ export default {
 
             let start,end;
 
+            //check if initial or dynamic year variables has value
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -1396,8 +1416,11 @@ export default {
                end = this.endCY;
             }
 
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.initialAgencyID > 0) ? this.initialAgencyID : this.agencyID;
+
             await axios
-                .get("/get-ict-projects/" + start + "/" + end)
+                .get("/get-ict-projects/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     console.log(res);
                     this.tableData = res.data;
@@ -2390,8 +2413,10 @@ export default {
             this.filteredDataProj = newVal;
             //console.log(this.filteredDataProj);
         },
+        //check if dynamic variables has value
         startYear: 'checkYears',
-        endYear: 'checkYears'
+        endYear: 'checkYears',
+        agencyID: 'checkAgency',
     },
 };
 
