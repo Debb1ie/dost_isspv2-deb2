@@ -27329,7 +27329,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       end.value = new Date().getFullYear();
     }
     var proposedISTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-is-list/" + start.value + "/" + end.value, null);
-    var databaseTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-dbreq-list/" + start.value + "/" + end.value, null);
+    var databaseTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-dbreq-list/" + start.value + "/" + end.value, 'db_name');
     (0,vue__WEBPACK_IMPORTED_MODULE_1__.watch)(store.getters.startYear, /*#__PURE__*/function () {
       var _ref = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee(newVal) {
         return _regeneratorRuntime().wrap(function _callee$(_context) {

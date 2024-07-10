@@ -678,7 +678,7 @@ export default {
         }
 
         const proposedISTable  = useTableData("/get-is-list/" + start.value + "/" + end.value, null);
-        const databaseTable  = useTableData("/get-dbreq-list/" + start.value + "/" + end.value, null);
+        const databaseTable  = useTableData("/get-dbreq-list/" + start.value + "/" + end.value, 'db_name');
         
         watch(store.getters.startYear, async (newVal) => {
             if (newVal > 0) start.value = newVal;
