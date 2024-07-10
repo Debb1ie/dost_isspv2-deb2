@@ -19499,14 +19499,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   data: function data() {
     return {
       isDropdownOpen: false,
-      selectedAgencyID: 1,
-      buttonText: 'DOST Central Office',
+      selectedAgencyID: 0,
+      buttonText: '',
       agenciesOptions: [],
       globalStateAgency: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency')
     };
   },
   mounted: function mounted() {
     this.fetchAgencies();
+    this.fetchAgencyID();
     var agencyID = localStorage.getItem("agencyID");
     var agencyName = localStorage.getItem("agencyName");
     if (agencyID) {
@@ -19529,37 +19530,61 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     hideDropdown: function hideDropdown() {
       this.isDropdownOpen = false;
     },
-    fetchAgencies: function fetchAgencies() {
+    fetchAgencyID: function fetchAgencyID() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var response;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
-              _context.prev = 0;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this.getCSRFToken();
-              _context.next = 4;
+              _context.next = 3;
+              return axios.get("/get-agency-id/").then(function (res) {
+                var output = res.data;
+                output.forEach(function (row) {
+                  _this.buttonText = row.agn_name;
+                  _this.globalStateAgency.globalAgencyID = row.agn_id;
+                  _this.selectedAgencyID = row.agn_id;
+                });
+              })["catch"](function (error) {
+                console.error('Error fetching IS data:', error);
+              });
+            case 3:
+            case "end":
+              return _context.stop();
+          }
+        }, _callee);
+      }))();
+    },
+    fetchAgencies: function fetchAgencies() {
+      var _this2 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var response;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
+            case 0:
+              _context2.prev = 0;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this2.getCSRFToken();
+              _context2.next = 4;
               return axios.get('/get-agencies');
             case 4:
-              response = _context.sent;
-              console.log(response);
-              _this.agenciesOptions = response.data.map(function (item) {
+              response = _context2.sent;
+              _this2.agenciesOptions = response.data.map(function (item) {
                 return {
                   value: item.agn_id,
                   label: item.agn_name
                 };
               });
-              _context.next = 12;
+              _context2.next = 11;
               break;
-            case 9:
-              _context.prev = 9;
-              _context.t0 = _context["catch"](0);
-              console.error('Error fetching data:', _context.t0);
-            case 12:
+            case 8:
+              _context2.prev = 8;
+              _context2.t0 = _context2["catch"](0);
+              console.error('Error fetching data:', _context2.t0);
+            case 11:
             case "end":
-              return _context.stop();
+              return _context2.stop();
           }
-        }, _callee, null, [[0, 9]]);
+        }, _callee2, null, [[0, 8]]);
       }))();
     },
     filterAgency: function filterAgency(id, name) {
@@ -20912,7 +20937,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       },
       isDropdownOpen: false,
       selectedYear: null,
-      buttonText: 'Select Year'
+      buttonText: 'Select Year',
+      isHovered: false
     };
   },
   mounted: function mounted() {
@@ -20974,6 +21000,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // toggleDropdown() {
     //   this.dropdownVisible = !this.dropdownVisible;
     // },
+    scrollToCheckbox: function scrollToCheckbox() {
+      // Access the checkbox element using the ref
+      this.$refs.year2024.scrollIntoView({
+        behavior: 'smooth'
+      });
+    },
     //set selected years to buttontext, global variable and localstorage
     applySelectedYears: function applySelectedYears() {
       if (this.selectedYears.length === 0) {
@@ -21101,7 +21133,30 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //show year selection dropdown
     toggleDropdown: function toggleDropdown() {
+      var _this2 = this;
       this.isDropdownOpen = !this.isDropdownOpen;
+
+      //TODO::scroll to current year
+      setTimeout(function () {
+        var container = document.getElementById("year-container"); // Assuming container ID
+        if (container) {
+          // Find the index of the target year in your years array
+          var targetIndex = _this2.yearList.indexOf(2024);
+          if (targetIndex !== -1) {
+            // Calculate the offset based on the number of checkboxes before the target
+            var offset = targetIndex * (15 + 16); // Adjust for width and margins
+            container.scrollBy({
+              top: 0,
+              left: offset,
+              behavior: "smooth"
+            });
+          } else {
+            console.warn("Year ".concat(targetYear, " not found."));
+          }
+        } else {
+          console.warn("Container element not found.");
+        }
+      }, 100);
     }
   })
 });
@@ -26023,7 +26078,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //function to be call if agency changes
     checkAgency: function checkAgency() {
       if (this.agencyID) {
-        console.log("🚀 ~ checkAgency ~ this.agencyID:", this.agencyID);
         this.getICTProjects();
       }
     },
@@ -26289,7 +26343,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               agency = _this5.agencyID > 0 ? _this5.agencyID : _this5.initialAgencyID;
               _context2.next = 4;
               return axios.get("/get-ict-projects/" + start + "/" + end + "/" + agency).then(function (res) {
-                console.log(res);
+                // console.log(res);
                 _this5.tableData = res.data;
               })["catch"]();
             case 4:
@@ -26888,7 +26942,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
               _context6.next = 4;
               return axios.get('/get-project-duration/' + _this14.ict_proj_id).then(function (res) {
-                console.log(res);
+                // console.log(res);
                 res.data.forEach(function (item) {
                   _this14.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
                   _this14.ict_start_year = item.prj_yr_start;
@@ -27002,9 +27056,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) switch (_context8.prev = _context8.next) {
             case 0:
-              console.log('Function called in Component A');
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
-              _context8.next = 4;
+              _context8.next = 3;
               return axios.get("/get-project-resources/" + proj_id).then(function (res) {
                 _this16.resources = res.data;
                 _this16.coTotal = 0;
@@ -27051,7 +27104,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
-            case 4:
+            case 3:
             case "end":
               return _context8.stop();
           }
@@ -29671,7 +29724,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //function to be call if year changes
     checkYears: function checkYears() {
       if (this.startYear && this.endYear) {
-        console.log(this.startYear, this.endYear);
+        // console.log(this.startYear,this.endYear);
         this.getResourceRequirements(this.rr_category);
       }
     },
@@ -30204,10 +30257,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].post('/store-resource-req', formData);
             case 12:
               response = _context7.sent;
-              console.log(response);
+              // console.log(response);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                console.log(response.data.errors);
+                // console.log(response.data.errors);
                 _this9.errors = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
@@ -30226,10 +30279,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this9.closeModal();
                 });
               }
-              _context7.next = 21;
+              _context7.next = 20;
               break;
-            case 17:
-              _context7.prev = 17;
+            case 16:
+              _context7.prev = 16;
               _context7.t0 = _context7["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -30238,11 +30291,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context7.t0);
-            case 21:
+            case 20:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[0, 17]]);
+        }, _callee7, null, [[0, 16]]);
       }))();
     },
     //Get resource requirements
@@ -30268,7 +30321,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               axios__WEBPACK_IMPORTED_MODULE_14__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
               _context8.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery + "/" + agency).then(function (res) {
-                console.log(res);
+                // console.log(res);
                 _this10.resources = res.data['resources'];
                 _this10.coTotal = 0;
                 _this10.mooeTotal = 0;
@@ -30598,7 +30651,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
             case 10:
               response = _context10.sent;
-              console.log(response);
+              // console.log(response);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 _this13.errors = response.data.errors;
@@ -30619,10 +30672,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   window.location.reload();
                 });
               }
-              _context10.next = 19;
+              _context10.next = 18;
               break;
-            case 15:
-              _context10.prev = 15;
+            case 14:
+              _context10.prev = 14;
               _context10.t0 = _context10["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -30631,11 +30684,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context10.t0);
-            case 19:
+            case 18:
             case "end":
               return _context10.stop();
           }
-        }, _callee10, null, [[0, 15]]);
+        }, _callee10, null, [[0, 14]]);
       }))();
     }
   },
@@ -35009,13 +35062,10 @@ var _hoisted_5 = {
   "class": "absolute left-0 right-0 top-0 h-60 w-60vw z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
 };
 var _hoisted_6 = {
-  "class": "h-20 overflow-y-auto mt-20"
-};
-var _hoisted_7 = {
   "class": "grid grid-cols-3 gap-0"
 };
-var _hoisted_8 = ["id", "value", "onChange"];
-var _hoisted_9 = {
+var _hoisted_7 = ["id", "value", "onChange"];
+var _hoisted_8 = {
   "class": "flex items-center justify-center gap-2 pt-5"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -35031,7 +35081,19 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 1,
     icon: "fa-solid fa-caret-up"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.yearList, function (year) {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["h-20 mt-20", {
+      'overflow-y-hidden': !$data.isHovered,
+      'overflow-y-auto': $data.isHovered
+    }]),
+    id: "year-container",
+    onMouseover: _cache[2] || (_cache[2] = function ($event) {
+      return $data.isHovered = true;
+    }),
+    onMouseleave: _cache[3] || (_cache[3] = function ($event) {
+      return $data.isHovered = false;
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.yearList, function (year) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", {
       key: year,
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
@@ -35040,11 +35102,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         'bg-gray-300': $options.isBetween(year, $data.selectedRange)
       }, "p-2 cursor-pointer text-cyan-800 font-extrabold"])
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-      ref_for: true,
-      ref: "yearElement",
       "class": "hidden",
       type: "checkbox",
-      id: year,
+      id: "year-".concat(year),
       "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
         return $data.selectedYears = $event;
       }),
@@ -35052,14 +35112,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onChange: function onChange($event) {
         return $options.handleCheckboxChange(year);
       }
-    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_8), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.selectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 1 /* TEXT */)], 2 /* CLASS */);
-  }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    onClick: _cache[2] || (_cache[2] = function () {
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_7), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.selectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 1 /* TEXT */)], 2 /* CLASS */);
+  }), 128 /* KEYED_FRAGMENT */))])], 34 /* CLASS, NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    onClick: _cache[4] || (_cache[4] = function () {
       return $options.clearSelectedYears && $options.clearSelectedYears.apply($options, arguments);
     }),
     "class": "items-center w-full p-2 bg-gray-300 rounded-lg font-semibold text-black text-sm capitalize hover:bg-gray-400 focus:bg-gray-400 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15"
   }, "Clear"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    onClick: _cache[3] || (_cache[3] = function () {
+    onClick: _cache[5] || (_cache[5] = function () {
       return $options.applySelectedYears && $options.applySelectedYears.apply($options, arguments);
     }),
     "class": "text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15"

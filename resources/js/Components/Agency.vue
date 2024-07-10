@@ -40,14 +40,16 @@ export default {
 
     return {
         isDropdownOpen: false,
-        selectedAgencyID: 1,
-        buttonText: 'DOST Central Office',
+        selectedAgencyID: 0,
+        buttonText: '',
         agenciesOptions: [],
         globalStateAgency: inject('globalStateAgency'),
     };
   },
   mounted(){
     this.fetchAgencies();
+    this.fetchAgencyID();
+
     const agencyID = localStorage.getItem("agencyID");
     const agencyName = localStorage.getItem("agencyName");
     if (agencyID) {
@@ -71,11 +73,28 @@ export default {
     hideDropdown() {
         this.isDropdownOpen = false;
     },
+    async fetchAgencyID(){
+        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            await axios
+                .get("/get-agency-id/")
+                .then((res) => {
+                    let output = res.data;
+
+                    output.forEach((row) => {
+                        this.buttonText = row.agn_name;
+                        this.globalStateAgency.globalAgencyID = row.agn_id;
+                        this.selectedAgencyID = row.agn_id;
+                    });
+
+                })
+                .catch((error) => {
+                    console.error('Error fetching IS data:', error);
+                });
+    },
     async fetchAgencies(){
         try {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             const response = await axios.get('/get-agencies');
-            console.log(response);
             this.agenciesOptions = response.data.map(item => ({
                 value: item.agn_id,
                 label: item.agn_name,

@@ -1179,8 +1179,6 @@ export default {
         //function to be call if agency changes
         checkAgency() {
             if (this.agencyID) {
-                console.log("🚀 ~ checkAgency ~ this.agencyID:", this.agencyID)
-                
                 this.getICTProjects();
             }
         },
@@ -1423,7 +1421,7 @@ export default {
             await axios
                 .get("/get-ict-projects/" + start + "/" + end + "/" + agency)
                 .then((res) => {
-                    console.log(res);
+                    // console.log(res);
                     this.tableData = res.data;
                 })
                 .catch();
@@ -1951,7 +1949,8 @@ export default {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
                     .get('/get-project-duration/' + this.ict_proj_id)
-                    .then((res) => {console.log(res);
+                    .then((res) => {
+                        // console.log(res);
                         res.data.forEach((item) => {
                             this.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
                             this.ict_start_year = item.prj_yr_start;
@@ -2035,7 +2034,6 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(proj_id) {
-            console.log('Function called in Component A');
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
                 .get("/get-project-resources/" + proj_id)

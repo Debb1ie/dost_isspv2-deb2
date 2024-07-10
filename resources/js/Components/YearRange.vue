@@ -18,7 +18,10 @@
     <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
       
 
-      <div class="h-20 overflow-y-auto mt-20">
+      <div class="h-20 mt-20"  id="year-container"
+      :class="{ 'overflow-y-hidden': !isHovered, 'overflow-y-auto': isHovered }"
+      @mouseover="isHovered = true"
+      @mouseleave="isHovered = false">
         <div class="grid grid-cols-3 gap-0">
           <label v-for="year in yearList" :key="year" 
             :class="{
@@ -28,10 +31,9 @@
             }"
             class="p-2 cursor-pointer text-cyan-800 font-extrabold">
             <input
-            ref="yearElement"
             class="hidden"
             type="checkbox"
-            :id="year"
+            :id="`year-${year}`"
             v-model="selectedYears"
             :value="year"
             @change="handleCheckboxChange(year)"
@@ -133,6 +135,7 @@ export default {
       isDropdownOpen: false,
       selectedYear: null,
       buttonText: 'Select Year',
+      isHovered: false
     };
   },
   mounted() {
@@ -194,7 +197,10 @@ export default {
     // toggleDropdown() {
     //   this.dropdownVisible = !this.dropdownVisible;
     // },
-
+    scrollToCheckbox() {
+            // Access the checkbox element using the ref
+            this.$refs.year2024.scrollIntoView({ behavior: 'smooth' });
+        },
     //set selected years to buttontext, global variable and localstorage
     applySelectedYears(){
       if (this.selectedYears.length === 0) {
@@ -319,6 +325,25 @@ export default {
     //show year selection dropdown
     toggleDropdown() {
       this.isDropdownOpen = !this.isDropdownOpen;
+
+      //TODO::scroll to current year
+      setTimeout(() => {
+        const container = document.getElementById("year-container"); // Assuming container ID
+    if (container) {
+      // Find the index of the target year in your years array
+      const targetIndex = this.yearList.indexOf(2024);
+      if (targetIndex !== -1) {
+        // Calculate the offset based on the number of checkboxes before the target
+        const offset = targetIndex * (15 + 16); // Adjust for width and margins
+        container.scrollBy({ top: 0, left: offset, behavior: "smooth" });
+      } else {
+        console.warn(`Year ${targetYear} not found.`);
+      }
+    } else {
+      console.warn(`Container element not found.`);
+    }
+            }, 100);
+            
     },
   }
 };

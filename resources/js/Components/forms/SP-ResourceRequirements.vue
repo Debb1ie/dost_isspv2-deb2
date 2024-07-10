@@ -835,7 +835,7 @@ export default {
         //function to be call if year changes
         checkYears() {
             if (this.startYear && this.endYear) {
-                console.log(this.startYear,this.endYear);
+                // console.log(this.startYear,this.endYear);
                 this.getResourceRequirements(this.rr_category);
             }
         },
@@ -1244,10 +1244,10 @@ export default {
                 }
 
                 const response = await axios.post('/store-resource-req', formData);
-                console.log(response);
+                // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
-                console.log(response.data.errors);
+                // console.log(response.data.errors);
                     this.errors = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
@@ -1297,7 +1297,7 @@ export default {
             await axios
                 .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
                 .then((res) => {
-                    console.log(res);
+                    // console.log(res);
                     this.resources = res.data['resources'];
                     this.coTotal = 0;
                     this.mooeTotal = 0;
@@ -1593,7 +1593,7 @@ export default {
                 );
 
 
-                console.log(response);
+                // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
