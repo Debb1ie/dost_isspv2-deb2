@@ -18,7 +18,7 @@
     <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
       
 
-      <div class="h-20 mt-20"  id="year-container"
+      <div class="h-20 mt-20"  ref="targetDiv"
       :class="{ 'overflow-y-hidden': !isHovered, 'overflow-y-auto': isHovered }"
       @mouseover="isHovered = true"
       @mouseleave="isHovered = false">
@@ -326,23 +326,26 @@ export default {
     toggleDropdown() {
       this.isDropdownOpen = !this.isDropdownOpen;
 
-      //TODO::scroll to current year
-      setTimeout(() => {
-        const container = document.getElementById("year-container"); // Assuming container ID
-    if (container) {
-      // Find the index of the target year in your years array
-      const targetIndex = this.yearList.indexOf(2024);
-      if (targetIndex !== -1) {
-        // Calculate the offset based on the number of checkboxes before the target
-        const offset = targetIndex * (15 + 16); // Adjust for width and margins
-        container.scrollBy({ top: 0, left: offset, behavior: "smooth" });
-      } else {
-        console.warn(`Year ${targetYear} not found.`);
+      if(this.isDropdownOpen == true){
+
+        setTimeout(() => {
+          this.$nextTick(() => {
+            const targetDiv = this.$refs.targetDiv;
+            const labels = targetDiv.querySelectorAll('label');
+            
+            let currentYear = new Date().getFullYear();
+            let startYear = this.selectedRange.startYear;
+            let targetYear = (startYear) ? startYear.toString() : currentYear.toString();
+            
+            for (const label of labels) {
+              if (label.textContent.trim() === targetYear) {
+                label.scrollIntoView({ behavior: "instant" });
+                return; // Exit the loop after finding the first match
+              }
+            }
+          });
+        }, 100);
       }
-    } else {
-      console.warn(`Container element not found.`);
-    }
-            }, 100);
             
     },
   }

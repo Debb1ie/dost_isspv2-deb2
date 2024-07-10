@@ -20892,6 +20892,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @vuepic/vue-datepicker */ "./node_modules/@vuepic/vue-datepicker/dist/vue-datepicker.js");
 /* harmony import */ var _vuepic_vue_datepicker_dist_main_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @vuepic/vue-datepicker/dist/main.css */ "./node_modules/@vuepic/vue-datepicker/dist/main.css");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
@@ -21135,28 +21136,34 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     toggleDropdown: function toggleDropdown() {
       var _this2 = this;
       this.isDropdownOpen = !this.isDropdownOpen;
-
-      //TODO::scroll to current year
-      setTimeout(function () {
-        var container = document.getElementById("year-container"); // Assuming container ID
-        if (container) {
-          // Find the index of the target year in your years array
-          var targetIndex = _this2.yearList.indexOf(2024);
-          if (targetIndex !== -1) {
-            // Calculate the offset based on the number of checkboxes before the target
-            var offset = targetIndex * (15 + 16); // Adjust for width and margins
-            container.scrollBy({
-              top: 0,
-              left: offset,
-              behavior: "smooth"
-            });
-          } else {
-            console.warn("Year ".concat(targetYear, " not found."));
-          }
-        } else {
-          console.warn("Container element not found.");
-        }
-      }, 100);
+      if (this.isDropdownOpen == true) {
+        setTimeout(function () {
+          _this2.$nextTick(function () {
+            var targetDiv = _this2.$refs.targetDiv;
+            var labels = targetDiv.querySelectorAll('label');
+            var currentYear = new Date().getFullYear();
+            var startYear = _this2.selectedRange.startYear;
+            var targetYear = startYear ? startYear.toString() : currentYear.toString();
+            var _iterator = _createForOfIteratorHelper(labels),
+              _step;
+            try {
+              for (_iterator.s(); !(_step = _iterator.n()).done;) {
+                var label = _step.value;
+                if (label.textContent.trim() === targetYear) {
+                  label.scrollIntoView({
+                    behavior: "instant"
+                  });
+                  return; // Exit the loop after finding the first match
+                }
+              }
+            } catch (err) {
+              _iterator.e(err);
+            } finally {
+              _iterator.f();
+            }
+          });
+        }, 100);
+      }
     }
   })
 });
@@ -35086,7 +35093,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       'overflow-y-hidden': !$data.isHovered,
       'overflow-y-auto': $data.isHovered
     }]),
-    id: "year-container",
+    ref: "targetDiv",
     onMouseover: _cache[2] || (_cache[2] = function ($event) {
       return $data.isHovered = true;
     }),
