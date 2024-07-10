@@ -1,54 +1,56 @@
 <template>
   <div class="relative px-8">
-    <button @click="toggleDropdown" class="block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">
-      <div class="flex justify-between items-center px-3">
-          <div class="text-start">{{ buttonText }}</div>
-            <div class="text-end">
-              <font-awesome-icon
-                v-if="!isDropdownOpen"
-                icon="fa-solid fa-caret-down"
-              />
-              <font-awesome-icon
-                v-if="isDropdownOpen"
-                icon="fa-solid fa-caret-up"
-              />
-          </div>
-      </div>
-    </button>
-    <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-      
-
-      <div class="h-20 mt-20"  ref="targetDiv"
-      :class="{ 'overflow-y-hidden': !isHovered, 'overflow-y-auto': isHovered }"
-      @mouseover="isHovered = true"
-      @mouseleave="isHovered = false">
-        <div class="grid grid-cols-3 gap-0">
-          <label v-for="year in yearList" :key="year" 
-            :class="{
-              'bg-white': !isSelected(year) && !isBetween(year, selectedRange),
-              'bg-blue-300': isSelected(year),
-              'bg-gray-300': isBetween(year, selectedRange)
-            }"
-            class="p-2 cursor-pointer text-cyan-800 font-extrabold">
-            <input
-            class="hidden"
-            type="checkbox"
-            :id="`year-${year}`"
-            v-model="selectedYears"
-            :value="year"
-            @change="handleCheckboxChange(year)"
-            >
-            <span>{{ year }}</span>
-          </label>
+    <div ref="focusableDiv">
+      <button @click="toggleDropdown"  class="block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">
+        <div class="flex justify-between items-center px-3">
+            <div class="text-start">{{ buttonText }}</div>
+              <div class="text-end">
+                <font-awesome-icon
+                  v-if="!isDropdownOpen"
+                  icon="fa-solid fa-caret-down"
+                />
+                <font-awesome-icon
+                  v-if="isDropdownOpen"
+                  icon="fa-solid fa-caret-up"
+                />
+            </div>
         </div>
-       </div>
+      </button>
+      <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+        
 
-       <div class="flex items-center justify-center gap-2 pt-5">
-        <button @click="clearSelectedYears" class="items-center w-full p-2 bg-gray-300 rounded-lg font-semibold text-black text-sm capitalize hover:bg-gray-400 focus:bg-gray-400 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15">Clear</button>
-        <button @click="applySelectedYears" class=" text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800  focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15">Apply</button>
-       </div>
-    </div>
+        <div class="h-20 mt-20"  ref="targetDiv"
+        :class="{ 'overflow-y-hidden': !isHovered, 'overflow-y-auto': isHovered }"
+        @mouseover="isHovered = true"
+        @mouseleave="isHovered = false">
+          <div class="grid grid-cols-3 gap-0">
+            <label v-for="year in yearList" :key="year"  
+              :class="{
+                'bg-white': !isSelected(year) && !isBetween(year, selectedRange),
+                'bg-blue-300': isSelected(year),
+                'bg-gray-300': isBetween(year, selectedRange)
+              }"
+              class="p-2 cursor-pointer text-cyan-800 font-extrabold">
+              <input
+              class="hidden"
+              type="checkbox"
+              :id="`year-${year}`"
+              v-model="selectedYears"
+              :value="year"
+              @change="handleCheckboxChange(year)"
+              >
+              <span>{{ year }}</span>
+            </label>
+          </div>
+        </div>
 
+        <div class="flex items-center justify-center gap-2 pt-5">
+          <button @click="clearSelectedYears" class="items-center w-full p-2 bg-gray-300 rounded-lg font-semibold text-black text-sm capitalize hover:bg-gray-400 focus:bg-gray-400 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15">Clear</button>
+          <button @click="applySelectedYears" class=" text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800  focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15">Apply</button>
+        </div>
+      </div>
+  
+  </div>
     <!-- <div>
       <button
         type="button"
@@ -154,6 +156,11 @@ export default {
     } else {
       // LocalStorage doesn't have a value (handle this case)
     }
+    //hide dropdown on click outside of the year selection
+    document.addEventListener('click', this.handleClickOutside);
+  },
+  beforeDestroy() {
+    document.addEventListener('click', this.handleClickOutside);
   },
   computed: {
     // filteredYears() {
@@ -197,10 +204,16 @@ export default {
     // toggleDropdown() {
     //   this.dropdownVisible = !this.dropdownVisible;
     // },
-    scrollToCheckbox() {
-            // Access the checkbox element using the ref
-            this.$refs.year2024.scrollIntoView({ behavior: 'smooth' });
-        },
+    handleClickOutside(event) {
+      if (!this.$refs.focusableDiv.contains(event.target)) {
+        if(this.isDropdownOpen == true){
+          this.hideDropdown();
+        }
+      }
+    },
+    hideDropdown() {
+        this.isDropdownOpen = false
+    },
     //set selected years to buttontext, global variable and localstorage
     applySelectedYears(){
       if (this.selectedYears.length === 0) {
@@ -327,12 +340,11 @@ export default {
       this.isDropdownOpen = !this.isDropdownOpen;
 
       if(this.isDropdownOpen == true){
-
         setTimeout(() => {
           this.$nextTick(() => {
             const targetDiv = this.$refs.targetDiv;
             const labels = targetDiv.querySelectorAll('label');
-            
+
             let currentYear = new Date().getFullYear();
             let startYear = this.selectedRange.startYear;
             let targetYear = (startYear) ? startYear.toString() : currentYear.toString();
