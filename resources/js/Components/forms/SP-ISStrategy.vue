@@ -1007,6 +1007,9 @@ export default {
             this.errors_dr = {}
         },
         async checkSelectedValue(value) {
+            if (this.frmModalProp.is_db_required !== null){
+                this.prevdbVals = this.frmModalProp.is_db_required;
+            }
             if(value.length < this.prevdbVals.length) {
                 const result = await Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1035,6 +1038,7 @@ export default {
             else {
                 this.prevdbVals = value;
             }
+
             if (value.length === 0) {
                 this.errors_prop.is_db_required  = ['This field is required.'];
             } else {
