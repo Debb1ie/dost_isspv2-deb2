@@ -66,8 +66,8 @@
                                 </td>
                             </tr>
                         </thead>
-                        <template v-if="tableData.length > 0">
-                            <draggable v-model="filteredDataProj" tag="tbody" item-key="prj_id"
+                        <template v-if="ictTable.data.value.length > 0">
+                            <draggable v-model="ictTable.data.value" tag="tbody" item-key="prj_id"
                                 ghost-class="ghost-class" @end="updateProjRank">
                                 <template #item="{ element, index }">
                                     <tr
@@ -835,7 +835,8 @@
                                             :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && removeRowPMF(index)"/>
-</div>
+                                        </div>\
+
                                     </div>
                                 </div>
                             </div>
@@ -996,7 +997,18 @@ import draggable from "vuedraggable";
 
 import { mapGetters } from 'vuex';
 
+import { vInfiniteScroll } from '@vueuse/components';
+import { useTableData } from "../composables/tables.js";
+
+
 export default {
+    setup(){
+        const ictTable  = useTableData('/route-to-get-data', 'order by column - can be null');
+        return {ictTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         PrimaryButton,
         SecondaryButton,

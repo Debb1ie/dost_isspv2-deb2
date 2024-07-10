@@ -32,6 +32,11 @@
 // edit_data(call for clicking the row) --- const record = this.yourTableName.data.value[index];
 
 
+// TO ADD ADDITIONAL PARAMS use
+// customParameters({ key: value }) --- yourTableName.customParameters({ key: value}) -- this will automaticall reset the table load data
+// YOU HAVE TO CONFIGURE THE BACKEND TO ACCEPT/CONSIDER THE ADDITIONAL PARAMS 
+//- I was thinking of adding an easy to implement additional params, (like make it accept what columns are to search for and what is the value),
+// but that looks too risky/prone to injection
 import { ref, onMounted } from 'vue'
 
 // by convention, composable function names start with "use"
@@ -47,6 +52,9 @@ export function useTableData(route, defaultOrderBy = null) {
     const loading = ref(false)
     const hasMoreData = ref(true)
     let routConst = route;
+
+    // if you want to add more params
+    const additionalParams = ref({});
 
     function sortColumn(column) {
         // sort data by column
@@ -87,7 +95,8 @@ export function useTableData(route, defaultOrderBy = null) {
                     per_page: pageSize.value,
                     column: columnOrder.value,
                     direction: columnDirection.value,
-                    search: searchValue.value
+                    search: searchValue.value,
+                    ...additionalParams.value
                 }
             });
             
@@ -107,6 +116,11 @@ export function useTableData(route, defaultOrderBy = null) {
 
     function changeRoute (newRoute){
         routConst = newRoute;
+        resetTable();
+    }
+
+    function customParameters(params) {
+        additionalParams.value = params;
         resetTable();
     }
 
