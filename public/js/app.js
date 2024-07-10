@@ -19504,10 +19504,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     } else {
       // LocalStorage doesn't have a value (handle this case)
     }
+    //hide dropdown on click outside of the agency filter
+    document.addEventListener('click', this.handleClickOutside);
+  },
+  beforeDestroy: function beforeDestroy() {
+    document.addEventListener('click', this.handleClickOutside);
   },
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapActions)('agency', ['updateAgency'])), {}, {
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+    },
+    handleClickOutside: function handleClickOutside(event) {
+      if (!this.$refs.focusableDiv.contains(event.target)) {
+        if (this.isDropdownOpen == true) {
+          this.hideDropdown();
+        }
+      }
     },
     toggleDropdown: function toggleDropdown() {
       this.isDropdownOpen = !this.isDropdownOpen;
@@ -21235,6 +21247,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     } else {
       // LocalStorage doesn't have a value (handle this case)
     }
+    //hide dropdown on click outside of the year selection
+    document.addEventListener('click', this.handleClickOutside);
+  },
+  beforeDestroy: function beforeDestroy() {
+    document.addEventListener('click', this.handleClickOutside);
   },
   computed: {
     // filteredYears() {
@@ -21278,11 +21295,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // toggleDropdown() {
     //   this.dropdownVisible = !this.dropdownVisible;
     // },
-    scrollToCheckbox: function scrollToCheckbox() {
-      // Access the checkbox element using the ref
-      this.$refs.year2024.scrollIntoView({
-        behavior: 'smooth'
-      });
+    handleClickOutside: function handleClickOutside(event) {
+      if (!this.$refs.focusableDiv.contains(event.target)) {
+        if (this.isDropdownOpen == true) {
+          this.hideDropdown();
+        }
+      }
+    },
+    hideDropdown: function hideDropdown() {
+      this.isDropdownOpen = false;
     },
     //set selected years to buttontext, global variable and localstorage
     applySelectedYears: function applySelectedYears() {
@@ -26367,7 +26388,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   mounted: function mounted() {
     //Get selected calendar year if has selected value initially
     this.getSelCY();
-    //Get selected calendar year if has selected value initially
+    //Get selected agency if has selected value initially
     this.getSelAgency();
     this.loadAgencies();
     this.getICTProjects();
@@ -27198,6 +27219,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
               _context5.next = 3;
               return axios.get("/get-item-cost/" + id).then(function (res) {
+                _this13.totalCost = 0;
                 var formattedCost = _this13.formatCurrency(parseFloat(res.data));
                 if (_this13.units.length > 0) {
                   var percentagePerYear = 0.2;
@@ -27222,9 +27244,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                       return item2.year === parseInt(item1.rr_prop_year);
                     });
                     if (match) {
-                      _this13.units[index].rr_prop_cost = _this13.formatCurrency(match.value);
+                      var newCost;
+                      if (_this13.units[index].rr_prop_unit > 1) {
+                        newCost = _this13.units[index].rr_prop_unit * match.value;
+                      } else {
+                        newCost = match.value;
+                      }
+                      _this13.units[index].rr_prop_cost = _this13.formatCurrency(newCost);
                       _this13.units[index].rr_prop_unit_cost = match.value;
-                      _this13.totalCost = _this13.totalCost + match.value;
+                      _this13.totalCost = _this13.totalCost + newCost;
                       _this13.ict_item_cost = match.value;
                     } else {
                       console.log("No match found for item: ".concat(item1.rr_prop_year));
@@ -28019,10 +28047,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       startDate: new Date().getFullYear().toString(),
       //selected calendar year
       startCY: null,
-      endCY: null
+      endCY: null,
+      //selected agency for admin account
+      initialAgencyID: 0
     };
   },
-  computed: _objectSpread({
+  computed: _objectSpread(_objectSpread({
     totalPages_prop: function totalPages_prop() {
       return Math.ceil(this.tableData_prop.length / this.pageSize);
     },
@@ -28058,10 +28088,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredAndPaginatedData2: function filteredAndPaginatedData2() {
       return this.filteredData_db();
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)(['startYear', 'endYear'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('agency', ['agencyID'])),
   mounted: function mounted() {
     var _this2 = this;
+    //Get selected agency / years if has selected value initially
     this.getSelCY();
+    this.getSelAgency();
     this.getISStratData().then(function () {
       // After getISStratData() completes
       //alert(this.file_is_interface_chart); // Check the value here
@@ -28585,7 +28617,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this11 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         var _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout;
-        var start, end, response, data;
+        var start, end, agency, response, data;
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
@@ -28601,20 +28633,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
               }
-              _context6.next = 3;
-              return fetch("/get-org-structure/" + start + "/" + end);
-            case 3:
+              //check if initial or dynamic agency id variables has value
+              agency = _this11.agencyID > 0 ? _this11.agencyID : _this11.initialAgencyID;
+              _context6.next = 4;
+              return fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
+            case 4:
               response = _context6.sent;
-              _context6.next = 6;
+              _context6.next = 7;
               return response.json();
-            case 6:
+            case 7:
               data = _context6.sent;
               _this11.ssp_id = (_data$ssp_id = data.ssp_id) !== null && _data$ssp_id !== void 0 ? _data$ssp_id : 0;
               _this11.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : '';
               _this11.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : '';
               _this11.$refs.img_file1.displayImage(_this11.file_is_interface_chart);
               _this11.$refs.img_file2.displayImage(_this11.proposed_ntwrk_layout_chart);
-            case 12:
+            case 13:
             case "end":
               return _context6.stop();
           }
@@ -28637,7 +28671,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         start = new Date().getFullYear();
         end = new Date().getFullYear();
       }
-      axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-is-list/" + start + "/" + end).then(function (res) {
+      //check if initial or dynamic agency id variables has value
+      var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-is-list/" + start + "/" + end + "/" + agency).then(function (res) {
         _this12.tableData_prop = res.data;
         // console.log(res.data);
       })["catch"]();
@@ -28658,7 +28694,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         start = new Date().getFullYear();
         end = new Date().getFullYear();
       }
-      axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-dbreq-list/" + start + "/" + end).then(function (res) {
+      //check if initial or dynamic agency id variables has value
+      var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-dbreq-list/" + start + "/" + end + "/" + agency).then(function (res) {
         _this13.tableData_db = res.data;
         // console.log(res.data);
       })["catch"]();
@@ -29070,10 +29108,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.getDBReqList();
       }
     },
+    //function to be call if agency changes
+    checkAgency: function checkAgency() {
+      if (this.agencyID) {
+        this.getISStratData();
+        this.getPropISList();
+        this.getDBReqList();
+      }
+    },
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
+    },
+    //get initial global value of agency id
+    getSelAgency: function getSelAgency() {
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
     }
   },
   watch: {
@@ -29082,7 +29133,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       //console.log(this.filteredDataProj);
     },
     startYear: 'checkYears',
-    endYear: 'checkYears'
+    endYear: 'checkYears',
+    agencyID: 'checkAgency'
   }
 });
 
@@ -29256,7 +29308,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       fundSourcesArray: [],
       //selected calendar year
       startCY: null,
-      endCY: null
+      endCY: null,
+      //selected agency for admin account
+      initialAgencyID: 0
     };
   },
   setup: function setup() {
@@ -29394,7 +29448,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       getCSRFToken: getCSRFToken
     };
   },
-  computed: _objectSpread({
+  computed: _objectSpread(_objectSpread({
     paginatedData: function paginatedData() {
       // return this.tableData.slice(0, 50);
       return this.tableData;
@@ -29402,7 +29456,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     filteredAndPaginatedData: function filteredAndPaginatedData() {
       return this.filteredData();
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)(['startYear', 'endYear'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)('agency', ['agencyID'])),
   methods: {
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -29501,7 +29555,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         start = new Date().getFullYear();
         end = new Date().getFullYear();
       }
-      axios__WEBPACK_IMPORTED_MODULE_12__["default"].get("/get-org-structure/" + start + "/" + end).then(function (res) {
+      //check if initial or dynamic agency id variables has value
+      var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      axios__WEBPACK_IMPORTED_MODULE_12__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency).then(function (res) {
         var _res$data$ssp_id, _res$data$ssp_prmnt_m, _res$data$ssp_prmnt_f, _res$data$ssp_cos_mal, _res$data$ssp_cos_fem, _res$data$ssp_nprmnt_, _res$data$ssp_nprmnt_2, _res$data$ssp_ict_sit;
         //this.tableData = res.data;
         _this2.formOrgStructure = {
@@ -30118,10 +30174,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         this.getOrgStructureData();
       }
     },
+    //function to be call if agency changes
+    checkAgency: function checkAgency() {
+      if (this.agencyID) {
+        this.getOrgStructureData();
+      }
+    },
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
+    },
+    getSelAgency: function getSelAgency() {
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
     }
   },
   mounted: function mounted() {
@@ -30133,10 +30199,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     //this.fetchBudgetData();
     //Get selected calendar year
     this.getSelCY();
+    this.getSelAgency();
   },
   watch: {
     startYear: 'checkYears',
-    endYear: 'checkYears'
+    endYear: 'checkYears',
+    agencyID: 'checkAgency'
   }
 });
 
@@ -30589,6 +30657,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context.next = 3;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get("/get-item-cost/" + id).then(function (res) {
                 var formattedCost = _this3.formatCurrency(parseFloat(res.data));
+                _this3.totalCost = 0;
                 if (_this3.units.length > 0) {
                   var percentagePerYear = 0.2;
                   var cost = parseFloat(res.data);
@@ -30617,9 +30686,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     //     cost = cost + (cost * percentagePerYear);
 
                     if (match) {
-                      _this3.units[index].rr_prop_cost = _this3.formatCurrency(match.value);
+                      var newCost;
+                      if (_this3.units[index].rr_prop_unit > 1) {
+                        newCost = _this3.units[index].rr_prop_unit * match.value;
+                      } else {
+                        newCost = match.value;
+                      }
+                      _this3.units[index].rr_prop_cost = _this3.formatCurrency(newCost);
                       _this3.units[index].rr_prop_unit_cost = match.value;
-                      _this3.totalCost = _this3.totalCost + match.value;
+                      _this3.totalCost = _this3.totalCost + newCost;
                       _this3.ict_item_cost = match.value;
                     } else {
                       console.log("No match found for item: ".concat(item1.rr_prop_year));
@@ -33240,45 +33315,57 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       sortBy: '',
       sortDir: 'asc',
       start: '',
-      end: ''
+      end: '',
+      agency: '',
+      //selected agency for admin account
+      initialAgencyID: 0
     };
   },
-  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)(['startYear', 'endYear'])),
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)('agency', ['agencyID'])),
   created: function created() {
-    if (this.startYear > 0 && this.endYear > 0) {
-      //dynamic year value
-      this.start = this.startYear;
-      this.end = this.endYear;
-    } else if (this.startCY > 0 && this.endCY > 0) {
-      // initial year value if any
-      this.start = this.startCY;
-      this.end = this.endCY;
-    } else {
-      this.start = new Date().getFullYear();
-      this.end = new Date().getFullYear();
-    }
-    this.fetchTotalBudgetData(this.start, this.end);
-    this.fetchHRChartData(this.start, this.end);
-    this.fetchInfoSystemsData(this.start, this.end);
-    this.fetchICTProjectsData(this.start, this.end);
-    this.fetchAgencyProfiles(this.start, this.end);
+    this.loadValues();
+  },
+  mounted: function mounted() {
+    this.getSelAgency();
+    this.getSelCY();
   },
   // created: function () {},
   methods: {
+    loadValues: function loadValues() {
+      if (this.startYear > 0 && this.endYear > 0) {
+        //dynamic year value
+        this.start = this.startYear;
+        this.end = this.endYear;
+      } else if (this.startCY > 0 && this.endCY > 0) {
+        // initial year value if any
+        this.start = this.startCY;
+        this.end = this.endCY;
+      } else {
+        this.start = new Date().getFullYear();
+        this.end = new Date().getFullYear();
+      }
+      //check if initial or dynamic agency id variables has value
+      this.agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      this.fetchTotalBudgetData(this.start, this.end, this.agency);
+      this.fetchHRChartData(this.start, this.end, this.agency);
+      this.fetchInfoSystemsData(this.start, this.end, this.agency);
+      this.fetchICTProjectsData(this.start, this.end, this.agency);
+      this.fetchAgencyProfiles(this.start, this.end, this.agency);
+    },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },
-    fetchAgencyProfiles: function fetchAgencyProfiles(start, end) {
+    fetchAgencyProfiles: function fetchAgencyProfiles(start, end, agency) {
       var _this = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/agency-profiles/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/agency-profiles/" + start + "/" + end + "/" + agency).then(function (response) {
         _this.agencies = response.data;
       })["catch"](function (error) {
         console.error('Error fetching agency profiles:', error);
       });
     },
-    fetchTotalBudgetData: function fetchTotalBudgetData(start, end) {
+    fetchTotalBudgetData: function fetchTotalBudgetData(start, end, agency) {
       var _this2 = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/total-budget-data/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/total-budget-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var totalBudgetData = response.data;
         _this2.totalBudgetChartData.datasets[0].data = [totalBudgetData.co, totalBudgetData.mooe, totalBudgetData.ps];
         _this2.budgetTotal = totalBudgetData.totalAmount;
@@ -33286,9 +33373,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         console.error('Error fetching total budget data:', error);
       });
     },
-    fetchHRChartData: function fetchHRChartData(start, end) {
+    fetchHRChartData: function fetchHRChartData(start, end, agency) {
       var _this3 = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/hr-data/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/hr-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var hrData = response.data;
         _this3.totalHumanResourcesChartData.datasets[0].data = [hrData.plantilla, hrData.contractOfService, hrData.nonPermanent];
         _this3.totalHR = hrData.totalHR;
@@ -33296,9 +33383,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         console.error('Error fetching HR chart data:', error);
       });
     },
-    fetchInfoSystemsData: function fetchInfoSystemsData(start, end) {
+    fetchInfoSystemsData: function fetchInfoSystemsData(start, end, agency) {
       var _this4 = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/info-systems-data/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/info-systems-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var infoSystemsData = response.data;
         _this4.totalInformationSystemsChartData.datasets[0].data = [infoSystemsData.forDevelopment, infoSystemsData.forEnhancement];
         _this4.totalIS = infoSystemsData.totalIS;
@@ -33306,9 +33393,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         console.error('Error fetching Info Systems chart data:', error);
       });
     },
-    fetchICTProjectsData: function fetchICTProjectsData(start, end) {
+    fetchICTProjectsData: function fetchICTProjectsData(start, end, agency) {
       var _this5 = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/ict-projects-data/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/ict-projects-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var ICTProjectsData = response.data;
         _this5.totalICTProjectsChartData.datasets[0].data = [ICTProjectsData.gaa, ICTProjectsData.gia, ICTProjectsData.ca];
         _this5.totalICTProjects = ICTProjectsData.totalICTProjects;
@@ -33358,12 +33445,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     checkYears: function checkYears() {
       if (this.startYear && this.endYear) {
-        this.fetchTotalBudgetData(this.startYear, this.endYear);
-        this.fetchHRChartData(this.startYear, this.endYear);
-        this.fetchInfoSystemsData(this.startYear, this.endYear);
-        this.fetchICTProjectsData(this.startYear, this.endYear);
-        this.fetchAgencyProfiles(this.startYear, this.endYear);
+        this.loadValues();
       }
+    },
+    checkAgency: function checkAgency() {
+      if (this.agencyID) {
+        this.loadValues();
+      }
+    },
+    //get initial global value of agency id
+    getSelAgency: function getSelAgency() {
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
     },
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
@@ -33536,7 +33629,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   watch: {
     startYear: 'checkYears',
-    endYear: 'checkYears'
+    endYear: 'checkYears',
+    agencyID: 'checkAgency'
   }
 });
 
@@ -34699,12 +34793,15 @@ var _hoisted_1 = {
   "class": "px-8"
 };
 var _hoisted_2 = {
-  "class": "flex justify-between items-center px-3"
+  ref: "focusableDiv"
 };
 var _hoisted_3 = {
-  "class": "text-end"
+  "class": "flex justify-between items-center px-3"
 };
 var _hoisted_4 = {
+  "class": "text-end"
+};
+var _hoisted_5 = {
   key: 0,
   "class": "absolute left-0 right-0 z-0 mt-2 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none",
   role: "menu",
@@ -34712,35 +34809,35 @@ var _hoisted_4 = {
   "aria-labelledby": "menu-button",
   tabindex: "-1"
 };
-var _hoisted_5 = {
+var _hoisted_6 = {
   "class": "py-1",
   role: "none"
 };
-var _hoisted_6 = ["onClick"];
-var _hoisted_7 = {
+var _hoisted_7 = ["onClick"];
+var _hoisted_8 = {
   key: 1,
   href: "#",
   "class": "block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" TODO: blur event "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     onClick: _cache[0] || (_cache[0] = function () {
       return $options.toggleDropdown && $options.toggleDropdown.apply($options, arguments);
     }),
     "class": "block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700",
     id: "menu-button"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
       'text-ellipsis overflow-hidden text-nowrap w-36': $data.buttonText.length > 10
     }, "text-start"])
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText), 3 /* TEXT, CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText), 3 /* TEXT, CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-caret-down"
   })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 1,
     icon: "fa-solid fa-caret-up"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [$data.agenciesOptions ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [$data.agenciesOptions ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 0
   }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.agenciesOptions, function (agency) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
@@ -34751,8 +34848,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return $options.filterAgency(agency.value, agency.label);
       }
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.label), 9 /* TEXT, PROPS */, _hoisted_6)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
-  }), 128 /* KEYED_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", _hoisted_7, "No data to display."))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.label), 9 /* TEXT, PROPS */, _hoisted_7)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
+  }), 128 /* KEYED_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", _hoisted_8, "No data to display."))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */)]);
 }
 
 /***/ }),
@@ -36055,39 +36152,42 @@ var _hoisted_1 = {
   "class": "relative px-8"
 };
 var _hoisted_2 = {
-  "class": "flex justify-between items-center px-3"
+  ref: "focusableDiv"
 };
 var _hoisted_3 = {
-  "class": "text-start"
+  "class": "flex justify-between items-center px-3"
 };
 var _hoisted_4 = {
-  "class": "text-end"
+  "class": "text-start"
 };
 var _hoisted_5 = {
+  "class": "text-end"
+};
+var _hoisted_6 = {
   key: 0,
   "class": "absolute left-0 right-0 top-0 h-60 w-60vw z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
 };
-var _hoisted_6 = {
+var _hoisted_7 = {
   "class": "grid grid-cols-3 gap-0"
 };
-var _hoisted_7 = ["id", "value", "onChange"];
-var _hoisted_8 = {
+var _hoisted_8 = ["id", "value", "onChange"];
+var _hoisted_9 = {
   "class": "flex items-center justify-center gap-2 pt-5"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     onClick: _cache[0] || (_cache[0] = function () {
       return $options.toggleDropdown && $options.toggleDropdown.apply($options, arguments);
     }),
     "class": "block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-caret-down"
   })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 1,
     icon: "fa-solid fa-caret-up"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["h-20 mt-20", {
       'overflow-y-hidden': !$data.isHovered,
       'overflow-y-auto': $data.isHovered
@@ -36099,7 +36199,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[3] || (_cache[3] = function ($event) {
       return $data.isHovered = false;
     })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.yearList, function (year) {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.yearList, function (year) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", {
       key: year,
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
@@ -36118,8 +36218,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onChange: function onChange($event) {
         return $options.handleCheckboxChange(year);
       }
-    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_7), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.selectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 1 /* TEXT */)], 2 /* CLASS */);
-  }), 128 /* KEYED_FRAGMENT */))])], 34 /* CLASS, NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_8), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.selectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 1 /* TEXT */)], 2 /* CLASS */);
+  }), 128 /* KEYED_FRAGMENT */))])], 34 /* CLASS, NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     onClick: _cache[4] || (_cache[4] = function () {
       return $options.clearSelectedYears && $options.clearSelectedYears.apply($options, arguments);
     }),
@@ -36129,7 +36229,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $options.applySelectedYears && $options.applySelectedYears.apply($options, arguments);
     }),
     "class": "text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15"
-  }, "Apply")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div>\n      <button\n        type=\"button\"\n        @click=\"toggleDropdown\"\n        class=\"block w-full mx-auto pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong\"\n        id=\"yearRangeButton\"\n        aria-expanded=\"true\"\n        aria-haspopup=\"true\"\n      >\n        {{ displayText }}\n      </button>\n    </div>\n    <div\n      v-show=\"dropdownVisible\"\n      class=\"origin-top-right absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none ml-10\"\n      role=\"menu\"\n      aria-orientation=\"vertical\"\n      aria-labelledby=\"yearRangeButton\"\n    >\n      <div class=\"py-1\">\n        <div class=\"px-4 py-3\">\n          <label for=\"startYear\" class=\"block text-sm font-medium text-gray-700\">Start Year</label>\n          <select\n            id=\"startYear\"\n            v-model=\"startYear\"\n            @change=\"updateCustomYearRange\"\n            class=\"mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md\"\n          >\n            <option value=\"\" disabled>Select Start Year</option>\n            <option v-for=\"year in years\" :key=\"year\" :value=\"year\">{{ year }}</option>\n          </select>\n        </div>\n        <div class=\"px-4 py-3\">\n          <label for=\"endYear\" class=\"block text-sm font-medium text-gray-700\">End Year</label>\n          <select\n            id=\"endYear\"\n            v-model=\"endYear\"\n            @change=\"updateCustomYearRange\"\n            :disabled=\"!startYear\"\n            class=\"mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md\"\n          >\n            <option value=\"\" disabled>Select End Year</option>\n            <option v-for=\"year in filteredYears\" :key=\"year\" :value=\"year\">{{ year }}</option>\n          </select>\n        </div>\n      </div>\n    </div> ")]);
+  }, "Apply")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div>\n      <button\n        type=\"button\"\n        @click=\"toggleDropdown\"\n        class=\"block w-full mx-auto pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong\"\n        id=\"yearRangeButton\"\n        aria-expanded=\"true\"\n        aria-haspopup=\"true\"\n      >\n        {{ displayText }}\n      </button>\n    </div>\n    <div\n      v-show=\"dropdownVisible\"\n      class=\"origin-top-right absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none ml-10\"\n      role=\"menu\"\n      aria-orientation=\"vertical\"\n      aria-labelledby=\"yearRangeButton\"\n    >\n      <div class=\"py-1\">\n        <div class=\"px-4 py-3\">\n          <label for=\"startYear\" class=\"block text-sm font-medium text-gray-700\">Start Year</label>\n          <select\n            id=\"startYear\"\n            v-model=\"startYear\"\n            @change=\"updateCustomYearRange\"\n            class=\"mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md\"\n          >\n            <option value=\"\" disabled>Select Start Year</option>\n            <option v-for=\"year in years\" :key=\"year\" :value=\"year\">{{ year }}</option>\n          </select>\n        </div>\n        <div class=\"px-4 py-3\">\n          <label for=\"endYear\" class=\"block text-sm font-medium text-gray-700\">End Year</label>\n          <select\n            id=\"endYear\"\n            v-model=\"endYear\"\n            @change=\"updateCustomYearRange\"\n            :disabled=\"!startYear\"\n            class=\"mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md\"\n          >\n            <option value=\"\" disabled>Select End Year</option>\n            <option v-for=\"year in filteredYears\" :key=\"year\" :value=\"year\">{{ year }}</option>\n          </select>\n        </div>\n      </div>\n    </div> ")]);
 }
 
 /***/ }),

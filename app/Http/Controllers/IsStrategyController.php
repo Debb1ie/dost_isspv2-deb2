@@ -428,13 +428,16 @@ class IsStrategyController extends Controller
         }
     }
     //Get Proposed IS records to be displayed in table
-    public function getPropISList($start, $end){
+    public function getPropISList($start, $end, $agencyID){
         try {
             $query = ProposedISModel::orderBy('sys_rank', 'ASC')->orderBy('sys_id', 'ASC');
             if(auth()->user()->usr_level != 1){
                 $query->where('sys_agn_id', auth()->user()->usr_agn_id)
                 ->where('sys_yr_start', '<=', $end)
                 ->where('sys_yr_end', '>=', $start);
+            }
+            if($agencyID > 0){
+                $query = $query->where('sys_agn_id', $agencyID);
             }
             
             return $query->get();
@@ -444,7 +447,7 @@ class IsStrategyController extends Controller
         }
     }
     //Get Database Required records to be displayed in table
-    public function getDBReqList($start, $end)
+    public function getDBReqList($start, $end, $agencyID)
     {
         try {
             $query = DatabaseRequiredModel::orderBy('db_name', 'ASC');
@@ -452,6 +455,9 @@ class IsStrategyController extends Controller
                 $query->where('db_agn_id', auth()->user()->usr_agn_id)
                 ->where('db_yr_start', '<=', $end)
                 ->where('db_yr_end', '>=', $start);
+            }
+            if($agencyID > 0){
+                $query = $query->where('db_agn_id', $agencyID);
             }
             return $query->get();
         } catch (\Exception $e) {

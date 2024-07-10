@@ -738,6 +738,9 @@ export default {
             //selected calendar year
             startCY: null,
             endCY: null,
+
+            //selected agency for admin account
+            initialAgencyID: 0,
         };
     },
 
@@ -780,10 +783,13 @@ export default {
             return this.filteredData_db();
         },
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     mounted() {
+         //Get selected agency / years if has selected value initially
         this.getSelCY();
+        this.getSelAgency();
         this.getISStratData().then(() => {
             // After getISStratData() completes
             //alert(this.file_is_interface_chart); // Check the value here
@@ -1227,7 +1233,10 @@ export default {
                start = new Date().getFullYear();
                end = new Date().getFullYear();
             }
-            const response = await fetch("/get-org-structure/" + start + "/" + end);
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
+            const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
             const data = await response.json();
             this.ssp_id = data.ssp_id ?? 0;
             this.file_is_interface_chart = data.ssp_isdiagram ?? '';
@@ -1249,8 +1258,11 @@ export default {
                start = new Date().getFullYear();
                end = new Date().getFullYear();
             }
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
             axios
-                .get("/get-is-list/" + start + "/" + end)
+                .get("/get-is-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_prop = res.data;
                     // console.log(res.data);
@@ -1271,8 +1283,11 @@ export default {
                start = new Date().getFullYear();
                end = new Date().getFullYear();
             }
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
             axios
-                .get("/get-dbreq-list/" + start + "/" + end)
+                .get("/get-dbreq-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_db = res.data;
                     // console.log(res.data);
@@ -1642,10 +1657,23 @@ export default {
                 this.getDBReqList();
             }
         },
+         //function to be call if agency changes
+         checkAgency() {
+            if (this.agencyID) {
+                this.getISStratData();
+                this.getPropISList();
+                this.getDBReqList();
+            }
+        },
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
+        },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
     },
     watch: {
@@ -1655,6 +1683,7 @@ export default {
         },
         startYear: 'checkYears',
         endYear: 'checkYears',
+        agencyID: 'checkAgency',
     },
 };
 </script>

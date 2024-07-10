@@ -244,38 +244,50 @@ export default {
             sortBy: '', 
             sortDir: 'asc',
             start:'',
-            end:''
+            end:'',
+            agency: '',
+            //selected agency for admin account
+            initialAgencyID: 0,
         };
     },
     computed: {
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     created() {
-        if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-            this.start = this.startYear;
-            this.end = this.endYear;
-        }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-            this.start = this.startCY;
-            this.end = this.endCY;
-        }else{
-            this.start = new Date().getFullYear();
-            this.end = new Date().getFullYear();
-        }
-        this.fetchTotalBudgetData(this.start, this.end);
-        this.fetchHRChartData(this.start, this.end);
-        this.fetchInfoSystemsData(this.start, this.end);
-        this.fetchICTProjectsData(this.start, this.end);
-        this.fetchAgencyProfiles(this.start, this.end);
+        this.loadValues();
     },
-
+    mounted(){
+        this.getSelAgency();
+        this.getSelCY();
+    },
     // created: function () {},
     methods: {
+        loadValues(){
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                this.start = this.startYear;
+                this.end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                this.start = this.startCY;
+                this.end = this.endCY;
+            }else{
+                this.start = new Date().getFullYear();
+                this.end = new Date().getFullYear();
+            }
+            //check if initial or dynamic agency id variables has value
+            this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            this.fetchTotalBudgetData(this.start, this.end, this.agency);
+            this.fetchHRChartData(this.start, this.end, this.agency);
+            this.fetchInfoSystemsData(this.start, this.end, this.agency);
+            this.fetchICTProjectsData(this.start, this.end, this.agency);
+            this.fetchAgencyProfiles(this.start, this.end, this.agency);
+        },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-        fetchAgencyProfiles(start, end) {
-            axios.get("/api/agency-profiles/" + start + "/" + end)
+        fetchAgencyProfiles(start, end, agency) {
+            axios.get("/api/agency-profiles/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     this.agencies = response.data;
                 })
@@ -283,8 +295,8 @@ export default {
                     console.error('Error fetching agency profiles:', error);
                 });
         },
-        fetchTotalBudgetData(start, end) {
-            axios.get("/api/total-budget-data/" + start + "/" + end)
+        fetchTotalBudgetData(start, end, agency) {
+            axios.get("/api/total-budget-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const totalBudgetData = response.data;
                     this.totalBudgetChartData.datasets[0].data = [
@@ -298,8 +310,8 @@ export default {
                     console.error('Error fetching total budget data:', error);
                 });
         },
-        fetchHRChartData(start, end) {
-            axios.get("/api/hr-data/" + start + "/" + end)
+        fetchHRChartData(start, end, agency) {
+            axios.get("/api/hr-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const hrData = response.data;
                     this.totalHumanResourcesChartData.datasets[0].data = [
@@ -313,8 +325,8 @@ export default {
                     console.error('Error fetching HR chart data:', error);
                 });
         },
-        fetchInfoSystemsData(start, end) {
-            axios.get("/api/info-systems-data/" + start + "/" + end)
+        fetchInfoSystemsData(start, end, agency) {
+            axios.get("/api/info-systems-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const infoSystemsData = response.data;
                     this.totalInformationSystemsChartData.datasets[0].data = [
@@ -327,8 +339,8 @@ export default {
                     console.error('Error fetching Info Systems chart data:', error);
                 });
         },
-        fetchICTProjectsData(start, end) {
-            axios.get("/api/ict-projects-data/" + start + "/" + end)
+        fetchICTProjectsData(start, end, agency) {
+            axios.get("/api/ict-projects-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const ICTProjectsData = response.data;
                     this.totalICTProjectsChartData.datasets[0].data = [
@@ -368,12 +380,18 @@ export default {
         },
         checkYears() {
             if (this.startYear && this.endYear) {
-                this.fetchTotalBudgetData(this.startYear, this.endYear);
-                this.fetchHRChartData(this.startYear, this.endYear);
-                this.fetchInfoSystemsData(this.startYear, this.endYear);
-                this.fetchICTProjectsData(this.startYear, this.endYear);
-                this.fetchAgencyProfiles(this.startYear, this.endYear);
+                this.loadValues();
             }
+        },
+        checkAgency() {
+            if (this.agencyID) {
+                this.loadValues();
+            }
+        },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
         getSelCY() {
             const globalState = inject('globalState');
@@ -486,6 +504,7 @@ export default {
     watch: {
         startYear: 'checkYears',
         endYear: 'checkYears',
+        agencyID: 'checkAgency',
     },
 };
 </script>
