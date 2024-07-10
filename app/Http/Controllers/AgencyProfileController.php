@@ -37,6 +37,11 @@ class AgencyProfileController extends Controller
         return response()->json($output);
     }
 
+    public function getAgencyIDFromAdmin($id){
+        $output = AgencyProfileModel::select('agn_id', 'agn_code', 'agn_name')->where('agn_id', $id);
+        return response()->json($output);
+    }
+
     public function saveAgencyProfile(Request $request) {
         try {   
             $messages = [

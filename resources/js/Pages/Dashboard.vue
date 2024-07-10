@@ -116,7 +116,7 @@
                                 </tr>
                             </thead>
                             <tbody class="text-gray-300 bg-sidebar">
-                                <tr v-for="agency in agencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700">
+                                <tr v-for="agency in agencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click = "chooseAgncy(agency.agn_id, agency.agn_name)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
                                         {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
@@ -465,6 +465,22 @@ export default {
                 const bValue = b[column] || '';
                 return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
             });
+        },
+        async chooseAgncy(agncyId, agnName) {
+            try {
+            await axios.get('/get-agency-id-admin/' + agncyId, {
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                },
+            })
+            localStorage.setItem("agencyID", agncyId);
+            localStorage.setItem("agencyName", agnName);
+            console.log(agncyId);
+                // Handle success
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }
         }
     },
     watch: {
