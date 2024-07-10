@@ -1,32 +1,33 @@
 <template>
     <div class="px-8">
-        <!-- TODO: blur event -->
-        <button @click="toggleDropdown" class="block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700" id="menu-button">
-            
-            <div class="flex justify-between items-center px-3">
-                <div :class="{ 'text-ellipsis overflow-hidden text-nowrap w-36': buttonText.length > 10 }"class="text-start " >{{ buttonText }}</div>
-                    <div class="text-end">
-                    <font-awesome-icon
-                        v-if="!isDropdownOpen"
-                        icon="fa-solid fa-caret-down"
-                    />
-                    <font-awesome-icon
-                        v-if="isDropdownOpen"
-                        icon="fa-solid fa-caret-up"
-                    />
+        <div ref="focusableDiv">
+            <button @click="toggleDropdown" class="block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700" id="menu-button">
+                
+                <div class="flex justify-between items-center px-3">
+                    <div :class="{ 'text-ellipsis overflow-hidden text-nowrap w-36': buttonText.length > 10 }"class="text-start " >{{ buttonText }}</div>
+                        <div class="text-end">
+                        <font-awesome-icon
+                            v-if="!isDropdownOpen"
+                            icon="fa-solid fa-caret-down"
+                        />
+                        <font-awesome-icon
+                            v-if="isDropdownOpen"
+                            icon="fa-solid fa-caret-up"
+                        />
+                    </div>
                 </div>
-            </div>
-        </button>
+            </button>
 
-        <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-0 mt-2 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
-            <div  class="py-1" role="none">
-                <template v-if="agenciesOptions" v-for="agency in agenciesOptions" :key="agency.value">
-                    <a v-if="buttonText != agency.label" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer"  
-                    @click="filterAgency(agency.value, agency.label)">{{  agency.label }}</a>
-                </template>
-                <template v-else>
-                    <a href="#" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200">No data to display.</a>
-                </template>
+            <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-0 mt-2 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
+                <div  class="py-1" role="none">
+                    <template v-if="agenciesOptions" v-for="agency in agenciesOptions" :key="agency.value">
+                        <a v-if="buttonText != agency.label" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer"  
+                        @click="filterAgency(agency.value, agency.label)">{{  agency.label }}</a>
+                    </template>
+                    <template v-else>
+                        <a href="#" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200">No data to display.</a>
+                    </template>
+                </div>
             </div>
         </div>
     </div>
@@ -61,11 +62,23 @@ export default {
     } else {
       // LocalStorage doesn't have a value (handle this case)
     }
+    //hide dropdown on click outside of the agency filter
+    document.addEventListener('click', this.handleClickOutside);
+  },
+  beforeDestroy() {
+    document.addEventListener('click', this.handleClickOutside);
   },
   methods: {
     ...mapActions('agency', ['updateAgency']),
     getCSRFToken() {
         return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+    },
+    handleClickOutside(event) {
+      if (!this.$refs.focusableDiv.contains(event.target)) {
+        if(this.isDropdownOpen == true){
+          this.hideDropdown();
+        }
+      }
     },
     toggleDropdown() {
         this.isDropdownOpen = !this.isDropdownOpen;
