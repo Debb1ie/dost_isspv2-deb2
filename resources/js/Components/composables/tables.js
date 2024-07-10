@@ -42,7 +42,7 @@ export function useTableData(route, defaultOrderBy = null) {
     const searchValue = ref('')
     const loading = ref(false)
     const hasMoreData = ref(true)
-    const routeRef = ref(route);
+    let routConst = route;
 
     function sortColumn(column) {
         // sort data by column
@@ -60,7 +60,7 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable();
     }
 
-    function resetTable(routeLoad = routeRef.value){
+    function resetTable(){
         const defaultPageNumber = 1;
         const defaultHasMoreData = true;
         const defaultLoading = false;
@@ -69,19 +69,15 @@ export function useTableData(route, defaultOrderBy = null) {
         pageNumber.value = defaultPageNumber;
         hasMoreData.value = defaultHasMoreData;
         loading.value = defaultLoading;
-        loadMore(routeLoad);
+        loadMore();
         // console.log(data.value)
     }
 
-    async function loadMore(routeLoad = routeRef.value) {
-        if (routeLoad !== routeRef.value)
-        {
-            routeRef.value = routeLoad;
-        }
+    async function loadMore() {
         if(loading.value || !hasMoreData.value) return; // Check if already loading or no more data
         loading.value = true;
         try {
-            const response = await axios.get(routeLoad, {
+            const response = await axios.get(routConst, {
                 params: {
                     page: pageNumber.value,
                     per_page: pageSize.value,
@@ -90,6 +86,7 @@ export function useTableData(route, defaultOrderBy = null) {
                     search: searchValue.value
                 }
             });
+            
             const responseData = response.data.data || response.data;
             data.value = data.value.concat(responseData);
             pageNumber.value += 1;
@@ -104,6 +101,11 @@ export function useTableData(route, defaultOrderBy = null) {
         
     }
 
+    function changeRoute (newRoute){
+        routConst = newRoute;
+        resetTable();
+    }
+
     onMounted(async () => {
         await loadMore();
     });
@@ -116,6 +118,7 @@ export function useTableData(route, defaultOrderBy = null) {
         sortColumn,
         search,
         resetTable,
-        loadMore
+        loadMore,
+        changeRoute
     }
 }
