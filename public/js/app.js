@@ -26912,6 +26912,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
               _context5.next = 3;
               return axios.get("/get-item-cost/" + id).then(function (res) {
+                _this13.totalCost = 0;
                 var formattedCost = _this13.formatCurrency(parseFloat(res.data));
                 if (_this13.units.length > 0) {
                   var percentagePerYear = 0.2;
@@ -26936,9 +26937,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                       return item2.year === parseInt(item1.rr_prop_year);
                     });
                     if (match) {
-                      _this13.units[index].rr_prop_cost = _this13.formatCurrency(match.value);
+                      var newCost;
+                      if (_this13.units[index].rr_prop_unit > 1) {
+                        newCost = _this13.units[index].rr_prop_unit * match.value;
+                      } else {
+                        newCost = match.value;
+                      }
+                      _this13.units[index].rr_prop_cost = _this13.formatCurrency(newCost);
                       _this13.units[index].rr_prop_unit_cost = match.value;
-                      _this13.totalCost = _this13.totalCost + match.value;
+                      _this13.totalCost = _this13.totalCost + newCost;
                       _this13.ict_item_cost = match.value;
                     } else {
                       console.log("No match found for item: ".concat(item1.rr_prop_year));
@@ -30021,6 +30028,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context.next = 3;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-item-cost/" + id).then(function (res) {
                 var formattedCost = _this3.formatCurrency(parseFloat(res.data));
+                _this3.totalCost = 0;
                 if (_this3.units.length > 0) {
                   var percentagePerYear = 0.2;
                   var cost = parseFloat(res.data);
@@ -30049,9 +30057,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     //     cost = cost + (cost * percentagePerYear);
 
                     if (match) {
-                      _this3.units[index].rr_prop_cost = _this3.formatCurrency(match.value);
+                      var newCost;
+                      if (_this3.units[index].rr_prop_unit > 1) {
+                        newCost = _this3.units[index].rr_prop_unit * match.value;
+                      } else {
+                        newCost = match.value;
+                      }
+                      _this3.units[index].rr_prop_cost = _this3.formatCurrency(newCost);
                       _this3.units[index].rr_prop_unit_cost = match.value;
-                      _this3.totalCost = _this3.totalCost + match.value;
+                      _this3.totalCost = _this3.totalCost + newCost;
                       _this3.ict_item_cost = match.value;
                     } else {
                       console.log("No match found for item: ".concat(item1.rr_prop_year));

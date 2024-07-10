@@ -1087,6 +1087,7 @@ export default {
                 .get("/get-item-cost/" + id)
                 .then((res) => {
                     const formattedCost = this.formatCurrency(parseFloat(res.data));
+                    this.totalCost = 0;
                     if (this.units.length > 0) {
 
                         let percentagePerYear = 0.2;
@@ -1112,9 +1113,15 @@ export default {
                             //     cost = cost + (cost * percentagePerYear);
 
                             if (match) {
-                                this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                let newCost;
+                                if(this.units[index].rr_prop_unit > 1){
+                                    newCost = this.units[index].rr_prop_unit * match.value;
+                                }else{
+                                    newCost = match.value;
+                                }
+                                this.units[index].rr_prop_cost = this.formatCurrency(newCost);
                                 this.units[index].rr_prop_unit_cost = match.value;
-                                this.totalCost = this.totalCost + match.value;
+                                this.totalCost = this.totalCost + newCost;
                                 this.ict_item_cost = match.value;
                             } else {
                                 console.log(`No match found for item: ${item1.rr_prop_year}`);
