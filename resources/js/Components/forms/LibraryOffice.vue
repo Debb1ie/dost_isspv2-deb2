@@ -125,7 +125,7 @@
             <!-- table -->
             <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="officeTable.loadMore">
                 <table class="w-full table-auto border border-collapse">
-                    <thead class="border bg-container">
+                    <thead class="border bg-container  z-10 sticky top-[-1px]">
                         <tr class="border mx-5 text-left">
                             <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                                 <div class="flex items-center">
