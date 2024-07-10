@@ -121,7 +121,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @keyup.enter="agencyTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -138,56 +138,58 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
-                <thead class="border bg-container">
-                    <tr class="border mx-5 text-left">
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('agn_code')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+            <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="agencyTable.loadMore">
+                <table class="w-full table-auto border border-collapse ">
+                    <thead class="border bg-container ">
+                        <tr class="border mx-5 text-left">
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="agencyTable.sortColumn('agn_code')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">AGENCY CODE</div>
                                 </div>
-                                <div class="text-left">AGENCY CODE</div>
-                            </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('agn_name')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="agencyTable.sortColumn('agn_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">AGENCY / INSTITUTION</div>
                                 </div>
-                                <div class="text-left">AGENCY / INSTITUTION</div>
-                            </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            AGENCY HEAD
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            OFFICIAL WEBSITE LINK
-                        </td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.agn_id"
-                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                        @click="edit_data(index)">
-                        <td class="border px-4 py-2">
-                             {{ row.agn_code }}
-                        </td>
-                        <td class="border px-4 py-2 truncate-text">
-                            {{ row.agn_name }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            {{ row.agn_head_fname }} {{ row.agn_head_mi }} {{ row.agn_head_lname }} {{ row.agn_head_sfx }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            {{ row.agn_website }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                AGENCY HEAD
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                OFFICIAL WEBSITE LINK
+                            </td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(row,index) in agencyTable.data.value" :key="row.agn_id"
+                            class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                            @click="edit_data(index)">
+                            <td class="border px-4 py-2">
+                                 {{ row.agn_code }}
+                            </td>
+                            <td class="border px-4 py-2 truncate-text">
+                                {{ row.agn_name }}
+                            </td>
+                            <td class="border px-4 py-2">
+                                {{ row.agn_head_fname }} {{ row.agn_head_mi }} {{ row.agn_head_lname }} {{ row.agn_head_sfx }}
+                            </td>
+                            <td class="border px-4 py-2">
+                                {{ row.agn_website }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </template>
@@ -199,7 +201,19 @@ import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
+
+import { vInfiniteScroll } from '@vueuse/components'
+import { useTableData } from "../composables/tables.js";
+
 export default {
+    // for composable components
+    setup(){
+        const agencyTable  = useTableData('/get-agencies-with-pagination', 'agn_code');
+        return {agencyTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -341,7 +355,7 @@ export default {
         //Edit agency record
         edit_data(index) {
             this.editMode = true;
-            const record = this.tableData[index];
+            const record = this.agencyTable.data[index];
             this.frmModal = {
                 agn_id : record.agn_id,
                 agn_code : record.agn_code,
