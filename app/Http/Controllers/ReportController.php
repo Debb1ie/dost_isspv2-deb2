@@ -134,7 +134,7 @@ class ReportController extends Controller
                     'part5-d-2',
                     'part5-d-3',
                 ];
-                if ($selectedSection > 8) {
+                if ($selectedSection > 19) {
                     return abort(404, 'Template not found');
                 }
                 $pdf = Pdf::loadView('pdf.' . $dict[$selectedSection], compact('data'))->setPaper('a4', 'landscape');

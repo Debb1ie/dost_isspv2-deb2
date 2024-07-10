@@ -825,7 +825,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _vue_shared__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @vue/shared */ "./node_modules/@vue/shared/dist/shared.esm-bundler.js");
 /**
-* @vue/compiler-core v3.4.30
+* @vue/compiler-core v3.4.31
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
@@ -6660,7 +6660,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _vue_compiler_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @vue/compiler-core */ "./node_modules/@vue/compiler-core/dist/compiler-core.esm-bundler.js");
 /* harmony import */ var _vue_shared__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @vue/shared */ "./node_modules/@vue/shared/dist/shared.esm-bundler.js");
 /**
-* @vue/compiler-dom v3.4.30
+* @vue/compiler-dom v3.4.31
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
@@ -7206,7 +7206,7 @@ __webpack_require__.r(__webpack_exports__);
 /* provided dependency */ var process = __webpack_require__(/*! process/browser.js */ "./node_modules/process/browser.js");
 /* provided dependency */ var Buffer = __webpack_require__(/*! buffer */ "./node_modules/buffer/index.js")["Buffer"];
 /**
-* @vue/compiler-sfc v3.4.30
+* @vue/compiler-sfc v3.4.31
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
@@ -7481,11 +7481,14 @@ function escapeHtml(string) {
   return lastIndex !== index ? html + str.slice(lastIndex, index) : html;
 }
 
+const isRef = (val) => {
+  return !!(val && val.__v_isRef === true);
+};
 const toDisplayString = (val) => {
-  return isString$2(val) ? val : val == null ? "" : isArray$3(val) || isObject$2(val) && (val.toString === objectToString$1 || !isFunction$1(val.toString)) ? JSON.stringify(val, replacer, 2) : String(val);
+  return isString$2(val) ? val : val == null ? "" : isArray$3(val) || isObject$2(val) && (val.toString === objectToString$1 || !isFunction$1(val.toString)) ? isRef(val) ? toDisplayString(val.value) : JSON.stringify(val, replacer, 2) : String(val);
 };
 const replacer = (_key, val) => {
-  if (val && val.__v_isRef) {
+  if (isRef(val)) {
     return replacer(_key, val.value);
   } else if (isMap(val)) {
     return {
@@ -29849,7 +29852,7 @@ function processExpression(node, context, asParams = false, asRawStatements = fa
         node2.name = rewriteIdentifier(node2.name, parent, node2);
         ids.push(node2);
       } else {
-        if (!(needPrefix && isLocal) && parent.type !== "CallExpression" && parent.type !== "NewExpression" && parent.type !== "MemberExpression") {
+        if (!(needPrefix && isLocal) && (!parent || parent.type !== "CallExpression" && parent.type !== "NewExpression" && parent.type !== "MemberExpression")) {
           node2.isConstant = true;
         }
         ids.push(node2);
@@ -55639,7 +55642,7 @@ var __spreadValues = (a, b) => {
     }
   return a;
 };
-const version = "3.4.30";
+const version = "3.4.31";
 const parseCache = parseCache$1;
 const errorMessages = __spreadValues(__spreadValues({}, errorMessages$1), DOMErrorMessages);
 const walk = walk$2;
@@ -55720,7 +55723,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _vue_shared__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @vue/shared */ "./node_modules/@vue/shared/dist/shared.esm-bundler.js");
 /**
-* @vue/reactivity v3.4.30
+* @vue/reactivity v3.4.31
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
@@ -55841,7 +55844,7 @@ class ReactiveEffect {
     /**
      * @internal
      */
-    this._dirtyLevel = 5;
+    this._dirtyLevel = 4;
     /**
      * @internal
      */
@@ -55861,20 +55864,14 @@ class ReactiveEffect {
     recordEffectScope(this, scope);
   }
   get dirty() {
-    if (this._dirtyLevel === 2)
-      return false;
-    if (this._dirtyLevel === 3 || this._dirtyLevel === 4) {
+    if (this._dirtyLevel === 2 || this._dirtyLevel === 3) {
       this._dirtyLevel = 1;
       pauseTracking();
       for (let i = 0; i < this._depsLength; i++) {
         const dep = this.deps[i];
         if (dep.computed) {
-          if (dep.computed.effect._dirtyLevel === 2) {
-            resetTracking();
-            return true;
-          }
           triggerComputed(dep.computed);
-          if (this._dirtyLevel >= 5) {
+          if (this._dirtyLevel >= 4) {
             break;
           }
         }
@@ -55884,10 +55881,10 @@ class ReactiveEffect {
       }
       resetTracking();
     }
-    return this._dirtyLevel >= 5;
+    return this._dirtyLevel >= 4;
   }
   set dirty(v) {
-    this._dirtyLevel = v ? 5 : 0;
+    this._dirtyLevel = v ? 4 : 0;
   }
   run() {
     this._dirtyLevel = 0;
@@ -56013,17 +56010,8 @@ function triggerEffects(dep, dirtyLevel, debuggerEventExtraInfo) {
   pauseScheduling();
   for (const effect2 of dep.keys()) {
     let tracking;
-    if (!dep.computed && effect2.computed) {
-      if (effect2._runnings > 0 && (tracking != null ? tracking : tracking = dep.get(effect2) === effect2._trackId)) {
-        effect2._dirtyLevel = 2;
-        continue;
-      }
-    }
     if (effect2._dirtyLevel < dirtyLevel && (tracking != null ? tracking : tracking = dep.get(effect2) === effect2._trackId)) {
       effect2._shouldSchedule || (effect2._shouldSchedule = effect2._dirtyLevel === 0);
-      if (effect2.computed && effect2._dirtyLevel === 2) {
-        effect2._shouldSchedule = true;
-      }
       effect2._dirtyLevel = dirtyLevel;
     }
     if (effect2._shouldSchedule && (tracking != null ? tracking : tracking = dep.get(effect2) === effect2._trackId)) {
@@ -56031,7 +56019,7 @@ function triggerEffects(dep, dirtyLevel, debuggerEventExtraInfo) {
         (_a = effect2.onTrigger) == null ? void 0 : _a.call(effect2, (0,_vue_shared__WEBPACK_IMPORTED_MODULE_0__.extend)({ effect: effect2 }, debuggerEventExtraInfo));
       }
       effect2.trigger();
-      if ((!effect2._runnings || effect2.allowRecurse) && effect2._dirtyLevel !== 3) {
+      if ((!effect2._runnings || effect2.allowRecurse) && effect2._dirtyLevel !== 2) {
         effect2._shouldSchedule = false;
         if (effect2.scheduler) {
           queueEffectSchedulers.push(effect2.scheduler);
@@ -56123,7 +56111,7 @@ function trigger(target, type, key, newValue, oldValue, oldTarget) {
     if (dep) {
       triggerEffects(
         dep,
-        5,
+        4,
          true ? {
           target,
           type,
@@ -56726,7 +56714,7 @@ class ComputedRefImpl {
       () => getter(this._value),
       () => triggerRefValue(
         this,
-        this.effect._dirtyLevel === 3 ? 3 : 4
+        this.effect._dirtyLevel === 2 ? 2 : 3
       )
     );
     this.effect.computed = this;
@@ -56735,11 +56723,8 @@ class ComputedRefImpl {
   }
   get value() {
     const self = toRaw(this);
-    const lastDirtyLevel = self.effect._dirtyLevel;
     if ((!self._cacheable || self.effect.dirty) && (0,_vue_shared__WEBPACK_IMPORTED_MODULE_0__.hasChanged)(self._value, self._value = self.effect.run())) {
-      if (lastDirtyLevel !== 3) {
-        triggerRefValue(self, 5);
-      }
+      triggerRefValue(self, 4);
     }
     trackRefValue(self);
     if (self.effect._dirtyLevel >= 2) {
@@ -56748,7 +56733,7 @@ class ComputedRefImpl {
 
 getter: `, this.getter);
       }
-      triggerRefValue(self, 3);
+      triggerRefValue(self, 2);
     }
     return self._value;
   }
@@ -56803,7 +56788,7 @@ function trackRefValue(ref2) {
     );
   }
 }
-function triggerRefValue(ref2, dirtyLevel = 5, newVal, oldVal) {
+function triggerRefValue(ref2, dirtyLevel = 4, newVal, oldVal) {
   ref2 = toRaw(ref2);
   const dep = ref2.dep;
   if (dep) {
@@ -56854,12 +56839,12 @@ class RefImpl {
       const oldVal = this._rawValue;
       this._rawValue = newVal;
       this._value = useDirectValue ? newVal : toReactive(newVal);
-      triggerRefValue(this, 5, newVal, oldVal);
+      triggerRefValue(this, 4, newVal, oldVal);
     }
   }
 }
 function triggerRef(ref2) {
-  triggerRefValue(ref2, 5,  true ? ref2.value : 0);
+  triggerRefValue(ref2, 4,  true ? ref2.value : 0);
 }
 function unref(ref2) {
   return isRef(ref2) ? ref2.value : ref2;
@@ -57134,7 +57119,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _vue_reactivity__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @vue/reactivity */ "./node_modules/@vue/reactivity/dist/reactivity.esm-bundler.js");
 /* harmony import */ var _vue_shared__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @vue/shared */ "./node_modules/@vue/shared/dist/shared.esm-bundler.js");
 /**
-* @vue/runtime-core v3.4.30
+* @vue/runtime-core v3.4.31
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
@@ -65252,7 +65237,7 @@ function isMemoSame(cached, memo) {
   return true;
 }
 
-const version = "3.4.30";
+const version = "3.4.31";
 const warn =  true ? warn$1 : 0;
 const ErrorTypeStrings = ErrorTypeStrings$1 ;
 const devtools =  true ? devtools$1 : 0;
@@ -65448,7 +65433,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _vue_shared__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @vue/shared */ "./node_modules/@vue/shared/dist/shared.esm-bundler.js");
 /* harmony import */ var _vue_runtime_core__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @vue/runtime-core */ "./node_modules/@vue/reactivity/dist/reactivity.esm-bundler.js");
 /**
-* @vue/runtime-dom v3.4.30
+* @vue/runtime-dom v3.4.31
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
@@ -67153,7 +67138,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   toTypeString: () => (/* binding */ toTypeString)
 /* harmony export */ });
 /**
-* @vue/shared v3.4.30
+* @vue/shared v3.4.31
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
@@ -67611,11 +67596,14 @@ function looseIndexOf(arr, val) {
   return arr.findIndex((item) => looseEqual(item, val));
 }
 
+const isRef = (val) => {
+  return !!(val && val.__v_isRef === true);
+};
 const toDisplayString = (val) => {
-  return isString(val) ? val : val == null ? "" : isArray(val) || isObject(val) && (val.toString === objectToString || !isFunction(val.toString)) ? JSON.stringify(val, replacer, 2) : String(val);
+  return isString(val) ? val : val == null ? "" : isArray(val) || isObject(val) && (val.toString === objectToString || !isFunction(val.toString)) ? isRef(val) ? toDisplayString(val.value) : JSON.stringify(val, replacer, 2) : String(val);
 };
 const replacer = (_key, val) => {
-  if (val && val.__v_isRef) {
+  if (isRef(val)) {
     return replacer(_key, val.value);
   } else if (isMap(val)) {
     return {
@@ -81396,27 +81384,120 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
 /* harmony import */ var _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Layouts/SystemLayout.vue */ "./resources/js/Layouts/SystemLayout.vue");
+/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
+/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_1__);
+
+
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     SystemLayout: _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
   },
-  props: ["data", "errors"],
   data: function data() {
     return {
-      rpt_type: "Information Systems Strategic Plan",
-      rpt_cy: "",
-      selectedSection: ""
+      rpt_type: 'Information Systems Strategic Plan',
+      rpt_cy_start: "",
+      rpt_cy_end: "",
+      years: [],
+      selectedSection: null,
+      isModalVisible: false,
+      pdfUrl: ''
     };
   },
+  mounted: function mounted() {
+    this.populateYears();
+  },
   methods: {
-    previewReport: function previewReport() {
-      if (this.selectedSection) {
-        window.location.href = "/report/".concat(this.selectedSection);
-      } else {
-        alert('Please select a report section to preview.');
+    previewSpecificPage: function previewSpecificPage() {
+      var _this = this;
+      var sectionPageMap = {
+        'Part I. A.': 1,
+        'Part I. B.': 2,
+        'Part I. C.': 3,
+        'Part I. D.': 4,
+        'Part I. E.': 5,
+        'Part II. A.': 6,
+        'Part II. B.': 7,
+        'Part II. C.': 8,
+        'Part II. D.': 9,
+        'Part III. A.': 10,
+        'Part III. B.': 11,
+        'Part III. C.': 12,
+        'Part IV. A.': 13,
+        'Part IV. B.': 14,
+        'Part V. A.': 15,
+        'Part V. B.': 16,
+        'Part V. C.': 17,
+        'Part V. D. Year 1': 18,
+        'Part V. D. Year 2': 19,
+        'Part V. D. Year 3': 20
+      };
+      var pdfNumber = sectionPageMap[this.selectedSection] || null;
+      // window.location.href = '/report/pdf/' + pdfNumber;
+
+      // Post data to the route
+      axios__WEBPACK_IMPORTED_MODULE_2__["default"].post('/report/pdf', {
+        rpt_type: this.rpt_type,
+        rpt_cy_start: this.rpt_cy_start,
+        rpt_cy_end: this.rpt_cy_end,
+        selectedSection: pdfNumber,
+        pdfNumber: pdfNumber
+      }, {
+        responseType: 'blob'
+      }).then(function (response) {
+        _this.isModalVisible = true;
+        var url = window.URL.createObjectURL(new Blob([response.data], {
+          type: 'application/pdf'
+        }));
+        _this.pdfUrl = url;
+        // window.open(url);
+        // window.URL.revokeObjectURL(url);
+      })["catch"](function (error) {
+        var message = 'There was an error';
+        if (_this.rpt_cy_start == '') {
+          message = 'CY Start is required';
+        } else if (_this.rpt_cy_end == '') {
+          message = 'CY End is required';
+        } else if (!(pdfNumber > 0)) {
+          message = 'Select a section first';
+        }
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default().fire({
+          title: message,
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+        console.error("There was an error posting the data:", error);
+      });
+    },
+    closeModal: function closeModal() {
+      this.isModalVisible = false;
+    },
+    populateYears: function populateYears() {
+      var latestYear = new Date().getFullYear() + 5;
+      var earliestYear = 2020;
+      for (var year = latestYear; year >= earliestYear; year--) {
+        this.years.push(year);
       }
+    },
+    updateCyEndOptions: function updateCyEndOptions() {
+      var _this2 = this;
+      if (this.rpt_cy_start) {
+        this.cyEndOptions = this.years.filter(function (year) {
+          return year >= _this2.rpt_cy_start;
+        });
+      } else {
+        this.cyEndOptions = [];
+      }
+    }
+  },
+  computed: {
+    cyEndOptions: function cyEndOptions() {
+      var _this3 = this;
+      return this.rpt_cy_start ? this.years.filter(function (year) {
+        return year >= _this3.rpt_cy_start;
+      }) : this.years;
     }
   }
 });
@@ -99895,10 +99976,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6":
-/*!***********************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6 ***!
-  \***********************************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6&scoped=true":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6&scoped=true ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -99908,14 +99989,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 
+var _withScopeId = function _withScopeId(n) {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.pushScopeId)("data-v-44c39bc6"), n = n(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.popScopeId)(), n;
+};
 var _hoisted_1 = {
   "class": "pb-10 bg-container border-container h-tab"
 };
-var _hoisted_2 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "mx-5 flex justify-between"
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-  "class": "mt-5 page-title"
-}, "Report")])], -1 /* HOISTED */);
+var _hoisted_2 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "mx-5 flex justify-between"
+  }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+    "class": "mt-5 page-title"
+  }, "Report")])], -1 /* HOISTED */);
+});
 var _hoisted_3 = {
   "class": "mx-5 mt-3"
 };
@@ -99925,86 +100011,149 @@ var _hoisted_4 = {
 var _hoisted_5 = {
   "class": "mt-16 mx-5 p-10 px-24"
 };
-var _hoisted_6 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "",
-  selected: "",
-  disabled: ""
-}, "Select CY", -1 /* HOISTED */);
-var _hoisted_7 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "2024-2026"
-}, "CY 2024-2026", -1 /* HOISTED */);
-var _hoisted_8 = [_hoisted_6, _hoisted_7];
-var _hoisted_9 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "",
-  selected: ""
-}, "Select Section", -1 /* HOISTED */);
-var _hoisted_10 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part1a"
-}, "Part I. A. Department/Agency Vision/Mission Statement", -1 /* HOISTED */);
-var _hoisted_11 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part1b"
-}, "Part I. B. Department/Agency Profile", -1 /* HOISTED */);
-var _hoisted_12 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part1c"
-}, "Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)", -1 /* HOISTED */);
-var _hoisted_13 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part1d"
-}, "Part I. D. Present ICT Situation (Strategic Challenges)", -1 /* HOISTED */);
-var _hoisted_14 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part1e"
-}, "Part I. E. Strategic Concerns for ICT Use", -1 /* HOISTED */);
-var _hoisted_15 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part2a"
-}, "Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)", -1 /* HOISTED */);
-var _hoisted_16 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part2b"
-}, "Part II. B. Detailed Description of Proposed Information Systems", -1 /* HOISTED */);
-var _hoisted_17 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part2c"
-}, "Part II. C. Databases Required", -1 /* HOISTED */);
-var _hoisted_18 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part2d"
-}, "Part II. D. Network Layout", -1 /* HOISTED */);
-var _hoisted_19 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part3a"
-}, "Part III. A. Internal ICT Projects", -1 /* HOISTED */);
-var _hoisted_20 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part3b"
-}, "Part III. B. Cross-Agency ICT Projects", -1 /* HOISTED */);
-var _hoisted_21 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part3c"
-}, "Part III. C. Performance Measurement Framework", -1 /* HOISTED */);
-var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part4a"
-}, "Part IV. A. Deployment of ICT Equipment and Services", -1 /* HOISTED */);
-var _hoisted_23 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part4b"
-}, "Part IV. B. ICT Organizational Structure", -1 /* HOISTED */);
-var _hoisted_24 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part5ab"
-}, "Part V. A. ICT Projects Implementation Schedule", -1 /* HOISTED */);
-var _hoisted_25 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part5ab"
-}, "Part V. B. Information Systems (IS) Implementation Schedule", -1 /* HOISTED */);
-var _hoisted_26 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part5c"
-}, "Part V. C. Summary of Investments", -1 /* HOISTED */);
-var _hoisted_27 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part5d"
-}, "Part V. D. Year 1 Cost Breakdown", -1 /* HOISTED */);
-var _hoisted_28 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part5d"
-}, "Part V. D. Year 2 Cost Breakdown", -1 /* HOISTED */);
-var _hoisted_29 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-  value: "part5d"
-}, "Part V. D. Year 3 Cost Breakdown", -1 /* HOISTED */);
-var _hoisted_30 = [_hoisted_9, _hoisted_10, _hoisted_11, _hoisted_12, _hoisted_13, _hoisted_14, _hoisted_15, _hoisted_16, _hoisted_17, _hoisted_18, _hoisted_19, _hoisted_20, _hoisted_21, _hoisted_22, _hoisted_23, _hoisted_24, _hoisted_25, _hoisted_26, _hoisted_27, _hoisted_28, _hoisted_29];
-var _hoisted_31 = {
+var _hoisted_6 = {
+  "class": "flex space-x-4"
+};
+var _hoisted_7 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "",
+    selected: "",
+    disabled: ""
+  }, "CY Start", -1 /* HOISTED */);
+});
+var _hoisted_8 = ["value"];
+var _hoisted_9 = ["disabled"];
+var _hoisted_10 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "",
+    selected: "",
+    disabled: ""
+  }, "CY End", -1 /* HOISTED */);
+});
+var _hoisted_11 = ["value"];
+var _hoisted_12 = ["disabled"];
+var _hoisted_13 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "null",
+    selected: "",
+    disabled: ""
+  }, "Select Section", -1 /* HOISTED */);
+});
+var _hoisted_14 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part I. A."
+  }, "Part I. A. Department/Agency Vision/Mission Statement", -1 /* HOISTED */);
+});
+var _hoisted_15 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part I. B."
+  }, "Part I. B. Department/Agency Profile", -1 /* HOISTED */);
+});
+var _hoisted_16 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part I. C."
+  }, "Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)", -1 /* HOISTED */);
+});
+var _hoisted_17 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part I. D."
+  }, "Part I. D. Present ICT Situation (Strategic Challenges)", -1 /* HOISTED */);
+});
+var _hoisted_18 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part I. E."
+  }, "Part I. E. Strategic Concerns for ICT Use", -1 /* HOISTED */);
+});
+var _hoisted_19 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part II. A."
+  }, "Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)", -1 /* HOISTED */);
+});
+var _hoisted_20 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part II. B."
+  }, "Part II. B. Detailed Description of Proposed Information Systems", -1 /* HOISTED */);
+});
+var _hoisted_21 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part II. C."
+  }, "Part II. C. Databases Required", -1 /* HOISTED */);
+});
+var _hoisted_22 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part II. D."
+  }, "Part II. D. Network Layout", -1 /* HOISTED */);
+});
+var _hoisted_23 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part III. A."
+  }, "Part III. A. Internal ICT Projects", -1 /* HOISTED */);
+});
+var _hoisted_24 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part III. B."
+  }, "Part III. B. Cross-Agency ICT Projects", -1 /* HOISTED */);
+});
+var _hoisted_25 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part III. C."
+  }, "Part III. C. Performance Measurement Framework", -1 /* HOISTED */);
+});
+var _hoisted_26 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part IV. A."
+  }, "Part IV. A. Deployment of ICT Equipment and Services", -1 /* HOISTED */);
+});
+var _hoisted_27 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part IV. B."
+  }, "Part IV. B. ICT Organizational Structure", -1 /* HOISTED */);
+});
+var _hoisted_28 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part V. A."
+  }, "Part V. A. ICT Projects Implementation Schedule", -1 /* HOISTED */);
+});
+var _hoisted_29 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part V. B."
+  }, "Part V. B. Information Systems (IS) Implementation Schedule", -1 /* HOISTED */);
+});
+var _hoisted_30 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part V. C."
+  }, "Part V. C. Summary of Investments", -1 /* HOISTED */);
+});
+var _hoisted_31 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part V. D. Year 1"
+  }, "Part V. D. Year 1 Cost Breakdown", -1 /* HOISTED */);
+});
+var _hoisted_32 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part V. D. Year 2"
+  }, "Part V. D. Year 2 Cost Breakdown", -1 /* HOISTED */);
+});
+var _hoisted_33 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Part V. D. Year 3"
+  }, "Part V. D. Year 3 Cost Breakdown", -1 /* HOISTED */);
+});
+var _hoisted_34 = [_hoisted_13, _hoisted_14, _hoisted_15, _hoisted_16, _hoisted_17, _hoisted_18, _hoisted_19, _hoisted_20, _hoisted_21, _hoisted_22, _hoisted_23, _hoisted_24, _hoisted_25, _hoisted_26, _hoisted_27, _hoisted_28, _hoisted_29, _hoisted_30, _hoisted_31, _hoisted_32, _hoisted_33];
+var _hoisted_35 = {
   "class": "w-full flex flex-row justify-end mt-12"
 };
-var _hoisted_32 = {
+var _hoisted_36 = {
   "class": "flex flex-row gap-3"
 };
+var _hoisted_37 = {
+  key: 0,
+  "class": "fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50"
+};
+var _hoisted_38 = {
+  "class": "bg-white w-3/4 h-3/4 p-5 rounded shadow-lg"
+};
+var _hoisted_39 = ["src"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_SystemLayout = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SystemLayout");
@@ -100023,33 +100172,62 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         maxlength: "50",
         required: "",
         autofocus: ""
-      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.rpt_type]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-        name: "rpt_cy",
-        id: "rpt_cy",
-        "class": "mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
+      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.rpt_type]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+        name: "rpt_cy_start",
+        id: "rpt_cy_start",
+        "class": "mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
-          return $data.rpt_cy = $event;
+          return $data.rpt_cy_start = $event;
         }),
         required: ""
-      }, [].concat(_hoisted_7), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.rpt_cy]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+      }, [_hoisted_7, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.years, function (year) {
+        return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
+          key: year,
+          value: year
+        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 9 /* TEXT, PROPS */, _hoisted_8);
+      }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.rpt_cy_start]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+        name: "rpt_cy_end",
+        id: "rpt_cy_end",
+        "class": "mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
+        disabled: !$data.rpt_cy_start,
+        "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
+          return $data.rpt_cy_end = $event;
+        }),
+        required: ""
+      }, [_hoisted_10, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.cyEndOptions, function (year) {
+        return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
+          key: year,
+          value: year
+        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 9 /* TEXT, PROPS */, _hoisted_11);
+      }), 128 /* KEYED_FRAGMENT */))], 8 /* PROPS */, _hoisted_9), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.rpt_cy_end]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
         name: "rpt_section",
         id: "rpt_section",
         "class": "mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
-        "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
+        disabled: !$data.rpt_cy_end,
+        "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
           return $data.selectedSection = $event;
-        }),
-        required: ""
-      }, [].concat(_hoisted_9), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.rpt_section]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        })
+      }, [].concat(_hoisted_34), 8 /* PROPS */, _hoisted_12), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.selectedSection]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         type: "button",
         "class": "inline-flex items-center px-8 py-3 bg-white border border-btn rounded-lg font-semibold text-sm txt-btn capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
-        onClick: _cache[3] || (_cache[3] = function () {
-          return $options.previewReport && $options.previewReport.apply($options, arguments);
+        onClick: _cache[4] || (_cache[4] = function () {
+          return $options.previewSpecificPage && $options.previewSpecificPage.apply($options, arguments);
         })
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-print",
         color: "#0C6787",
         "class": "text-xl mr-2"
-      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Preview ")])])])])])])])];
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Preview ")])])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal "), $data.isModalVisible ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        onClick: _cache[5] || (_cache[5] = function () {
+          return $options.closeModal && $options.closeModal.apply($options, arguments);
+        }),
+        "class": "float-right mb-2 text-black px-4 py-2 rounded font-semibold"
+      }, "X"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("iframe", {
+        src: $data.pdfUrl,
+        width: "100%",
+        height: "90%",
+        "class": "border-0"
+      }, null, 8 /* PROPS */, _hoisted_39)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)];
     }),
     _: 1 /* STABLE */
   });
@@ -103520,6 +103698,30 @@ var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBP
 ___CSS_LOADER_EXPORT___.i(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_select_dist_vue_select_css__WEBPACK_IMPORTED_MODULE_1__["default"]);
 // Module
 ___CSS_LOADER_EXPORT___.push([module.id, "\n", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "\n.modal-content[data-v-44c39bc6] {\n  padding: 10px;\n}\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -111953,6 +112155,7 @@ var parseValues = function parseQueryStringValues(str, options) {
     var obj = { __proto__: null };
 
     var cleanStr = options.ignoreQueryPrefix ? str.replace(/^\?/, '') : str;
+    cleanStr = cleanStr.replace(/%5B/gi, '[').replace(/%5D/gi, ']');
     var limit = options.parameterLimit === Infinity ? undefined : options.parameterLimit;
     var parts = cleanStr.split(options.delimiter, limit);
     var skipIndex = -1; // Keep track of where the utf8 sentinel was found
@@ -117230,6 +117433,36 @@ var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Report_vue_vue_type_style_index_0_id_44c39bc6_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css */ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Report_vue_vue_type_style_index_0_id_44c39bc6_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Report_vue_vue_type_style_index_0_id_44c39bc6_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Welcome.vue?vue&type=style&index=0&id=317d1a6e&lang=css":
 /*!*************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Welcome.vue?vue&type=style&index=0&id=317d1a6e&lang=css ***!
@@ -117546,7 +117779,7 @@ module.exports = function (list, options) {
 /***/ (function(module) {
 
 /*!
-* sweetalert2 v11.12.0
+* sweetalert2 v11.12.1
 * Released under the MIT License.
 */
 (function (global, factory) {
@@ -118275,13 +118508,18 @@ module.exports = function (list, options) {
    */
   var applyCustomClass = function applyCustomClass(elem, params, className) {
     removeCustomClasses(elem, params);
-    if (params.customClass && params.customClass[className]) {
-      if (typeof params.customClass[className] !== 'string' && !params.customClass[className].forEach) {
-        warn("Invalid type of customClass.".concat(className, "! Expected string or iterable object, got \"").concat(_typeof(params.customClass[className]), "\""));
-        return;
-      }
-      addClass(elem, params.customClass[className]);
+    if (!params.customClass) {
+      return;
     }
+    var customClass = params.customClass[( /** @type {keyof SweetAlertCustomClass} */className)];
+    if (!customClass) {
+      return;
+    }
+    if (typeof customClass !== 'string' && !customClass.forEach) {
+      warn("Invalid type of customClass.".concat(className, "! Expected string or iterable object, got \"").concat(_typeof(customClass), "\""));
+      return;
+    }
+    addClass(elem, customClass);
   };
 
   /**
@@ -119440,6 +119678,7 @@ module.exports = function (list, options) {
 
     // Custom class
     applyCustomClass(popup, params, 'popup');
+    // TODO: remove in the next major
     if (typeof params.customClass === 'string') {
       addClass(popup, params.customClass);
     }
@@ -120860,8 +121099,10 @@ module.exports = function (list, options) {
   };
   var updatableParams = ['allowEscapeKey', 'allowOutsideClick', 'background', 'buttonsStyling', 'cancelButtonAriaLabel', 'cancelButtonColor', 'cancelButtonText', 'closeButtonAriaLabel', 'closeButtonHtml', 'color', 'confirmButtonAriaLabel', 'confirmButtonColor', 'confirmButtonText', 'currentProgressStep', 'customClass', 'denyButtonAriaLabel', 'denyButtonColor', 'denyButtonText', 'didClose', 'didDestroy', 'footer', 'hideClass', 'html', 'icon', 'iconColor', 'iconHtml', 'imageAlt', 'imageHeight', 'imageUrl', 'imageWidth', 'preConfirm', 'preDeny', 'progressSteps', 'returnFocus', 'reverseButtons', 'showCancelButton', 'showCloseButton', 'showConfirmButton', 'showDenyButton', 'text', 'title', 'titleText', 'willClose'];
 
-  /** @type {Record<string, string>} */
-  var deprecatedParams = {};
+  /** @type {Record<string, string | undefined>} */
+  var deprecatedParams = {
+    allowEnterKey: undefined
+  };
   var toastIncompatibleParams = ['allowOutsideClick', 'allowEnterKey', 'backdrop', 'focusConfirm', 'focusDeny', 'focusCancel', 'returnFocus', 'heightAuto', 'keydownListenerCapture'];
 
   /**
@@ -122196,7 +122437,7 @@ module.exports = function (list, options) {
     };
   });
   SweetAlert.DismissReason = DismissReason;
-  SweetAlert.version = '11.12.0';
+  SweetAlert.version = '11.12.1';
 
   var Swal = SweetAlert;
   // @ts-ignore
@@ -124511,15 +124752,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _Report_vue_vue_type_template_id_44c39bc6__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Report.vue?vue&type=template&id=44c39bc6 */ "./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6");
+/* harmony import */ var _Report_vue_vue_type_template_id_44c39bc6_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Report.vue?vue&type=template&id=44c39bc6&scoped=true */ "./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6&scoped=true");
 /* harmony import */ var _Report_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Report.vue?vue&type=script&lang=js */ "./resources/js/Pages/Report.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var _Report_vue_vue_type_style_index_0_id_44c39bc6_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css */ "./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css");
+/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_Report_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_Report_vue_vue_type_template_id_44c39bc6__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/Pages/Report.vue"]])
+
+
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_Report_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_Report_vue_vue_type_template_id_44c39bc6_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render],['__scopeId',"data-v-44c39bc6"],['__file',"resources/js/Pages/Report.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -127305,18 +127549,18 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6":
-/*!*********************************************************************!*\
-  !*** ./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6 ***!
-  \*********************************************************************/
+/***/ "./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6&scoped=true":
+/*!*********************************************************************************!*\
+  !*** ./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6&scoped=true ***!
+  \*********************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   render: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Report_vue_vue_type_template_id_44c39bc6__WEBPACK_IMPORTED_MODULE_0__.render)
+/* harmony export */   render: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Report_vue_vue_type_template_id_44c39bc6_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render)
 /* harmony export */ });
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Report_vue_vue_type_template_id_44c39bc6__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./Report.vue?vue&type=template&id=44c39bc6 */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6");
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Report_vue_vue_type_template_id_44c39bc6_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./Report.vue?vue&type=template&id=44c39bc6&scoped=true */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=template&id=44c39bc6&scoped=true");
 
 
 /***/ }),
@@ -127601,6 +127845,19 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_SP_ResourceRequirements_vue_vue_type_style_index_0_id_4297b653_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader/dist/cjs.js!../../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./SP-ResourceRequirements.vue?vue&type=style&index=0&id=4297b653&lang=css */ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Components/forms/SP-ResourceRequirements.vue?vue&type=style&index=0&id=4297b653&lang=css");
+
+
+/***/ }),
+
+/***/ "./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css":
+/*!***********************************************************************************************!*\
+  !*** ./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css ***!
+  \***********************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Report_vue_vue_type_style_index_0_id_44c39bc6_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/style-loader/dist/cjs.js!../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css */ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css");
 
 
 /***/ }),
@@ -128428,8 +128685,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 /*!
-  * vue-tippy v6.4.1
-  * (c) 2023 
+  * vue-tippy v6.4.4
+  * (c) 2024 
   * @license MIT
   */
 
@@ -133134,7 +133391,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _vue_compiler_dom__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @vue/compiler-dom */ "./node_modules/@vue/compiler-dom/dist/compiler-dom.esm-bundler.js");
 /* harmony import */ var _vue_shared__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @vue/shared */ "./node_modules/@vue/shared/dist/shared.esm-bundler.js");
 /**
-* vue v3.4.30
+* vue v3.4.31
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
@@ -153979,7 +154236,7 @@ function Ha() {
 Ha.compatConfig = {
   MODE: 3
 };
-function Wa() {
+function Va() {
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(
     "svg",
     {
@@ -153996,10 +154253,10 @@ function Wa() {
     ]
   );
 }
-Wa.compatConfig = {
+Va.compatConfig = {
   MODE: 3
 };
-function Va() {
+function Ua() {
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(
     "svg",
     {
@@ -154016,23 +154273,21 @@ function Va() {
     ]
   );
 }
-Va.compatConfig = {
+Ua.compatConfig = {
   MODE: 3
 };
-const Ze = (e, t) => t ? new Date(e.toLocaleString("en-US", { timeZone: t })) : new Date(e), Ua = (e, t, l) => {
+const Xe = (e, t) => t ? new Date(e.toLocaleString("en-US", { timeZone: t })) : new Date(e), Wa = (e, t, l) => {
   const a = Na(e, t, l);
-  return a || U();
+  return a || j();
 }, il = (e, t, l) => {
-  const a = t.dateInTz ? Ze(new Date(e), t.dateInTz) : U(e);
+  const a = t.dateInTz ? Xe(new Date(e), t.dateInTz) : j(e);
   return l ? Ke(a, !0) : a;
 }, Na = (e, t, l) => {
-  if (!e)
-    return null;
-  const a = l ? Ke(U(e), !0) : U(e);
-  return t ? t.exactMatch ? il(e, t, l) : Ze(a, t.timezone) : a;
+  if (!e) return null;
+  const a = l ? Ke(j(e), !0) : j(e);
+  return t ? t.exactMatch ? il(e, t, l) : Xe(a, t.timezone) : a;
 }, dl = (e) => {
-  if (!e)
-    return 0;
+  if (!e) return 0;
   const t = /* @__PURE__ */ new Date(), l = new Date(t.toLocaleString("en-US", { timeZone: "UTC" })), a = new Date(t.toLocaleString("en-US", { timeZone: e })), n = a.getTimezoneOffset() / 60;
   return (+l - +a) / (1e3 * 60 * 60) - n;
 };
@@ -154043,7 +154298,7 @@ function nn(e) {
   return (t) => new Intl.DateTimeFormat(e, { weekday: "short", timeZone: "UTC" }).format(/* @__PURE__ */ new Date(`2017-01-0${t}T00:00:00+00:00`)).slice(0, 2);
 }
 function fl(e) {
-  return (t) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(/* @__PURE__ */ new Date(`2017-01-0${t}T00:00:00+00:00`), "EEEEEE", { locale: e });
+  return (t) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(Xe(/* @__PURE__ */ new Date(`2017-01-0${t}T00:00:00+00:00`), "UTC"), "EEEEEE", { locale: e });
 }
 const vl = (e, t, l) => {
   const a = [1, 2, 3, 4, 5, 6, 7];
@@ -154071,20 +154326,20 @@ const vl = (e, t, l) => {
   if (e !== null)
     try {
       const c = l === "long" ? "LLLL" : "LLL";
-      return a.map((v, h) => {
-        const i = (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(Ze(v, "UTC"), c, { locale: e });
+      return a.map((v, b) => {
+        const i = (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(Xe(v, "UTC"), c, { locale: e });
         return {
           text: i.charAt(0).toUpperCase() + i.substring(1),
-          value: h
+          value: b
         };
       });
     } catch {
     }
   const n = new Intl.DateTimeFormat(t, { month: l, timeZone: "UTC" });
   return a.map((c, v) => {
-    const h = n.format(c);
+    const b = n.format(c);
     return {
-      text: h.charAt(0).toUpperCase() + h.substring(1),
+      text: b.charAt(0).toUpperCase() + b.substring(1),
       value: v
     };
   });
@@ -154106,12 +154361,11 @@ const vl = (e, t, l) => {
   return t;
 }, Gt = (e, t, l) => {
   const a = l != null, n = t != null;
-  if (!a && !n)
-    return !1;
+  if (!a && !n) return !1;
   const c = +l, v = +t;
   return a && n ? +e > c || +e < v : a ? +e > c : n ? +e < v : !1;
 }, Yt = (e, t) => yl(e).map((l) => l.map((a) => {
-  const { active: n, disabled: c, isBetween: v, highlighted: h } = t(a);
+  const { active: n, disabled: c, isBetween: v, highlighted: b } = t(a);
   return {
     ...a,
     active: n,
@@ -154123,7 +154377,7 @@ const vl = (e, t, l) => {
       dp__overlay_cell_pad: !0,
       dp__overlay_cell_active_disabled: c && n,
       dp__cell_in_between: v,
-      "dp--highlighted": h
+      "dp--highlighted": b
     }
   };
 })), yt = (e, t, l = !1) => {
@@ -154145,7 +154399,7 @@ function hl(e, t) {
   if (a >= 0 && (t ? a - 1 >= 0 : a + 1 <= l.length))
     return l[a + (t ? -1 : 1)];
 }
-const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t}"]`), An = (e, t) => new Intl.NumberFormat(t, { useGrouping: !1, style: "decimal" }).format(e), Ga = (e) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e, "dd-MM-yyyy"), $a = (e) => Array.isArray(e), sa = (e, t) => t.get(Ga(e)), kl = (e, t) => e ? t ? t instanceof Map ? !!sa(e, t) : t(U(e)) : !1 : !0, qe = (e, t, l = !1) => {
+const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t}"]`), An = (e, t) => new Intl.NumberFormat(t, { useGrouping: !1, style: "decimal" }).format(e), Ga = (e) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e, "dd-MM-yyyy"), $a = (e) => Array.isArray(e), sa = (e, t) => t.get(Ga(e)), kl = (e, t) => e ? t ? t instanceof Map ? !!sa(e, t) : t(j(e)) : !1 : !0, qe = (e, t, l = !1) => {
   if (e.key === Re.enter || e.key === Re.space)
     return l && e.preventDefault(), t();
 }, on = (e, t, l, a, n, c) => {
@@ -154161,17 +154415,17 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   if (typeof t == "string")
     return on(e, t, v, a, n, c);
   if (Array.isArray(t)) {
-    let h = null;
+    let b = null;
     for (const i of t)
-      if (h = on(e, i, v, a, n, c), h)
+      if (b = on(e, i, v, a, n, c), b)
         break;
-    return h;
+    return b;
   }
   return typeof t == "function" ? t(e) : null;
-}, U = (e) => e ? new Date(e) : /* @__PURE__ */ new Date(), Dl = (e, t, l) => {
+}, j = (e) => e ? new Date(e) : /* @__PURE__ */ new Date(), Dl = (e, t, l) => {
   if (t) {
-    const n = (e.getMonth() + 1).toString().padStart(2, "0"), c = e.getDate().toString().padStart(2, "0"), v = e.getHours().toString().padStart(2, "0"), h = e.getMinutes().toString().padStart(2, "0"), i = l ? e.getSeconds().toString().padStart(2, "0") : "00";
-    return `${e.getFullYear()}-${n}-${c}T${v}:${h}:${i}.000Z`;
+    const n = (e.getMonth() + 1).toString().padStart(2, "0"), c = e.getDate().toString().padStart(2, "0"), v = e.getHours().toString().padStart(2, "0"), b = e.getMinutes().toString().padStart(2, "0"), i = l ? e.getSeconds().toString().padStart(2, "0") : "00";
+    return `${e.getFullYear()}-${n}-${c}T${v}:${b}:${i}.000Z`;
   }
   const a = Date.UTC(
     e.getUTCFullYear(),
@@ -154183,10 +154437,10 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   );
   return new Date(a).toISOString();
 }, Ke = (e, t) => {
-  const l = U(JSON.parse(JSON.stringify(e))), a = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(l, { hours: 0, minutes: 0, seconds: 0, milliseconds: 0 });
+  const l = j(JSON.parse(JSON.stringify(e))), a = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(l, { hours: 0, minutes: 0, seconds: 0, milliseconds: 0 });
   return t ? (0,date_fns__WEBPACK_IMPORTED_MODULE_6__.startOfMonth)(a) : a;
 }, pt = (e, t, l, a) => {
-  let n = e ? U(e) : U();
+  let n = e ? j(e) : j();
   return (t || t === 0) && (n = (0,date_fns__WEBPACK_IMPORTED_MODULE_7__.setHours)(n, +t)), (l || l === 0) && (n = (0,date_fns__WEBPACK_IMPORTED_MODULE_8__.setMinutes)(n, +l)), (a || a === 0) && (n = (0,date_fns__WEBPACK_IMPORTED_MODULE_9__.setSeconds)(n, +a)), (0,date_fns__WEBPACK_IMPORTED_MODULE_10__.setMilliseconds)(n, 0);
 }, _e = (e, t) => !e || !t ? !1 : (0,date_fns__WEBPACK_IMPORTED_MODULE_11__.isBefore)(Ke(e), Ke(t)), De = (e, t) => !e || !t ? !1 : (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(Ke(e), Ke(t)), Be = (e, t) => !e || !t ? !1 : (0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(Ke(e), Ke(t)), da = (e, t, l) => e != null && e[0] && (e != null && e[1]) ? Be(l, e[0]) && _e(l, e[1]) : e != null && e[0] && t ? Be(l, e[0]) && _e(l, t) || _e(l, e[0]) && Be(l, t) : !1, lt = (e) => {
   const t = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(new Date(e), { date: 1 });
@@ -154203,20 +154457,17 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   seconds: (0,date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds)(e)
 }), Tn = (e, t) => {
   if (t) {
-    const l = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(t));
-    if (l > e)
-      return 12;
-    if (l === e)
-      return (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(U(t));
+    const l = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(t));
+    if (l > e) return 12;
+    if (l === e) return (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(j(t));
   }
 }, Sn = (e, t) => {
   if (t) {
-    const l = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(t));
-    return l < e ? -1 : l === e ? (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(U(t)) : void 0;
+    const l = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(t));
+    return l < e ? -1 : l === e ? (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(j(t)) : void 0;
   }
 }, It = (e) => {
-  if (e)
-    return (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(e));
+  if (e) return (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(e));
 }, Pn = (e, t) => {
   const l = Be(e, t) ? t : e, a = Be(t, e) ? t : e;
   return (0,date_fns__WEBPACK_IMPORTED_MODULE_19__.eachDayOfInterval)({ start: l, end: a });
@@ -154228,52 +154479,47 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   return [l, a];
 }, Rn = (e, t) => {
   const l = {
-    hours: (0,date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours)(U()),
-    minutes: (0,date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes)(U()),
-    seconds: t ? (0,date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds)(U()) : 0
+    hours: (0,date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours)(j()),
+    minutes: (0,date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes)(j()),
+    seconds: t ? (0,date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds)(j()) : 0
   };
   return Object.assign(l, e);
-}, gt = (e, t, l) => [(0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(e), { date: 1 }), (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), { month: t, year: l, date: 1 })], dt = (e, t, l) => {
-  let a = e ? U(e) : U();
+}, gt = (e, t, l) => [(0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(e), { date: 1 }), (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), { month: t, year: l, date: 1 })], dt = (e, t, l) => {
+  let a = e ? j(e) : j();
   return (t || t === 0) && (a = (0,date_fns__WEBPACK_IMPORTED_MODULE_23__.setMonth)(a, t)), l && (a = (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(a, l)), a;
 }, Cn = (e, t, l, a, n) => {
-  if (!a || n && !t || !n && !l)
-    return !1;
+  if (!a || n && !t || !n && !l) return !1;
   const c = n ? (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(e, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)(e, 1), v = [(0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(c), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(c)];
   return n ? !Al(...v, t) : !$l(...v, l);
 }, $l = (e, t, l) => _e(...gt(l, e, t)) || De(...gt(l, e, t)), Al = (e, t, l) => Be(...gt(l, e, t)) || De(...gt(l, e, t)), _n = (e, t, l, a, n, c, v) => {
-  if (typeof t == "function" && !v)
-    return t(e);
-  const h = l ? { locale: l } : void 0;
-  return Array.isArray(e) ? `${(0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e[0], c, h)}${n && !e[1] ? "" : a}${e[1] ? (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e[1], c, h) : ""}` : (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e, c, h);
+  if (typeof t == "function" && !v) return t(e);
+  const b = l ? { locale: l } : void 0;
+  return Array.isArray(e) ? `${(0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e[0], c, b)}${n && !e[1] ? "" : a}${e[1] ? (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e[1], c, b) : ""}` : (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e, c, b);
 }, Rt = (e) => {
-  if (e)
-    return null;
+  if (e) return null;
   throw new Error(Ka.prop("partial-range"));
 }, ta = (e, t) => {
-  if (t)
-    return e();
+  if (t) return e();
   throw new Error(Ka.prop("range"));
-}, Ea = (e) => Array.isArray(e) ? (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.isValid)(e[0]) && (e[1] ? (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.isValid)(e[1]) : !0) : e ? (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.isValid)(e) : !1, Tl = (e, t) => (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(t ?? U(), {
+}, Ea = (e) => Array.isArray(e) ? (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.isValid)(e[0]) && (e[1] ? (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.isValid)(e[1]) : !0) : e ? (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.isValid)(e) : !1, Tl = (e, t) => (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(t ?? j(), {
   hours: +e.hours || 0,
   minutes: +e.minutes || 0,
   seconds: +e.seconds || 0
 }), Ta = (e, t, l, a) => {
-  if (!e)
-    return !0;
+  if (!e) return !0;
   if (a) {
     const n = l === "max" ? (0,date_fns__WEBPACK_IMPORTED_MODULE_11__.isBefore)(e, t) : (0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(e, t), c = { seconds: 0, milliseconds: 0 };
     return n || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(e, c), (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(t, c));
   }
   return l === "max" ? e.getTime() <= t.getTime() : e.getTime() >= t.getTime();
-}, Sa = (e, t, l) => e ? Tl(e, t) : U(l ?? t), sn = (e, t, l, a, n) => {
+}, Sa = (e, t, l) => e ? Tl(e, t) : j(l ?? t), sn = (e, t, l, a, n) => {
   if (Array.isArray(a)) {
-    const v = Sa(e, a[0], t), h = Sa(e, a[1], t);
-    return Ta(a[0], v, l, !!t) && Ta(a[1], h, l, !!t) && n;
+    const v = Sa(e, a[0], t), b = Sa(e, a[1], t);
+    return Ta(a[0], v, l, !!t) && Ta(a[1], b, l, !!t) && n;
   }
   const c = Sa(e, a, t);
   return Ta(a, c, l, !!t) && n;
-}, Pa = (e) => (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), St(e)), Sl = (e, t) => e instanceof Map ? Array.from(e.values()).filter((l) => (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(l)) === t).map((l) => (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(l)) : [], On = (e, t, l) => typeof e == "function" ? e({ month: t, year: l }) : !!e.months.find((a) => a.month === t && a.year === l), Qa = (e, t) => typeof e == "function" ? e(t) : e.years.includes(t), Bn = (e) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e, "yyyy-MM-dd"), Ht = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)({
+}, Pa = (e) => (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), St(e)), Sl = (e, t) => e instanceof Map ? Array.from(e.values()).filter((l) => (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(l)) === t).map((l) => (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(l)) : [], On = (e, t, l) => typeof e == "function" ? e({ month: t, year: l }) : !!e.months.find((a) => a.month === t && a.year === l), Qa = (e, t) => typeof e == "function" ? e(t) : e.years.includes(t), Bn = (e) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(e, "yyyy-MM-dd"), Ht = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)({
   menuFocused: !1,
   shiftKeyInMenu: !1
 }), Yn = () => {
@@ -154309,8 +154555,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     let F = null;
     e.value[Oe.value] && (F = e.value[Oe.value][ze.value]), !F && e.value[Oe.value + (y ? 1 : -1)] ? (Oe.value = Oe.value + (y ? 1 : -1), ze.value = y ? 0 : e.value[Oe.value].length - 1) : F || (ze.value = y ? ze.value - 1 : ze.value + 1);
   }, l = (y) => {
-    if (Oe.value === 0 && !y || Oe.value === e.value.length && y)
-      return;
+    if (Oe.value === 0 && !y || Oe.value === e.value.length && y) return;
     Oe.value = y ? Oe.value + 1 : Oe.value - 1, e.value[Oe.value] ? e.value[Oe.value] && !e.value[Oe.value][ze.value] && ze.value !== 0 && (ze.value = e.value[Oe.value].length - 1) : Oe.value = y ? Oe.value - 1 : Oe.value + 1;
   }, a = (y) => {
     let F = null;
@@ -154321,7 +154566,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     t(!1), a(!1);
   }, v = () => {
     l(!1), a(!0);
-  }, h = () => {
+  }, b = () => {
     l(!0), a(!0);
   }, i = (y, F) => {
     Se[F] = y;
@@ -154348,7 +154593,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     arrowRight: n,
     arrowLeft: c,
     arrowUp: v,
-    arrowDown: h,
+    arrowDown: b,
     clearArrowNav: () => {
       Se.monthYear = [], Se.calendar = [], Se.time = [], Se.actionRow = [], Se.selectionGrid = [], Se.timePicker[0] = [], Se.timePicker[1] = [], aa.value = !1, Ca.value = !1, Oa.value = !1, _a.value = !1, m(), Ra.value = null;
     },
@@ -154394,8 +154639,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     static: !0,
     solo: !1
   };
-  if (!e)
-    return { ...l, count: dn(!1) };
+  if (!e) return { ...l, count: dn(!1) };
   const a = t ? e : {}, n = t ? a.count ?? !0 : e, c = dn(n);
   return Object.assign(l, a, { count: c });
 }, Cl = (e, t, l) => e || (typeof l == "string" ? l : t), _l = (e) => typeof e == "boolean" ? e ? un({}) : !1 : un(e), Ol = (e) => {
@@ -154440,7 +154684,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   timeArrowHoldThreshold: 0
 }, ...e ?? {} }), El = (e) => {
   const t = {
-    dates: Array.isArray(e) ? e.map((l) => U(l)) : [],
+    dates: Array.isArray(e) ? e.map((l) => j(l)) : [],
     years: [],
     months: [],
     quarters: [],
@@ -154489,15 +154733,15 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   convertModel: e.convertModel ?? !0
 } : { timezone: void 0, exactMatch: !1, emitTimezone: t }, Ba = (e, t, l) => new Map(
   e.map((a) => {
-    const n = Ua(a, t, l);
+    const n = Wa(a, t, l);
     return [Ga(n), n];
   })
 ), Hl = (e, t) => e.length ? new Map(
   e.map((l) => {
-    const a = Ua(l.date, t);
+    const a = Wa(l.date, t);
     return [Ga(a), l];
   })
-) : null, Wl = (e) => {
+) : null, Vl = (e) => {
   var t;
   return {
     minDate: Na(e.minDate, e.timezone, e.isSpecific),
@@ -154507,11 +154751,11 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     highlight: typeof e.highlight == "object" && $a((t = e.highlight) == null ? void 0 : t.dates) ? Ba(e.highlight.dates, e.timezone) : e.highlight,
     markers: Hl(e.markers, e.timezone)
   };
-}, Vl = (e, t) => typeof e == "boolean" ? { enabled: e, dragSelect: !0, limit: +t } : {
+}, Ul = (e, t) => typeof e == "boolean" ? { enabled: e, dragSelect: !0, limit: +t } : {
   enabled: !!e,
   limit: e.limit ? +e.limit : null,
   dragSelect: e.dragSelect ?? !0
-}, Ul = (e) => ({
+}, Wl = (e) => ({
   ...Object.fromEntries(
     Object.keys(e).map((l) => {
       const a = l, n = e[a], c = typeof e[a] == "string" ? { [n]: !0 } : Object.fromEntries(n.map((v) => [v, !0]));
@@ -154520,15 +154764,15 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   )
 }), Ce = (e) => {
   const t = () => {
-    const le = e.enableSeconds ? ":ss" : "", Q = e.enableMinutes ? ":mm" : "";
-    return e.is24 ? `HH${Q}${le}` : `hh${Q}${le} aa`;
+    const le = e.enableSeconds ? ":ss" : "", q = e.enableMinutes ? ":mm" : "";
+    return e.is24 ? `HH${q}${le}` : `hh${q}${le} aa`;
   }, l = () => {
     var le;
-    return e.format ? e.format : e.monthPicker ? "MM/yyyy" : e.timePicker ? t() : e.weekPicker ? `${((le = O.value) == null ? void 0 : le.type) === "iso" ? "RR" : "ww"}-yyyy` : e.yearPicker ? "yyyy" : e.quarterPicker ? "QQQ/yyyy" : e.enableTimePicker ? `MM/dd/yyyy, ${t()}` : "MM/dd/yyyy";
-  }, a = (le) => Rn(le, e.enableSeconds), n = () => X.value.enabled ? e.startTime && Array.isArray(e.startTime) ? [a(e.startTime[0]), a(e.startTime[1])] : null : e.startTime && !Array.isArray(e.startTime) ? a(e.startTime) : null, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Rl(e.multiCalendars)), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n()), h = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Pl(e.ariaLabels)), i = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Bl(e.filters)), L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => _l(e.transitions)), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Yl(e.actionRow)), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+    return e.format ? e.format : e.monthPicker ? "MM/yyyy" : e.timePicker ? t() : e.weekPicker ? `${((le = S.value) == null ? void 0 : le.type) === "iso" ? "RR" : "ww"}-yyyy` : e.yearPicker ? "yyyy" : e.quarterPicker ? "QQQ/yyyy" : e.enableTimePicker ? `MM/dd/yyyy, ${t()}` : "MM/dd/yyyy";
+  }, a = (le) => Rn(le, e.enableSeconds), n = () => J.value.enabled ? e.startTime && Array.isArray(e.startTime) ? [a(e.startTime[0]), a(e.startTime[1])] : null : e.startTime && !Array.isArray(e.startTime) ? a(e.startTime) : null, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Rl(e.multiCalendars)), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n()), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Pl(e.ariaLabels)), i = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Bl(e.filters)), L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => _l(e.transitions)), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Yl(e.actionRow)), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
     () => Cl(e.previewFormat, e.format, l())
-  ), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Ol(e.textInput)), C = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Il(e.inline)), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Nl(e.config)), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => El(e.highlight)), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Fl(e.weekNumbers)), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => zl(e.timezone, e.emitTimezone)), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Vl(e.multiDates, e.multiDatesLimit)), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-    () => Wl({
+  ), k = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Ol(e.textInput)), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Il(e.inline)), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Nl(e.config)), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => El(e.highlight)), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Fl(e.weekNumbers)), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => zl(e.timezone, e.emitTimezone)), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Ul(e.multiDates, e.multiDatesLimit)), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+    () => Vl({
       minDate: e.minDate,
       maxDate: e.maxDate,
       disabledDates: e.disabledDates,
@@ -154538,7 +154782,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       timezone: y.value,
       isSpecific: e.monthPicker || e.yearPicker || e.quarterPicker
     })
-  ), X = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+  ), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
     () => Ll(e.range, {
       minMaxRawRange: !1,
       maxRange: e.maxRange,
@@ -154551,30 +154795,30 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       fixedStart: e.fixedStart,
       fixedEnd: e.fixedEnd
     })
-  ), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Ul(e.ui));
+  ), Z = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Wl(e.ui));
   return {
     defaultedTransitions: L,
     defaultedMultiCalendars: c,
     defaultedStartTime: v,
-    defaultedAriaLabels: h,
+    defaultedAriaLabels: b,
     defaultedFilters: i,
     defaultedActionRow: m,
     defaultedPreviewFormat: E,
-    defaultedTextInput: b,
-    defaultedInline: C,
+    defaultedTextInput: k,
+    defaultedInline: _,
     defaultedConfig: H,
     defaultedHighlight: N,
-    defaultedWeekNumbers: O,
-    defaultedRange: X,
-    propDates: S,
+    defaultedWeekNumbers: S,
+    defaultedRange: J,
+    propDates: P,
     defaultedTz: y,
     defaultedMultiDates: F,
-    defaultedUI: J,
+    defaultedUI: Z,
     getDefaultPattern: l,
     getDefaultStartTime: n
   };
 }, jl = (e, t, l) => {
-  const a = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), { defaultedTextInput: n, defaultedRange: c, defaultedTz: v, defaultedMultiDates: h, getDefaultPattern: i } = Ce(t), L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(""), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(t, "format"), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(t, "formatLocale");
+  const a = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), { defaultedTextInput: n, defaultedRange: c, defaultedTz: v, defaultedMultiDates: b, getDefaultPattern: i } = Ce(t), L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(""), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(t, "format"), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(t, "formatLocale");
   (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(
     a,
     () => {
@@ -154586,7 +154830,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(m, () => {
     z();
   });
-  const b = (s) => v.value.timezone && v.value.convertModel ? Ze(s, v.value.timezone) : s, C = (s) => {
+  const k = (s) => v.value.timezone && v.value.convertModel ? Xe(s, v.value.timezone) : s, _ = (s) => {
     if (v.value.timezone && v.value.convertModel) {
       const oe = dl(v.value.timezone);
       return (0,date_fns__WEBPACK_IMPORTED_MODULE_26__.addHours)(s, oe);
@@ -154604,13 +154848,13 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     hours: (0,date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours)(s),
     minutes: (0,date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes)(s),
     seconds: t.enableSeconds ? (0,date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds)(s) : 0
-  } : null, O = (s) => t.modelType ? ee(s) : { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(s), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(s) }, y = (s) => Array.isArray(s) ? h.value.enabled ? s.map((oe) => F(oe, (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(U(), oe))) : ta(
+  } : null, S = (s) => t.modelType ? ee(s) : { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(s), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(s) }, y = (s) => Array.isArray(s) ? b.value.enabled ? s.map((oe) => F(oe, (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(j(), oe))) : ta(
     () => [
-      (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(U(), s[0]),
-      s[1] ? (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(U(), s[1]) : Rt(c.value.partialRange)
+      (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(j(), s[0]),
+      s[1] ? (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(j(), s[1]) : Rt(c.value.partialRange)
     ],
     c.value.enabled
-  ) : (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(U(), +s), F = (s, oe) => (typeof s == "string" || typeof s == "number") && t.modelType ? D(s) : oe, S = (s) => Array.isArray(s) ? [
+  ) : (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(j(), +s), F = (s, oe) => (typeof s == "string" || typeof s == "number") && t.modelType ? D(s) : oe, P = (s) => Array.isArray(s) ? [
     F(
       s[0],
       pt(null, +s[0].hours, +s[0].minutes, s[0].seconds)
@@ -154619,9 +154863,9 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       s[1],
       pt(null, +s[1].hours, +s[1].minutes, s[1].seconds)
     )
-  ] : F(s, pt(null, s.hours, s.minutes, s.seconds)), X = (s) => {
-    const oe = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), { date: 1 });
-    return Array.isArray(s) ? h.value.enabled ? s.map((M) => F(M, dt(oe, +M.month, +M.year))) : ta(
+  ] : F(s, pt(null, s.hours, s.minutes, s.seconds)), J = (s) => {
+    const oe = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), { date: 1 });
+    return Array.isArray(s) ? b.value.enabled ? s.map((M) => F(M, dt(oe, +M.month, +M.year))) : ta(
       () => [
         F(s[0], dt(oe, +s[0].month, +s[0].year)),
         F(
@@ -154631,7 +154875,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       ],
       c.value.enabled
     ) : F(s, dt(oe, +s.month, +s.year));
-  }, J = (s) => {
+  }, Z = (s) => {
     if (Array.isArray(s))
       return s.map((oe) => D(oe));
     throw new Error(Ka.dateArr("multi-dates"));
@@ -154639,18 +154883,18 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     if (Array.isArray(s) && c.value.enabled) {
       const oe = s[0], M = s[1];
       return [
-        U(Array.isArray(oe) ? oe[0] : null),
-        U(Array.isArray(M) ? M[0] : null)
+        j(Array.isArray(oe) ? oe[0] : null),
+        j(Array.isArray(M) ? M[0] : null)
       ];
     }
-    return U(s[0]);
-  }, Q = (s) => t.modelAuto ? Array.isArray(s) ? [D(s[0]), D(s[1])] : t.autoApply ? [D(s)] : [D(s), null] : Array.isArray(s) ? ta(
+    return j(s[0]);
+  }, q = (s) => t.modelAuto ? Array.isArray(s) ? [D(s[0]), D(s[1])] : t.autoApply ? [D(s)] : [D(s), null] : Array.isArray(s) ? ta(
     () => s[1] ? [
       D(s[0]),
       s[1] ? D(s[1]) : Rt(c.value.partialRange)
     ] : [D(s[0])],
     c.value.enabled
-  ) : D(s), P = () => {
+  ) : D(s), R = () => {
     Array.isArray(a.value) && c.value.enabled && a.value.length === 1 && a.value.push(Rt(c.value.partialRange));
   }, re = () => {
     const s = a.value;
@@ -154658,75 +154902,74 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       ee(s[0]),
       s[1] ? ee(s[1]) : Rt(c.value.partialRange)
     ];
-  }, B = () => a.value[1] ? re() : ee(Ye(a.value[0])), j = () => (a.value || []).map((s) => ee(s)), fe = (s = !1) => (s || P(), t.modelAuto ? B() : h.value.enabled ? j() : Array.isArray(a.value) ? ta(() => re(), c.value.enabled) : ee(Ye(a.value))), ce = (s) => !s || Array.isArray(s) && !s.length ? null : t.timePicker ? S(Ye(s)) : t.monthPicker ? X(Ye(s)) : t.yearPicker ? y(Ye(s)) : h.value.enabled ? J(Ye(s)) : t.weekPicker ? le(Ye(s)) : Q(Ye(s)), _ = (s) => {
+  }, B = () => a.value[1] ? re() : ee(Ye(a.value[0])), K = () => (a.value || []).map((s) => ee(s)), fe = (s = !1) => (s || R(), t.modelAuto ? B() : b.value.enabled ? K() : Array.isArray(a.value) ? ta(() => re(), c.value.enabled) : ee(Ye(a.value))), ce = (s) => !s || Array.isArray(s) && !s.length ? null : t.timePicker ? P(Ye(s)) : t.monthPicker ? J(Ye(s)) : t.yearPicker ? y(Ye(s)) : b.value.enabled ? Z(Ye(s)) : t.weekPicker ? le(Ye(s)) : q(Ye(s)), O = (s) => {
     const oe = ce(s);
     Ea(Ye(oe)) ? (a.value = Ye(oe), z()) : (a.value = null, L.value = "");
   }, A = () => {
     const s = (oe) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(oe, n.value.format);
     return `${s(a.value[0])} ${n.value.rangeSeparator} ${a.value[1] ? s(a.value[1]) : ""}`;
-  }, k = () => l.value && a.value ? Array.isArray(a.value) ? A() : (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(a.value, n.value.format) : H(a.value), o = () => a.value ? h.value.enabled ? a.value.map((s) => H(s)).join("; ") : n.value.enabled && typeof n.value.format == "string" ? k() : H(a.value) : "", z = () => {
+  }, w = () => l.value && a.value ? Array.isArray(a.value) ? A() : (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(a.value, n.value.format) : H(a.value), o = () => a.value ? b.value.enabled ? a.value.map((s) => H(s)).join("; ") : n.value.enabled && typeof n.value.format == "string" ? w() : H(a.value) : "", z = () => {
     !t.format || typeof t.format == "string" || n.value.enabled && typeof n.value.format == "string" ? L.value = o() : L.value = t.format(a.value);
   }, D = (s) => {
     if (t.utc) {
       const oe = new Date(s);
       return t.utc === "preserve" ? new Date(oe.getTime() + oe.getTimezoneOffset() * 6e4) : oe;
     }
-    return t.modelType ? cl.includes(t.modelType) ? b(new Date(s)) : t.modelType === "format" && (typeof t.format == "string" || !t.format) ? b(
+    return t.modelType ? cl.includes(t.modelType) ? k(new Date(s)) : t.modelType === "format" && (typeof t.format == "string" || !t.format) ? k(
       (0,date_fns__WEBPACK_IMPORTED_MODULE_2__.parse)(s, i(), /* @__PURE__ */ new Date(), { locale: E.value })
-    ) : b(
+    ) : k(
       (0,date_fns__WEBPACK_IMPORTED_MODULE_2__.parse)(s, t.modelType, /* @__PURE__ */ new Date(), { locale: E.value })
-    ) : b(new Date(s));
-  }, ee = (s) => s ? t.utc ? Dl(s, t.utc === "preserve", t.enableSeconds) : t.modelType ? t.modelType === "timestamp" ? +C(s) : t.modelType === "iso" ? C(s).toISOString() : t.modelType === "format" && (typeof t.format == "string" || !t.format) ? H(C(s)) : H(C(s), t.modelType, !0) : C(s) : "", de = (s, oe = !1, M = !1) => {
-    if (M)
-      return s;
+    ) : k(new Date(s));
+  }, ee = (s) => s ? t.utc ? Dl(s, t.utc === "preserve", t.enableSeconds) : t.modelType ? t.modelType === "timestamp" ? +_(s) : t.modelType === "iso" ? _(s).toISOString() : t.modelType === "format" && (typeof t.format == "string" || !t.format) ? H(_(s)) : H(_(s), t.modelType, !0) : _(s) : "", de = (s, oe = !1, M = !1) => {
+    if (M) return s;
     if (e("update:model-value", s), v.value.emitTimezone && oe) {
-      const me = Array.isArray(s) ? s.map((d) => Ze(Ye(d), v.value.emitTimezone)) : Ze(Ye(s), v.value.emitTimezone);
+      const me = Array.isArray(s) ? s.map((d) => Xe(Ye(d), v.value.emitTimezone)) : Xe(Ye(s), v.value.emitTimezone);
       e("update:model-timezone-value", me);
     }
-  }, u = (s) => Array.isArray(a.value) ? h.value.enabled ? a.value.map((oe) => s(oe)) : [
+  }, u = (s) => Array.isArray(a.value) ? b.value.enabled ? a.value.map((oe) => s(oe)) : [
     s(a.value[0]),
     a.value[1] ? s(a.value[1]) : Rt(c.value.partialRange)
   ] : s(Ye(a.value)), I = () => {
     if (Array.isArray(a.value)) {
       const s = it(a.value[0], t.weekStart), oe = a.value[1] ? it(a.value[1], t.weekStart) : [];
-      return [s.map((M) => U(M)), oe.map((M) => U(M))];
+      return [s.map((M) => j(M)), oe.map((M) => j(M))];
     }
-    return it(a.value, t.weekStart).map((s) => U(s));
+    return it(a.value, t.weekStart).map((s) => j(s));
   }, se = (s, oe) => de(Ye(u(s)), !1, oe), f = (s) => {
     const oe = I();
     return s ? oe : e("update:model-value", I());
-  }, T = (s = !1) => (s || z(), t.monthPicker ? se(O, s) : t.timePicker ? se(N, s) : t.yearPicker ? se(date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear, s) : t.weekPicker ? f(s) : de(fe(s), !0, s));
+  }, T = (s = !1) => (s || z(), t.monthPicker ? se(S, s) : t.timePicker ? se(N, s) : t.yearPicker ? se(date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear, s) : t.weekPicker ? f(s) : de(fe(s), !0, s));
   return {
     inputValue: L,
     internalModelValue: a,
     checkBeforeEmit: () => a.value ? c.value.enabled ? c.value.partialRange ? a.value.length >= 1 : a.value.length === 2 : !!a.value : !1,
-    parseExternalModelValue: _,
+    parseExternalModelValue: O,
     formatInputValue: z,
     emitModelValue: T
   };
 }, Kl = (e, t) => {
   const { defaultedFilters: l, propDates: a } = Ce(e), { validateMonthYearInRange: n } = kt(e), c = (m, E) => {
-    let b = m;
-    return l.value.months.includes((0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(b)) ? (b = E ? (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(m, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)(m, 1), c(b, E)) : b;
+    let k = m;
+    return l.value.months.includes((0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(k)) ? (k = E ? (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(m, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)(m, 1), c(k, E)) : k;
   }, v = (m, E) => {
-    let b = m;
-    return l.value.years.includes((0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(b)) ? (b = E ? (0,date_fns__WEBPACK_IMPORTED_MODULE_27__.addYears)(m, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_28__.subYears)(m, 1), v(b, E)) : b;
-  }, h = (m, E = !1) => {
-    const b = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), { month: e.month, year: e.year });
-    let C = m ? (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(b, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)(b, 1);
-    e.disableYearSelect && (C = (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(C, e.year));
-    let H = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(C), N = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(C);
-    l.value.months.includes(H) && (C = c(C, m), H = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(C), N = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(C)), l.value.years.includes(N) && (C = v(C, m), N = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(C)), n(H, N, m, e.preventMinMaxNavigation) && i(H, N, E);
-  }, i = (m, E, b) => {
-    t("update-month-year", { month: m, year: E, fromNav: b });
+    let k = m;
+    return l.value.years.includes((0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(k)) ? (k = E ? (0,date_fns__WEBPACK_IMPORTED_MODULE_27__.addYears)(m, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_28__.subYears)(m, 1), v(k, E)) : k;
+  }, b = (m, E = !1) => {
+    const k = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), { month: e.month, year: e.year });
+    let _ = m ? (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(k, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)(k, 1);
+    e.disableYearSelect && (_ = (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(_, e.year));
+    let H = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(_), N = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(_);
+    l.value.months.includes(H) && (_ = c(_, m), H = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(_), N = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(_)), l.value.years.includes(N) && (_ = v(_, m), N = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(_)), n(H, N, m, e.preventMinMaxNavigation) && i(H, N, E);
+  }, i = (m, E, k) => {
+    t("update-month-year", { month: m, year: E, fromNav: k });
   }, L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (m) => Cn(
-    (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), { month: e.month, year: e.year }),
+    (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), { month: e.month, year: e.year }),
     a.value.maxDate,
     a.value.minDate,
     e.preventMinMaxNavigation,
     m
   ));
-  return { handleMonthYearChange: h, isDisabled: L, updateMonthYear: i };
+  return { handleMonthYearChange: b, isDisabled: L, updateMonthYear: i };
 }, ca = {
   multiCalendars: { type: [Boolean, Number, String, Object], default: void 0 },
   modelValue: { type: [String, Date, Array, Object, Number], default: null },
@@ -154890,26 +155133,26 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       defaultedActionRow: n,
       defaultedPreviewFormat: c,
       defaultedMultiCalendars: v,
-      defaultedTextInput: h,
+      defaultedTextInput: b,
       defaultedInline: i,
       defaultedRange: L,
       defaultedMultiDates: m,
       getDefaultPattern: E
-    } = Ce(a), { isTimeValid: b, isMonthValid: C } = kt(a), { buildMatrix: H } = bt(), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({}), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), X = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
+    } = Ce(a), { isTimeValid: k, isMonthValid: _ } = kt(a), { buildMatrix: H } = bt(), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({}), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
-      a.arrowNavigation && H([Ie(N), Ie(O)], "actionRow"), J(), window.addEventListener("resize", J);
+      a.arrowNavigation && H([Ie(N), Ie(S)], "actionRow"), Z(), window.addEventListener("resize", Z);
     }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.onUnmounted)(() => {
-      window.removeEventListener("resize", J);
+      window.removeEventListener("resize", Z);
     });
-    const J = () => {
+    const Z = () => {
       y.value = !1, setTimeout(() => {
         var o, z;
-        const A = (o = S.value) == null ? void 0 : o.getBoundingClientRect(), k = (z = X.value) == null ? void 0 : z.getBoundingClientRect();
-        A && k && (F.value.maxWidth = `${k.width - A.width - 20}px`), y.value = !0;
+        const A = (o = P.value) == null ? void 0 : o.getBoundingClientRect(), w = (z = J.value) == null ? void 0 : z.getBoundingClientRect();
+        A && w && (F.value.maxWidth = `${w.width - A.width - 20}px`), y.value = !0;
       }, 0);
-    }, le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => L.value.enabled && !L.value.partialRange && a.internalModelValue ? a.internalModelValue.length === 2 : !0), Q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-      () => !b.value(a.internalModelValue) || !C.value(a.internalModelValue) || !le.value
-    ), P = () => {
+    }, le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => L.value.enabled && !L.value.partialRange && a.internalModelValue ? a.internalModelValue.length === 2 : !0), q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+      () => !k.value(a.internalModelValue) || !_.value(a.internalModelValue) || !le.value
+    ), R = () => {
       const A = c.value;
       return a.timePicker || a.monthPicker, A(Ye(a.internalModelValue));
     }, re = () => {
@@ -154919,22 +155162,22 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       A,
       c.value,
       a.formatLocale,
-      h.value.rangeSeparator,
+      b.value.rangeSeparator,
       a.modelAuto,
       E()
-    ), j = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => !a.internalModelValue || !a.menuMount ? "" : typeof c.value == "string" ? Array.isArray(a.internalModelValue) ? a.internalModelValue.length === 2 && a.internalModelValue[1] ? re() : m.value.enabled ? a.internalModelValue.map((A) => `${B(A)}`) : a.modelAuto ? `${B(a.internalModelValue[0])}` : `${B(a.internalModelValue[0])} -` : B(a.internalModelValue) : P()), fe = () => m.value.enabled ? "; " : " - ", ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-      () => Array.isArray(j.value) ? j.value.join(fe()) : j.value
-    ), _ = () => {
-      b.value(a.internalModelValue) && C.value(a.internalModelValue) && le.value ? l("select-date") : l("invalid-select");
+    ), K = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => !a.internalModelValue || !a.menuMount ? "" : typeof c.value == "string" ? Array.isArray(a.internalModelValue) ? a.internalModelValue.length === 2 && a.internalModelValue[1] ? re() : m.value.enabled ? a.internalModelValue.map((A) => `${B(A)}`) : a.modelAuto ? `${B(a.internalModelValue[0])}` : `${B(a.internalModelValue[0])} -` : B(a.internalModelValue) : R()), fe = () => m.value.enabled ? "; " : " - ", ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+      () => Array.isArray(K.value) ? K.value.join(fe()) : K.value
+    ), O = () => {
+      k.value(a.internalModelValue) && _.value(a.internalModelValue) && le.value ? l("select-date") : l("invalid-select");
     };
-    return (A, k) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+    return (A, w) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
       ref_key: "actionRowRef",
-      ref: X,
+      ref: J,
       class: "dp__action_row"
     }, [
       A.$slots["action-row"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(A.$slots, "action-row", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({ key: 0 }, {
         internalModelValue: A.internalModelValue,
-        disabled: Q.value,
+        disabled: q.value,
         selectDate: () => A.$emit("select-date"),
         closePicker: () => A.$emit("close-picker")
       }))) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
@@ -154954,7 +155197,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
         ], 12, Gl)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
         (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
           ref_key: "actionBtnContainer",
-          ref: S,
+          ref: P,
           class: "dp__action_buttons",
           "data-dp-element": "action-row"
         }, [
@@ -154969,26 +155212,26 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
               ref: N,
               type: "button",
               class: "dp__action_button dp__action_cancel",
-              onClick: k[0] || (k[0] = (o) => A.$emit("close-picker")),
-              onKeydown: k[1] || (k[1] = (o) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(o, () => A.$emit("close-picker")))
+              onClick: w[0] || (w[0] = (o) => A.$emit("close-picker")),
+              onKeydown: w[1] || (w[1] = (o) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(o, () => A.$emit("close-picker")))
             }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(A.cancelText), 545)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
             (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(n).showNow ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
               key: 1,
               type: "button",
               class: "dp__action_button dp__action_cancel",
-              onClick: k[2] || (k[2] = (o) => A.$emit("select-now")),
-              onKeydown: k[3] || (k[3] = (o) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(o, () => A.$emit("select-now")))
+              onClick: w[2] || (w[2] = (o) => A.$emit("select-now")),
+              onKeydown: w[3] || (w[3] = (o) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(o, () => A.$emit("select-now")))
             }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(A.nowButtonLabel), 33)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
             (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(n).showSelect ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
               key: 2,
               ref_key: "selectButtonRef",
-              ref: O,
+              ref: S,
               type: "button",
               class: "dp__action_button dp__action_select",
-              disabled: Q.value,
+              disabled: q.value,
               "data-test": "select-button",
-              onKeydown: k[4] || (k[4] = (o) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(o, () => _())),
-              onClick: _
+              onKeydown: w[4] || (w[4] = (o) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(o, () => O())),
+              onClick: O
             }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(A.selectText), 41, Ql)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
           ], 64))
         ], 512)
@@ -155017,76 +155260,76 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   },
   emits: ["selected", "toggle", "reset-flow", "hover-value"],
   setup(e, { expose: t, emit: l }) {
-    const { setSelectionGrid: a, buildMultiLevelMatrix: n, setMonthPicker: c } = bt(), v = l, h = e, { defaultedAriaLabels: i, defaultedTextInput: L, defaultedConfig: m } = Ce(
-      h
-    ), { hideNavigationButtons: E } = ma(), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), C = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(0), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
+    const { setSelectionGrid: a, buildMultiLevelMatrix: n, setMonthPicker: c } = bt(), v = l, b = e, { defaultedAriaLabels: i, defaultedTextInput: L, defaultedConfig: m } = Ce(
+      b
+    ), { hideNavigationButtons: E } = ma(), k = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(0), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onBeforeUpdate)(() => {
-      C.value = null;
+      _.value = null;
     }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
-      (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => j()), h.noOverlayFocus || J(), X(!0);
-    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.onUnmounted)(() => X(!1));
-    const X = (u) => {
+      (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => K()), b.noOverlayFocus || Z(), J(!0);
+    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.onUnmounted)(() => J(!1));
+    const J = (u) => {
       var I;
-      h.arrowNavigation && ((I = h.headerRefs) != null && I.length ? c(u) : a(u));
-    }, J = () => {
+      b.arrowNavigation && ((I = b.headerRefs) != null && I.length ? c(u) : a(u));
+    }, Z = () => {
       var I;
       const u = Ie(H);
-      u && (L.value.enabled || (C.value ? (I = C.value) == null || I.focus({ preventScroll: !0 }) : u.focus({ preventScroll: !0 })), b.value = u.clientHeight < u.scrollHeight);
+      u && (L.value.enabled || (_.value ? (I = _.value) == null || I.focus({ preventScroll: !0 }) : u.focus({ preventScroll: !0 })), k.value = u.clientHeight < u.scrollHeight);
     }, le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
       () => ({
         dp__overlay: !0,
-        "dp--overlay-absolute": !h.useRelative,
-        "dp--overlay-relative": h.useRelative
+        "dp--overlay-absolute": !b.useRelative,
+        "dp--overlay-relative": b.useRelative
       })
-    ), Q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-      () => h.useRelative ? { height: `${h.height}px`, width: "260px" } : void 0
-    ), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({
+    ), q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+      () => b.useRelative ? { height: `${b.height}px`, width: "260px" } : void 0
+    ), R = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({
       dp__overlay_col: !0
     })), re = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
       () => ({
         dp__btn: !0,
         dp__button: !0,
         dp__overlay_action: !0,
-        dp__over_action_scroll: b.value,
-        dp__button_bottom: h.isLast
+        dp__over_action_scroll: k.value,
+        dp__button_bottom: b.isLast
       })
     ), B = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
       var u, I;
       return {
         dp__overlay_container: !0,
-        dp__container_flex: ((u = h.items) == null ? void 0 : u.length) <= 6,
-        dp__container_block: ((I = h.items) == null ? void 0 : I.length) > 6
+        dp__container_flex: ((u = b.items) == null ? void 0 : u.length) <= 6,
+        dp__container_block: ((I = b.items) == null ? void 0 : I.length) > 6
       };
     });
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(
-      () => h.items,
-      () => j(!1),
+      () => b.items,
+      () => K(!1),
       { deep: !0 }
     );
-    const j = (u = !0) => {
+    const K = (u = !0) => {
       (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
-        const I = Ie(C), se = Ie(H), f = Ie(y), T = Ie(S), G = f ? f.getBoundingClientRect().height : 0;
-        se && (se.getBoundingClientRect().height ? F.value = se.getBoundingClientRect().height - G : F.value = m.value.modeHeight - G), I && T && u && (T.scrollTop = I.offsetTop - T.offsetTop - (F.value / 2 - I.getBoundingClientRect().height) - G);
+        const I = Ie(_), se = Ie(H), f = Ie(y), T = Ie(P), Q = f ? f.getBoundingClientRect().height : 0;
+        se && (se.getBoundingClientRect().height ? F.value = se.getBoundingClientRect().height - Q : F.value = m.value.modeHeight - Q), I && T && u && (T.scrollTop = I.offsetTop - T.offsetTop - (F.value / 2 - I.getBoundingClientRect().height) - Q);
       });
     }, fe = (u) => {
       u.disabled || v("selected", u.value);
     }, ce = () => {
       v("toggle"), v("reset-flow");
-    }, _ = () => {
-      h.escClose && ce();
+    }, O = () => {
+      b.escClose && ce();
     }, A = (u, I, se, f) => {
-      u && ((I.active || I.value === h.focusValue) && (C.value = u), h.arrowNavigation && (Array.isArray(N.value[se]) ? N.value[se][f] = u : N.value[se] = [u], k()));
-    }, k = () => {
+      u && ((I.active || I.value === b.focusValue) && (_.value = u), b.arrowNavigation && (Array.isArray(N.value[se]) ? N.value[se][f] = u : N.value[se] = [u], w()));
+    }, w = () => {
       var I, se;
-      const u = (I = h.headerRefs) != null && I.length ? [h.headerRefs].concat(N.value) : N.value.concat([h.skipButtonRef ? [] : [y.value]]);
-      n(Ye(u), (se = h.headerRefs) != null && se.length ? "monthPicker" : "selectionGrid");
+      const u = (I = b.headerRefs) != null && I.length ? [b.headerRefs].concat(N.value) : N.value.concat([b.skipButtonRef ? [] : [y.value]]);
+      n(Ye(u), (se = b.headerRefs) != null && se.length ? "monthPicker" : "selectionGrid");
     }, o = (u) => {
-      h.arrowNavigation || yt(u, m.value, !0);
+      b.arrowNavigation || yt(u, m.value, !0);
     }, z = (u) => {
-      O.value = u, v("hover-value", u);
+      S.value = u, v("hover-value", u);
     }, D = () => {
-      if (ce(), !h.isLast) {
-        const u = bl(h.menuWrapRef ?? null, "action-row");
+      if (ce(), !b.isLast) {
+        const u = bl(b.menuWrapRef ?? null, "action-row");
         if (u) {
           const I = $n(u);
           I == null || I.focus();
@@ -155095,7 +155338,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     }, ee = (u) => {
       switch (u.key) {
         case Re.esc:
-          return _();
+          return O();
         case Re.arrowLeft:
           return o(u);
         case Re.arrowRight:
@@ -155108,18 +155351,16 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
           return;
       }
     }, de = (u) => {
-      if (u.key === Re.enter)
-        return ce();
-      if (u.key === Re.tab)
-        return D();
+      if (u.key === Re.enter) return ce();
+      if (u.key === Re.tab) return D();
     };
-    return t({ focusGrid: J }), (u, I) => {
+    return t({ focusGrid: Z }), (u, I) => {
       var se;
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
         ref_key: "gridWrapRef",
         ref: H,
         class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(le.value),
-        style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)(Q.value),
+        style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)(q.value),
         role: "dialog",
         tabindex: "0",
         onKeydown: ee,
@@ -155128,7 +155369,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       }, [
         (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
           ref_key: "containerRef",
-          ref: S,
+          ref: P,
           class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(B.value),
           role: "grid",
           style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({ "--dp-overlay-height": `${F.value}px` })
@@ -155141,29 +155382,29 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
             class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["dp__overlay_row", { dp__flex_row: u.items.length >= 3 }]),
             role: "row"
           }, [
-            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(f, (G, s) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-              key: G.value,
+            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(f, (Q, s) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+              key: Q.value,
               ref_for: !0,
-              ref: (oe) => A(oe, G, T, s),
+              ref: (oe) => A(oe, Q, T, s),
               role: "gridcell",
-              class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(P.value),
-              "aria-selected": G.active || void 0,
-              "aria-disabled": G.disabled || void 0,
+              class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(R.value),
+              "aria-selected": Q.active || void 0,
+              "aria-disabled": Q.disabled || void 0,
               tabindex: "0",
-              "data-test": G.text,
-              onClick: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)((oe) => fe(G), ["prevent"]),
-              onKeydown: (oe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(oe, () => fe(G), !0),
-              onMouseover: (oe) => z(G.value)
+              "data-test": Q.text,
+              onClick: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)((oe) => fe(Q), ["prevent"]),
+              onKeydown: (oe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(oe, () => fe(Q), !0),
+              onMouseover: (oe) => z(Q.value)
             }, [
               (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-                class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(G.className)
+                class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(Q.className)
               }, [
                 u.$slots.item ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(u.$slots, "item", {
                   key: 0,
-                  item: G
+                  item: Q
                 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
                 u.$slots.item ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(G.text), 1)
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(Q.text), 1)
                 ], 64))
               ], 2)
             ], 42, Jl))), 128))
@@ -155208,18 +155449,18 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
         "dp--flex-display-collapsed": n.collapse
       })
     }, [
-      ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(l.value, (v, h) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(l.value, (v, b) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
         key: v,
         class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(a.value)
       }, [
         (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(n.$slots, "default", {
           instance: v,
-          index: h
+          index: b
         })
       ], 2))), 128))
     ], 2));
   }
-}), xl = ["aria-label", "aria-disabled"], Wt = /* @__PURE__ */ (0,vue__WEBPACK_IMPORTED_MODULE_0__.defineComponent)({
+}), xl = ["aria-label", "aria-disabled"], Vt = /* @__PURE__ */ (0,vue__WEBPACK_IMPORTED_MODULE_0__.defineComponent)({
   compatConfig: {
     MODE: 3
   },
@@ -155261,27 +155502,27 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   },
   emits: ["toggle-year-picker", "year-select", "handle-year"],
   setup(e, { emit: t }) {
-    const l = t, a = e, { showRightIcon: n, showLeftIcon: c } = ma(), { defaultedConfig: v, defaultedMultiCalendars: h, defaultedAriaLabels: i, defaultedTransitions: L, defaultedUI: m } = Ce(a), { showTransition: E, transitionName: b } = Xt(L), C = (O = !1, y) => {
-      l("toggle-year-picker", { flow: O, show: y });
-    }, H = (O) => {
-      l("year-select", O);
-    }, N = (O = !1) => {
-      l("handle-year", O);
+    const l = t, a = e, { showRightIcon: n, showLeftIcon: c } = ma(), { defaultedConfig: v, defaultedMultiCalendars: b, defaultedAriaLabels: i, defaultedTransitions: L, defaultedUI: m } = Ce(a), { showTransition: E, transitionName: k } = Xt(L), _ = (S = !1, y) => {
+      l("toggle-year-picker", { flow: S, show: y });
+    }, H = (S) => {
+      l("year-select", S);
+    }, N = (S = !1) => {
+      l("handle-year", S);
     };
-    return (O, y) => {
-      var F, S, X, J, le;
+    return (S, y) => {
+      var F, P, J, Z, le;
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", er, [
-        (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(c)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h), e.instance) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Wt, {
+        (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(c)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b), e.instance) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Vt, {
           key: 0,
           ref: "mpPrevIconRef",
           "aria-label": (F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : F.prevYear,
           disabled: e.isDisabled(!1),
-          class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m)) == null ? void 0 : S.navBtnPrev),
-          onActivate: y[0] || (y[0] = (Q) => N(!1))
+          class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m)) == null ? void 0 : P.navBtnPrev),
+          onActivate: y[0] || (y[0] = (q) => N(!1))
         }, {
           default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
-            O.$slots["arrow-left"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(O.$slots, "arrow-left", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-            O.$slots["arrow-left"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(La), { key: 1 }))
+            S.$slots["arrow-left"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(S.$slots, "arrow-left", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
+            S.$slots["arrow-left"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(La), { key: 1 }))
           ]),
           _: 3
         }, 8, ["aria-label", "disabled", "class"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
@@ -155289,63 +155530,63 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
           ref: "mpYearButtonRef",
           class: "dp__btn dp--year-select",
           type: "button",
-          "aria-label": (X = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : X.openYearsOverlay,
+          "aria-label": (J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : J.openYearsOverlay,
           "data-test": `year-mode-btn-${e.instance}`,
-          onClick: y[1] || (y[1] = () => C(!1)),
-          onKeydown: y[2] || (y[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(() => C(!1), ["enter"]))
+          onClick: y[1] || (y[1] = () => _(!1)),
+          onKeydown: y[2] || (y[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(() => _(!1), ["enter"]))
         }, [
-          O.$slots.year ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(O.$slots, "year", {
+          S.$slots.year ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(S.$slots, "year", {
             key: 0,
             year: e.year
           }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-          O.$slots.year ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
+          S.$slots.year ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
             (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(e.year), 1)
           ], 64))
         ], 40, tr),
-        (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(n)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h), e.instance) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Wt, {
+        (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(n)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b), e.instance) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Vt, {
           key: 1,
           ref: "mpNextIconRef",
-          "aria-label": (J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : J.nextYear,
+          "aria-label": (Z = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : Z.nextYear,
           disabled: e.isDisabled(!0),
           class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m)) == null ? void 0 : le.navBtnNext),
-          onActivate: y[3] || (y[3] = (Q) => N(!0))
+          onActivate: y[3] || (y[3] = (q) => N(!0))
         }, {
           default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
-            O.$slots["arrow-right"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(O.$slots, "arrow-right", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-            O.$slots["arrow-right"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(za), { key: 1 }))
+            S.$slots["arrow-right"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(S.$slots, "arrow-right", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
+            S.$slots["arrow-right"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(za), { key: 1 }))
           ]),
           _: 3
         }, 8, ["aria-label", "disabled", "class"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
         (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(vue__WEBPACK_IMPORTED_MODULE_0__.Transition, {
-          name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)(e.showYearPicker),
+          name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k)(e.showYearPicker),
           css: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)
         }, {
           default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
             e.showYearPicker ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(qt, {
               key: 0,
               items: e.items,
-              "text-input": O.textInput,
-              "esc-close": O.escClose,
-              config: O.config,
-              "is-last": O.autoApply && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v).keepActionRow,
-              "hide-navigation": O.hideNavigation,
-              "aria-labels": O.ariaLabels,
+              "text-input": S.textInput,
+              "esc-close": S.escClose,
+              config: S.config,
+              "is-last": S.autoApply && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v).keepActionRow,
+              "hide-navigation": S.hideNavigation,
+              "aria-labels": S.ariaLabels,
               type: "year",
-              onToggle: C,
-              onSelected: y[4] || (y[4] = (Q) => H(Q))
+              onToggle: _,
+              onSelected: y[4] || (y[4] = (q) => H(q))
             }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({
               "button-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
-                O.$slots["calendar-icon"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(O.$slots, "calendar-icon", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-                O.$slots["calendar-icon"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Et), { key: 1 }))
+                S.$slots["calendar-icon"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(S.$slots, "calendar-icon", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
+                S.$slots["calendar-icon"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Et), { key: 1 }))
               ]),
               _: 2
             }, [
-              O.$slots["year-overlay-value"] ? {
+              S.$slots["year-overlay-value"] ? {
                 name: "item",
-                fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ item: Q }) => [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(O.$slots, "year-overlay-value", {
-                    text: Q.text,
-                    value: Q.value
+                fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ item: q }) => [
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(S.$slots, "year-overlay-value", {
+                    text: q.text,
+                    value: q.value
                   })
                 ]),
                 key: "0"
@@ -155362,8 +155603,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     if (t.value.some((a) => De(e, a))) {
       const a = t.value.filter((n) => !De(n, e));
       t.value = a.length ? a : null;
-    } else
-      (l && +l > t.value.length || !l) && t.value.push(e);
+    } else (l && +l > t.value.length || !l) && t.value.push(e);
   else
     t.value = [e];
 }, Xa = (e, t, l) => {
@@ -155372,7 +155612,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
 }, va = (e, t, l, a) => {
   e && (e[0] && e[1] && l && t("auto-apply"), e[0] && !e[1] && a && l && t("auto-apply"));
 }, Nn = (e) => {
-  Array.isArray(e.value) && e.value.length <= 2 && e.range ? e.modelValue.value = e.value.map((t) => Ze(U(t), e.timezone)) : Array.isArray(e.value) || (e.modelValue.value = Ze(U(e.value), e.timezone));
+  Array.isArray(e.value) && e.value.length <= 2 && e.range ? e.modelValue.value = e.value.map((t) => Xe(j(t), e.timezone)) : Array.isArray(e.value) || (e.modelValue.value = Xe(j(e.value), e.timezone));
 }, En = (e, t, l, a) => Array.isArray(t.value) && (t.value.length === 2 || t.value.length === 1 && a.value.partialRange) ? a.value.fixedStart && (Be(e, t.value[0]) || De(e, t.value[0])) ? [t.value[0], e] : a.value.fixedEnd && (_e(e, t.value[1]) || De(e, t.value[1])) ? [e, t.value[1]] : (l("invalid-fixed-range", e), t.value) : [], Fn = ({
   multiCalendars: e,
   range: t,
@@ -155381,22 +155621,22 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   calendars: n,
   modelValue: c,
   props: v,
-  filters: h,
+  filters: b,
   year: i,
   month: L,
   emit: m
 }) => {
-  const E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ja(v.yearRange, v.locale, v.reverseYears)), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([!1]), C = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (B, j) => {
+  const E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ja(v.yearRange, v.locale, v.reverseYears)), k = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([!1]), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (B, K) => {
     const fe = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(lt(/* @__PURE__ */ new Date()), {
       month: L.value(B),
       year: i.value(B)
-    }), ce = j ? (0,date_fns__WEBPACK_IMPORTED_MODULE_29__.endOfYear)(fe) : (0,date_fns__WEBPACK_IMPORTED_MODULE_30__.startOfYear)(fe);
+    }), ce = K ? (0,date_fns__WEBPACK_IMPORTED_MODULE_29__.endOfYear)(fe) : (0,date_fns__WEBPACK_IMPORTED_MODULE_30__.startOfYear)(fe);
     return Cn(
       ce,
       a.value.maxDate,
       a.value.minDate,
       v.preventMinMaxNavigation,
-      j
+      K
     );
   }), H = () => Array.isArray(c.value) && e.value.solo && c.value[1], N = () => {
     for (let B = 0; B < e.value.count; B++)
@@ -155408,58 +155648,57 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
           year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(c.value[1])
         };
       else {
-        const j = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), n.value[B - 1]);
-        n.value[B] = { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(j), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)((0,date_fns__WEBPACK_IMPORTED_MODULE_27__.addYears)(j, 1)) };
+        const K = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), n.value[B - 1]);
+        n.value[B] = { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(K), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)((0,date_fns__WEBPACK_IMPORTED_MODULE_27__.addYears)(K, 1)) };
       }
-  }, O = (B) => {
-    if (!B)
-      return N();
-    const j = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), n.value[B]);
-    return n.value[0].year = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)((0,date_fns__WEBPACK_IMPORTED_MODULE_28__.subYears)(j, e.value.count - 1)), N();
-  }, y = (B, j) => {
-    const fe = (0,date_fns__WEBPACK_IMPORTED_MODULE_31__.differenceInYears)(j, B);
-    return t.value.showLastInRange && fe > 1 ? j : B;
-  }, F = (B) => v.focusStartDate || e.value.solo ? B[0] : B[1] ? y(B[0], B[1]) : B[0], S = () => {
+  }, S = (B) => {
+    if (!B) return N();
+    const K = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), n.value[B]);
+    return n.value[0].year = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)((0,date_fns__WEBPACK_IMPORTED_MODULE_28__.subYears)(K, e.value.count - 1)), N();
+  }, y = (B, K) => {
+    const fe = (0,date_fns__WEBPACK_IMPORTED_MODULE_31__.differenceInYears)(K, B);
+    return t.value.showLastInRange && fe > 1 ? K : B;
+  }, F = (B) => v.focusStartDate || e.value.solo ? B[0] : B[1] ? y(B[0], B[1]) : B[0], P = () => {
     if (c.value) {
       const B = Array.isArray(c.value) ? F(c.value) : c.value;
       n.value[0] = { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(B), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(B) };
     }
-  }, X = () => {
-    S(), e.value.count && N();
+  }, J = () => {
+    P(), e.value.count && N();
   };
-  (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(c, (B, j) => {
-    v.isTextInputDate && JSON.stringify(B ?? {}) !== JSON.stringify(j ?? {}) && X();
+  (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(c, (B, K) => {
+    v.isTextInputDate && JSON.stringify(B ?? {}) !== JSON.stringify(K ?? {}) && J();
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
-    X();
+    J();
   });
-  const J = (B, j) => {
-    n.value[j].year = B, m("update-month-year", { instance: j, year: B, month: n.value[j].month }), e.value.count && !e.value.solo && O(j);
-  }, le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (B) => Yt(E.value, (j) => {
+  const Z = (B, K) => {
+    n.value[K].year = B, m("update-month-year", { instance: K, year: B, month: n.value[K].month }), e.value.count && !e.value.solo && S(K);
+  }, le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (B) => Yt(E.value, (K) => {
     var A;
-    const fe = i.value(B) === j.value, ce = Gt(
-      j.value,
+    const fe = i.value(B) === K.value, ce = Gt(
+      K.value,
       It(a.value.minDate),
       It(a.value.maxDate)
-    ) || ((A = h.value.years) == null ? void 0 : A.includes(i.value(B))), _ = Qa(l.value, j.value);
-    return { active: fe, disabled: ce, highlighted: _ };
-  })), Q = (B, j) => {
-    J(B, j), re(j);
-  }, P = (B, j = !1) => {
-    if (!C.value(B, j)) {
-      const fe = j ? i.value(B) + 1 : i.value(B) - 1;
-      J(fe, B);
+    ) || ((A = b.value.years) == null ? void 0 : A.includes(i.value(B))), O = Qa(l.value, K.value);
+    return { active: fe, disabled: ce, highlighted: O };
+  })), q = (B, K) => {
+    Z(B, K), re(K);
+  }, R = (B, K = !1) => {
+    if (!_.value(B, K)) {
+      const fe = K ? i.value(B) + 1 : i.value(B) - 1;
+      Z(fe, B);
     }
-  }, re = (B, j = !1, fe) => {
-    j || m("reset-flow"), fe !== void 0 ? b.value[B] = fe : b.value[B] = !b.value[B], b.value[B] ? m("overlay-toggle", { open: !0, overlay: He.year }) : (m("overlay-closed"), m("overlay-toggle", { open: !1, overlay: He.year }));
+  }, re = (B, K = !1, fe) => {
+    K || m("reset-flow"), fe !== void 0 ? k.value[B] = fe : k.value[B] = !k.value[B], k.value[B] ? m("overlay-toggle", { open: !0, overlay: He.year }) : (m("overlay-closed"), m("overlay-toggle", { open: !1, overlay: He.year }));
   };
   return {
-    isDisabled: C,
+    isDisabled: _,
     groupedYears: le,
-    showYearPicker: b,
-    selectYear: J,
+    showYearPicker: k,
+    selectYear: Z,
     toggleYearPicker: re,
-    handleYearSelect: Q,
-    handleYear: P
+    handleYearSelect: q,
+    handleYear: R
   };
 }, ar = (e, t) => {
   const {
@@ -155468,27 +155707,27 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     defaultedTransitions: n,
     defaultedConfig: c,
     defaultedRange: v,
-    defaultedHighlight: h,
+    defaultedHighlight: b,
     propDates: i,
     defaultedTz: L,
     defaultedFilters: m,
     defaultedMultiDates: E
-  } = Ce(e), b = () => {
-    e.isTextInputDate && X((0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(e.startDate)), 0);
-  }, { modelValue: C, year: H, month: N, calendars: O } = Jt(e, t, b), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Dn(e.formatLocale, e.locale, e.monthNameFormat)), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), { checkMinMaxRange: S } = kt(e), {
-    selectYear: X,
-    groupedYears: J,
+  } = Ce(e), k = () => {
+    e.isTextInputDate && J((0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(e.startDate)), 0);
+  }, { modelValue: _, year: H, month: N, calendars: S } = Jt(e, t, k), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Dn(e.formatLocale, e.locale, e.monthNameFormat)), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), { checkMinMaxRange: P } = kt(e), {
+    selectYear: J,
+    groupedYears: Z,
     showYearPicker: le,
-    toggleYearPicker: Q,
-    handleYearSelect: P,
+    toggleYearPicker: q,
+    handleYearSelect: R,
     handleYear: re,
     isDisabled: B
   } = Fn({
-    modelValue: C,
+    modelValue: _,
     multiCalendars: l,
     range: v,
-    highlight: h,
-    calendars: O,
+    highlight: b,
+    calendars: S,
     year: H,
     propDates: i,
     month: N,
@@ -155497,56 +155736,56 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     emit: t
   });
   (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
-    e.startDate && (C.value && e.focusStartDate || !C.value) && X((0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(e.startDate)), 0);
+    e.startDate && (_.value && e.focusStartDate || !_.value) && J((0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(e.startDate)), 0);
   });
-  const j = (T) => T ? { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(T), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(T) } : { month: null, year: null }, fe = () => C.value ? Array.isArray(C.value) ? C.value.map((T) => j(T)) : j(C.value) : j(), ce = (T, G) => {
-    const s = O.value[T], oe = fe();
-    return Array.isArray(oe) ? oe.some((M) => M.year === (s == null ? void 0 : s.year) && M.month === G) : (s == null ? void 0 : s.year) === oe.year && G === oe.month;
-  }, _ = (T, G, s) => {
+  const K = (T) => T ? { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(T), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(T) } : { month: null, year: null }, fe = () => _.value ? Array.isArray(_.value) ? _.value.map((T) => K(T)) : K(_.value) : K(), ce = (T, Q) => {
+    const s = S.value[T], oe = fe();
+    return Array.isArray(oe) ? oe.some((M) => M.year === (s == null ? void 0 : s.year) && M.month === Q) : (s == null ? void 0 : s.year) === oe.year && Q === oe.month;
+  }, O = (T, Q, s) => {
     var M, me;
     const oe = fe();
-    return Array.isArray(oe) ? H.value(G) === ((M = oe[s]) == null ? void 0 : M.year) && T === ((me = oe[s]) == null ? void 0 : me.month) : !1;
-  }, A = (T, G) => {
+    return Array.isArray(oe) ? H.value(Q) === ((M = oe[s]) == null ? void 0 : M.year) && T === ((me = oe[s]) == null ? void 0 : me.month) : !1;
+  }, A = (T, Q) => {
     if (v.value.enabled) {
       const s = fe();
-      if (Array.isArray(C.value) && Array.isArray(s)) {
-        const oe = _(T, G, 0) || _(T, G, 1), M = dt(lt(U()), T, H.value(G));
-        return da(C.value, F.value, M) && !oe;
+      if (Array.isArray(_.value) && Array.isArray(s)) {
+        const oe = O(T, Q, 0) || O(T, Q, 1), M = dt(lt(j()), T, H.value(Q));
+        return da(_.value, F.value, M) && !oe;
       }
       return !1;
     }
     return !1;
-  }, k = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (T) => Yt(y.value, (G) => {
+  }, w = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (T) => Yt(y.value, (Q) => {
     var d;
-    const s = ce(T, G.value), oe = Gt(
-      G.value,
+    const s = ce(T, Q.value), oe = Gt(
+      Q.value,
       Tn(H.value(T), i.value.minDate),
       Sn(H.value(T), i.value.maxDate)
-    ) || Sl(i.value.disabledDates, H.value(T)).includes(G.value) || ((d = m.value.months) == null ? void 0 : d.includes(G.value)), M = A(G.value, T), me = On(h.value, G.value, H.value(T));
+    ) || Sl(i.value.disabledDates, H.value(T)).includes(Q.value) || ((d = m.value.months) == null ? void 0 : d.includes(Q.value)), M = A(Q.value, T), me = On(b.value, Q.value, H.value(T));
     return { active: s, disabled: oe, isBetween: M, highlighted: me };
-  })), o = (T, G) => dt(lt(U()), T, H.value(G)), z = (T, G) => {
-    const s = C.value ? C.value : lt(/* @__PURE__ */ new Date());
-    C.value = dt(s, T, H.value(G)), t("auto-apply"), t("update-flow-step");
-  }, D = (T, G) => {
-    const s = o(T, G);
-    v.value.fixedEnd || v.value.fixedStart ? C.value = En(s, C, t, v) : C.value ? S(s, C.value) && (C.value = Xa(C, o(T, G), t)) : C.value = [o(T, G)], (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
-      va(C.value, t, e.autoApply, e.modelAuto);
+  })), o = (T, Q) => dt(lt(j()), T, H.value(Q)), z = (T, Q) => {
+    const s = _.value ? _.value : lt(/* @__PURE__ */ new Date());
+    _.value = dt(s, T, H.value(Q)), t("auto-apply"), t("update-flow-step");
+  }, D = (T, Q) => {
+    const s = o(T, Q);
+    v.value.fixedEnd || v.value.fixedStart ? _.value = En(s, _, t, v) : _.value ? P(s, _.value) && (_.value = Xa(_, o(T, Q), t)) : _.value = [o(T, Q)], (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
+      va(_.value, t, e.autoApply, e.modelAuto);
     });
-  }, ee = (T, G) => {
-    qa(o(T, G), C, E.value.limit), t("auto-apply", !0);
-  }, de = (T, G) => (O.value[G].month = T, I(G, O.value[G].year, T), E.value.enabled ? ee(T, G) : v.value.enabled ? D(T, G) : z(T, G)), u = (T, G) => {
-    X(T, G), I(G, T, null);
-  }, I = (T, G, s) => {
+  }, ee = (T, Q) => {
+    qa(o(T, Q), _, E.value.limit), t("auto-apply", !0);
+  }, de = (T, Q) => (S.value[Q].month = T, I(Q, S.value[Q].year, T), E.value.enabled ? ee(T, Q) : v.value.enabled ? D(T, Q) : z(T, Q)), u = (T, Q) => {
+    J(T, Q), I(Q, T, null);
+  }, I = (T, Q, s) => {
     let oe = s;
     if (!oe && oe !== 0) {
       const M = fe();
       oe = Array.isArray(M) ? M[T].month : M.month;
     }
-    t("update-month-year", { instance: T, year: G, month: oe });
+    t("update-month-year", { instance: T, year: Q, month: oe });
   };
   return {
-    groupedMonths: k,
-    groupedYears: J,
+    groupedMonths: w,
+    groupedYears: Z,
     year: H,
     isDisabled: B,
     defaultedMultiCalendars: l,
@@ -155554,22 +155793,22 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     defaultedTransitions: n,
     defaultedConfig: c,
     showYearPicker: le,
-    modelValue: C,
-    presetDate: (T, G) => {
+    modelValue: _,
+    presetDate: (T, Q) => {
       Nn({
         value: T,
-        modelValue: C,
+        modelValue: _,
         range: v.value.enabled,
-        timezone: G ? void 0 : L.value.timezone
+        timezone: Q ? void 0 : L.value.timezone
       }), t("auto-apply");
     },
-    setHoverDate: (T, G) => {
-      F.value = o(T, G);
+    setHoverDate: (T, Q) => {
+      F.value = o(T, Q);
     },
     selectMonth: de,
     selectYear: u,
-    toggleYearPicker: Q,
-    handleYearSelect: P,
+    toggleYearPicker: q,
+    handleYearSelect: R,
     handleYear: re,
     getModelMonthYear: fe
   };
@@ -155595,26 +155834,26 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     "overlay-toggle"
   ],
   setup(e, { expose: t, emit: l }) {
-    const a = l, n = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), c = Je(n, "yearMode"), v = e;
+    const a = l, n = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), c = Ze(n, "yearMode"), v = e;
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
       v.shadow || a("mount", null);
     });
     const {
-      groupedMonths: h,
+      groupedMonths: b,
       groupedYears: i,
       year: L,
       isDisabled: m,
       defaultedMultiCalendars: E,
-      defaultedConfig: b,
-      showYearPicker: C,
+      defaultedConfig: k,
+      showYearPicker: _,
       modelValue: H,
       presetDate: N,
-      setHoverDate: O,
+      setHoverDate: S,
       selectMonth: y,
       selectYear: F,
-      toggleYearPicker: S,
-      handleYearSelect: X,
-      handleYear: J,
+      toggleYearPicker: P,
+      handleYearSelect: J,
+      handleYear: Z,
       getModelMonthYear: le
     } = ar(v, a);
     return t({ getSidebarProps: () => ({
@@ -155623,65 +155862,65 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       getModelMonthYear: le,
       selectMonth: y,
       selectYear: F,
-      handleYear: J
-    }), presetDate: N, toggleYearPicker: (P) => S(0, P) }), (P, re) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(fa, {
+      handleYear: Z
+    }), presetDate: N, toggleYearPicker: (R) => P(0, R) }), (R, re) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(fa, {
       "multi-calendars": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E).count,
-      collapse: P.collapse,
+      collapse: R.collapse,
       stretch: ""
     }, {
       default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ instance: B }) => [
-        P.$slots["top-extra"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(P.$slots, "top-extra", {
+        R.$slots["top-extra"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(R.$slots, "top-extra", {
           key: 0,
-          value: P.internalModelValue
+          value: R.internalModelValue
         }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-        P.$slots["month-year"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(P.$slots, "month-year", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({ key: 1 }, {
+        R.$slots["month-year"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(R.$slots, "month-year", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({ key: 1 }, {
           year: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(L),
-          months: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h)(B),
+          months: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)(B),
           years: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)(B),
           selectMonth: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y),
           selectYear: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(F),
           instance: B
         }))) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(qt, {
           key: 2,
-          items: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h)(B),
-          "arrow-navigation": P.arrowNavigation,
-          "is-last": P.autoApply && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).keepActionRow,
-          "esc-close": P.escClose,
-          height: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).modeHeight,
-          config: P.config,
-          "no-overlay-focus": !!(P.noOverlayFocus || P.textInput),
+          items: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)(B),
+          "arrow-navigation": R.arrowNavigation,
+          "is-last": R.autoApply && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k).keepActionRow,
+          "esc-close": R.escClose,
+          height: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k).modeHeight,
+          config: R.config,
+          "no-overlay-focus": !!(R.noOverlayFocus || R.textInput),
           "use-relative": "",
           type: "month",
-          onSelected: (j) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(j, B),
-          onHoverValue: (j) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(O)(j, B)
+          onSelected: (K) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(K, B),
+          onHoverValue: (K) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(K, B)
         }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({
           header: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(In, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)(P.$props, {
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(In, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)(R.$props, {
               items: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)(B),
               instance: B,
-              "show-year-picker": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(C)[B],
+              "show-year-picker": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(_)[B],
               year: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(L)(B),
-              "is-disabled": (j) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m)(B, j),
-              onHandleYear: (j) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(J)(B, j),
-              onYearSelect: (j) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(X)(j, B),
-              onToggleYearPicker: (j) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(B, j == null ? void 0 : j.flow, j == null ? void 0 : j.show)
+              "is-disabled": (K) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m)(B, K),
+              onHandleYear: (K) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Z)(B, K),
+              onYearSelect: (K) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(J)(K, B),
+              onToggleYearPicker: (K) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(P)(B, K == null ? void 0 : K.flow, K == null ? void 0 : K.show)
             }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
-              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(c), (j, fe) => ({
-                name: j,
+              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(c), (K, fe) => ({
+                name: K,
                 fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((ce) => [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(P.$slots, j, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(ce)))
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(R.$slots, K, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(ce)))
                 ])
               }))
             ]), 1040, ["items", "instance", "show-year-picker", "year", "is-disabled", "onHandleYear", "onYearSelect", "onToggleYearPicker"])
           ]),
           _: 2
         }, [
-          P.$slots["month-overlay-value"] ? {
+          R.$slots["month-overlay-value"] ? {
             name: "item",
-            fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ item: j }) => [
-              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(P.$slots, "month-overlay-value", {
-                text: j.text,
-                value: j.value
+            fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ item: K }) => [
+              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(R.$slots, "month-overlay-value", {
+                text: K.text,
+                value: K.value
               })
             ]),
             key: "0"
@@ -155693,21 +155932,21 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   }
 }), lr = (e, t) => {
   const l = () => {
-    e.isTextInputDate && (m.value = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(e.startDate)));
-  }, { modelValue: a } = Jt(e, t, l), n = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), { defaultedHighlight: c, defaultedMultiDates: v, defaultedFilters: h, defaultedRange: i, propDates: L } = Ce(e), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
+    e.isTextInputDate && (m.value = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(e.startDate)));
+  }, { modelValue: a } = Jt(e, t, l), n = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), { defaultedHighlight: c, defaultedMultiDates: v, defaultedFilters: b, defaultedRange: i, propDates: L } = Ce(e), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
   (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
-    e.startDate && (a.value && e.focusStartDate || !a.value) && (m.value = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(e.startDate)));
+    e.startDate && (a.value && e.focusStartDate || !a.value) && (m.value = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(e.startDate)));
   });
-  const E = (y) => Array.isArray(a.value) ? a.value.some((F) => (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(F) === y) : a.value ? (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(a.value) === y : !1, b = (y) => i.value.enabled && Array.isArray(a.value) ? da(a.value, n.value, H(y)) : !1, C = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Yt(ja(e.yearRange, e.locale, e.reverseYears), (y) => {
-    const F = E(y.value), S = Gt(
+  const E = (y) => Array.isArray(a.value) ? a.value.some((F) => (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(F) === y) : a.value ? (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(a.value) === y : !1, k = (y) => i.value.enabled && Array.isArray(a.value) ? da(a.value, n.value, H(y)) : !1, _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Yt(ja(e.yearRange, e.locale, e.reverseYears), (y) => {
+    const F = E(y.value), P = Gt(
       y.value,
       It(L.value.minDate),
       It(L.value.maxDate)
-    ) || h.value.years.includes(y.value), X = b(y.value) && !F, J = Qa(c.value, y.value);
-    return { active: F, disabled: S, isBetween: X, highlighted: J };
+    ) || b.value.years.includes(y.value), J = k(y.value) && !F, Z = Qa(c.value, y.value);
+    return { active: F, disabled: P, isBetween: J, highlighted: Z };
   })), H = (y) => (0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(lt((0,date_fns__WEBPACK_IMPORTED_MODULE_30__.startOfYear)(/* @__PURE__ */ new Date())), y);
   return {
-    groupedYears: C,
+    groupedYears: _,
     modelValue: a,
     focusYear: m,
     setHoverValue: (y) => {
@@ -155716,7 +155955,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     selectYear: (y) => {
       var F;
       if (t("update-month-year", { instance: 0, year: y }), v.value.enabled)
-        return a.value ? Array.isArray(a.value) && (((F = a.value) == null ? void 0 : F.map((X) => (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(X))).includes(y) ? a.value = a.value.filter((X) => (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(X) !== y) : a.value.push((0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(Ke(U()), y))) : a.value = [(0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(Ke((0,date_fns__WEBPACK_IMPORTED_MODULE_30__.startOfYear)(U())), y)], t("auto-apply", !0);
+        return a.value ? Array.isArray(a.value) && (((F = a.value) == null ? void 0 : F.map((J) => (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(J))).includes(y) ? a.value = a.value.filter((J) => (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(J) !== y) : a.value.push((0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(Ke(j()), y))) : a.value = [(0,date_fns__WEBPACK_IMPORTED_MODULE_24__.setYear)(Ke((0,date_fns__WEBPACK_IMPORTED_MODULE_30__.startOfYear)(j())), y)], t("auto-apply", !0);
       i.value.enabled ? (a.value = Xa(a, H(y), t), (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
         va(a.value, t, e.autoApply, e.modelAuto);
       })) : (a.value = H(y), t("auto-apply"));
@@ -155739,35 +155978,35 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     "update-month-year"
   ],
   setup(e, { expose: t, emit: l }) {
-    const a = l, n = e, { groupedYears: c, modelValue: v, focusYear: h, selectYear: i, setHoverValue: L } = lr(n, a), { defaultedConfig: m } = Ce(n);
+    const a = l, n = e, { groupedYears: c, modelValue: v, focusYear: b, selectYear: i, setHoverValue: L } = lr(n, a), { defaultedConfig: m } = Ce(n);
     return t({ getSidebarProps: () => ({
       modelValue: v,
       selectYear: i
-    }) }), (b, C) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", null, [
-      b.$slots["top-extra"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(b.$slots, "top-extra", {
+    }) }), (k, _) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", null, [
+      k.$slots["top-extra"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(k.$slots, "top-extra", {
         key: 0,
-        value: b.internalModelValue
+        value: k.internalModelValue
       }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-      b.$slots["month-year"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(b.$slots, "month-year", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({ key: 1 }, {
+      k.$slots["month-year"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(k.$slots, "month-year", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({ key: 1 }, {
         years: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(c),
         selectYear: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)
       }))) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(qt, {
         key: 2,
         items: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(c),
-        "is-last": b.autoApply && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).keepActionRow,
+        "is-last": k.autoApply && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).keepActionRow,
         height: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).modeHeight,
-        config: b.config,
-        "no-overlay-focus": !!(b.noOverlayFocus || b.textInput),
-        "focus-value": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h),
+        config: k.config,
+        "no-overlay-focus": !!(k.noOverlayFocus || k.textInput),
+        "focus-value": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b),
         type: "year",
         "use-relative": "",
         onSelected: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i),
         onHoverValue: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(L)
       }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
-        b.$slots["year-overlay-value"] ? {
+        k.$slots["year-overlay-value"] ? {
           name: "item",
           fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ item: H }) => [
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(b.$slots, "year-overlay-value", {
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(k.$slots, "year-overlay-value", {
               text: H.text,
               value: H.value
             })
@@ -155808,28 +156047,28 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     "am-pm-change"
   ],
   setup(e, { expose: t, emit: l }) {
-    const a = l, n = e, { setTimePickerElements: c, setTimePickerBackRef: v } = bt(), { defaultedAriaLabels: h, defaultedTransitions: i, defaultedFilters: L, defaultedConfig: m, defaultedRange: E } = Ce(n), { transitionName: b, showTransition: C } = Xt(i), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)({
+    const a = l, n = e, { setTimePickerElements: c, setTimePickerBackRef: v } = bt(), { defaultedAriaLabels: b, defaultedTransitions: i, defaultedFilters: L, defaultedConfig: m, defaultedRange: E } = Ce(n), { transitionName: k, showTransition: _ } = Xt(i), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)({
       hours: !1,
       minutes: !1,
       seconds: !1
-    }), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)("AM"), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
+    }), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)("AM"), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
       a("mounted");
     });
-    const S = (d) => (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(/* @__PURE__ */ new Date(), {
+    const P = (d) => (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(/* @__PURE__ */ new Date(), {
       hours: d.hours,
       minutes: d.minutes,
       seconds: n.enableSeconds ? d.seconds : 0,
       milliseconds: 0
-    }), X = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-      () => (d) => k(d, n[d]) || le(d, n[d])
-    ), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({ hours: n.hours, minutes: n.minutes, seconds: n.seconds })), le = (d, Y) => E.value.enabled && !E.value.disableTimeRangeValidation ? !n.validateTime(d, Y) : !1, Q = (d, Y) => {
+    }), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+      () => (d) => w(d, n[d]) || le(d, n[d])
+    ), Z = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({ hours: n.hours, minutes: n.minutes, seconds: n.seconds })), le = (d, Y) => E.value.enabled && !E.value.disableTimeRangeValidation ? !n.validateTime(d, Y) : !1, q = (d, Y) => {
       if (E.value.enabled && !E.value.disableTimeRangeValidation) {
-        const V = Y ? +n[`${d}Increment`] : -+n[`${d}Increment`], R = n[d] + V;
-        return !n.validateTime(d, R);
+        const W = Y ? +n[`${d}Increment`] : -+n[`${d}Increment`], C = n[d] + W;
+        return !n.validateTime(d, C);
       }
       return !1;
-    }, P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (d) => !de(+n[d] + +n[`${d}Increment`], d) || Q(d, !0)), re = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (d) => !de(+n[d] - +n[`${d}Increment`], d) || Q(d, !1)), B = (d, Y) => (0,date_fns__WEBPACK_IMPORTED_MODULE_32__.add)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), d), Y), j = (d, Y) => (0,date_fns__WEBPACK_IMPORTED_MODULE_33__.sub)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), d), Y), fe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+    }, R = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (d) => !de(+n[d] + +n[`${d}Increment`], d) || q(d, !0)), re = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (d) => !de(+n[d] - +n[`${d}Increment`], d) || q(d, !1)), B = (d, Y) => (0,date_fns__WEBPACK_IMPORTED_MODULE_32__.add)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), d), Y), K = (d, Y) => (0,date_fns__WEBPACK_IMPORTED_MODULE_33__.sub)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), d), Y), fe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
       () => ({
         dp__time_col: !0,
         dp__time_col_block: !n.timePickerInline,
@@ -155846,68 +156085,67 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       }), n.enableSeconds && d.push({ type: "", separator: !0 }, {
         type: "seconds"
       }), d;
-    }), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ce.value.filter((d) => !d.separator)), A = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (d) => {
+    }), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ce.value.filter((d) => !d.separator)), A = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (d) => {
       if (d === "hours") {
-        const Y = G(+n.hours);
+        const Y = Q(+n.hours);
         return { text: Y < 10 ? `0${Y}` : `${Y}`, value: Y };
       }
       return { text: n[d] < 10 ? `0${n[d]}` : `${n[d]}`, value: n[d] };
-    }), k = (d, Y) => {
-      var R;
-      if (!n.disabledTimesConfig)
-        return !1;
-      const V = n.disabledTimesConfig(n.order, d === "hours" ? Y : void 0);
-      return V[d] ? !!((R = V[d]) != null && R.includes(Y)) : !0;
+    }), w = (d, Y) => {
+      var C;
+      if (!n.disabledTimesConfig) return !1;
+      const W = n.disabledTimesConfig(n.order, d === "hours" ? Y : void 0);
+      return W[d] ? !!((C = W[d]) != null && C.includes(Y)) : !0;
     }, o = (d, Y) => Y !== "hours" || N.value === "AM" ? d : d + 12, z = (d) => {
-      const Y = n.is24 ? 24 : 12, V = d === "hours" ? Y : 60, R = +n[`${d}GridIncrement`], te = d === "hours" && !n.is24 ? R : 0, ue = [];
-      for (let w = te; w < V; w += R)
-        ue.push({ value: n.is24 ? w : o(w, d), text: w < 10 ? `0${w}` : `${w}` });
-      return d === "hours" && !n.is24 && ue.unshift({ value: N.value === "PM" ? 12 : 0, text: "12" }), Yt(ue, (w) => ({ active: !1, disabled: L.value.times[d].includes(w.value) || !de(w.value, d) || k(d, w.value) || le(d, w.value) }));
+      const Y = n.is24 ? 24 : 12, W = d === "hours" ? Y : 60, C = +n[`${d}GridIncrement`], te = d === "hours" && !n.is24 ? C : 0, ue = [];
+      for (let p = te; p < W; p += C)
+        ue.push({ value: n.is24 ? p : o(p, d), text: p < 10 ? `0${p}` : `${p}` });
+      return d === "hours" && !n.is24 && ue.unshift({ value: N.value === "PM" ? 12 : 0, text: "12" }), Yt(ue, (p) => ({ active: !1, disabled: L.value.times[d].includes(p.value) || !de(p.value, d) || w(d, p.value) || le(d, p.value) }));
     }, D = (d) => d >= 0 ? d : 59, ee = (d) => d >= 0 ? d : 23, de = (d, Y) => {
-      const V = n.minTime ? S(Aa(n.minTime)) : null, R = n.maxTime ? S(Aa(n.maxTime)) : null, te = S(
+      const W = n.minTime ? P(Aa(n.minTime)) : null, C = n.maxTime ? P(Aa(n.maxTime)) : null, te = P(
         Aa(
-          J.value,
+          Z.value,
           Y,
           Y === "minutes" || Y === "seconds" ? D(d) : ee(d)
         )
       );
-      return V && R ? ((0,date_fns__WEBPACK_IMPORTED_MODULE_11__.isBefore)(te, R) || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(te, R)) && ((0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(te, V) || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(te, V)) : V ? (0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(te, V) || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(te, V) : R ? (0,date_fns__WEBPACK_IMPORTED_MODULE_11__.isBefore)(te, R) || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(te, R) : !0;
+      return W && C ? ((0,date_fns__WEBPACK_IMPORTED_MODULE_11__.isBefore)(te, C) || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(te, C)) && ((0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(te, W) || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(te, W)) : W ? (0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(te, W) || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(te, W) : C ? (0,date_fns__WEBPACK_IMPORTED_MODULE_11__.isBefore)(te, C) || (0,date_fns__WEBPACK_IMPORTED_MODULE_12__.isEqual)(te, C) : !0;
     }, u = (d) => n[`no${d[0].toUpperCase() + d.slice(1)}Overlay`], I = (d) => {
       u(d) || (H[d] = !H[d], H[d] ? a("overlay-opened", d) : a("overlay-closed", d));
     }, se = (d) => d === "hours" ? date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours : d === "minutes" ? date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes : date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds, f = () => {
       F.value && clearTimeout(F.value);
-    }, T = (d, Y = !0, V) => {
-      const R = Y ? B : j, te = Y ? +n[`${d}Increment`] : -+n[`${d}Increment`];
+    }, T = (d, Y = !0, W) => {
+      const C = Y ? B : K, te = Y ? +n[`${d}Increment`] : -+n[`${d}Increment`];
       de(+n[d] + te, d) && a(
         `update:${d}`,
-        se(d)(R({ [d]: +n[d] }, { [d]: +n[`${d}Increment`] }))
-      ), !(V != null && V.keyboard) && m.value.timeArrowHoldThreshold && (F.value = setTimeout(() => {
+        se(d)(C({ [d]: +n[d] }, { [d]: +n[`${d}Increment`] }))
+      ), !(W != null && W.keyboard) && m.value.timeArrowHoldThreshold && (F.value = setTimeout(() => {
         T(d, Y);
       }, m.value.timeArrowHoldThreshold));
-    }, G = (d) => n.is24 ? d : (d >= 12 ? N.value = "PM" : N.value = "AM", ml(d)), s = () => {
+    }, Q = (d) => n.is24 ? d : (d >= 12 ? N.value = "PM" : N.value = "AM", ml(d)), s = () => {
       N.value === "PM" ? (N.value = "AM", a("update:hours", n.hours - 12)) : (N.value = "PM", a("update:hours", n.hours + 12)), a("am-pm-change", N.value);
     }, oe = (d) => {
       H[d] = !0;
-    }, M = (d, Y, V) => {
+    }, M = (d, Y, W) => {
       if (d && n.arrowNavigation) {
-        Array.isArray(y.value[Y]) ? y.value[Y][V] = d : y.value[Y] = [d];
-        const R = y.value.reduce(
-          (te, ue) => ue.map((w, x) => [...te[x] || [], ue[x]]),
+        Array.isArray(y.value[Y]) ? y.value[Y][W] = d : y.value[Y] = [d];
+        const C = y.value.reduce(
+          (te, ue) => ue.map((p, V) => [...te[V] || [], ue[V]]),
           []
         );
-        v(n.closeTimePickerBtn), O.value && (R[1] = R[1].concat(O.value)), c(R, n.order);
+        v(n.closeTimePickerBtn), S.value && (C[1] = C[1].concat(S.value)), c(C, n.order);
       }
     }, me = (d, Y) => (I(d), a(`update:${d}`, Y));
     return t({ openChildCmp: oe }), (d, Y) => {
-      var V;
+      var W;
       return d.disabled ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", or, [
-        ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(ce.value, (R, te) => {
-          var ue, w, x;
+        ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(ce.value, (C, te) => {
+          var ue, p, V;
           return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
             key: te,
             class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(fe.value)
           }, [
-            R.separator ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 0 }, [
+            C.separator ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 0 }, [
               (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" : ")
             ], 64)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
               (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
@@ -155919,14 +156157,14 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                   dp__inc_dec_button: !d.timePickerInline,
                   dp__inc_dec_button_inline: d.timePickerInline,
                   dp__tp_inline_btn_top: d.timePickerInline,
-                  dp__inc_dec_button_disabled: P.value(R.type)
+                  dp__inc_dec_button_disabled: R.value(C.type)
                 }),
-                "data-test": `${R.type}-time-inc-btn-${n.order}`,
-                "aria-label": (ue = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h)) == null ? void 0 : ue.incrementValue(R.type),
+                "data-test": `${C.type}-time-inc-btn-${n.order}`,
+                "aria-label": (ue = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)) == null ? void 0 : ue.incrementValue(C.type),
                 tabindex: "0",
-                onKeydown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(pe, () => T(R.type, !0, { keyboard: !0 }), !0),
-                onClick: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).timeArrowHoldThreshold ? void 0 : T(R.type, !0),
-                onMousedown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).timeArrowHoldThreshold ? T(R.type, !0) : void 0,
+                onKeydown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(pe, () => T(C.type, !0, { keyboard: !0 }), !0),
+                onClick: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).timeArrowHoldThreshold ? void 0 : T(C.type, !0),
+                onMousedown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).timeArrowHoldThreshold ? T(C.type, !0) : void 0,
                 onMouseup: f
               }, [
                 n.timePickerInline ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
@@ -155936,34 +156174,34 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                   ], 64))
                 ], 64)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 0 }, [
                   d.$slots["arrow-up"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(d.$slots, "arrow-up", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-                  d.$slots["arrow-up"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Wa), { key: 1 }))
+                  d.$slots["arrow-up"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Va), { key: 1 }))
                 ], 64))
               ], 42, sr),
               (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
                 ref_for: !0,
                 ref: (pe) => M(pe, te, 1),
                 type: "button",
-                "aria-label": (w = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h)) == null ? void 0 : w.openTpOverlay(R.type),
+                "aria-label": (p = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)) == null ? void 0 : p.openTpOverlay(C.type),
                 class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
                   dp__time_display: !0,
                   dp__time_display_block: !d.timePickerInline,
                   dp__time_display_inline: d.timePickerInline,
-                  "dp--time-invalid": X.value(R.type),
-                  "dp--time-overlay-btn": !X.value(R.type)
+                  "dp--time-invalid": J.value(C.type),
+                  "dp--time-overlay-btn": !J.value(C.type)
                 }),
-                disabled: u(R.type),
+                disabled: u(C.type),
                 tabindex: "0",
-                "data-test": `${R.type}-toggle-overlay-btn-${n.order}`,
-                onKeydown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(pe, () => I(R.type), !0),
-                onClick: (pe) => I(R.type)
+                "data-test": `${C.type}-toggle-overlay-btn-${n.order}`,
+                onKeydown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(pe, () => I(C.type), !0),
+                onClick: (pe) => I(C.type)
               }, [
-                d.$slots[R.type] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(d.$slots, R.type, {
+                d.$slots[C.type] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(d.$slots, C.type, {
                   key: 0,
-                  text: A.value(R.type).text,
-                  value: A.value(R.type).value
+                  text: A.value(C.type).text,
+                  value: A.value(C.type).value
                 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-                d.$slots[R.type] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(A.value(R.type).text), 1)
+                d.$slots[C.type] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(A.value(C.type).text), 1)
                 ], 64))
               ], 42, dr),
               (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
@@ -155975,14 +156213,14 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                   dp__inc_dec_button: !d.timePickerInline,
                   dp__inc_dec_button_inline: d.timePickerInline,
                   dp__tp_inline_btn_bottom: d.timePickerInline,
-                  dp__inc_dec_button_disabled: re.value(R.type)
+                  dp__inc_dec_button_disabled: re.value(C.type)
                 }),
-                "data-test": `${R.type}-time-dec-btn-${n.order}`,
-                "aria-label": (x = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h)) == null ? void 0 : x.decrementValue(R.type),
+                "data-test": `${C.type}-time-dec-btn-${n.order}`,
+                "aria-label": (V = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)) == null ? void 0 : V.decrementValue(C.type),
                 tabindex: "0",
-                onKeydown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(pe, () => T(R.type, !1, { keyboard: !0 }), !0),
-                onClick: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).timeArrowHoldThreshold ? void 0 : T(R.type, !1),
-                onMousedown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).timeArrowHoldThreshold ? T(R.type, !1) : void 0,
+                onKeydown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(pe, () => T(C.type, !1, { keyboard: !0 }), !0),
+                onClick: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).timeArrowHoldThreshold ? void 0 : T(C.type, !1),
+                onMousedown: (pe) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).timeArrowHoldThreshold ? T(C.type, !1) : void 0,
                 onMouseup: f
               }, [
                 n.timePickerInline ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
@@ -155992,7 +156230,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                   ], 64))
                 ], 64)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 0 }, [
                   d.$slots["arrow-down"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(d.$slots, "arrow-down", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-                  d.$slots["arrow-down"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Va), { key: 1 }))
+                  d.$slots["arrow-down"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Ua), { key: 1 }))
                 ], 64))
               ], 42, cr)
             ], 64))
@@ -156007,34 +156245,34 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
           d.$slots["am-pm-button"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
             key: 1,
             ref_key: "amPmButton",
-            ref: O,
+            ref: S,
             type: "button",
             class: "dp__pm_am_button",
             role: "button",
-            "aria-label": (V = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h)) == null ? void 0 : V.amPmButton,
+            "aria-label": (W = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)) == null ? void 0 : W.amPmButton,
             tabindex: "0",
             onClick: s,
-            onKeydown: Y[0] || (Y[0] = (R) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(R, () => s(), !0))
+            onKeydown: Y[0] || (Y[0] = (C) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(C, () => s(), !0))
           }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(N.value), 41, gr))
         ])),
-        ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_.value, (R, te) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Transition, {
+        ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(O.value, (C, te) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Transition, {
           key: te,
-          name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)(H[R.type]),
-          css: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(C)
+          name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k)(H[C.type]),
+          css: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(_)
         }, {
           default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
-            H[R.type] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(qt, {
+            H[C.type] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(qt, {
               key: 0,
-              items: z(R.type),
+              items: z(C.type),
               "is-last": d.autoApply && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m).keepActionRow,
               "esc-close": d.escClose,
-              type: R.type,
+              type: C.type,
               "text-input": d.textInput,
               config: d.config,
               "arrow-navigation": d.arrowNavigation,
               "aria-labels": d.ariaLabels,
-              onSelected: (ue) => me(R.type, ue),
-              onToggle: (ue) => I(R.type),
+              onSelected: (ue) => me(C.type, ue),
+              onToggle: (ue) => I(C.type),
               onResetFlow: Y[1] || (Y[1] = (ue) => d.$emit("reset-flow"))
             }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({
               "button-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
@@ -156043,21 +156281,21 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
               ]),
               _: 2
             }, [
-              d.$slots[`${R.type}-overlay-value`] ? {
+              d.$slots[`${C.type}-overlay-value`] ? {
                 name: "item",
                 fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ item: ue }) => [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(d.$slots, `${R.type}-overlay-value`, {
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(d.$slots, `${C.type}-overlay-value`, {
                     text: ue.text,
                     value: ue.value
                   })
                 ]),
                 key: "0"
               } : void 0,
-              d.$slots[`${R.type}-overlay-header`] ? {
+              d.$slots[`${C.type}-overlay-header`] ? {
                 name: "header",
                 fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(d.$slots, `${R.type}-overlay-header`, {
-                    toggle: () => I(R.type)
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(d.$slots, `${C.type}-overlay-header`, {
+                    toggle: () => I(C.type)
                   })
                 ]),
                 key: "1"
@@ -156096,58 +156334,58 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     "am-pm-change"
   ],
   setup(e, { expose: t, emit: l }) {
-    const a = l, n = e, { buildMatrix: c, setTimePicker: v } = bt(), h = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), { defaultedTransitions: i, defaultedAriaLabels: L, defaultedTextInput: m, defaultedConfig: E, defaultedRange: b } = Ce(n), { transitionName: C, showTransition: H } = Xt(i), { hideNavigationButtons: N } = ma(), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
+    const a = l, n = e, { buildMatrix: c, setTimePicker: v } = bt(), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), { defaultedTransitions: i, defaultedAriaLabels: L, defaultedTextInput: m, defaultedConfig: E, defaultedRange: k } = Ce(n), { transitionName: _, showTransition: H } = Xt(i), { hideNavigationButtons: N } = ma(), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
-      a("mount"), !n.timePicker && n.arrowNavigation ? c([Ie(O.value)], "time") : v(!0, n.timePicker);
+      a("mount"), !n.timePicker && n.arrowNavigation ? c([Ie(S.value)], "time") : v(!0, n.timePicker);
     });
-    const X = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => b.value.enabled && n.modelAuto ? Mn(n.internalModelValue) : !0), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), le = (o) => ({
+    const J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => k.value.enabled && n.modelAuto ? Mn(n.internalModelValue) : !0), Z = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), le = (o) => ({
       hours: Array.isArray(n.hours) ? n.hours[o] : n.hours,
       minutes: Array.isArray(n.minutes) ? n.minutes[o] : n.minutes,
       seconds: Array.isArray(n.seconds) ? n.seconds[o] : n.seconds
-    }), Q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
+    }), q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
       const o = [];
-      if (b.value.enabled)
+      if (k.value.enabled)
         for (let z = 0; z < 2; z++)
           o.push(le(z));
       else
         o.push(le(0));
       return o;
-    }), P = (o, z = !1, D = "") => {
-      z || a("reset-flow"), J.value = o, a(o ? "overlay-opened" : "overlay-closed", He.time), n.arrowNavigation && v(o), (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)(() => {
+    }), R = (o, z = !1, D = "") => {
+      z || a("reset-flow"), Z.value = o, a(o ? "overlay-opened" : "overlay-closed", He.time), n.arrowNavigation && v(o), (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)(() => {
         D !== "" && F.value[0] && F.value[0].openChildCmp(D);
       });
     }, re = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({
       dp__btn: !0,
       dp__button: !0,
       dp__button_bottom: n.autoApply && !E.value.keepActionRow
-    })), B = Je(h, "timePicker"), j = (o, z, D) => b.value.enabled ? z === 0 ? [o, Q.value[1][D]] : [Q.value[0][D], o] : o, fe = (o) => {
+    })), B = Ze(b, "timePicker"), K = (o, z, D) => k.value.enabled ? z === 0 ? [o, q.value[1][D]] : [q.value[0][D], o] : o, fe = (o) => {
       a("update:hours", o);
     }, ce = (o) => {
       a("update:minutes", o);
-    }, _ = (o) => {
+    }, O = (o) => {
       a("update:seconds", o);
     }, A = () => {
-      if (S.value && !m.value.enabled && !n.noOverlayFocus) {
-        const o = $n(S.value);
+      if (P.value && !m.value.enabled && !n.noOverlayFocus) {
+        const o = $n(P.value);
         o && o.focus({ preventScroll: !0 });
       }
-    }, k = (o) => {
+    }, w = (o) => {
       a("overlay-closed", o);
     };
-    return t({ toggleTimePicker: P }), (o, z) => {
+    return t({ toggleTimePicker: R }), (o, z) => {
       var D;
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", pr, [
         !o.timePicker && !o.timePickerInline ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
           key: 0,
           ref_key: "openTimePickerBtn",
-          ref: O,
+          ref: S,
           type: "button",
           class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(re.value),
           "aria-label": (D = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(L)) == null ? void 0 : D.openTimePicker,
           tabindex: o.noOverlayFocus ? void 0 : 0,
           "data-test": "open-time-picker-btn",
-          onKeydown: z[0] || (z[0] = (ee) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(ee, () => P(!0))),
-          onClick: z[1] || (z[1] = (ee) => P(!0))
+          onKeydown: z[0] || (z[0] = (ee) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(ee, () => R(!0))),
+          onClick: z[1] || (z[1] = (ee) => R(!0))
         }, [
           o.$slots["clock-icon"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(o.$slots, "clock-icon", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
           o.$slots["clock-icon"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Ha), { key: 1 }))
@@ -156155,16 +156393,16 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
           [vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(N)(o.hideNavigation, "time")]
         ]) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
         (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(vue__WEBPACK_IMPORTED_MODULE_0__.Transition, {
-          name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(C)(J.value),
+          name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(_)(Z.value),
           css: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(H) && !o.timePickerInline
         }, {
           default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => {
             var ee;
             return [
-              J.value || o.timePicker || o.timePickerInline ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+              Z.value || o.timePicker || o.timePickerInline ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
                 key: 0,
                 ref_key: "overlayRef",
-                ref: S,
+                ref: P,
                 class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
                   dp__overlay: !o.timePickerInline,
                   "dp--overlay-absolute": !n.timePicker && !o.timePickerInline,
@@ -156186,13 +156424,13 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                     seconds: e.seconds,
                     setHours: fe,
                     setMinutes: ce,
-                    setSeconds: _
+                    setSeconds: O
                   }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
                   o.$slots["time-picker-overlay"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
                     key: 1,
                     class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(o.timePickerInline ? "dp__flex" : "dp__overlay_row dp__flex_row")
                   }, [
-                    ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(Q.value, (de, u) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(yr, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
+                    ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(q.value, (de, u) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(yr, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
                       key: u,
                       ref_for: !0
                     }, {
@@ -156208,12 +156446,12 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                       ref_for: !0,
                       ref_key: "timeInputRefs",
                       ref: F,
-                      "validate-time": (I, se) => e.validateTime(I, j(se, u, I)),
-                      "onUpdate:hours": (I) => fe(j(I, u, "hours")),
-                      "onUpdate:minutes": (I) => ce(j(I, u, "minutes")),
-                      "onUpdate:seconds": (I) => _(j(I, u, "seconds")),
+                      "validate-time": (I, se) => e.validateTime(I, K(se, u, I)),
+                      "onUpdate:hours": (I) => fe(K(I, u, "hours")),
+                      "onUpdate:minutes": (I) => ce(K(I, u, "minutes")),
+                      "onUpdate:seconds": (I) => O(K(I, u, "seconds")),
                       onMounted: A,
-                      onOverlayClosed: k,
+                      onOverlayClosed: w,
                       onOverlayOpened: z[2] || (z[2] = (I) => o.$emit("overlay-opened", I)),
                       onAmPmChange: z[3] || (z[3] = (I) => o.$emit("am-pm-change", I))
                     }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
@@ -156224,7 +156462,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                         ])
                       }))
                     ]), 1040, ["validate-time", "onUpdate:hours", "onUpdate:minutes", "onUpdate:seconds"])), [
-                      [vue__WEBPACK_IMPORTED_MODULE_0__.vShow, u === 0 ? !0 : X.value]
+                      [vue__WEBPACK_IMPORTED_MODULE_0__.vShow, u === 0 ? !0 : J.value]
                     ])), 128))
                   ], 2)),
                   !o.timePicker && !o.timePickerInline ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
@@ -156235,8 +156473,8 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                     class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(re.value),
                     "aria-label": (ee = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(L)) == null ? void 0 : ee.closeTimePicker,
                     tabindex: "0",
-                    onKeydown: z[4] || (z[4] = (de) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(de, () => P(!1))),
-                    onClick: z[5] || (z[5] = (de) => P(!1))
+                    onKeydown: z[4] || (z[4] = (de) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)(de, () => R(!1))),
+                    onClick: z[5] || (z[5] = (de) => R(!1))
                   }, [
                     o.$slots["calendar-icon"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(o.$slots, "calendar-icon", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
                     o.$slots["calendar-icon"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Et), { key: 1 }))
@@ -156253,121 +156491,121 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     };
   }
 }), zn = (e, t, l, a) => {
-  const { defaultedRange: n } = Ce(e), c = (S, X) => Array.isArray(t[S]) ? t[S][X] : t[S], v = (S) => e.enableSeconds ? Array.isArray(t.seconds) ? t.seconds[S] : t.seconds : 0, h = (S, X) => S ? X !== void 0 ? pt(S, c("hours", X), c("minutes", X), v(X)) : pt(S, t.hours, t.minutes, v()) : (0,date_fns__WEBPACK_IMPORTED_MODULE_9__.setSeconds)(U(), v(X)), i = (S, X) => {
-    t[S] = X;
-  }, L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => e.modelAuto && n.value.enabled ? Array.isArray(l.value) ? l.value.length > 1 : !1 : n.value.enabled), m = (S, X) => {
-    const J = Object.fromEntries(
-      Object.keys(t).map((le) => le === S ? [le, X] : [le, t[le]].slice())
+  const { defaultedRange: n } = Ce(e), c = (P, J) => Array.isArray(t[P]) ? t[P][J] : t[P], v = (P) => e.enableSeconds ? Array.isArray(t.seconds) ? t.seconds[P] : t.seconds : 0, b = (P, J) => P ? J !== void 0 ? pt(P, c("hours", J), c("minutes", J), v(J)) : pt(P, t.hours, t.minutes, v()) : (0,date_fns__WEBPACK_IMPORTED_MODULE_9__.setSeconds)(j(), v(J)), i = (P, J) => {
+    t[P] = J;
+  }, L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => e.modelAuto && n.value.enabled ? Array.isArray(l.value) ? l.value.length > 1 : !1 : n.value.enabled), m = (P, J) => {
+    const Z = Object.fromEntries(
+      Object.keys(t).map((le) => le === P ? [le, J] : [le, t[le]].slice())
     );
     if (L.value && !n.value.disableTimeRangeValidation) {
-      const le = (P) => l.value ? pt(
-        l.value[P],
-        J.hours[P],
-        J.minutes[P],
-        J.seconds[P]
-      ) : null, Q = (P) => (0,date_fns__WEBPACK_IMPORTED_MODULE_10__.setMilliseconds)(l.value[P], 0);
-      return !(De(le(0), le(1)) && ((0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(le(0), Q(1)) || (0,date_fns__WEBPACK_IMPORTED_MODULE_11__.isBefore)(le(1), Q(0))));
+      const le = (R) => l.value ? pt(
+        l.value[R],
+        Z.hours[R],
+        Z.minutes[R],
+        Z.seconds[R]
+      ) : null, q = (R) => (0,date_fns__WEBPACK_IMPORTED_MODULE_10__.setMilliseconds)(l.value[R], 0);
+      return !(De(le(0), le(1)) && ((0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(le(0), q(1)) || (0,date_fns__WEBPACK_IMPORTED_MODULE_11__.isBefore)(le(1), q(0))));
     }
     return !0;
-  }, E = (S, X) => {
-    m(S, X) && (i(S, X), a && a());
-  }, b = (S) => {
-    E("hours", S);
-  }, C = (S) => {
-    E("minutes", S);
-  }, H = (S) => {
-    E("seconds", S);
-  }, N = (S, X, J, le) => {
-    X && b(S), !X && !J && C(S), J && H(S), l.value && le(l.value);
-  }, O = (S) => {
-    if (S) {
-      const X = Array.isArray(S), J = X ? [+S[0].hours, +S[1].hours] : +S.hours, le = X ? [+S[0].minutes, +S[1].minutes] : +S.minutes, Q = X ? [+S[0].seconds, +S[1].seconds] : +S.seconds;
-      i("hours", J), i("minutes", le), e.enableSeconds && i("seconds", Q);
+  }, E = (P, J) => {
+    m(P, J) && (i(P, J), a && a());
+  }, k = (P) => {
+    E("hours", P);
+  }, _ = (P) => {
+    E("minutes", P);
+  }, H = (P) => {
+    E("seconds", P);
+  }, N = (P, J, Z, le) => {
+    J && k(P), !J && !Z && _(P), Z && H(P), l.value && le(l.value);
+  }, S = (P) => {
+    if (P) {
+      const J = Array.isArray(P), Z = J ? [+P[0].hours, +P[1].hours] : +P.hours, le = J ? [+P[0].minutes, +P[1].minutes] : +P.minutes, q = J ? [+P[0].seconds, +P[1].seconds] : +P.seconds;
+      i("hours", Z), i("minutes", le), e.enableSeconds && i("seconds", q);
     }
-  }, y = (S, X) => {
-    const J = {
-      hours: Array.isArray(t.hours) ? t.hours[S] : t.hours,
+  }, y = (P, J) => {
+    const Z = {
+      hours: Array.isArray(t.hours) ? t.hours[P] : t.hours,
       disabledArr: []
     };
-    return (X || X === 0) && (J.hours = X), Array.isArray(e.disabledTimes) && (J.disabledArr = n.value.enabled && Array.isArray(e.disabledTimes[S]) ? e.disabledTimes[S] : e.disabledTimes), J;
-  }, F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (S, X) => {
-    var J;
+    return (J || J === 0) && (Z.hours = J), Array.isArray(e.disabledTimes) && (Z.disabledArr = n.value.enabled && Array.isArray(e.disabledTimes[P]) ? e.disabledTimes[P] : e.disabledTimes), Z;
+  }, F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (P, J) => {
+    var Z;
     if (Array.isArray(e.disabledTimes)) {
-      const { disabledArr: le, hours: Q } = y(S, X), P = le.filter((re) => +re.hours === Q);
-      return ((J = P[0]) == null ? void 0 : J.minutes) === "*" ? { hours: [Q], minutes: void 0, seconds: void 0 } : {
+      const { disabledArr: le, hours: q } = y(P, J), R = le.filter((re) => +re.hours === q);
+      return ((Z = R[0]) == null ? void 0 : Z.minutes) === "*" ? { hours: [q], minutes: void 0, seconds: void 0 } : {
         hours: [],
-        minutes: (P == null ? void 0 : P.map((re) => +re.minutes)) ?? [],
-        seconds: (P == null ? void 0 : P.map((re) => re.seconds ? +re.seconds : void 0)) ?? []
+        minutes: (R == null ? void 0 : R.map((re) => +re.minutes)) ?? [],
+        seconds: (R == null ? void 0 : R.map((re) => re.seconds ? +re.seconds : void 0)) ?? []
       };
     }
     return { hours: [], minutes: [], seconds: [] };
   });
   return {
     setTime: i,
-    updateHours: b,
-    updateMinutes: C,
+    updateHours: k,
+    updateMinutes: _,
     updateSeconds: H,
-    getSetDateTime: h,
+    getSetDateTime: b,
     updateTimeValues: N,
     getSecondsValue: v,
-    assignStartTime: O,
+    assignStartTime: S,
     validateTime: m,
     disabledTimesConfig: F
   };
 }, wr = (e, t) => {
   const l = () => {
-    e.isTextInputDate && X();
-  }, { modelValue: a, time: n } = Jt(e, t, l), { defaultedStartTime: c, defaultedRange: v, defaultedTz: h } = Ce(e), { updateTimeValues: i, getSetDateTime: L, setTime: m, assignStartTime: E, disabledTimesConfig: b, validateTime: C } = zn(e, n, a, H);
+    e.isTextInputDate && J();
+  }, { modelValue: a, time: n } = Jt(e, t, l), { defaultedStartTime: c, defaultedRange: v, defaultedTz: b } = Ce(e), { updateTimeValues: i, getSetDateTime: L, setTime: m, assignStartTime: E, disabledTimesConfig: k, validateTime: _ } = zn(e, n, a, H);
   function H() {
     t("update-flow-step");
   }
-  const N = (Q) => {
-    const { hours: P, minutes: re, seconds: B } = Q;
-    return { hours: +P, minutes: +re, seconds: B ? +B : 0 };
-  }, O = () => {
+  const N = (q) => {
+    const { hours: R, minutes: re, seconds: B } = q;
+    return { hours: +R, minutes: +re, seconds: B ? +B : 0 };
+  }, S = () => {
     if (e.startTime) {
       if (Array.isArray(e.startTime)) {
-        const P = N(e.startTime[0]), re = N(e.startTime[1]);
-        return [(0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), P), (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), re)];
+        const R = N(e.startTime[0]), re = N(e.startTime[1]);
+        return [(0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), R), (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), re)];
       }
-      const Q = N(e.startTime);
-      return (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), Q);
+      const q = N(e.startTime);
+      return (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), q);
     }
     return v.value.enabled ? [null, null] : null;
   }, y = () => {
     if (v.value.enabled) {
-      const [Q, P] = O();
+      const [q, R] = S();
       a.value = [
-        Ze(L(Q, 0), h.value.timezone),
-        Ze(L(P, 1), h.value.timezone)
+        Xe(L(q, 0), b.value.timezone),
+        Xe(L(R, 1), b.value.timezone)
       ];
     } else
-      a.value = Ze(L(O()), h.value.timezone);
-  }, F = (Q) => Array.isArray(Q) ? [St(U(Q[0])), St(U(Q[1]))] : [St(Q ?? U())], S = (Q, P, re) => {
-    m("hours", Q), m("minutes", P), m("seconds", e.enableSeconds ? re : 0);
-  }, X = () => {
-    const [Q, P] = F(a.value);
-    return v.value.enabled ? S(
-      [Q.hours, P.hours],
-      [Q.minutes, P.minutes],
-      [Q.seconds, P.seconds]
-    ) : S(Q.hours, Q.minutes, Q.seconds);
+      a.value = Xe(L(S()), b.value.timezone);
+  }, F = (q) => Array.isArray(q) ? [St(j(q[0])), St(j(q[1]))] : [St(q ?? j())], P = (q, R, re) => {
+    m("hours", q), m("minutes", R), m("seconds", e.enableSeconds ? re : 0);
+  }, J = () => {
+    const [q, R] = F(a.value);
+    return v.value.enabled ? P(
+      [q.hours, R.hours],
+      [q.minutes, R.minutes],
+      [q.seconds, R.seconds]
+    ) : P(q.hours, q.minutes, q.seconds);
   };
   (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
     if (!e.shadow)
-      return E(c.value), a.value ? X() : y();
+      return E(c.value), a.value ? J() : y();
   });
-  const J = () => {
-    Array.isArray(a.value) ? a.value = a.value.map((Q, P) => Q && L(Q, P)) : a.value = L(a.value), t("time-update");
+  const Z = () => {
+    Array.isArray(a.value) ? a.value = a.value.map((q, R) => q && L(q, R)) : a.value = L(a.value), t("time-update");
   };
   return {
     modelValue: a,
     time: n,
-    disabledTimesConfig: b,
-    updateTime: (Q, P = !0, re = !1) => {
-      i(Q, P, re, J);
+    disabledTimesConfig: k,
+    updateTime: (q, R = !0, re = !1) => {
+      i(q, R, re, Z);
     },
-    validateTime: C
+    validateTime: _
   };
 }, Dr = /* @__PURE__ */ (0,vue__WEBPACK_IMPORTED_MODULE_0__.defineComponent)({
   compatConfig: {
@@ -156387,43 +156625,43 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     "overlay-toggle"
   ],
   setup(e, { expose: t, emit: l }) {
-    const a = l, n = e, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), v = Je(c, "timePicker"), h = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), { time: i, modelValue: L, disabledTimesConfig: m, updateTime: E, validateTime: b } = wr(n, a);
+    const a = l, n = e, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), v = Ze(c, "timePicker"), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), { time: i, modelValue: L, disabledTimesConfig: m, updateTime: E, validateTime: k } = wr(n, a);
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
       n.shadow || a("mount", null);
     }), t({ getSidebarProps: () => ({
       modelValue: L,
       time: i,
       updateTime: E
-    }), toggleTimePicker: (N, O = !1, y = "") => {
+    }), toggleTimePicker: (N, S = !1, y = "") => {
       var F;
-      (F = h.value) == null || F.toggleTimePicker(N, O, y);
-    } }), (N, O) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(fa, {
+      (F = b.value) == null || F.toggleTimePicker(N, S, y);
+    } }), (N, S) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(fa, {
       "multi-calendars": 0,
       stretch: ""
     }, {
       default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
         (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(Ln, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
           ref_key: "tpRef",
-          ref: h
+          ref: b
         }, N.$props, {
           hours: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i).hours,
           minutes: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i).minutes,
           seconds: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i).seconds,
           "internal-model-value": N.internalModelValue,
           "disabled-times-config": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m),
-          "validate-time": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b),
-          "onUpdate:hours": O[0] || (O[0] = (y) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)(y)),
-          "onUpdate:minutes": O[1] || (O[1] = (y) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)(y, !1)),
-          "onUpdate:seconds": O[2] || (O[2] = (y) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)(y, !1, !0)),
-          onAmPmChange: O[3] || (O[3] = (y) => N.$emit("am-pm-change", y)),
-          onResetFlow: O[4] || (O[4] = (y) => N.$emit("reset-flow")),
-          onOverlayClosed: O[5] || (O[5] = (y) => N.$emit("overlay-toggle", { open: !1, overlay: y })),
-          onOverlayOpened: O[6] || (O[6] = (y) => N.$emit("overlay-toggle", { open: !0, overlay: y }))
+          "validate-time": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k),
+          "onUpdate:hours": S[0] || (S[0] = (y) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)(y)),
+          "onUpdate:minutes": S[1] || (S[1] = (y) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)(y, !1)),
+          "onUpdate:seconds": S[2] || (S[2] = (y) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)(y, !1, !0)),
+          onAmPmChange: S[3] || (S[3] = (y) => N.$emit("am-pm-change", y)),
+          onResetFlow: S[4] || (S[4] = (y) => N.$emit("reset-flow")),
+          onOverlayClosed: S[5] || (S[5] = (y) => N.$emit("overlay-toggle", { open: !1, overlay: y })),
+          onOverlayOpened: S[6] || (S[6] = (y) => N.$emit("overlay-toggle", { open: !0, overlay: y }))
         }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
           (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v), (y, F) => ({
             name: y,
-            fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((S) => [
-              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(N.$slots, y, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(S)))
+            fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((P) => [
+              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(N.$slots, y, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(P)))
             ])
           }))
         ]), 1040, ["hours", "minutes", "seconds", "internal-model-value", "disabled-times-config", "validate-time"])
@@ -156452,29 +156690,29 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     const a = l, n = e, {
       defaultedTransitions: c,
       defaultedAriaLabels: v,
-      defaultedMultiCalendars: h,
+      defaultedMultiCalendars: b,
       defaultedFilters: i,
       defaultedConfig: L,
       defaultedHighlight: m,
       propDates: E,
-      defaultedUI: b
-    } = Ce(n), { transitionName: C, showTransition: H } = Xt(c), { buildMatrix: N } = bt(), { handleMonthYearChange: O, isDisabled: y, updateMonthYear: F } = Kl(n, a), { showLeftIcon: S, showRightIcon: X } = ma(), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), Q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([null, null, null, null]);
+      defaultedUI: k
+    } = Ce(n), { transitionName: _, showTransition: H } = Xt(c), { buildMatrix: N } = bt(), { handleMonthYearChange: S, isDisabled: y, updateMonthYear: F } = Kl(n, a), { showLeftIcon: P, showRightIcon: J } = ma(), Z = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([null, null, null, null]);
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
       a("mount");
     });
-    const P = (u) => ({
+    const R = (u) => ({
       get: () => n[u],
       set: (I) => {
         const se = u === nt.month ? nt.year : nt.month;
-        a("update-month-year", { [u]: I, [se]: n[se] }), u === nt.month ? k(!0) : o(!0);
+        a("update-month-year", { [u]: I, [se]: n[se] }), u === nt.month ? w(!0) : o(!0);
       }
-    }), re = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(P(nt.month)), B = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(P(nt.year)), j = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (u) => ({
+    }), re = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(R(nt.month)), B = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(R(nt.year)), K = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (u) => ({
       month: n.month,
       year: n.year,
       items: u === nt.month ? n.months : n.years,
       instance: n.instance,
       updateMonthYear: F,
-      toggle: u === nt.month ? k : o
+      toggle: u === nt.month ? w : o
     })), fe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
       const u = n.months.find((I) => I.value === n.month);
       return u || { text: "", value: 0 };
@@ -156485,7 +156723,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
         Sn(n.year, E.value.maxDate)
       ) || i.value.months.includes(u.value), f = On(m.value, u.value, n.year);
       return { active: I, disabled: se, highlighted: f };
-    })), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Yt(n.years, (u) => {
+    })), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => Yt(n.years, (u) => {
       const I = n.year === u.value, se = Gt(
         u.value,
         It(E.value.minDate),
@@ -156494,25 +156732,25 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       return { active: I, disabled: se, highlighted: f };
     })), A = (u, I, se) => {
       se !== void 0 ? u.value = se : u.value = !u.value, u.value ? a("overlay-opened", I) : a("overlay-closed", I);
-    }, k = (u = !1, I) => {
-      z(u), A(J, He.month, I);
+    }, w = (u = !1, I) => {
+      z(u), A(Z, He.month, I);
     }, o = (u = !1, I) => {
       z(u), A(le, He.year, I);
     }, z = (u) => {
       u || a("reset-flow");
     }, D = (u, I) => {
-      n.arrowNavigation && (Q.value[I] = Ie(u), N(Q.value, "monthYear"));
+      n.arrowNavigation && (q.value[I] = Ie(u), N(q.value, "monthYear"));
     }, ee = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
       var u, I;
       return [
         {
           type: nt.month,
           index: 1,
-          toggle: k,
+          toggle: w,
           modelValue: re.value,
           updateModelValue: (se) => re.value = se,
           text: fe.value.text,
-          showSelectionGrid: J.value,
+          showSelectionGrid: Z.value,
           items: ce.value,
           ariaLabel: (u = v.value) == null ? void 0 : u.openMonthsOverlay
         },
@@ -156524,31 +156762,31 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
           updateModelValue: (se) => B.value = se,
           text: An(n.year, n.locale),
           showSelectionGrid: le.value,
-          items: _.value,
+          items: O.value,
           ariaLabel: (I = v.value) == null ? void 0 : I.openYearsOverlay
         }
       ];
     }), de = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.disableYearSelect ? [ee.value[0]] : n.yearFirst ? [...ee.value].reverse() : ee.value);
     return t({
-      toggleMonthPicker: k,
+      toggleMonthPicker: w,
       toggleYearPicker: o,
-      handleMonthYearChange: O
+      handleMonthYearChange: S
     }), (u, I) => {
-      var se, f, T, G, s, oe;
+      var se, f, T, Q, s, oe;
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Mr, [
         u.$slots["month-year"] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", $r, [
-          (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(u.$slots, "month-year", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)({ month: e.month, year: e.year, months: e.months, years: e.years, updateMonthYear: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(F), handleMonthYearChange: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(O), instance: e.instance })))
+          (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(u.$slots, "month-year", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)({ month: e.month, year: e.year, months: e.months, years: e.years, updateMonthYear: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(F), handleMonthYearChange: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S), instance: e.instance })))
         ])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
           u.$slots["top-extra"] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Ar, [
             (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(u.$slots, "top-extra", { value: u.internalModelValue })
           ])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
           (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", Tr, [
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h), e.instance) && !u.vertical ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Wt, {
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(P)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b), e.instance) && !u.vertical ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Vt, {
               key: 0,
               "aria-label": (se = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v)) == null ? void 0 : se.prevMonth,
               disabled: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(!1),
-              class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((f = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)) == null ? void 0 : f.navBtnPrev),
-              onActivate: I[0] || (I[0] = (M) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(O)(!1, !0)),
+              class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((f = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k)) == null ? void 0 : f.navBtnPrev),
+              onActivate: I[0] || (I[0] = (M) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(!1, !0)),
               onSetRef: I[1] || (I[1] = (M) => D(M, 0))
             }, {
               default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
@@ -156586,7 +156824,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                   ], 64))
                 ], 40, Sr),
                 (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(vue__WEBPACK_IMPORTED_MODULE_0__.Transition, {
-                  name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(C)(M.showSelectionGrid),
+                  name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(_)(M.showSelectionGrid),
                   css: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(H)
                 }, {
                   default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
@@ -156626,7 +156864,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                       u.$slots[`${M.type}-overlay`] ? {
                         name: "overlay",
                         fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
-                          (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(u.$slots, `${M.type}-overlay`, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({ ref_for: !0 }, j.value(M.type)))
+                          (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(u.$slots, `${M.type}-overlay`, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({ ref_for: !0 }, K.value(M.type)))
                         ]),
                         key: "1"
                       } : void 0,
@@ -156645,31 +156883,31 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                 }, 1032, ["name", "css"])
               ], 64))), 128))
             ], 2),
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h), e.instance) && u.vertical ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Wt, {
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(P)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b), e.instance) && u.vertical ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Vt, {
               key: 1,
               "aria-label": (T = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v)) == null ? void 0 : T.prevMonth,
               disabled: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(!1),
-              class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((G = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)) == null ? void 0 : G.navBtnPrev),
-              onActivate: I[2] || (I[2] = (M) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(O)(!1, !0))
+              class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((Q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k)) == null ? void 0 : Q.navBtnPrev),
+              onActivate: I[2] || (I[2] = (M) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(!1, !0))
             }, {
               default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
                 u.$slots["arrow-up"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(u.$slots, "arrow-up", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-                u.$slots["arrow-up"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Wa), { key: 1 }))
+                u.$slots["arrow-up"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Va), { key: 1 }))
               ]),
               _: 3
             }, 8, ["aria-label", "disabled", "class"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(X)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h), e.instance) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Wt, {
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(J)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b), e.instance) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Vt, {
               key: 2,
               ref: "rightIcon",
               disabled: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(!0),
               "aria-label": (s = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v)) == null ? void 0 : s.nextMonth,
-              class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((oe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)) == null ? void 0 : oe.navBtnNext),
-              onActivate: I[3] || (I[3] = (M) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(O)(!0, !0)),
+              class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)((oe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k)) == null ? void 0 : oe.navBtnNext),
+              onActivate: I[3] || (I[3] = (M) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(!0, !0)),
               onSetRef: I[4] || (I[4] = (M) => D(M, u.disableYearSelect ? 2 : 3))
             }, {
               default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
                 u.$slots[u.vertical ? "arrow-down" : "arrow-right"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(u.$slots, u.vertical ? "arrow-down" : "arrow-right", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-                u.$slots[u.vertical ? "arrow-down" : "arrow-right"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)(u.vertical ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Va) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(za)), { key: 1 }))
+                u.$slots[u.vertical ? "arrow-down" : "arrow-right"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)(u.vertical ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Ua) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(za)), { key: 1 }))
               ]),
               _: 3
             }, 8, ["disabled", "aria-label", "class"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
@@ -156714,31 +156952,31 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   setup(e, { expose: t, emit: l }) {
     const a = l, n = e, { buildMultiLevelMatrix: c } = bt(), {
       defaultedTransitions: v,
-      defaultedConfig: h,
+      defaultedConfig: b,
       defaultedAriaLabels: i,
       defaultedMultiCalendars: L,
       defaultedWeekNumbers: m,
       defaultedMultiDates: E,
-      defaultedUI: b
-    } = Ce(n), C = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({
+      defaultedUI: k
+    } = Ce(n), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({
       bottom: "",
       left: "",
       transform: ""
-    }), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!0), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(""), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({ startX: 0, endX: 0, startY: 0, endY: 0 }), X = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({ left: "50%" }), le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), Q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.calendar ? n.calendar(n.mappedDates) : n.mappedDates), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.dayNames ? Array.isArray(n.dayNames) ? n.dayNames : n.dayNames(n.locale, +n.weekStart) : vl(n.formatLocale, n.locale, +n.weekStart));
+    }), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!0), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(""), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({ startX: 0, endX: 0, startY: 0, endY: 0 }), J = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), Z = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({ left: "50%" }), le = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.calendar ? n.calendar(n.mappedDates) : n.mappedDates), R = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.dayNames ? Array.isArray(n.dayNames) ? n.dayNames : n.dayNames(n.locale, +n.weekStart) : vl(n.formatLocale, n.locale, +n.weekStart));
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
-      a("mount", { cmp: "calendar", refs: N }), h.value.noSwipe || O.value && (O.value.addEventListener("touchstart", D, { passive: !1 }), O.value.addEventListener("touchend", ee, { passive: !1 }), O.value.addEventListener("touchmove", de, { passive: !1 })), n.monthChangeOnScroll && O.value && O.value.addEventListener("wheel", se, { passive: !1 });
+      a("mount", { cmp: "calendar", refs: N }), b.value.noSwipe || S.value && (S.value.addEventListener("touchstart", D, { passive: !1 }), S.value.addEventListener("touchend", ee, { passive: !1 }), S.value.addEventListener("touchmove", de, { passive: !1 })), n.monthChangeOnScroll && S.value && S.value.addEventListener("wheel", se, { passive: !1 });
     });
     const re = (M) => M ? n.vertical ? "vNext" : "next" : n.vertical ? "vPrevious" : "previous", B = (M, me) => {
       if (n.transitions) {
-        const d = Ke(dt(U(), n.month, n.year));
-        F.value = Be(Ke(dt(U(), M, me)), d) ? v.value[re(!0)] : v.value[re(!1)], y.value = !1, (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)(() => {
+        const d = Ke(dt(j(), n.month, n.year));
+        F.value = Be(Ke(dt(j(), M, me)), d) ? v.value[re(!0)] : v.value[re(!1)], y.value = !1, (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)(() => {
           y.value = !0;
         });
       }
-    }, j = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+    }, K = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
       () => ({
         [n.calendarClassName]: !!n.calendarClassName,
-        ...b.value.calendar ?? {}
+        ...k.value.calendar ?? {}
       })
     ), fe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (M) => {
       const me = gl(M);
@@ -156746,41 +156984,41 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
         dp__marker_dot: me.type === "dot",
         dp__marker_line: me.type === "line"
       };
-    }), ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (M) => De(M, C.value)), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({
+    }), ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (M) => De(M, _.value)), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({
       dp__calendar: !0,
       dp__calendar_next: L.value.count > 0 && n.instance !== 0
-    })), A = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (M) => n.hideOffsetDates ? M.current : !0), k = async (M, me, d) => {
+    })), A = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (M) => n.hideOffsetDates ? M.current : !0), w = async (M, me, d) => {
       const Y = Ie(N.value[me][d]);
       if (Y) {
-        const { width: V, height: R } = Y.getBoundingClientRect();
-        C.value = M.value;
-        let te = { left: `${V / 2}px` }, ue = -50;
-        if (await (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)(), X.value[0]) {
-          const { left: w, width: x } = X.value[0].getBoundingClientRect();
-          w < 0 && (te = { left: "0" }, ue = 0, J.value.left = `${V / 2}px`), window.innerWidth < w + x && (te = { right: "0" }, ue = 0, J.value.left = `${x - V / 2}px`);
+        const { width: W, height: C } = Y.getBoundingClientRect();
+        _.value = M.value;
+        let te = { left: `${W / 2}px` }, ue = -50;
+        if (await (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)(), J.value[0]) {
+          const { left: p, width: V } = J.value[0].getBoundingClientRect();
+          p < 0 && (te = { left: "0" }, ue = 0, Z.value.left = `${W / 2}px`), window.innerWidth < p + V && (te = { right: "0" }, ue = 0, Z.value.left = `${V - W / 2}px`);
         }
         H.value = {
-          bottom: `${R}px`,
+          bottom: `${C}px`,
           ...te,
           transform: `translateX(${ue}%)`
         }, a("tooltip-open", M.marker);
       }
     }, o = async (M, me, d) => {
-      var Y, V;
+      var Y, W;
       if (le.value && E.value.enabled && E.value.dragSelect)
         return a("select-date", M);
-      a("set-hover-date", M), (V = (Y = M.marker) == null ? void 0 : Y.tooltip) != null && V.length && await k(M, me, d);
+      a("set-hover-date", M), (W = (Y = M.marker) == null ? void 0 : Y.tooltip) != null && W.length && await w(M, me, d);
     }, z = (M) => {
-      C.value && (C.value = null, H.value = JSON.parse(JSON.stringify({ bottom: "", left: "", transform: "" })), a("tooltip-close", M.marker));
+      _.value && (_.value = null, H.value = JSON.parse(JSON.stringify({ bottom: "", left: "", transform: "" })), a("tooltip-close", M.marker));
     }, D = (M) => {
-      S.value.startX = M.changedTouches[0].screenX, S.value.startY = M.changedTouches[0].screenY;
+      P.value.startX = M.changedTouches[0].screenX, P.value.startY = M.changedTouches[0].screenY;
     }, ee = (M) => {
-      S.value.endX = M.changedTouches[0].screenX, S.value.endY = M.changedTouches[0].screenY, u();
+      P.value.endX = M.changedTouches[0].screenX, P.value.endY = M.changedTouches[0].screenY, u();
     }, de = (M) => {
       n.vertical && !n.inline && M.preventDefault();
     }, u = () => {
       const M = n.vertical ? "Y" : "X";
-      Math.abs(S.value[`start${M}`] - S.value[`end${M}`]) > 10 && a("handle-swipe", S.value[`start${M}`] > S.value[`end${M}`] ? "right" : "left");
+      Math.abs(P.value[`start${M}`] - P.value[`end${M}`]) > 10 && a("handle-swipe", P.value[`start${M}`] > P.value[`end${M}`] ? "right" : "left");
     }, I = (M, me, d) => {
       M && (Array.isArray(N.value[me]) ? N.value[me][d] = M : N.value[me] = [M]), n.arrowNavigation && c(N.value, "calendar");
     }, se = (M) => {
@@ -156788,40 +157026,40 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     }, f = (M) => m.value.type === "local" ? (0,date_fns__WEBPACK_IMPORTED_MODULE_34__.getWeek)(M.value, { weekStartsOn: +n.weekStart }) : m.value.type === "iso" ? (0,date_fns__WEBPACK_IMPORTED_MODULE_35__.getISOWeek)(M.value) : typeof m.value.type == "function" ? m.value.type(M.value) : "", T = (M) => {
       const me = M[0];
       return m.value.hideOnOffsetDates ? M.some((d) => d.current) ? f(me) : "" : f(me);
-    }, G = (M, me) => {
-      E.value.enabled || (yt(M, h.value), a("select-date", me));
+    }, Q = (M, me) => {
+      E.value.enabled || (yt(M, b.value), a("select-date", me));
     }, s = (M) => {
-      yt(M, h.value);
+      yt(M, b.value);
     }, oe = (M) => {
       E.value.enabled && E.value.dragSelect ? (le.value = !0, a("select-date", M)) : E.value.enabled && a("select-date", M);
     };
     return t({ triggerTransition: B }), (M, me) => {
       var d;
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-        class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(_.value)
+        class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(O.value)
       }, [
         (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
           ref_key: "calendarWrapRef",
-          ref: O,
+          ref: S,
           role: "grid",
-          class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(j.value),
+          class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(K.value),
           "aria-label": (d = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : d.calendarWrap
         }, [
           (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", Cr, [
             M.weekNumbers ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _r, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(M.weekNumName), 1)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(P.value, (Y, V) => {
-              var R, te;
+            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(R.value, (Y, W) => {
+              var C, te;
               return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-                key: V,
+                key: W,
                 class: "dp__calendar_header_item",
                 role: "gridcell",
                 "data-test": "calendar-header",
-                "aria-label": (te = (R = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : R.weekDay) == null ? void 0 : te.call(R, V)
+                "aria-label": (te = (C = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : C.weekDay) == null ? void 0 : te.call(C, W)
               }, [
                 M.$slots["calendar-header"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(M.$slots, "calendar-header", {
                   key: 0,
                   day: Y,
-                  index: V
+                  index: W
                 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
                 M.$slots["calendar-header"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
                   (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(Y), 1)
@@ -156842,33 +157080,33 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                   class: "dp__calendar",
                   role: "rowgroup",
                   "aria-label": ((Y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : Y.calendarDays) || void 0,
-                  onMouseleave: me[1] || (me[1] = (V) => le.value = !1)
+                  onMouseleave: me[1] || (me[1] = (W) => le.value = !1)
                 }, [
-                  ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(Q.value, (V, R) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-                    key: R,
+                  ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(q.value, (W, C) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+                    key: C,
                     class: "dp__calendar_row",
                     role: "row"
                   }, [
                     M.weekNumbers ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Ir, [
-                      (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", Nr, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(T(V.days)), 1)
+                      (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", Nr, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(T(W.days)), 1)
                     ])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-                    ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(V.days, (te, ue) => {
-                      var w, x, pe;
+                    ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(W.days, (te, ue) => {
+                      var p, V, pe;
                       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
                         id: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Bn)(te.value),
                         ref_for: !0,
-                        ref: ($e) => I($e, R, ue),
-                        key: ue + R,
+                        ref: ($e) => I($e, C, ue),
+                        key: ue + C,
                         role: "gridcell",
                         class: "dp__calendar_item",
                         "aria-selected": (te.classData.dp__active_date || te.classData.dp__range_start || te.classData.dp__range_start) ?? void 0,
                         "aria-disabled": te.classData.dp__cell_disabled || void 0,
-                        "aria-label": (x = (w = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : w.day) == null ? void 0 : x.call(w, te),
+                        "aria-label": (V = (p = (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i)) == null ? void 0 : p.day) == null ? void 0 : V.call(p, te),
                         tabindex: "0",
                         "data-test": te.value,
-                        onClick: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(($e) => G($e, te), ["prevent"]),
+                        onClick: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(($e) => Q($e, te), ["prevent"]),
                         onKeydown: ($e) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(qe)($e, () => M.$emit("select-date", te)),
-                        onMouseenter: ($e) => o(te, R, ue),
+                        onMouseenter: ($e) => o(te, C, ue),
                         onMouseleave: ($e) => z(te),
                         onMousedown: ($e) => oe(te),
                         onMouseup: me[0] || (me[0] = ($e) => le.value = !1)
@@ -156900,7 +157138,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                             key: 3,
                             ref_for: !0,
                             ref_key: "activeTooltip",
-                            ref: X,
+                            ref: J,
                             class: "dp__marker_tooltip",
                             style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)(H.value)
                           }, [
@@ -156928,7 +157166,7 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
                               ]))), 128)),
                               (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
                                 class: "dp__arrow_bottom_tp",
-                                style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)(J.value)
+                                style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)(Z.value)
                               }, null, 4)
                             ])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
                           ], 4)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
@@ -156946,135 +157184,133 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     };
   }
 }), cn = (e) => Array.isArray(e), Lr = (e, t, l, a) => {
-  const n = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(/* @__PURE__ */ new Date()), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), h = () => ee(e.isTextInputDate), { modelValue: i, calendars: L, time: m, today: E } = Jt(e, t, h), {
-    defaultedMultiCalendars: b,
-    defaultedStartTime: C,
+  const n = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(/* @__PURE__ */ new Date()), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), b = () => ee(e.isTextInputDate), { modelValue: i, calendars: L, time: m, today: E } = Jt(e, t, b), {
+    defaultedMultiCalendars: k,
+    defaultedStartTime: _,
     defaultedRange: H,
     defaultedConfig: N,
-    defaultedTz: O,
+    defaultedTz: S,
     propDates: y,
     defaultedMultiDates: F
-  } = Ce(e), { validateMonthYearInRange: S, isDisabled: X, isDateRangeAllowed: J, checkMinMaxRange: le } = kt(e), { updateTimeValues: Q, getSetDateTime: P, setTime: re, assignStartTime: B, validateTime: j, disabledTimesConfig: fe } = zn(e, m, i, a), ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-    () => (p) => L.value[p] ? L.value[p].month : 0
-  ), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-    () => (p) => L.value[p] ? L.value[p].year : 0
-  ), A = (p) => !N.value.keepViewOnOffsetClick || p ? !0 : !v.value, k = (p, g, W, ne = !1) => {
+  } = Ce(e), { validateMonthYearInRange: P, isDisabled: J, isDateRangeAllowed: Z, checkMinMaxRange: le } = kt(e), { updateTimeValues: q, getSetDateTime: R, setTime: re, assignStartTime: B, validateTime: K, disabledTimesConfig: fe } = zn(e, m, i, a), ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+    () => (h) => L.value[h] ? L.value[h].month : 0
+  ), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+    () => (h) => L.value[h] ? L.value[h].year : 0
+  ), A = (h) => !N.value.keepViewOnOffsetClick || h ? !0 : !v.value, w = (h, g, U, ne = !1) => {
     var Ae, Fe;
-    A(ne) && (L.value[p] || (L.value[p] = { month: 0, year: 0 }), L.value[p].month = rn(g) ? (Ae = L.value[p]) == null ? void 0 : Ae.month : g, L.value[p].year = rn(W) ? (Fe = L.value[p]) == null ? void 0 : Fe.year : W);
+    A(ne) && (L.value[h] || (L.value[h] = { month: 0, year: 0 }), L.value[h].month = rn(g) ? (Ae = L.value[h]) == null ? void 0 : Ae.month : g, L.value[h].year = rn(U) ? (Fe = L.value[h]) == null ? void 0 : Fe.year : U);
   }, o = () => {
     e.autoApply && t("select-date");
   };
   (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
-    e.shadow || (i.value || (me(), C.value && B(C.value)), ee(!0), e.focusStartDate && e.startDate && me());
+    e.shadow || (i.value || (me(), _.value && B(_.value)), ee(!0), e.focusStartDate && e.startDate && me());
   });
   const z = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
-    var p;
-    return (p = e.flow) != null && p.length && !e.partialFlow ? e.flowStep === e.flow.length : !0;
+    var h;
+    return (h = e.flow) != null && h.length && !e.partialFlow ? e.flowStep === e.flow.length : !0;
   }), D = () => {
     e.autoApply && z.value && t("auto-apply");
-  }, ee = (p = !1) => {
+  }, ee = (h = !1) => {
     if (i.value)
-      return Array.isArray(i.value) ? (n.value = i.value, G(p)) : I(i.value, p);
-    if (b.value.count && p && !e.startDate)
-      return u(U(), p);
-  }, de = () => Array.isArray(i.value) && H.value.enabled ? (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value[0]) === (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value[1] ?? i.value[0]) : !1, u = (p = /* @__PURE__ */ new Date(), g = !1) => {
-    if ((!b.value.count || !b.value.static || g) && k(0, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(p), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(p)), b.value.count && (!b.value.solo || !i.value || de()))
-      for (let W = 1; W < b.value.count; W++) {
-        const ne = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), { month: ce.value(W - 1), year: _.value(W - 1) }), Ae = (0,date_fns__WEBPACK_IMPORTED_MODULE_32__.add)(ne, { months: 1 });
-        L.value[W] = { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(Ae), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(Ae) };
+      return Array.isArray(i.value) ? (n.value = i.value, Q(h)) : I(i.value, h);
+    if (k.value.count && h && !e.startDate)
+      return u(j(), h);
+  }, de = () => Array.isArray(i.value) && H.value.enabled ? (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value[0]) === (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value[1] ?? i.value[0]) : !1, u = (h = /* @__PURE__ */ new Date(), g = !1) => {
+    if ((!k.value.count || !k.value.static || g) && w(0, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(h), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(h)), k.value.count && (!k.value.solo || !i.value || de()))
+      for (let U = 1; U < k.value.count; U++) {
+        const ne = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), { month: ce.value(U - 1), year: O.value(U - 1) }), Ae = (0,date_fns__WEBPACK_IMPORTED_MODULE_32__.add)(ne, { months: 1 });
+        L.value[U] = { month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(Ae), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(Ae) };
       }
-  }, I = (p, g) => {
-    u(p), re("hours", (0,date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours)(p)), re("minutes", (0,date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes)(p)), re("seconds", (0,date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds)(p)), b.value.count && g && M();
-  }, se = (p) => {
-    if (b.value.count) {
-      if (b.value.solo)
-        return 0;
-      const g = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(p[0]), W = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(p[1]);
-      return Math.abs(W - g) < b.value.count ? 0 : 1;
+  }, I = (h, g) => {
+    u(h), re("hours", (0,date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours)(h)), re("minutes", (0,date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes)(h)), re("seconds", (0,date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds)(h)), k.value.count && g && M();
+  }, se = (h) => {
+    if (k.value.count) {
+      if (k.value.solo) return 0;
+      const g = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(h[0]), U = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(h[1]);
+      return Math.abs(U - g) < k.value.count ? 0 : 1;
     }
     return 1;
-  }, f = (p, g) => {
-    p[1] && H.value.showLastInRange ? u(p[se(p)], g) : u(p[0], g);
-    const W = (ne, Ae) => [
-      ne(p[0]),
-      p[1] ? ne(p[1]) : m[Ae][1]
+  }, f = (h, g) => {
+    h[1] && H.value.showLastInRange ? u(h[se(h)], g) : u(h[0], g);
+    const U = (ne, Ae) => [
+      ne(h[0]),
+      h[1] ? ne(h[1]) : m[Ae][1]
     ];
-    re("hours", W(date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours, "hours")), re("minutes", W(date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes, "minutes")), re("seconds", W(date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds, "seconds"));
-  }, T = (p, g) => {
+    re("hours", U(date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours, "hours")), re("minutes", U(date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes, "minutes")), re("seconds", U(date_fns__WEBPACK_IMPORTED_MODULE_16__.getSeconds, "seconds"));
+  }, T = (h, g) => {
     if ((H.value.enabled || e.weekPicker) && !F.value.enabled)
-      return f(p, g);
+      return f(h, g);
     if (F.value.enabled && g) {
-      const W = p[p.length - 1];
-      return I(W, g);
+      const U = h[h.length - 1];
+      return I(U, g);
     }
-  }, G = (p) => {
+  }, Q = (h) => {
     const g = i.value;
-    T(g, p), b.value.count && b.value.solo && M();
-  }, s = (p, g) => {
-    const W = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), { month: ce.value(g), year: _.value(g) }), ne = p < 0 ? (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(W, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)(W, 1);
-    S((0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(ne), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(ne), p < 0, e.preventMinMaxNavigation) && (k(g, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(ne), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(ne)), t("update-month-year", { instance: g, month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(ne), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(ne) }), b.value.count && !b.value.solo && oe(g), l());
-  }, oe = (p) => {
-    for (let g = p - 1; g >= 0; g--) {
-      const W = (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), { month: ce.value(g + 1), year: _.value(g + 1) }), 1);
-      k(g, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(W), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(W));
+    T(g, h), k.value.count && k.value.solo && M();
+  }, s = (h, g) => {
+    const U = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), { month: ce.value(g), year: O.value(g) }), ne = h < 0 ? (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(U, 1) : (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)(U, 1);
+    P((0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(ne), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(ne), h < 0, e.preventMinMaxNavigation) && (w(g, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(ne), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(ne)), t("update-month-year", { instance: g, month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(ne), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(ne) }), k.value.count && !k.value.solo && oe(g), l());
+  }, oe = (h) => {
+    for (let g = h - 1; g >= 0; g--) {
+      const U = (0,date_fns__WEBPACK_IMPORTED_MODULE_25__.subMonths)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), { month: ce.value(g + 1), year: O.value(g + 1) }), 1);
+      w(g, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(U), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U));
     }
-    for (let g = p + 1; g <= b.value.count - 1; g++) {
-      const W = (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(), { month: ce.value(g - 1), year: _.value(g - 1) }), 1);
-      k(g, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(W), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(W));
+    for (let g = h + 1; g <= k.value.count - 1; g++) {
+      const U = (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)((0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(), { month: ce.value(g - 1), year: O.value(g - 1) }), 1);
+      w(g, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(U), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U));
     }
   }, M = () => {
     if (Array.isArray(i.value) && i.value.length === 2) {
-      const p = U(
-        U(i.value[1] ? i.value[1] : (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(i.value[0], 1))
-      ), [g, W] = [(0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value[0]), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(i.value[0])], [ne, Ae] = [(0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value[1]), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(i.value[1])];
-      (g !== ne || g === ne && W !== Ae) && b.value.solo && k(1, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(p), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(p));
-    } else
-      i.value && !Array.isArray(i.value) && (k(0, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(i.value)), u(U()));
+      const h = j(
+        j(i.value[1] ? i.value[1] : (0,date_fns__WEBPACK_IMPORTED_MODULE_20__.addMonths)(i.value[0], 1))
+      ), [g, U] = [(0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value[0]), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(i.value[0])], [ne, Ae] = [(0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value[1]), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(i.value[1])];
+      (g !== ne || g === ne && U !== Ae) && k.value.solo && w(1, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(h), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(h));
+    } else i.value && !Array.isArray(i.value) && (w(0, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(i.value), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(i.value)), u(j()));
   }, me = () => {
-    e.startDate && (k(0, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(U(e.startDate)), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(e.startDate))), b.value.count && oe(0));
-  }, d = (p, g) => {
+    e.startDate && (w(0, (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(j(e.startDate)), (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(e.startDate))), k.value.count && oe(0));
+  }, d = (h, g) => {
     if (e.monthChangeOnScroll) {
-      const W = (/* @__PURE__ */ new Date()).getTime() - c.value.getTime(), ne = Math.abs(p.deltaY);
+      const U = (/* @__PURE__ */ new Date()).getTime() - c.value.getTime(), ne = Math.abs(h.deltaY);
       let Ae = 500;
-      ne > 1 && (Ae = 100), ne > 100 && (Ae = 0), W > Ae && (c.value = /* @__PURE__ */ new Date(), s(e.monthChangeOnScroll !== "inverse" ? -p.deltaY : p.deltaY, g));
+      ne > 1 && (Ae = 100), ne > 100 && (Ae = 0), U > Ae && (c.value = /* @__PURE__ */ new Date(), s(e.monthChangeOnScroll !== "inverse" ? -h.deltaY : h.deltaY, g));
     }
-  }, Y = (p, g, W = !1) => {
-    e.monthChangeOnArrows && e.vertical === W && V(p, g);
-  }, V = (p, g) => {
-    s(p === "right" ? -1 : 1, g);
-  }, R = (p) => {
+  }, Y = (h, g, U = !1) => {
+    e.monthChangeOnArrows && e.vertical === U && W(h, g);
+  }, W = (h, g) => {
+    s(h === "right" ? -1 : 1, g);
+  }, C = (h) => {
     if (y.value.markers)
-      return sa(p.value, y.value.markers);
-  }, te = (p, g) => {
+      return sa(h.value, y.value.markers);
+  }, te = (h, g) => {
     switch (e.sixWeeks === !0 ? "append" : e.sixWeeks) {
       case "prepend":
         return [!0, !1];
       case "center":
-        return [p == 0, !0];
+        return [h == 0, !0];
       case "fair":
-        return [p == 0 || g > p, !0];
+        return [h == 0 || g > h, !0];
       case "append":
         return [!1, !1];
       default:
         return [!1, !1];
     }
-  }, ue = (p, g, W, ne) => {
-    if (e.sixWeeks && p.length < 6) {
-      const Ae = 6 - p.length, Fe = (g.getDay() + 7 - ne) % 7, xt = 6 - (W.getDay() + 7 - ne) % 7, [zt, Da] = te(Fe, xt);
+  }, ue = (h, g, U, ne) => {
+    if (e.sixWeeks && h.length < 6) {
+      const Ae = 6 - h.length, Fe = (g.getDay() + 7 - ne) % 7, xt = 6 - (U.getDay() + 7 - ne) % 7, [zt, Da] = te(Fe, xt);
       for (let Dt = 1; Dt <= Ae; Dt++)
         if (Da ? !!(Dt % 2) == zt : zt) {
-          const ea = p[0].days[0], Ma = w((0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(ea.value, -7), (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(g));
-          p.unshift({ days: Ma });
+          const ea = h[0].days[0], Ma = p((0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(ea.value, -7), (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(g));
+          h.unshift({ days: Ma });
         } else {
-          const ea = p[p.length - 1], Ma = ea.days[ea.days.length - 1], Wn = w((0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(Ma.value, 1), (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(g));
-          p.push({ days: Wn });
+          const ea = h[h.length - 1], Ma = ea.days[ea.days.length - 1], Vn = p((0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(Ma.value, 1), (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(g));
+          h.push({ days: Vn });
         }
     }
-    return p;
-  }, w = (p, g) => {
-    const W = U(p), ne = [];
+    return h;
+  }, p = (h, g) => {
+    const U = j(h), ne = [];
     for (let Ae = 0; Ae < 7; Ae++) {
-      const Fe = (0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(W, Ae), wt = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(Fe) !== g;
+      const Fe = (0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(U, Ae), wt = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(Fe) !== g;
       ne.push({
         text: e.hideOffsetDates && wt ? "" : Fe.getDate(),
         value: Fe,
@@ -157083,113 +157319,109 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       });
     }
     return ne;
-  }, x = (p, g) => {
-    const W = [], ne = new Date(g, p), Ae = new Date(g, p + 1, 0), Fe = e.weekStart, wt = (0,date_fns__WEBPACK_IMPORTED_MODULE_21__.startOfWeek)(ne, { weekStartsOn: Fe }), xt = (zt) => {
-      const Da = w(zt, p);
-      if (W.push({ days: Da }), !W[W.length - 1].days.some(
+  }, V = (h, g) => {
+    const U = [], ne = new Date(g, h), Ae = new Date(g, h + 1, 0), Fe = e.weekStart, wt = (0,date_fns__WEBPACK_IMPORTED_MODULE_21__.startOfWeek)(ne, { weekStartsOn: Fe }), xt = (zt) => {
+      const Da = p(zt, h);
+      if (U.push({ days: Da }), !U[U.length - 1].days.some(
         (Dt) => De(Ke(Dt.value), Ke(Ae))
       )) {
         const Dt = (0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(zt, 7);
         xt(Dt);
       }
     };
-    return xt(wt), ue(W, ne, Ae, Fe);
-  }, pe = (p) => {
-    const g = pt(U(p.value), m.hours, m.minutes, Xe());
+    return xt(wt), ue(U, ne, Ae, Fe);
+  }, pe = (h) => {
+    const g = pt(j(h.value), m.hours, m.minutes, Je());
     t("date-update", g), F.value.enabled ? qa(g, i, F.value.limit) : i.value = g, a(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
       D();
     });
-  }, $e = (p) => H.value.noDisabledRange ? Pn(n.value[0], p).some((W) => X(W)) : !1, Ge = () => {
+  }, $e = (h) => H.value.noDisabledRange ? Pn(n.value[0], h).some((U) => J(U)) : !1, Ge = () => {
     n.value = i.value ? i.value.slice() : [], n.value.length === 2 && !(H.value.fixedStart || H.value.fixedEnd) && (n.value = []);
-  }, ve = (p, g) => {
-    const W = [
-      U(p.value),
-      (0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(U(p.value), +H.value.autoRange)
+  }, ve = (h, g) => {
+    const U = [
+      j(h.value),
+      (0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(j(h.value), +H.value.autoRange)
     ];
-    J(W) ? (g && vt(p.value), n.value = W) : t("invalid-date", p.value);
-  }, vt = (p) => {
-    const g = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(U(p)), W = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(U(p));
-    if (k(0, g, W), b.value.count > 0)
-      for (let ne = 1; ne < b.value.count; ne++) {
+    Z(U) ? (g && vt(h.value), n.value = U) : t("invalid-date", h.value);
+  }, vt = (h) => {
+    const g = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(j(h)), U = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(j(h));
+    if (w(0, g, U), k.value.count > 0)
+      for (let ne = 1; ne < k.value.count; ne++) {
         const Ae = Ml(
-          (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(U(p), { year: ce.value(ne - 1), month: _.value(ne - 1) })
+          (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(j(h), { year: ce.value(ne - 1), month: O.value(ne - 1) })
         );
-        k(ne, Ae.month, Ae.year);
+        w(ne, Ae.month, Ae.year);
       }
-  }, ot = (p) => {
-    if ($e(p.value) || !le(p.value, i.value, H.value.fixedStart ? 0 : 1))
-      return t("invalid-date", p.value);
-    n.value = En(U(p.value), i, t, H);
-  }, Ft = (p, g) => {
-    if (Ge(), H.value.autoRange)
-      return ve(p, g);
-    if (H.value.fixedStart || H.value.fixedEnd)
-      return ot(p);
-    n.value[0] ? le(U(p.value), i.value) && !$e(p.value) ? _e(U(p.value), U(n.value[0])) ? (n.value.unshift(U(p.value)), t("range-end", n.value[0])) : (n.value[1] = U(p.value), t("range-end", n.value[1])) : (e.autoApply && t("auto-apply-invalid", p.value), t("invalid-date", p.value)) : (n.value[0] = U(p.value), t("range-start", n.value[0]));
-  }, Xe = (p = !0) => e.enableSeconds ? Array.isArray(m.seconds) ? p ? m.seconds[0] : m.seconds[1] : m.seconds : 0, Lt = (p) => {
-    n.value[p] = pt(
-      n.value[p],
-      m.hours[p],
-      m.minutes[p],
-      Xe(p !== 1)
+  }, ot = (h) => {
+    if ($e(h.value) || !le(h.value, i.value, H.value.fixedStart ? 0 : 1))
+      return t("invalid-date", h.value);
+    n.value = En(j(h.value), i, t, H);
+  }, Ft = (h, g) => {
+    if (Ge(), H.value.autoRange) return ve(h, g);
+    if (H.value.fixedStart || H.value.fixedEnd) return ot(h);
+    n.value[0] ? le(j(h.value), i.value) && !$e(h.value) ? _e(j(h.value), j(n.value[0])) ? (n.value.unshift(j(h.value)), t("range-end", n.value[0])) : (n.value[1] = j(h.value), t("range-end", n.value[1])) : (e.autoApply && t("auto-apply-invalid", h.value), t("invalid-date", h.value)) : (n.value[0] = j(h.value), t("range-start", n.value[0]));
+  }, Je = (h = !0) => e.enableSeconds ? Array.isArray(m.seconds) ? h ? m.seconds[0] : m.seconds[1] : m.seconds : 0, Lt = (h) => {
+    n.value[h] = pt(
+      n.value[h],
+      m.hours[h],
+      m.minutes[h],
+      Je(h !== 1)
     );
   }, ga = () => {
-    var p, g;
-    n.value[0] && n.value[1] && +((p = n.value) == null ? void 0 : p[0]) > +((g = n.value) == null ? void 0 : g[1]) && (n.value.reverse(), t("range-start", n.value[0]), t("range-end", n.value[1]));
+    var h, g;
+    n.value[0] && n.value[1] && +((h = n.value) == null ? void 0 : h[0]) > +((g = n.value) == null ? void 0 : g[1]) && (n.value.reverse(), t("range-start", n.value[0]), t("range-end", n.value[1]));
   }, Zt = () => {
     n.value.length && (n.value[0] && !n.value[1] ? Lt(0) : (Lt(0), Lt(1), a()), ga(), i.value = n.value.slice(), va(n.value, t, e.autoApply, e.modelAuto));
-  }, ya = (p, g = !1) => {
-    if (X(p.value) || !p.current && e.hideOffsetDates)
-      return t("invalid-date", p.value);
-    if (v.value = JSON.parse(JSON.stringify(p)), !H.value.enabled)
-      return pe(p);
-    cn(m.hours) && cn(m.minutes) && !F.value.enabled && (Ft(p, g), Zt());
-  }, pa = (p, g) => {
+  }, ya = (h, g = !1) => {
+    if (J(h.value) || !h.current && e.hideOffsetDates) return t("invalid-date", h.value);
+    if (v.value = JSON.parse(JSON.stringify(h)), !H.value.enabled) return pe(h);
+    cn(m.hours) && cn(m.minutes) && !F.value.enabled && (Ft(h, g), Zt());
+  }, pa = (h, g) => {
     var ne;
-    k(p, g.month, g.year, !0), b.value.count && !b.value.solo && oe(p), t("update-month-year", { instance: p, month: g.month, year: g.year }), l(b.value.solo ? p : void 0);
-    const W = (ne = e.flow) != null && ne.length ? e.flow[e.flowStep] : void 0;
-    !g.fromNav && (W === He.month || W === He.year) && a();
-  }, ha = (p, g) => {
+    w(h, g.month, g.year, !0), k.value.count && !k.value.solo && oe(h), t("update-month-year", { instance: h, month: g.month, year: g.year }), l(k.value.solo ? h : void 0);
+    const U = (ne = e.flow) != null && ne.length ? e.flow[e.flowStep] : void 0;
+    !g.fromNav && (U === He.month || U === He.year) && a();
+  }, ha = (h, g) => {
     Nn({
-      value: p,
+      value: h,
       modelValue: i,
       range: H.value.enabled,
-      timezone: g ? void 0 : O.value.timezone
+      timezone: g ? void 0 : S.value.timezone
     }), o(), e.multiCalendars && (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => ee(!0));
   }, ba = () => {
-    const p = Ua(U(), O.value);
-    H.value.enabled ? i.value && Array.isArray(i.value) && i.value[0] ? i.value = _e(p, i.value[0]) ? [p, i.value[0]] : [i.value[0], p] : i.value = [p] : i.value = p, o();
+    const h = Wa(j(), S.value);
+    H.value.enabled ? i.value && Array.isArray(i.value) && i.value[0] ? i.value = _e(h, i.value[0]) ? [h, i.value[0]] : [i.value[0], h] : i.value = [h] : i.value = h, o();
   }, ka = () => {
     if (Array.isArray(i.value))
       if (F.value.enabled) {
-        const p = wa();
-        i.value[i.value.length - 1] = P(p);
+        const h = wa();
+        i.value[i.value.length - 1] = R(h);
       } else
-        i.value = i.value.map((p, g) => p && P(p, g));
+        i.value = i.value.map((h, g) => h && R(h, g));
     else
-      i.value = P(i.value);
+      i.value = R(i.value);
     t("time-update");
   }, wa = () => Array.isArray(i.value) && i.value.length ? i.value[i.value.length - 1] : null;
   return {
     calendars: L,
     modelValue: i,
     month: ce,
-    year: _,
+    year: O,
     time: m,
     disabledTimesConfig: fe,
     today: E,
-    validateTime: j,
-    getCalendarDays: x,
-    getMarker: R,
+    validateTime: K,
+    getCalendarDays: V,
+    getMarker: C,
     handleScroll: d,
-    handleSwipe: V,
+    handleSwipe: W,
     handleArrow: Y,
     selectDate: ya,
     updateMonthYear: pa,
     presetDate: ha,
     selectCurrentDate: ba,
-    updateTime: (p, g = !0, W = !1) => {
-      Q(p, g, W, ka);
+    updateTime: (h, g = !0, U = !1) => {
+      q(h, g, U, ka);
     },
     assignMonthAndYear: u
   };
@@ -157226,24 +157458,24 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     const a = l, n = e, {
       calendars: c,
       month: v,
-      year: h,
+      year: b,
       modelValue: i,
       time: L,
       disabledTimesConfig: m,
       today: E,
-      validateTime: b,
-      getCalendarDays: C,
+      validateTime: k,
+      getCalendarDays: _,
       getMarker: H,
       handleArrow: N,
-      handleScroll: O,
+      handleScroll: S,
       handleSwipe: y,
       selectDate: F,
-      updateMonthYear: S,
-      presetDate: X,
-      selectCurrentDate: J,
+      updateMonthYear: P,
+      presetDate: J,
+      selectCurrentDate: Z,
       updateTime: le,
-      assignMonthAndYear: Q
-    } = Lr(n, a, de, u), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), { setHoverDate: re, getDayClassData: B, clearHoverDate: j } = no(i, n), { defaultedMultiCalendars: fe } = Ce(n), ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), A = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), k = Je(P, "calendar"), o = Je(P, "monthYear"), z = Je(P, "timePicker"), D = (Y) => {
+      assignMonthAndYear: q
+    } = Lr(n, a, de, u), R = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), { setHoverDate: re, getDayClassData: B, clearHoverDate: K } = no(i, n), { defaultedMultiCalendars: fe } = Ce(n), ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]), A = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), w = Ze(R, "calendar"), o = Ze(R, "monthYear"), z = Ze(R, "timePicker"), D = (Y) => {
       n.shadow || a("mount", Y);
     };
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(
@@ -157256,82 +157488,82 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       { deep: !0 }
     ), (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(
       fe,
-      (Y, V) => {
-        Y.count - V.count > 0 && Q();
+      (Y, W) => {
+        Y.count - W.count > 0 && q();
       },
       { deep: !0 }
     );
-    const ee = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (Y) => C(v.value(Y), h.value(Y)).map((V) => ({
-      ...V,
-      days: V.days.map((R) => (R.marker = H(R), R.classData = B(R), R))
+    const ee = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (Y) => _(v.value(Y), b.value(Y)).map((W) => ({
+      ...W,
+      days: W.days.map((C) => (C.marker = H(C), C.classData = B(C), C))
     })));
     function de(Y) {
-      var V;
-      Y || Y === 0 ? (V = _.value[Y]) == null || V.triggerTransition(v.value(Y), h.value(Y)) : _.value.forEach((R, te) => R.triggerTransition(v.value(te), h.value(te)));
+      var W;
+      Y || Y === 0 ? (W = O.value[Y]) == null || W.triggerTransition(v.value(Y), b.value(Y)) : O.value.forEach((C, te) => C.triggerTransition(v.value(te), b.value(te)));
     }
     function u() {
       a("update-flow-step");
     }
-    const I = (Y, V = !1) => {
-      F(Y, V), n.spaceConfirm && a("select-date");
-    }, se = (Y, V, R = 0) => {
+    const I = (Y, W = !1) => {
+      F(Y, W), n.spaceConfirm && a("select-date");
+    }, se = (Y, W, C = 0) => {
       var te;
-      (te = ce.value[R]) == null || te.toggleMonthPicker(Y, V);
-    }, f = (Y, V, R = 0) => {
+      (te = ce.value[C]) == null || te.toggleMonthPicker(Y, W);
+    }, f = (Y, W, C = 0) => {
       var te;
-      (te = ce.value[R]) == null || te.toggleYearPicker(Y, V);
-    }, T = (Y, V, R) => {
+      (te = ce.value[C]) == null || te.toggleYearPicker(Y, W);
+    }, T = (Y, W, C) => {
       var te;
-      (te = A.value) == null || te.toggleTimePicker(Y, V, R);
-    }, G = (Y, V) => {
-      var R;
+      (te = A.value) == null || te.toggleTimePicker(Y, W, C);
+    }, Q = (Y, W) => {
+      var C;
       if (!n.range) {
-        const te = i.value ? i.value : E, ue = V ? new Date(V) : te, w = Y ? (0,date_fns__WEBPACK_IMPORTED_MODULE_21__.startOfWeek)(ue, { weekStartsOn: 1 }) : (0,date_fns__WEBPACK_IMPORTED_MODULE_22__.endOfWeek)(ue, { weekStartsOn: 1 });
+        const te = i.value ? i.value : E, ue = W ? new Date(W) : te, p = Y ? (0,date_fns__WEBPACK_IMPORTED_MODULE_21__.startOfWeek)(ue, { weekStartsOn: 1 }) : (0,date_fns__WEBPACK_IMPORTED_MODULE_22__.endOfWeek)(ue, { weekStartsOn: 1 });
         F({
-          value: w,
+          value: p,
           current: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(ue) === v.value(0),
           text: "",
           classData: {}
-        }), (R = document.getElementById(Bn(w))) == null || R.focus();
+        }), (C = document.getElementById(Bn(p))) == null || C.focus();
       }
     }, s = (Y) => {
-      var V;
-      (V = ce.value[0]) == null || V.handleMonthYearChange(Y, !0);
+      var W;
+      (W = ce.value[0]) == null || W.handleMonthYearChange(Y, !0);
     }, oe = (Y) => {
-      S(0, { month: v.value(0), year: h.value(0) + (Y ? 1 : -1), fromNav: !0 });
-    }, M = (Y, V) => {
-      Y === He.time && a(`time-picker-${V ? "open" : "close"}`), a("overlay-toggle", { open: V, overlay: Y });
+      P(0, { month: v.value(0), year: b.value(0) + (Y ? 1 : -1), fromNav: !0 });
+    }, M = (Y, W) => {
+      Y === He.time && a(`time-picker-${W ? "open" : "close"}`), a("overlay-toggle", { open: W, overlay: Y });
     }, me = (Y) => {
       a("overlay-toggle", { open: !1, overlay: Y }), a("focus-menu");
     };
     return t({
-      clearHoverDate: j,
-      presetDate: X,
-      selectCurrentDate: J,
+      clearHoverDate: K,
+      presetDate: J,
+      selectCurrentDate: Z,
       toggleMonthPicker: se,
       toggleYearPicker: f,
       toggleTimePicker: T,
       handleArrow: N,
-      updateMonthYear: S,
+      updateMonthYear: P,
       getSidebarProps: () => ({
         modelValue: i,
         month: v,
-        year: h,
+        year: b,
         time: L,
         updateTime: le,
-        updateMonthYear: S,
+        updateMonthYear: P,
         selectDate: F,
-        presetDate: X
+        presetDate: J
       }),
       changeMonth: s,
       changeYear: oe,
-      selectWeekDate: G
-    }), (Y, V) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [
+      selectWeekDate: Q
+    }), (Y, W) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [
       (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(fa, {
         "multi-calendars": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(fe).count,
         collapse: Y.collapse
       }, {
-        default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ instance: R, index: te }) => [
+        default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ instance: C, index: te }) => [
           Y.disableMonthYearSelect ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(Pr, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
             key: 0,
             ref: (ue) => {
@@ -157339,46 +157571,46 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
             },
             months: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Dn)(Y.formatLocale, Y.locale, Y.monthNameFormat),
             years: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(ja)(Y.yearRange, Y.locale, Y.reverseYears),
-            month: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v)(R),
-            year: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h)(R),
-            instance: R
+            month: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v)(C),
+            year: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)(C),
+            instance: C
           }, Y.$props, {
-            onMount: V[0] || (V[0] = (ue) => D((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Tt).header)),
-            onResetFlow: V[1] || (V[1] = (ue) => Y.$emit("reset-flow")),
-            onUpdateMonthYear: (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(R, ue),
+            onMount: W[0] || (W[0] = (ue) => D((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Tt).header)),
+            onResetFlow: W[1] || (W[1] = (ue) => Y.$emit("reset-flow")),
+            onUpdateMonthYear: (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(P)(C, ue),
             onOverlayClosed: me,
-            onOverlayOpened: V[2] || (V[2] = (ue) => Y.$emit("overlay-toggle", { open: !0, overlay: ue }))
+            onOverlayOpened: W[2] || (W[2] = (ue) => Y.$emit("overlay-toggle", { open: !0, overlay: ue }))
           }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(o), (ue, w) => ({
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(o), (ue, p) => ({
               name: ue,
-              fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((x) => [
-                (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Y.$slots, ue, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(x)))
+              fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((V) => [
+                (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Y.$slots, ue, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(V)))
               ])
             }))
           ]), 1040, ["months", "years", "month", "year", "instance", "onUpdateMonthYear"])),
           (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(Fr, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
             ref: (ue) => {
-              ue && (_.value[te] = ue);
+              ue && (O.value[te] = ue);
             },
-            "mapped-dates": ee.value(R),
-            month: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v)(R),
-            year: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h)(R),
-            instance: R
+            "mapped-dates": ee.value(C),
+            month: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v)(C),
+            year: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)(C),
+            instance: C
           }, Y.$props, {
-            onSelectDate: (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(F)(ue, R !== 1),
-            onHandleSpace: (ue) => I(ue, R !== 1),
-            onSetHoverDate: V[3] || (V[3] = (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(re)(ue)),
-            onHandleScroll: (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(O)(ue, R),
-            onHandleSwipe: (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(ue, R),
-            onMount: V[4] || (V[4] = (ue) => D((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Tt).calendar)),
-            onResetFlow: V[5] || (V[5] = (ue) => Y.$emit("reset-flow")),
-            onTooltipOpen: V[6] || (V[6] = (ue) => Y.$emit("tooltip-open", ue)),
-            onTooltipClose: V[7] || (V[7] = (ue) => Y.$emit("tooltip-close", ue))
+            onSelectDate: (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(F)(ue, C !== 1),
+            onHandleSpace: (ue) => I(ue, C !== 1),
+            onSetHoverDate: W[3] || (W[3] = (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(re)(ue)),
+            onHandleScroll: (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(ue, C),
+            onHandleSwipe: (ue) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(ue, C),
+            onMount: W[4] || (W[4] = (ue) => D((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Tt).calendar)),
+            onResetFlow: W[5] || (W[5] = (ue) => Y.$emit("reset-flow")),
+            onTooltipOpen: W[6] || (W[6] = (ue) => Y.$emit("tooltip-open", ue)),
+            onTooltipClose: W[7] || (W[7] = (ue) => Y.$emit("tooltip-close", ue))
           }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k), (ue, w) => ({
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(w), (ue, p) => ({
               name: ue,
-              fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((x) => [
-                (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Y.$slots, ue, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)({ ...x })))
+              fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((V) => [
+                (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Y.$slots, ue, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)({ ...V })))
               ])
             }))
           ]), 1040, ["mapped-dates", "month", "year", "instance", "onSelectDate", "onHandleSpace", "onHandleScroll", "onHandleSwipe"])
@@ -157396,48 +157628,48 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
           seconds: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(L).seconds,
           "internal-model-value": Y.internalModelValue,
           "disabled-times-config": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m),
-          "validate-time": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b),
-          onMount: V[8] || (V[8] = (R) => D((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Tt).timePicker)),
-          "onUpdate:hours": V[9] || (V[9] = (R) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(le)(R)),
-          "onUpdate:minutes": V[10] || (V[10] = (R) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(le)(R, !1)),
-          "onUpdate:seconds": V[11] || (V[11] = (R) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(le)(R, !1, !0)),
-          onResetFlow: V[12] || (V[12] = (R) => Y.$emit("reset-flow")),
-          onOverlayClosed: V[13] || (V[13] = (R) => M(R, !1)),
-          onOverlayOpened: V[14] || (V[14] = (R) => M(R, !0)),
-          onAmPmChange: V[15] || (V[15] = (R) => Y.$emit("am-pm-change", R))
+          "validate-time": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k),
+          onMount: W[8] || (W[8] = (C) => D((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(Tt).timePicker)),
+          "onUpdate:hours": W[9] || (W[9] = (C) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(le)(C)),
+          "onUpdate:minutes": W[10] || (W[10] = (C) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(le)(C, !1)),
+          "onUpdate:seconds": W[11] || (W[11] = (C) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(le)(C, !1, !0)),
+          onResetFlow: W[12] || (W[12] = (C) => Y.$emit("reset-flow")),
+          onOverlayClosed: W[13] || (W[13] = (C) => M(C, !1)),
+          onOverlayOpened: W[14] || (W[14] = (C) => M(C, !0)),
+          onAmPmChange: W[15] || (W[15] = (C) => Y.$emit("am-pm-change", C))
         }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
-          (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(z), (R, te) => ({
-            name: R,
+          (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(z), (C, te) => ({
+            name: C,
             fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((ue) => [
-              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Y.$slots, R, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(ue)))
+              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Y.$slots, C, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(ue)))
             ])
           }))
         ]), 1040, ["hours", "minutes", "seconds", "internal-model-value", "disabled-times-config", "validate-time"]))
       ])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
     ], 64));
   }
-}), Wr = (e, t) => {
+}), Vr = (e, t) => {
   const l = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), {
     defaultedMultiCalendars: a,
     defaultedConfig: n,
     defaultedHighlight: c,
     defaultedRange: v,
-    propDates: h,
+    propDates: b,
     defaultedFilters: i,
     defaultedMultiDates: L
-  } = Ce(e), { modelValue: m, year: E, month: b, calendars: C } = Jt(e, t), { isDisabled: H } = kt(e), { selectYear: N, groupedYears: O, showYearPicker: y, isDisabled: F, toggleYearPicker: S, handleYearSelect: X, handleYear: J } = Fn({
+  } = Ce(e), { modelValue: m, year: E, month: k, calendars: _ } = Jt(e, t), { isDisabled: H } = kt(e), { selectYear: N, groupedYears: S, showYearPicker: y, isDisabled: F, toggleYearPicker: P, handleYearSelect: J, handleYear: Z } = Fn({
     modelValue: m,
     multiCalendars: a,
     range: v,
     highlight: c,
-    calendars: C,
-    propDates: h,
-    month: b,
+    calendars: _,
+    propDates: b,
+    month: k,
     year: E,
     filters: i,
     props: e,
     emit: t
-  }), le = (o, z) => [o, z].map((D) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(D, "MMMM", { locale: e.formatLocale })).join("-"), Q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (o) => m.value ? Array.isArray(m.value) ? m.value.some((z) => (0,date_fns__WEBPACK_IMPORTED_MODULE_37__.isSameQuarter)(o, z)) : (0,date_fns__WEBPACK_IMPORTED_MODULE_37__.isSameQuarter)(m.value, o) : !1), P = (o) => {
+  }), le = (o, z) => [o, z].map((D) => (0,date_fns__WEBPACK_IMPORTED_MODULE_1__.format)(D, "MMMM", { locale: e.formatLocale })).join("-"), q = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (o) => m.value ? Array.isArray(m.value) ? m.value.some((z) => (0,date_fns__WEBPACK_IMPORTED_MODULE_37__.isSameQuarter)(o, z)) : (0,date_fns__WEBPACK_IMPORTED_MODULE_37__.isSameQuarter)(m.value, o) : !1), R = (o) => {
     if (v.value.enabled) {
       if (Array.isArray(m.value)) {
         const z = De(o, m.value[0]) || De(o, m.value[1]);
@@ -157446,17 +157678,17 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
       return !1;
     }
     return !1;
-  }, re = (o, z) => o.quarter === (0,date_fns__WEBPACK_IMPORTED_MODULE_38__.getQuarter)(z) && o.year === (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(z), B = (o) => typeof c.value == "function" ? c.value({ quarter: (0,date_fns__WEBPACK_IMPORTED_MODULE_38__.getQuarter)(o), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(o) }) : !!c.value.quarters.find((z) => re(z, o)), j = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (o) => {
+  }, re = (o, z) => o.quarter === (0,date_fns__WEBPACK_IMPORTED_MODULE_38__.getQuarter)(z) && o.year === (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(z), B = (o) => typeof c.value == "function" ? c.value({ quarter: (0,date_fns__WEBPACK_IMPORTED_MODULE_38__.getQuarter)(o), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(o) }) : !!c.value.quarters.find((z) => re(z, o)), K = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (o) => {
     const z = (0,date_fns__WEBPACK_IMPORTED_MODULE_5__.set)(/* @__PURE__ */ new Date(), { year: E.value(o) });
     return (0,date_fns__WEBPACK_IMPORTED_MODULE_39__.eachQuarterOfInterval)({
       start: (0,date_fns__WEBPACK_IMPORTED_MODULE_30__.startOfYear)(z),
       end: (0,date_fns__WEBPACK_IMPORTED_MODULE_29__.endOfYear)(z)
     }).map((D) => {
-      const ee = (0,date_fns__WEBPACK_IMPORTED_MODULE_40__.startOfQuarter)(D), de = (0,date_fns__WEBPACK_IMPORTED_MODULE_41__.endOfQuarter)(D), u = H(D), I = P(ee), se = B(ee);
+      const ee = (0,date_fns__WEBPACK_IMPORTED_MODULE_40__.startOfQuarter)(D), de = (0,date_fns__WEBPACK_IMPORTED_MODULE_41__.endOfQuarter)(D), u = H(D), I = R(ee), se = B(ee);
       return {
         text: le(ee, de),
         value: ee,
-        active: Q.value(ee),
+        active: q.value(ee),
         highlighted: se,
         disabled: u,
         isBetween: I
@@ -157466,16 +157698,16 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     qa(o, m, L.value.limit), t("auto-apply", !0);
   }, ce = (o) => {
     m.value = Xa(m, o, t), va(m.value, t, e.autoApply, e.modelAuto);
-  }, _ = (o) => {
+  }, O = (o) => {
     m.value = o, t("auto-apply");
   };
   return {
     defaultedConfig: n,
     defaultedMultiCalendars: a,
-    groupedYears: O,
+    groupedYears: S,
     year: E,
     isDisabled: F,
-    quarters: j,
+    quarters: K,
     showYearPicker: y,
     modelValue: m,
     setHoverDate: (o) => {
@@ -157484,13 +157716,13 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     selectYear: N,
     selectQuarter: (o, z, D) => {
       if (!D)
-        return C.value[z].month = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)((0,date_fns__WEBPACK_IMPORTED_MODULE_41__.endOfQuarter)(o)), L.value.enabled ? fe(o) : v.value.enabled ? ce(o) : _(o);
+        return _.value[z].month = (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)((0,date_fns__WEBPACK_IMPORTED_MODULE_41__.endOfQuarter)(o)), L.value.enabled ? fe(o) : v.value.enabled ? ce(o) : O(o);
     },
-    toggleYearPicker: S,
-    handleYearSelect: X,
-    handleYear: J
+    toggleYearPicker: P,
+    handleYearSelect: J,
+    handleYear: Z
   };
-}, Vr = { class: "dp--quarter-items" }, Ur = ["data-test", "disabled", "onClick", "onMouseover"], jr = /* @__PURE__ */ (0,vue__WEBPACK_IMPORTED_MODULE_0__.defineComponent)({
+}, Ur = { class: "dp--quarter-items" }, Wr = ["data-test", "disabled", "onClick", "onMouseover"], jr = /* @__PURE__ */ (0,vue__WEBPACK_IMPORTED_MODULE_0__.defineComponent)({
   compatConfig: {
     MODE: 3
   },
@@ -157509,83 +157741,83 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
     "update-month-year"
   ],
   setup(e, { expose: t, emit: l }) {
-    const a = l, n = e, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), v = Je(c, "yearMode"), {
-      defaultedMultiCalendars: h,
+    const a = l, n = e, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), v = Ze(c, "yearMode"), {
+      defaultedMultiCalendars: b,
       defaultedConfig: i,
       groupedYears: L,
       year: m,
       isDisabled: E,
-      quarters: b,
-      modelValue: C,
+      quarters: k,
+      modelValue: _,
       showYearPicker: H,
       setHoverDate: N,
-      selectQuarter: O,
+      selectQuarter: S,
       toggleYearPicker: y,
       handleYearSelect: F,
-      handleYear: S
-    } = Wr(n, a);
+      handleYear: P
+    } = Vr(n, a);
     return t({ getSidebarProps: () => ({
-      modelValue: C,
+      modelValue: _,
       year: m,
-      selectQuarter: O,
+      selectQuarter: S,
       handleYearSelect: F,
-      handleYear: S
-    }) }), (J, le) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(fa, {
-      "multi-calendars": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h).count,
-      collapse: J.collapse,
+      handleYear: P
+    }) }), (Z, le) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(fa, {
+      "multi-calendars": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).count,
+      collapse: Z.collapse,
       stretch: ""
     }, {
-      default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ instance: Q }) => [
+      default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(({ instance: q }) => [
         (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
           class: "dp-quarter-picker-wrap",
           style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({ minHeight: `${(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(i).modeHeight}px` })
         }, [
-          J.$slots["top-extra"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(J.$slots, "top-extra", {
+          Z.$slots["top-extra"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Z.$slots, "top-extra", {
             key: 0,
-            value: J.internalModelValue
+            value: Z.internalModelValue
           }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
           (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(In, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)(J.$props, {
-              items: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(L)(Q),
-              instance: Q,
-              "show-year-picker": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(H)[Q],
-              year: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m)(Q),
-              "is-disabled": (P) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)(Q, P),
-              onHandleYear: (P) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(Q, P),
-              onYearSelect: (P) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(F)(P, Q),
-              onToggleYearPicker: (P) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(Q, P == null ? void 0 : P.flow, P == null ? void 0 : P.show)
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(In, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)(Z.$props, {
+              items: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(L)(q),
+              instance: q,
+              "show-year-picker": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(H)[q],
+              year: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(m)(q),
+              "is-disabled": (R) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(E)(q, R),
+              onHandleYear: (R) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(P)(q, R),
+              onYearSelect: (R) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(F)(R, q),
+              onToggleYearPicker: (R) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(y)(q, R == null ? void 0 : R.flow, R == null ? void 0 : R.show)
             }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
-              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v), (P, re) => ({
-                name: P,
+              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(v), (R, re) => ({
+                name: R,
                 fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((B) => [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(J.$slots, P, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(B)))
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Z.$slots, R, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(B)))
                 ])
               }))
             ]), 1040, ["items", "instance", "show-year-picker", "year", "is-disabled", "onHandleYear", "onYearSelect", "onToggleYearPicker"])
           ]),
-          (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", Vr, [
-            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b)(Q), (P, re) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", { key: re }, [
+          (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", Ur, [
+            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k)(q), (R, re) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", { key: re }, [
               (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
                 type: "button",
                 class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["dp--qr-btn", {
-                  "dp--qr-btn-active": P.active,
-                  "dp--qr-btn-between": P.isBetween,
-                  "dp--qr-btn-disabled": P.disabled,
-                  "dp--highlighted": P.highlighted
+                  "dp--qr-btn-active": R.active,
+                  "dp--qr-btn-between": R.isBetween,
+                  "dp--qr-btn-disabled": R.disabled,
+                  "dp--highlighted": R.highlighted
                 }]),
-                "data-test": P.value,
-                disabled: P.disabled,
-                onClick: (B) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(O)(P.value, Q, P.disabled),
-                onMouseover: (B) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(N)(P.value)
+                "data-test": R.value,
+                disabled: R.disabled,
+                onClick: (B) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(S)(R.value, q, R.disabled),
+                onMouseover: (B) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(N)(R.value)
               }, [
-                J.$slots.quarter ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(J.$slots, "quarter", {
+                Z.$slots.quarter ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(Z.$slots, "quarter", {
                   key: 0,
-                  value: P.value,
-                  text: P.text
+                  value: R.value,
+                  text: R.text
                 }) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: 1 }, [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(P.text), 1)
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(R.text), 1)
                 ], 64))
-              ], 42, Ur)
+              ], 42, Wr)
             ]))), 128))
           ])
         ], 4)
@@ -157647,146 +157879,140 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
   ],
   setup(e, { expose: t, emit: l }) {
     const a = l, n = e, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
-      const { openOnTop: w, ...x } = n;
+      const { openOnTop: p, ...V } = n;
       return {
-        ...x,
+        ...V,
         flowStep: re.value,
         collapse: n.collapse,
         noOverlayFocus: n.noOverlayFocus,
         menuWrapRef: c.value
       };
-    }), { setMenuFocused: h, setShiftKey: i, control: L } = Yn(), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), { defaultedTextInput: E, defaultedInline: b, defaultedConfig: C, defaultedUI: H } = Ce(n), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(0), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
+    }), { setMenuFocused: b, setShiftKey: i, control: L } = Yn(), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), { defaultedTextInput: E, defaultedInline: k, defaultedConfig: _, defaultedUI: H } = Ce(n), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(0), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
       if (!n.shadow) {
-        F.value = !0, X(), window.addEventListener("resize", X);
-        const w = Ie(c);
-        if (w && !E.value.enabled && !b.value.enabled && (h(!0), k()), w) {
-          const x = (pe) => {
-            C.value.allowPreventDefault && pe.preventDefault(), yt(pe, C.value, !0);
+        F.value = !0, J(), window.addEventListener("resize", J);
+        const p = Ie(c);
+        if (p && !E.value.enabled && !k.value.enabled && (b(!0), w()), p) {
+          const V = (pe) => {
+            _.value.allowPreventDefault && pe.preventDefault(), yt(pe, _.value, !0);
           };
-          w.addEventListener("pointerdown", x), w.addEventListener("mousedown", x);
+          p.addEventListener("pointerdown", V), p.addEventListener("mousedown", V);
         }
       }
     }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.onUnmounted)(() => {
-      window.removeEventListener("resize", X);
+      window.removeEventListener("resize", J);
     });
-    const X = () => {
-      const w = Ie(y);
-      w && (O.value = w.getBoundingClientRect().width);
-    }, { arrowRight: J, arrowLeft: le, arrowDown: Q, arrowUp: P } = bt(), { flowStep: re, updateFlowStep: B, childMount: j, resetFlow: fe, handleFlow: ce } = lo(n, a, S), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.monthPicker ? nr : n.yearPicker ? rr : n.timePicker ? Dr : n.quarterPicker ? jr : Hr), A = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
+    const J = () => {
+      const p = Ie(y);
+      p && (S.value = p.getBoundingClientRect().width);
+    }, { arrowRight: Z, arrowLeft: le, arrowDown: q, arrowUp: R } = bt(), { flowStep: re, updateFlowStep: B, childMount: K, resetFlow: fe, handleFlow: ce } = lo(n, a, P), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.monthPicker ? nr : n.yearPicker ? rr : n.timePicker ? Dr : n.quarterPicker ? jr : Hr), A = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
       var pe;
-      if (C.value.arrowLeft)
-        return C.value.arrowLeft;
-      const w = (pe = c.value) == null ? void 0 : pe.getBoundingClientRect(), x = n.getInputRect();
-      return x.width < O.value && x.left <= ((w == null ? void 0 : w.left) ?? 0) ? `${x.width / 2}px` : "50%";
-    }), k = () => {
-      const w = Ie(c);
-      w && w.focus({ preventScroll: !0 });
+      if (_.value.arrowLeft) return _.value.arrowLeft;
+      const p = (pe = c.value) == null ? void 0 : pe.getBoundingClientRect(), V = n.getInputRect();
+      return (V == null ? void 0 : V.width) < (S == null ? void 0 : S.value) && (V == null ? void 0 : V.left) <= ((p == null ? void 0 : p.left) ?? 0) ? `${(V == null ? void 0 : V.width) / 2}px` : (V == null ? void 0 : V.right) >= ((p == null ? void 0 : p.right) ?? 0) && (V == null ? void 0 : V.width) < (S == null ? void 0 : S.value) ? `${(S == null ? void 0 : S.value) - (V == null ? void 0 : V.width) / 2}px` : "50%";
+    }), w = () => {
+      const p = Ie(c);
+      p && p.focus({ preventScroll: !0 });
     }, o = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => {
-      var w;
-      return ((w = S.value) == null ? void 0 : w.getSidebarProps()) || {};
+      var p;
+      return ((p = P.value) == null ? void 0 : p.getSidebarProps()) || {};
     }), z = () => {
       n.openOnTop && a("recalculate-position");
-    }, D = Je(m, "action"), ee = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.monthPicker || n.yearPicker ? Je(m, "monthYear") : n.timePicker ? Je(m, "timePicker") : Je(m, "shared")), de = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.openOnTop ? "dp__arrow_bottom" : "dp__arrow_top"), u = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({
+    }, D = Ze(m, "action"), ee = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.monthPicker || n.yearPicker ? Ze(m, "monthYear") : n.timePicker ? Ze(m, "timePicker") : Ze(m, "shared")), de = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.openOnTop ? "dp__arrow_bottom" : "dp__arrow_top"), u = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({
       dp__menu_disabled: n.disabled,
       dp__menu_readonly: n.readonly,
       "dp-menu-loading": n.loading
     })), I = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
       () => ({
         dp__menu: !0,
-        dp__menu_index: !b.value.enabled,
-        dp__relative: b.value.enabled,
+        dp__menu_index: !k.value.enabled,
+        dp__relative: k.value.enabled,
         [n.menuClassName]: !!n.menuClassName,
         ...H.value.menu ?? {}
       })
-    ), se = (w) => {
-      yt(w, C.value, !0);
+    ), se = (p) => {
+      yt(p, _.value, !0);
     }, f = () => {
       n.escClose && a("close-picker");
-    }, T = (w) => {
+    }, T = (p) => {
       if (n.arrowNavigation) {
-        if (w === je.up)
-          return P();
-        if (w === je.down)
-          return Q();
-        if (w === je.left)
-          return le();
-        if (w === je.right)
-          return J();
-      } else
-        w === je.left || w === je.up ? me("handleArrow", je.left, 0, w === je.up) : me("handleArrow", je.right, 0, w === je.down);
-    }, G = (w) => {
-      i(w.shiftKey), !n.disableMonthYearSelect && w.code === Re.tab && w.target.classList.contains("dp__menu") && L.value.shiftKeyInMenu && (w.preventDefault(), yt(w, C.value, !0), a("close-picker"));
+        if (p === je.up) return R();
+        if (p === je.down) return q();
+        if (p === je.left) return le();
+        if (p === je.right) return Z();
+      } else p === je.left || p === je.up ? me("handleArrow", je.left, 0, p === je.up) : me("handleArrow", je.right, 0, p === je.down);
+    }, Q = (p) => {
+      i(p.shiftKey), !n.disableMonthYearSelect && p.code === Re.tab && p.target.classList.contains("dp__menu") && L.value.shiftKeyInMenu && (p.preventDefault(), yt(p, _.value, !0), a("close-picker"));
     }, s = () => {
-      k(), a("time-picker-close");
-    }, oe = (w) => {
-      var x, pe, $e;
-      (x = S.value) == null || x.toggleTimePicker(!1, !1), (pe = S.value) == null || pe.toggleMonthPicker(!1, !1, w), ($e = S.value) == null || $e.toggleYearPicker(!1, !1, w);
-    }, M = (w, x = 0) => {
+      w(), a("time-picker-close");
+    }, oe = (p) => {
+      var V, pe, $e;
+      (V = P.value) == null || V.toggleTimePicker(!1, !1), (pe = P.value) == null || pe.toggleMonthPicker(!1, !1, p), ($e = P.value) == null || $e.toggleYearPicker(!1, !1, p);
+    }, M = (p, V = 0) => {
       var pe, $e, Ge;
-      return w === "month" ? (pe = S.value) == null ? void 0 : pe.toggleMonthPicker(!1, !0, x) : w === "year" ? ($e = S.value) == null ? void 0 : $e.toggleYearPicker(!1, !0, x) : w === "time" ? (Ge = S.value) == null ? void 0 : Ge.toggleTimePicker(!0, !1) : oe(x);
-    }, me = (w, ...x) => {
+      return p === "month" ? (pe = P.value) == null ? void 0 : pe.toggleMonthPicker(!1, !0, V) : p === "year" ? ($e = P.value) == null ? void 0 : $e.toggleYearPicker(!1, !0, V) : p === "time" ? (Ge = P.value) == null ? void 0 : Ge.toggleTimePicker(!0, !1) : oe(V);
+    }, me = (p, ...V) => {
       var pe, $e;
-      (pe = S.value) != null && pe[w] && (($e = S.value) == null || $e[w](...x));
+      (pe = P.value) != null && pe[p] && (($e = P.value) == null || $e[p](...V));
     }, d = () => {
       me("selectCurrentDate");
-    }, Y = (w, x) => {
-      me("presetDate", w, x);
-    }, V = () => {
+    }, Y = (p, V) => {
+      me("presetDate", p, V);
+    }, W = () => {
       me("clearHoverDate");
-    }, R = (w, x) => {
-      me("updateMonthYear", w, x);
-    }, te = (w, x) => {
-      w.preventDefault(), T(x);
-    }, ue = (w) => {
-      var x;
-      if (G(w), w.key === Re.home || w.key === Re.end)
+    }, C = (p, V) => {
+      me("updateMonthYear", p, V);
+    }, te = (p, V) => {
+      p.preventDefault(), T(V);
+    }, ue = (p) => {
+      var V;
+      if (Q(p), p.key === Re.home || p.key === Re.end)
         return me(
           "selectWeekDate",
-          w.key === Re.home,
-          w.target.getAttribute("id")
+          p.key === Re.home,
+          p.target.getAttribute("id")
         );
-      switch ((w.key === Re.pageUp || w.key === Re.pageDown) && (w.shiftKey ? me("changeYear", w.key === Re.pageUp) : me("changeMonth", w.key === Re.pageUp), w.target.getAttribute("id") && ((x = c.value) == null || x.focus({ preventScroll: !0 }))), w.key) {
+      switch ((p.key === Re.pageUp || p.key === Re.pageDown) && (p.shiftKey ? me("changeYear", p.key === Re.pageUp) : me("changeMonth", p.key === Re.pageUp), p.target.getAttribute("id") && ((V = c.value) == null || V.focus({ preventScroll: !0 }))), p.key) {
         case Re.esc:
           return f();
         case Re.arrowLeft:
-          return te(w, je.left);
+          return te(p, je.left);
         case Re.arrowRight:
-          return te(w, je.right);
+          return te(p, je.right);
         case Re.arrowUp:
-          return te(w, je.up);
+          return te(p, je.up);
         case Re.arrowDown:
-          return te(w, je.down);
+          return te(p, je.down);
         default:
           return;
       }
     };
     return t({
-      updateMonthYear: R,
+      updateMonthYear: C,
       switchView: M,
       handleFlow: ce
-    }), (w, x) => {
+    }), (p, V) => {
       var pe, $e, Ge;
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-        id: w.uid ? `dp-menu-${w.uid}` : void 0,
+        id: p.uid ? `dp-menu-${p.uid}` : void 0,
         ref_key: "dpMenuRef",
         ref: c,
         tabindex: "0",
         role: "dialog",
-        "aria-label": (pe = w.ariaLabels) == null ? void 0 : pe.menu,
+        "aria-label": (pe = p.ariaLabels) == null ? void 0 : pe.menu,
         class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(I.value),
         style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({ "--dp-arrow-left": A.value }),
-        onMouseleave: V,
+        onMouseleave: W,
         onClick: se,
         onKeydown: ue
       }, [
-        (w.disabled || w.readonly) && (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).enabled || w.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+        (p.disabled || p.readonly) && (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k).enabled || p.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
           key: 0,
           class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(u.value)
         }, [
-          w.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Gr, qr)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
+          p.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Gr, qr)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
         ], 2)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-        !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).enabled && !w.teleportCenter ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+        !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k).enabled && !p.teleportCenter ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
           key: 1,
           class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(de.value)
         }, null, 2)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
@@ -157794,20 +158020,20 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
           ref_key: "innerMenuRef",
           ref: y,
           class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
-            dp__menu_content_wrapper: (($e = w.presetDates) == null ? void 0 : $e.length) || !!w.$slots["left-sidebar"] || !!w.$slots["right-sidebar"],
-            "dp--menu-content-wrapper-collapsed": e.collapse && (((Ge = w.presetDates) == null ? void 0 : Ge.length) || !!w.$slots["left-sidebar"] || !!w.$slots["right-sidebar"])
+            dp__menu_content_wrapper: (($e = p.presetDates) == null ? void 0 : $e.length) || !!p.$slots["left-sidebar"] || !!p.$slots["right-sidebar"],
+            "dp--menu-content-wrapper-collapsed": e.collapse && (((Ge = p.presetDates) == null ? void 0 : Ge.length) || !!p.$slots["left-sidebar"] || !!p.$slots["right-sidebar"])
           }),
-          style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({ "--dp-menu-width": `${O.value}px` })
+          style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({ "--dp-menu-width": `${S.value}px` })
         }, [
-          w.$slots["left-sidebar"] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Xr, [
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(w.$slots, "left-sidebar", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(o.value)))
+          p.$slots["left-sidebar"] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Xr, [
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(p.$slots, "left-sidebar", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(o.value)))
           ])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-          w.presetDates.length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+          p.presetDates.length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
             key: 1,
             class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({ "dp--preset-dates-collapsed": e.collapse, "dp--preset-dates": !0 })
           }, [
-            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(w.presetDates, (ve, vt) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: vt }, [
-              ve.slot ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(w.$slots, ve.slot, {
+            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(!0), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(p.presetDates, (ve, vt) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, { key: vt }, [
+              ve.slot ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(p.$slots, ve.slot, {
                 key: 0,
                 presetDate: Y,
                 label: ve.label,
@@ -157829,66 +158055,66 @@ const bl = (e, t) => e == null ? void 0 : e.querySelector(`[data-dp-element="${t
             class: "dp__instance_calendar",
             role: "document"
           }, [
-            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)(_.value), (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
+            ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)(O.value), (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
               ref_key: "dynCmpRef",
-              ref: S
+              ref: P
             }, v.value, {
               "flow-step": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(re),
-              onMount: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(j),
+              onMount: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(K),
               onUpdateFlowStep: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(B),
               onResetFlow: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(fe),
-              onFocusMenu: k,
-              onSelectDate: x[0] || (x[0] = (ve) => w.$emit("select-date")),
-              onDateUpdate: x[1] || (x[1] = (ve) => w.$emit("date-update", ve)),
-              onTooltipOpen: x[2] || (x[2] = (ve) => w.$emit("tooltip-open", ve)),
-              onTooltipClose: x[3] || (x[3] = (ve) => w.$emit("tooltip-close", ve)),
-              onAutoApply: x[4] || (x[4] = (ve) => w.$emit("auto-apply", ve)),
-              onRangeStart: x[5] || (x[5] = (ve) => w.$emit("range-start", ve)),
-              onRangeEnd: x[6] || (x[6] = (ve) => w.$emit("range-end", ve)),
-              onInvalidFixedRange: x[7] || (x[7] = (ve) => w.$emit("invalid-fixed-range", ve)),
-              onTimeUpdate: x[8] || (x[8] = (ve) => w.$emit("time-update")),
-              onAmPmChange: x[9] || (x[9] = (ve) => w.$emit("am-pm-change", ve)),
-              onTimePickerOpen: x[10] || (x[10] = (ve) => w.$emit("time-picker-open", ve)),
+              onFocusMenu: w,
+              onSelectDate: V[0] || (V[0] = (ve) => p.$emit("select-date")),
+              onDateUpdate: V[1] || (V[1] = (ve) => p.$emit("date-update", ve)),
+              onTooltipOpen: V[2] || (V[2] = (ve) => p.$emit("tooltip-open", ve)),
+              onTooltipClose: V[3] || (V[3] = (ve) => p.$emit("tooltip-close", ve)),
+              onAutoApply: V[4] || (V[4] = (ve) => p.$emit("auto-apply", ve)),
+              onRangeStart: V[5] || (V[5] = (ve) => p.$emit("range-start", ve)),
+              onRangeEnd: V[6] || (V[6] = (ve) => p.$emit("range-end", ve)),
+              onInvalidFixedRange: V[7] || (V[7] = (ve) => p.$emit("invalid-fixed-range", ve)),
+              onTimeUpdate: V[8] || (V[8] = (ve) => p.$emit("time-update")),
+              onAmPmChange: V[9] || (V[9] = (ve) => p.$emit("am-pm-change", ve)),
+              onTimePickerOpen: V[10] || (V[10] = (ve) => p.$emit("time-picker-open", ve)),
               onTimePickerClose: s,
               onRecalculatePosition: z,
-              onUpdateMonthYear: x[11] || (x[11] = (ve) => w.$emit("update-month-year", ve)),
-              onAutoApplyInvalid: x[12] || (x[12] = (ve) => w.$emit("auto-apply-invalid", ve)),
-              onInvalidDate: x[13] || (x[13] = (ve) => w.$emit("invalid-date", ve)),
-              onOverlayToggle: x[14] || (x[14] = (ve) => w.$emit("overlay-toggle", ve)),
-              "onUpdate:internalModelValue": x[15] || (x[15] = (ve) => w.$emit("update:internal-model-value", ve))
+              onUpdateMonthYear: V[11] || (V[11] = (ve) => p.$emit("update-month-year", ve)),
+              onAutoApplyInvalid: V[12] || (V[12] = (ve) => p.$emit("auto-apply-invalid", ve)),
+              onInvalidDate: V[13] || (V[13] = (ve) => p.$emit("invalid-date", ve)),
+              onOverlayToggle: V[14] || (V[14] = (ve) => p.$emit("overlay-toggle", ve)),
+              "onUpdate:internalModelValue": V[15] || (V[15] = (ve) => p.$emit("update:internal-model-value", ve))
             }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
               (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(ee.value, (ve, vt) => ({
                 name: ve,
                 fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((ot) => [
-                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(w.$slots, ve, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)({ ...ot })))
+                  (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(p.$slots, ve, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)({ ...ot })))
                 ])
               }))
             ]), 1040, ["flow-step", "onMount", "onUpdateFlowStep", "onResetFlow"]))
           ], 512),
-          w.$slots["right-sidebar"] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Zr, [
-            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(w.$slots, "right-sidebar", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(o.value)))
+          p.$slots["right-sidebar"] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", Zr, [
+            (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(p.$slots, "right-sidebar", (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(o.value)))
           ])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-          w.$slots["action-extra"] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", xr, [
-            w.$slots["action-extra"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(w.$slots, "action-extra", {
+          p.$slots["action-extra"] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", xr, [
+            p.$slots["action-extra"] ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(p.$slots, "action-extra", {
               key: 0,
               selectCurrentDate: d
             }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
           ])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
         ], 6),
-        !w.autoApply || (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(C).keepActionRow ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(ql, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
+        !p.autoApply || (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(_).keepActionRow ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(ql, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
           key: 2,
           "menu-mount": F.value
         }, v.value, {
-          "calendar-width": O.value,
-          onClosePicker: x[16] || (x[16] = (ve) => w.$emit("close-picker")),
-          onSelectDate: x[17] || (x[17] = (ve) => w.$emit("select-date")),
-          onInvalidSelect: x[18] || (x[18] = (ve) => w.$emit("invalid-select")),
+          "calendar-width": S.value,
+          onClosePicker: V[16] || (V[16] = (ve) => p.$emit("close-picker")),
+          onSelectDate: V[17] || (V[17] = (ve) => p.$emit("select-date")),
+          onInvalidSelect: V[18] || (V[18] = (ve) => p.$emit("invalid-select")),
           onSelectNow: d
         }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
           (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(D), (ve, vt) => ({
             name: ve,
             fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((ot) => [
-              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(w.$slots, ve, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)({ ...ot })))
+              (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(p.$slots, ve, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)({ ...ot })))
             ])
           }))
         ]), 1040, ["menu-mount", "calendar-width"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0)
@@ -157905,62 +158131,60 @@ const eo = ({
   inline: n,
   emit: c,
   props: v,
-  slots: h
+  slots: b
 }) => {
   const i = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({}), L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({
     top: "0",
     left: "0"
-  }), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(v, "teleportCenter");
-  (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(b, () => {
-    m.value = JSON.parse(JSON.stringify({})), X();
+  }), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), k = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(v, "teleportCenter");
+  (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(k, () => {
+    m.value = JSON.parse(JSON.stringify({})), J();
   });
-  const C = (k) => {
+  const _ = (w) => {
     if (v.teleport) {
-      const o = k.getBoundingClientRect();
+      const o = w.getBoundingClientRect();
       return {
         left: o.left + window.scrollX,
         top: o.top + window.scrollY
       };
     }
     return { top: 0, left: 0 };
-  }, H = (k, o) => {
-    m.value.left = `${k + o - i.value.width}px`;
-  }, N = (k) => {
-    m.value.left = `${k}px`;
-  }, O = (k, o) => {
-    v.position === Ct.left && N(k), v.position === Ct.right && H(k, o), v.position === Ct.center && (m.value.left = `${k + o / 2 - i.value.width / 2}px`);
-  }, y = (k) => {
-    const { width: o, height: z } = k.getBoundingClientRect(), { top: D, left: ee } = v.altPosition ? v.altPosition(k) : C(k);
+  }, H = (w, o) => {
+    m.value.left = `${w + o - i.value.width}px`;
+  }, N = (w) => {
+    m.value.left = `${w}px`;
+  }, S = (w, o) => {
+    v.position === Ct.left && N(w), v.position === Ct.right && H(w, o), v.position === Ct.center && (m.value.left = `${w + o / 2 - i.value.width / 2}px`);
+  }, y = (w) => {
+    const { width: o, height: z } = w.getBoundingClientRect(), { top: D, left: ee } = v.altPosition ? v.altPosition(w) : _(w);
     return { top: +D, left: +ee, width: o, height: z };
   }, F = () => {
     m.value.left = "50%", m.value.top = "50%", m.value.transform = "translate(-50%, -50%)", m.value.position = "fixed", delete m.value.opacity;
-  }, S = () => {
-    const k = Ie(l), { top: o, left: z, transform: D } = v.altPosition(k);
+  }, P = () => {
+    const w = Ie(l), { top: o, left: z, transform: D } = v.altPosition(w);
     m.value = { top: `${o}px`, left: `${z}px`, transform: D ?? "" };
-  }, X = (k = !0) => {
+  }, J = (w = !0) => {
     var o;
     if (!n.value.enabled) {
-      if (b.value)
-        return F();
-      if (v.altPosition !== null)
-        return S();
-      if (k) {
+      if (k.value) return F();
+      if (v.altPosition !== null) return P();
+      if (w) {
         const z = v.teleport ? (o = t.value) == null ? void 0 : o.$el : e.value;
         z && (i.value = z.getBoundingClientRect()), c("recalculate-position");
       }
-      return j();
+      return K();
     }
-  }, J = ({ inputEl: k, left: o, width: z }) => {
-    window.screen.width > 768 && !L.value && O(o, z), P(k);
-  }, le = (k) => {
-    const { top: o, left: z, height: D, width: ee } = y(k);
-    m.value.top = `${D + o + +v.offset}px`, E.value = !1, L.value || (m.value.left = `${z + ee / 2 - i.value.width / 2}px`), J({ inputEl: k, left: z, width: ee });
-  }, Q = (k) => {
-    const { top: o, left: z, width: D } = y(k);
-    m.value.top = `${o - +v.offset - i.value.height}px`, E.value = !0, J({ inputEl: k, left: z, width: D });
-  }, P = (k) => {
+  }, Z = ({ inputEl: w, left: o, width: z }) => {
+    window.screen.width > 768 && !L.value && S(o, z), R(w);
+  }, le = (w) => {
+    const { top: o, left: z, height: D, width: ee } = y(w);
+    m.value.top = `${D + o + +v.offset}px`, E.value = !1, L.value || (m.value.left = `${z + ee / 2 - i.value.width / 2}px`), Z({ inputEl: w, left: z, width: ee });
+  }, q = (w) => {
+    const { top: o, left: z, width: D } = y(w);
+    m.value.top = `${o - +v.offset - i.value.height}px`, E.value = !0, Z({ inputEl: w, left: z, width: D });
+  }, R = (w) => {
     if (v.autoPosition) {
-      const { left: o, width: z } = y(k), { left: D, right: ee } = i.value;
+      const { left: o, width: z } = y(w), { left: D, right: ee } = i.value;
       if (!L.value) {
         if (Math.abs(D) !== Math.abs(ee)) {
           if (D <= 0)
@@ -157968,37 +158192,37 @@ const eo = ({
           if (ee >= document.documentElement.clientWidth)
             return L.value = !0, H(o, z);
         }
-        return O(o, z);
+        return S(o, z);
       }
     }
   }, re = () => {
-    const k = Ie(l);
-    if (k) {
-      const { height: o } = i.value, { top: z, height: D } = k.getBoundingClientRect(), de = window.innerHeight - z - D, u = z;
+    const w = Ie(l);
+    if (w) {
+      const { height: o } = i.value, { top: z, height: D } = w.getBoundingClientRect(), de = window.innerHeight - z - D, u = z;
       return o <= de ? Mt.bottom : o > de && o <= u ? Mt.top : de >= u ? Mt.bottom : Mt.top;
     }
     return Mt.bottom;
-  }, B = (k) => re() === Mt.bottom ? le(k) : Q(k), j = () => {
-    const k = Ie(l);
-    if (k)
-      return v.autoPosition ? B(k) : le(k);
-  }, fe = function(k) {
-    if (k) {
-      const o = k.scrollHeight > k.clientHeight, D = window.getComputedStyle(k).overflowY.indexOf("hidden") !== -1;
+  }, B = (w) => re() === Mt.bottom ? le(w) : q(w), K = () => {
+    const w = Ie(l);
+    if (w)
+      return v.autoPosition ? B(w) : le(w);
+  }, fe = function(w) {
+    if (w) {
+      const o = w.scrollHeight > w.clientHeight, D = window.getComputedStyle(w).overflowY.indexOf("hidden") !== -1;
       return o && !D;
     }
     return !0;
-  }, ce = function(k) {
-    return !k || k === document.body || k.nodeType === Node.DOCUMENT_FRAGMENT_NODE ? window : fe(k) ? k : ce(k.assignedSlot ? k.assignedSlot.parentNode : k.parentNode);
-  }, _ = (k) => {
-    if (k)
+  }, ce = function(w) {
+    return !w || w === document.body || w.nodeType === Node.DOCUMENT_FRAGMENT_NODE ? window : fe(w) ? w : ce(w.assignedSlot ? w.assignedSlot.parentNode : w.parentNode);
+  }, O = (w) => {
+    if (w)
       switch (v.position) {
         case Ct.left:
           return { left: 0, transform: "translateX(0)" };
         case Ct.right:
-          return { left: `${k.width}px`, transform: "translateX(-100%)" };
+          return { left: `${w.width}px`, transform: "translateX(-100%)" };
         default:
-          return { left: `${k.width / 2}px`, transform: "translateX(-50%)" };
+          return { left: `${w.width / 2}px`, transform: "translateX(-50%)" };
       }
     return {};
   };
@@ -158006,23 +158230,23 @@ const eo = ({
     openOnTop: E,
     menuStyle: m,
     xCorrect: L,
-    setMenuPosition: X,
+    setMenuPosition: J,
     getScrollableParent: ce,
-    shadowRender: (k, o) => {
+    shadowRender: (w, o) => {
       var I, se, f;
       const z = document.createElement("div"), D = (I = Ie(l)) == null ? void 0 : I.getBoundingClientRect();
       z.setAttribute("id", "dp--temp-container");
       const ee = (se = a.value) != null && se.clientWidth ? a.value : document.body;
       ee.append(z);
-      const de = _(D), u = (0,vue__WEBPACK_IMPORTED_MODULE_0__.h)(
-        k,
+      const de = O(D), u = (0,vue__WEBPACK_IMPORTED_MODULE_0__.h)(
+        w,
         {
           ...o,
           shadow: !0,
           style: { opacity: 0, position: "absolute", ...de }
         },
         Object.fromEntries(
-          Object.keys(h).filter((T) => ["right-sidebar", "left-sidebar", "top-extra", "action-extra"].includes(T)).map((T) => [T, h[T]])
+          Object.keys(b).filter((T) => ["right-sidebar", "left-sidebar", "top-extra", "action-extra"].includes(T)).map((T) => [T, b[T]])
         )
       );
       (0,vue__WEBPACK_IMPORTED_MODULE_0__.render)(u, z), i.value = (f = u.el) == null ? void 0 : f.getBoundingClientRect(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.render)(null, z), ee.removeChild(z);
@@ -158079,7 +158303,7 @@ const eo = ({
   menu: () => mt.filter((e) => e.use.includes("menu")),
   shared: () => mt.filter((e) => e.use.includes("shared")),
   yearMode: () => mt.filter((e) => e.use.includes("year-mode"))
-}, Je = (e, t, l) => {
+}, Ze = (e, t, l) => {
   const a = [];
   return ao[t]().forEach((n) => {
     e[n.name] && a.push(n.name);
@@ -158090,39 +158314,39 @@ const eo = ({
   const t = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (a) => e.value ? a ? e.value.open : e.value.close : ""), l = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (a) => e.value ? a ? e.value.menuAppearTop : e.value.menuAppearBottom : "");
   return { transitionName: t, showTransition: !!e.value, menuTransition: l };
 }, Jt = (e, t, l) => {
-  const { defaultedRange: a, defaultedTz: n } = Ce(e), c = U(Ze(U(), n.value.timezone)), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([{ month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(c), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(c) }]), h = (b) => {
-    const C = {
+  const { defaultedRange: a, defaultedTz: n } = Ce(e), c = j(Xe(j(), n.value.timezone)), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([{ month: (0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(c), year: (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(c) }]), b = (k) => {
+    const _ = {
       hours: (0,date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours)(c),
       minutes: (0,date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes)(c),
       seconds: 0
     };
-    return a.value.enabled ? [C[b], C[b]] : C[b];
+    return a.value.enabled ? [_[k], _[k]] : _[k];
   }, i = (0,vue__WEBPACK_IMPORTED_MODULE_0__.reactive)({
-    hours: h("hours"),
-    minutes: h("minutes"),
-    seconds: h("seconds")
+    hours: b("hours"),
+    minutes: b("minutes"),
+    seconds: b("seconds")
   });
   (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(
     a,
-    (b, C) => {
-      b.enabled !== C.enabled && (i.hours = h("hours"), i.minutes = h("minutes"), i.seconds = h("seconds"));
+    (k, _) => {
+      k.enabled !== _.enabled && (i.hours = b("hours"), i.minutes = b("minutes"), i.seconds = b("seconds"));
     },
     { deep: !0 }
   );
   const L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)({
     get: () => e.internalModelValue,
-    set: (b) => {
-      !e.readonly && !e.disabled && t("update:internal-model-value", b);
+    set: (k) => {
+      !e.readonly && !e.disabled && t("update:internal-model-value", k);
     }
   }), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-    () => (b) => v.value[b] ? v.value[b].month : 0
+    () => (k) => v.value[k] ? v.value[k].month : 0
   ), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
-    () => (b) => v.value[b] ? v.value[b].year : 0
+    () => (k) => v.value[k] ? v.value[k].year : 0
   );
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(
     L,
-    (b, C) => {
-      l && JSON.stringify(b ?? {}) !== JSON.stringify(C ?? {}) && l();
+    (k, _) => {
+      l && JSON.stringify(k ?? {}) !== JSON.stringify(_ ?? {}) && l();
     },
     { deep: !0 }
   ), {
@@ -158140,43 +158364,41 @@ const eo = ({
     defaultedUI: n,
     defaultedHighlight: c,
     defaultedTz: v,
-    propDates: h,
+    propDates: b,
     defaultedRange: i
-  } = Ce(t), { isDisabled: L } = kt(t), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(Ze(/* @__PURE__ */ new Date(), v.value.timezone)), b = (f) => {
+  } = Ce(t), { isDisabled: L } = kt(t), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(Xe(/* @__PURE__ */ new Date(), v.value.timezone)), k = (f) => {
     !f.current && t.hideOffsetDates || (m.value = f.value);
-  }, C = () => {
+  }, _ = () => {
     m.value = null;
   }, H = (f) => Array.isArray(e.value) && i.value.enabled && e.value[0] && m.value ? f ? Be(m.value, e.value[0]) : _e(m.value, e.value[0]) : !0, N = (f, T) => {
-    const G = () => e.value ? T ? e.value[0] || null : e.value[1] : null, s = e.value && Array.isArray(e.value) ? G() : null;
-    return De(U(f.value), s);
-  }, O = (f) => {
+    const Q = () => e.value ? T ? e.value[0] || null : e.value[1] : null, s = e.value && Array.isArray(e.value) ? Q() : null;
+    return De(j(f.value), s);
+  }, S = (f) => {
     const T = Array.isArray(e.value) ? e.value[0] : null;
     return f ? !_e(m.value ?? null, T) : !0;
-  }, y = (f, T = !0) => (i.value.enabled || t.weekPicker) && Array.isArray(e.value) && e.value.length === 2 ? t.hideOffsetDates && !f.current ? !1 : De(U(f.value), e.value[T ? 0 : 1]) : i.value.enabled ? N(f, T) && O(T) || De(f.value, Array.isArray(e.value) ? e.value[0] : null) && H(T) : !1, F = (f, T) => {
+  }, y = (f, T = !0) => (i.value.enabled || t.weekPicker) && Array.isArray(e.value) && e.value.length === 2 ? t.hideOffsetDates && !f.current ? !1 : De(j(f.value), e.value[T ? 0 : 1]) : i.value.enabled ? N(f, T) && S(T) || De(f.value, Array.isArray(e.value) ? e.value[0] : null) && H(T) : !1, F = (f, T) => {
     if (Array.isArray(e.value) && e.value[0] && e.value.length === 1) {
-      const G = De(f.value, m.value);
-      return T ? Be(e.value[0], f.value) && G : _e(e.value[0], f.value) && G;
+      const Q = De(f.value, m.value);
+      return T ? Be(e.value[0], f.value) && Q : _e(e.value[0], f.value) && Q;
     }
     return !1;
-  }, S = (f) => !e.value || t.hideOffsetDates && !f.current ? !1 : i.value.enabled ? t.modelAuto && Array.isArray(e.value) ? De(f.value, e.value[0] ? e.value[0] : E.value) : !1 : a.value.enabled && Array.isArray(e.value) ? e.value.some((T) => De(T, f.value)) : De(f.value, e.value ? e.value : E.value), X = (f) => {
+  }, P = (f) => !e.value || t.hideOffsetDates && !f.current ? !1 : i.value.enabled ? t.modelAuto && Array.isArray(e.value) ? De(f.value, e.value[0] ? e.value[0] : E.value) : !1 : a.value.enabled && Array.isArray(e.value) ? e.value.some((T) => De(T, f.value)) : De(f.value, e.value ? e.value : E.value), J = (f) => {
     if (i.value.autoRange || t.weekPicker) {
       if (m.value) {
-        if (t.hideOffsetDates && !f.current)
-          return !1;
-        const T = (0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(m.value, +i.value.autoRange), G = it(U(m.value), t.weekStart);
-        return t.weekPicker ? De(G[1], U(f.value)) : De(T, U(f.value));
+        if (t.hideOffsetDates && !f.current) return !1;
+        const T = (0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(m.value, +i.value.autoRange), Q = it(j(m.value), t.weekStart);
+        return t.weekPicker ? De(Q[1], j(f.value)) : De(T, j(f.value));
       }
       return !1;
     }
     return !1;
-  }, J = (f) => {
+  }, Z = (f) => {
     if (i.value.autoRange || t.weekPicker) {
       if (m.value) {
         const T = (0,date_fns__WEBPACK_IMPORTED_MODULE_36__.addDays)(m.value, +i.value.autoRange);
-        if (t.hideOffsetDates && !f.current)
-          return !1;
-        const G = it(U(m.value), t.weekStart);
-        return t.weekPicker ? Be(f.value, G[0]) && _e(f.value, G[1]) : Be(f.value, m.value) && _e(f.value, T);
+        if (t.hideOffsetDates && !f.current) return !1;
+        const Q = it(j(m.value), t.weekStart);
+        return t.weekPicker ? Be(f.value, Q[0]) && _e(f.value, Q[1]) : Be(f.value, m.value) && _e(f.value, T);
       }
       return !1;
     }
@@ -158184,39 +158406,37 @@ const eo = ({
   }, le = (f) => {
     if (i.value.autoRange || t.weekPicker) {
       if (m.value) {
-        if (t.hideOffsetDates && !f.current)
-          return !1;
-        const T = it(U(m.value), t.weekStart);
+        if (t.hideOffsetDates && !f.current) return !1;
+        const T = it(j(m.value), t.weekStart);
         return t.weekPicker ? De(T[0], f.value) : De(m.value, f.value);
       }
       return !1;
     }
     return !1;
-  }, Q = (f) => da(e.value, m.value, f.value), P = () => t.modelAuto && Array.isArray(t.internalModelValue) ? !!t.internalModelValue[0] : !1, re = () => t.modelAuto ? Mn(t.internalModelValue) : !0, B = (f) => {
-    if (t.weekPicker)
-      return !1;
+  }, q = (f) => da(e.value, m.value, f.value), R = () => t.modelAuto && Array.isArray(t.internalModelValue) ? !!t.internalModelValue[0] : !1, re = () => t.modelAuto ? Mn(t.internalModelValue) : !0, B = (f) => {
+    if (t.weekPicker) return !1;
     const T = i.value.enabled ? !y(f) && !y(f, !1) : !0;
-    return !L(f.value) && !S(f) && !(!f.current && t.hideOffsetDates) && T;
-  }, j = (f) => i.value.enabled ? t.modelAuto ? P() && S(f) : !1 : S(f), fe = (f) => c.value ? kl(f.value, h.value.highlight) : !1, ce = (f) => {
+    return !L(f.value) && !P(f) && !(!f.current && t.hideOffsetDates) && T;
+  }, K = (f) => i.value.enabled ? t.modelAuto ? R() && P(f) : !1 : P(f), fe = (f) => c.value ? kl(f.value, b.value.highlight) : !1, ce = (f) => {
     const T = L(f.value);
     return T && (typeof c.value == "function" ? !c.value(f.value, T) : !c.value.options.highlightDisabled);
-  }, _ = (f) => {
+  }, O = (f) => {
     var T;
     return typeof c.value == "function" ? c.value(f.value) : (T = c.value.weekdays) == null ? void 0 : T.includes(f.value.getDay());
-  }, A = (f) => (i.value.enabled || t.weekPicker) && (!(l.value.count > 0) || f.current) && re() && !(!f.current && t.hideOffsetDates) && !S(f) ? Q(f) : !1, k = (f) => {
-    const { isRangeStart: T, isRangeEnd: G } = ee(f), s = i.value.enabled ? T || G : !1;
+  }, A = (f) => (i.value.enabled || t.weekPicker) && (!(l.value.count > 0) || f.current) && re() && !(!f.current && t.hideOffsetDates) && !P(f) ? q(f) : !1, w = (f) => {
+    const { isRangeStart: T, isRangeEnd: Q } = ee(f), s = i.value.enabled ? T || Q : !1;
     return {
       dp__cell_offset: !f.current,
       dp__pointer: !t.disabled && !(!f.current && t.hideOffsetDates) && !L(f.value),
       dp__cell_disabled: L(f.value),
-      dp__cell_highlight: !ce(f) && (fe(f) || _(f)) && !j(f) && !s && !le(f) && !(A(f) && t.weekPicker) && !G,
-      dp__cell_highlight_active: !ce(f) && (fe(f) || _(f)) && j(f),
+      dp__cell_highlight: !ce(f) && (fe(f) || O(f)) && !K(f) && !s && !le(f) && !(A(f) && t.weekPicker) && !Q,
+      dp__cell_highlight_active: !ce(f) && (fe(f) || O(f)) && K(f),
       dp__today: !t.noToday && De(f.value, E.value) && f.current,
       "dp--past": _e(f.value, E.value),
       "dp--future": Be(f.value, E.value)
     };
   }, o = (f) => ({
-    dp__active_date: j(f),
+    dp__active_date: K(f),
     dp__date_hover: B(f)
   }), z = (f) => {
     if (e.value && !Array.isArray(e.value)) {
@@ -158233,42 +158453,42 @@ const eo = ({
     };
   }, D = (f) => {
     if (e.value && Array.isArray(e.value)) {
-      const T = it(e.value[0], t.weekStart), G = e.value[1] ? it(e.value[1], t.weekStart) : [];
+      const T = it(e.value[0], t.weekStart), Q = e.value[1] ? it(e.value[1], t.weekStart) : [];
       return {
         ...u(f),
-        dp__range_start: De(T[0], f.value) || De(G[0], f.value),
-        dp__range_end: De(T[1], f.value) || De(G[1], f.value),
-        dp__range_between_week: Be(f.value, T[0]) && _e(f.value, T[1]) || Be(f.value, G[0]) && _e(f.value, G[1]),
-        dp__range_between: Be(f.value, T[1]) && _e(f.value, G[0])
+        dp__range_start: De(T[0], f.value) || De(Q[0], f.value),
+        dp__range_end: De(T[1], f.value) || De(Q[1], f.value),
+        dp__range_between_week: Be(f.value, T[0]) && _e(f.value, T[1]) || Be(f.value, Q[0]) && _e(f.value, Q[1]),
+        dp__range_between: Be(f.value, T[1]) && _e(f.value, Q[0])
       };
     }
     return {
       ...u(f)
     };
   }, ee = (f) => {
-    const T = l.value.count > 0 ? f.current && y(f) && re() : y(f) && re(), G = l.value.count > 0 ? f.current && y(f, !1) && re() : y(f, !1) && re();
-    return { isRangeStart: T, isRangeEnd: G };
+    const T = l.value.count > 0 ? f.current && y(f) && re() : y(f) && re(), Q = l.value.count > 0 ? f.current && y(f, !1) && re() : y(f, !1) && re();
+    return { isRangeStart: T, isRangeEnd: Q };
   }, de = (f) => {
-    const { isRangeStart: T, isRangeEnd: G } = ee(f);
+    const { isRangeStart: T, isRangeEnd: Q } = ee(f);
     return {
       dp__range_start: T,
-      dp__range_end: G,
+      dp__range_end: Q,
       dp__range_between: A(f),
-      dp__date_hover: De(f.value, m.value) && !T && !G && !t.weekPicker,
+      dp__date_hover: De(f.value, m.value) && !T && !Q && !t.weekPicker,
       dp__date_hover_start: F(f, !0),
       dp__date_hover_end: F(f, !1)
     };
   }, u = (f) => ({
     ...de(f),
-    dp__cell_auto_range: J(f),
+    dp__cell_auto_range: Z(f),
     dp__cell_auto_range_start: le(f),
-    dp__cell_auto_range_end: X(f)
+    dp__cell_auto_range_end: J(f)
   }), I = (f) => i.value.enabled ? i.value.autoRange ? u(f) : t.modelAuto ? { ...o(f), ...de(f) } : t.weekPicker ? D(f) : de(f) : t.weekPicker ? z(f) : o(f);
   return {
-    setHoverDate: b,
-    clearHoverDate: C,
+    setHoverDate: k,
+    clearHoverDate: _,
     getDayClassData: (f) => t.hideOffsetDates && !f.current ? {} : {
-      ...k(f),
+      ...w(f),
       ...I(f),
       [t.dayClass ? t.dayClass(f.value, t.internalModelValue) : ""]: !0,
       [t.calendarCellClassName]: !!t.calendarCellClassName,
@@ -158276,84 +158496,80 @@ const eo = ({
     }
   };
 }, kt = (e) => {
-  const { defaultedFilters: t, defaultedRange: l, propDates: a, defaultedMultiDates: n } = Ce(e), c = (_) => a.value.disabledDates ? typeof a.value.disabledDates == "function" ? a.value.disabledDates(U(_)) : !!sa(_, a.value.disabledDates) : !1, v = (_) => a.value.maxDate ? e.yearPicker ? (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(_) > (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(a.value.maxDate) : Be(_, a.value.maxDate) : !1, h = (_) => a.value.minDate ? e.yearPicker ? (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(_) < (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(a.value.minDate) : _e(_, a.value.minDate) : !1, i = (_) => {
-    const A = v(_), k = h(_), o = c(_), D = t.value.months.map((se) => +se).includes((0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(_)), ee = e.disabledWeekDays.length ? e.disabledWeekDays.some((se) => +se === (0,date_fns__WEBPACK_IMPORTED_MODULE_42__.getDay)(_)) : !1, de = C(_), u = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(_), I = u < +e.yearRange[0] || u > +e.yearRange[1];
-    return !(A || k || o || D || I || ee || de);
-  }, L = (_, A) => _e(...gt(a.value.minDate, _, A)) || De(...gt(a.value.minDate, _, A)), m = (_, A) => Be(...gt(a.value.maxDate, _, A)) || De(...gt(a.value.maxDate, _, A)), E = (_, A, k) => {
+  const { defaultedFilters: t, defaultedRange: l, propDates: a, defaultedMultiDates: n } = Ce(e), c = (O) => a.value.disabledDates ? typeof a.value.disabledDates == "function" ? a.value.disabledDates(j(O)) : !!sa(O, a.value.disabledDates) : !1, v = (O) => a.value.maxDate ? e.yearPicker ? (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(O) > (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(a.value.maxDate) : Be(O, a.value.maxDate) : !1, b = (O) => a.value.minDate ? e.yearPicker ? (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(O) < (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(a.value.minDate) : _e(O, a.value.minDate) : !1, i = (O) => {
+    const A = v(O), w = b(O), o = c(O), D = t.value.months.map((se) => +se).includes((0,date_fns__WEBPACK_IMPORTED_MODULE_18__.getMonth)(O)), ee = e.disabledWeekDays.length ? e.disabledWeekDays.some((se) => +se === (0,date_fns__WEBPACK_IMPORTED_MODULE_42__.getDay)(O)) : !1, de = _(O), u = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(O), I = u < +e.yearRange[0] || u > +e.yearRange[1];
+    return !(A || w || o || D || I || ee || de);
+  }, L = (O, A) => _e(...gt(a.value.minDate, O, A)) || De(...gt(a.value.minDate, O, A)), m = (O, A) => Be(...gt(a.value.maxDate, O, A)) || De(...gt(a.value.maxDate, O, A)), E = (O, A, w) => {
     let o = !1;
-    return a.value.maxDate && k && m(_, A) && (o = !0), a.value.minDate && !k && L(_, A) && (o = !0), o;
-  }, b = (_, A, k, o) => {
+    return a.value.maxDate && w && m(O, A) && (o = !0), a.value.minDate && !w && L(O, A) && (o = !0), o;
+  }, k = (O, A, w, o) => {
     let z = !1;
-    return o ? a.value.minDate && a.value.maxDate ? z = E(_, A, k) : (a.value.minDate && L(_, A) || a.value.maxDate && m(_, A)) && (z = !0) : z = !0, z;
-  }, C = (_) => Array.isArray(a.value.allowedDates) && !a.value.allowedDates.length ? !0 : a.value.allowedDates ? !sa(_, a.value.allowedDates) : !1, H = (_) => !i(_), N = (_) => l.value.noDisabledRange ? !(0,date_fns__WEBPACK_IMPORTED_MODULE_19__.eachDayOfInterval)({ start: _[0], end: _[1] }).some((k) => H(k)) : !0, O = (_) => {
-    if (_) {
-      const A = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(_);
+    return o ? a.value.minDate && a.value.maxDate ? z = E(O, A, w) : (a.value.minDate && L(O, A) || a.value.maxDate && m(O, A)) && (z = !0) : z = !0, z;
+  }, _ = (O) => Array.isArray(a.value.allowedDates) && !a.value.allowedDates.length ? !0 : a.value.allowedDates ? !sa(O, a.value.allowedDates) : !1, H = (O) => !i(O), N = (O) => l.value.noDisabledRange ? !(0,date_fns__WEBPACK_IMPORTED_MODULE_19__.eachDayOfInterval)({ start: O[0], end: O[1] }).some((w) => H(w)) : !0, S = (O) => {
+    if (O) {
+      const A = (0,date_fns__WEBPACK_IMPORTED_MODULE_17__.getYear)(O);
       return A >= +e.yearRange[0] && A <= e.yearRange[1];
     }
     return !0;
-  }, y = (_, A) => !!(Array.isArray(_) && _[A] && (l.value.maxRange || l.value.minRange) && O(_[A])), F = (_, A, k = 0) => {
-    if (y(A, k) && O(_)) {
-      const o = (0,date_fns__WEBPACK_IMPORTED_MODULE_43__.differenceInCalendarDays)(_, A[k]), z = Pn(A[k], _), D = z.length === 1 ? 0 : z.filter((de) => H(de)).length, ee = Math.abs(o) - (l.value.minMaxRawRange ? 0 : D);
+  }, y = (O, A) => !!(Array.isArray(O) && O[A] && (l.value.maxRange || l.value.minRange) && S(O[A])), F = (O, A, w = 0) => {
+    if (y(A, w) && S(O)) {
+      const o = (0,date_fns__WEBPACK_IMPORTED_MODULE_43__.differenceInCalendarDays)(O, A[w]), z = Pn(A[w], O), D = z.length === 1 ? 0 : z.filter((de) => H(de)).length, ee = Math.abs(o) - (l.value.minMaxRawRange ? 0 : D);
       if (l.value.minRange && l.value.maxRange)
         return ee >= +l.value.minRange && ee <= +l.value.maxRange;
-      if (l.value.minRange)
-        return ee >= +l.value.minRange;
-      if (l.value.maxRange)
-        return ee <= +l.value.maxRange;
+      if (l.value.minRange) return ee >= +l.value.minRange;
+      if (l.value.maxRange) return ee <= +l.value.maxRange;
     }
     return !0;
-  }, S = () => !e.enableTimePicker || e.monthPicker || e.yearPicker || e.ignoreTimeValidation, X = (_) => Array.isArray(_) ? [_[0] ? Pa(_[0]) : null, _[1] ? Pa(_[1]) : null] : Pa(_), J = (_, A, k) => _.find(
+  }, P = () => !e.enableTimePicker || e.monthPicker || e.yearPicker || e.ignoreTimeValidation, J = (O) => Array.isArray(O) ? [O[0] ? Pa(O[0]) : null, O[1] ? Pa(O[1]) : null] : Pa(O), Z = (O, A, w) => O.find(
     (o) => +o.hours === (0,date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours)(A) && o.minutes === "*" ? !0 : +o.minutes === (0,date_fns__WEBPACK_IMPORTED_MODULE_15__.getMinutes)(A) && +o.hours === (0,date_fns__WEBPACK_IMPORTED_MODULE_14__.getHours)(A)
-  ) && k, le = (_, A, k) => {
-    const [o, z] = _, [D, ee] = A;
-    return !J(o, D, k) && !J(z, ee, k) && k;
-  }, Q = (_, A) => {
-    const k = Array.isArray(A) ? A : [A];
-    return Array.isArray(e.disabledTimes) ? Array.isArray(e.disabledTimes[0]) ? le(e.disabledTimes, k, _) : !k.some((o) => J(e.disabledTimes, o, _)) : _;
-  }, P = (_, A) => {
-    const k = Array.isArray(A) ? [St(A[0]), A[1] ? St(A[1]) : void 0] : St(A), o = !e.disabledTimes(k);
-    return _ && o;
-  }, re = (_, A) => e.disabledTimes ? Array.isArray(e.disabledTimes) ? Q(A, _) : P(A, _) : A, B = (_) => {
+  ) && w, le = (O, A, w) => {
+    const [o, z] = O, [D, ee] = A;
+    return !Z(o, D, w) && !Z(z, ee, w) && w;
+  }, q = (O, A) => {
+    const w = Array.isArray(A) ? A : [A];
+    return Array.isArray(e.disabledTimes) ? Array.isArray(e.disabledTimes[0]) ? le(e.disabledTimes, w, O) : !w.some((o) => Z(e.disabledTimes, o, O)) : O;
+  }, R = (O, A) => {
+    const w = Array.isArray(A) ? [St(A[0]), A[1] ? St(A[1]) : void 0] : St(A), o = !e.disabledTimes(w);
+    return O && o;
+  }, re = (O, A) => e.disabledTimes ? Array.isArray(e.disabledTimes) ? q(A, O) : R(A, O) : A, B = (O) => {
     let A = !0;
-    if (!_ || S())
-      return !0;
-    const k = !a.value.minDate && !a.value.maxDate ? X(_) : _;
+    if (!O || P()) return !0;
+    const w = !a.value.minDate && !a.value.maxDate ? J(O) : O;
     return (e.maxTime || a.value.maxDate) && (A = sn(
       e.maxTime,
       a.value.maxDate,
       "max",
-      Ye(k),
+      Ye(w),
       A
     )), (e.minTime || a.value.minDate) && (A = sn(
       e.minTime,
       a.value.minDate,
       "min",
-      Ye(k),
+      Ye(w),
       A
-    )), re(_, A);
-  }, j = (_) => {
-    if (!e.monthPicker)
-      return !0;
+    )), re(O, A);
+  }, K = (O) => {
+    if (!e.monthPicker) return !0;
     let A = !0;
-    const k = U(lt(_));
+    const w = j(lt(O));
     if (a.value.minDate && a.value.maxDate) {
-      const o = U(lt(a.value.minDate)), z = U(lt(a.value.maxDate));
-      return Be(k, o) && _e(k, z) || De(k, o) || De(k, z);
+      const o = j(lt(a.value.minDate)), z = j(lt(a.value.maxDate));
+      return Be(w, o) && _e(w, z) || De(w, o) || De(w, z);
     }
     if (a.value.minDate) {
-      const o = U(lt(a.value.minDate));
-      A = Be(k, o) || De(k, o);
+      const o = j(lt(a.value.minDate));
+      A = Be(w, o) || De(w, o);
     }
     if (a.value.maxDate) {
-      const o = U(lt(a.value.maxDate));
-      A = _e(k, o) || De(k, o);
+      const o = j(lt(a.value.maxDate));
+      A = _e(w, o) || De(w, o);
     }
     return A;
-  }, fe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (_) => !e.enableTimePicker || e.ignoreTimeValidation ? !0 : B(_)), ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (_) => e.monthPicker ? Array.isArray(_) && (l.value.enabled || n.value.enabled) ? !_.filter((k) => !j(k)).length : j(_) : !0);
+  }, fe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (O) => !e.enableTimePicker || e.ignoreTimeValidation ? !0 : B(O)), ce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => (O) => e.monthPicker ? Array.isArray(O) && (l.value.enabled || n.value.enabled) ? !O.filter((w) => !K(w)).length : K(O) : !0);
   return {
     isDisabled: H,
     validateDate: i,
-    validateMonthYearInRange: b,
+    validateMonthYearInRange: k,
     isDateRangeAllowed: N,
     checkMinMaxRange: F,
     isValidTime: B,
@@ -158369,26 +158585,25 @@ const eo = ({
     [Tt.calendar]: !1,
     [Tt.header]: !1
   }), c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => e.monthPicker || e.timePicker), v = (E) => {
-    var b;
-    if ((b = e.flow) != null && b.length) {
-      if (!E && c.value)
-        return m();
-      n[E] = !0, Object.keys(n).filter((C) => !n[C]).length || m();
+    var k;
+    if ((k = e.flow) != null && k.length) {
+      if (!E && c.value) return m();
+      n[E] = !0, Object.keys(n).filter((_) => !n[_]).length || m();
     }
-  }, h = () => {
-    var E, b;
-    (E = e.flow) != null && E.length && a.value !== -1 && (a.value += 1, t("flow-step", a.value), m()), ((b = e.flow) == null ? void 0 : b.length) === a.value && (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => i());
+  }, b = () => {
+    var E, k;
+    (E = e.flow) != null && E.length && a.value !== -1 && (a.value += 1, t("flow-step", a.value), m()), ((k = e.flow) == null ? void 0 : k.length) === a.value && (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => i());
   }, i = () => {
     a.value = -1;
-  }, L = (E, b, ...C) => {
+  }, L = (E, k, ..._) => {
     var H, N;
-    e.flow[a.value] === E && l.value && ((N = (H = l.value)[b]) == null || N.call(H, ...C));
+    e.flow[a.value] === E && l.value && ((N = (H = l.value)[k]) == null || N.call(H, ..._));
   }, m = (E = 0) => {
     E && (a.value += E), L(He.month, "toggleMonthPicker", !0), L(He.year, "toggleYearPicker", !0), L(He.calendar, "toggleTimePicker", !1, !0), L(He.time, "toggleTimePicker", !0, !0);
-    const b = e.flow[a.value];
-    (b === He.hours || b === He.minutes || b === He.seconds) && L(b, "toggleTimePicker", !0, !0, b);
+    const k = e.flow[a.value];
+    (k === He.hours || k === He.minutes || k === He.seconds) && L(k, "toggleTimePicker", !0, !0, k);
   };
-  return { childMount: v, updateFlowStep: h, resetFlow: i, handleFlow: m, flowStep: a };
+  return { childMount: v, updateFlowStep: b, resetFlow: i, handleFlow: m, flowStep: a };
 }, ro = {
   key: 1,
   class: "dp__input_wrap"
@@ -158423,14 +158638,14 @@ const eo = ({
     const a = l, n = e, {
       defaultedTextInput: c,
       defaultedAriaLabels: v,
-      defaultedInline: h,
+      defaultedInline: b,
       defaultedConfig: i,
       defaultedRange: L,
       defaultedMultiDates: m,
       defaultedUI: E,
-      getDefaultPattern: b,
-      getDefaultStartTime: C
-    } = Ce(n), { checkMinMaxRange: H } = kt(n), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+      getDefaultPattern: k,
+      getDefaultStartTime: _
+    } = Ce(n), { checkMinMaxRange: H } = kt(n), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), F = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), P = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
       () => ({
         dp__pointer: !n.disabled && !n.readonly && !c.value.enabled,
         dp__disabled: n.disabled,
@@ -158444,13 +158659,13 @@ const eo = ({
         [n.inputClassName]: !!n.inputClassName,
         ...E.value.input ?? {}
       })
-    ), X = () => {
+    ), J = () => {
       a("set-input-date", null), n.clearable && n.autoApply && (a("set-empty-date"), N.value = null);
-    }, J = (D) => {
-      const ee = C();
+    }, Z = (D) => {
+      const ee = _();
       return wl(
         D,
-        c.value.format ?? b(),
+        c.value.format ?? k(),
         ee ?? Rn({}, n.enableSeconds),
         n.inputValue,
         F.value,
@@ -158459,52 +158674,50 @@ const eo = ({
     }, le = (D) => {
       const { rangeSeparator: ee } = c.value, [de, u] = D.split(`${ee}`);
       if (de) {
-        const I = J(de.trim()), se = u ? J(u.trim()) : null;
-        if ((0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(I, se))
-          return;
+        const I = Z(de.trim()), se = u ? Z(u.trim()) : null;
+        if ((0,date_fns__WEBPACK_IMPORTED_MODULE_13__.isAfter)(I, se)) return;
         const f = I && se ? [I, se] : [I];
         H(se, f, 0) && (N.value = I ? f : null);
       }
-    }, Q = () => {
+    }, q = () => {
       F.value = !0;
-    }, P = (D) => {
+    }, R = (D) => {
       if (L.value.enabled)
         le(D);
       else if (m.value.enabled) {
         const ee = D.split(";");
-        N.value = ee.map((de) => J(de.trim())).filter((de) => de);
+        N.value = ee.map((de) => Z(de.trim())).filter((de) => de);
       } else
-        N.value = J(D);
+        N.value = Z(D);
     }, re = (D) => {
       var de;
       const ee = typeof D == "string" ? D : (de = D.target) == null ? void 0 : de.value;
-      ee !== "" ? (c.value.openMenu && !n.isMenuOpen && a("open"), P(ee), a("set-input-date", N.value)) : X(), F.value = !1, a("update:input-value", ee);
+      ee !== "" ? (c.value.openMenu && !n.isMenuOpen && a("open"), R(ee), a("set-input-date", N.value)) : J(), F.value = !1, a("update:input-value", ee);
     }, B = (D) => {
-      c.value.enabled ? (P(D.target.value), c.value.enterSubmit && Ea(N.value) && n.inputValue !== "" ? (a("set-input-date", N.value, !0), N.value = null) : c.value.enterSubmit && n.inputValue === "" && (N.value = null, a("clear"))) : ce(D);
-    }, j = (D) => {
-      c.value.enabled && c.value.tabSubmit && P(D.target.value), c.value.tabSubmit && Ea(N.value) && n.inputValue !== "" ? (a("set-input-date", N.value, !0, !0), N.value = null) : c.value.tabSubmit && n.inputValue === "" && (N.value = null, a("clear", !0));
+      c.value.enabled ? (R(D.target.value), c.value.enterSubmit && Ea(N.value) && n.inputValue !== "" ? (a("set-input-date", N.value, !0), N.value = null) : c.value.enterSubmit && n.inputValue === "" && (N.value = null, a("clear"))) : ce(D);
+    }, K = (D) => {
+      c.value.enabled && c.value.tabSubmit && R(D.target.value), c.value.tabSubmit && Ea(N.value) && n.inputValue !== "" ? (a("set-input-date", N.value, !0, !0), N.value = null) : c.value.tabSubmit && n.inputValue === "" && (N.value = null, a("clear", !0));
     }, fe = () => {
       y.value = !0, a("focus"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
         var D;
-        c.value.enabled && c.value.selectOnFocus && ((D = O.value) == null || D.select());
+        c.value.enabled && c.value.selectOnFocus && ((D = S.value) == null || D.select());
       });
     }, ce = (D) => {
-      D.preventDefault(), yt(D, i.value, !0), c.value.enabled && c.value.openMenu && !h.value.input && !n.isMenuOpen ? a("open") : c.value.enabled || a("toggle");
-    }, _ = () => {
-      a("real-blur"), y.value = !1, (!n.isMenuOpen || h.value.enabled && h.value.input) && a("blur"), n.autoApply && c.value.enabled && N.value && !n.isMenuOpen && (a("set-input-date", N.value), a("select-date"), N.value = null);
+      D.preventDefault(), yt(D, i.value, !0), c.value.enabled && c.value.openMenu && !b.value.input && !n.isMenuOpen ? a("open") : c.value.enabled || a("toggle");
+    }, O = () => {
+      a("real-blur"), y.value = !1, (!n.isMenuOpen || b.value.enabled && b.value.input) && a("blur"), n.autoApply && c.value.enabled && N.value && !n.isMenuOpen && (a("set-input-date", N.value), a("select-date"), N.value = null);
     }, A = (D) => {
       yt(D, i.value, !0), a("clear");
-    }, k = (D) => {
-      if (D.key === "Tab" && j(D), D.key === "Enter" && B(D), !c.value.enabled) {
-        if (D.code === "Tab")
-          return;
+    }, w = (D) => {
+      if (D.key === "Tab" && K(D), D.key === "Enter" && B(D), !c.value.enabled) {
+        if (D.code === "Tab") return;
         D.preventDefault();
       }
     };
     return t({
       focusInput: () => {
         var D;
-        (D = O.value) == null || D.focus({ preventScroll: !0 });
+        (D = S.value) == null || D.focus({ preventScroll: !0 });
       },
       setParsedDate: (D) => {
         N.value = D;
@@ -158512,19 +158725,19 @@ const eo = ({
     }), (D, ee) => {
       var de;
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", { onClick: ce }, [
-        D.$slots.trigger && !D.$slots["dp-input"] && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h).enabled ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(D.$slots, "trigger", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
-        !D.$slots.trigger && (!(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h).enabled || (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h).input) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", ro, [
-          D.$slots["dp-input"] && !D.$slots.trigger && (!(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h).enabled || (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h).enabled && (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(h).input) ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(D.$slots, "dp-input", {
+        D.$slots.trigger && !D.$slots["dp-input"] && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).enabled ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(D.$slots, "trigger", { key: 0 }) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("", !0),
+        !D.$slots.trigger && (!(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).enabled || (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).input) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", ro, [
+          D.$slots["dp-input"] && !D.$slots.trigger && (!(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).enabled || (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).enabled && (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(b).input) ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(D.$slots, "dp-input", {
             key: 0,
             value: e.inputValue,
             isMenuOpen: e.isMenuOpen,
             onInput: re,
             onEnter: B,
-            onTab: j,
+            onTab: K,
             onClear: A,
-            onBlur: _,
-            onKeypress: k,
-            onPaste: Q,
+            onBlur: O,
+            onKeypress: w,
+            onPaste: q,
             onFocus: fe,
             openMenu: () => D.$emit("open"),
             closeMenu: () => D.$emit("close"),
@@ -158534,10 +158747,10 @@ const eo = ({
             key: 1,
             id: D.uid ? `dp-input-${D.uid}` : void 0,
             ref_key: "inputRef",
-            ref: O,
+            ref: S,
             "data-test": "dp-input",
             name: D.name,
-            class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(S.value),
+            class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(P.value),
             inputmode: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(c).enabled ? "text" : "none",
             placeholder: D.placeholder,
             disabled: D.disabled,
@@ -158549,11 +158762,11 @@ const eo = ({
             "aria-disabled": D.disabled || void 0,
             "aria-invalid": D.state === !1 ? !0 : void 0,
             onInput: re,
-            onBlur: _,
+            onBlur: O,
             onFocus: fe,
-            onKeypress: k,
-            onKeydown: k,
-            onPaste: Q
+            onKeypress: w,
+            onKeydown: w,
+            onPaste: q
           }, null, 42, oo)),
           (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
             onClick: ee[2] || (ee[2] = (u) => a("toggle"))
@@ -158586,14 +158799,13 @@ const eo = ({
   }
 }), io = typeof window < "u" ? window : void 0, Ya = () => {
 }, co = (e) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.getCurrentScope)() ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.onScopeDispose)(e), !0) : !1, fo = (e, t, l, a) => {
-  if (!e)
-    return Ya;
+  if (!e) return Ya;
   let n = Ya;
   const c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(
     () => (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(e),
-    (h) => {
-      n(), h && (h.addEventListener(t, l, a), n = () => {
-        h.removeEventListener(t, l, a), n = Ya;
+    (b) => {
+      n(), b && (b.addEventListener(t, l, a), n = () => {
+        b.removeEventListener(t, l, a), n = Ya;
       });
     },
     { immediate: !0, flush: "post" }
@@ -158603,9 +158815,9 @@ const eo = ({
   return co(v), v;
 }, vo = (e, t, l, a = {}) => {
   const { window: n = io, event: c = "pointerdown" } = a;
-  return n ? fo(n, c, (h) => {
+  return n ? fo(n, c, (b) => {
     const i = Ie(e), L = Ie(t);
-    !i || !L || i === h.target || h.composedPath().includes(i) || h.composedPath().includes(L) || l(h);
+    !i || !L || i === b.target || b.composedPath().includes(i) || b.composedPath().includes(L) || l(b);
   }, { passive: !0 }) : void 0;
 }, mo = /* @__PURE__ */ (0,vue__WEBPACK_IMPORTED_MODULE_0__.defineComponent)({
   compatConfig: {
@@ -158642,33 +158854,33 @@ const eo = ({
     "overlay-toggle"
   ],
   setup(e, { expose: t, emit: l }) {
-    const a = l, n = e, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), h = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(n, "modelValue"), i = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(n, "timezone"), L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), C = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), O = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), { setMenuFocused: F, setShiftKey: S } = Yn(), { clearArrowNav: X } = bt(), { validateDate: J, isValidTime: le } = kt(n), {
-      defaultedTransitions: Q,
-      defaultedTextInput: P,
+    const a = l, n = e, c = (0,vue__WEBPACK_IMPORTED_MODULE_0__.useSlots)(), v = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), b = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(n, "modelValue"), i = (0,vue__WEBPACK_IMPORTED_MODULE_0__.toRef)(n, "timezone"), L = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), m = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), E = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), k = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), _ = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null), H = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), N = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), S = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(!1), { setMenuFocused: F, setShiftKey: P } = Yn(), { clearArrowNav: J } = bt(), { validateDate: Z, isValidTime: le } = kt(n), {
+      defaultedTransitions: q,
+      defaultedTextInput: R,
       defaultedInline: re,
       defaultedConfig: B,
-      defaultedRange: j,
+      defaultedRange: K,
       defaultedMultiDates: fe
-    } = Ce(n), { menuTransition: ce, showTransition: _ } = Xt(Q);
+    } = Ce(n), { menuTransition: ce, showTransition: O } = Xt(q);
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(() => {
       f(n.modelValue), (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
         if (!re.value.enabled) {
-          const g = de(C.value);
-          g == null || g.addEventListener("scroll", R), window == null || window.addEventListener("resize", te);
+          const g = de(_.value);
+          g == null || g.addEventListener("scroll", C), window == null || window.addEventListener("resize", te);
         }
-      }), re.value.enabled && (v.value = !0), window == null || window.addEventListener("keyup", ue), window == null || window.addEventListener("keydown", w);
+      }), re.value.enabled && (v.value = !0), window == null || window.addEventListener("keyup", ue), window == null || window.addEventListener("keydown", p);
     }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.onUnmounted)(() => {
       if (!re.value.enabled) {
-        const g = de(C.value);
-        g == null || g.removeEventListener("scroll", R), window == null || window.removeEventListener("resize", te);
+        const g = de(_.value);
+        g == null || g.removeEventListener("scroll", C), window == null || window.removeEventListener("resize", te);
       }
-      window == null || window.removeEventListener("keyup", ue), window == null || window.removeEventListener("keydown", w);
+      window == null || window.removeEventListener("keyup", ue), window == null || window.removeEventListener("keydown", p);
     });
-    const A = Je(c, "all", n.presetDates), k = Je(c, "input");
+    const A = Ze(c, "all", n.presetDates), w = Ze(c, "input");
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.watch)(
-      [h, i],
+      [b, i],
       () => {
-        f(h.value);
+        f(b.value);
       },
       { deep: !0 }
     );
@@ -158676,7 +158888,7 @@ const eo = ({
       menuRef: L,
       menuRefInner: m,
       inputRef: E,
-      pickerWrapperRef: C,
+      pickerWrapperRef: _,
       inline: re,
       emit: a,
       props: n,
@@ -158686,72 +158898,72 @@ const eo = ({
       internalModelValue: se,
       parseExternalModelValue: f,
       emitModelValue: T,
-      formatInputValue: G,
+      formatInputValue: Q,
       checkBeforeEmit: s
-    } = jl(a, n, b), oe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
+    } = jl(a, n, k), oe = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(
       () => ({
         dp__main: !0,
         dp__theme_dark: n.dark,
         dp__theme_light: !n.dark,
         dp__flex_display: re.value.enabled,
-        "dp--flex-display-collapsed": O.value,
+        "dp--flex-display-collapsed": S.value,
         dp__flex_display_with_input: re.value.input
       })
     ), M = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.dark ? "dp__theme_dark" : "dp__theme_light"), me = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => n.teleport ? {
       to: typeof n.teleport == "boolean" ? "body" : n.teleport,
       disabled: !n.teleport || re.value.enabled
-    } : {}), d = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({ class: "dp__outer_menu_wrap" })), Y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => re.value.enabled && (n.timePicker || n.monthPicker || n.yearPicker || n.quarterPicker)), V = () => {
-      var g, W;
-      return (W = (g = E.value) == null ? void 0 : g.$el) == null ? void 0 : W.getBoundingClientRect();
-    }, R = () => {
-      v.value && (B.value.closeOnScroll ? Xe() : ee());
+    } : {}), d = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => ({ class: "dp__outer_menu_wrap" })), Y = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(() => re.value.enabled && (n.timePicker || n.monthPicker || n.yearPicker || n.quarterPicker)), W = () => {
+      var g, U;
+      return (U = (g = E.value) == null ? void 0 : g.$el) == null ? void 0 : U.getBoundingClientRect();
+    }, C = () => {
+      v.value && (B.value.closeOnScroll ? Je() : ee());
     }, te = () => {
-      var W;
+      var U;
       v.value && ee();
-      const g = (W = m.value) == null ? void 0 : W.$el.getBoundingClientRect().width;
-      O.value = document.body.offsetWidth <= g;
+      const g = (U = m.value) == null ? void 0 : U.$el.getBoundingClientRect().width;
+      S.value = document.body.offsetWidth <= g;
     }, ue = (g) => {
-      g.key === "Tab" && !re.value.enabled && !n.teleport && B.value.tabOutClosesMenu && (C.value.contains(document.activeElement) || Xe()), N.value = g.shiftKey;
-    }, w = (g) => {
+      g.key === "Tab" && !re.value.enabled && !n.teleport && B.value.tabOutClosesMenu && (_.value.contains(document.activeElement) || Je()), N.value = g.shiftKey;
+    }, p = (g) => {
       N.value = g.shiftKey;
-    }, x = () => {
+    }, V = () => {
       !n.disabled && !n.readonly && (u(fn, n), ee(!1), v.value = !0, v.value && a("open"), v.value || Ft(), f(n.modelValue));
     }, pe = () => {
       var g;
-      I.value = "", Ft(), (g = E.value) == null || g.setParsedDate(null), a("update:model-value", null), a("update:model-timezone-value", null), a("cleared"), B.value.closeOnClearValue && Xe();
+      I.value = "", Ft(), (g = E.value) == null || g.setParsedDate(null), a("update:model-value", null), a("update:model-timezone-value", null), a("cleared"), B.value.closeOnClearValue && Je();
     }, $e = () => {
       const g = se.value;
-      return !g || !Array.isArray(g) && J(g) ? !0 : Array.isArray(g) ? fe.value.enabled || g.length === 2 && J(g[0]) && J(g[1]) ? !0 : j.value.partialRange && !n.timePicker ? J(g[0]) : !1 : !1;
+      return !g || !Array.isArray(g) && Z(g) ? !0 : Array.isArray(g) ? fe.value.enabled || g.length === 2 && Z(g[0]) && Z(g[1]) ? !0 : K.value.partialRange && !n.timePicker ? Z(g[0]) : !1 : !1;
     }, Ge = () => {
-      s() && $e() ? (T(), Xe()) : a("invalid-select", se.value);
+      s() && $e() ? (T(), Je()) : a("invalid-select", se.value);
     }, ve = (g) => {
-      vt(), T(), B.value.closeOnAutoApply && !g && Xe();
+      vt(), T(), B.value.closeOnAutoApply && !g && Je();
     }, vt = () => {
-      E.value && P.value.enabled && E.value.setParsedDate(se.value);
+      E.value && R.value.enabled && E.value.setParsedDate(se.value);
     }, ot = (g = !1) => {
-      n.autoApply && le(se.value) && $e() && (j.value.enabled && Array.isArray(se.value) ? (j.value.partialRange || se.value.length === 2) && ve(g) : ve(g));
+      n.autoApply && le(se.value) && $e() && (K.value.enabled && Array.isArray(se.value) ? (K.value.partialRange || se.value.length === 2) && ve(g) : ve(g));
     }, Ft = () => {
-      P.value.enabled || (se.value = null);
-    }, Xe = () => {
-      re.value.enabled || (v.value && (v.value = !1, D.value = !1, F(!1), S(!1), X(), a("closed"), I.value && f(h.value)), Ft(), a("blur"));
-    }, Lt = (g, W, ne = !1) => {
+      R.value.enabled || (se.value = null);
+    }, Je = () => {
+      re.value.enabled || (v.value && (v.value = !1, D.value = !1, F(!1), P(!1), J(), a("closed"), I.value && f(b.value)), Ft(), a("blur"));
+    }, Lt = (g, U, ne = !1) => {
       if (!g) {
         se.value = null;
         return;
       }
-      const Ae = Array.isArray(g) ? !g.some((wt) => !J(wt)) : J(g), Fe = le(g);
-      Ae && Fe && (y.value = !0, se.value = g, W && (H.value = ne, Ge(), a("text-submit")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
+      const Ae = Array.isArray(g) ? !g.some((wt) => !Z(wt)) : Z(g), Fe = le(g);
+      Ae && Fe && (y.value = !0, se.value = g, U && (H.value = ne, Ge(), a("text-submit")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.nextTick)().then(() => {
         y.value = !1;
       }));
     }, ga = () => {
       n.autoApply && le(se.value) && T(), vt();
-    }, Zt = () => v.value ? Xe() : x(), ya = (g) => {
+    }, Zt = () => v.value ? Je() : V(), ya = (g) => {
       se.value = g;
     }, pa = () => {
-      P.value.enabled && (b.value = !0, G()), a("focus");
+      R.value.enabled && (k.value = !0, Q()), a("focus");
     }, ha = () => {
-      if (P.value.enabled && (b.value = !1, f(n.modelValue), H.value)) {
-        const g = hl(C.value, N.value);
+      if (R.value.enabled && (k.value = !1, f(n.modelValue), H.value)) {
+        const g = hl(_.value, N.value);
         g == null || g.focus();
       }
       a("blur");
@@ -158762,20 +158974,20 @@ const eo = ({
       });
     }, ka = (g) => {
       f(g ?? n.modelValue);
-    }, wa = (g, W) => {
+    }, wa = (g, U) => {
       var ne;
-      (ne = m.value) == null || ne.switchView(g, W);
-    }, Ja = (g) => B.value.onClickOutside ? B.value.onClickOutside(g) : Xe(), p = (g = 0) => {
-      var W;
-      (W = m.value) == null || W.handleFlow(g);
+      (ne = m.value) == null || ne.switchView(g, U);
+    }, Ja = (g) => B.value.onClickOutside ? B.value.onClickOutside(g) : Je(), h = (g = 0) => {
+      var U;
+      (U = m.value) == null || U.handleFlow(g);
     };
     return vo(L, E, () => Ja($e)), t({
-      closeMenu: Xe,
+      closeMenu: Je,
       selectDate: Ge,
       clearValue: pe,
-      openMenu: x,
-      onScroll: R,
-      formatInputValue: G,
+      openMenu: V,
+      onScroll: C,
+      formatInputValue: Q,
       // exposed for testing purposes
       updateInternalModelValue: ya,
       // modify internal modelValue
@@ -158783,10 +158995,10 @@ const eo = ({
       parseModel: ka,
       switchView: wa,
       toggleMenu: Zt,
-      handleFlow: p
-    }), (g, W) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      handleFlow: h
+    }), (g, U) => ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
       ref_key: "pickerWrapperRef",
-      ref: C,
+      ref: _,
       class: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(oe.value),
       "data-datepicker-instance": ""
     }, [
@@ -158794,21 +159006,21 @@ const eo = ({
         ref_key: "inputRef",
         ref: E,
         "input-value": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(I),
-        "onUpdate:inputValue": W[0] || (W[0] = (ne) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.isRef)(I) ? I.value = ne : null),
+        "onUpdate:inputValue": U[0] || (U[0] = (ne) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.isRef)(I) ? I.value = ne : null),
         "is-menu-open": v.value
       }, g.$props, {
         onClear: pe,
-        onOpen: x,
+        onOpen: V,
         onSetInputDate: Lt,
         onSetEmptyDate: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(T),
         onSelectDate: Ge,
         onToggle: Zt,
-        onClose: Xe,
+        onClose: Je,
         onFocus: pa,
         onBlur: ha,
-        onRealBlur: W[1] || (W[1] = (ne) => b.value = !1)
+        onRealBlur: U[1] || (U[1] = (ne) => k.value = !1)
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
-        (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(k), (ne, Ae) => ({
+        (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(w), (ne, Ae) => ({
           name: ne,
           fn: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)((Fe) => [
             (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(g.$slots, ne, (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeProps)((0,vue__WEBPACK_IMPORTED_MODULE_0__.guardReactiveProps)(Fe)))
@@ -158819,7 +159031,7 @@ const eo = ({
         default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
           (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(vue__WEBPACK_IMPORTED_MODULE_0__.Transition, {
             name: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(ce)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(o)),
-            css: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(_) && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(re).enabled
+            css: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(O) && !(0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(re).enabled
           }, {
             default: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(() => [
               v.value ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
@@ -158835,33 +159047,33 @@ const eo = ({
                   ref: m
                 }, g.$props, {
                   "internal-model-value": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(se),
-                  "onUpdate:internalModelValue": W[2] || (W[2] = (ne) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.isRef)(se) ? se.value = ne : null),
+                  "onUpdate:internalModelValue": U[2] || (U[2] = (ne) => (0,vue__WEBPACK_IMPORTED_MODULE_0__.isRef)(se) ? se.value = ne : null),
                   class: { [M.value]: !0, "dp--menu-wrapper": g.teleport },
                   "open-on-top": (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(o),
                   "no-overlay-focus": Y.value,
-                  collapse: O.value,
-                  "get-input-rect": V,
+                  collapse: S.value,
+                  "get-input-rect": W,
                   "is-text-input-date": y.value,
-                  onClosePicker: Xe,
+                  onClosePicker: Je,
                   onSelectDate: Ge,
                   onAutoApply: ot,
                   onTimeUpdate: ga,
-                  onFlowStep: W[3] || (W[3] = (ne) => g.$emit("flow-step", ne)),
-                  onUpdateMonthYear: W[4] || (W[4] = (ne) => g.$emit("update-month-year", ne)),
-                  onInvalidSelect: W[5] || (W[5] = (ne) => g.$emit("invalid-select", (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(se))),
-                  onAutoApplyInvalid: W[6] || (W[6] = (ne) => g.$emit("invalid-select", ne)),
-                  onInvalidFixedRange: W[7] || (W[7] = (ne) => g.$emit("invalid-fixed-range", ne)),
+                  onFlowStep: U[3] || (U[3] = (ne) => g.$emit("flow-step", ne)),
+                  onUpdateMonthYear: U[4] || (U[4] = (ne) => g.$emit("update-month-year", ne)),
+                  onInvalidSelect: U[5] || (U[5] = (ne) => g.$emit("invalid-select", (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(se))),
+                  onAutoApplyInvalid: U[6] || (U[6] = (ne) => g.$emit("invalid-select", ne)),
+                  onInvalidFixedRange: U[7] || (U[7] = (ne) => g.$emit("invalid-fixed-range", ne)),
                   onRecalculatePosition: (0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(ee),
-                  onTooltipOpen: W[8] || (W[8] = (ne) => g.$emit("tooltip-open", ne)),
-                  onTooltipClose: W[9] || (W[9] = (ne) => g.$emit("tooltip-close", ne)),
-                  onTimePickerOpen: W[10] || (W[10] = (ne) => g.$emit("time-picker-open", ne)),
-                  onTimePickerClose: W[11] || (W[11] = (ne) => g.$emit("time-picker-close", ne)),
-                  onAmPmChange: W[12] || (W[12] = (ne) => g.$emit("am-pm-change", ne)),
-                  onRangeStart: W[13] || (W[13] = (ne) => g.$emit("range-start", ne)),
-                  onRangeEnd: W[14] || (W[14] = (ne) => g.$emit("range-end", ne)),
-                  onDateUpdate: W[15] || (W[15] = (ne) => g.$emit("date-update", ne)),
-                  onInvalidDate: W[16] || (W[16] = (ne) => g.$emit("invalid-date", ne)),
-                  onOverlayToggle: W[17] || (W[17] = (ne) => g.$emit("overlay-toggle", ne))
+                  onTooltipOpen: U[8] || (U[8] = (ne) => g.$emit("tooltip-open", ne)),
+                  onTooltipClose: U[9] || (U[9] = (ne) => g.$emit("tooltip-close", ne)),
+                  onTimePickerOpen: U[10] || (U[10] = (ne) => g.$emit("time-picker-open", ne)),
+                  onTimePickerClose: U[11] || (U[11] = (ne) => g.$emit("time-picker-close", ne)),
+                  onAmPmChange: U[12] || (U[12] = (ne) => g.$emit("am-pm-change", ne)),
+                  onRangeStart: U[13] || (U[13] = (ne) => g.$emit("range-start", ne)),
+                  onRangeEnd: U[14] || (U[14] = (ne) => g.$emit("range-end", ne)),
+                  onDateUpdate: U[15] || (U[15] = (ne) => g.$emit("date-update", ne)),
+                  onInvalidDate: U[16] || (U[16] = (ne) => g.$emit("invalid-date", ne)),
+                  onOverlayToggle: U[17] || (U[17] = (ne) => g.$emit("overlay-toggle", ne))
                 }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createSlots)({ _: 2 }, [
                   (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)((0,vue__WEBPACK_IMPORTED_MODULE_0__.unref)(A), (ne, Ae) => ({
                     name: ne,
