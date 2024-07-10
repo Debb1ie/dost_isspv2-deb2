@@ -1901,6 +1901,7 @@ export default {
             await axios
                 .get("/get-item-cost/" + id)
                 .then((res) => {
+                    this.totalCost = 0;
                     const formattedCost = this.formatCurrency(parseFloat(res.data));
                     if (this.units.length > 0) {
 
@@ -1922,9 +1923,15 @@ export default {
                             const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
 
                             if (match) {
-                                this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                let newCost;
+                                if(this.units[index].rr_prop_unit > 1){
+                                    newCost = this.units[index].rr_prop_unit * match.value;
+                                }else{
+                                    newCost = match.value;
+                                }
+                                this.units[index].rr_prop_cost = this.formatCurrency(newCost);
                                 this.units[index].rr_prop_unit_cost = match.value;
-                                this.totalCost = this.totalCost + match.value;
+                                this.totalCost = this.totalCost + newCost;
                                 this.ict_item_cost = match.value;
                             } else {
                                 console.log(`No match found for item: ${item1.rr_prop_year}`);
