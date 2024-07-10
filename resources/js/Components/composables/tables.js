@@ -16,6 +16,10 @@
 //    <td>{{row.column}}</td>
 // </tr>
 
+//or
+//<draggable v-model="yourTableName.data.value">
+//
+
 
 // things to change:
 // sortColumn calls -- yourTableName.sortColumn('column_name')
@@ -36,7 +40,7 @@ export function useTableData(route, defaultOrderBy = null) {
     const data = ref([]);
     const error = ref(null);
     const pageNumber = ref(1)
-    const pageSize = ref(3)
+    const pageSize = ref(50)
     const columnOrder = ref(defaultOrderBy)
     const columnDirection = ref('asc')
     const searchValue = ref('')

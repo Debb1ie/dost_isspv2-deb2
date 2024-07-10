@@ -1185,6 +1185,9 @@ select {
 .relative {
   position: relative;
 }
+.sticky {
+  position: sticky;
+}
 .inset-0 {
   inset: 0px;
 }
@@ -1215,6 +1218,9 @@ select {
 }
 .top-1\/2 {
   top: 50%;
+}
+.top-\[-1px\] {
+  top: -1px;
 }
 .z-0 {
   z-index: 0;
@@ -1251,6 +1257,9 @@ select {
 }
 .m-8 {
   margin: 2rem;
+}
+.m-6 {
+  margin: 1.5rem;
 }
 .mx-1 {
   margin-left: 0.25rem;
@@ -1544,11 +1553,11 @@ select {
 .max-h-96 {
   max-height: 24rem;
 }
-.max-h-\[500px\] {
-  max-height: 500px;
-}
 .max-h-\[100px\] {
   max-height: 100px;
+}
+.max-h-\[500px\] {
+  max-height: 500px;
 }
 .min-h-screen {
   min-height: 100vh;

@@ -428,36 +428,57 @@ class IsStrategyController extends Controller
         }
     }
     //Get Proposed IS records to be displayed in table
-    public function getPropISList($start, $end){
-        try {
-            $query = ProposedISModel::orderBy('sys_rank', 'ASC')->orderBy('sys_id', 'ASC');
-            if(auth()->user()->usr_level != 1){
-                $query->where('sys_agn_id', auth()->user()->usr_agn_id)
-                ->where('sys_yr_start', '<=', $end)
-                ->where('sys_yr_end', '>=', $start);
-            }
-            
-            return $query->get();
-        } catch (\Exception $e) {
-            // Display the error message
-            return $e->getMessage();
+    public function getPropISList(Request $request, $start, $end){
+        $page = $request->input('page', 1); 
+        $perPage = $request->input('per_page', 50); 
+        $orderByColumn = $request->input('column', 'sys_rank'); 
+        $orderDirection = $request->input('direction', 'ASC'); 
+        $searchString = $request->input('search', ''); 
+    
+        $query = ProposedISModel::query();
+        if (!empty($searchString)) {
+            $query->where(function($q) use ($searchString) {
+                $q->where('sys_name', 'LIKE', "%{$searchString}%")
+                  ->orWhere('sys_status', 'LIKE', "%{$searchString}%")
+                  ->orWhere('sys_strategy', 'LIKE', "%{$searchString}%")
+                  ->orWhere('sys_owner', 'LIKE', "%{$searchString}%");
+            });
         }
+        if(auth()->user()->usr_level != 1){
+            $query->where('sys_agn_id', auth()->user()->usr_agn_id)
+                  ->where('sys_yr_start', '<=', $end)
+                  ->where('sys_yr_end', '>=', $start);
+        }
+        $query->orderBy($orderByColumn, $orderDirection);
+    
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
     //Get Database Required records to be displayed in table
-    public function getDBReqList($start, $end)
+    public function getDBReqList(Request $request, $start, $end)
     {
-        try {
-            $query = DatabaseRequiredModel::orderBy('db_name', 'ASC');
-            if(auth()->user()->usr_level != 1){
-                $query->where('db_agn_id', auth()->user()->usr_agn_id)
+        $page = $request->input('page', 1);
+        $perPage = $request->input('per_page', 50);
+        $orderByColumn = $request->input('column', 'db_name'); // Default order by 'db_name'
+        $orderDirection = $request->input('direction', 'ASC');
+        $searchString = $request->input('search', '');
+
+        $query = DatabaseRequiredModel::query();
+        if (!empty($searchString)) {
+            $query->where(function($q) use ($searchString) {
+                $q->where('db_name', 'LIKE', "%{$searchString}%")
+                ->orWhere('db_status', 'LIKE', "%{$searchString}%")
+                ->orWhere('db_owner', 'LIKE', "%{$searchString}%")
+                ->orWhere('db_infosys', 'LIKE', "%{$searchString}%");
+            });
+        }
+        if(auth()->user()->usr_level != 1){
+            $query->where('db_agn_id', auth()->user()->usr_agn_id)
                 ->where('db_yr_start', '<=', $end)
                 ->where('db_yr_end', '>=', $start);
-            }
-            return $query->get();
-        } catch (\Exception $e) {
-            // Display the error message
-            return $e->getMessage();
         }
+        $query->orderBy($orderByColumn, $orderDirection);
+
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
     //Delete Records
