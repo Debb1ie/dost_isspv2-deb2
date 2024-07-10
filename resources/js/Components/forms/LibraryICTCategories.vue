@@ -53,7 +53,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @keyup.enter="ICTCategTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -70,31 +70,33 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
-                <thead class="border bg-container">
-                    <tr class="border mx-5 text-left">
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('cat_name')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+            <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="ICTCategTable.loadMore">
+                <table class="w-full table-auto border border-collapse">
+                    <thead class="border bg-container">
+                        <tr class="border mx-5 text-left">
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="ICTCategTable.sortColumn('cat_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">ICT ITEM CATEGORY</div>
                                 </div>
-                                <div class="text-left">ICT ITEM CATEGORY</div>
-                            </div>
-                        </td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.cat_id"
-                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                        @click="edit_data(index)">
-                        <td class="border px-4 py-2">
-                             {{ row.cat_name }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                            </td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(row,index) in ICTCategTable.data.value" :key="row.cat_id"
+                            class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                            @click="edit_data(index)">
+                            <td class="border px-4 py-2">
+                                 {{ row.cat_name }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </template>
@@ -106,7 +108,19 @@ import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
+
+import { vInfiniteScroll } from '@vueuse/components'
+import { useTableData } from "../composables/tables.js";
+
+
 export default {
+    setup(){
+        const ICTCategTable  = useTableData('/get-category', 'cat_name');
+        return {ICTCategTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -210,7 +224,7 @@ export default {
         //Edit Item Category record
         edit_data(index) {
             this.editMode = true;
-            const record = this.tableData[index];
+            const record = this.ICTCategTable.data.value[index];;
             this.frmModal = {
                 cat_id : record.cat_id,
                 cat_name : record.cat_name,
@@ -244,6 +258,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table Item Category
+                        this.ICTCategTable.resetTable()
                         this.getItemCategories();
                         this.closeModal();
                     });
@@ -294,6 +309,7 @@ export default {
                                     title: 'ICT Item Category deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+                                    this.ICTCategTable.resetTable()
                                     this.getItemCategories();
                                     this.closeModal();
                                 });

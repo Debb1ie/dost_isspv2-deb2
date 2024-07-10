@@ -146,7 +146,7 @@
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
                         <!-- @input="filterTable" -->
-                        <input v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @keyup.enter="userTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -163,68 +163,69 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
-                <thead class="border bg-container">
-                    <tr class="border mx-5 text-left">
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('usr_lname')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+            <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="userTable.loadMore">
+                <table class="w-full table-auto border border-collapse">
+                    <thead class="border bg-container">
+                        <tr class="border mx-5 text-left">
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="userTable.sortColumn('usr_lname')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">NAME</div>
                                 </div>
-                                <div class="text-left">NAME</div>
-                            </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            AGENCY / OFFICE
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('role_name')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                AGENCY / OFFICE
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="userTable.sortColumn('role_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">ACCESS LEVEL</div>
                                 </div>
-                                <div class="text-left">ACCESS LEVEL</div>
-                            </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            EMAIL
-                        </td>
-                        <!-- <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            STATUS
-                        </td> -->
-                    </tr>
-                </thead>
-                <tbody>
-                        <tr v-for="(row,index) in filteredData" :key="row.usr_id"
-                            class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm" 
-                       
-                            @click="edit_data(row.usr_id)">
-                            <td class="border px-4 py-2">
-                                {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
                             </td>
-                            <td class="border px-4 py-2">
-                                <template v-if="row.agn_name">
-                                    {{ row.agn_name }} ({{ row.agn_code }})<br>
-                                </template>
-                                <template v-if="row.ofc_name">
-                                    {{ row.ofc_name }} ({{ row.ofc_code }})
-                                </template>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                EMAIL
                             </td>
-                            <td class="border px-4 py-2">
-                                {{ row.role_name }}
-                            </td>
-                            <td class="border px-4 py-2">
-                                {{ row.email }}
-                            </td>
-                            <!-- <td class="border px-4 py-2">
-                                {{ row.usr_active }}
+                            <!-- <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                STATUS
                             </td> -->
                         </tr>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                            <tr v-for="(row,index) in userTable.data.value" :key="row.usr_id"
+                                class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm" 
+                                @click="edit_data(row.usr_id)">
+                                <td class="border px-4 py-2">
+                                    {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    <template v-if="row.agn_name">
+                                        {{ row.agn_name }} ({{ row.agn_code }})<br>
+                                    </template>
+                                    <template v-if="row.ofc_name">
+                                        {{ row.ofc_name }} ({{ row.ofc_code }})
+                                    </template>
+                                </td>
+                                <td class="border px-4 py-2">
+                                    {{ row.role_name }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    {{ row.email }}
+                                </td>
+                                <!-- <td class="border px-4 py-2">
+                                    {{ row.usr_active }}
+                                </td> -->
+                            </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </template>
@@ -240,7 +241,19 @@ import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
+
+import { vInfiniteScroll } from '@vueuse/components'
+import { useTableData } from "../composables/tables.js";
+
+
 export default {
+    setup(){
+        const userTable  = useTableData('/get-users', 'usr_lname');
+        return {userTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -447,7 +460,7 @@ export default {
         //Edit User Accounts record
         edit_data(id) {
             this.editMode = true;
-            const record = this.tableData.find(row => row.usr_id === id);
+            const record = this.userTable.data.value.find(row => row.usr_id === id);
             this.frmModal = {
                 usr_id : record.usr_id,
                 usr_fname : record.usr_fname,
@@ -540,6 +553,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table User Accounts
+                        this.userTable.resetTable();
                         this.getUserList();
                         this.closeModal();
                     });
@@ -603,6 +617,7 @@ export default {
                                     title: 'User Account deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+                                    this.userTable.resetTable();
                                     this.getUserList();
                                     this.closeModal();
                                 });

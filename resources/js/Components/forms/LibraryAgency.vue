@@ -355,7 +355,7 @@ export default {
         //Edit agency record
         edit_data(index) {
             this.editMode = true;
-            const record = this.agencyTable.data[index];
+            const record = this.agencyTable.data.value[index];
             this.frmModal = {
                 agn_id : record.agn_id,
                 agn_code : record.agn_code,
@@ -397,6 +397,9 @@ export default {
                     }).then(() => {
                         //Display to table ict projects
                         this.getAgencyList();
+
+                        this.agencyTable.resetTable();
+
                         this.closeModal();
                     });
                 }
@@ -447,6 +450,9 @@ export default {
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
                                     this.getAgencyList();
+                                    
+                                    this.agencyTable.resetTable();
+
                                     this.closeModal();
                                 });
                             })

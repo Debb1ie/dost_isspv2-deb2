@@ -28,6 +28,7 @@ class ICTItemController extends Controller
             $query->where(function($q) use ($searchString) {
                 $q->where('itm_name', 'LIKE', "%{$searchString}%")
                 ->orWhere('itm_desc', 'LIKE', "%{$searchString}%")
+                ->orWhere('itm_unit', 'LIKE', "%{$searchString}%")
                 ->orWhere('itm_cost', 'LIKE', "%{$searchString}%");
             });
         }

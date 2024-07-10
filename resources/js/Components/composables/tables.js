@@ -1,3 +1,33 @@
+// to import:
+//import { vInfiniteScroll } from '@vueuse/components' --- if using infinite scroll
+// import { useTableData } from "../composables/tables.js";
+// export default {
+// setup(){
+//     const yourTableName  = useTableData('/route-to-get-data', 'order by column - can be null');
+//     return {yourTableName};
+// },
+// directives: { --- if using infinite scroll
+//     'infinite-scroll': vInfiniteScroll
+// },
+// };
+
+// to use in table(iterate over data) sample:
+// <tr v-for="(row,index) in yourTableName.data.value" :key="row.fnd_id">
+//    <td>{{row.column}}</td>
+// </tr>
+
+
+// things to change:
+// sortColumn calls -- yourTableName.sortColumn('column_name')
+// search calls -- yourTableName.search(v-model-variable)
+// addNew/delete rows -- yourTableName.resetTable()
+// infnite scroll(if applicable) -- wrap in a div that is scrollable sample:
+//<div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="yourTableName.loadMore">
+//    <table class="w-full"><tr forloop></tr></table>
+//</div>
+// edit_data(call for clicking the row) --- const record = this.yourTableName.data.value[index];
+
+
 import { ref, onMounted } from 'vue'
 
 // by convention, composable function names start with "use"
@@ -31,9 +61,13 @@ export function useTableData(route, defaultOrderBy = null) {
 
     function resetTable(){
         const defaultPageNumber = 1;
+        const defaultHasMoreData = true;
+        const defaultLoading = false;
 
         data.value.splice(0);
         pageNumber.value = defaultPageNumber;
+        hasMoreData.value = defaultHasMoreData;
+        loading.value = defaultLoading;
         loadMore();
         // console.log(data.value)
     }
@@ -41,7 +75,6 @@ export function useTableData(route, defaultOrderBy = null) {
     async function loadMore() {
         if(loading.value || !hasMoreData.value) return; // Check if already loading or no more data
         loading.value = true;
-        console.log('loading more data');
         try {
             const response = await axios.get(route, {
                 params: {
@@ -57,6 +90,7 @@ export function useTableData(route, defaultOrderBy = null) {
             // Update hasMoreData based on the response
             // This is an example, adjust according to your API response structure
             hasMoreData.value = response.data.data.length === pageSize.value;
+            console.log(data.value)
         } catch (err) {
             error.value = err;
         } finally {

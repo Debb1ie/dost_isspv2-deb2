@@ -178,7 +178,8 @@ Route::middleware([
         Route::delete('/del-office/{id}', [OfficeController::class, "deleteOffice"]);
 
         //Library > Funding Source
-        Route::get('/get-funding', [FundingSourceController::class, "getFundingList"]);
+        Route::get('/get-funding', [FundingSourceController::class, "getFundingList"]); // needs to change
+        Route::get('/get-funding-with-pagination', [FundingSourceController::class, "getFundingListWithPagination"]);
         Route::post('/store-funding', [FundingSourceController::class, "saveFunding"]);
         Route::delete('/del-funding/{id}', [FundingSourceController::class, "deleteFunding"]);
 

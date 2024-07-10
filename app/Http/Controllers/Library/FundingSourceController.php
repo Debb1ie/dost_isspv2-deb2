@@ -14,7 +14,13 @@ class FundingSourceController extends Controller
 {
     //Get List of Funding SOurces
     
-    public function getFundingList(Request $request)
+    public function getFundingList()
+    {
+        $query = LibraryFundingSource::orderBy('fnd_id', 'ASC')->get();
+        return $query;
+    }
+
+    public function getFundingListWithPagination(Request $request)
     {
         $page = $request->input('page', 1); 
         $perPage = $request->input('per_page', 50); 
