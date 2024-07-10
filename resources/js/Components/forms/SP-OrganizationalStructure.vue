@@ -476,6 +476,9 @@ export default {
             //selected calendar year
             startCY: null,
             endCY: null,
+
+            //selected agency for admin account
+            initialAgencyID: 0,
         };
     },
 
@@ -608,8 +611,9 @@ export default {
         filteredAndPaginatedData() {
             return this.filteredData();
         },
-        //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        //listen to year & agency changes from the side menu
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
 
     methods: {
@@ -704,8 +708,11 @@ export default {
                start = new Date().getFullYear();
                end = new Date().getFullYear();
             }
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
             axios
-                .get("/get-org-structure/" + start + "/" + end)
+                .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     //this.tableData = res.data;
                     this.formOrgStructure = {
@@ -1232,10 +1239,20 @@ export default {
                 this.getOrgStructureData();
             }
         },
+        //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
+                this.getOrgStructureData();
+            }
+        },
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
+        },
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
     },
     mounted() {
@@ -1247,10 +1264,12 @@ export default {
         //this.fetchBudgetData();
         //Get selected calendar year
         this.getSelCY();
+        this.getSelAgency();
     },
     watch: {
         startYear: 'checkYears',
-        endYear: 'checkYears'
+        endYear: 'checkYears',
+        agencyID: 'checkAgency',
     },
 };
 </script>

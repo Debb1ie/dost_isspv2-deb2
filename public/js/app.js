@@ -26367,7 +26367,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   mounted: function mounted() {
     //Get selected calendar year if has selected value initially
     this.getSelCY();
-    //Get selected calendar year if has selected value initially
+    //Get selected agency if has selected value initially
     this.getSelAgency();
     this.loadAgencies();
     this.getICTProjects();
@@ -28019,10 +28019,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       startDate: new Date().getFullYear().toString(),
       //selected calendar year
       startCY: null,
-      endCY: null
+      endCY: null,
+      //selected agency for admin account
+      initialAgencyID: 0
     };
   },
-  computed: _objectSpread({
+  computed: _objectSpread(_objectSpread({
     totalPages_prop: function totalPages_prop() {
       return Math.ceil(this.tableData_prop.length / this.pageSize);
     },
@@ -28058,10 +28060,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredAndPaginatedData2: function filteredAndPaginatedData2() {
       return this.filteredData_db();
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)(['startYear', 'endYear'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('agency', ['agencyID'])),
   mounted: function mounted() {
     var _this2 = this;
+    //Get selected agency / years if has selected value initially
     this.getSelCY();
+    this.getSelAgency();
     this.getISStratData().then(function () {
       // After getISStratData() completes
       //alert(this.file_is_interface_chart); // Check the value here
@@ -28582,7 +28586,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this11 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         var _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout;
-        var start, end, response, data;
+        var start, end, agency, response, data;
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
@@ -28598,20 +28602,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
               }
-              _context6.next = 3;
-              return fetch("/get-org-structure/" + start + "/" + end);
-            case 3:
+              //check if initial or dynamic agency id variables has value
+              agency = _this11.agencyID > 0 ? _this11.agencyID : _this11.initialAgencyID;
+              _context6.next = 4;
+              return fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
+            case 4:
               response = _context6.sent;
-              _context6.next = 6;
+              _context6.next = 7;
               return response.json();
-            case 6:
+            case 7:
               data = _context6.sent;
               _this11.ssp_id = (_data$ssp_id = data.ssp_id) !== null && _data$ssp_id !== void 0 ? _data$ssp_id : 0;
               _this11.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : '';
               _this11.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : '';
               _this11.$refs.img_file1.displayImage(_this11.file_is_interface_chart);
               _this11.$refs.img_file2.displayImage(_this11.proposed_ntwrk_layout_chart);
-            case 12:
+            case 13:
             case "end":
               return _context6.stop();
           }
@@ -28634,7 +28640,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         start = new Date().getFullYear();
         end = new Date().getFullYear();
       }
-      axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-is-list/" + start + "/" + end).then(function (res) {
+      //check if initial or dynamic agency id variables has value
+      var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-is-list/" + start + "/" + end + "/" + agency).then(function (res) {
         _this12.tableData_prop = res.data;
         // console.log(res.data);
       })["catch"]();
@@ -28655,7 +28663,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         start = new Date().getFullYear();
         end = new Date().getFullYear();
       }
-      axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-dbreq-list/" + start + "/" + end).then(function (res) {
+      //check if initial or dynamic agency id variables has value
+      var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-dbreq-list/" + start + "/" + end + "/" + agency).then(function (res) {
         _this13.tableData_db = res.data;
         // console.log(res.data);
       })["catch"]();
@@ -29067,10 +29077,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.getDBReqList();
       }
     },
+    //function to be call if agency changes
+    checkAgency: function checkAgency() {
+      if (this.agencyID) {
+        this.getISStratData();
+        this.getPropISList();
+        this.getDBReqList();
+      }
+    },
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
+    },
+    //get initial global value of agency id
+    getSelAgency: function getSelAgency() {
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
     }
   },
   watch: {
@@ -29079,7 +29102,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       //console.log(this.filteredDataProj);
     },
     startYear: 'checkYears',
-    endYear: 'checkYears'
+    endYear: 'checkYears',
+    agencyID: 'checkAgency'
   }
 });
 
@@ -29253,7 +29277,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       fundSourcesArray: [],
       //selected calendar year
       startCY: null,
-      endCY: null
+      endCY: null,
+      //selected agency for admin account
+      initialAgencyID: 0
     };
   },
   setup: function setup() {
@@ -29391,7 +29417,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       getCSRFToken: getCSRFToken
     };
   },
-  computed: _objectSpread({
+  computed: _objectSpread(_objectSpread({
     paginatedData: function paginatedData() {
       // return this.tableData.slice(0, 50);
       return this.tableData;
@@ -29399,7 +29425,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     filteredAndPaginatedData: function filteredAndPaginatedData() {
       return this.filteredData();
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)(['startYear', 'endYear'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)('agency', ['agencyID'])),
   methods: {
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -29498,7 +29524,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         start = new Date().getFullYear();
         end = new Date().getFullYear();
       }
-      axios__WEBPACK_IMPORTED_MODULE_12__["default"].get("/get-org-structure/" + start + "/" + end).then(function (res) {
+      //check if initial or dynamic agency id variables has value
+      var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      axios__WEBPACK_IMPORTED_MODULE_12__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency).then(function (res) {
         var _res$data$ssp_id, _res$data$ssp_prmnt_m, _res$data$ssp_prmnt_f, _res$data$ssp_cos_mal, _res$data$ssp_cos_fem, _res$data$ssp_nprmnt_, _res$data$ssp_nprmnt_2, _res$data$ssp_ict_sit;
         //this.tableData = res.data;
         _this2.formOrgStructure = {
@@ -30115,10 +30143,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         this.getOrgStructureData();
       }
     },
+    //function to be call if agency changes
+    checkAgency: function checkAgency() {
+      if (this.agencyID) {
+        this.getOrgStructureData();
+      }
+    },
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
+    },
+    getSelAgency: function getSelAgency() {
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
     }
   },
   mounted: function mounted() {
@@ -30130,10 +30168,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     //this.fetchBudgetData();
     //Get selected calendar year
     this.getSelCY();
+    this.getSelAgency();
   },
   watch: {
     startYear: 'checkYears',
-    endYear: 'checkYears'
+    endYear: 'checkYears',
+    agencyID: 'checkAgency'
   }
 });
 
@@ -33237,45 +33277,57 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       sortBy: '',
       sortDir: 'asc',
       start: '',
-      end: ''
+      end: '',
+      agency: '',
+      //selected agency for admin account
+      initialAgencyID: 0
     };
   },
-  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)(['startYear', 'endYear'])),
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)('agency', ['agencyID'])),
   created: function created() {
-    if (this.startYear > 0 && this.endYear > 0) {
-      //dynamic year value
-      this.start = this.startYear;
-      this.end = this.endYear;
-    } else if (this.startCY > 0 && this.endCY > 0) {
-      // initial year value if any
-      this.start = this.startCY;
-      this.end = this.endCY;
-    } else {
-      this.start = new Date().getFullYear();
-      this.end = new Date().getFullYear();
-    }
-    this.fetchTotalBudgetData(this.start, this.end);
-    this.fetchHRChartData(this.start, this.end);
-    this.fetchInfoSystemsData(this.start, this.end);
-    this.fetchICTProjectsData(this.start, this.end);
-    this.fetchAgencyProfiles(this.start, this.end);
+    this.loadValues();
+  },
+  mounted: function mounted() {
+    this.getSelAgency();
+    this.getSelCY();
   },
   // created: function () {},
   methods: {
+    loadValues: function loadValues() {
+      if (this.startYear > 0 && this.endYear > 0) {
+        //dynamic year value
+        this.start = this.startYear;
+        this.end = this.endYear;
+      } else if (this.startCY > 0 && this.endCY > 0) {
+        // initial year value if any
+        this.start = this.startCY;
+        this.end = this.endCY;
+      } else {
+        this.start = new Date().getFullYear();
+        this.end = new Date().getFullYear();
+      }
+      //check if initial or dynamic agency id variables has value
+      this.agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      this.fetchTotalBudgetData(this.start, this.end, this.agency);
+      this.fetchHRChartData(this.start, this.end, this.agency);
+      this.fetchInfoSystemsData(this.start, this.end, this.agency);
+      this.fetchICTProjectsData(this.start, this.end, this.agency);
+      this.fetchAgencyProfiles(this.start, this.end, this.agency);
+    },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },
-    fetchAgencyProfiles: function fetchAgencyProfiles(start, end) {
+    fetchAgencyProfiles: function fetchAgencyProfiles(start, end, agency) {
       var _this = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/agency-profiles/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/agency-profiles/" + start + "/" + end + "/" + agency).then(function (response) {
         _this.agencies = response.data;
       })["catch"](function (error) {
         console.error('Error fetching agency profiles:', error);
       });
     },
-    fetchTotalBudgetData: function fetchTotalBudgetData(start, end) {
+    fetchTotalBudgetData: function fetchTotalBudgetData(start, end, agency) {
       var _this2 = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/total-budget-data/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/total-budget-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var totalBudgetData = response.data;
         _this2.totalBudgetChartData.datasets[0].data = [totalBudgetData.co, totalBudgetData.mooe, totalBudgetData.ps];
         _this2.budgetTotal = totalBudgetData.totalAmount;
@@ -33283,9 +33335,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         console.error('Error fetching total budget data:', error);
       });
     },
-    fetchHRChartData: function fetchHRChartData(start, end) {
+    fetchHRChartData: function fetchHRChartData(start, end, agency) {
       var _this3 = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/hr-data/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/hr-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var hrData = response.data;
         _this3.totalHumanResourcesChartData.datasets[0].data = [hrData.plantilla, hrData.contractOfService, hrData.nonPermanent];
         _this3.totalHR = hrData.totalHR;
@@ -33293,9 +33345,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         console.error('Error fetching HR chart data:', error);
       });
     },
-    fetchInfoSystemsData: function fetchInfoSystemsData(start, end) {
+    fetchInfoSystemsData: function fetchInfoSystemsData(start, end, agency) {
       var _this4 = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/info-systems-data/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/info-systems-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var infoSystemsData = response.data;
         _this4.totalInformationSystemsChartData.datasets[0].data = [infoSystemsData.forDevelopment, infoSystemsData.forEnhancement];
         _this4.totalIS = infoSystemsData.totalIS;
@@ -33303,9 +33355,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         console.error('Error fetching Info Systems chart data:', error);
       });
     },
-    fetchICTProjectsData: function fetchICTProjectsData(start, end) {
+    fetchICTProjectsData: function fetchICTProjectsData(start, end, agency) {
       var _this5 = this;
-      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/ict-projects-data/" + start + "/" + end).then(function (response) {
+      axios__WEBPACK_IMPORTED_MODULE_6__["default"].get("/api/ict-projects-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var ICTProjectsData = response.data;
         _this5.totalICTProjectsChartData.datasets[0].data = [ICTProjectsData.gaa, ICTProjectsData.gia, ICTProjectsData.ca];
         _this5.totalICTProjects = ICTProjectsData.totalICTProjects;
@@ -33355,12 +33407,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     checkYears: function checkYears() {
       if (this.startYear && this.endYear) {
-        this.fetchTotalBudgetData(this.startYear, this.endYear);
-        this.fetchHRChartData(this.startYear, this.endYear);
-        this.fetchInfoSystemsData(this.startYear, this.endYear);
-        this.fetchICTProjectsData(this.startYear, this.endYear);
-        this.fetchAgencyProfiles(this.startYear, this.endYear);
+        this.loadValues();
       }
+    },
+    checkAgency: function checkAgency() {
+      if (this.agencyID) {
+        this.loadValues();
+      }
+    },
+    //get initial global value of agency id
+    getSelAgency: function getSelAgency() {
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
     },
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
@@ -33501,7 +33559,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   watch: {
     startYear: 'checkYears',
-    endYear: 'checkYears'
+    endYear: 'checkYears',
+    agencyID: 'checkAgency'
   }
 });
 

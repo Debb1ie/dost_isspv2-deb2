@@ -1150,7 +1150,7 @@ export default {
     mounted() {
         //Get selected calendar year if has selected value initially
         this.getSelCY();
-        //Get selected calendar year if has selected value initially
+        //Get selected agency if has selected value initially
         this.getSelAgency();
 
         this.loadAgencies();
