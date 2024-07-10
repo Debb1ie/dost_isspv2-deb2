@@ -15,13 +15,38 @@ use Illuminate\Support\Str;
 class OfficeController extends Controller
 {
     //Get List of Agencies / Institutions
-    public function getOffice()
+    public function getOffice(Request $request)
     {
-        $query = LibraryOffices::orderBy('ofc_name', 'ASC');
+        $page = $request->input('page', 1); 
+        $perPage = $request->input('per_page', 50); 
+        $orderByColumn = $request->input('column', 'ofc_code'); 
+        $orderDirection = $request->input('direction', 'ASC'); 
+        $searchString = $request->input('search', ''); 
+
+        $query = LibraryOffices::query();
+
+        // Apply search filter if searchString is provided
+        if (!empty($searchString)) {
+            $query->where(function($q) use ($searchString) {
+                $q->where('ofc_code', 'LIKE', "%{$searchString}%")
+                  ->orWhere('ofc_name', 'LIKE', "%{$searchString}%")
+                  ->orWhere('ofc_head_fname', 'LIKE', "%{$searchString}%")
+                  ->orWhere('ofc_head_lname', 'LIKE', "%{$searchString}%")
+                  ->orWhere('ofc_head_mi', 'LIKE', "%{$searchString}%")
+                  ->orWhere('ofc_head_sfx', 'LIKE', "%{$searchString}%");
+            });
+        }
+
+        // Apply user level filter
         if(auth()->user()->usr_level == 3){
             $query->where('ofc_agn_id', auth()->user()->usr_agn_id);
         }
-        return $query->get();
+
+        // Apply ordering
+        $query->orderBy($orderByColumn, $orderDirection);
+
+        // Return paginated result
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
     //Get List of Offices to be displayed as options

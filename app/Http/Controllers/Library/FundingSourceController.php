@@ -13,11 +13,28 @@ use Illuminate\Support\Facades\Validator;
 class FundingSourceController extends Controller
 {
     //Get List of Funding SOurces
-    public function getFundingList()
+    
+    public function getFundingList(Request $request)
     {
-        $query = LibraryFundingSource::orderBy('fnd_id', 'ASC')->get();
-        return $query;
+        $page = $request->input('page', 1); 
+        $perPage = $request->input('per_page', 50); 
+        $orderByColumn = $request->input('column', 'fnd_code'); 
+        $orderDirection = $request->input('direction', 'ASC'); 
+        $searchString = $request->input('search', ''); 
+
+        $query = LibraryFundingSource::query();
+        if (!empty($searchString)) {
+            $query->where(function($q) use ($searchString) {
+                $q->where('fnd_code', 'LIKE', "%{$searchString}%")
+                ->orWhere('fnd_name', 'LIKE', "%{$searchString}%");
+            });
+        }
+        $query->orderBy($orderByColumn, $orderDirection);
+
+        // Use paginate method for infinite scrolling
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
+
 
     //Save Funding SOurce record
     public function saveFunding(Request $request, UserLogsController $log) {

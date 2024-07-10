@@ -13,11 +13,26 @@ use Illuminate\Support\Facades\Validator;
 class ItemCategoryController extends Controller
 {
     //Get List of Item Categories
-    public function getCategoryList()
+    
+    public function getCategoryList(Request $request)
     {
-        $query = LibraryICTCategory::orderBy('cat_id', 'ASC')->get();
-        return $query;
+        $page = $request->input('page', 1); 
+        $perPage = $request->input('per_page', 50); 
+        $orderByColumn = $request->input('column', 'cat_name'); 
+        $orderDirection = $request->input('direction', 'ASC'); 
+        $searchString = $request->input('search', ''); 
+
+        $query = LibraryICTCategory::query();
+        if (!empty($searchString)) {
+            $query->where('cat_name', 'LIKE', "%{$searchString}%");
+        }
+        $query->orderBy($orderByColumn, $orderDirection);
+
+        // Use paginate method for infinite scrolling
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
+
+
 
     //Save ICT Item category record
     public function saveCategory(Request $request, UserLogsController $log) {
