@@ -223,7 +223,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @keyup.enter="stratConcernTable.search(searchInput)" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
                         <button type="button" @click="openModal(true)" class="disabled:cursor-not-allowed flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
@@ -231,53 +231,55 @@
                     </div>
                 </div>
                 <hr class="title-hr ml-5" style="margin-top:-6px" />
-                <table class="w-full border-2 border-collapse border-gray-300 mt-6">
-                    <thead class="border bg-container">
-                        <!-- columns (head) -->
-                        <tr class="border mx-5 p-3 text-white">
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                <div class="flex items-center">
-                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('mfo_desc')">
-                                        <!-- Render both up and down arrows -->
-                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                        <span class="hover:text-gray-500">▼</span>
+                <div class = "max-h-[100px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="stratConcernTable.loadMore">
+                    <table class="w-full border-2 border-collapse border-gray-300 mt-6">
+                        <thead class="border bg-container">
+                            <!-- columns (head) -->
+                            <tr class="border mx-5 p-3 text-white">
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    <div class="flex items-center">
+                                        <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="stratConcernTable.sortColumn('mfo_desc')">
+                                            <!-- Render both up and down arrows -->
+                                            <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                            <span class="hover:text-gray-500">▼</span>
+                                        </div>
+                                        <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
                                     </div>
-                                    <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
-                                </div>
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                PROBLEMS
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                INTENDED USE OF ICT
-                            </td>
-                        </tr>
-                    </thead>
-                    <tbody class="text-sm">
-                        <tr v-for="row in filteredAndPaginatedData" :key="row.mfo_id" @click="edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc)"
-                            class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
-                            <td class="border px-4 py-2">
-                                {{ row.mfo_desc }}
-                            </td>
-                            <td class="border px-4 py-2">
-                                {{ row.ops_desc }}
-                            </td>
-                            <td class="border px-4 py-2">
-                                <ul>
-                                    <li class="li-blt" v-for="item1 in row.con_desc.split('|')">{{ item1 }}</li>
-                                </ul>
-                            </td>
-                            <td class="border px-4 py-2">
-                                <ul>
-                                    <li class="li-blt" v-for="item2 in row.use_desc.split('|')">{{ item2 }}</li>
-                                </ul>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    PROBLEMS
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    INTENDED USE OF ICT
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr v-for="row in stratConcernTable.data.value" :key="row.mfo_id" @click="edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc)"
+                                class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
+                                <td class="border px-4 py-2">
+                                    {{ row.mfo_desc }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    {{ row.ops_desc }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    <ul>
+                                        <li class="li-blt" v-for="item1 in row.con_desc.split('|')">{{ item1 }}</li>
+                                    </ul>
+                                </td>
+                                <td class="border px-4 py-2">
+                                    <ul>
+                                        <li class="li-blt" v-for="item2 in row.use_desc.split('|')">{{ item2 }}</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
                 <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
                 <div class="mt-4 flex justify-between p-5">
                     <p class="text-center ml-4">
@@ -351,7 +353,7 @@
                             <p class="note-lbl mt-2">
                                 List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad
                             </p>
-                                <v-select :selectable="isDisabled" single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
+                                <v-select :disabled="isDisabled" single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>
                                 <p v-if="errors_mod.major_final_output" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_output[0] }}</p>
                         </div>
@@ -439,7 +441,7 @@
 </style>
 <script>
 import disableMixin from "../mixin/disableFormMixin.js"; 
-import { reactive, toRefs, ref, inject } from 'vue';
+import { reactive, toRefs, ref, inject,computed,watch } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -453,7 +455,15 @@ import VueSelect from "vue-select";
 
 import { mapGetters } from 'vuex';
 
+import { vInfiniteScroll } from '@vueuse/components'
+import { useTableData } from "../composables/tables.js";
+
+
+
 export default {
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -472,16 +482,6 @@ export default {
             //modal
             isOpen: false,
             editMode: false,
-            formOrgStructure: {
-                ssp_id: 0,
-                male_filled_up: '',
-                female_filled_up: '',
-                male_contractual: '',
-                female_contractual: '',
-                male_non_permanent: '',
-                female_non_permanent: '',
-                present_ict_situation: '',
-            },
             //Total HR employees
             totalEmp : {
                 totalFilledUpElement: '',
@@ -622,7 +622,26 @@ export default {
             }
         };
 
+        const formOrgStructure = ref({
+                ssp_id: 0,
+                male_filled_up: '',
+                female_filled_up: '',
+                male_contractual: '',
+                female_contractual: '',
+                male_non_permanent: '',
+                female_non_permanent: '',
+                present_ict_situation: '',
+            });
 
+
+        const route = `/get-strat-concerns/${formOrgStructure.ssp_id}`;
+        const stratConcernTable  = useTableData(route, null);
+        
+        watch(formOrgStructure, async (newVal, oldVal) => {
+            if (newVal.ssp_id !== oldVal.ssp_id) {
+                await stratConcernTable.resetTable(`/get-strat-concerns/${newVal.ssp_id}/`);
+            }
+        });
         return {
             budget,
             ict_use,
@@ -631,7 +650,9 @@ export default {
             removeRow,
             removeICT_Use,
             delStratConcern,
-            getCSRFToken
+            getCSRFToken,
+            formOrgStructure,
+            stratConcernTable
         };
     },
 
@@ -798,7 +819,6 @@ export default {
                 .get("/get-strat-concerns/" + this.formOrgStructure.ssp_id)
                 .then((res) => {
                     this.tableData = res.data;
-                    console.log(this.tableData);
                 })
                 .catch();
         },
@@ -847,7 +867,6 @@ export default {
                 //append ISSP ID
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
                 formData.append('ssp_year', startYear);
-                console.log(formData.toString());
                 //const response = await axios.post('/store-is-strat', formData);
                 const response = await axios.post('/store-org-struct', formData, {
                     headers: {
@@ -855,7 +874,6 @@ export default {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     },
                 });
-                console.log(response.data);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
@@ -927,7 +945,6 @@ export default {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     },
                 });
-                console.log(response.data);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_mod = response.data.errors;
@@ -956,6 +973,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         if(this.formOrgStructure.ssp_id > 0){
+                            this.stratConcernTable.resetTable()
                             this.loadMFOs();
                             this.getStrategicConcerns();
                             this.closeModal();
@@ -1173,7 +1191,6 @@ export default {
             // submit form data
         },
         getValue(value) {
-            //console.log('Editor Value:', value);
             if (value) {
                 this.errors.present_ict_situation = null;
             } else {
@@ -1267,6 +1284,7 @@ export default {
                             title: 'Strategic Concern for ICT Use deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
+                            this.stratConcernTable.resetTable()
                             this.getStrategicConcerns();
                             this.closeModal();  
                         });
@@ -1296,7 +1314,8 @@ export default {
     },
     watch: {
         startYear: 'checkYears',
-        endYear: 'checkYears'
+        endYear: 'checkYears',
+        
     },
 };
 </script>

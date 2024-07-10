@@ -36,12 +36,13 @@ export function useTableData(route, defaultOrderBy = null) {
     const data = ref([]);
     const error = ref(null);
     const pageNumber = ref(1)
-    const pageSize = ref(50)
+    const pageSize = ref(3)
     const columnOrder = ref(defaultOrderBy)
     const columnDirection = ref('asc')
     const searchValue = ref('')
     const loading = ref(false)
     const hasMoreData = ref(true)
+    const routeRef = ref(route);
 
     function sortColumn(column) {
         // sort data by column
@@ -59,7 +60,7 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable();
     }
 
-    function resetTable(){
+    function resetTable(routeLoad = routeRef.value){
         const defaultPageNumber = 1;
         const defaultHasMoreData = true;
         const defaultLoading = false;
@@ -68,15 +69,19 @@ export function useTableData(route, defaultOrderBy = null) {
         pageNumber.value = defaultPageNumber;
         hasMoreData.value = defaultHasMoreData;
         loading.value = defaultLoading;
-        loadMore();
+        loadMore(routeLoad);
         // console.log(data.value)
     }
 
-    async function loadMore() {
+    async function loadMore(routeLoad = routeRef.value) {
+        if (routeLoad !== routeRef.value)
+        {
+            routeRef.value = routeLoad;
+        }
         if(loading.value || !hasMoreData.value) return; // Check if already loading or no more data
         loading.value = true;
         try {
-            const response = await axios.get(route, {
+            const response = await axios.get(routeLoad, {
                 params: {
                     page: pageNumber.value,
                     per_page: pageSize.value,
@@ -85,17 +90,18 @@ export function useTableData(route, defaultOrderBy = null) {
                     search: searchValue.value
                 }
             });
-            data.value = data.value.concat(response.data.data);
+            const responseData = response.data.data || response.data;
+            data.value = data.value.concat(responseData);
             pageNumber.value += 1;
-            // Update hasMoreData based on the response
-            // This is an example, adjust according to your API response structure
-            hasMoreData.value = response.data.data.length === pageSize.value;
-            console.log(data.value)
+
+            // Adjust the hasMoreData check based on the actual data structure
+            hasMoreData.value = Array.isArray(responseData) && responseData.length === pageSize.value;
         } catch (err) {
             error.value = err;
         } finally {
             loading.value = false;
         }
+        
     }
 
     onMounted(async () => {
