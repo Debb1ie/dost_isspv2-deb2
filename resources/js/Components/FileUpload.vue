@@ -44,7 +44,7 @@ export default {
         return {
             imageUrl: null,
             fileName: '', // Initialize with empty string
-            errorMessage: null
+            errorMessage: null,
         };
     },
     mounted() {
@@ -130,6 +130,14 @@ export default {
             //this.errorMessage = 'This field is required.';
             this.$emit('file-selected', '', this.modelName);
         },
+    },
+    watch: {
+        //retreive file uploads from method in resource requirements
+        initialValue(newVal) {
+            this.fileName = newVal;
+            this.imageUrl = `/storage/file_uploads/${newVal}`;
+            this.$emit('file-selected', newVal, this.modelName);
+        }
     },
 };
 </script>

@@ -535,13 +535,13 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                             :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && addRowUnit(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                             :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -824,13 +824,13 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === ovis.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                             :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && addRowPMF(index)"/>
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < ovis.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                             :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -853,7 +853,7 @@
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="savePMF" :disabled="isDisabled">
-                                Save1
+                                Save
                             </PrimaryButton>
                         </div>
                     </form>
@@ -1116,9 +1116,12 @@ export default {
             sortDir: 'asc',
             showNoRecord: false,
 
-            //selected calendar year
+            //initial selected calendar year
             startCY: null,
             endCY: null,
+            
+            //selected agency for admin account
+            initialAgencyID: 0,
         };
     },
     computed: {
@@ -1141,11 +1144,14 @@ export default {
             return this.tableData.filter(item => item.prj_category == this.ict_project);
         },
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     mounted() {
         //Get selected calendar year if has selected value initially
         this.getSelCY();
+        //Get selected calendar year if has selected value initially
+        this.getSelAgency();
 
         this.loadAgencies();
         this.getICTProjects();
@@ -1168,10 +1174,22 @@ export default {
                 this.getICTProjects();
             }
         },
+        //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
+                this.getICTProjects();
+            }
+        },
+        //get initial global value of start and end year
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
+        },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
         formatCurrency(value) {
             // Parse the value to a float
@@ -1386,6 +1404,7 @@ export default {
 
             let start,end;
 
+            //check if initial or dynamic year variables has value
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -1394,10 +1413,13 @@ export default {
                end = this.endCY;
             }
 
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
             await axios
-                .get("/get-ict-projects/" + start + "/" + end)
+                .get("/get-ict-projects/" + start + "/" + end + "/" + agency)
                 .then((res) => {
-                    console.log(res);
+                    // console.log(res);
                     this.tableData = res.data;
                 })
                 .catch();
@@ -1648,30 +1670,38 @@ export default {
             this.frmResReq.rr_id = 0;
             this.getICTProjectData();
         },
-        addRowUnit: function () {
-            if (this.year == null) {
-                this.year = this.ict_start_year;
-            }
-
-            if (this.year != null && this.year < this.ict_end_year) {
-                const unitsLength = this.units.length;
-                this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
-
-                if (this.ict_item_cost > 0) {
-                    const percentagePerYear = 0.2;
-                    // const cost = parseFloat(this.ict_item_cost);
-                    let cost = this.units[this.units.length - 1].rr_prop_cost;
-                    let clean_cost = cost.replace(/[₱,]/g, '');
-                    cost = parseFloat(clean_cost);
-                    // Calculate the new cost with 20% increment
-                    const newCost = cost + (cost * percentagePerYear);
-                    // Store the result as a number, formatted to two decimal places
-                    this.ict_item_cost = parseFloat(newCost);
-                    this.totalCost += parseFloat(this.ict_item_cost);
+        addRowUnit: function (index) {
+            if(this.units[index].rr_prop_unit && parseInt(this.units[index].rr_prop_cost.replace(/[₱,]/g, '')) > 0){
+                if (this.year == null) {
+                    this.year = this.ict_start_year;
                 }
 
-                this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+                if (this.year != null && this.year < this.ict_end_year) {
+                    const unitsLength = this.units.length;
+                    this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
+
+                    if (this.ict_item_cost > 0) {
+                        const percentagePerYear = 0.2;
+                        let cost = parseFloat(this.ict_item_cost);
+                        
+                        // Calculate the new cost with 20% increment
+                        const newCost = cost + (cost * percentagePerYear);
+                        // Store the result as a number, formatted to two decimal places
+                        this.ict_item_cost = parseFloat(newCost);
+                        this.totalCost += parseFloat(this.ict_item_cost);
+                    }
+
+                    this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+                }
+            }else{
+                this.errors_rr[`units.${index}.rr_prop_unit`] = ['This field is required.'];
+                if(this.frmResReq.rr_ict_item){
+                    this.errors_rr[`rr_ict_item`] = [''];
+                }else{
+                    this.errors_rr[`rr_ict_item`] = ['This field is required.'];
+                }
             }
+            
         },
         removeRowUnit: function (index) {
             if (this.units.length > 1) {
@@ -1693,9 +1723,9 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                            // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
-                            this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+                            // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
                             const unitsLength = this.units.length;
                             this.year = this.units[unitsLength - 1].rr_prop_year;
@@ -1917,7 +1947,8 @@ export default {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
                     .get('/get-project-duration/' + this.ict_proj_id)
-                    .then((res) => {console.log(res);
+                    .then((res) => {
+                        // console.log(res);
                         res.data.forEach((item) => {
                             this.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
                             this.ict_start_year = item.prj_yr_start;
@@ -2001,7 +2032,6 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(proj_id) {
-            console.log('Function called in Component A');
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
                 .get("/get-project-resources/" + proj_id)
@@ -2088,6 +2118,7 @@ export default {
                     //display data
                     res.data["item"].forEach((row) => {
 
+                        this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.ict_id;
                         this.ict_item_name = row.ict_name;
                         const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
@@ -2116,12 +2147,12 @@ export default {
                     //display list of proposed units per year
                     this.units.splice(0)
                     res.data["units"].forEach((row) => {
-                        this.ict_item_cost = row.dst_cost;
-                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost) });
-                        this.year = row.dst_year;
+                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(row.dst_cost) });
                         this.totalCost += parseFloat(row.dst_cost);
-                        this.ict_item_cost = row.dst_cost;
+                        this.ict_item_cost = this.ict_item_cost + (this.ict_item_cost * .2);
+                        this.year = row.dst_year;
                     });
+                    this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
 
                     this.isOpen_add_rr = true;
                     this.editMode = true;
@@ -2159,8 +2190,20 @@ export default {
             this.isOpen_add_pmf = true;
             this.frmResReq.pmf_id = 0;
         },
-        addRowPMF: function () {
-            this.ovis.push({ rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: "" });
+        addRowPMF: function (index) {
+            if(this.ovis[index].pmf_indicator && this.ovis[index].pmf_base_data && this.ovis[index].pmf_targets){
+                this.ovis.push({ pmf_indicator: "", pmf_base_data: "", pmf_targets: "" });
+            }else{
+                if(this.ovis[index].pmf_indicator == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_indicator`] = ['This field is required.'];
+                }
+                if(this.ovis[index].pmf_base_data == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_base_data`] = ['This field is required.'];
+                }
+                if(this.ovis[index].pmf_targets == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_targets`] = ['This field is required.'];
+                }
+            }
         },
         removeRowPMF: function (index) {
             if (this.ovis.length > 1) {
@@ -2367,8 +2410,10 @@ export default {
             this.filteredDataProj = newVal;
             //console.log(this.filteredDataProj);
         },
+        //check if dynamic variables has value
         startYear: 'checkYears',
-        endYear: 'checkYears'
+        endYear: 'checkYears',
+        agencyID: 'checkAgency',
     },
 };
 

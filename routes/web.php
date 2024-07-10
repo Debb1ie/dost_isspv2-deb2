@@ -70,6 +70,7 @@ Route::middleware([
             Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
             Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
         });
+        Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
 
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
@@ -105,7 +106,7 @@ Route::middleware([
         });
         
         //Manage ICT Project
-        Route::get('/get-ict-projects/{start}/{end}', [IctProjectController::class, 'getICTProjects']);
+        Route::get('/get-ict-projects/{start}/{end}/{agencyID}', [IctProjectController::class, 'getICTProjects']);
         Route::get('/get-resource-reqs', [IctProjectController::class, 'getResourceReqsList']);
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
@@ -148,7 +149,8 @@ Route::middleware([
         });
         
         //Office Productivity, Continuing Costs
-        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}', [ResourceRequirementsController::class, 'getResourceRequirements']);
+        Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
+        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
         Route::get('/get-res-req-total/{id}/{search?}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::middleware(['validateEditableSPAP'])->group(function () {

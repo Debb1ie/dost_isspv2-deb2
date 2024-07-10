@@ -200,7 +200,7 @@
                             <td class="border px-4 py-2">
                                 {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
                             </td>
-                            <td class="border px-4 py-2">
+                            <td class="border px-4 py-2 truncate-text">
                                 <template v-if="row.agn_name">
                                     {{ row.agn_name }} ({{ row.agn_code }})<br>
                                 </template>

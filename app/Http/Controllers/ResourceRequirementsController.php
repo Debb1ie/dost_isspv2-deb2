@@ -18,6 +18,7 @@ use App\Models\EquipmentDistributionModel;
 use App\Models\VisionMissionStatement;
 use App\Models\HumanResourceModel;
 
+use Carbon\Carbon;
 class ResourceRequirementsController extends Controller
 {
     public function index()
@@ -92,12 +93,81 @@ class ResourceRequirementsController extends Controller
             }
         }
 
-        ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
-            ->update([
-                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                'ssp_ict_orgplcmnt' => $data['proposed_ict_org_struct_upload'],
+        if($request->ssp_id > 0){  
+            //check if exsit in tblissp_diagrams
+            if($request->start_year > 0){
+                $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
+                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
+
+                if($ssp_id){
+                    //update
+                    ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+                    ->update([
+                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                    ]);
+                }else{
+                    $newRecord = HumanResourceModel::create([
+                        'ssp_agn_id' => auth()->user()->usr_agn_id,
+                        'ssp_date' => $request->start_year,
+                    ]);
+        
+                    $sspID = $newRecord->ssp_id;
+        
+                    ResourceOrganizationalStructure::create([
+                        'ssp_id' => $sspID,
+                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                    ]);
+                }
+
+
+                $ssp_id = optional(ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)->first())->ssp_id;
+            }else{
+                
+                $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
+                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. date('Y') . '%')->first())->ssp_id;
+
+                if($ssp_id){
+                    //update
+                    ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+                    ->update([
+                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                    ]);
+                }else{
+                    $newRecord = HumanResourceModel::create([
+                        'ssp_agn_id' => auth()->user()->usr_agn_id,
+                        'ssp_date' => now(),
+                    ]);
+        
+                    $sspID = $newRecord->ssp_id;
+        
+                    ResourceOrganizationalStructure::create([
+                        'ssp_id' => $sspID,
+                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                    ]);
+                }
+            }
+
+        }else{
+            
+            $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
+
+            $newRecord = HumanResourceModel::create([
+                'ssp_agn_id' => auth()->user()->usr_agn_id,
+                'ssp_date' => $year,
             ]);
 
+            $sspID = $newRecord->ssp_id;
+
+            ResourceOrganizationalStructure::create([
+                'ssp_id' => $sspID,
+                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            ]);
+        }
     }
 
     public function getResourceICTStruct()
@@ -229,7 +299,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null){
+    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
         ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
@@ -245,6 +315,14 @@ class ResourceRequirementsController extends Controller
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
+
+        if(auth()->user()->usr_level == 3){
+            $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
+        }
+
+        if($agencyID > 0){
+            $resources = $resources->where('res_agn_id', $agencyID);
+        }
 
         if($startCY > 0 && $endCY > 0){
             $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
@@ -282,7 +360,6 @@ class ResourceRequirementsController extends Controller
         }
 
         $resources = $resources->where('res_category', $id)
-        ->where('res_agn_id', auth()->user()->usr_agn_id)
         ->orderBy('res_classif', 'asc')
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
@@ -368,20 +445,31 @@ class ResourceRequirementsController extends Controller
             }
         }
         
-        // $get_strat = DB::table('tblissps AS isp')
-        // ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt')
-        // ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-        // ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
+        $get_strat = DB::table('tblissps AS isp')
+        ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+        ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id');
 
-        // if($startCY > 0 && $endCY > 0){
-        //     $get_strat = $get_strat->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
-        // }
+        if(auth()->user()->usr_level == 3){
+            $get_strat = $get_strat->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
+        }
 
-        // $get_strat = $get_strat->first();
+        if($agencyID > 0){
+            $get_strat = $get_strat->where('isp.ssp_agn_id', $agencyID);
+        }
 
-        // if (!$get_strat) {
-        //  $get_strat = null;
-        // }
+        if($startCY > 0 && $endCY > 0){
+            //check if data exist for the selected year range
+            $get_strat = $get_strat->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
+        }else{
+            //check if data exist for the current year
+            $get_strat = $get_strat->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%' . date('Y') . '%');
+        }
+
+        $get_strat = $get_strat->get();
+
+        if (!$get_strat) {
+         $get_strat = null;
+        }
 
         // $get_org_chart = VisionMissionStatement::select('agn_ict_orgchart')->where('agn_id', auth()->user()->usr_agn_id);
         
@@ -396,8 +484,8 @@ class ResourceRequirementsController extends Controller
         //     $get_org_chart = null;
         // }
         
-        // return response()->json(['resources' => $nestedArray, 'diagrams' => $get_strat, 'chart' => $get_org_chart]);
-        return response()->json($nestedArray);
+        return response()->json(['resources' => $nestedArray, 'diagrams' => $get_strat]);
+        // return response()->json($nestedArray);
     }
 
     public function getYears(int $catID, int $resourceID){
@@ -588,7 +676,11 @@ class ResourceRequirementsController extends Controller
 
      //Get resource requirement info
      public function getResourceInfo(int $id){
-        $item = ResourceRequirementsModel::where('res_id',$id)->get();
+        $item = ResourceRequirementsModel::selectRaw('tblresource_requirements.*, itm_cost')
+        ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+        ->where('res_id',$id)
+        ->get();
+        
         $units = EquipmentDistributionModel::where('dst_res_id',$id)->get();
         return response()->json(['item'=>$item, 'units'=>$units]);
      }
