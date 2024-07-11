@@ -212,7 +212,7 @@
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency"
                                     v-model="frmModICT.ict_lead_agency" :options="agenciesArray" label="agn_name"
                                     :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency"
-                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn" :selectable="isDisabled"></v-select>
+                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_lead_agency[0] }}</p>
                             </div>
@@ -223,7 +223,7 @@
                                     id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
-                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :selectable="isDisabled"></v-select>
+                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_imp_agencies[0] }}</p>
                             </div>
