@@ -20,8 +20,38 @@
 // </tr>
 
 //or
-//<draggable v-model="yourTableName.data.value">
+//<draggable v-model="yourTableName.data.value"  @end="updateProjRank" >
 //
+// you usually use draggable because you need to update the ranks
+// just do this sample function 
+// async updateProjRank() {
+//     try {
+//         //get table rows from ICT Projects
+//         const tableRowValues = this.YOURTABLENAME.data.value.map((row, index) => ({
+//             ranking: index + 1,
+//             prj_id: row.prj_id,
+//         }));
+//         const formData = new FormData();
+//         formData.append('type', 'ict_project');
+//         formData.append('tableDataProj', JSON.stringify(tableRowValues));
+//         const response = await axios.post('/update-rank', formData, {
+//             headers: {
+//                 'Content-Type': 'multipart/form-data',
+//                 "X-CSRF-TOKEN": this.getCSRFToken(),
+//             }
+//         });
+//         if (response.data.status === 'success') {
+//             const msg = document.getElementById('msg-rank');
+//             const currentDateTime = this.getCurrentDateTime();
+//             msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
+//             msg.style.display = 'block'; // Ensure the message is visible
+//             this.getICTProjects();
+//             this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+//         }
+//     } catch (error) {
+//         console.error('There was a problem with the fetch operation:', error);
+//     }
+// }
 
 
 // things to change:
