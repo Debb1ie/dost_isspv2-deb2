@@ -50,6 +50,7 @@ export default {
   },
   mounted(){
     this.fetchAgencies();
+    this.fetchAgencyID();
 
     const agencyID = localStorage.getItem("agencyID");
     const agencyName = localStorage.getItem("agencyName");

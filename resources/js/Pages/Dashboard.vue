@@ -22,10 +22,8 @@
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         For Review/Approval
                     </h1>
-                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)">
-                        <h1 class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                             <span>Submitted</span>
-                        </h1>
                     </div>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
                     <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 2 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
@@ -34,10 +32,10 @@
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>Submitted</span>
                     </h1>
-                    <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg z-index-10 notif-drp-dwn" style="width: 300px; margin: auto; z-index: 1;">
+                    <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; margin: auto;">
                         <div class="overflow-auto max-h-64" style="max-height: 16rem;"> <!-- Adjust max-height as needed -->
                             <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="overflow-x: hidden;">
-                                <li class="block px-4 py-2 text-sm text-gray-700 border-b border-gray-300" role="menuitem" tabindex="-1">
+                                <li class="block px-4 py-2 text-sm text-gray-700 border-b border-gray-300" role="menuitem">
                                     <span :title = "notif.sts_remarks" style="display: inline-block; max-width: 150px;  overflow: hidden; text-overflow: ellipsis;">{{ notif.sts_remarks }}</span> <br>
                                     <span class="text-blue-500">{{ notif.formatted_date }}</span>
                                 </li>
@@ -94,7 +92,7 @@
                         <div class="flex justify-content items-center">
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
-                            <button v-if="checkSts() === true" class="sel-rmrk mr-6" @click="reviseAll">
+                            <button v-if="checkSts() === true" class="sel-rmrk mr-6" @click="notifyAll">
                                 <b>Notify</b>
                             </button>
                         </div>
@@ -188,6 +186,7 @@ import Swal from "sweetalert2";
 import { mapGetters } from 'vuex';
 import RemarksModal from "../Components/RemarksModal.vue";
 import Dropdown from "../Components/Dropdown.vue";
+import { mapActions } from 'vuex';
 
 export default {
     components: {
@@ -290,9 +289,11 @@ export default {
     mounted(){
         this.getSelAgency();
         this.getSelCY();
+        console.log(this.$page.props);
     },
     // created: function () {},
     methods: {
+        ...mapActions('agency', ['setAgency']),
         loadValues(){
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                 this.start = this.startYear;
@@ -311,7 +312,7 @@ export default {
             this.fetchInfoSystemsData(this.start, this.end, this.agency);
             this.fetchICTProjectsData(this.start, this.end, this.agency);
             this.fetchAgencyProfiles(this.start, this.end, this.agency);
-            this.fetchStatus(localStorage.getItem("agencyID"));
+            this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
         },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -523,7 +524,7 @@ export default {
                 this.openModal();
             }
         },
-        reviseAll() {
+        notifyAll() {
             this.openModalNotify();
         },
         checkSts(){
@@ -564,6 +565,7 @@ export default {
             localStorage.setItem("agencyID", agncyId);
             localStorage.setItem("agencyName", agnName);
             console.log(agncyId);
+            this.updateAgency(agncyId);
                 // Handle success
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
@@ -577,14 +579,6 @@ export default {
                 return "px-3 py-1 bg-white rounded text-red-500 cursor-pointer duration-200";
             }
             return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
-        },
-        getNotifications(id) {
-            this.id = id;
-            Object.keys(this.agencies).map(check => {
-                if(check === this.id) {
-                    this.remarks += check.remarks
-                }
-            })
         }
     },
 

@@ -72,7 +72,7 @@ Route::middleware([
             Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
         });
         Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
-        Route::get('/get-agency-id-admin/{id}', [AgencyProfileController::class, 'getAgencyID']);
+        Route::get('/get-agency-id-admin/{id}', [AgencyProfileController::class, 'getAgencyIDFromAdmin']);
 
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');

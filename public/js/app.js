@@ -19493,6 +19493,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   mounted: function mounted() {
     this.fetchAgencies();
+    this.fetchAgencyID();
     var agencyID = localStorage.getItem("agencyID");
     var agencyName = localStorage.getItem("agencyName");
     if (agencyID) {
@@ -33267,6 +33268,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
+
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     SystemLayout: _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
@@ -33348,9 +33350,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   mounted: function mounted() {
     this.getSelAgency();
     this.getSelCY();
+    console.log(this.$page.props);
   },
   // created: function () {},
-  methods: {
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapActions)('agency', ['setAgency'])), {}, {
     loadValues: function loadValues() {
       if (this.startYear > 0 && this.endYear > 0) {
         //dynamic year value
@@ -33371,7 +33374,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.fetchInfoSystemsData(this.start, this.end, this.agency);
       this.fetchICTProjectsData(this.start, this.end, this.agency);
       this.fetchAgencyProfiles(this.start, this.end, this.agency);
-      this.fetchStatus(localStorage.getItem("agencyID"));
+      this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
     },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -33626,7 +33629,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.openModal();
       }
     },
-    reviseAll: function reviseAll() {
+    notifyAll: function notifyAll() {
       this.openModalNotify();
     },
     checkSts: function checkSts() {
@@ -33674,18 +33677,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               localStorage.setItem("agencyID", agncyId);
               localStorage.setItem("agencyName", agnName);
               console.log(agncyId);
+              _this12.updateAgency(agncyId);
               // Handle success
-              _context5.next = 11;
+              _context5.next = 12;
               break;
-            case 8:
-              _context5.prev = 8;
+            case 9:
+              _context5.prev = 9;
               _context5.t0 = _context5["catch"](0);
               console.error('There was a problem with the fetch operation:', _context5.t0);
-            case 11:
+            case 12:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[0, 8]]);
+        }, _callee5, null, [[0, 9]]);
       }))();
     },
     setDropdown: function setDropdown(value) {
@@ -33696,17 +33700,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return "px-3 py-1 bg-white rounded text-red-500 cursor-pointer duration-200";
       }
       return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
-    },
-    getNotifications: function getNotifications(id) {
-      var _this13 = this;
-      this.id = id;
-      Object.keys(this.agencies).map(function (check) {
-        if (check === _this13.id) {
-          _this13.remarks += check.remarks;
-        }
-      });
     }
-  },
+  }),
   watch: {
     startYear: 'checkYears',
     endYear: 'checkYears',
@@ -51672,15 +51667,14 @@ var _hoisted_8 = {
   }
 };
 var _hoisted_9 = {
-  key: 3
-};
-var _hoisted_10 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
+  key: 3,
   "class": "chart-title text-right ml-4 mr-6 px-3 py-3.5",
   style: {
     "color": "black",
     "font-size": "medium"
   }
-}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submitted")], -1 /* HOISTED */);
+};
+var _hoisted_10 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submitted", -1 /* HOISTED */);
 var _hoisted_11 = [_hoisted_10];
 var _hoisted_12 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submit", -1 /* HOISTED */);
 var _hoisted_13 = [_hoisted_12];
@@ -51696,11 +51690,10 @@ var _hoisted_15 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 var _hoisted_16 = [_hoisted_15];
 var _hoisted_17 = {
   key: 6,
-  "class": "absolute bg-white text-gray-800 rounded p-3 shadow-lg z-index-10 notif-drp-dwn",
+  "class": "absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn",
   style: {
     "width": "300px",
-    "margin": "auto",
-    "z-index": "1"
+    "margin": "auto"
   }
 };
 var _hoisted_18 = {
@@ -51717,8 +51710,7 @@ var _hoisted_19 = {
 };
 var _hoisted_20 = {
   "class": "block px-4 py-2 text-sm text-gray-700 border-b border-gray-300",
-  role: "menuitem",
-  tabindex: "-1"
+  role: "menuitem"
 };
 var _hoisted_21 = ["title"];
 var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */);
@@ -51971,7 +51963,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         key: 2,
         "class": "sel-rmrk mr-6",
         onClick: _cache[3] || (_cache[3] = function () {
-          return $options.reviseAll && $options.reviseAll.apply($options, arguments);
+          return $options.notifyAll && $options.notifyAll.apply($options, arguments);
         })
       }, [].concat(_hoisted_46))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex flex-col gap-0 mr-1",
