@@ -147,7 +147,6 @@ export default {
         TextAreaInput,
         TextInput,
         Modal,
-        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {

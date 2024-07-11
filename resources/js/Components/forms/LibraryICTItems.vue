@@ -180,7 +180,6 @@ export default {
         TextInput,
         Modal,
         'v-select': VueSelect,
-        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {

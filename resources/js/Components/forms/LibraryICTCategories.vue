@@ -127,7 +127,6 @@ export default {
         SecondaryButton,
         TextInput,
         Modal,
-        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {

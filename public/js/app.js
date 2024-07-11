@@ -22211,8 +22211,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     SecondaryButton: _SecondaryButton_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
-    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
-    TableInfinite: TableInfinite
+    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -22555,8 +22554,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     SecondaryButton: _SecondaryButton_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
-    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
-    TableInfinite: TableInfinite
+    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -22852,8 +22850,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     PrimaryButton: _PrimaryButton_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
     SecondaryButton: _SecondaryButton_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
-    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
-    TableInfinite: TableInfinite
+    Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -23156,8 +23153,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"],
-    TableInfinite: TableInfinite
+    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -23637,8 +23633,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"],
-    TableInfinite: TableInfinite
+    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -24026,8 +24021,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"],
-    TableInfinite: TableInfinite
+    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_7__["default"]
   },
   props: ["data", "errors", "title"],
   beforeMount: function beforeMount() {},
@@ -24453,10 +24447,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'User Account deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this6.closeModal();
                   _this6.userTable.resetTable();
                   _this6.getUserList();
                   _this6.filterTable();
-                  _this6.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -26192,13 +26186,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   setup: function setup() {
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_13__.useStore)();
-    var startYear = computed(function () {
+    var startYear = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
       return store.getters['year/startYear'];
     });
-    var endYear = computed(function () {
+    var endYear = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
       return store.getters['year/endYear'];
     });
-    var agencyID = computed(function () {
+    var agencyID = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
       return store.getters['agency/agencyID'];
     });
     var start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);

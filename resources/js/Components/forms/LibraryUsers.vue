@@ -262,7 +262,6 @@ export default {
         Modal,
         TextAreaInput,
         'v-select': VueSelect,
-        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -629,10 +628,10 @@ export default {
                                     title: 'User Account deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+                                    this.closeModal();
                                     this.userTable.resetTable();
                                     this.getUserList();
                                     this.filterTable();
-                                    this.closeModal();
                                 });
                             })
                             .catch((error) => {
