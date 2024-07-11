@@ -47,31 +47,51 @@ class OrgStructureController extends Controller
         }
     }
 
-    public function getStrategicConcerns($id)
+    public function getStrategicConcerns(Request $request, $id)
     {
-        $get_ict_use = DB::table('tblagency_mfos AS mfo')
+        $perPage = $request->input('per_page', 50);
+        $orderByColumn = $request->input('column', 'mfo.mfo_desc');
+        $orderDirection = $request->input('direction', 'ASC');
+        $searchString = $request->input('search', '');
+    
+        $query = DB::table('tblagency_mfos AS mfo')
             ->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
             ->join('tblagency_mfo_operations AS ops', 'ops.ops_mfo_id', '=', 'mfo.mfo_id')
             ->join('tblagency_mfo_concerns AS con', 'con.con_ops_id', '=', 'ops.ops_id')
             ->join('tblagency_mfo_ict_uses AS use', 'use.use_con_id', '=', 'con.con_id')
             ->select(
-                'mfo.*',
-                'ops.*',
-                'con.*',
-                'use.*'
-            )
-            ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
-            ->where('mfo.mfo_ssp_id', $id)
-            ->orderBy('mfo.mfo_desc', 'ASC')
-            ->get();
-            $arrayResult = json_decode(json_encode($get_ict_use), true);
-
+                'mfo.mfo_id',
+                'mfo.mfo_desc',
+                'ops.ops_id',
+                'ops.ops_desc',
+                'con.con_desc',
+                'use.use_desc'
+            );
+    
+        if (!empty($searchString)) {
+            $query->where(function($q) use ($searchString) {
+                $q->where('mfo.mfo_desc', 'LIKE', "%{$searchString}%")
+                  ->orWhere('ops.ops_desc', 'LIKE', "%{$searchString}%")
+                  ->orWhere('con.con_desc', 'LIKE', "%{$searchString}%")
+                  ->orWhere('use.use_desc', 'LIKE', "%{$searchString}%");
+            });
+        }
+    
+        $query->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
+              ->where('mfo.mfo_ssp_id', $id)
+              ->orderBy($orderByColumn, $orderDirection);
+    
+        $paginatedResults = $query->paginate($perPage);
+    
+        // Convert the results to an array
+        $arrayResult = json_decode(json_encode($paginatedResults->items()), true);
+    
         // Grouping the array by mfo_desc and ops_desc
         $groupedArray = collect($arrayResult)->groupBy([
             'mfo_desc',
             'ops_desc',
         ])->toArray();
-
+    
         // Combining con_desc and use_desc based on the unique combinations of mfo_desc and ops_desc
         $tableData = [];
         foreach ($groupedArray as $mfoDesc => $mfoItems) {
@@ -79,14 +99,14 @@ class OrgStructureController extends Controller
                 $conDescs = [];
                 $useDescs = [];
                 foreach ($opsItems as $item) {
-                    $conDescs[] = $item['con_desc'];
-                    $useDescs[] = $item['use_desc'];
+                    $conDescs[] = $item['con_desc'] ?? ''; // Ensure 'con_desc' exists
+                    $useDescs[] = $item['use_desc'] ?? ''; // Ensure 'use_desc' exists
                 }
                 $combinedConDesc = implode('|', array_unique($conDescs));
                 $combinedUseDesc = implode('|', array_unique($useDescs));
-
+    
                 $tableData[] = [
-                    'mfo_id' => $opsItems[0]['mfo_id'], 
+                    'mfo_id' => $opsItems[0]['mfo_id'],
                     'ops_id' => $opsItems[0]['ops_id'],
                     'mfo_desc' => $mfoDesc,
                     'ops_desc' => $opsDesc,
@@ -95,6 +115,8 @@ class OrgStructureController extends Controller
                 ];
             }
         }
+    
+        // Return the table data along with pagination info
         return $tableData;
     }
 

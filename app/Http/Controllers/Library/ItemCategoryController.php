@@ -31,6 +31,8 @@ class ItemCategoryController extends Controller
         return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
+
+
     //Save ICT Item category record
     public function saveCategory(Request $request, UserLogsController $log) {
         try{

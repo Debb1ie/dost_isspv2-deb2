@@ -106,7 +106,10 @@ Route::middleware([
         });
         
         //Manage ICT Project
+
         Route::get('/get-ict-projects/{start}/{end}/{agencyID}', [IctProjectController::class, 'getICTProjects']);
+        Route::get('/get-ict-projects-with-pagination/{start}/{end}/{agencyID}', [IctProjectController::class, 'getICTProjectsWithPagination']);
+
         Route::get('/get-resource-reqs', [IctProjectController::class, 'getResourceReqsList']);
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
@@ -169,6 +172,8 @@ Route::middleware([
         Route::get('/library', [LibraryController::class, "libraryPage"]);
 
         //Library > Agency / Institution
+        Route::get('/get-agencies', [AgencyController::class, "getAgency"]);
+        Route::get('/get-agencies-with-pagination', [AgencyController::class, "getAgenciesWithPagination"]);
         Route::get('/get-agencies-library', [AgencyController::class, "getAgency"]);
         Route::get('/get-agency-list', [AgencyController::class, "getAgency"]);
         Route::post('/store-agency', [AgencyController::class, "saveAgency"]);
@@ -181,7 +186,8 @@ Route::middleware([
         Route::delete('/del-office/{id}', [OfficeController::class, "deleteOffice"]);
 
         //Library > Funding Source
-        Route::get('/get-funding', [FundingSourceController::class, "getFundingList"]);
+        Route::get('/get-funding', [FundingSourceController::class, "getFundingList"]); // needs to change
+        Route::get('/get-funding-with-pagination', [FundingSourceController::class, "getFundingListWithPagination"]);
         Route::post('/store-funding', [FundingSourceController::class, "saveFunding"]);
         Route::delete('/del-funding/{id}', [FundingSourceController::class, "deleteFunding"]);
 

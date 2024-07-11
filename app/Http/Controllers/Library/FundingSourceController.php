@@ -13,26 +13,39 @@ use Illuminate\Support\Facades\Validator;
 class FundingSourceController extends Controller
 {
     //Get List of Funding SOurces
-    public function getFundingList(Request $request)
+
+    public function getFundingList()
     {
-        $searchString = $request->input('searchString', '');
-        $orderByColumn = $request->input('orderByColumn', 'fnd_code'); // Default order by 'fnd_code'
-        $orderDirection = $request->input('orderDirection', 'ASC'); // Default order direction
-        $perPage = 50; // Items per page for pagination
-        $page = $request->input('page', 1); // Current page for infinite scrolling
-
-        $query = LibraryFundingSource::query();
-        if (!empty($searchString)) {
-            $query->where(function($q) use ($searchString) {
-                $q->where('fnd_code', 'LIKE', "%{$searchString}%")
-                  ->orWhere('fnd_name', 'LIKE', "%{$searchString}%");
-            });
-        }
-        $query->orderBy($orderByColumn, $orderDirection);
-
-        // Use paginate method for infinite scrolling
-        return $query->paginate($perPage, ['*'], 'page', $page);
+        $query = LibraryFundingSource::orderBy('fnd_id', 'ASC')->get();
+        return $query;
     }
+
+    public function getFundingListWithPagination(Request $request)
+    {
+        try{
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 50); 
+            $orderByColumn = $request->input('column', 'fnd_code'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+    
+            $query = LibraryFundingSource::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('fnd_code', 'LIKE', "%{$searchString}%")
+                    ->orWhere('fnd_name', 'LIKE', "%{$searchString}%");
+                });
+            }
+            $query->orderBy($orderByColumn, $orderDirection);
+    
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        }
+        catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }  
+    }
+
 
     //Save Funding SOurce record
     public function saveFunding(Request $request, UserLogsController $log) {
