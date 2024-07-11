@@ -172,7 +172,7 @@ Route::middleware([
         Route::get('/library', [LibraryController::class, "libraryPage"]);
 
         //Library > Agency / Institution
-        Route::get('/get-agencies', [AgencyController::class, "getAgency"]);
+        //Route::get('/get-agencies', [AgencyController::class, "getAgency"]);
         Route::get('/get-agencies-with-pagination', [AgencyController::class, "getAgenciesWithPagination"]);
         Route::get('/get-agencies-library', [AgencyController::class, "getAgency"]);
         Route::get('/get-agency-list', [AgencyController::class, "getAgency"]);

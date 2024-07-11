@@ -93,7 +93,7 @@
 </template>
 
 <script>
-import { reactive } from "vue";
+import { inject } from "vue";
 import disableMixin from "../mixin/disableFormMixin.js"; 
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -102,6 +102,7 @@ import TextAreaInput from "../TextAreaInput.vue";
 import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { mapGetters } from 'vuex';
 export default {
     components: {
         InputLabel,
@@ -119,9 +120,17 @@ export default {
             file_fic: null,
             file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
             errors: {},
+            //selected calendar year
+            startCY: null,
+            endCY: null,
+            initialAgencyID: 0
         };
     },
-
+    computed: {
+        //listen to year changes from the side menu
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
+    },
     methods: {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
