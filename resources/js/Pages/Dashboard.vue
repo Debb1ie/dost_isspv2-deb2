@@ -13,7 +13,7 @@
                             @click="setDropdown(!isDropDown)" 
                             :class="dropdownClassHover()"
                         >
-                            <span class="text-xs">{{ this.notifications.length }}</span>
+                            <span class="text-xs" style="font-weight: bold;">{{ this.notifications.length }}</span>
                         </div>
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
                     <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
@@ -32,11 +32,14 @@
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>Submitted</span>
                     </h1>
-                    <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; margin: auto;">
-                        <div class="overflow-auto max-h-64" style="max-height: 16rem;"> <!-- Adjust max-height as needed -->
-                            <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="overflow-x: hidden;">
+                    <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
+                        <div class="overflow-auto max-h-64" style="max-height: 16rem;">
+                            <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="display: flex; flex-wrap:wrap">
                                 <li class="block px-4 py-2 text-sm text-gray-700 border-b border-gray-300" role="menuitem">
-                                    <span :title = "notif.sts_remarks" style="display: inline-block; max-width: 150px;  overflow: hidden; text-overflow: ellipsis;">{{ notif.sts_remarks }}</span> <br>
+                                    <span :title="notif.sts_remarks" 
+                                        :style="'display: inline-block; max-width: 150px;' + (isExpand ? 'display: block; max-width: 100%; word-break: break-word;' : 'overflow: hidden; text-overflow: ellipsis;')" 
+                                        @click="expand"
+                                    >{{ notif.sts_remarks }}</span><br>
                                     <span class="text-blue-500">{{ notif.formatted_date }}</span>
                                 </li>
                             </ul>
@@ -266,6 +269,7 @@ export default {
             selectedStatus: null,
             remarks: '',
             notifications: [],
+            isExpand: false,
             id: 0,
             status: 0,
             checked: {},
@@ -579,6 +583,9 @@ export default {
                 return "px-3 py-1 bg-white rounded text-red-500 cursor-pointer duration-200";
             }
             return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
+        },
+        expand(){
+            this.isExpand = !this.isExpand;
         }
     },
 

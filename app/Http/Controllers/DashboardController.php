@@ -367,7 +367,7 @@ class DashboardController extends Controller
                     ->where('sts_agn_id', $agnId)
                     ->whereNotNull('sts_remarks')
                     ->where('sts_remarks', '!=', '')
-                    ->orderBy('formatted_date', 'desc')
+                    ->orderBy('sts_time', 'desc')
                     ->get();
 
         return response()->json($result);
