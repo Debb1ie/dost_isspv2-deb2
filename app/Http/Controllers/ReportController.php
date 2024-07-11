@@ -306,6 +306,51 @@ class ReportController extends Controller
                 return $pdf->stream();
                 break;
 
+                // Part 5-A
+                case 15:
+                    $header = [
+                        'title' => 'Part V. A. ICT Projects Implementation Schedule',
+                        'cy' => $cyStart . '-' . $cyEnd,
+                        'yearStart' => $cyStart,
+                        'years' => $cyEnd - $cyStart
+                    ];
+                    $projects = DB::table('tblict_projects')
+                        ->where('prj_agn_id', '=', $agency_id)
+                        ->get();
+                    $pdf = Pdf::loadView('pdf.part5-a', compact('header','projects'))->setPaper('a4', 'landscape');
+                    return $pdf->stream();
+                    break;
+
+                // Part 5-B
+                case 16:
+                    $header = [
+                        'title' => 'Part V. B. Information Systems (IS) Implementation Schedule',
+                        'cy' => $cyStart . '-' . $cyEnd,
+                        'yearStart' => $cyStart,
+                        'years' => $cyEnd - $cyStart
+                    ];
+                    $systems = DB::table('tblinfo_systems')
+                        ->where('sys_agn_id', '=', $agency_id)
+                        ->get();
+                    $pdf = Pdf::loadView('pdf.part5-b', compact('header','systems'))->setPaper('a4', 'landscape');
+                    return $pdf->stream();
+                    break;
+
+                // Part 5-C
+                case 17:
+                    $header = [
+                        'title' => 'Part V. B. Information Systems (IS) Implementation Schedule',
+                        'cy' => $cyStart . '-' . $cyEnd,
+                        'yearStart' => $cyStart,
+                        'years' => $cyEnd - $cyStart
+                    ];
+                    $systems = DB::table('tblinfo_systems')
+                        ->where('sys_agn_id', '=', $agency_id)
+                        ->get();
+                    $pdf = Pdf::loadView('pdf.part5-c', compact('header','systems'))->setPaper('a4', 'landscape');
+                    return $pdf->stream();
+                    break;
+
             default:
                 $data = [
                     'title' => 'Part I. A. Department/Agency Vision/Mission Statement',

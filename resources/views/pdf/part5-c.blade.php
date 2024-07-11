@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
-        body {
-            margin: 16px;
+        /* *{
+            border: 1px solid red;
+        } */
+        body{
+           margin: 16px;
         }
         .page-break {
             page-break-after: always;
@@ -31,12 +34,12 @@
         .title {
             padding-left: 100px;
         }
-        .header .title {
+        .header .title{
             line-height: 0.2;
             text-align: center;
         }
         .title h2 {
-            font-size: 16px;
+            font-size: 16;
         }
         hr {
             margin-top: -2px;
@@ -64,31 +67,40 @@
         }
 
         /* Ordered List */
+        /* Reset counters for the main ordered list */
         ol {
-            counter-reset: section;
+            counter-reset: section 2;
             list-style-type: none;
         }
+
+        /* Increment and style counters for main list items */
         ol > li {
             margin-top: 10px;
             counter-increment: section;
         }
+
         ol > li:before {
-            margin-right: 20px;
+            margin-right: 20px; 
             content: counter(section, upper-alpha) ". ";
             font-weight: bold;
         }
+
+        /* Reset and style counters for nested ordered list */
         ol ol {
             counter-reset: subsection;
             list-style-type: none;
         }
+
         ol ol > li {
             counter-increment: subsection;
         }
+
         ol ol > li:before {
             content: counter(section, upper-alpha) "." counter(subsection) ". ";
             font-weight: 400;
         }
 
+        /* Style for unordered list */
         ul {
             list-style-type: disc;
         }
@@ -101,7 +113,8 @@
         }
 
         .message-body {
-            font-size: 10px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10;
         }
         .no-margin {
             margin: 0;
@@ -112,32 +125,28 @@
         .indent-75 {
             margin-left: 0.75in;
         }
-
-        /* Table styling */
-        table {
-            width: 90%;
+        .table-3c td {
+            line-height: .8;         
+            padding-right: 15px;
+        }
+        .table-plain {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8.5;
             border-collapse: collapse;
-            margin-top: 15px;
-            margin-left: 30px;
-            table-layout: fixed; 
+            margin-left: 75px;
         }
-        table, th, td {
-            border: 1px solid black;
-            padding: 8px;
-            text-align: left;
+        .table-plain th, .table-plain td{
+            vertical-align: middle;
+            border: 1px solid #707070;
+            margin: 0;
+            padding: 0 10px;
         }
-
-        colgroup col:first-child {
-            width: 40%; 
+        .table-plain th {
+            text-align: center;
         }
-        colgroup col:nth-child(2),
-        colgroup col:nth-child(3),
-        colgroup col:nth-child(4) {
-            width: 20%; 
-        }
-        colgroup col.subcol {
-            width: 10%;
-        }
+        /* .table-plain td {
+            width: 480px;
+        } */
     </style>
 </head>
 <body>
@@ -148,7 +157,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -162,68 +171,40 @@
         {{-- Content --}}
         <div class="message-body">
             <ol>
-                <li><b>SUMMARY OF INVESTMENTS</b>
-                    <table>
-                        <colgroup>
-                            <col style="width: 40%;">
-                            <colgroup>
-                                <col class="subcol">
-                                <col class="subcol">
-                            </colgroup>
-                            <colgroup>
-                                <col class="subcol">
-                                <col class="subcol">
-                            </colgroup>
-                            <colgroup>
-                                <col class="subcol">
-                                <col class="subcol">
-                            </colgroup>
-                        </colgroup>
-                        <thead>
-                            <tr>
-                                <th>ITEM1 
-                                    (Allotment Class/Object of Expenditures)</th>
-                                <th colspan="2">YEAR 1</th>
-                                <th colspan="2">YEAR 2</th>
-                                <th colspan="2">YEAR 3</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><i></i></td>
-                                <th>PHYSICAL 
-                                    TARGETS</th>
-                                <th>COST</th>
-                                <th>PHYSICAL 
-                                    TARGETS</th>
-                                <th>COST</th>
-                                <th>PHYSICAL 
-                                    TARGETS</th>
-                                <th>COST</th>
-                            </tr>
-                            <tr>
-                                <td><i></i></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td><i></i></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>   
-                        </tbody>
-                    </table>
+                <li>
+                    <b>SUMMARY OF INVESTMENTS</b>
                 </li>
-                
             </ol>
+            <table class="table-plain">
+                <tr>
+                    <th rowspan="2" style="width: 200px;">ITEM (Allotment Class/Object of Expenditures)</th>
+                    @php $width = ((520 - (($header['years'] + 1) * 40)) / ($header['years'] + 1) / 2)@endphp
+                    @for ($year = 1; $year < $header['years'] + 2; $year++)
+                        <th colspan="2" style="width: {{ $width }}px;">Year {{ $year}}</th>
+                    @endfor
+                </tr>
+                <tr>
+                    @for ($year = 1; $year < $header['years'] + 2; $year++)
+                        <th style="width: {{ $width }}px;">PHYSICAL TARGETS</th>
+                        <th style="width: {{ $width }}px;">COST</th>
+                    @endfor
+                </tr>
+                @foreach ($systems as $system)
+                    <tr>
+                        <td> {{ $system->sys_name }} </td>
+                        @for ($year = 1; $year < $header['years'] + 2; $year++)
+                            {{-- <td @class([
+                                'greyed' => ($header['yearStart'] + $year - 1 >= $system->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $system->sys_yr_end)
+                            ])>
+                                &nbsp;
+                            </td> --}}
+                            <td>Test</td>
+                            <td>Test</td>
+                        @endfor
+                    </tr>
+                @endforeach
+            </table>
+            <div style="margin-bottom: 50px"></div>
         </div>
     </div>
 </body>

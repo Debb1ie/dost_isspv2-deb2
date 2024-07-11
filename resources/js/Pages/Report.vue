@@ -18,19 +18,6 @@
             />
             <div class="mt-6 space-x-4">
               <YearPicker @years-updated="handleYearUpdate"></YearPicker>
-              <!-- <select name="rpt_cy_start" id="rpt_cy_start"
-                      class="mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                      v-model="rpt_cy_start" required>
-                <option value="" selected disabled>CY Start</option>
-                <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
-              </select>
-              <select name="rpt_cy_end" id="rpt_cy_end"
-                      class="mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                      :disabled="!rpt_cy_start"
-                      v-model="rpt_cy_end" required>
-                <option value="" selected disabled>CY End</option>
-                <option v-for="year in cyEndOptions" :key="year" :value="year">{{ year }}</option>
-              </select> -->
             </div>
             <select name="rpt_section" id="rpt_section"
                     class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
@@ -104,9 +91,6 @@ export default {
       pdfUrl: ''
     };
   },
-  mounted() {
-    this.populateYears();
-  },
   methods: {
     previewSpecificPage() {
       const sectionPageMap = {
@@ -176,26 +160,7 @@ export default {
     handleYearUpdate(data) {
       this.rpt_cy_start = data['startYear'];
       this.rpt_cy_end = data['endYear'];
-    },  
-    populateYears() {
-        const latestYear = (new Date().getFullYear()) + 5;
-        const earliestYear = 2020;
-        for (let year = latestYear; year >= earliestYear; year--) {
-          this.years.push(year);
-        }
-    },
-    updateCyEndOptions() {
-      if (this.rpt_cy_start) {
-        this.cyEndOptions = this.years.filter(year => year >= this.rpt_cy_start);
-      } else {
-        this.cyEndOptions = [];
-      }
-    },
-  },
-  computed: {
-    cyEndOptions() {
-      return this.rpt_cy_start ? this.years.filter(year => year >= this.rpt_cy_start) : this.years;
-    },
+    }
   }
 };
 </script>
