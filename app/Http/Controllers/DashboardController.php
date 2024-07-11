@@ -362,7 +362,7 @@ class DashboardController extends Controller
     {
         $result = DB::table('tblissp_status')
                     ->select('sts_agn_id', 
-                    DB::raw("DATE_FORMAT(sts_time, '%M %d, %Y') AS formatted_date"), 
+                    DB::raw("CONCAT(DATE_FORMAT(DATE(sts_time), '%M %d, %Y'), ' | ', TIME_FORMAT(sts_time, '%I:%i %p')) AS formatted_date"),
                     'sts_stage', 'sts_remarks')
                     ->where('sts_agn_id', $agnId)
                     ->whereNotNull('sts_remarks')
