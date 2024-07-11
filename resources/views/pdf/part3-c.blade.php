@@ -188,12 +188,7 @@
                             <th style="width: 14%;">Responsibility to collect data</th>
                         </tr>
                         <tr>
-                            <td><b>Intermediate outcome</b> of ICT project 
-                                refers to changes in behavior of targeted 
-                                stakeholders as a result of the 
-                                implementation of the ICT project. 
-                                Example: Enhanced access to collection 
-                                services</td>
+                            <td>{{ $data->hierarchy}}</td>
                             <td><i>% of delinquent 
                                 taxpayers<br><br> 
                                 % of taxpayers filing 
@@ -208,20 +203,11 @@
                                 delinquent taxpayers<br><br>
                                 <i>% increase of 
                                 taxpayers filing online</i></td>
-                            <td>Mandatory 
-                                reporting, Business 
-                                intelligence module</td>
-                            <td>ISG, Project M&E 
-                                Group</td>
+                            <td>{{ $data->method}}</td>
+                            <td>{{ $data->responsibility}}</td>
                         </tr>
                         <tr>
-                            <td><b>Immediate outcome</b> of ICT project 
-                                implementation/ installation. 
-                                Immediate outcome refers to changes in 
-                                institutional capabilities of the Agency in 
-                                adopting/utilizing the ICT system 
-                                developed or installed 
-                                Example: Improved tax collection</td>
+                            <td>{{ $data->hierarchy}}</td>
                             <td><i>Tax revenue-to-GDP 
                                 ratio<br><br> 
                                 No. of personal 
@@ -237,19 +223,11 @@
                                 15.6% by 2016<br><br>
                                 Reduced no. of 
                                 personal contact to ?</i></td>
-                            <td>Mandatory 
-                                reporting, Business 
-                                intelligence module</td>
-                            <td>ISG, Project M&E 
-                                Group </td>
+                            <td>{{ $data->method}}</td>
+                            <td>{{ $data->responsibility}}</td>
                         </tr>
                         <tr>
-                            <td><b>Outputs</b> related to the installation/ 
-                                implementation of the ICT project in the 
-                                agency within the lifetime of the project. 
-                                These are completed deliverables of the 
-                                project. 
-                                <i>Example: Enhanced eFPS adopted</i></td>
+                            <td>{{ $data->hierarchy}}</td>
                             <td><i>No. of simplified 
                                 forms<br><br> 
                                 No. of processes<br><br> 
@@ -265,9 +243,8 @@
                                 Reduced no. of 
                                 processes<br><br> 
                                 Issued <> policies</td>
-                            <td>Mandatory reporting</td>
-                            <td>SG, Project M&E 
-                                Group</td>
+                            <td>{{ $data->method}}</td>
+                            <td>{{ $data->responsibility}}</td>
                         </tr>
                     </table>
                     <!-- Table ends here -->

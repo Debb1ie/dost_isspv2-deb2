@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         /* *{
             border: 1px solid red;
@@ -231,10 +231,10 @@
                                 <tr>
                                     <td>MFO {{ $counter++ }}</td>
                                     <td>:</td>
-                                    <td>{{ $item->mfo }}</td>
+                                    <td>{{ $item->mfo }}</td> 
                                 </tr>
                                 @endforeach
-                            </table>
+                            </table> 
                         </div>
                     </ol>
                 </li>

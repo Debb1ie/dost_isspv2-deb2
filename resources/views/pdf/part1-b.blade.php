@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $headerData['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         /* *{
             border: 1px solid red;
@@ -152,7 +152,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $headerData['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -168,31 +168,31 @@
             <ol>
                 <li><b>DEPARTMENT / AGENCY PROFILE</b>
                     <ol>
-                        <li>{{ $data->fname . ' ' . $data->mi . ' ' . $data->lname . ($data->sfx ? $data->sfx : '' ) }}
+                        <li>{{ $data->isp_fname . ' ' . $data->isp_mi . ' ' . $data->isp_lname . ($data->isp_sfx ? $data->isp_sfx : '' ) }}
                             <ul style="margin-left: 20px;">
                                 <li class="no-margin">
                                     <div>
-                                        {{ $data->position }}
+                                        {{ $data->isp_position }}
                                     </div>
                                 </li>
                                 <li class="no-margin">
                                     <div>
-                                        {{ $data->office }}
+                                        {{ $data->isp_office }}
                                     </div>
                                 </li>
                                 <li class="no-margin">
                                     <div>
-                                        {{ $data->email }}
+                                        {{ $data->isp_email }}
                                     </div>
                                 </li>
                                 <li class="no-margin">
                                     <div>
-                                        {{ $data->contact }}
+                                        {{ $data->isp_contact }}
                                     </div>
                                 </li>
                             </ul>
                         </li>
-                        <li>Current Annual ICT Budget: P {{ $data->fund}}
+                        <li>Current Annual ICT Budget
                             <ul style="margin-left: 20px;">
                                 <li class="no-margin">
                                     <div>
@@ -207,27 +207,21 @@
                                     <div>
                                         {{ $data->total_employee}} Employees
                                     </div>
-                                @if ($data->regional > 0)
                                 <li class="no-margin">
                                     <div>
                                         {{ $data->regional}} Regional/Extension Offices
                                     </div>
                                 </li>
-                                @endif
-                                @if ($data->provincial > 0)
                                 <li class="no-margin">
                                     <div>
                                         {{ $data->provincial}} Provincial Offices
                                     </div>
                                 </li>
-                                @endif
-                                @if ($data->other_offices > 0)
                                 <li class="no-margin">
                                     <div>
                                         {{ $data->other_offices}} Other Offices
                                     </div>
                                 </li>
-                                @endif
                             </ul>
                         </li>
                     </ol>

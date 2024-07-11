@@ -21,8 +21,8 @@ class ReportController extends Controller
     }
 
     public function generatePDF(Request $request) {
-         // Validate the incoming request data
-         $validated = $request->validate([
+        // Validate the incoming request data
+        $validated = $request->validate([
             'rpt_type' => 'required|string|max:255',
             'rpt_cy_start' => 'required|integer',
             'rpt_cy_end' => 'required|integer',
@@ -42,71 +42,204 @@ class ReportController extends Controller
         switch($selectedSection) {
             case 1:
                 $agn_profile = VisionMissionStatement::where('agn_id', $agency_id)->first();
-                $data = [
+                $header = [
                     'title' => 'Part I. A. Department/Agency Vision/Mission Statement',
                     'cy' => $cyStart . '-' . $cyEnd,
-                    'legal_basis' => $agn_profile->agn_mndt_legal,
-                    'functions' => $agn_profile->agn_mndt_func,
-                    'vision' => $agn_profile->agn_vision,
-                    'mission' => $agn_profile->agn_mission,
                 ];
-                $mfo =  DB::select("
-                    SELECT c.mfo_desc AS 'mfo'
-                    FROM tbldost_agencies a
-                    INNER JOIN tblissps b ON a.agn_id = b.ssp_agn_id
-                    INNER JOIN tblagency_mfos c ON b.ssp_id = c.mfo_ssp_id
-                    WHERE a.agn_id = " . $agency_id
-                );
-                $pdf = Pdf::loadView('pdf.part1-a', compact('data', 'mfo'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                // Get the agency profile
+                $agency_profile = DB::table('tbldost_agencies AS agn')
+                    ->leftJoin('tbldost_agency_profiles AS agn_prf', 'agn.agn_id', '=','agn_prf.agn_id')
+                    ->leftJoin('tblissps AS isp', 'agn_prf.agn_id', '=', 'isp.ssp_agn_id')
+                    ->select(
+                        'isp.ssp_id',
+                        'agn_prf.agn_mndt_legal AS legal',
+                        'agn_prf.agn_mndt_func AS function',
+                        'agn_prf.agn_vision AS vision',
+                        'agn_prf.agn_mission AS mission'
+                    )
+                    ->where('agn.agn_id', '=', $agency_id)
+                    ->get();
+                // Get the ssp_id(s)
+                $ssp_id = [];
+                foreach ($agency_profile as $item) {
+                    $ssp_id[] = $item->ssp_id;
+                }
+                // Get all the MFO associated to the agency using ssp_id
+                $mfo = DB::table('tblissps AS isp')
+                    ->leftJoin('tblagency_mfos AS mfo', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
+                    ->select(
+                        'mfo.mfo_desc AS mfo',
+                    )
+                    ->whereIn('isp.ssp_id', $ssp_id)
+                    ->get();
+                $agency_profile = $agency_profile[0];
+                $pdf = Pdf::loadView('pdf.part1-a', compact('header','agency_profile', 'mfo'))->setPaper('a4', 'landscape');
+                return $pdf->stream('test');
                 break;
 
             case 2:
-                $data = DB::select("
-                    SELECT 
-                        a.agn_isp_fname AS 'fname', 
-                        a.agn_isp_mi AS 'mi', 
-                        a.agn_isp_lname AS 'lname', 
-                        a.agn_isp_sfx AS 'sfx', 
-                        a.agn_isp_position AS 'position', 
-                        a.agn_isp_office AS 'office', 
-                        a.agn_isp_email AS 'email', 
-                        a.agn_isp_contact AS 'contact',
-                        f.total_fund AS 'fund',
-                        e.total_employee AS 'total_employee',
-                        a.agn_regional AS 'regional', 
-                        a.agn_provincial AS 'provincial', 
-                        a.agn_other_offices AS 'other_offices'
-                    FROM tbldost_agencies a
-                    LEFT JOIN (
-                        SELECT 
-                            SUM(fnd.fnd_amount) AS total_fund, 
-                            i.ssp_agn_id
-                        FROM tblagency_fund_sources fnd
-                        INNER JOIN tblissps i ON fnd.fnd_ssp_id = i.ssp_id
-                        GROUP BY i.ssp_agn_id
-                    ) f ON a.agn_id = f.ssp_agn_id
-                    LEFT JOIN (
-                        SELECT 
-                            (i.ssp_prmnt_male + i.ssp_prmnt_female + i.ssp_cos_male + i.ssp_cos_female + i.ssp_nprmnt_male + i.ssp_nprmnt_female) AS total_employee,
-                            i.ssp_agn_id
-                        FROM tblissps i
-                    ) e ON a.agn_id = e.ssp_agn_id
-                    WHERE a.agn_id = ?", [$agency_id]);
+                $isDeptWide = ($user_level == 1); //if user level 1 all // if user level 3 page 2 ang igenerate
+                $view = 'part1-b-1';
                 // Header data
-                $headerData = [
+                $header = [
                     'title' => 'Part I. B. Department/Agency Profile',
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
-                $isDeptWide = ($user_level == 1); //if user level 1 all // if user level 3 page 2 ang igenerate
-                $view = 'part1-b-1';
                 if(!$isDeptWide) {
-                    $data = $data[0];
                     $view = 'part1-b';
-                }
-                $pdf = Pdf::loadView('pdf.' . $view, compact('data', 'headerData'))->setPaper('a4', 'landscape');
+                    $data = DB::table('tbldost_agencies AS agn')
+                        // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
+                        ->leftJoin('tblissps AS isp', function($join) use ($cyEnd){
+                            $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
+                                ->where(DB::raw('YEAR(isp.ssp_date)'), '=', $cyEnd);
+                        })
+                        ->select(
+                            'agn.agn_isp_fname AS isp_fname',
+                            'agn.agn_isp_mi AS isp_mi',
+                            'agn.agn_isp_lname AS isp_lname',
+                            'agn.agn_isp_sfx AS isp_sfx',
+                            'agn.agn_isp_position AS isp_position',
+                            'agn.agn_isp_office AS isp_office',
+                            'agn.agn_isp_email AS isp_email',
+                            'agn.agn_isp_contact AS isp_contact',
+                            'agn.agn_regional AS regional',
+                            'agn.agn_provincial AS provincial',
+                            'agn.agn_other_offices AS other_offices',
+                            DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
+                        )
+                        ->where('agn.agn_id', '=', $agency_id)
+                        ->first();
+                } else {
+                $data = DB::table('tbldost_agencies AS agn')
+                    // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
+                    ->leftJoin('tblissps AS isp', function($join) use ($cyEnd){
+                        $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
+                            ->where(DB::raw('YEAR(isp.ssp_date)'), '=', $cyEnd);
+                    })
+                    ->select(
+                        'agn.agn_name',
+                        'agn.agn_head_fname AS head_fname',
+                        'agn.agn_head_mi AS head_mi',
+                        'agn.agn_head_lname AS head_lname',
+                        'agn.agn_head_sfx AS head_sfx',
+                        'agn.agn_isp_fname AS isp_fname',
+                        'agn.agn_isp_mi AS isp_mi',
+                        'agn.agn_isp_lname AS isp_lname',
+                        'agn.agn_isp_sfx AS isp_sfx',
+                        'agn.agn_isp_position AS isp_position',
+                        'agn.agn_isp_office AS isp_office',
+                        'agn.agn_isp_email AS isp_email',
+                        'agn.agn_isp_contact AS isp_contact',
+                        DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
+                    )
+                    ->get();
+                }               
+                $pdf = Pdf::loadView('pdf.' . $view, compact('header', 'data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
+
+            case 3:
+                $header = [
+                    'title' => 'Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+                $data = DB::table('tbldost_agency_profiles AS agn_prf')
+                    ->select('agn_func_chart AS func_chart')
+                    ->where('agn_prf.agn_id', '=', $agency_id)
+                    ->first();
+                $pdf = Pdf::loadView('pdf.part1-c', compact('header','data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            case 4:
+                $header = [
+                    'title' => 'Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+                $data = DB::table('tblissps AS isp')
+                    ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+                    ->select(
+                        'diagrams.ssp_ict_situation AS ict_situation'
+                    )
+                    ->where('isp.ssp_agn_id', '=', $agency_id)
+                    ->first();
+                $pdf = Pdf::loadView('pdf.part1-d', compact('header','data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            case 5:
+                
+                break;
+            
+            case 6:
+                
+                break;
+
+            case 7:
+                
+                break;
+
+            case 8:
+                
+                break;
+            
+            case 9:
+                
+                break;
+            
+            case 10: // Part 3-A
+                $header = [
+                    'title' => 'Part III. A. Internal ICT Projects',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+
+                $projects = DB::table('tblict_projects')
+                    ->where('prj_category', 1)
+                    ->orderBy('prj_rank', 'ASC')
+                    ->get();
+
+                $pdf = Pdf::loadView('pdf.part3-a', compact('header', 'projects'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            case 11: // Part 3-B
+                $header = [
+                    'title' => 'Part III. B. Cross-Agency ICT Projects',
+                    'cy' => $request->input('rpt_cy_start') . '-' . $request->input('rpt_cy_end'),
+                ];
+
+                $projects = DB::table('tblict_projects')
+                    ->where('prj_category', 3)
+                    ->orderBy('prj_rank', 'ASC')
+                    ->get();
+
+                $pdf = Pdf::loadView('pdf.part3-b', compact('header', 'projects'))->setPaper('a4', 'landscape');
+                break;
+
+            case 12: // Part 3-C
+                $header = [
+                    'title' => 'Part III. C. Performance Measurement Framework',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+            
+                // Fetch data from tblict_project_measurements and join with tblict_projects
+                $data = DB::table('tblict_project_measurements AS msm')
+                    ->leftJoin('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
+                    ->select(
+                        'msm.msm_hierarchy AS hierarchy',
+                        'msm.msm_outcome AS outcome',
+                        'msm.msm_method AS method',
+                        'msm.msm_rspnsble AS responsibility',
+                        'prj.prj_name AS prj_name'
+                    )
+                    ->get();
+                
+                $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            case 13: // Pa
+
 
             default:
                 $data = [

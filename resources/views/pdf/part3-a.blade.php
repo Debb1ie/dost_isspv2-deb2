@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title>{{ $header['title'] }}</title>
     <style>
         body{
            margin: 16px;
@@ -174,30 +174,30 @@
         <div class="message-body">
             <ol>
                 <li><b>INTERNAL ICT PROJECTS</b>
-                    <!-- Table starts here -->
-                    <table>
-                        <colgroup>
-                            <col>
-                            <col>
-                        </colgroup>
-                        <tr>
-                            <th>1   NAME/TITLE</th>
-                            <th>RANK:</th>
-                        </tr>
-                        <tr>
-                            <th>2   OBJECTIVES</th>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th>3   DURATION</th>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th>4   DELIVERABLES</th>
-                            <td></td>
-                        </tr>
-                    </table>
-                    <!-- Table ends here -->
+                    @foreach($projects as $project)
+                        <table>
+                            <colgroup>
+                                <col>
+                                <col>
+                            </colgroup>
+                            <tr>
+                                <th>1   {{ $project->prj_name }}</th>
+                                <th>RANK: {{ $project->prj_rank }}</th>
+                            </tr>
+                            <tr>
+                                <th>2   OBJECTIVES</th>
+                                <td>{{ $project->prj_objectives }}</td>
+                            </tr>
+                            <tr>
+                                <th>3   DURATION</th>
+                                <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</t</td> 
+                            </tr>
+                            <tr>
+                                <th>4   DELIVERABLES</th>
+                                <td>{{ $project->prj_deliverables }}</td>
+                            </tr>
+                        </table>
+                    @endforeach
                 </li>
             </ol>
         </div>
