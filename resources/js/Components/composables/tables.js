@@ -1,3 +1,6 @@
+// CODE BELOW CAN ONLY WORK IF THE BACKEND IS ALSO CONFIGURED TO SEND A PAGINATED DATA
+
+
 // to import:
 //import { vInfiniteScroll } from '@vueuse/components' --- if using infinite scroll
 // import { useTableData } from "../composables/tables.js";
@@ -31,6 +34,21 @@
 //</div>
 // edit_data(call for clicking the row) --- const record = this.yourTableName.data.value[index];
 
+// if you are using vuex to manipulate the data, and you are watching changes;
+// you either need to use the changeRoute function - if the variables are embedded
+// or use the customParameters function - if the variables are not embedded
+
+// it seems that to watch years changes in vuex, most pages: are doing this function
+// checkYears() {
+//     if (this.startYear && this.endYear) {
+//  --tableName       proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear);
+//  --tableName      databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear);
+//     }
+// }
+// watch: {
+//     startYear: 'checkYears',
+//     endYear: 'checkYears',
+// },
 
 // TO ADD ADDITIONAL PARAMS use
 // customParameters({ key: value }) --- yourTableName.customParameters({ key: value}) -- this will automaticall reset the table load data
@@ -118,7 +136,7 @@ export function useTableData(route, defaultOrderBy = null) {
         routConst = newRoute;
         resetTable();
     }
-
+    // Params are { key: value}
     function customParameters(params) {
         additionalParams.value = params;
         resetTable();
@@ -137,6 +155,7 @@ export function useTableData(route, defaultOrderBy = null) {
         search,
         resetTable,
         loadMore,
-        changeRoute
+        changeRoute,
+        customParameters
     }
 }
