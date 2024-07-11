@@ -32031,8 +32031,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     }
   },
   mounted: function mounted() {
-    this.getVisionMission();
     this.getSelAgency();
+    this.getVisionMission();
     // If there's an initial value, set it to the file property
     if (this.file_func_chart) {
       this.file_fic = this.file_func_chart;

@@ -196,8 +196,9 @@ class AgencyProfileController extends Controller
 
     public function getAgencyProfile($agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
-        $get_data = DB::table('tbldost_agencies AS agn')->join('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
-        ->where('agn.agn_id', $agencyID)->first();
+        $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
+            ->where('agn.agn_id', $agencyID)
+            ->first();
         return response()->json($get_data);
     }
 
