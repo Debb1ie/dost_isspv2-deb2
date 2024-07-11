@@ -16,8 +16,9 @@
               required
               autofocus
             />
-            <div class="flex space-x-4">
-              <select name="rpt_cy_start" id="rpt_cy_start"
+            <div class="mt-6 space-x-4">
+              <YearPicker @years-updated="handleYearUpdate"></YearPicker>
+              <!-- <select name="rpt_cy_start" id="rpt_cy_start"
                       class="mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                       v-model="rpt_cy_start" required>
                 <option value="" selected disabled>CY Start</option>
@@ -29,7 +30,7 @@
                       v-model="rpt_cy_end" required>
                 <option value="" selected disabled>CY End</option>
                 <option v-for="year in cyEndOptions" :key="year" :value="year">{{ year }}</option>
-              </select>
+              </select> -->
             </div>
             <select name="rpt_section" id="rpt_section"
                     class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
@@ -84,10 +85,14 @@
 <script>
 import axios from 'axios';
 import SystemLayout from "../Layouts/SystemLayout.vue";
+import YearPicker from "../Components/YearPicker.vue";
 import Swal from "sweetalert2";
 
 export default {
-  components: { SystemLayout },
+  components: { 
+    YearPicker,
+    SystemLayout
+  },
   data() {
     return {
       rpt_type: 'Information Systems Strategic Plan',
@@ -167,7 +172,11 @@ export default {
     },
     closeModal() {
       this.isModalVisible = false;
-    },    
+    },
+    handleYearUpdate(data) {
+      this.rpt_cy_start = data['startYear'];
+      this.rpt_cy_end = data['endYear'];
+    },  
     populateYears() {
         const latestYear = (new Date().getFullYear()) + 5;
         const earliestYear = 2020;
