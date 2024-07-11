@@ -679,15 +679,7 @@ export default {
 
         const proposedISTable  = useTableData("/get-is-list/" + start.value + "/" + end.value, null);
         const databaseTable  = useTableData("/get-dbreq-list/" + start.value + "/" + end.value, 'db_name');
-        
-        watch(store.getters.startYear, async (newVal) => {
-            if (newVal > 0) start.value = newVal;
-            proposedISTable.changeRoute("/get-is-list/" + start.value + "/" + end.value);
-        });
-        watch(store.getters.endYear, async (newVal) => {
-            if (newVal > 0) end.value = newVal;
-            databaseTable.changeRoute("/get-dbreq-list/" + start.value + "/" + end.value);
-        });
+
         
         return {proposedISTable, databaseTable};
     },
@@ -1630,6 +1622,8 @@ export default {
         },
         checkYears() {
             if (this.startYear && this.endYear) {
+                proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear);
+                databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear);
                 this.getISStratData();
                 this.getPropISList();
                 this.getDBReqList();
