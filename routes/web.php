@@ -105,6 +105,7 @@ Route::middleware([
         
         //Manage ICT Project
         Route::get('/get-ict-projects/{start}/{end}', [IctProjectController::class, 'getICTProjects']);
+        Route::get('/get-ict-projects-with-pagination/{start}/{end}', [IctProjectController::class, 'getICTProjectsWithPagination']);
         Route::get('/get-resource-reqs', [IctProjectController::class, 'getResourceReqsList']);
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);

@@ -21,7 +21,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery"
+                        <input @keyup.enter="ictTable.search(searchQuery)" v-show="searchExpanded" type="text" v-model="searchQuery"
                             placeholder="Search..."
                             class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input never-disable" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
@@ -33,9 +33,9 @@
                         </button>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="m-4 max-h-[500px] overflow-y-auto" v-infinite-scroll="ictTable.loadMore">
                     <table class="w-full border-2 border-collapse border-gray-300 mb-5">
-                        <thead class="border bg-content text-white">
+                        <thead class="border bg-content text-white z-10 sticky top-[-1px]">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="prj_id"></td>
@@ -44,7 +44,7 @@
                                     style="width: 65%;color:white !important">
                                     <div class="flex items-center">
                                         <div class="flex flex-col gap-0 mr-1" style="cursor:default"
-                                            @click="sortColumn('prj_name')">
+                                            @click="ictTable.sortColumn('prj_name')">
                                             <!-- Render both up and down arrows -->
                                             <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                             <span class="hover:text-gray-500">▼</span>
@@ -854,7 +854,7 @@
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="savePMF" :disabled="isDisabled">
-                                Save1
+                                Save
                             </PrimaryButton>
                         </div>
                     </form>
@@ -995,7 +995,7 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
 // import { extractIdentifiers } from "vue/compiler-sfc";
 
-import { mapGetters } from 'vuex';
+import { mapGetters, useStore } from 'vuex';
 
 import { vInfiniteScroll } from '@vueuse/components';
 import { useTableData } from "../composables/tables.js";
@@ -1003,7 +1003,28 @@ import { useTableData } from "../composables/tables.js";
 
 export default {
     setup(){
-        const ictTable  = useTableData('/route-to-get-data', 'order by column - can be null');
+        const store = useStore(); 
+
+        const startYear = store.getters.startYear;
+        const endYear = store.getters.endYear;
+
+        const start = ref(null);
+        const end = ref(null);
+
+        if(startYear > 0 && endYear > 0){ //dynamic year value
+            start.value = startYear;
+            end.value = endYear;
+        }else{
+            start.value = new Date().getFullYear();
+            end.value = new Date().getFullYear();
+        }
+
+        const ictTable  = useTableData("/get-ict-projects-with-pagination/" + start.value + "/" + end.value, null);
+
+        const defaultICTCateg = 1;
+        ictTable.customParameters({
+            category: defaultICTCateg
+        });
         return {ictTable};
     },
     directives: {
@@ -1177,6 +1198,7 @@ export default {
         //function to be call if year changes
         checkYears() {
             if (this.startYear && this.endYear) {
+                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear)
                 this.getICTProjects();
             }
         },
@@ -1222,6 +1244,10 @@ export default {
             }
         },
         changeICTProject(e) {
+            this.ictTable.customParameters({
+                category: e.target.options[e.target.options.selectedIndex].value
+            });
+
             var name = e.target.options[e.target.options.selectedIndex].text;
             var value = e.target.options[e.target.options.selectedIndex].value;
             this.ict_project_name = name;
@@ -1378,6 +1404,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
+                        this.ictTable.resetTable();
                         this.getICTProjects();
                         this.filteredDataProj = this.filterbyType;
                         this.closeModal();
@@ -1550,6 +1577,7 @@ export default {
                                         title: proj_type + ' ICT Project deleted successfully.',
                                         confirmButtonColor: '#0c6bcb',
                                     }).then(() => {
+                                        this.ictTable.resetTable();
                                         this.getICTProjects();
                                         this.closeModal();
                                     });

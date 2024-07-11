@@ -33,6 +33,8 @@
 //    <table class="w-full"><tr forloop></tr></table>
 //</div>
 // edit_data(call for clicking the row) --- const record = this.yourTableName.data.value[index];
+// if you have any additional functionality to reset the table, do that too
+
 
 // if you are using vuex to manipulate the data, and you are watching changes;
 // you either need to use the changeRoute function - if the variables are embedded
@@ -124,6 +126,7 @@ export function useTableData(route, defaultOrderBy = null) {
 
             // Adjust the hasMoreData check based on the actual data structure
             hasMoreData.value = Array.isArray(responseData) && responseData.length === pageSize.value;
+            console.log(data.value);
         } catch (err) {
             error.value = err;
         } finally {

@@ -1255,11 +1255,14 @@ select {
 .m-5 {
   margin: 1.25rem;
 }
+.m-6 {
+  margin: 1.5rem;
+}
 .m-8 {
   margin: 2rem;
 }
-.m-6 {
-  margin: 1.5rem;
+.m-4 {
+  margin: 1rem;
 }
 .mx-1 {
   margin-left: 0.25rem;
@@ -1558,6 +1561,9 @@ select {
 }
 .max-h-\[500px\] {
   max-height: 500px;
+}
+.max-h-\[50px\] {
+  max-height: 50px;
 }
 .min-h-screen {
   min-height: 100vh;
