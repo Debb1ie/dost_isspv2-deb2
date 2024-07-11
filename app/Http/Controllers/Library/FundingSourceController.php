@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Validator;
 class FundingSourceController extends Controller
 {
     //Get List of Funding SOurces
-    
+
     public function getFundingList()
     {
         $query = LibraryFundingSource::orderBy('fnd_id', 'ASC')->get();

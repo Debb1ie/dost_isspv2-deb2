@@ -428,7 +428,7 @@ class IsStrategyController extends Controller
         }
     }
     //Get Proposed IS records to be displayed in table
-    public function getPropISList(Request $request, $start, $end){
+    public function getPropISList(Request $request, $start, $end, $agencyID){
         try{
             $page = $request->input('page', 1); 
             $perPage = $request->input('per_page', 50); 
@@ -450,8 +450,10 @@ class IsStrategyController extends Controller
                       ->where('sys_yr_start', '<=', $end)
                       ->where('sys_yr_end', '>=', $start);
             }
-            $query->orderBy($orderByColumn, $orderDirection);
-        
+            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_id', 'ASC');;
+            if($agencyID > 0){
+                $query = $query->where('sys_agn_id', $agencyID);
+            }
             return $query->paginate($perPage, ['*'], 'page', $page);
         }
         catch (Exception $e) {
@@ -459,7 +461,7 @@ class IsStrategyController extends Controller
         }
     }
     //Get Database Required records to be displayed in table
-    public function getDBReqList(Request $request, $start, $end)
+    public function getDBReqList(Request $request, $start, $end, $agencyID)
     {
         try{
             $page = $request->input('page', 1);
@@ -483,7 +485,11 @@ class IsStrategyController extends Controller
                     ->where('db_yr_end', '>=', $start);
             }
             $query->orderBy($orderByColumn, $orderDirection);
-    
+            
+            if($agencyID > 0){
+                $query = $query->where('db_agn_id', $agencyID);
+            }
+
             return $query->paginate($perPage, ['*'], 'page', $page);
         }
         catch (Exception $e) {

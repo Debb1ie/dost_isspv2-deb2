@@ -127,6 +127,7 @@ export default {
         SecondaryButton,
         TextInput,
         Modal,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -142,9 +143,16 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'cat_id', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-category',
+            columns: {
+                'ICT ITEM CATEGORY': 'cat_name',
+            },
+            sortableColumns: ['ICT ITEM CATEGORY'],
+            tableRowID: 'cat_id',
         };
     },
 
@@ -199,7 +207,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable++;
         },
         clearError() {
             // Check if the field is not empty
@@ -225,6 +233,7 @@ export default {
         edit_data(index) {
             this.editMode = true;
             const record = this.ICTCategTable.data.value[index];;
+
             this.frmModal = {
                 cat_id : record.cat_id,
                 cat_name : record.cat_name,
@@ -260,6 +269,7 @@ export default {
                         //Display to table Item Category
                         this.ICTCategTable.resetTable()
                         this.getItemCategories();
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -311,6 +321,7 @@ export default {
                                 }).then(() => {
                                     this.ICTCategTable.resetTable()
                                     this.getItemCategories();
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })

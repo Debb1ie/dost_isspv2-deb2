@@ -205,6 +205,7 @@ export default {
         TextInput,
         Modal,
         'v-select': VueSelect,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -228,9 +229,18 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'ofc_id', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-offices',
+            columns: {
+                'OFFICE CODE': 'ofc_code',
+                'OFFICE': 'ofc_name',
+                'OFFICE HEAD': [ 'ofc_head_fname' , 'ofc_head_mi' ,'ofc_head_lname' ,'ofc_head_sfx'],
+            },
+            sortableColumns: ['OFFICE CODE', 'OFFICE'],
+            tableRowID: 'ofc_id',
         };
     },
 
@@ -294,7 +304,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable += 1;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -305,15 +315,6 @@ export default {
                 // If the field is empty, show the error message again
                 this.errors[field] = ['This field is required.'];
             }
-        },
-        //Get Offices List
-        async getOfficeList() {
-            await axios
-                .get("/get-offices")
-                .then((res) => {
-                    this.tableData = res.data;
-                })
-                .catch();
         },
         //Edit agency record
         edit_data(index) {
@@ -372,6 +373,7 @@ export default {
 
                         this.getOfficeList();
                         this.loadOffices();
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -425,6 +427,7 @@ export default {
                                     this.officeTable.resetTable();
                                     this.getOfficeList();
                                     this.loadOffices();
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })
@@ -475,7 +478,6 @@ export default {
         },
     },
     mounted(){
-        this.getOfficeList();
         this.loadAgencies();
         this.loadOffices();
     }

@@ -262,6 +262,7 @@ export default {
         Modal,
         TextAreaInput,
         'v-select': VueSelect,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -288,10 +289,30 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'usr_id', 
             sortDir: 'asc', 
             searchQuery: "",
-            showAgency: true
+            showAgency: true,
+            keyTable: 0,
+            apiRoute: '/get-users',
+            columns: {
+                'NAME': (row) => {
+                    const lname = row.usr_lname ? row.usr_lname : '';
+                    const fname = row.usr_fname ? row.usr_fname : '';
+                    const mname = row.usr_mname ? row.usr_mname : '';
+                    const sfx = row.usr_sfx ? row.usr_sfx : '';
+                    return `${lname}, ${fname} ${mname} ${sfx}`;
+                },
+                'AGENCY/OFFICE': (row) => {
+                    const agn_name = row.agn_name ? `${row.agn_name} (${row.agn_code})` : '';
+                    const ofc_name = row.ofc_name ? `${row.ofc_name} (${row.ofc_code})` : '';
+                    return [agn_name, ofc_name];
+                },
+                'ACCESS LEVEL': 'role_name',
+                'EMAIL': 'email',
+            },
+            sortableColumns: ['NAME', 'ACCESS LEVEL'],
+            tableRowID: 'ofc_id',
         };
     },
 
@@ -385,7 +406,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable += 1;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -431,16 +452,6 @@ export default {
             }
             //load offices based on selected Agency
             this.loadOffices(value);
-        },
-        //Get User Accounts List
-        async getUserList() {
-            await axios
-                .get("/get-users")
-                .then((res) => {
-                    const uniqueData = this.makeDataDistinct(res.data);
-                    this.tableData = uniqueData;
-                })
-                .catch();
         },
         makeDataDistinct(data) {
             // Convert the data array to a Map to automatically remove duplicates
@@ -555,6 +566,7 @@ export default {
                         //Display to table User Accounts
                         this.userTable.resetTable();
                         this.getUserList();
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -619,6 +631,7 @@ export default {
                                 }).then(() => {
                                     this.userTable.resetTable();
                                     this.getUserList();
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })
@@ -641,7 +654,6 @@ export default {
         },
     },
     mounted(){
-        this.getUserList();
         this.loadAgencies();
     }
 };

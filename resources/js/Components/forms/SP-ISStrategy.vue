@@ -291,7 +291,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
                             <div class="flex justify-left gap-2">
-                                <v-select :selectable="isDisabled" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
+                                <v-select :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
@@ -318,7 +318,7 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <VueDatePicker text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                        <VueDatePicker :startDate = "startDate" text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                         ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" placeholder="From" postion="left">
                                         </VueDatePicker>
                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
@@ -334,6 +334,7 @@
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
                                         <VueDatePicker text-input
+                                            :startDate = "startDate"
                                             v-model="frmModalProp.is_sched_to" 
                                             year-picker 
                                             hide-input-icon 
@@ -519,7 +520,7 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <VueDatePicker text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                        <VueDatePicker :startDate = "startDate" text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                         ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" placeholder="From">
                                         </VueDatePicker>
                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
@@ -535,6 +536,7 @@
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
                                         <VueDatePicker text-input
+                                            :startDate = "startDate"
                                             v-model="frmModalDR.db_sched_to" 
                                             year-picker 
                                             hide-input-icon 
@@ -663,8 +665,9 @@ export default {
     setup(){
         const store = useStore(); 
 
-        const startYear = store.getters.startYear;
-        const endYear = store.getters.endYear;
+        const startYear = computed(() => store.getters['year/startYear']);
+        const endYear = computed(() => store.getters['year/endYear']);
+        const agencyID = computed(() => store.getters['agency/agencyID']);
 
         const start = ref(null);
         const end = ref(null);
@@ -677,8 +680,10 @@ export default {
             end.value = new Date().getFullYear();
         }
 
-        const proposedISTable  = useTableData("/get-is-list/" + start.value + "/" + end.value, null);
-        const databaseTable  = useTableData("/get-dbreq-list/" + start.value + "/" + end.value, 'db_name');
+
+
+        const proposedISTable  = useTableData(`/get-is-list/${start.value}/${end.value}/${agencyID.value}`, null);
+        const databaseTable  = useTableData(`/get-dbreq-list/${start.value}/${end.value}/${agencyID.value}`, 'db_name');
 
         
         return {proposedISTable, databaseTable};
@@ -766,10 +771,15 @@ export default {
             searchInput_db: '',
             showNoRecord_is: false,
             showNoRecord_db: false,
+            prevdbVals: [],
+            startDate: new Date().getFullYear().toString(),
 
             //selected calendar year
             startCY: null,
             endCY: null,
+
+            //selected agency for admin account
+            initialAgencyID: 0,
         };
     },
 
@@ -812,10 +822,13 @@ export default {
             return this.filteredData_db();
         },
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     mounted() {
+         //Get selected agency / years if has selected value initially
         this.getSelCY();
+        this.getSelAgency();
         this.getISStratData().then(() => {
             // After getISStratData() completes
             //alert(this.file_is_interface_chart); // Check the value here
@@ -1038,12 +1051,60 @@ export default {
             },
             this.errors_dr = {}
         },
-        checkSelectedValue(value) {
+        async checkSelectedValue(value) {
+            if(value.length < this.prevdbVals.length) {
+                const result = await Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                });
+                
+                if (result.dismiss === Swal.DismissReason.cancel) {
+                    const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+                    missingDbs.forEach(db => {
+                        value.push(db);
+                        this.frmModalProp.is_db_required = [...value]
+                    });
+                }
+                else {
+                    console.log('Deleted');
+                    this.prevdbVals = value;
+                }
+            }
+            else {
+                this.prevdbVals = value;
+            }
             if (value.length === 0) {
                 this.errors_prop.is_db_required  = ['This field is required.'];
             } else {
                 this.errors_prop.is_db_required  = [''];
             }
+        },
+        validateDelete(event){
+            // const deselectedOption = event.detail.data;
+
+            Swal.fire({
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // If confirmed, prevent default deselect action
+                    this.deselect(event);
+                }
+            }); 
         },
         // handleDeselectClick(event) {
         //     // Prevent default action of the button
@@ -1209,7 +1270,10 @@ export default {
                start = new Date().getFullYear();
                end = new Date().getFullYear();
             }
-            const response = await fetch("/get-org-structure/" + start + "/" + end);
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
+            const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
             const data = await response.json();
             this.ssp_id = data.ssp_id ?? 0;
             this.file_is_interface_chart = data.ssp_isdiagram ?? '';
@@ -1231,8 +1295,11 @@ export default {
                start = new Date().getFullYear();
                end = new Date().getFullYear();
             }
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
             axios
-                .get("/get-is-list/" + start + "/" + end)
+                .get("/get-is-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_prop = res.data.data;
                     // console.log(res.data);
@@ -1253,8 +1320,11 @@ export default {
                start = new Date().getFullYear();
                end = new Date().getFullYear();
             }
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
             axios
-                .get("/get-dbreq-list/" + start + "/" + end)
+                .get("/get-dbreq-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_db = res.data.data;
                     // console.log(res.data);
@@ -1622,8 +1692,18 @@ export default {
         },
         checkYears() {
             if (this.startYear && this.endYear) {
-                proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear);
-                databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear);
+                proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                this.getISStratData();
+                this.getPropISList();
+                this.getDBReqList();
+            }
+        },
+         //function to be call if agency changes
+         checkAgency() {
+            if (this.agencyID) {
+                proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
                 this.getISStratData();
                 this.getPropISList();
                 this.getDBReqList();
@@ -1634,6 +1714,11 @@ export default {
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
+        },
     },
     watch: {
         filteredData_prop(newVal) {
@@ -1642,6 +1727,7 @@ export default {
         },
         startYear: 'checkYears',
         endYear: 'checkYears',
+        agencyID: 'checkAgency',
     },
 };
 </script>

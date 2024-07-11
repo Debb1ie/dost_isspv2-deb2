@@ -226,6 +226,7 @@ class UserAccountController extends Controller
             $usrLevel = $user->usr_level; 
 
             if($usrLevel == 2){
+                //IS Planner
                 AgencyProfileModel::where('agn_id', $usrAgnId)
                 ->update(
                     [
@@ -240,6 +241,7 @@ class UserAccountController extends Controller
                     ]
                 );
             }else if($usrLevel == 3){
+                //Agency Focal Person
                 AgencyProfileModel::where('agn_id', $usrAgnId)
                 ->update(
                     [
@@ -253,7 +255,7 @@ class UserAccountController extends Controller
                 );
             }
 
-            User::where('usr_id', $id)->update(['usr_active' => 0]);
+            User::where('usr_id', $id)->delete();
     
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {

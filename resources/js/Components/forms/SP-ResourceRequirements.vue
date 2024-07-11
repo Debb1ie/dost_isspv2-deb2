@@ -404,13 +404,13 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && addRowUnit(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -772,13 +772,15 @@ export default {
             editMode: false,
 
             //uploaded files
-            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
+            ssp_id: 0,
             file_existing_ictos: null,
             existing_ict_org_struct_upload: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : '',
             file_proposed_ictos: null,
-            proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
+            // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
+            proposed_ict_org_struct_upload: null,
             file_placement_ictos: null,
-            placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
+            // placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
+            placement_ict_org_struct_upload: null,
 
             //selected calendar year
             startCY: null,
@@ -795,11 +797,14 @@ export default {
     },
     computed: {
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     mounted() {
         //Get selected calendar year
         this.getSelCY();
+        //Get selected calendar year if has selected value initially
+        this.getSelAgency();
 
         //Resource Requirements
         this.fetchOfficeOptions();
@@ -814,29 +819,38 @@ export default {
         if (this.existing_ict_org_struct_upload) {
             this.file_existing_ictos = this.existing_ict_org_struct_upload;
         }
-        if (this.proposed_ict_org_struct_upload) {
-            this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
-        }
-        if (this.placement_ict_org_struct_upload) {
-            this.file_placement_ictos = this.placement_ict_org_struct_upload;
-        }
+        // if (this.proposed_ict_org_struct_upload) {
+        //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
+        // }
+        // if (this.placement_ict_org_struct_upload) {
+        //     this.file_placement_ictos = this.placement_ict_org_struct_upload;
+        // }
 
     },
     methods: {
-        //TODO::creat function to get uploads when initial value or dynamic value CY of uploaded files
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
+        },
         //function to be call if year changes
         checkYears() {
             if (this.startYear && this.endYear) {
-                console.log(this.startYear,this.endYear);
+                // console.log(this.startYear,this.endYear);
+                this.getResourceRequirements(this.rr_category);
+            }
+        },
+        //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
                 this.getResourceRequirements(this.rr_category);
             }
         },
@@ -895,22 +909,30 @@ export default {
                         }
             }
         },
-        addRowUnit: function () {
-            if (this.ict_item_cost > 0) {
-                const percentagePerYear = 0.2;
-                // const cost = parseFloat(this.ict_item_cost);
+        addRowUnit: function (index) {
+            if(this.units[index].rr_prop_unit && parseInt(this.units[index].rr_prop_cost.replace(/[₱,]/g, '')) > 0){
+                if (this.ict_item_cost > 0) {
+                    const percentagePerYear = 0.2;
+                    let cost = parseFloat(this.ict_item_cost);
+                    // Calculate the new cost with 20% increment
+                    const newCost = cost + (cost * percentagePerYear);
+                    // Store the result as a number, formatted to two decimal places
+                    this.ict_item_cost = parseFloat(newCost);
+                    this.totalCost += parseFloat(this.ict_item_cost);
+                }
                 
-                let cost = this.units[this.units.length - 1].rr_prop_cost;
-                let clean_cost = cost.replace(/[₱,]/g, '');
-                cost = parseFloat(clean_cost);
-                // Calculate the new cost with 20% increment
-                const newCost = cost + (cost * percentagePerYear);
-                // Store the result as a number, formatted to two decimal places
-                this.ict_item_cost = parseFloat(newCost);
-                this.totalCost += parseFloat(this.ict_item_cost);
+                this.currentYear++;
+                this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+            }else{
+                this.errors[`units.${index}.rr_prop_unit`] = ['This field is required.'];
+                if(this.frmResReq.rr_ict_item){
+                    this.errors[`rr_ict_item`] = [''];
+                }else{
+                    this.errors[`rr_ict_item`] = ['This field is required.'];
+                }
             }
-            this.currentYear++;
-            this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+
+
         },
         removeRowUnit: function (index) {
             if (this.units.length > 1) {
@@ -932,9 +954,9 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                            // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
-                            this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+                            // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
                             const unitsLength = this.units.length;
                             this.year = this.units[unitsLength - 1].rr_prop_year;
@@ -1074,6 +1096,7 @@ export default {
                 .get("/get-item-cost/" + id)
                 .then((res) => {
                     const formattedCost = this.formatCurrency(parseFloat(res.data));
+                    this.totalCost = 0;
                     if (this.units.length > 0) {
 
                         let percentagePerYear = 0.2;
@@ -1099,9 +1122,15 @@ export default {
                             //     cost = cost + (cost * percentagePerYear);
 
                             if (match) {
-                                this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                let newCost;
+                                if(this.units[index].rr_prop_unit > 1){
+                                    newCost = this.units[index].rr_prop_unit * match.value;
+                                }else{
+                                    newCost = match.value;
+                                }
+                                this.units[index].rr_prop_cost = this.formatCurrency(newCost);
                                 this.units[index].rr_prop_unit_cost = match.value;
-                                this.totalCost = this.totalCost + match.value;
+                                this.totalCost = this.totalCost + newCost;
                                 this.ict_item_cost = match.value;
                             } else {
                                 console.log(`No match found for item: ${item1.rr_prop_year}`);
@@ -1145,7 +1174,7 @@ export default {
         async fetchOngoingICTProjOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get("/get-ict-projects/" + this.startCY + "/" + this.endCY);
+                const response = await axios.get("/get-ict-projects/" + this.startCY + "/" + this.endCY + "/0");
                 this.ongoingProjOptions = response.data.map(item => ({
                     value: item.prj_id,
                     label: item.prj_name,
@@ -1231,10 +1260,10 @@ export default {
                 }
 
                 const response = await axios.post('/store-resource-req', formData);
-                console.log(response);
+                // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
-                console.log(response.data.errors);
+                // console.log(response.data.errors);
                     this.errors = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
@@ -1275,25 +1304,25 @@ export default {
                start = this.startCY;
                end = this.endCY;
             }
+
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            
             
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery)
+                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
                 .then((res) => {
-                    console.log(res);
-                    this.resources = res.data;
+                    // console.log(res);
+                    this.resources = res.data['resources'];
                     this.coTotal = 0;
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
+                    
 
-                    if (res.data.length == 0) {
-                        // this.res_years = 0;
-                        // this.res_co_total = 0;
-                        // this.res_mooe_total = 0;
-                        // this.res_grand_total = 0;
-                    } else {
-                        if (this.rr_category == 1) {
-                            Object.entries(res.data).forEach(([category, subCategories]) => {
+                    
+                    if (this.rr_category == 1) {
+                            Object.entries(res.data['resources']).forEach(([category, subCategories]) => {
                                 Object.entries(subCategories).forEach(([subCategory, items]) => {
                                     Object.entries(items).forEach(([item, office]) => {
                                         office.forEach((row, index) => {
@@ -1302,46 +1331,60 @@ export default {
                                     });
                                 });
                             });
-                        } else {
-                            Object.entries(res.data).forEach(([main, categories]) => {
-                                Object.entries(categories).forEach(([category, subCategories]) => {
-                                    Object.entries(subCategories).forEach(([subCategory, items]) => {
-                                        Object.entries(items).forEach(([item, office]) => {
-                                            office.forEach((row, index) => {
-                                                this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
-                                            });
+                    } else {
+                        Object.entries(res.data['resources']).forEach(([main, categories]) => {
+                            Object.entries(categories).forEach(([category, subCategories]) => {
+                                Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                    Object.entries(items).forEach(([item, office]) => {
+                                        office.forEach((row, index) => {
+                                            this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
                                         });
                                     });
                                 });
                             });
-                        }
+                        });
+                    }
 
-                        axios
-                            .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
-                            .then((res) => {
+                    let diagrams = res.data['diagrams'];
+                    if(diagrams.length > 0){
+                        diagrams.forEach((row) => {
+                            this.ssp_id  = row.sspID;
+                            this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
+                            this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                            this.file_proposed_ictos = row.ssp_ict_orgchart;
+                            this.file_placement_ictos = row.ssp_ict_orgplcmnt;
+                        });
+                    }else{
+                        this.ssp_id = 0;
+                        this.proposed_ict_org_struct_upload = null;
+                        this.placement_ict_org_struct_upload = null;
+                        this.file_proposed_ictos = null;
+                        this.file_placement_ictos = null;
+                    }
 
-                                this.res_co_total = res.data['co'];
-                                this.res_co_total.forEach((row) => {
-                                    this.coTotal += parseFloat(row.total);
-                                });
+                    axios
+                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
+                        .then((res) => {
 
-                                this.res_mooe_total = res.data['mooe'];
-                                this.res_mooe_total.forEach((row) => {
-                                    this.mooeTotal += parseFloat(row.total);
-                                });
-
-                                this.res_grand_total = res.data['gtotal'];
-                                this.res_grand_total.forEach((row) => {
-                                    this.grandTotal += parseFloat(row.total);
-                                });
-
-                            })
-                            .catch((error) => {
-                                console.error('Error fetching IS data:', error);
+                            this.res_co_total = res.data['co'];
+                            this.res_co_total.forEach((row) => {
+                                this.coTotal += parseFloat(row.total);
                             });
 
+                            this.res_mooe_total = res.data['mooe'];
+                            this.res_mooe_total.forEach((row) => {
+                                this.mooeTotal += parseFloat(row.total);
+                            });
 
-                    }
+                            this.res_grand_total = res.data['gtotal'];
+                            this.res_grand_total.forEach((row) => {
+                                this.grandTotal += parseFloat(row.total);
+                            });
+
+                        })
+                        .catch((error) => {
+                            console.error('Error fetching IS data:', error);
+                        });
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
@@ -1356,6 +1399,7 @@ export default {
                     //display data
                     res.data["item"].forEach((row) => {
 
+                        this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.res_id;
                         this.ict_item_name = row.res_name;
                         const option = this.ictOptions.find(option => option.value === row.res_itm_id);
@@ -1414,13 +1458,15 @@ export default {
 
                     //display list of proposed units per year
                     this.units.splice(0)
-                    res.data["units"].forEach((row) => {
-                        this.ict_item_cost = row.dst_cost;
-                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost) });
+                    res.data["units"].forEach((row) => {;
+                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(row.dst_cost) });
                         this.totalCost += parseFloat(row.dst_cost);
-                        this.ict_item_cost = row.dst_cost;
+                        this.ict_item_cost = this.ict_item_cost + (this.ict_item_cost * .2);
+                        this.currentYear = row.dst_year;
+                       
                     });
-
+                    this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
+                   
                     if (this.rr_category == 1) {
                         this.isOpen_add_op = true;
                     } else {
@@ -1547,15 +1593,23 @@ export default {
                 formData.append('proposed_ict_org_struct_upload', this.file_proposed_ictos === undefined || this.file_proposed_ictos === null || this.file_proposed_ictos === '' ? '' : this.file_proposed_ictos);
                 formData.append('placement_ict_org_struct_upload', this.file_placement_ictos === undefined || this.file_placement_ictos === null || this.file_placement_ictos === '' ? '' : this.file_placement_ictos);
 
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    formData.append('start_year', this.startYear);
+                }else{ // initial year value if any
+                    formData.append('start_year', this.startCY);
+                }
+
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data',
-                        'X-CSRF-TOKEN': this.getCSRFToken()
+                        headers: {
+                            'Content-Type': 'multipart/form-data',
+                            'X-CSRF-TOKEN': this.getCSRFToken()
+                        }
                     }
-                }
                 );
 
+
+                // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
@@ -1591,7 +1645,8 @@ export default {
     },
     watch: {
         startYear: 'checkYears',
-        endYear: 'checkYears'
+        endYear: 'checkYears',
+        agencyID: 'checkAgency',
     }
 };
 

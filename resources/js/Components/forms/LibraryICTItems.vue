@@ -180,6 +180,7 @@ export default {
         TextInput,
         Modal,
         'v-select': VueSelect,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -202,10 +203,33 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'itm_id', 
             sortDir: 'asc', 
             searchQuery: "",
-            unitsArray: []
+            unitsArray: [], 
+            keyTable: 0,
+            apiRoute: '/get-items',
+            columns: {
+                'ICT ITEM': 'itm_name',
+                'ESTIMATED COST PER UOM': (row) =>{
+                    const itemCostDate = new Date(row.itm_cost_date);
+                    const currentDate = new Date();
+                    const years = currentDate.getFullYear() - itemCostDate.getFullYear();
+                    const months = currentDate.getMonth() - itemCostDate.getMonth();
+                    const age = years - (months < 0 ? 1 : 0);
+                    const interest_rate = 0.2;
+                    const estimatedCost = row.itm_cost * Math.pow((1 + interest_rate), age);
+
+                    const formatter = new Intl.NumberFormat('en-PH', {
+                        style: 'currency',
+                        currency: 'PHP'
+                    });
+                    return "₱" + formatter.format(estimatedCost).substring(1) + " / " + row.itm_unit;
+                },
+                'SPECIFICATIONS': 'itm_desc',
+            },
+            sortableColumns: ['ICT ITEM'],
+            tableRowID: 'itm_id',
         };
     },
 
@@ -267,7 +291,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable++;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -401,6 +425,7 @@ export default {
                         //Display to table ict projects
                         this.ICTItemsTable.resetTable()
                         this.loadItems();
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -453,6 +478,7 @@ export default {
                                 }).then(() => {
                                     this.ICTItemsTable.resetTable()
                                     this.loadItems();
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })

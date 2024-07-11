@@ -147,6 +147,7 @@ export default {
         TextAreaInput,
         TextInput,
         Modal,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -163,9 +164,17 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'fnd_id', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-funding',
+            columns: {
+                'FUNDING SOURCE CODE': 'fnd_code',
+                'FUNDING SOURCE': 'fnd_name',
+            },
+            sortableColumns: ['FUNDING SOURCE CODE', 'FUNDING SOURCE'],
+            tableRowID: 'fnd_id',
         };
     },
 
@@ -222,7 +231,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable++;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -247,7 +256,9 @@ export default {
         //Edit funding source record
         edit_data(index) {
             this.editMode = true;
+
             const record = this.fundingSourceTable.data.value[index];
+
             this.frmModal = {
                 fnd_id : record.fnd_id,
                 fnd_code : record.fnd_code,
@@ -286,6 +297,7 @@ export default {
 
                         this.fundingSourceTable.resetTable();
 
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -339,6 +351,7 @@ export default {
 
                                     this.fundingSourceTable.resetTable();
 
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })

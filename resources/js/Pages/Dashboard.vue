@@ -9,13 +9,22 @@
                 </label>
                 <div class="text-right w-full mt-6">
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 1" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
+                    <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
+                        <span>For Approval</span>
+                    </button>
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                        For Review/Approval
+                    </h1>
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                        Submitted
+                    </h1>
+                    <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
+                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 2 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
                         <span>Submit</span>
                     </button>
-                    <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('4')">
-                        <span>Approve</span>
-                    </button>
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                        <span>Submitted</span>
+                    </h1>
                 </div>
             </div>
             <div class="mx-10 mt-2 grid grid-cols-4 gap-5">
@@ -63,8 +72,13 @@
             <div class="mx-5" v-if="this.$page.props.auth.user.usr_level == 1">
                 <div class="my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
-                        <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
+                        <div class="flex justify-content items-center">
+                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
+                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
+                            <button v-if="checkSts() === true" class="sel-rmrk mr-6" @click="reviseAll">
+                                <b>Revise All</b>
+                            </button>
+                        </div>
                         <!-- table -->
                         <table class="mx-2 w-full border-0 border-collapse">
                             <thead class="border-0 mx-5 text-white bg-sidebar">
@@ -108,14 +122,35 @@
                                         {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle">-</td>
-                                    <td class="pt-2 px-5 text-left align-middle">-</td>
+                                    <td class="pt-2 px-5 text-left align-middle">
+                                        <span class="inline-block">
+                                            {{ agency.sts_stage_desc }}
+                                        </span>
+                                        <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
+                                            <input
+                                                class="input"
+                                                type="checkbox"
+                                                :value = "agency.agn_id"
+                                                v-model="checked[agency.agn_id]"
+                                                @change="toggleSwitch(agency.sts_agn_id)"
+                                            />
+                                            <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
+                                        </label>
+                                        <label v-else></label>
+                                    </td>
+                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
                                 </tr>
                             </tbody>
                         </table>
+                        <RemarksModal :show="isRemarks" @close="closeModal" @confirm = "submitRemarks">
+                            <template #title>
+                                Remarks
+                            </template>
+                        </RemarksModal>
                     </div>
                 </div>
             </div>
+            
         </div>
     </SystemLayout>
 </template>
@@ -127,12 +162,14 @@ import Chart from "../Components/Chart.vue";
 import axios from 'axios';
 import Swal from "sweetalert2";
 import { mapGetters } from 'vuex';
+import RemarksModal from "../Components/RemarksModal.vue";
 
 export default {
     components: {
         SystemLayout,
         Chart,
-        Swal
+        Swal,
+        RemarksModal
     },
     props: ["data", "errors"],
     data() {
@@ -198,39 +235,59 @@ export default {
             //selected calendar year
             startCY: null,
             endCY: null,
+            isRemarks: false,
+            selectedStatus: null,
+            remarks: '',
+            id: 0,
+            status: 0,
+            checked: {},
+            sortBy: '', 
+            sortDir: 'asc',
+            start:'',
+            end:'',
+            agency: '',
+            //selected agency for admin account
+            initialAgencyID: 0,
         };
     },
     computed: {
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     created() {
-        let start,end;
-
-        if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-            start = this.startYear;
-            end = this.endYear;
-        }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-            start = this.startCY;
-            end = this.endCY;
-        }else{
-            start = new Date().getFullYear();
-            end = new Date().getFullYear();
-        }
-        this.fetchTotalBudgetData(start, end);
-        this.fetchHRChartData(start, end);
-        this.fetchInfoSystemsData(start, end);
-        this.fetchICTProjectsData(start, end);
-        this.fetchAgencyProfiles(start, end);
+        this.loadValues();
     },
-
+    mounted(){
+        this.getSelAgency();
+        this.getSelCY();
+    },
     // created: function () {},
     methods: {
+        loadValues(){
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                this.start = this.startYear;
+                this.end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                this.start = this.startCY;
+                this.end = this.endCY;
+            }else{
+                this.start = new Date().getFullYear();
+                this.end = new Date().getFullYear();
+            }
+            //check if initial or dynamic agency id variables has value
+            this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            this.fetchTotalBudgetData(this.start, this.end, this.agency);
+            this.fetchHRChartData(this.start, this.end, this.agency);
+            this.fetchInfoSystemsData(this.start, this.end, this.agency);
+            this.fetchICTProjectsData(this.start, this.end, this.agency);
+            this.fetchAgencyProfiles(this.start, this.end, this.agency);
+        },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-        fetchAgencyProfiles(start, end) {
-            axios.get("/api/agency-profiles/" + start + "/" + end)
+        fetchAgencyProfiles(start, end, agency) {
+            axios.get("/api/agency-profiles/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     this.agencies = response.data;
                 })
@@ -238,8 +295,8 @@ export default {
                     console.error('Error fetching agency profiles:', error);
                 });
         },
-        fetchTotalBudgetData(start, end) {
-            axios.get("/api/total-budget-data/" + start + "/" + end)
+        fetchTotalBudgetData(start, end, agency) {
+            axios.get("/api/total-budget-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const totalBudgetData = response.data;
                     this.totalBudgetChartData.datasets[0].data = [
@@ -253,8 +310,8 @@ export default {
                     console.error('Error fetching total budget data:', error);
                 });
         },
-        fetchHRChartData(start, end) {
-            axios.get("/api/hr-data/" + start + "/" + end)
+        fetchHRChartData(start, end, agency) {
+            axios.get("/api/hr-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const hrData = response.data;
                     this.totalHumanResourcesChartData.datasets[0].data = [
@@ -268,8 +325,8 @@ export default {
                     console.error('Error fetching HR chart data:', error);
                 });
         },
-        fetchInfoSystemsData(start, end) {
-            axios.get("/api/info-systems-data/" + start + "/" + end)
+        fetchInfoSystemsData(start, end, agency) {
+            axios.get("/api/info-systems-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const infoSystemsData = response.data;
                     this.totalInformationSystemsChartData.datasets[0].data = [
@@ -282,8 +339,8 @@ export default {
                     console.error('Error fetching Info Systems chart data:', error);
                 });
         },
-        fetchICTProjectsData(start, end) {
-            axios.get("/api/ict-projects-data/" + start + "/" + end)
+        fetchICTProjectsData(start, end, agency) {
+            axios.get("/api/ict-projects-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const ICTProjectsData = response.data;
                     this.totalICTProjectsChartData.datasets[0].data = [
@@ -299,32 +356,17 @@ export default {
         },
         async updateRecord(status){
             try {
-                fetch('/update-status/' + status, {
-                    method: "POST",
+                await axios.post('/update-status/' + status, {
                     headers: {
-                        "Content-Type": "application/json",
                         "X-CSRF-TOKEN": this.getCSRFToken(),
-                    },
-                })
-                .then((response) => {
-                    if (!response.ok) {
-                        throw new Error("Network response was not ok");
                     }
-                    // return response.json();
-                })
-                .then((data) => {
-                    // Handle success
-                    Swal.fire({
-                        icon: 'success',
-                        title: "ISSP record's status updated successfully.",
-                        confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        window.location.reload();
-                    });
-                })
-                .catch((error) => {
-                    // Handle error
-                    console.error("Failed to delete data:", error.message);
+                });
+                Swal.fire({
+                    icon: 'success',
+                    title: "ISSP record's status updated successfully.",
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    window.location.reload();
                 });
             } catch (error) {
                 // Handle network errors or other unexpected errors
@@ -338,22 +380,115 @@ export default {
         },
         checkYears() {
             if (this.startYear && this.endYear) {
-                this.fetchTotalBudgetData(this.startYear, this.endYear);
-                this.fetchHRChartData(this.startYear, this.endYear);
-                this.fetchInfoSystemsData(this.startYear, this.endYear);
-                this.fetchICTProjectsData(this.startYear, this.endYear);
-                this.fetchAgencyProfiles(this.startYear, this.endYear);
+                this.loadValues();
             }
+        },
+        checkAgency() {
+            if (this.agencyID) {
+                this.loadValues();
+            }
+        },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
+        async updateRecordFromAdmin(status, id, remarks) {
+            try {
+            await axios.post('/update-status-admin/' + status + '/' + id + '/' + remarks, {
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                },
+            })
+                // Handle success
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        closeModal() {
+            this.isRemarks = false;
+            this.checked = {};
+        },
+        async submitRemarks(updatedRemarks) {
+            this.remarks = updatedRemarks;
+            console.log(updatedRemarks);
+            
+            const promises = Object.keys(this.checked).map(check => {
+                return this.updateRecordFromAdmin('3', check, this.remarks);
+            })
+            try {
+                await Promise.all(promises);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Successfully updated status.',
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    this.fetchAgencyProfiles(this.start, this.end);
+                });
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                });
+            }
+            this.isRemarks = false;
+        },
+        openModal() {
+            this.isRemarks = true;
+        },
+        toggleSwitch(agn_id) {
+            this.checked[agn_id] = true;
+
+            if (this.checked[agn_id]) {
+                this.openModal();
+            }
+        },
+        async reviseAll() {
+            const submittedAgencies = this.agencies.filter(agency => agency.sts_stage === '5');
+            this.openModal();
+            submittedAgencies.forEach(agency => {
+                this.checked[agency.agn_id] = true;
+            })
+        },
+        checkSts(){
+            let submitted = false;
+            this.agencies.forEach(agency => {
+                if(agency.sts_stage === '5'){
+                    submitted = true;
+                    return submitted;
+                }
+            })
+            return submitted;
+        },
+        sortColumn(column) {
+            // Toggle sorting direction if sorting the same column
+
+            this.sortBy = column;
+            if (this.sortBy === column) {
+                this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                // Reset sorting direction when sorting a new column
+                this.sortDir = 'asc';
+            }
+
+            this.agencies.sort((a, b) => {
+                const aValue = a[column] || '';
+                const bValue = b[column] || '';
+                return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+            });
+        }
     },
     watch: {
         startYear: 'checkYears',
         endYear: 'checkYears',
+        agencyID: 'checkAgency',
     },
 };
 </script>

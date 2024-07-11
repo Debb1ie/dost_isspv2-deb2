@@ -136,7 +136,6 @@
                     </button>
                 </div>
             </div>
-
             <!-- table -->
             <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="agencyTable.loadMore">
                 <table class="w-full table-auto border border-collapse ">
@@ -221,6 +220,7 @@ export default {
         TextAreaInput,
         TextInput,
         Modal,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -243,9 +243,19 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'agn_id', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-agency-list',
+            columns: {
+                'AGENCY CODE': 'agn_code',
+                'AGENCY / INSTITUTION': 'agn_name',
+                'AGENCY HEAD': ['agn_head_fname', 'agn_head_mi', 'agn_head_lname', 'agn_head_sfx'],
+                'OFFICIAL WEBSITE LINK': 'agn_website',
+            },
+            sortableColumns: ['AGENCY CODE', 'AGENCY / INSTITUTION'],
+            tableRowID: 'agn_id',
         };
     },
 
@@ -311,7 +321,8 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable += 1;
+            // this.filteredData;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -346,7 +357,7 @@ export default {
         //Get ICT PRojects List
         async getAgencyList() {
             await axios
-                .get("/get-agencies")
+                .get("/get-agency-list")
                 .then((res) => {
                     this.tableData = res.data;
                 })
@@ -355,7 +366,9 @@ export default {
         //Edit agency record
         edit_data(index) {
             this.editMode = true;
+
             const record = this.agencyTable.data.value[index];
+
             this.frmModal = {
                 agn_id : record.agn_id,
                 agn_code : record.agn_code,
@@ -399,6 +412,8 @@ export default {
                         this.getAgencyList();
 
                         this.agencyTable.resetTable();
+
+                        this.filterTable();
 
                         this.closeModal();
                     });
@@ -449,9 +464,11 @@ export default {
                                     title: 'Agency / Institution deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+
                                     this.getAgencyList();
                                     
                                     this.agencyTable.resetTable();
+                                    this.filterTable();
 
                                     this.closeModal();
                                 });
