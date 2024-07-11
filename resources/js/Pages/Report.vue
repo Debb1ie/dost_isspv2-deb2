@@ -126,13 +126,11 @@ export default {
         rpt_cy_end: this.rpt_cy_end,
         selectedSection: pdfNumber,
         pdfNumber: pdfNumber
-      }, {
-        responseType: 'blob'
       })
       .then(response => {
         this.isModalVisible = true;
-        const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
-        this.pdfUrl = url;
+        const routeData = '/report/pdf/' + pdfNumber;
+        this.pdfUrl = routeData;
       })
       .catch(error => {
         let message = 'There was an error';

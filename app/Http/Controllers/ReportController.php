@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserProfileModel;
+use App\Models\VisionMissionStatement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\Auth;
-use App\Models\VisionMissionStatement;
-use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -20,9 +21,9 @@ class ReportController extends Controller
         return Inertia::render('Report');
     }
 
-    public function generatePDF(Request $request) {
-         // Validate the incoming request data
-         $validated = $request->validate([
+    public function storePDFData(Request $request){
+        // Validate the incoming request data
+        $validated = $request->validate([
             'rpt_type' => 'required|string|max:255',
             'rpt_cy_start' => 'required|integer',
             'rpt_cy_end' => 'required|integer',
@@ -30,16 +31,27 @@ class ReportController extends Controller
             'pdfNumber' => 'required|integer',
         ]);
         // Retrieve the validated input data
-        $rptType = $validated['rpt_type'];
-        $cyStart = $validated['rpt_cy_start'];
-        $cyEnd = $validated['rpt_cy_end'];
-        $selectedSection = $validated['selectedSection'];
-        $pdfNumber = $validated['pdfNumber'];
-        // Auth User agency id
-        $agency_id = Auth::user()->usr_agn_id;
-        $user_level = Auth::user()->usr_level;
-        // Selects which pdf to preview
-        switch($selectedSection) {
+        $pdfData = [
+            'rptType' => $validated['rpt_type'],
+            'cyStart' => $validated['rpt_cy_start'],
+            'cyEnd' => $validated['rpt_cy_end'],
+            'selectedSection' => $validated['selectedSection'],
+            'pdfNumber' => $validated['pdfNumber'],
+            // 'agency_id' => Auth::user()->usr_agn_id,
+            // 'user_level' => Auth::user()->usr_level
+        ];
+        Session::put('pdfData', $pdfData);
+    }
+
+    public function generatePDF($id) {
+            $rptType = Session::get('pdfData')['rptType'];
+            $cyStart = Session::get('pdfData')['cyStart'];
+            $cyEnd = Session::get('pdfData')['cyEnd'];
+            $selectedSection = Session::get('pdfData')['selectedSection'];
+            $pdfNumber = Session::get('pdfData')['pdfNumber'];
+            $agency_id = Auth::user()->usr_agn_id;
+            $user_level = Auth::user()->usr_level;
+        switch($id) {
             // Part 1-A
             case 1:
                 $agn_profile = VisionMissionStatement::where('agn_id', $agency_id)->first();
@@ -377,11 +389,11 @@ class ReportController extends Controller
                     'part5-d-2',
                     'part5-d-3',
                 ];
-                if ($selectedSection > 18) {
+                if ($id > 18) {
                     return abort(404, 'Template not found');
                 }
-                $pdf = Pdf::loadView('pdf.' . $dict[$selectedSection], compact('data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();   
+                $pdf = Pdf::loadView('pdf.' . $dict[$id], compact('data'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');   
                 break;  
         }
         
