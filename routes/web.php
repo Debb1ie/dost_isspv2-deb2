@@ -62,10 +62,10 @@ Route::middleware([
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
-        Route::get('/get-agency-profile', [AgencyProfileController::class, 'getAgencyProfile']);
+        Route::get('/get-agency-profile/{agencyID}', [AgencyProfileController::class, 'getAgencyProfile']);
         Route::get('/get-agencies', [AgencyProfileController::class, 'getAgencies']);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
-        Route::get('/get-vision-mission', [AgencyProfileController::class, 'getVisionMission']);
+        Route::get('/get-vision-mission/{agencyID}', [AgencyProfileController::class, 'getVisionMission']);
         Route::middleware(['validateEditableSPAP'])->group(function () {
             Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
             Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);

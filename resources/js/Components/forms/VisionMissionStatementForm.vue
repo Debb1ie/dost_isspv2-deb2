@@ -120,15 +120,12 @@ export default {
             file_fic: null,
             file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
             errors: {},
-            //selected calendar year
-            startCY: null,
-            endCY: null,
+            //selected agency
             initialAgencyID: 0
         };
     },
     computed: {
         //listen to year changes from the side menu
-        ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID'])
     },
     methods: {
@@ -224,7 +221,8 @@ export default {
 
         async getVisionMission() {
             try {
-                const response = await axios.get('/get-vision-mission');
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await axios.get('/get-vision-mission/' + agency);
                 this.$page.props.agency_profile2 = response.data;
                 this.updateForm(); // Update the form with the fetched data
             } catch (error) {
@@ -244,14 +242,28 @@ export default {
             // Update form and file_func_chart with the new data
             this.form = this.initializeForm();
             this.file_func_chart = this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_func_chart ? this.$page.props.agency_profile2.agn_func_chart : '';
-        }
+        },
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
+        },
+         //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
+                this.getVisionMission();
+            }
+        },
     },
     mounted() {
         this.getVisionMission();
+        this.getSelAgency();
         // If there's an initial value, set it to the file property
         if (this.file_func_chart) {
             this.file_fic = this.file_func_chart;
         }
-    }
+    },
+    watch: {
+        agencyID: 'checkAgency',
+    },
 };
 </script>
