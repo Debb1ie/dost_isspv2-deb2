@@ -49,7 +49,6 @@ export default {
   },
   mounted(){
     this.fetchAgencies();
-    this.fetchAgencyID();
 
     const agencyID = localStorage.getItem("agencyID");
     const agencyName = localStorage.getItem("agencyName");
@@ -61,6 +60,7 @@ export default {
       // Perform actions based on the value
     } else {
       // LocalStorage doesn't have a value (handle this case)
+      this.fetchAgencyID();
     }
     //hide dropdown on click outside of the agency filter
     document.addEventListener('click', this.handleClickOutside);

@@ -19492,7 +19492,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   mounted: function mounted() {
     this.fetchAgencies();
-    this.fetchAgencyID();
     var agencyID = localStorage.getItem("agencyID");
     var agencyName = localStorage.getItem("agencyName");
     if (agencyID) {
@@ -19503,6 +19502,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // Perform actions based on the value
     } else {
       // LocalStorage doesn't have a value (handle this case)
+      this.fetchAgencyID();
     }
     //hide dropdown on click outside of the agency filter
     document.addEventListener('click', this.handleClickOutside);
