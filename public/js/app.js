@@ -21035,12 +21035,28 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.buttonText = buttonText;
         // return ;
       } else if (this.selectedYears.length === 1) {
-        return this.selectedYears[0];
+        var year = this.selectedYears[0];
+        var _buttonText = "".concat(year, " - ").concat(year);
+        this.buttonText = _buttonText;
+
+        //update global variables to be use in get function upon clicking the tab in strat plan
+        this.globalState.globalStartCY = year;
+        this.globalState.globalEndCY = year;
+        //updating the selected year should trigger getICTProjcts() 
+        //in SP-ICTProjects.vue and dynamically update the displayed data in the table
+        this.updateYears({
+          startYear: year,
+          endYear: year
+        });
+        //store in local storage
+        localStorage.setItem("startYear", year);
+        localStorage.setItem("endYear", year);
+        this.toggleDropdown();
       } else {
         var sortedYears = _toConsumableArray(this.selectedYears).sort();
         // return `${sortedYears[0]} - ${sortedYears[1]}`;
-        var _buttonText = "".concat(sortedYears[0], " - ").concat(sortedYears[1]);
-        this.buttonText = _buttonText;
+        var _buttonText2 = "".concat(sortedYears[0], " - ").concat(sortedYears[1]);
+        this.buttonText = _buttonText2;
 
         //update global variables to be use in get function upon clicking the tab in strat plan
         this.globalState.globalStartCY = sortedYears[0];
