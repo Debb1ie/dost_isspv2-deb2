@@ -293,7 +293,7 @@ export default {
     },
     // created: function () {},
     methods: {
-        ...mapActions('agency', ['setAgency']),
+        ...mapActions('agency', ['updateAgency']),
         loadValues(){
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                 this.start = this.startYear;

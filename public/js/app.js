@@ -33353,7 +33353,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     console.log(this.$page.props);
   },
   // created: function () {},
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapActions)('agency', ['setAgency'])), {}, {
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapActions)('agency', ['updateAgency'])), {}, {
     loadValues: function loadValues() {
       if (this.startYear > 0 && this.endYear > 0) {
         //dynamic year value
