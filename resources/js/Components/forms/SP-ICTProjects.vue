@@ -1007,7 +1007,7 @@ export default {
 
         const startYear = computed(() => store.getters['year/startYear']);
         const endYear = computed(() => store.getters['year/endYear']);
-        const agencyID = computed(() => store.getters['agency/agencyID']);
+        let agencyID = store.getters['agency/agencyID'];
 
         const start = ref(null);
         const end = ref(null);
@@ -1019,9 +1019,13 @@ export default {
             start.value = new Date().getFullYear();
             end.value = new Date().getFullYear();
         }
-        let agency = store.getters.agencyID;
 
-        const ictTable = useTableData(`/get-ict-projects-with-pagination/${start.value}/${end.value}/${agencyID.value}`, null);
+        const globalStateAgency = inject('globalStateAgency');
+        const initialAgencyID = globalStateAgency.globalAgencyID;
+
+        agencyID = (agencyID > 0) ? agencyID : initialAgencyID;
+
+        const ictTable = useTableData(`/get-ict-projects-with-pagination/${start.value}/${end.value}/${agencyID}`, 'prj_category');
 
         const defaultICTCateg = 1;
         ictTable.customParameters({

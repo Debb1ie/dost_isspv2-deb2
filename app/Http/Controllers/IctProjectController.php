@@ -681,8 +681,7 @@ class IctProjectController extends Controller
             if($agencyID > 0){
                 $query = $query->where('prj_agn_id', $agencyID);
             }
-
-            $query->orderBy($orderByColumn, $orderDirection);
+            $query->orderBy($orderByColumn, $orderDirection)->orderBy('prj_rank', 'ASC');
 
             return $query->paginate($perPage, ['*'], 'page', $page);
         } catch (\Exception $e) {

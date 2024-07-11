@@ -166,7 +166,6 @@ export function useTableData(route, defaultOrderBy = null) {
 
             // Adjust the hasMoreData check based on the actual data structure
             hasMoreData.value = Array.isArray(responseData) && responseData.length === pageSize.value;
-            console.log(data.value);
         } catch (err) {
             error.value = err;
         } finally {

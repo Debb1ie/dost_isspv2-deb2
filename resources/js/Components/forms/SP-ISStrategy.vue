@@ -667,7 +667,7 @@ export default {
 
         const startYear = computed(() => store.getters['year/startYear']);
         const endYear = computed(() => store.getters['year/endYear']);
-        const agencyID = computed(() => store.getters['agency/agencyID']);
+        let agencyID = store.getters['agency/agencyID'];
 
         const start = ref(null);
         const end = ref(null);
@@ -679,13 +679,13 @@ export default {
             start.value = new Date().getFullYear();
             end.value = new Date().getFullYear();
         }
+        const globalStateAgency = inject('globalStateAgency');
+        const initialAgencyID = globalStateAgency.globalAgencyID;
 
+        agencyID = (agencyID > 0) ? agencyID : initialAgencyID;
 
-
-        const proposedISTable  = useTableData(`/get-is-list/${start.value}/${end.value}/${agencyID.value}`, null);
-        const databaseTable  = useTableData(`/get-dbreq-list/${start.value}/${end.value}/${agencyID.value}`, 'db_name');
-
-        
+        const proposedISTable  = useTableData(`/get-is-list/${start.value}/${end.value}/${agencyID}`, null);
+        const databaseTable  = useTableData(`/get-dbreq-list/${start.value}/${end.value}/${agencyID}`, 'db_name');
         return {proposedISTable, databaseTable};
     },
     directives: {
@@ -1692,8 +1692,8 @@ export default {
         },
         checkYears() {
             if (this.startYear && this.endYear) {
-                proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
                 this.getISStratData();
                 this.getPropISList();
                 this.getDBReqList();
@@ -1702,8 +1702,9 @@ export default {
          //function to be call if agency changes
          checkAgency() {
             if (this.agencyID) {
-                proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                console.log(this.agencyID);
+                this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
                 this.getISStratData();
                 this.getPropISList();
                 this.getDBReqList();
