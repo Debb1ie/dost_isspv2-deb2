@@ -1565,6 +1565,9 @@ select {
 .max-h-\[500px\] {
   max-height: 500px;
 }
+.max-h-\[50px\] {
+  max-height: 50px;
+}
 .min-h-screen {
   min-height: 100vh;
 }
