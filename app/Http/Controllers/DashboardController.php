@@ -33,6 +33,18 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', ['check_status' => $cnt_status]);
     }
 
+    public function getSPAPConditions(){
+        $user = Auth::user();
+        
+        $usr_level = $user->usr_level;
+        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
+
+        return response()->json([
+            'usr_level' => $usr_level,
+            'checkStatus' => $cnt_status,
+        ]);
+    }
+
     public function updateStatus($status, UserLogsController $log){
         //Save or update status of submission
         ISPStatusModel::create(
@@ -79,7 +91,7 @@ class DashboardController extends Controller
         return response()->json(['status' => 'success', 'data' => null]);
     }
 
-    public function getTotalBudgetData($start, $end)
+    public function getTotalBudgetData($start, $end, $agencyID)
     {
         //Display HR Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
@@ -90,6 +102,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
                 ->where('dst_year', '>=', $start)
                 ->where('dst_year', '<=', $end)
+                ->where('ict_agn_id', '=', $agencyID)
                 ->first();
 
             $coAmount1 = $resultsICT->coAmount1;
@@ -102,6 +115,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
                 ->where('dst_year', '>=', $start)
                 ->where('dst_year', '<=', $end)
+                ->where('res_agn_id', '=', $agencyID)
                 ->first();
 
             $coAmount2 = $resultsRes->coAmount2;
@@ -148,7 +162,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function fetchHRData($start, $end)
+    public function fetchHRData($start, $end, $agencyID)
     {
         //Display HR Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
@@ -157,6 +171,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(ssp_nprmnt_male + ssp_nprmnt_female) AS nonPermanent')
                 ->where('ssp_date', '>=', $start.'-01-01')
                 ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_agn_id', '=', $agencyID)
                 ->first();
 
             $plantilla = $resultsHR->plantilla;
@@ -185,7 +200,7 @@ class DashboardController extends Controller
         return response()->json($hrData);
     }
 
-    public function getInfoSystemsData($start, $end)
+    public function getInfoSystemsData($start, $end, $agencyID)
     {
         //Display IS Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
@@ -193,6 +208,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN sys_status = 2 THEN 1 ELSE 0 END) AS forEnhancement')
                 ->where('sys_yr_start', '>=', $start)
                 ->where('sys_yr_end', '<=', $end)
+                ->where('sys_agn_id', '=', $agencyID)
                 ->first();
 
             $forDevelopment = $resultsIS->forDevelopment;
@@ -220,7 +236,7 @@ class DashboardController extends Controller
         return response()->json($infoSystemsData);
     }
 
-    public function getICTProjectsData($start, $end)
+    public function getICTProjectsData($start, $end, $agencyID)
     {
         //Display ICT Projects Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
@@ -229,6 +245,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN prj_category = 3 THEN 1 ELSE 0 END) AS ca')
                 ->where('prj_yr_start', '>=', $start)
                 ->where('prj_yr_end', '<=', $end)
+                ->where('prj_agn_id', '=', $agencyID)
                 ->first();
 
             $gaa = $resultsFunding->gaa;
@@ -260,7 +277,7 @@ class DashboardController extends Controller
         return response()->json($ictProjectsData);
     }
 
-    public function getAgencyProfiles($start, $end)
+    public function getAgencyProfiles($start, $end, $agencyID)
     {
         if (auth()->user()->usr_level == 1) {
             $latest_time = DB::table('tblissp_status AS status_time')
@@ -270,6 +287,9 @@ class DashboardController extends Controller
             $result = DB::table('tbldost_agencies AS agencies')
                 ->leftJoinSub($latest_time, 'latest_status', function ($join) {
                     $join->on('agencies.agn_id', '=', 'latest_status.sts_agn_id');
+                })
+                ->leftJoin('tblissps AS isp', function ($join) {
+                    $join->on('isp.ssp_agn_id', '=', 'agencies.agn_id');
                 })
                 ->leftJoin('tblissp_status AS status', function ($join) {
                     $join->on('status.sts_agn_id', '=', 'agencies.agn_id')
@@ -325,8 +345,8 @@ class DashboardController extends Controller
                     'status.sts_stage',
                     'status.sts_agn_id'
                 )
-                ->where('status.sts_time', '>=', $start.'-01-01 00:00:00')
-                ->where('status.sts_time', '<=', $end. '-12-31 23:59:59')
+                ->where('isp.ssp_date', '>=', $start.'-01-01')
+                ->where('isp.ssp_date', '<=', $end. '-12-31')
                 ->get();
 
             return response()->json($result);

@@ -26,6 +26,17 @@ class AgencyProfileController extends Controller
         return response()->json($agn_list);
     }
 
+    /**
+     * get agency id and name for default value in filter agency in side menu
+     *
+     * @return The JSON response containing the agency details.
+     */         
+    
+    public function getAgencyID(){
+        $output = AgencyProfileModel::select('agn_id', 'agn_code', 'agn_name')->where('agn_id', auth()->user()->usr_agn_id)->get();
+        return response()->json($output);
+    }
+
     public function saveAgencyProfile(Request $request) {
         try {   
             $messages = [

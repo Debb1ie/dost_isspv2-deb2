@@ -146,7 +146,7 @@
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
                         <!-- @input="filterTable" -->
-                        <input v-model="searchQuery" type="text" placeholder="Search..."
+                        <input v-model="searchQuery" type="text" placeholder="Search..." @keyup.enter="filterTable"
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -163,13 +163,12 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
+            <!-- <table class="w-full table-auto border border-collapse mr-6 mb-6">
                 <thead class="border bg-container">
                     <tr class="border mx-5 text-left">
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
                                 <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('usr_lname')">
-                                    <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
@@ -182,7 +181,6 @@
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             <div class="flex items-center">
                                 <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('role_name')">
-                                    <!-- Render both up and down arrows -->
                                     <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                     <span class="hover:text-gray-500">▼</span>
                                 </div>
@@ -192,9 +190,6 @@
                         <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
                             EMAIL
                         </td>
-                        <!-- <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            STATUS
-                        </td> -->
                     </tr>
                 </thead>
                 <tbody>
@@ -205,7 +200,7 @@
                             <td class="border px-4 py-2">
                                 {{ row.usr_lname }}, {{ row.usr_fname }} {{ row.usr_mname }} {{ row.usr_sfx }}
                             </td>
-                            <td class="border px-4 py-2">
+                            <td class="border px-4 py-2 truncate-text">
                                 <template v-if="row.agn_name">
                                     {{ row.agn_name }} ({{ row.agn_code }})<br>
                                 </template>
@@ -219,12 +214,12 @@
                             <td class="border px-4 py-2">
                                 {{ row.email }}
                             </td>
-                            <!-- <td class="border px-4 py-2">
-                                {{ row.usr_active }}
-                            </td> -->
                         </tr>
                 </tbody>
-            </table>
+            </table> -->
+
+            <table-infinite :key = "keyTable" @row-clicked="edit_data" :defaultSort="sortBy"
+            :search-query="searchQuery" :api-route="apiRoute" :columns="columns" :sortableColumns="sortableColumns" :tableRowID="tableRowID"></table-infinite>
         </div>
     </div>
 </template>
@@ -240,6 +235,7 @@ import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
+import TableInfinite from '../TableInfinite.vue';
 export default {
     components: {
         InputLabel,
@@ -249,6 +245,7 @@ export default {
         Modal,
         TextAreaInput,
         'v-select': VueSelect,
+        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -275,10 +272,30 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'usr_id', 
             sortDir: 'asc', 
             searchQuery: "",
-            showAgency: true
+            showAgency: true,
+            keyTable: 0,
+            apiRoute: '/get-users',
+            columns: {
+                'NAME': (row) => {
+                    const lname = row.usr_lname ? row.usr_lname : '';
+                    const fname = row.usr_fname ? row.usr_fname : '';
+                    const mname = row.usr_mname ? row.usr_mname : '';
+                    const sfx = row.usr_sfx ? row.usr_sfx : '';
+                    return `${lname}, ${fname} ${mname} ${sfx}`;
+                },
+                'AGENCY/OFFICE': (row) => {
+                    const agn_name = row.agn_name ? `${row.agn_name} (${row.agn_code})` : '';
+                    const ofc_name = row.ofc_name ? `${row.ofc_name} (${row.ofc_code})` : '';
+                    return [agn_name, ofc_name];
+                },
+                'ACCESS LEVEL': 'role_name',
+                'EMAIL': 'email',
+            },
+            sortableColumns: ['NAME', 'ACCESS LEVEL'],
+            tableRowID: 'ofc_id',
         };
     },
 
@@ -372,7 +389,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable += 1;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -419,16 +436,6 @@ export default {
             //load offices based on selected Agency
             this.loadOffices(value);
         },
-        //Get User Accounts List
-        async getUserList() {
-            await axios
-                .get("/get-users")
-                .then((res) => {
-                    const uniqueData = this.makeDataDistinct(res.data);
-                    this.tableData = uniqueData;
-                })
-                .catch();
-        },
         makeDataDistinct(data) {
             // Convert the data array to a Map to automatically remove duplicates
             const uniqueMap = new Map();
@@ -445,9 +452,9 @@ export default {
             return uniqueData;
         },
         //Edit User Accounts record
-        edit_data(id) {
+        edit_data(rowData) {
             this.editMode = true;
-            const record = this.tableData.find(row => row.usr_id === id);
+            const record = rowData;
             this.frmModal = {
                 usr_id : record.usr_id,
                 usr_fname : record.usr_fname,
@@ -540,7 +547,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table User Accounts
-                        this.getUserList();
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -603,7 +610,7 @@ export default {
                                     title: 'User Account deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.getUserList();
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })
@@ -626,7 +633,6 @@ export default {
         },
     },
     mounted(){
-        this.getUserList();
         this.loadAgencies();
     }
 };

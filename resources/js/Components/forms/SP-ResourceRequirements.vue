@@ -1,5 +1,5 @@
 <template>
-    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
+    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar" v-disable-all="isDisabled">
 
         <!-- @submit.prevent="submit" -->
         <!-- <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8 "
@@ -17,7 +17,7 @@
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
                     <select @change="changeRRCategory"
-                        class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        class="never-disable uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                         v-model="rr_category">
                         <option value="1">
                             Office Productivity
@@ -29,9 +29,10 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
-                        <button type="button" @click="openModal(true)"
+                        <button type="button" @click="openModal(true)" 
+                        :class="{'cursor-not-allowed': isDisabled}"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -223,7 +224,7 @@
                             outsourced, or project-based manpower by position.
                         </p>
 
-                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden" :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
+                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
                         <p v-if="errors.existing_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.existing_ict_org_struct_upload[0] }}</p>
 
 
@@ -242,7 +243,7 @@
                             by position.
                         </p>
 
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
+                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
                         <p v-if="errors.proposed_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ict_org_struct_upload[0] }}</p>
 
                     </div>
@@ -261,7 +262,7 @@
                             supervision and control over it.
                         </p>
 
-                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden" :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
+                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
                     </div>
                 </div>
@@ -270,8 +271,9 @@
             <div class="flex flex-row justify-end mt-12">
                 <!-- Save button -->
                 <button type="button"
+                :class="{'cursor-not-allowed': isDisabled}"
                     class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                    @click="saveICTStructure">
+                    @click="saveICTStructure" >
                     Save
                 </button>
             </div>
@@ -279,12 +281,12 @@
 
         <!-- Add Office Productivity -->
         <Modal :show="isOpen_add_op">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <label>Office Productivity</label>
-                            <button @click="closeModal()">
+                            <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -299,9 +301,9 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
-                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
+                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -310,9 +312,9 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class"
+                            <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
                                 >
                             </v-select>
 
@@ -325,9 +327,9 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be
                                 displayed
                             </p>
-                            <v-select v-model="frmResReq.rr_office" :options="officeOptions"
+                            <v-select v-model="frmResReq.rr_office" :options="officeOptions" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
                                 ></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
@@ -367,7 +369,7 @@
                                             <VueDatePicker text-input year-picker hide-input-icon
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                                 ref="datepicker" :min-date="minDate" :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)">
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days"
@@ -382,7 +384,7 @@
                                     </div>
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
-                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
+                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)" 
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -402,15 +404,17 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowUnit(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && addRowUnit(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRowUnit(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
                                     </div>
                                 </div>
@@ -429,7 +433,7 @@
                             <div class="footer-end">
                                 <div class="mt-8  flex flex-row justify-end">
                                     <div v-show="!editMode">
-                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel
+                                        <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal()">Cancel
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base" 
                                             @click="saveResourceRequirements" v-show="!editMode">
@@ -437,11 +441,11 @@
                                         </PrimaryButton>
                                     </div>
                                     <div class="flex flex-row gap-1" v-show="editMode">
-                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()" >
                                             Delete
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base"
-                                            @click="saveResourceRequirements">
+                                            @click="saveResourceRequirements" >
                                             Update
                                         </PrimaryButton>
                                     </div>
@@ -455,12 +459,12 @@
 
         <!-- Add Continuin Costs -->
         <Modal :show="isOpen_add_cc">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <label>Continuing Costs</label>
-                            <button @click="closeModal()">
+                            <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -475,9 +479,9 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Classification</span>
-                            <v-select :options="classificationOptions" v-model="frmResReq.rr_classification"
+                            <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_classif" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_classif" class="text-red-500 text-sm text-error">{{ errors.rr_classif[0]
@@ -486,9 +490,9 @@
                         <div v-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 1"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Ongoing ICT Project</span>
-                            <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj"
+                            <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ongoing_proj" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_ongoing_proj" class="text-red-500 text-sm text-error">{{
@@ -497,9 +501,9 @@
                         <div v-else-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 2"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Information System / Sub-System</span>
-                            <v-select :options="infoSysOptions" v-model="frmResReq.rr_system"
+                            <v-select :options="infoSysOptions" v-model="frmResReq.rr_system" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_system" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_system')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_system')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_system" class="text-red-500 text-sm text-error">{{ errors.rr_system[0] }}
@@ -508,9 +512,9 @@
                         <div v-else-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 3"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Database</span>
-                            <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database"
+                            <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_database" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_database')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_database')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_database" class="text-red-500 text-sm text-error">{{
@@ -519,9 +523,9 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed.</p>
-                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
+                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -530,9 +534,9 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
+                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{
@@ -544,9 +548,9 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be
                                 displayed.
                             </p>
-                            <v-select v-model="frmResReq.rr_office" :options="officeOptions"
+                            <v-select v-model="frmResReq.rr_office" :options="officeOptions" :selectable="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
                                 ></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
@@ -586,7 +590,7 @@
                                             <VueDatePicker text-input year-picker hide-input-icon
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                                 ref="datepicker" :min-date="minDate" :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)">
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days"
@@ -602,6 +606,7 @@
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
                                             @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
+                                            
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -623,13 +628,15 @@
                                         <!-- Button add and minus -->
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowUnit(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && addRowUnit(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRowUnit(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
                                     </div>
                                 </div>
@@ -647,15 +654,15 @@
                             <div class="footer-end">
                                 <div class="mt-8  flex flex-row justify-end">
                                     <div v-show="!editMode">
-                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel
+                                        <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal()">Cancel
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base" 
-                                            @click="saveResourceRequirements" v-show="!editMode">
+                                            @click="saveResourceRequirements" v-show="!editMode" >
                                             Save
                                         </PrimaryButton>
                                     </div>
                                     <div class="flex flex-row gap-1" v-show="editMode">
-                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()" >
                                             Delete
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base"
@@ -678,6 +685,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import disableMixin from "../mixin/disableFormMixin.js"; 
 import { reactive, ref, inject } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -706,6 +714,7 @@ export default {
         'v-select': VueSelect,
         VueDatePicker,
     },
+    mixins: [disableMixin],
     props: ["data", "errors", "title"],
     data() {
         return {
@@ -763,13 +772,15 @@ export default {
             editMode: false,
 
             //uploaded files
-            ssp_id: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_id !== null ? this.$page.props.get_strat.ssp_id : 0,
+            ssp_id: 0,
             file_existing_ictos: null,
             existing_ict_org_struct_upload: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : '',
             file_proposed_ictos: null,
-            proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
+            // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
+            proposed_ict_org_struct_upload: null,
             file_placement_ictos: null,
-            placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
+            // placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
+            placement_ict_org_struct_upload: null,
 
             //selected calendar year
             startCY: null,
@@ -786,11 +797,14 @@ export default {
     },
     computed: {
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     mounted() {
         //Get selected calendar year
         this.getSelCY();
+        //Get selected calendar year if has selected value initially
+        this.getSelAgency();
 
         //Resource Requirements
         this.fetchOfficeOptions();
@@ -805,29 +819,38 @@ export default {
         if (this.existing_ict_org_struct_upload) {
             this.file_existing_ictos = this.existing_ict_org_struct_upload;
         }
-        if (this.proposed_ict_org_struct_upload) {
-            this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
-        }
-        if (this.placement_ict_org_struct_upload) {
-            this.file_placement_ictos = this.placement_ict_org_struct_upload;
-        }
+        // if (this.proposed_ict_org_struct_upload) {
+        //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
+        // }
+        // if (this.placement_ict_org_struct_upload) {
+        //     this.file_placement_ictos = this.placement_ict_org_struct_upload;
+        // }
 
     },
     methods: {
-        //TODO::creat function to get uploads when initial value or dynamic value CY of uploaded files
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
+        },
         //function to be call if year changes
         checkYears() {
             if (this.startYear && this.endYear) {
-                console.log(this.startYear,this.endYear);
+                // console.log(this.startYear,this.endYear);
+                this.getResourceRequirements(this.rr_category);
+            }
+        },
+        //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
                 this.getResourceRequirements(this.rr_category);
             }
         },
@@ -886,22 +909,30 @@ export default {
                         }
             }
         },
-        addRowUnit: function () {
-            if (this.ict_item_cost > 0) {
-                const percentagePerYear = 0.2;
-                // const cost = parseFloat(this.ict_item_cost);
+        addRowUnit: function (index) {
+            if(this.units[index].rr_prop_unit && parseInt(this.units[index].rr_prop_cost.replace(/[₱,]/g, '')) > 0){
+                if (this.ict_item_cost > 0) {
+                    const percentagePerYear = 0.2;
+                    let cost = parseFloat(this.ict_item_cost);
+                    // Calculate the new cost with 20% increment
+                    const newCost = cost + (cost * percentagePerYear);
+                    // Store the result as a number, formatted to two decimal places
+                    this.ict_item_cost = parseFloat(newCost);
+                    this.totalCost += parseFloat(this.ict_item_cost);
+                }
                 
-                let cost = this.units[this.units.length - 1].rr_prop_cost;
-                let clean_cost = cost.replace(/[₱,]/g, '');
-                cost = parseFloat(clean_cost);
-                // Calculate the new cost with 20% increment
-                const newCost = cost + (cost * percentagePerYear);
-                // Store the result as a number, formatted to two decimal places
-                this.ict_item_cost = parseFloat(newCost);
-                this.totalCost += parseFloat(this.ict_item_cost);
+                this.currentYear++;
+                this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+            }else{
+                this.errors[`units.${index}.rr_prop_unit`] = ['This field is required.'];
+                if(this.frmResReq.rr_ict_item){
+                    this.errors[`rr_ict_item`] = [''];
+                }else{
+                    this.errors[`rr_ict_item`] = ['This field is required.'];
+                }
             }
-            this.currentYear++;
-            this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+
+
         },
         removeRowUnit: function (index) {
             if (this.units.length > 1) {
@@ -923,9 +954,9 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                            // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
-                            this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+                            // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
                             const unitsLength = this.units.length;
                             this.year = this.units[unitsLength - 1].rr_prop_year;
@@ -1065,6 +1096,7 @@ export default {
                 .get("/get-item-cost/" + id)
                 .then((res) => {
                     const formattedCost = this.formatCurrency(parseFloat(res.data));
+                    this.totalCost = 0;
                     if (this.units.length > 0) {
 
                         let percentagePerYear = 0.2;
@@ -1090,9 +1122,15 @@ export default {
                             //     cost = cost + (cost * percentagePerYear);
 
                             if (match) {
-                                this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                let newCost;
+                                if(this.units[index].rr_prop_unit > 1){
+                                    newCost = this.units[index].rr_prop_unit * match.value;
+                                }else{
+                                    newCost = match.value;
+                                }
+                                this.units[index].rr_prop_cost = this.formatCurrency(newCost);
                                 this.units[index].rr_prop_unit_cost = match.value;
-                                this.totalCost = this.totalCost + match.value;
+                                this.totalCost = this.totalCost + newCost;
                                 this.ict_item_cost = match.value;
                             } else {
                                 console.log(`No match found for item: ${item1.rr_prop_year}`);
@@ -1136,7 +1174,7 @@ export default {
         async fetchOngoingICTProjOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get("/get-ict-projects/" + this.startCY + "/" + this.endCY);
+                const response = await axios.get("/get-ict-projects/" + this.startCY + "/" + this.endCY + "/0");
                 this.ongoingProjOptions = response.data.map(item => ({
                     value: item.prj_id,
                     label: item.prj_name,
@@ -1222,10 +1260,10 @@ export default {
                 }
 
                 const response = await axios.post('/store-resource-req', formData);
-                console.log(response);
+                // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
-                console.log(response.data.errors);
+                // console.log(response.data.errors);
                     this.errors = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
@@ -1266,25 +1304,25 @@ export default {
                start = this.startCY;
                end = this.endCY;
             }
+
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            
             
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery)
+                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
                 .then((res) => {
-                    console.log(res);
-                    this.resources = res.data;
+                    // console.log(res);
+                    this.resources = res.data['resources'];
                     this.coTotal = 0;
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
+                    
 
-                    if (res.data.length == 0) {
-                        // this.res_years = 0;
-                        // this.res_co_total = 0;
-                        // this.res_mooe_total = 0;
-                        // this.res_grand_total = 0;
-                    } else {
-                        if (this.rr_category == 1) {
-                            Object.entries(res.data).forEach(([category, subCategories]) => {
+                    
+                    if (this.rr_category == 1) {
+                            Object.entries(res.data['resources']).forEach(([category, subCategories]) => {
                                 Object.entries(subCategories).forEach(([subCategory, items]) => {
                                     Object.entries(items).forEach(([item, office]) => {
                                         office.forEach((row, index) => {
@@ -1293,46 +1331,60 @@ export default {
                                     });
                                 });
                             });
-                        } else {
-                            Object.entries(res.data).forEach(([main, categories]) => {
-                                Object.entries(categories).forEach(([category, subCategories]) => {
-                                    Object.entries(subCategories).forEach(([subCategory, items]) => {
-                                        Object.entries(items).forEach(([item, office]) => {
-                                            office.forEach((row, index) => {
-                                                this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
-                                            });
+                    } else {
+                        Object.entries(res.data['resources']).forEach(([main, categories]) => {
+                            Object.entries(categories).forEach(([category, subCategories]) => {
+                                Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                    Object.entries(items).forEach(([item, office]) => {
+                                        office.forEach((row, index) => {
+                                            this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
                                         });
                                     });
                                 });
                             });
-                        }
+                        });
+                    }
 
-                        axios
-                            .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
-                            .then((res) => {
+                    let diagrams = res.data['diagrams'];
+                    if(diagrams.length > 0){
+                        diagrams.forEach((row) => {
+                            this.ssp_id  = row.sspID;
+                            this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
+                            this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                            this.file_proposed_ictos = row.ssp_ict_orgchart;
+                            this.file_placement_ictos = row.ssp_ict_orgplcmnt;
+                        });
+                    }else{
+                        this.ssp_id = 0;
+                        this.proposed_ict_org_struct_upload = null;
+                        this.placement_ict_org_struct_upload = null;
+                        this.file_proposed_ictos = null;
+                        this.file_placement_ictos = null;
+                    }
 
-                                this.res_co_total = res.data['co'];
-                                this.res_co_total.forEach((row) => {
-                                    this.coTotal += parseFloat(row.total);
-                                });
+                    axios
+                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
+                        .then((res) => {
 
-                                this.res_mooe_total = res.data['mooe'];
-                                this.res_mooe_total.forEach((row) => {
-                                    this.mooeTotal += parseFloat(row.total);
-                                });
-
-                                this.res_grand_total = res.data['gtotal'];
-                                this.res_grand_total.forEach((row) => {
-                                    this.grandTotal += parseFloat(row.total);
-                                });
-
-                            })
-                            .catch((error) => {
-                                console.error('Error fetching IS data:', error);
+                            this.res_co_total = res.data['co'];
+                            this.res_co_total.forEach((row) => {
+                                this.coTotal += parseFloat(row.total);
                             });
 
+                            this.res_mooe_total = res.data['mooe'];
+                            this.res_mooe_total.forEach((row) => {
+                                this.mooeTotal += parseFloat(row.total);
+                            });
 
-                    }
+                            this.res_grand_total = res.data['gtotal'];
+                            this.res_grand_total.forEach((row) => {
+                                this.grandTotal += parseFloat(row.total);
+                            });
+
+                        })
+                        .catch((error) => {
+                            console.error('Error fetching IS data:', error);
+                        });
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
@@ -1347,6 +1399,7 @@ export default {
                     //display data
                     res.data["item"].forEach((row) => {
 
+                        this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.res_id;
                         this.ict_item_name = row.res_name;
                         const option = this.ictOptions.find(option => option.value === row.res_itm_id);
@@ -1405,13 +1458,15 @@ export default {
 
                     //display list of proposed units per year
                     this.units.splice(0)
-                    res.data["units"].forEach((row) => {
-                        this.ict_item_cost = row.dst_cost;
-                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost) });
+                    res.data["units"].forEach((row) => {;
+                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(row.dst_cost) });
                         this.totalCost += parseFloat(row.dst_cost);
-                        this.ict_item_cost = row.dst_cost;
+                        this.ict_item_cost = this.ict_item_cost + (this.ict_item_cost * .2);
+                        this.currentYear = row.dst_year;
+                       
                     });
-
+                    this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
+                   
                     if (this.rr_category == 1) {
                         this.isOpen_add_op = true;
                     } else {
@@ -1538,15 +1593,23 @@ export default {
                 formData.append('proposed_ict_org_struct_upload', this.file_proposed_ictos === undefined || this.file_proposed_ictos === null || this.file_proposed_ictos === '' ? '' : this.file_proposed_ictos);
                 formData.append('placement_ict_org_struct_upload', this.file_placement_ictos === undefined || this.file_placement_ictos === null || this.file_placement_ictos === '' ? '' : this.file_placement_ictos);
 
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    formData.append('start_year', this.startYear);
+                }else{ // initial year value if any
+                    formData.append('start_year', this.startCY);
+                }
+
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data',
-                        'X-CSRF-TOKEN': this.getCSRFToken()
+                        headers: {
+                            'Content-Type': 'multipart/form-data',
+                            'X-CSRF-TOKEN': this.getCSRFToken()
+                        }
                     }
-                }
                 );
 
+
+                // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
@@ -1582,7 +1645,8 @@ export default {
     },
     watch: {
         startYear: 'checkYears',
-        endYear: 'checkYears'
+        endYear: 'checkYears',
+        agencyID: 'checkAgency',
     }
 };
 

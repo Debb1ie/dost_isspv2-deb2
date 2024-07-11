@@ -17,7 +17,7 @@ use Carbon\Carbon;
 class OrgStructureController extends Controller
 {
     //Get ORganizational Structure data of agency based on selected year/s
-    public function getOrgStructure($start, $end){
+    public function getOrgStructure($start, $end, $agencyID){
         try {
             if($start > 0 && $end > 0){
                 // $query = DB::table('tblissps AS isp')
@@ -34,12 +34,13 @@ class OrgStructureController extends Controller
                         ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                         ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
                         ->where('isp.ssp_date', '>=', $start . '-01-01')
-                        ->where('isp.ssp_date', '<=', $end . '-12-31')
-                        ->orderBy('isp.ssp_date', 'DESC')
-                        ->first();
-
-                return response()->json($latestRecord);
+                        ->where('isp.ssp_date', '<=', $end . '-12-31');
             }
+            if($agencyID > 0){
+                $latestRecord = $latestRecord->where('isp.ssp_agn_id', $agencyID);
+            }
+            $latestRecord = $latestRecord->orderBy('isp.ssp_date', 'DESC')->first();
+            return response()->json($latestRecord);
         } catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();
