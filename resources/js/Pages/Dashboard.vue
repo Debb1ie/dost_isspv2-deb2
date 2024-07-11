@@ -7,7 +7,14 @@
                         <p class="page-title">Dashboard</p>
                     </b>
                 </label>
-                <div class="text-right w-full mt-6">
+                <div class="mt-6 relative inline-flex items-center justify-center">
+                    <div v-if="this.$page.props.check_status.sts_remarks !== null && this.$page.props.auth.user.usr_level !== 1" 
+                            class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
+                            @click="setDropdown(!isDropDown)" 
+                            :class="dropdownClassHover()"
+                        >
+                            <span class="text-xs">{{ this.notifications.length }}</span>
+                        </div>
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
                     <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
                         <span>For Approval</span>
@@ -15,9 +22,11 @@
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         For Review/Approval
                     </h1>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
-                        Submitted
-                    </h1>
+                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)">
+                        <h1 class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                            <span>Submitted</span>
+                        </h1>
+                    </div>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
                     <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 2 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
                         <span>Submit</span>
@@ -25,6 +34,16 @@
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>Submitted</span>
                     </h1>
+                    <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg z-index-10 notif-drp-dwn" style="width: 300px; margin: auto; z-index: 1;">
+                        <div class="overflow-auto max-h-64" style="max-height: 16rem;"> <!-- Adjust max-height as needed -->
+                            <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="overflow-x: hidden;">
+                                <li class="block px-4 py-2 text-sm text-gray-700 border-b border-gray-300" role="menuitem" tabindex="-1">
+                                    <span :title = "notif.sts_remarks" style="display: inline-block; max-width: 150px;  overflow: hidden; text-overflow: ellipsis;">{{ notif.sts_remarks }}</span> <br>
+                                    <span class="text-blue-500">{{ notif.formatted_date }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="mx-10 mt-2 grid grid-cols-4 gap-5">
@@ -76,7 +95,7 @@
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
                             <button v-if="checkSts() === true" class="sel-rmrk mr-6" @click="reviseAll">
-                                <b>Revise All</b>
+                                <b>Notify</b>
                             </button>
                         </div>
                         <!-- table -->
@@ -147,6 +166,11 @@
                                 Remarks
                             </template>
                         </RemarksModal>
+                        <RemarksModal :show="isNotify" @close="closeModalNotify" @confirm = "submitNotif">
+                            <template #title>
+                                Remarks
+                            </template>
+                        </RemarksModal>
                     </div>
                 </div>
             </div>
@@ -163,13 +187,15 @@ import axios from 'axios';
 import Swal from "sweetalert2";
 import { mapGetters } from 'vuex';
 import RemarksModal from "../Components/RemarksModal.vue";
+import Dropdown from "../Components/Dropdown.vue";
 
 export default {
     components: {
         SystemLayout,
         Chart,
         Swal,
-        RemarksModal
+        RemarksModal,
+        Dropdown
     },
     props: ["data", "errors"],
     data() {
@@ -236,8 +262,11 @@ export default {
             startCY: null,
             endCY: null,
             isRemarks: false,
+            isNotify: false,
+            isDropDown: false,
             selectedStatus: null,
             remarks: '',
+            notifications: [],
             id: 0,
             status: 0,
             checked: {},
@@ -282,6 +311,7 @@ export default {
             this.fetchInfoSystemsData(this.start, this.end, this.agency);
             this.fetchICTProjectsData(this.start, this.end, this.agency);
             this.fetchAgencyProfiles(this.start, this.end, this.agency);
+            this.fetchStatus(localStorage.getItem("agencyID"));
         },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -354,6 +384,16 @@ export default {
                     console.error('Error fetching ICT Projects chart data:', error);
                 });
         },
+        fetchStatus(id) {
+            axios.get("/get-status/" + id)
+                .then(response => {
+                    this.notifications = response.data;
+                    console.log(id);
+                })
+                .catch(error => {
+                    console.error('Error fetching agency profiles:', error);
+                });
+        },
         async updateRecord(status){
             try {
                 await axios.post('/update-status/' + status, {
@@ -415,6 +455,33 @@ export default {
             this.isRemarks = false;
             this.checked = {};
         },
+        async submitNotif(updatedRemarks) {
+            this.remarks = updatedRemarks;
+            console.log(updatedRemarks);
+            
+            const promises = this.agencies.map(agn => {
+                if(agn.sts_stage < 9 && agn.sts_stage > 0) {
+                    return this.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, this.remarks);
+                }
+            })
+            try {
+                await Promise.all(promises);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Successfully updated status.',
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    this.fetchAgencyProfiles(this.start, this.end);
+                });
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                });
+            }
+            this.isNotify = false;
+        },
         async submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
             console.log(updatedRemarks);
@@ -443,6 +510,12 @@ export default {
         openModal() {
             this.isRemarks = true;
         },
+        openModalNotify() {
+            this.isNotify = true;
+        },
+        closeModalNotify() {
+            this.isNotify = false;
+        },
         toggleSwitch(agn_id) {
             this.checked[agn_id] = true;
 
@@ -450,12 +523,8 @@ export default {
                 this.openModal();
             }
         },
-        async reviseAll() {
-            const submittedAgencies = this.agencies.filter(agency => agency.sts_stage === '5');
-            this.openModal();
-            submittedAgencies.forEach(agency => {
-                this.checked[agency.agn_id] = true;
-            })
+        reviseAll() {
+            this.openModalNotify();
         },
         checkSts(){
             let submitted = false;
@@ -499,8 +568,26 @@ export default {
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
             }
+        },
+        setDropdown: function (value) {
+            this.isDropDown = value;
+        },
+        dropdownClassHover() {
+            if (this.isDropDown === true) {
+                return "px-3 py-1 bg-white rounded text-red-500 cursor-pointer duration-200";
+            }
+            return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
+        },
+        getNotifications(id) {
+            this.id = id;
+            Object.keys(this.agencies).map(check => {
+                if(check === this.id) {
+                    this.remarks += check.remarks
+                }
+            })
         }
     },
+
     watch: {
         startYear: 'checkYears',
         endYear: 'checkYears',
