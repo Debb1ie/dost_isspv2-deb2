@@ -40,6 +40,7 @@ class ReportController extends Controller
         $user_level = Auth::user()->usr_level;
         // Selects which pdf to preview
         switch($selectedSection) {
+            // Part 1-A
             case 1:
                 $agn_profile = VisionMissionStatement::where('agn_id', $agency_id)->first();
                 $header = [
@@ -74,9 +75,10 @@ class ReportController extends Controller
                     ->get();
                 $agency_profile = $agency_profile[0];
                 $pdf = Pdf::loadView('pdf.part1-a', compact('header','agency_profile', 'mfo'))->setPaper('a4', 'landscape');
-                return $pdf->stream('test');
+                return $pdf->stream();
                 break;
-
+            
+            // Part 1-B
             case 2:
                 $isDeptWide = ($user_level == 1); //if user level 1 all // if user level 3 page 2 ang igenerate
                 $view = 'part1-b-1';
@@ -137,7 +139,8 @@ class ReportController extends Controller
                 $pdf = Pdf::loadView('pdf.' . $view, compact('header', 'data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
-
+                
+            // Part 1-C
             case 3:
                 $header = [
                     'title' => 'Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)',
@@ -151,9 +154,10 @@ class ReportController extends Controller
                 return $pdf->stream();
                 break;
 
+            // Part 1-D
             case 4:
                 $header = [
-                    'title' => 'Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)',
+                    'title' => 'Part I. D. Present ICT Situation (Strategic Challenges)',
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
                 $data = DB::table('tblissps AS isp')
@@ -164,6 +168,141 @@ class ReportController extends Controller
                     ->where('isp.ssp_agn_id', '=', $agency_id)
                     ->first();
                 $pdf = Pdf::loadView('pdf.part1-d', compact('header','data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            // Part 1-E
+            case 5:
+                $header = [
+                    'title' => 'Part I. E. Strategic Concerns for ICT Use',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+                $ssp_id = DB::table('tblissps')
+                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->where('ssp_agn_id', '=', $agency_id)
+                    ->pluck('ssp_id');
+                $mfo = DB::table('tblagency_mfos AS mfo')
+                    ->leftJoin('tblagency_mfo_operations AS operations', 'mfo.mfo_id', '=', 'operations.ops_mfo_id')
+                    ->select(
+                        'mfo.mfo_desc AS mfo',
+                        'operations.ops_desc AS operation',
+                        'operations.ops_id AS ops_id'
+                    )
+                    ->whereIn('mfo.mfo_ssp_id', $ssp_id)
+                    ->get();
+                $ops_id = $mfo->pluck('ops_id');
+                $conAndIct = DB::table('tblagency_mfo_concerns AS con')
+                        ->leftJoin('tblagency_mfo_ict_uses AS ict', 'con.con_id', '=', 'ict.use_con_id')
+                        ->select(
+                            'con.con_ops_id AS ops_id',
+                            'con.con_desc AS concerns',
+                            'ict.use_desc AS ict_use'
+                        )
+                        ->whereIn('con.con_ops_id', $ops_id)
+                        ->get();
+                $data = [];
+                foreach ($mfo as $item) {
+                    $data[] = [
+                        'mfo' => $item->mfo,
+                        'operation' => $item->operation,
+                        'concerns' => $conAndIct->where('ops_id', '=', $item->ops_id)->pluck('concerns'),
+                        'ict_use' => $conAndIct->where('ops_id', '=', $item->ops_id)->pluck('ict_use'),
+                    ];
+                }
+                $pdf = Pdf::loadView('pdf.part1-e', compact('header','data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            // Part 2-A
+            case 6:
+                $header = [
+                    'title' => 'Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+                $data = DB::table('tblissps AS isp')
+                    ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+                    ->select(
+                        'diagrams.ssp_isdiagram AS isdiagram'
+                    )
+                    ->where('isp.ssp_agn_id', '=', $agency_id)
+                    ->first();
+                $pdf = Pdf::loadView('pdf.part2-a', compact('header','data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+            
+            // Part 2-B
+            case 7:
+                $header = [
+                    'title' => 'Part II. B. Detailed Description of Proposed Information Systems',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+                $data = DB::table('tblinfo_systems')
+                    ->where('sys_agn_id', '=', $agency_id)
+                    ->whereNot('sys_yr_start', '>', $cyEnd)
+                    ->whereNot('sys_yr_end', '<', $cyStart)
+                    ->orderBy('sys_rank', 'asc')
+                    ->get();
+                if ($data->count() == 0) {
+                    return response()->json(['error' => 'No data acquired.'], 404);
+                }
+                $pdf = Pdf::loadView('pdf.part2-b', compact('header','data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            // Part 2-C
+            case 8:
+                $header = [
+                    'title' => 'Part II. C. Databases Required',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+                $system = DB::table('tblinfo_systems')
+                    ->where('sys_agn_id', '=', $agency_id)
+                    ->whereNot('sys_yr_start', '>', $cyEnd)
+                    ->whereNot('sys_yr_end', '<', $cyStart)
+                    ->orderBy('sys_rank', 'asc')
+                    ->get();
+                $database = DB::table('tblinfo_system_databases')
+                    ->where('db_agn_id', '=', $agency_id)
+                    ->whereNot('db_yr_start', '<', $cyStart)
+                    ->whereNot('db_yr_end', '>', $cyEnd)
+                    ->get();
+                $data = [];
+                foreach ($database as $item) {
+                    $is = $system->where('sys_dbid', '=', $item->db_id)->pluck('sys_name')->toArray();
+                    array_unshift($is, $item->db_infosys);
+                    $data[] = [
+                        'name' => $item->db_name,
+                        'description' => $item->db_desc,
+                        'status' => $item->db_status,
+                        'is_served' => $is,
+                        'storage' => $item->db_storage,
+                        'int_user' => $item->db_int_user,
+                        'ext_user' => $item->db_ext_user,
+                        'owner' => $item->db_owner
+                    ];
+                }
+                // if ($data->count() == 0) {
+                //     return response()->json(['error' => 'An error occurred.'], 404);
+                // }
+                $pdf = Pdf::loadView('pdf.part2-c', compact('header','data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            // Part 2-D
+            case 9:
+                $header = [
+                    'title' => 'Part II. D. Network Layout',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+                $data = DB::table('tblissps AS isp')
+                    ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+                    ->select(
+                        'diagrams.ssp_ntwrklayout AS ntwrklayout'
+                    )
+                    ->where('isp.ssp_agn_id', '=', $agency_id)
+                    ->first();
+                $pdf = Pdf::loadView('pdf.part2-d', compact('header','data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
 
@@ -193,7 +332,7 @@ class ReportController extends Controller
                     'part5-d-2',
                     'part5-d-3',
                 ];
-                if ($selectedSection > 8) {
+                if ($selectedSection > 18) {
                     return abort(404, 'Template not found');
                 }
                 $pdf = Pdf::loadView('pdf.' . $dict[$selectedSection], compact('data'))->setPaper('a4', 'landscape');

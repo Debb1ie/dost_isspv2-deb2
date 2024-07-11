@@ -226,14 +226,16 @@
                         <li>Major Final Outputs</li>
                         <div>
                             <table class="table-3c indent-50">
-                                @php $counter = 1;@endphp
-                                @foreach ($mfo as $item)
-                                    <tr>
-                                        <td>MFO {{ $counter++ }}</td>
-                                        <td>:</td>
-                                        <td>{{ $item->mfo }}</td>
-                                    </tr>
-                                @endforeach
+                                @php $counter = 1; @endphp
+                                @if ($mfo[0]->mfo !=  '')
+                                    @foreach ($mfo as $item)
+                                        <tr>
+                                            <td>MFO {{ $counter++ }}</td>
+                                            <td>:</td>
+                                            <td>{{ $item->mfo }}</td>
+                                        </tr>
+                                    @endforeach
+                                @endif
                             </table>
                         </div>
                     </ol>

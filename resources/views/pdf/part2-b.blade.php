@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         /* *{
             border: 1px solid red;
@@ -153,68 +153,93 @@
 
 </head>
 <body>
-    {{-- Page Number --}}
-    <div class="pagenum"></div>
-    {{-- Header --}}
-    <div class="header">
-        <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+    @foreach ($data as $item)
+        @if (!($loop->first))
+            <div class="page-break"></div>
+        @endif
+        {{-- Page Number --}}
+        <div class="pagenum"></div>
+        {{-- Header --}}
+        <div class="header">
+            <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
         </div>
-    </div>
-    <hr>
+        <hr>
 
-    {{-- Body --}}
-    <div class="container">
-        {{-- Subtitle --}}
-        <div class="subtitle-container">
-            <h4>PART II. INFORMATION SYSTEMS STRATEGY</h4>
+        {{-- Body --}}
+        <div class="container">
+            {{-- Subtitle --}}
+            <div class="subtitle-container">
+                <h4>PART II. INFORMATION SYSTEMS STRATEGY</h4>
+            </div>
+            {{-- Content --}}
+            <div class="message-body">
+                <ol>
+                    <li>
+                        <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
+                    </li>
+                </ol>
+                <table class="table-plain">
+                    <tr>
+                        <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
+                        <td> {{ $item->sys_name }} </td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" style="height: 95px">DESCRIPTION</th>
+                        <td> {{ $item->sys_desc }} </td>
+                    </tr>
+                    <tr>
+                        <th colspan="2">STATUS</th>
+                        <td>
+                            @php
+                                $STATUS = [
+                                    0 => '',
+                                    1 => 'For Development',
+                                    2 => 'For Enhancement'
+                                ]
+                            @endphp
+                            {{ $STATUS[$item->sys_status] }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" >DEVELOPMENT STRATEGY</th>
+                        <td>
+                            @php
+                            $STRATEGY = [
+                                0 => '',
+                                1 => 'Adopt',
+                                2 => 'In-House',
+                                3 => 'Outsource',
+                                4 => 'In-House and Outsource'
+                            ]
+                            @endphp
+                            {{ $STRATEGY[$item->sys_strategy] }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" >COMPUTING SCHEME</th>
+                        <td> {{ $item->sys_scheme }} </td>
+                    </tr>
+                    <tr>
+                        <th rowspan="2">USERS</th>
+                        <th>INTERNAL</th>
+                        <td> {{ $item->sys_int_user }} </td>
+                    </tr>
+                    <tr>
+                        <th>EXTERNAL</th>
+                        <td> {{ $item->sys_ext_user }} </td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" style="height: 32px">SYSTEM OWNER</th>
+                        <td> {{ $item->sys_owner }} </td>
+                    </tr>
+                </table>
+                <div style="margin-bottom: 50px"></div>
+            </div>
         </div>
-        {{-- Content --}}
-        <div class="message-body">
-            <ol>
-                <li>
-                    <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
-                </li>
-            </ol>
-            <table class="table-plain">
-                <tr>
-                    <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2" style="height: 95px">DESCRIPTION</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2">STATUS</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2" >DEVELOPMENT STRATEGY</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2" >COMPUTING SCHEME</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th rowspan="2">USERS</th>
-                    <th >INTERNAL</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th >EXTERNAL</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2" style="height: 32px">SYSTEM OWNER</th>
-                    <td></td>
-                </tr>
-            </table>
-            <div style="margin-bottom: 50px"></div>
-        </div>
-    </div>
+    @endforeach
 </body>
 </html>

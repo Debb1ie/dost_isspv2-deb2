@@ -154,6 +154,9 @@ export default {
         } else if (!(pdfNumber > 0)) {
           message = 'Select a section first';
         }
+        if(error.response.status == 404) {
+          message = 'There is no data to output.';
+        }
         Swal.fire({
                 title: message,
                 icon: 'error',
