@@ -33,7 +33,7 @@
 //    <table class="w-full"><tr forloop></tr></table>
 //</div>
 // edit_data(call for clicking the row) --- const record = this.yourTableName.data.value[index];
-// if you have any additional functionality to reset the table, do that too
+// if you have any additional functionality to reset the table, do that too -- just call yourTableName.resetTable()
 
 
 // if you are using vuex to manipulate the data, and you are watching changes;
