@@ -26192,9 +26192,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var endYear = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
       return store.getters['year/endYear'];
     });
-    var agencyID = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
-      return store.getters['agency/agencyID'];
-    });
+    var agencyID = store.getters['agency/agencyID'];
     var start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
     var end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
     if (startYear > 0 && endYear > 0) {
@@ -26205,8 +26203,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       start.value = new Date().getFullYear();
       end.value = new Date().getFullYear();
     }
-    var agency = store.getters.agencyID;
-    var ictTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_12__.useTableData)("/get-ict-projects-with-pagination/".concat(start.value, "/").concat(end.value, "/").concat(agencyID.value), null);
+    var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+    var initialAgencyID = globalStateAgency.globalAgencyID;
+    agencyID = agencyID > 0 ? agencyID : initialAgencyID;
+    var ictTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_12__.useTableData)("/get-ict-projects-with-pagination/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), null);
     var defaultICTCateg = 1;
     ictTable.customParameters({
       category: defaultICTCateg
