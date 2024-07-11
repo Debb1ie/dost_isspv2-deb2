@@ -26206,7 +26206,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
     var initialAgencyID = globalStateAgency.globalAgencyID;
     agencyID = agencyID > 0 ? agencyID : initialAgencyID;
-    var ictTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_12__.useTableData)("/get-ict-projects-with-pagination/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), null);
+    var ictTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_12__.useTableData)("/get-ict-projects-with-pagination/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), 'prj_category');
     var defaultICTCateg = 1;
     ictTable.customParameters({
       category: defaultICTCateg

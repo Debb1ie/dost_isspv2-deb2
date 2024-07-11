@@ -1568,6 +1568,12 @@ select {
 .max-h-\[50px\] {
   max-height: 50px;
 }
+.max-h-\[75px\] {
+  max-height: 75px;
+}
+.max-h-\[70px\] {
+  max-height: 70px;
+}
 .min-h-screen {
   min-height: 100vh;
 }

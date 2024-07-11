@@ -1025,7 +1025,7 @@ export default {
 
         agencyID = (agencyID > 0) ? agencyID : initialAgencyID;
 
-        const ictTable = useTableData(`/get-ict-projects-with-pagination/${start.value}/${end.value}/${agencyID}`, null);
+        const ictTable = useTableData(`/get-ict-projects-with-pagination/${start.value}/${end.value}/${agencyID}`, 'prj_category');
 
         const defaultICTCateg = 1;
         ictTable.customParameters({
