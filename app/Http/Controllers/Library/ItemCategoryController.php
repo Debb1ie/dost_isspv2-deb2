@@ -16,20 +16,25 @@ class ItemCategoryController extends Controller
     
     public function getCategoryList(Request $request)
     {
-        $page = $request->input('page', 1); 
-        $perPage = $request->input('per_page', 50); 
-        $orderByColumn = $request->input('column', 'cat_name'); 
-        $orderDirection = $request->input('direction', 'ASC'); 
-        $searchString = $request->input('search', ''); 
+        try{
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 50); 
+            $orderByColumn = $request->input('column', 'cat_name'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
 
-        $query = LibraryICTCategory::query();
-        if (!empty($searchString)) {
-            $query->where('cat_name', 'LIKE', "%{$searchString}%");
+            $query = LibraryICTCategory::query();
+            if (!empty($searchString)) {
+                $query->where('cat_name', 'LIKE', "%{$searchString}%");
+            }
+            $query->orderBy($orderByColumn, $orderDirection);
+
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
         }
-        $query->orderBy($orderByColumn, $orderDirection);
-
-        // Use paginate method for infinite scrolling
-        return $query->paginate($perPage, ['*'], 'page', $page);
+        catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
     }
 
 

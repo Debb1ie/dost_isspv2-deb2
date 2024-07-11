@@ -25,29 +25,33 @@ class AgencyController extends Controller
 
     public function getAgenciesWithPagination(Request $request)
     {
-        $page = $request->input('page', 1); 
-        $perPage = $request->input('per_page', 50); 
-        $orderByColumn = $request->input('column', 'agn_code'); 
-        $orderDirection = $request->input('direction', 'ASC'); 
-        $searchString = $request->input('search', ''); 
-    
-        $query = AgencyProfileModel::query();
-        if (!empty($searchString)) {
-            $query->where(function($q) use ($searchString) {
-                $q->where('agn_code', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_name', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_head_fname', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_head_lname', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_head_mi', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_head_sfx', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_website', 'LIKE', "%{$searchString}%");
-            });
+        try {
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 50); 
+            $orderByColumn = $request->input('column', 'agn_code'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+        
+            $query = AgencyProfileModel::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('agn_code', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_name', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_fname', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_lname', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_mi', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_sfx', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_website', 'LIKE', "%{$searchString}%");
+                });
+            }
+            $query->where('agn_code', '!=', 'DOST-CO');
+            $query->orderBy($orderByColumn, $orderDirection);
+        
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
-        $query->where('agn_code', '!=', 'DOST-CO');
-        $query->orderBy($orderByColumn, $orderDirection);
-    
-        // Use paginate method for infinite scrolling
-        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
 

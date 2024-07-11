@@ -22,23 +22,28 @@ class FundingSourceController extends Controller
 
     public function getFundingListWithPagination(Request $request)
     {
-        $page = $request->input('page', 1); 
-        $perPage = $request->input('per_page', 50); 
-        $orderByColumn = $request->input('column', 'fnd_code'); 
-        $orderDirection = $request->input('direction', 'ASC'); 
-        $searchString = $request->input('search', ''); 
-
-        $query = LibraryFundingSource::query();
-        if (!empty($searchString)) {
-            $query->where(function($q) use ($searchString) {
-                $q->where('fnd_code', 'LIKE', "%{$searchString}%")
-                ->orWhere('fnd_name', 'LIKE', "%{$searchString}%");
-            });
+        try{
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 50); 
+            $orderByColumn = $request->input('column', 'fnd_code'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+    
+            $query = LibraryFundingSource::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('fnd_code', 'LIKE', "%{$searchString}%")
+                    ->orWhere('fnd_name', 'LIKE', "%{$searchString}%");
+                });
+            }
+            $query->orderBy($orderByColumn, $orderDirection);
+    
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
         }
-        $query->orderBy($orderByColumn, $orderDirection);
-
-        // Use paginate method for infinite scrolling
-        return $query->paginate($perPage, ['*'], 'page', $page);
+        catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }  
     }
 
 
