@@ -17,32 +17,43 @@ use Illuminate\Support\Str;
 class AgencyController extends Controller
 {
     //Get List of Agencies / Institutions
-    public function getAgency(Request $request)
+    public function getAgency()
     {
-        $searchString = $request->input('searchString', '');
-        $orderByColumn = $request->input('orderByColumn', 'agn_code');
-        $orderDirection = $request->input('orderDirection', 'ASC');
-        $perPage = 50; // Items per page for pagination
-        $page = $request->input('page', 1); // Current page for infinite scrolling
-    
-        $query = AgencyProfileModel::query();
-        if (!empty($searchString)) {
-            $query->where(function($q) use ($searchString) {
-                $q->where('agn_code', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_name', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_head_fname', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_head_lname', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_head_mi', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_head_sfx', 'LIKE', "%{$searchString}%")
-                  ->orWhere('agn_website', 'LIKE', "%{$searchString}%");
-            });
-        }
-        $query->where('agn_code', '!=', 'DOST-CO');
-        $query->orderBy($orderByColumn, $orderDirection);
-    
-        // Use paginate method for infinite scrolling
-        return $query->paginate($perPage, ['*'], 'page', $page);
+        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->where('agn_code', '!=', 'DOST-CO')->get();
+        return $query;
     }
+
+    public function getAgenciesWithPagination(Request $request)
+    {
+        try {
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 50); 
+            $orderByColumn = $request->input('column', 'agn_code'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+        
+            $query = AgencyProfileModel::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('agn_code', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_name', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_fname', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_lname', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_mi', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_sfx', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_website', 'LIKE', "%{$searchString}%");
+                });
+            }
+            $query->where('agn_code', '!=', 'DOST-CO');
+            $query->orderBy($orderByColumn, $orderDirection);
+        
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
+
 
     //Save Agency / Institution record
     public function saveAgency(Request $request, UserLogsController $log) {

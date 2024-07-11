@@ -649,4 +649,43 @@ class IctProjectController extends Controller
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
         }
     }
+
+    //Get List to display table of ICT Projects
+    public function getICTProjectsWithPagination(Request $request, $start, $end, $agencyID)
+    {
+        try {
+            $page = $request->input('page', 1);
+            $perPage = $request->input('per_page', 50);
+            $orderByColumn = $request->input('column', 'prj_category'); // Adjusted to 'prj_category' as default
+            $orderDirection = $request->input('direction', 'ASC');
+            $searchString = $request->input('search', '');
+
+            $category = $request->input('category', 1);
+
+            $query = ICTProjectsModel::query();
+            $query->where('prj_category', $category);
+
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('prj_name', 'LIKE', "%{$searchString}%")
+                    ->orWhere('prj_yr_start', 'LIKE', "%{$searchString}%")
+                    ->orWhere('prj_yr_end', 'LIKE', "%{$searchString}%");
+                });
+            }
+
+            if($start > 0 && $end > 0){
+                $query->where('prj_yr_start', '<=', $end)
+                    ->where('prj_yr_end', '>=', $start);
+            }
+            
+            if($agencyID > 0){
+                $query = $query->where('prj_agn_id', $agencyID);
+            }
+            $query->orderBy($orderByColumn, $orderDirection)->orderBy('prj_rank', 'ASC');
+
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Failed to retrieve ICT Projects. Error: ' . $e->getMessage()], 500);
+        }
+    }
 }

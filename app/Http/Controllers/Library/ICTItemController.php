@@ -14,27 +14,35 @@ use Illuminate\Support\Facades\Validator;
 class ICTItemController extends Controller
 {
     //Get List of ICT Object Items
+    
     public function getItems(Request $request)
     {
-        $searchString = $request->input('searchString', '');
-        $orderByColumn = $request->input('orderByColumn', 'itm_name'); // Default order by 'itm_name'
-        $orderDirection = $request->input('orderDirection', 'ASC'); // Default order direction
-        $perPage = 50; // Items per page for pagination
-        $page = $request->input('page', 1); // Current page for infinite scrolling
+        try{
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 50); 
+            $orderByColumn = $request->input('column', 'itm_name'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
 
-        $query = LibraryObjectItems::query();
-        if (!empty($searchString)) {
-            $query->where(function($q) use ($searchString) {
-                $q->where('itm_name', 'LIKE', "%{$searchString}%")
-                  ->orWhere('itm_desc', 'LIKE', "%{$searchString}%")
-                  ->orWhere('itm_cost', 'LIKE', "%{$searchString}%");
-            });
+            $query = LibraryObjectItems::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('itm_name', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_desc', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_unit', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_cost', 'LIKE', "%{$searchString}%");
+                });
+            }
+            $query->orderBy($orderByColumn, $orderDirection);
+
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
         }
-        $query->orderBy($orderByColumn, $orderDirection);
-
-        // Use paginate method for infinite scrolling
-        return $query->paginate($perPage, ['*'], 'page', $page);
+        catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
     }
+
 
     //Save ICT Item record
     public function saveItem(Request $request, UserLogsController $log) {
