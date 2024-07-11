@@ -53749,10 +53749,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 // or use the customParameters function - if the variables are not embedded
 
 // it seems that to watch years changes in vuex, most pages: are doing this function
-// checkYears() {
+// if using vuex you need to use the use useStore of vuex
+// import { useStore } from 'vuex'
+// const store = useStore();
+// const sampleData = computed(() => store.getters['parent/ChildToget']);
+// const yourTableName = useTableData('/get-is-list' + '/' sampleData, 'fnd_id');
+
+// checkYears() { ---- watch the vuex changes, and call a function like this one
 //     if (this.startYear && this.endYear) {
-//  --tableName       proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear);
-//  --tableName      databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear);
+//  --tableName       yourTableName.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear);
+//  --tableName      yourTableName.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear);
 //     }
 // }
 // watch: {
@@ -53761,8 +53767,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 // },
 
 // TO ADD ADDITIONAL PARAMS use
-// customParameters({ key: value }) --- yourTableName.customParameters({ key: value}) -- this will automaticall reset the table load data
+// customParameters({ key: value }) --- yourTableName.customParameters({ category: value}) -- this will automaticall reset the table load data
 // YOU HAVE TO CONFIGURE THE BACKEND TO ACCEPT/CONSIDER THE ADDITIONAL PARAMS 
+// if we follow the example above it will be received in the backend like this
+// $category = $request->input('category', 1); -- this will default to 1 if not provided
+
 //- I was thinking of adding an easy to implement additional params, (like make it accept what columns are to search for and what is the value),
 // but that looks too risky/prone to injection
 
