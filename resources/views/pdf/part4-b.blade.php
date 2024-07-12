@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         body{
            margin: 16px;
@@ -139,7 +139,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>

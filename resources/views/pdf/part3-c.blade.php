@@ -187,61 +187,61 @@
                             <th style="width: 14%;">Responsibility to collect data</th>
                         </tr>
                         <tr>
-                            <td>{{ $data->hierarchy}}</td>
-                            <td><i>% of delinquent 
+                            <td>{{ $data->hierarchy }} {{ $data->outcome }}</td>
+                            <td><i>{{ $data->indicator }}% of delinquent 
                                 taxpayers<br><br> 
-                                % of taxpayers filing 
+                                {{ $data->indicator }}% of taxpayers filing 
                                 online</i></td>
-                            <td><i>% of 
+                            <td><i>{{ $data->baseline }}% of 
                                 delinquent taxpayers<br><br>
-                                % of 
+                                {{ $data->baseline }}% of 
                                 taxpayers filing 
                                 online to total 
                                 taxpayers</i></td>
-                            <td>% decrease in 
+                            <td>{{ $data->target }}% decrease in 
                                 delinquent taxpayers<br><br>
-                                <i>% increase of 
+                                <i>{{ $data->target }}% increase of 
                                 taxpayers filing online</i></td>
                             <td>{{ $data->method}}</td>
                             <td>{{ $data->responsibility}}</td>
                         </tr>
                         <tr>
-                            <td>{{ $data->hierarchy}}</td>
-                            <td><i>Tax revenue-to-GDP 
+                            <td>{{ $data->hierarchy }} {{ $data->outcome }}</td>
+                            <td><i>{{ $data->indicator }} Tax revenue-to-GDP 
                                 ratio<br><br> 
-                                No. of personal 
+                                {{ $data->indicator }} No. of personal 
                                 contact fortax 
                                 transactions</i></td>
-                            <td><> tax 
+                            <td>{{ $data->baseline }} tax 
                                 revenue-GDP ratio<br><br> 
-                                <> no. of 
+                                {{ $data->baseline }} no. of 
                                 personal contact for 
                                 tax transactions</td>
-                            <td><i>Tax revenue-to-GDP 
+                            <td><i>{{ $data->target }} Tax revenue-to-GDP 
                                 ratio improved to 
                                 15.6% by 2016<br><br>
                                 Reduced no. of 
-                                personal contact to ?</i></td>
+                                personal contact to {{ $data->target }}</i></td>
                             <td>{{ $data->method}}</td>
                             <td>{{ $data->responsibility}}</td>
                         </tr>
                         <tr>
-                            <td>{{ $data->hierarchy}}</td>
-                            <td><i>No. of simplified 
+                            <td>{{ $data->hierarchy }} {{ $data->outcome }}</td>
+                            <td><i>{{ $data->indicator }} No. of simplified 
                                 forms<br><br> 
-                                No. of processes<br><br> 
-                                No. of policies issued</i></td>
-                            <td>No. of forms to be 
+                                {{ $data->indicator }} No. of processes<br><br> 
+                                {{ $data->indicator }} No. of policies issued</i></td>
+                            <td>{{ $data->baseline }} No. of forms to be 
                                 simplified<br><br> 
-                                <> No. of 
+                                {{ $data->baseline }} No. of 
                                 processes<br><br> 
-                                # of policies for 
+                                {{ $data->baseline }} of policies for 
                                 revision or issuance</td>
-                            <td><> of simplified 
+                            <td>{{ $data->target }} of simplified 
                                 forms<br><br>
                                 Reduced no. of 
-                                processes<br><br> 
-                                Issued <> policies</td>
+                                processes to {{ $data->target }}<br><br> 
+                                Issued {{ $data->target }} policies</td>
                             <td>{{ $data->method}}</td>
                             <td>{{ $data->responsibility}}</td>
                         </tr>

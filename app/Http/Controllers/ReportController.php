@@ -223,20 +223,22 @@ class ReportController extends Controller
                     'title' => 'Part III. C. Performance Measurement Framework',
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
-            
-                // Fetch data from tblict_project_measurements and join with tblict_projects
-                $data = DB::table('tblict_project_measurements AS msm')
-                    ->leftJoin('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
+
+                return DB::table('tblict_project_ovis AS ovi')
+                    ->join('tblict_project_measurements AS msm', 'ovi.ovi_msm_id', '=', 'msm.msm_id')
+                    ->join('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
                     ->select(
                         'msm.msm_hierarchy AS hierarchy',
-                        'msm.msm_outcome AS outcome',
+                        'msm.msm_outcome as outcome',
+                        'ovi.ovi_indicator AS indicator',
+                        'ovi.ovi_baseline AS baseline',
+                        'ovi.ovi_target AS target',
                         'msm.msm_method AS method',
-                        'msm.msm_rspnsble AS responsibility',
-                        'prj.prj_name AS prj_name'
+                        'msm.msm_rspnsble AS responsibility'
                     )
                     ->where('prj.prj_agn_id', '=', $agency_id)
                     ->get();
-                
+
                 $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
@@ -247,24 +249,38 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
 
-                // Fetch data from tblict_equipment_services with join on tblict_equipment_distributions
-                $ictServices = DB::table('tblict_equipment_services')
-                    ->join('tblict_equipment_distributions', 'tblict_equipment_services.ict_id', '=', 'tblict_equipment_distributions.dst_ict_id')
-                    ->select('tblict_equipment_services.ict_id', 'tblict_equipment_services.ict_category', 'tblict_equipment_services.ict_aclass', 'tblict_equipment_services.ict_name', 'tblict_equipment_services.ict_ofc_id', 'tblict_equipment_distributions.dst_year', 'tblict_equipment_distributions.dst_qty', 'tblict_equipment_distributions.dst_cost')
+                 // Fetch data from tblict_equipment_services
+                $equipmentServices = DB::table('tblict_equipment_services as es')
+                ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
+                ->select(
+                    'es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
+                    'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_res_id'
+                )
+                ->where('es.ict_agn_id', $agency_id)
+                ->get();
+
+                // Fetch data from tblresource_requirements
+                $resourceRequirements = DB::table('tblresource_requirements as rr')
+                    ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
+                    ->select(
+                        'rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
+                        'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
+                        'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
+                    )
+                    ->where('rr.res_agn_id', $agency_id)
                     ->get();
 
-                // Fetch data from tblresource_requirements with join on tblict_equipment_distributions
-                $resourceRequirements = DB::table('tblresource_requirements')
-                    ->join('tblict_equipment_distributions', 'tblresource_requirements.res_id', '=', 'tblict_equipment_distributions.dst_res_id')
-                    ->select('tblresource_requirements.res_id', 'tblresource_requirements.res_category', 'tblresource_requirements.res_name', 'tblict_equipment_distributions.dst_year', 'tblict_equipment_distributions.dst_qty', 'tblict_equipment_distributions.dst_cost')
-                    ->get();
-        
                     
-                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'data'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
 
             case 14: // Part 4-B
+
+                $header = [
+                    'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
 
                  // Fetch existing ICT organizational structure from tbldost_agency_profiles
                 $agency_profile = DB::table('tbldost_agency_profiles')
