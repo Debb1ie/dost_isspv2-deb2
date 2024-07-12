@@ -35,6 +35,7 @@
 <script>
 import { inject } from 'vue';
 import { mapActions } from 'vuex';
+import { mapGetters } from 'vuex';
 
 export default {
   data() {
@@ -49,7 +50,6 @@ export default {
   },
   mounted(){
     this.fetchAgencies();
-    this.fetchAgencyID();
 
     const agencyID = localStorage.getItem("agencyID");
     const agencyName = localStorage.getItem("agencyName");
@@ -61,12 +61,16 @@ export default {
       // Perform actions based on the value
     } else {
       // LocalStorage doesn't have a value (handle this case)
+      this.fetchAgencyID();
     }
     //hide dropdown on click outside of the agency filter
     document.addEventListener('click', this.handleClickOutside);
   },
   beforeDestroy() {
     document.addEventListener('click', this.handleClickOutside);
+  },
+  computed: {
+    ...mapGetters('agency', ['agencyID']),
   },
   methods: {
     ...mapActions('agency', ['updateAgency']),
@@ -129,7 +133,20 @@ export default {
         //store in local storage
         localStorage.setItem("agencyID", id);
         localStorage.setItem("agencyName", name);
-    }
-  }
+    },
+    loadValues() {
+        this.buttonText = this.agencyName;
+    },
+
+    checkAgency() {
+            if (this.agencyID && this.agencyName) {
+                this.loadValues();
+            }
+        }
+  },
+  watch: {
+        agencyID: 'checkAgency',
+        agencyName: 'checkAgency'
+    },
 };
 </script>

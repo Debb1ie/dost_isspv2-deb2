@@ -789,10 +789,8 @@ export default {
             //search
             searchQuery: null,
             searchExpanded: false,
-            
-            //selected calendar year
-            startCY: null,
-            endCY: null,
+
+            initialAgencyID: 0
         };
     },
     computed: {

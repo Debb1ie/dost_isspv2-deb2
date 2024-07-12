@@ -59,18 +59,21 @@ Route::middleware([
         Route::get('/api/agency-profiles/{start}/{end}/{agencyID}', [DashboardController::class, 'getAgencyProfiles']);
         Route::post('/update-status/{status}', [DashboardController::class, 'updateStatus']);
         Route::post('/update-status-admin/{status}/{id}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
+        Route::get('/get-status/{id}', [DashboardController::class, 'getStatus']);
+        Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
-        Route::get('/get-agency-profile', [AgencyProfileController::class, 'getAgencyProfile']);
+        Route::get('/get-agency-profile/{agencyID}', [AgencyProfileController::class, 'getAgencyProfile']);
         Route::get('/get-agencies', [AgencyProfileController::class, 'getAgencies']);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
-        Route::get('/get-vision-mission', [AgencyProfileController::class, 'getVisionMission']);
+        Route::get('/get-vision-mission/{agencyID}', [AgencyProfileController::class, 'getVisionMission']);
         Route::middleware(['validateEditableSPAP'])->group(function () {
             Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
             Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
         });
         Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
+        Route::get('/get-agency-id-admin/{id}', [AgencyProfileController::class, 'getAgencyIDFromAdmin']);
 
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
@@ -172,7 +175,7 @@ Route::middleware([
         Route::get('/library', [LibraryController::class, "libraryPage"]);
 
         //Library > Agency / Institution
-        Route::get('/get-agencies', [AgencyController::class, "getAgency"]);
+        //Route::get('/get-agencies', [AgencyController::class, "getAgency"]);
         Route::get('/get-agencies-with-pagination', [AgencyController::class, "getAgenciesWithPagination"]);
         Route::get('/get-agencies-library', [AgencyController::class, "getAgency"]);
         Route::get('/get-agency-list', [AgencyController::class, "getAgency"]);

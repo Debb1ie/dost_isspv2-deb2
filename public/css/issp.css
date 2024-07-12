@@ -794,6 +794,13 @@
     margin-bottom: -5px;
   }
 
+  .notif-drp-dwn {
+    margin: auto; 
+    z-index: 1; 
+    top: 80%; 
+    right: 10%; 
+  }
+
  
 
 

@@ -221,7 +221,23 @@ export default {
         this.buttonText = buttonText;
         // return ;
       } else if (this.selectedYears.length === 1) {
-        return this.selectedYears[0];
+        let year = this.selectedYears[0];
+        let buttonText = `${year} - ${year}`;
+        this.buttonText = buttonText;
+
+        
+        //update global variables to be use in get function upon clicking the tab in strat plan
+        this.globalState.globalStartCY = year;
+        this.globalState.globalEndCY = year;
+        //updating the selected year should trigger getICTProjcts() 
+        //in SP-ICTProjects.vue and dynamically update the displayed data in the table
+        this.updateYears({ startYear: year, endYear: year });
+        //store in local storage
+        localStorage.setItem("startYear", year);
+        localStorage.setItem("endYear", year);
+
+        this.toggleDropdown();
+        
       } else {
         const sortedYears = [...this.selectedYears].sort();
         // return `${sortedYears[0]} - ${sortedYears[1]}`;
