@@ -195,6 +195,7 @@ class ReportController extends Controller
 
                 $projects = DB::table('tblict_projects')
                     ->where('prj_category', 1)
+                    ->where('prj_agn_id', $agency_id)
                     ->orderBy('prj_rank', 'ASC')
                     ->get();
 
@@ -210,10 +211,11 @@ class ReportController extends Controller
 
                 $projects = DB::table('tblict_projects')
                     ->where('prj_category', 3)
-                    ->orderBy('prj_rank', 'ASC')
+                    ->where('prj_agn_id', $agency_id)
                     ->get();
 
                 $pdf = Pdf::loadView('pdf.part3-b', compact('header', 'projects'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
                 break;
 
             case 12: // Part 3-C
@@ -232,13 +234,59 @@ class ReportController extends Controller
                         'msm.msm_rspnsble AS responsibility',
                         'prj.prj_name AS prj_name'
                     )
+                    ->where('prj.prj_agn_id', '=', $agency_id)
                     ->get();
                 
                 $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
 
-            case 13: // Pa
+            case 13: // Part 4-A
+                $header = [
+                    'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+
+                // Fetch data from tblict_equipment_services with join on tblict_equipment_distributions
+                $ictServices = DB::table('tblict_equipment_services')
+                    ->join('tblict_equipment_distributions', 'tblict_equipment_services.ict_id', '=', 'tblict_equipment_distributions.dst_ict_id')
+                    ->select('tblict_equipment_services.ict_id', 'tblict_equipment_services.ict_category', 'tblict_equipment_services.ict_aclass', 'tblict_equipment_services.ict_name', 'tblict_equipment_services.ict_ofc_id', 'tblict_equipment_distributions.dst_year', 'tblict_equipment_distributions.dst_qty', 'tblict_equipment_distributions.dst_cost')
+                    ->get();
+
+                // Fetch data from tblresource_requirements with join on tblict_equipment_distributions
+                $resourceRequirements = DB::table('tblresource_requirements')
+                    ->join('tblict_equipment_distributions', 'tblresource_requirements.res_id', '=', 'tblict_equipment_distributions.dst_res_id')
+                    ->select('tblresource_requirements.res_id', 'tblresource_requirements.res_category', 'tblresource_requirements.res_name', 'tblict_equipment_distributions.dst_year', 'tblict_equipment_distributions.dst_qty', 'tblict_equipment_distributions.dst_cost')
+                    ->get();
+        
+                    
+                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'data'))->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+
+            case 14: // Part 4-B
+
+                 // Fetch existing ICT organizational structure from tbldost_agency_profiles
+                $agency_profile = DB::table('tbldost_agency_profiles')
+                    ->where('agn_id', $agency_id)
+                    ->select('agn_ict_orgchart')
+                    ->first();
+
+                // Fetch proposed ICT organizational structure and placement from tblissp_diagrams
+                $diagrams = DB::table('tblissp_diagrams AS diagrams')
+                    ->leftJoin('tblissps AS isps', 'diagrams.ssp_id', '=', 'isps.ssp_id')
+                    ->where('isps.ssp_agn_id', $agency_id)
+                    ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt')
+                    ->first();
+
+                $data = [
+                    'agency_profile' => $agency_profile,
+                    'diagrams' => $diagrams
+                ];
+
+                $pdf = Pdf::loadView('pdf.part4-b', compact('header', 'data'))->setPaper('a4', 'portrait');
+                return $pdf->stream('part4-b.pdf');
+                break;
 
 
             default:
@@ -249,6 +297,7 @@ class ReportController extends Controller
                 $dict = [
                     'part1-a',
                     'part1-b',
+                    'part1-b-1',
                     'part1-c',
                     'part1-d',
                     'part1-e',
@@ -267,7 +316,7 @@ class ReportController extends Controller
                     'part5-d-2',
                     'part5-d-3',
                 ];
-                if ($selectedSection > 19) {
+                if ($selectedSection > 20) {
                     return abort(404, 'Template not found');
                 }
                 $pdf = Pdf::loadView('pdf.' . $dict[$selectedSection], compact('data'))->setPaper('a4', 'landscape');

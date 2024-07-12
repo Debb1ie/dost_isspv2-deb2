@@ -157,14 +157,17 @@
                     <ol>
                         <li>EXISTING ICT ORGANIZATIONAL STRUCTURE
                         </li>
+                        <div>{{ $data['agency_profile']->agn_ict_orgchart }}</div>
                         <li>
                             PROPOSED ICT ORGANIZATIONAL STRUCTURE
                         </li>
+                        <div>{{ $data['diagrams']->ssp_ict_orgchart }}</div>
                         <li>
                             PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
                         </li>
-                        
+                        <div>{{ $data['diagrams']->ssp_ict_orgplcmnt }}</div>   
                     </ol>
+                    
                 </li>
 
             </ol>
