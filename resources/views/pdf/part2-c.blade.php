@@ -24,7 +24,7 @@
             font-style: italic;
         }
         .pagenum:before {
-            content: "Page " counter(page) " of 1"; /* Set total page manually */
+            content: "Page " counter(page) " of "; /* Set total page manually */
         }
         .header .logo {
             position: absolute;
@@ -158,7 +158,7 @@
             <div class="page-break"></div>
         @endif
         {{-- Page Number --}}
-        <div class="pagenum"></div>
+        <div class="pagenum">{{$pages}}</div>
         {{-- Header --}}
         <div class="header">
             <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
