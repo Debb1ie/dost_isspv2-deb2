@@ -379,8 +379,10 @@
                     <b>THE DEPARTMENT/ AGENCY AND ITS ENVIRONMENT (FUNCTIONAL INTERFACE CHART)</b>
                 </li>
             </ol>
-            <img class="chart" src="{{public_path('storage/file_uploads/' . $part1c->func_chart)}}" alt="Functional Interface Chart">
-            <div style="margin-bottom: 450px"></div>
+            @if ($part1c)
+                <img class="chart" src="{{public_path('storage/file_uploads/' . $part1c->func_chart)}}" alt="Functional Interface Chart">
+                <div style="margin-bottom: 450px"></div>
+            @endif
         </div>
     </div>
     
