@@ -28,6 +28,7 @@ class ItemCategoryController extends Controller
                 $query->where('cat_name', 'LIKE', "%{$searchString}%");
             }
             $query->orderBy($orderByColumn, $orderDirection);
+            $query->distinct();
             
             // Use paginate method for infinite scrolling
             return $query->paginate($perPage, ['*'], 'page', $page);

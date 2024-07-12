@@ -223,61 +223,73 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @input="mfoTable.search(searchInput)" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
-                        <button type="button" @click="openModal(true)" class="disabled:cursor-not-allowed flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                        <button type="button" @click="openModal(true)" :disabled="isDisabled"
+                        :class="{'cursor-not-allowed': isDisabled}"  class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
                 </div>
                 <hr class="title-hr ml-5" style="margin-top:-6px" />
-                <table class="w-full border-2 border-collapse border-gray-300 mt-6">
-                    <thead class="border bg-container">
-                        <!-- columns (head) -->
-                        <tr class="border mx-5 p-3 text-white">
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                <div class="flex items-center">
-                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('mfo_desc')">
-                                        <!-- Render both up and down arrows -->
-                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                        <span class="hover:text-gray-500">▼</span>
+                <div class="m-4 max-h-[500px] overflow-y-auto" v-infinite-scroll="mfoTable.loadMore">
+                    <table class="w-full border-2 border-collapse border-gray-300 mt-6">
+                        <thead class="border bg-container">
+                            <!-- columns (head) -->
+                            <tr class="border mx-5 p-3 text-white">
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    <div class="flex items-center">
+                                        <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="mfoTable.sortColumn('mfo_desc')">
+                                            <!-- Render both up and down arrows -->
+                                            <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                            <span class="hover:text-gray-500">▼</span>
+                                        </div>
+                                        <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
                                     </div>
-                                    <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
-                                </div>
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                PROBLEMS
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                INTENDED USE OF ICT
-                            </td>
-                        </tr>
-                    </thead>
-                    <tbody class="text-sm">
-                        <tr v-for="row in filteredAndPaginatedData" :key="row.mfo_id" @click="edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc)"
-                            class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
-                            <td class="border px-4 py-2">
-                                {{ row.mfo_desc }}
-                            </td>
-                            <td class="border px-4 py-2">
-                                {{ row.ops_desc }}
-                            </td>
-                            <td class="border px-4 py-2">
-                                <ul>
-                                    <li class="li-blt" v-for="item1 in row.con_desc.split('|')">{{ item1 }}</li>
-                                </ul>
-                            </td>
-                            <td class="border px-4 py-2">
-                                <ul>
-                                    <li class="li-blt" v-for="item2 in row.use_desc.split('|')">{{ item2 }}</li>
-                                </ul>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    PROBLEMS
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    INTENDED USE OF ICT
+                                </td>
+                            </tr>
+                        </thead>
+                        <template v-if="mfoTable.data.value.length > 0">
+                            <tbody class="text-sm">
+                                <tr v-for="row in mfoTable.data.value" :key="row.mfo_id" @click="edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc)"
+                                    class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
+                                    <td class="border px-4 py-2">
+                                        {{ row.mfo_desc }}
+                                    </td>
+                                    <td class="border px-4 py-2">
+                                        {{ row.ops_desc }}
+                                    </td>
+                                    <td class="border px-4 py-2">
+                                        <ul>
+                                            <li class="li-blt" v-for="item1 in row.con_desc.split('|')">{{ item1 }}</li>
+                                        </ul>
+                                    </td>
+                                    <td class="border px-4 py-2">
+                                        <ul>
+                                            <li class="li-blt" v-for="item2 in row.use_desc.split('|')">{{ item2 }}</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </template>
+                        <template v-else>
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    No data to display</td>
+                            </tr>
+                        </template>
+                    </table>
+                </div>
                 <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
                 <div class="mb-6"></div>
             </div>  
@@ -420,7 +432,13 @@ import VueSelect from "vue-select";
 
 import { mapGetters } from 'vuex';
 
+import { vInfiniteScroll } from '@vueuse/components';
+import { useTableData } from "../composables/tables.js";
+
 export default {
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -435,12 +453,12 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            agn_name: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_name !== null ? this.$page.props.get_org_chart.agn_name : '-',
             //modal
             isOpen: false,
             editMode: false,
+            agn_name: '-',
+            ssp_id: 0,
             formOrgStructure: {
-                ssp_id: 0,
                 male_filled_up: '',
                 female_filled_up: '',
                 male_contractual: '',
@@ -486,6 +504,8 @@ export default {
         const getCSRFToken = (function() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         });
+        const mfo_ssp_id = ref(0);
+        const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}`, 'mfo_desc');
         const errors = ref({});
         const errors_mod = ref({});
         //Current Annual ICT Budget
@@ -599,18 +619,12 @@ export default {
             removeRow,
             removeICT_Use,
             delStratConcern,
-            getCSRFToken
+            getCSRFToken,
+            mfoTable
         };
     },
 
     computed: {
-        paginatedData() {
-            // return this.tableData.slice(0, 50);
-            return this.tableData;
-        },
-        filteredAndPaginatedData() {
-            return this.filteredData();
-        },
         //listen to year & agency changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID'])
@@ -715,8 +729,8 @@ export default {
                 .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     //this.tableData = res.data;
+                    this.ssp_id = res.data.ssp_id ?? 0,
                     this.formOrgStructure = {
-                        ssp_id: res.data.ssp_id ?? 0,
                         male_filled_up: res.data.ssp_prmnt_male ?? '', 
                         female_filled_up: res.data.ssp_prmnt_female ?? '',
                         male_contractual: res.data.ssp_cos_male ?? '',
@@ -725,6 +739,7 @@ export default {
                         female_non_permanent: res.data.ssp_nprmnt_female ?? '',
                         present_ict_situation: res.data.ssp_ict_situation ?? '',
                     };
+                    this.agn_name = res.data.agn_name ?? '';
                     //Get total numbers of Employees
                     const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
                     const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
@@ -740,7 +755,8 @@ export default {
                         totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
                         totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
                     };
-                    this.getStrategicConcerns();
+                    //load Strategic Concerns for ICT Use records (MFOs)
+                    this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
                     this.fetchBudgetData();
                     this.errors = {};
                 })
@@ -753,20 +769,10 @@ export default {
                 return '';
             }
         },
-        //Get Strategic Concerns for ICT Use data
-        getStrategicConcerns: function () {
-            axios
-                .get("/get-strat-concerns/" + this.formOrgStructure.ssp_id)
-                .then((res) => {
-                    this.tableData = res.data;
-                    console.log(this.tableData);
-                })
-                .catch();
-        },
         //Get ICT Budget
         fetchBudgetData: function () {
             axios
-                .get("/get-ict-budget/" + this.formOrgStructure.ssp_id)
+                .get("/get-ict-budget/" + this.ssp_id)
                 .then((res) => {
                     if(res.data.length > 0){
                         this.budget.splice(0); // Clear existing data
@@ -875,7 +881,7 @@ export default {
                     this.major_final_output = '';
                 }
                 //append ISSP ID and others
-                formData.append('ssp_id', this.formOrgStructure.ssp_id ?? 0);
+                formData.append('ssp_id', this.ssp_id ?? 0);
                 formData.append('mfo_id', this.mfo_id);
                 formData.append('ops_id', this.ops_id);
                 formData.append('major_final_output', this.major_final_output);
@@ -916,9 +922,9 @@ export default {
                         title: 'Strategic Concern for ICT Use ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        if(this.formOrgStructure.ssp_id > 0){
+                        if(this.ssp_id > 0){
                             this.loadMFOs();
-                            this.getStrategicConcerns();
+                            this.mfoTable.resetTable();
                             this.closeModal();
                         }else{
                             window.location.reload();
@@ -1228,7 +1234,7 @@ export default {
                             title: 'Strategic Concern for ICT Use deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
-                            this.getStrategicConcerns();
+                            this.mfoTable.resetTable();
                             this.closeModal();  
                         });
                     }
@@ -1237,12 +1243,14 @@ export default {
         checkYears() {
             if (this.startYear && this.endYear) {
                 this.getOrgStructureData();
+                this.errors.present_ict_situation = null;
             }
         },
         //function to be call if agency changes
         checkAgency() {
             if (this.agencyID) {
                 this.getOrgStructureData();
+                this.errors.present_ict_situation = null;
             }
         },
         getSelCY() {
@@ -1259,9 +1267,6 @@ export default {
         this.getOrgStructureData();
         this.loadMFOs();
         this.loadFundSources();
-        //this.getStrategicConcerns();
-        //this.calculateTotals();
-        //this.fetchBudgetData();
         //Get selected calendar year
         this.getSelCY();
         this.getSelAgency();

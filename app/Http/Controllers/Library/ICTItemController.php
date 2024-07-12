@@ -34,6 +34,7 @@ class ICTItemController extends Controller
                 });
             }
             $query->orderBy($orderByColumn, $orderDirection);
+            $query->distinct();
 
             // Use paginate method for infinite scrolling
             return $query->paginate($perPage, ['*'], 'page', $page);

@@ -70,7 +70,7 @@ class UserAccountController extends Controller
             $query->where('usr.usr_active', 1);
             // Apply ordering
             $query->orderBy($orderByColumn, $orderDirection);
-            
+            $query->distinct();
     
             // Use paginate method for infinite scrolling or simply limiting the number of results per page
             return $query->paginate($perPage, ['*'], 'page', $page);

@@ -277,7 +277,7 @@
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModalProp.sys_id"/>
                             <span class="flex flex-row label-text">Parent Information System</span>
-                                <v-select :selectable="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
+                                <v-select :disabled="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
                                     label="sys_name" :reduce="sys_name => sys_name.sys_id" placeholder="Select Parent IS"></v-select>
                                 <!-- <select v-model="frmModalProp.is_parent_name" class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" placeholder="Select IS" required></select> -->
                         </div>

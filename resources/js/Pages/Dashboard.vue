@@ -480,7 +480,7 @@ export default {
                 await Promise.all(promises);
                 Swal.fire({
                     icon: 'success',
-                    title: 'Successfully updated status.',
+                    title: 'Notification Remarks added successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     this.fetchAgencyProfiles(this.start, this.end);

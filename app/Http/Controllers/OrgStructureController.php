@@ -31,14 +31,15 @@ class OrgStructureController extends Controller
                 // ->orderBy('isp.ssp_date', 'DESC')->first();
 
                 $latestRecord = DB::table('tblissps AS isp')
+                        ->select('agn.agn_name', 'isp.*', 'diagram.*')
+                        ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
                         ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                         ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
                         ->where('isp.ssp_date', '>=', $start . '-01-01')
                         ->where('isp.ssp_date', '<=', $end . '-12-31');
             }
-            if($agencyID > 0){
-                $latestRecord = $latestRecord->where('isp.ssp_agn_id', $agencyID);
-            }
+            $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+            $latestRecord = $latestRecord->where('isp.ssp_agn_id', $agencyID);
             $latestRecord = $latestRecord->orderBy('isp.ssp_date', 'DESC')->first();
             return response()->json($latestRecord);
         } catch (\Exception $e) {
@@ -49,10 +50,11 @@ class OrgStructureController extends Controller
 
     public function getStrategicConcerns(Request $request, $id)
     {
-        $perPage = $request->input('per_page', 50);
-        $orderByColumn = $request->input('column', 'mfo.mfo_desc');
-        $orderDirection = $request->input('direction', 'ASC');
-        $searchString = $request->input('search', '');
+        $page = $request->input('page', 1); 
+        $perPage = $request->input('per_page', 50); 
+        $orderByColumn = $request->input('column', 'ofc_code'); 
+        $orderDirection = $request->input('direction', 'ASC'); 
+        $searchString = $request->input('search', ''); 
     
         $query = DB::table('tblagency_mfos AS mfo')
             ->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
@@ -76,12 +78,11 @@ class OrgStructureController extends Controller
                   ->orWhere('use.use_desc', 'LIKE', "%{$searchString}%");
             });
         }
-    
-        $query->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
-              ->where('mfo.mfo_ssp_id', $id)
-              ->orderBy($orderByColumn, $orderDirection);
-    
-        $paginatedResults = $query->paginate($perPage);
+        $query->where('mfo.mfo_ssp_id', $id);
+        $query->orderBy($orderByColumn, $orderDirection);
+
+            // Use paginate method for infinite scrolling
+        $paginatedResults = $query->paginate($perPage, ['*'], 'page', $page);
     
         // Convert the results to an array
         $arrayResult = json_decode(json_encode($paginatedResults->items()), true);

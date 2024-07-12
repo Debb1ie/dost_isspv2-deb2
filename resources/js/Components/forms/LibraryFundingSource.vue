@@ -60,7 +60,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @keyup.enter="fundingSourceTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @input="fundingSourceTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -103,18 +103,27 @@
                             </td>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr v-for="(row,index) in fundingSourceTable.data.value" :key="row.fnd_id"
-                            class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                            @click="edit_data(index)">
-                            <td class="border px-4 py-2">
-                                {{ row.fnd_code }}
-                            </td>
-                            <td class="border px-4 py-2 truncate-text">
-                                {{ row.fnd_name }}
-                            </td>
+                    <template v-if="fundingSourceTable.data.value.length > 0">
+                        <tbody>
+                            <tr v-for="(row,index) in fundingSourceTable.data.value" :key="row.fnd_id"
+                                class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                                @click="edit_data(index)">
+                                <td class="border px-4 py-2">
+                                    {{ row.fnd_code }}
+                                </td>
+                                <td class="border px-4 py-2 truncate-text">
+                                    {{ row.fnd_name }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </template>
+                    <template v-else>
+                        <tr>
+                            <td colspan="2"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                No data to display</td>
                         </tr>
-                    </tbody>
+                    </template>
                 </table>
             </div>
         </div>
