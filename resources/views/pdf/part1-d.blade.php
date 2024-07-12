@@ -164,7 +164,7 @@
                 </li>
             </ol>
             <div class="indent-100" style="margin-bottom: 50px; padding-right: 40px; text-align: justify;">
-                @php echo $data->ict_situation @endphp
+                @php echo $data->ict_situation ?? '' @endphp
             </div>
             <div></div>
         </div>

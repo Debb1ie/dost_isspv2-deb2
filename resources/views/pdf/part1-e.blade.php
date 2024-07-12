@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         /* *{
             border: 1px solid red;
@@ -152,7 +152,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -177,12 +177,26 @@
                     <th style="width: 162px;">PROBLEMS</th>
                     <th style="width: 172px;">INTENDED USE OF ICT</th>
                 </tr>
-                <tr>
-                    <td style="height: 300px"></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
+                @foreach ($data as $item)
+                    <tr>
+                        <td>{{ $item['mfo'] }}</td>
+                        <td>{{ $item['operation'] }}</td>
+                        <td>
+                            <ul>
+                                @foreach ($item['concerns'] as $concern)
+                                    <li> {{ $concern }} </li>
+                                @endforeach
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                @foreach ($item['ict_use'] as $ict)
+                                    <li> {{ $ict }} </li>
+                                @endforeach
+                            </ul>
+                        </td>
+                    </tr>
+                @endforeach
             </table>
             <div style="margin-bottom: 50px"></div>
         </div>

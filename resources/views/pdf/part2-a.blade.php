@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         /* *{
             border: 1px solid red;
@@ -130,6 +130,14 @@
             line-height: .8;         
             padding-right: 15px;
         }
+        .chart {
+            position: absolute;
+            left: 175px;
+            max-height: 420px;
+            max-width: 720px;
+            width: auto; 
+            height: auto;
+        }
 
     </style>
 
@@ -142,7 +150,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -160,7 +168,10 @@
                     <b>CONCEPTUAL FRAMEWORK FOR INFORMATION SYSTEMS (DIAGRAM OF IS INTERFACE)</b>
                 </li>
             </ol>
-            <div style="margin-bottom: 350px"></div>
+            @if ($data)
+                <img class="chart" src="{{public_path('storage/file_uploads/' . $data->isdiagram)}}" alt="IS Interface Diagram">
+                <div style="margin-bottom: 450px"></div>
+            @endif
         </div>
     </div>
 </body>

@@ -129,7 +129,7 @@
                     Indicate the number of regional offices, provincial offices, and other offices, if any. Indicate the total number of actual plantilla positions.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload ref="img_file" class="bg-transparent overflow-hidden"  :initial-value="file_org_chart" @file-selected="handleFileSelected"  @error-message="error_msg" @clear-error="clearErrorChart"/>
+                    <FileUpload ref="img_file" class="bg-transparent overflow-hidden" :initial-value="file_org_chart" :disabled="isDisabled" @file-selected="handleFileSelected" @error-message="error_msg" @clear-error="clearErrorChart" />
                     <p v-if="errors.file_org_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_org_chart[0] }}</p>
                 </div>
                 <div class="flex justify-between mt-10 mx-5">
@@ -138,7 +138,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_reg_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_reg_offices" @input="clearError('oc_no_reg_offices')"/>
+                                v-model="frmAgency.oc_no_reg_offices" @input="clearError('oc_no_reg_offices')" :readonly = "isDisabled"/>
                         </div>
                         <p v-if="errors.oc_no_reg_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_reg_offices[0] }}</p>
                     </div>
@@ -148,7 +148,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_prov_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_prov_offices" @input="clearError('oc_no_prov_offices')"/>
+                                v-model="frmAgency.oc_no_prov_offices" @input="clearError('oc_no_prov_offices')" :readonly = "isDisabled"/>
                         </div>
                         <p v-if="errors.oc_no_prov_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_prov_offices[0] }}</p>
                     </div>
@@ -158,7 +158,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_other_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_other_offices" placeholder="e.g. District, Field, etc." @input="clearError('oc_no_other_offices')"/>
+                                v-model="frmAgency.oc_no_other_offices" placeholder="e.g. District, Field, etc." @input="clearError('oc_no_other_offices')" :readonly = "isDisabled"/>
                         </div>
                         <p v-if="errors.oc_no_other_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_other_offices[0] }}</p>
                     </div>
@@ -168,7 +168,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_actual_plntlla_pos" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_actual_plntlla_pos"  @input="clearError('oc_no_actual_plntlla_pos')"/>
+                                v-model="frmAgency.oc_no_actual_plntlla_pos"  @input="clearError('oc_no_actual_plntlla_pos')" :readonly = "isDisabled"/>
                         </div>
                         <p v-if="errors.oc_no_actual_plntlla_pos" class="text-red-500 text-sm text-error">{{ errors.oc_no_actual_plntlla_pos[0] }}</p>
                         <div class="mb-8"></div>
@@ -178,8 +178,8 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                        @click="saveAgencyProfile">
+                        class="disabled:cursor-not-allowed inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
+                        @click="saveAgencyProfile" :disabled="isDisabled">
                         Save
                     </button>
                 </div>
@@ -191,6 +191,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import disableMixin from "../mixin/disableFormMixin.js"; 
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -210,6 +211,7 @@ export default {
         'v-select': VueSelect,
         FileUpload
     },
+    mixins: [disableMixin],
     props: ["data", "errors", "title"],
     data() {
         return {

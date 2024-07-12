@@ -120,16 +120,23 @@ class IctProjectController extends Controller
     }
 
     //Get List of ICT Projects
-    public function getICTProjects($start, $end)
+    public function getICTProjects($start, $end, $agencyID)
     {
         try {
             $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
 
+            if(auth()->user()->usr_level == 3){
+                $query = $query->where('prj_agn_id', auth()->user()->usr_agn_id);
+            }
 
             if($start > 0 && $end > 0){
                 // Query to select rows where year_column is between min and max years
                 $query = $query->where('prj_yr_start', '<=', $end)
                 ->where('prj_yr_end', '>=', $start);
+            }
+
+            if($agencyID > 0){
+                $query = $query->where('prj_agn_id', $agencyID);
             }
 
             $query =  $query->get();
@@ -499,7 +506,11 @@ class IctProjectController extends Controller
 
     //Get item info
     public function getItemInfo(int $id){
-        $item = ICTEquipmentServices::where('ict_id',$id)->get();
+        $item = ICTEquipmentServices::selectRaw('tblict_equipment_services.*, itm_cost')
+        ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
+        ->where('ict_id',$id)
+        ->get();
+
         $units = EquipmentDistributionModel::where('dst_ict_id',$id)->get();
         return response()->json(['item'=>$item, 'units'=>$units]);
     }

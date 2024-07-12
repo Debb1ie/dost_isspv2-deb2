@@ -16,20 +16,8 @@
               required
               autofocus
             />
-            <div class="flex space-x-4">
-              <select name="rpt_cy_start" id="rpt_cy_start"
-                      class="mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                      v-model="rpt_cy_start" required>
-                <option value="" selected disabled>CY Start</option>
-                <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
-              </select>
-              <select name="rpt_cy_end" id="rpt_cy_end"
-                      class="mt-6 mr-10 w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                      :disabled="!rpt_cy_start"
-                      v-model="rpt_cy_end" required>
-                <option value="" selected disabled>CY End</option>
-                <option v-for="year in cyEndOptions" :key="year" :value="year">{{ year }}</option>
-              </select>
+            <div class="mt-6 space-x-4">
+              <YearPicker @years-updated="handleYearUpdate"></YearPicker>
             </div>
             <select name="rpt_section" id="rpt_section"
                     class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
@@ -84,10 +72,14 @@
 <script>
 import axios from 'axios';
 import SystemLayout from "../Layouts/SystemLayout.vue";
+import YearPicker from "../Components/YearPicker.vue";
 import Swal from "sweetalert2";
 
 export default {
-  components: { SystemLayout },
+  components: { 
+    YearPicker,
+    SystemLayout
+  },
   data() {
     return {
       rpt_type: 'Information Systems Strategic Plan',
@@ -98,9 +90,6 @@ export default {
       isModalVisible: false,
       pdfUrl: ''
     };
-  },
-  mounted() {
-    this.populateYears();
   },
   methods: {
     previewSpecificPage() {
@@ -137,53 +126,35 @@ export default {
         rpt_cy_end: this.rpt_cy_end,
         selectedSection: pdfNumber,
         pdfNumber: pdfNumber
-      }, {
-        responseType: 'blob'
       })
       .then(response => {
-        this.isModalVisible = true;
-        const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
-        this.pdfUrl = url;
+        const routeData = '/report/pdf/' + pdfNumber;
+        axios.get(routeData)
+        .then(response => {
+            this.isModalVisible = true;
+            this.pdfUrl = routeData;
+        })
+        .catch(error => {
+          console.error('Error fetching PDF:', error);
+          // Handle error case
+          Swal.fire({
+            title: 'No data for this on Database',
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
+        });
       })
       .catch(error => {
-        let message = 'There was an error';
-        if(this.rpt_cy_start == '') {
-          message = 'CY Start is required';
-        } else if (this.rpt_cy_end == '') {
-          message = 'CY End is required';
-        } else if (!(pdfNumber > 0)) {
-          message = 'Select a section first';
-        }
-        Swal.fire({
-                title: message,
-                icon: 'error',
-                confirmButtonText: 'OK'
-            }); 
-        console.error("There was an error posting the data:", error);
+        
       });
     },
     closeModal() {
       this.isModalVisible = false;
-    },    
-    populateYears() {
-        const latestYear = (new Date().getFullYear()) + 5;
-        const earliestYear = 2020;
-        for (let year = latestYear; year >= earliestYear; year--) {
-          this.years.push(year);
-        }
     },
-    updateCyEndOptions() {
-      if (this.rpt_cy_start) {
-        this.cyEndOptions = this.years.filter(year => year >= this.rpt_cy_start);
-      } else {
-        this.cyEndOptions = [];
-      }
-    },
-  },
-  computed: {
-    cyEndOptions() {
-      return this.rpt_cy_start ? this.years.filter(year => year >= this.rpt_cy_start) : this.years;
-    },
+    handleYearUpdate(data) {
+      this.rpt_cy_start = data['startYear'];
+      this.rpt_cy_end = data['endYear'];
+    }
   }
 };
 </script>

@@ -50,11 +50,13 @@ Route::middleware([
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
 
-        Route::get('/api/total-budget-data/{start}/{end}', [DashboardController::class, 'getTotalBudgetData']);
-        Route::get('/api/hr-data/{start}/{end}', [DashboardController::class, 'fetchHRData']);
-        Route::get('/api/info-systems-data/{start}/{end}', [DashboardController::class, 'getInfoSystemsData']);
-        Route::get('/api/ict-projects-data/{start}/{end}', [DashboardController::class, 'getICTProjectsData']);
-        Route::get('/api/agency-profiles/{start}/{end}', [DashboardController::class, 'getAgencyProfiles']);
+        Route::get('/get-sp-ap-conditions', [DashboardController::class, 'getSPAPConditions']);
+
+        Route::get('/api/total-budget-data/{start}/{end}/{agencyID}', [DashboardController::class, 'getTotalBudgetData']);
+        Route::get('/api/hr-data/{start}/{end}/{agencyID}', [DashboardController::class, 'fetchHRData']);
+        Route::get('/api/info-systems-data/{start}/{end}/{agencyID}', [DashboardController::class, 'getInfoSystemsData']);
+        Route::get('/api/ict-projects-data/{start}/{end}/{agencyID}', [DashboardController::class, 'getICTProjectsData']);
+        Route::get('/api/agency-profiles/{start}/{end}/{agencyID}', [DashboardController::class, 'getAgencyProfiles']);
         Route::post('/update-status/{status}', [DashboardController::class, 'updateStatus']);
         Route::post('/update-status-admin/{status}/{id}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
 
@@ -64,47 +66,58 @@ Route::middleware([
         Route::get('/get-agencies', [AgencyProfileController::class, 'getAgencies']);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
         Route::get('/get-vision-mission', [AgencyProfileController::class, 'getVisionMission']);
-        Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
-        Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
+        Route::middleware(['validateEditableSPAP'])->group(function () {
+            Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
+            Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
+        });
+        Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
 
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
         Route::post('/update-rank', [StrategicPlanController::class, 'updateRanking']);
 
         // Manage Strategic Plan > Organizational Structure
-        Route::get('/get-org-structure/{start}/{end}', [OrgStructureController::class, 'getOrgStructure']);
+        Route::get('/get-org-structure/{start}/{end}/{agencyID}', [OrgStructureController::class, 'getOrgStructure']);
         Route::get('/get-strat-concerns/{id}', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('/get-ict-budget/{id}', [OrgStructureController::class, 'getICTBudget']);
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
         Route::get('/get-mfos', [OrgStructureController::class, 'getMFOs']);
         Route::get('/get-fund-sources', [OrgStructureController::class, 'getFundSources']);
-        Route::post('/store-org-struct', [OrgStructureController::class, 'saveOrgStructure']);
-        Route::post('/store-stratConcern', [OrgStructureController::class, 'saveStratConcern']);
-        Route::delete('/del-strat_concern/{id}/{type}', [OrgStructureController::class, 'deleteStratConcern']);
+
+        Route::middleware(['validateEditableSPAP'])->group(function () {
+            Route::post('/store-org-struct', [OrgStructureController::class, 'saveOrgStructure']);
+            Route::post('/store-stratConcern', [OrgStructureController::class, 'saveStratConcern']);
+            Route::delete('/del-strat_concern/{id}/{type}', [OrgStructureController::class, 'deleteStratConcern']);
+        });
 
         // Manage Strategic Plan > IS Strategy
         Route::get('/get-sel-dbreq', [IsStrategyController::class, 'getDBReqs']);
-        Route::get('/get-dbreq-list/{start}/{end}', [IsStrategyController::class, 'getDBReqList']);
+        Route::get('/get-dbreq-list/{start}/{end}/{agencyID}', [IsStrategyController::class, 'getDBReqList']);
         Route::get('/get-sel-is', [IsStrategyController::class, 'getPropIS']);
-        Route::get('/get-is-list/{start}/{end}', [IsStrategyController::class, 'getPropISList']);
+        Route::get('/get-is-list/{start}/{end}/{agencyID}', [IsStrategyController::class, 'getPropISList']);
         Route::get('/get-info-sys/{id}', [IsStrategyController::class, 'getInfoSys']);
         Route::get('/get-db-req/{id}', [IsStrategyController::class, 'getDBReq']);
-        Route::post('/store-proposed-is', [IsStrategyController::class, 'saveProposedIS']);
-        Route::post('/store-db-req', [IsStrategyController::class, 'saveDBRequired']);
-        Route::post('/store-is-strat', [IsStrategyController::class, 'saveISStrategy']);
-        Route::delete('/del-is_strat/{id}/{type}', [IsStrategyController::class, 'deleteISStrat']);
+
+        Route::middleware(['validateEditableSPAP'])->group(function () {
+            Route::post('/store-proposed-is', [IsStrategyController::class, 'saveProposedIS']);
+            Route::post('/store-db-req', [IsStrategyController::class, 'saveDBRequired']);
+            Route::post('/store-is-strat', [IsStrategyController::class, 'saveISStrategy']);
+            Route::delete('/del-is_strat/{id}/{type}', [IsStrategyController::class, 'deleteISStrat']);
+        });
         
         //Manage ICT Project
-        Route::get('/get-ict-projects/{start}/{end}', [IctProjectController::class, 'getICTProjects']);
+        Route::get('/get-ict-projects/{start}/{end}/{agencyID}', [IctProjectController::class, 'getICTProjects']);
         Route::get('/get-resource-reqs', [IctProjectController::class, 'getResourceReqsList']);
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
-        Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
-        Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
-        Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
+
+        Route::middleware(['validateEditableSPAP'])->group(function () {
+            Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
+            Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
+            Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
+        });
         
         //Manage ICT Resource Requirements
-        Route::post('/store-ict-resource', [IctProjectController::class, 'storeResourceReq']);
         Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
         Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
         Route::get('/get-project-resources/{id}', [IctProjectController::class, 'getProjectResources']);
@@ -113,26 +126,37 @@ Route::middleware([
         Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
         Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
         Route::get('/get-item-info/{id}', [IctProjectController::class, 'getItemInfo']);
-        Route::delete('/delete-ict-resource/{id}', [IctProjectController::class, 'destroyResourceReq']);
+
+        Route::middleware(['validateEditableSPAP'])->group(function () {
+            Route::post('/store-ict-resource', [IctProjectController::class, 'storeResourceReq']);
+            Route::delete('/delete-ict-resource/{id}', [IctProjectController::class, 'destroyResourceReq']);
+        });
 
         //Manage PMF
-        Route::post('/store-pmf', [IctProjectController::class, 'storePMF']);
         Route::get('/get-pmf/{id}', [IctProjectController::class, 'getPMF']);
         Route::get('/get-pmf-info/{id}', [IctProjectController::class, 'getPMFInfo']);
-        Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
+        Route::middleware(['validateEditableSPAP'])->group(function () {
+            Route::post('/store-pmf', [IctProjectController::class, 'storePMF']);
+            Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
+        });
         
         //Manage Resource Requirements
         // Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
         // Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
-        Route::post('/store-ict-structure', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
+        Route::middleware(['validateEditableSPAP'])->group(function () {
+            Route::post('/store-ict-structure', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
+        });
         
         //Office Productivity, Continuing Costs
         Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
-        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}', [ResourceRequirementsController::class, 'getResourceRequirements']);
+        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
         Route::get('/get-res-req-total/{id}/{search?}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
-        Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
+        Route::middleware(['validateEditableSPAP'])->group(function () {
+            Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
+            Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
+        });
        
 
         // Manage Infrastructure Inventory
@@ -140,12 +164,14 @@ Route::middleware([
 
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);
-        Route::post('/report/pdf', [ReportController::class, "generatePDF"]);
+        Route::post('/report/pdf', [ReportController::class, "storePDFData"]);
+        Route::get('/report/pdf/{id}', [ReportController::class, "generatePDF"]);
 
         //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);
 
         //Library > Agency / Institution
+        Route::get('/get-agencies-library', [AgencyController::class, "getAgency"]);
         Route::get('/get-agency-list', [AgencyController::class, "getAgency"]);
         Route::post('/store-agency', [AgencyController::class, "saveAgency"]);
         Route::delete('/del-agency/{id}', [AgencyController::class, "deleteAgency"]);

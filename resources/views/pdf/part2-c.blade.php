@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         /* *{
             border: 1px solid red;
@@ -24,7 +24,7 @@
             font-style: italic;
         }
         .pagenum:before {
-            content: "Page " counter(page) " of 1"; /* Set total page manually */
+            content: "Page " counter(page) " of "; /* Set total page manually */
         }
         .header .logo {
             position: absolute;
@@ -153,68 +153,95 @@
 
 </head>
 <body>
-    {{-- Page Number --}}
-    <div class="pagenum"></div>
-    {{-- Header --}}
-    <div class="header">
-        <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+    @foreach ($data as $item)
+        @if (!($loop->first))
+            <div class="page-break"></div>
+        @endif
+        {{-- Page Number --}}
+        <div class="pagenum">{{$pages}}</div>
+        {{-- Header --}}
+        <div class="header">
+            <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
         </div>
-    </div>
-    <hr>
+        <hr>
 
-    {{-- Body --}}
-    <div class="container">
-        {{-- Subtitle --}}
-        <div class="subtitle-container">
-            <h4>PART II. INFORMATION SYSTEMS (ISs) STRATEGY</h4>
+        {{-- Body --}}
+        <div class="container">
+            {{-- Subtitle --}}
+            <div class="subtitle-container">
+                <h4>PART II. INFORMATION SYSTEMS (ISs) STRATEGY</h4>
+            </div>
+            {{-- Content --}}
+            <div class="message-body">
+                <ol>
+                    <li>
+                        <b>DATABASES REQUIRED</b>
+                    </li>
+                </ol>
+                <table class="table-plain">
+                    <tr>
+                        <th colspan="2" style="height: 40px">NAME OF DATABASE</th>
+                        <td>{{$item['name']}}</td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" style="height: 95px">GENERAL CONTENTS/ DESCRIPTION</th>
+                        <td>{{$item['description']}}</td>
+                    </tr>
+                    <tr>
+                        <th colspan="2">STATUS</th>
+                        <td>
+                            @php
+                                $STATUS = [
+                                    0 => '',
+                                    1 => 'For Build-up',
+                                    2 => 'For Conversion',
+                                    3 => 'For Migration'
+                                ]
+                            @endphp
+                            {{ $STATUS[$item['status']] }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" >INFORMATION SYSTEMS SERVED</th>
+                        <td>
+                            @php
+                                $is_served = '';
+                                $lastKey = array_key_last($item['is_served']);
+                                foreach ($item['is_served'] as $key => $is) {
+                                    $is_served .= $is;
+                                    if ($key != $lastKey) {
+                                        $is_served .= ', ';
+                                    }
+                                }
+                            @endphp
+                            {{ $is_served }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" >DATA ARCHIVING/STORAGE MEDIA</th>
+                        <td>{{$item['storage']}}</td>
+                    </tr>
+                    <tr>
+                        <th rowspan="2">USERS</th>
+                        <th >INTERNAL</th>
+                        <td>{{$item['int_user']}}</td>
+                    </tr>
+                    <tr>
+                        <th >EXTERNAL</th>
+                        <td>{{$item['ext_user']}}</td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" style="height: 32px">OWNER</th>
+                        <td>{{$item['owner']}}</td>
+                    </tr>
+                </table>
+                <div style="margin-bottom: 50px"></div>
+            </div>
         </div>
-        {{-- Content --}}
-        <div class="message-body">
-            <ol>
-                <li>
-                    <b>DATABASES REQUIRED</b>
-                </li>
-            </ol>
-            <table class="table-plain">
-                <tr>
-                    <th colspan="2" style="height: 40px">NAME OF DATABASE</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2" style="height: 95px">GENERAL CONTENTS/ DESCRIPTION</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2">STATUS</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2" >INFORMATION SYSTEMS SERVED</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2" >DATA ARCHIVING/STORAGE MEDIA</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th rowspan="2">USERS</th>
-                    <th >INTERNAL</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th >EXTERNAL</th>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th colspan="2" style="height: 32px">OWNER</th>
-                    <td></td>
-                </tr>
-            </table>
-            <div style="margin-bottom: 50px"></div>
-        </div>
-    </div>
+    @endforeach
 </body>
 </html>
