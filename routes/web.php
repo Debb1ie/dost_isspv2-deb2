@@ -59,6 +59,8 @@ Route::middleware([
         Route::get('/api/agency-profiles/{start}/{end}/{agencyID}', [DashboardController::class, 'getAgencyProfiles']);
         Route::post('/update-status/{status}', [DashboardController::class, 'updateStatus']);
         Route::post('/update-status-admin/{status}/{id}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
+        Route::get('/get-status/{id}', [DashboardController::class, 'getStatus']);
+        Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
@@ -71,6 +73,7 @@ Route::middleware([
             Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
         });
         Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
+        Route::get('/get-agency-id-admin/{id}', [AgencyProfileController::class, 'getAgencyIDFromAdmin']);
 
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
