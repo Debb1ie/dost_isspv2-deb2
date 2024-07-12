@@ -33,14 +33,19 @@
                         <span>Submitted</span>
                     </h1>
                     <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
-                        <div class="overflow-auto max-h-64" style="max-height: 16rem;">
+                        <div class="overflow-auto max-h-64" style="max-height: 16rem; padding-right: 10px;">
+                            <h2 class="border-b border-gray-400" style="color: #0C6787; font-weight: bolder;">Notifications</h2>
                             <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="display: flex; flex-wrap:wrap">
                                 <li class="block px-4 py-2 text-sm text-gray-700 border-b border-gray-300" role="menuitem">
-                                    <span :title="notif.sts_remarks" 
-                                        :style="'display: inline-block; max-width: 150px;' + (isExpand ? 'display: block; max-width: 100%; word-break: break-word;' : 'overflow: hidden; text-overflow: ellipsis;')" 
+                                    <font-awesome-icon icon="fa-circle-user"/>
+                                    <span class="text-black" style="font-weight:bolder; font-size: 16px;">{{ ' ' + this.admin }}</span> <br>
+                                    <span :title="isShowMore(notif.sts_remarks)"
+                                        :style="getStyle(notif.sts_remarks)" 
+                                        style="padding-left: 20px; display: inline-block; max-width: 100%; word-break: break-word;"
                                         @click="expand"
-                                    >{{ notif.sts_remarks }}</span><br>
-                                    <span class="text-blue-500">{{ notif.formatted_date }}</span>
+                                    >{{ ellipse(notif.sts_remarks) }}</span><br>
+                                    <font-awesome-icon icon="fa-calendar-days"/>
+                                    <span class="text-blue-500">{{ ' ' + notif.formatted_date }}</span><br>
                                 </li>
                             </ul>
                         </div>
@@ -270,6 +275,7 @@ export default {
             remarks: '',
             notifications: [],
             isExpand: false,
+            admin: '',
             id: 0,
             status: 0,
             checked: {},
@@ -317,6 +323,7 @@ export default {
             this.fetchICTProjectsData(this.start, this.end, this.agency);
             this.fetchAgencyProfiles(this.start, this.end, this.agency);
             this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
+            this.getAdminName('1');
         },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -586,6 +593,34 @@ export default {
         },
         expand(){
             this.isExpand = !this.isExpand;
+        },
+        getStyle(remarks) {
+        if (remarks.length > 126) {
+            return this.isExpand
+            ? ''
+            : ' max-height: 100px; overflow: hidden; text-overflow: ellipsis;';
+        }
+            return 'display: inline-block; max-width: 150px;';
+        },
+        ellipse(remarks) {
+        if (remarks.length > 126 && !this.isExpand) {
+            return remarks.substring(0, 126) + '...';
+        }
+            return remarks;
+        },
+        isShowMore(remarks) {
+            return remarks.length > 126 ? 'Click to show more...' : ''
+        },
+        getAdminName(usr_lvl) {
+            axios.get("/get-admin/" + usr_lvl)
+                .then(response => {
+                    this.admin = response.data[0].usr_fname + ' ' + response.data[0].usr_mname + ' ' + response.data[0].usr_lname;
+                    console.log(this.admin);
+                    console.log(response.data);
+                })
+                .catch(error => {
+                    console.error('Error fetching agency profiles:', error);
+                });
         }
     },
 

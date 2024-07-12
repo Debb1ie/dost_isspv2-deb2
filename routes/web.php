@@ -60,6 +60,7 @@ Route::middleware([
         Route::post('/update-status/{status}', [DashboardController::class, 'updateStatus']);
         Route::post('/update-status-admin/{status}/{id}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
         Route::get('/get-status/{id}', [DashboardController::class, 'getStatus']);
+        Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);

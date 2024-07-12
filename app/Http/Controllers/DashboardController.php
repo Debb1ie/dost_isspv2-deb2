@@ -357,6 +357,14 @@ class DashboardController extends Controller
             return response()->json($offices);
         }
     }
+    
+    public function getAdmin($usr_lvl) {
+        $result = DB::table('tblusers')
+                     ->select('usr_fname', 'usr_mname', 'usr_lname')
+                     ->where('usr_level', $usr_lvl)
+                     ->get();
+        return response()->json($result);
+    }
 
     public function getStatus($agnId) 
     {
