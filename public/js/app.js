@@ -52194,7 +52194,7 @@ var _hoisted_48 = {
   key: 1,
   "class": "font-bold text-2xl text-white px-7 py-7"
 };
-var _hoisted_49 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Notify", -1 /* HOISTED */);
+var _hoisted_49 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Notification", -1 /* HOISTED */);
 var _hoisted_50 = [_hoisted_49];
 var _hoisted_51 = {
   "class": "mx-2 w-full border-0 border-collapse"
