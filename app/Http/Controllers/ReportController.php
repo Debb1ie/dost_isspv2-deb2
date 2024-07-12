@@ -85,7 +85,7 @@ class ReportController extends Controller
                     ->get();
                 $agency_profile = $agency_profile[0];
                 $pdf = Pdf::loadView('pdf.part1-a', compact('header','agency_profile', 'mfo'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
             
             // Part 1-B
@@ -97,7 +97,7 @@ class ReportController extends Controller
                     'title' => 'Part I. B. Department/Agency Profile',
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
-                if($isDeptWide) {
+                if(!$isDeptWide) {
                     $view = 'part1-b';
                     $data = DB::table('tbldost_agencies AS agn')
                         // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
@@ -153,7 +153,7 @@ class ReportController extends Controller
                     ->get();
                 }               
                 $pdf = Pdf::loadView('pdf.' . $view, compact('header', 'data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
                 
             // Part 1-C
@@ -167,7 +167,7 @@ class ReportController extends Controller
                     ->where('agn_prf.agn_id', '=', $agency_id)
                     ->first();
                 $pdf = Pdf::loadView('pdf.part1-c', compact('header','data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
 
             // Part 1-D
@@ -187,7 +187,7 @@ class ReportController extends Controller
                     ->orderBy('ssp_date', 'desc')
                     ->first();
                 $pdf = Pdf::loadView('pdf.part1-d', compact('header','data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
 
             // Part 1-E
@@ -230,7 +230,7 @@ class ReportController extends Controller
                     ];
                 }
                 $pdf = Pdf::loadView('pdf.part1-e', compact('header','data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
 
             // Part 2-A
@@ -250,7 +250,7 @@ class ReportController extends Controller
                     ->orderBy('ssp_date', 'desc')
                     ->first();
                 $pdf = Pdf::loadView('pdf.part2-a', compact('header','data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
             
             // Part 2-B
@@ -265,11 +265,11 @@ class ReportController extends Controller
                     ->whereNot('sys_yr_end', '<', $cyStart)
                     ->orderBy('sys_rank', 'asc')
                     ->get();
-                // if ($data->count() == 0) {
-                //     return response()->json(['error' => 'No data acquired.'], 404);
-                // }
+                if ($data->count() == 0) {
+                    return response()->json(['message' => 'PDF not found'], 404);
+                }
                 $pdf = Pdf::loadView('pdf.part2-b', compact('header','data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
 
             // Part 2-C
@@ -304,11 +304,11 @@ class ReportController extends Controller
                         'owner' => $item->db_owner
                     ];
                 }
-                // if ($data->count() == 0) {
-                //     return response()->json(['error' => 'An error occurred.'], 404);
-                // }
+                if ($data->count() == 0) {
+                    return response()->json(['message' => 'PDF not found'], 404);
+                }
                 $pdf = Pdf::loadView('pdf.part2-c', compact('header','data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
 
             // Part 2-D
@@ -328,7 +328,7 @@ class ReportController extends Controller
                     ->orderBy('ssp_date', 'desc')
                     ->first();
                 $pdf = Pdf::loadView('pdf.part2-d', compact('header','data'))->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                return $pdf->stream($rptType . '.pdf');
                 break;
 
                 // Part 5-A
@@ -343,7 +343,7 @@ class ReportController extends Controller
                         ->where('prj_agn_id', '=', $agency_id)
                         ->get();
                     $pdf = Pdf::loadView('pdf.part5-a', compact('header','projects'))->setPaper('a4', 'landscape');
-                    return $pdf->stream();
+                    return $pdf->stream($rptType . '.pdf');
                     break;
 
                 // Part 5-B
@@ -358,7 +358,7 @@ class ReportController extends Controller
                         ->where('sys_agn_id', '=', $agency_id)
                         ->get();
                     $pdf = Pdf::loadView('pdf.part5-b', compact('header','systems'))->setPaper('a4', 'landscape');
-                    return $pdf->stream();
+                    return $pdf->stream($rptType . '.pdf');
                     break;
 
                 // Part 5-C
@@ -373,7 +373,7 @@ class ReportController extends Controller
                         ->where('sys_agn_id', '=', $agency_id)
                         ->get();
                     $pdf = Pdf::loadView('pdf.part5-c', compact('header','systems'))->setPaper('a4', 'landscape');
-                    return $pdf->stream();
+                    return $pdf->stream($rptType . '.pdf');
                     break;
 
             default:

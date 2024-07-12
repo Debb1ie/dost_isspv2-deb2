@@ -128,28 +128,24 @@ export default {
         pdfNumber: pdfNumber
       })
       .then(response => {
-        this.isModalVisible = true;
         const routeData = '/report/pdf/' + pdfNumber;
-        this.pdfUrl = routeData;
+        axios.get(routeData)
+        .then(response => {
+            this.isModalVisible = true;
+            this.pdfUrl = routeData;
+        })
+        .catch(error => {
+          console.error('Error fetching PDF:', error);
+          // Handle error case
+          Swal.fire({
+            title: 'No data for this on Database',
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
+        });
       })
       .catch(error => {
-        let message = 'There was an error';
-        if(this.rpt_cy_start == '') {
-          message = 'CY Start is required';
-        } else if (this.rpt_cy_end == '') {
-          message = 'CY End is required';
-        } else if (!(pdfNumber > 0)) {
-          message = 'Select a section first';
-        }
-        if(error.response.status == 404) {
-          message = 'There is no data to output.';
-        }
-        Swal.fire({
-                title: message,
-                icon: 'error',
-                confirmButtonText: 'OK'
-            }); 
-        console.error("There was an error posting the data:", error);
+        
       });
     },
     closeModal() {
