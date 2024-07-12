@@ -168,8 +168,10 @@
                     <b>NETWORK LAYOUT</b>
                 </li>
             </ol>
-            <img class="chart" src="{{public_path('storage/file_uploads/' . $data->ntwrklayout)}}" alt="Network Layout">
-            <div style="margin-bottom: 450px"></div>
+            @if ($data)
+                <img class="chart" src="{{public_path('storage/file_uploads/' . $data->ntwrklayout)}}" alt="Network Layout">
+                <div style="margin-bottom: 450px"></div>
+            @endif
         </div>
     </div>
 </body>

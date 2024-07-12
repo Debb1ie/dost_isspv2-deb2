@@ -62,9 +62,7 @@ class ReportController extends Controller
                 // Get the agency profile
                 $agency_profile = DB::table('tbldost_agencies AS agn')
                     ->leftJoin('tbldost_agency_profiles AS agn_prf', 'agn.agn_id', '=','agn_prf.agn_id')
-                    ->leftJoin('tblissps AS isp', 'agn_prf.agn_id', '=', 'isp.ssp_agn_id')
                     ->select(
-                        'isp.ssp_id',
                         'agn_prf.agn_mndt_legal AS legal',
                         'agn_prf.agn_mndt_func AS function',
                         'agn_prf.agn_vision AS vision',
@@ -73,10 +71,10 @@ class ReportController extends Controller
                     ->where('agn.agn_id', '=', $agency_id)
                     ->get();
                 // Get the ssp_id(s)
-                $ssp_id = [];
-                foreach ($agency_profile as $item) {
-                    $ssp_id[] = $item->ssp_id;
-                }
+                $ssp_id = DB::table('tblissps')
+                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->pluck('ssp_id');
                 // Get all the MFO associated to the agency using ssp_id
                 $mfo = DB::table('tblissps AS isp')
                     ->leftJoin('tblagency_mfos AS mfo', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
@@ -99,13 +97,16 @@ class ReportController extends Controller
                     'title' => 'Part I. B. Department/Agency Profile',
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
-                if(!$isDeptWide) {
+                if($isDeptWide) {
                     $view = 'part1-b';
                     $data = DB::table('tbldost_agencies AS agn')
                         // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
-                        ->leftJoin('tblissps AS isp', function($join) use ($cyEnd){
+                        ->leftJoin('tblissps AS isp', function($join) use ($cyEnd, $cyStart){
                             $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
-                                ->where(DB::raw('YEAR(isp.ssp_date)'), '=', $cyEnd);
+                                ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                                ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                                ->orderBy('ssp_date', 'desc')
+                                ->limit(1);
                         })
                         ->select(
                             'agn.agn_isp_fname AS isp_fname',
@@ -126,9 +127,12 @@ class ReportController extends Controller
                 } else {
                 $data = DB::table('tbldost_agencies AS agn')
                     // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
-                    ->leftJoin('tblissps AS isp', function($join) use ($cyEnd){
+                    ->leftJoin('tblissps AS isp', function($join) use ($cyEnd, $cyStart){
                         $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
-                             ->where(DB::raw('YEAR(isp.ssp_date)'), '=', $cyEnd);
+                            ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                            ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                            ->orderBy('ssp_date', 'desc')
+                            ->limit(1);
                     })
                     ->select(
                         'agn.agn_name',
@@ -178,6 +182,9 @@ class ReportController extends Controller
                         'diagrams.ssp_ict_situation AS ict_situation'
                     )
                     ->where('isp.ssp_agn_id', '=', $agency_id)
+                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->orderBy('ssp_date', 'desc')
                     ->first();
                 $pdf = Pdf::loadView('pdf.part1-d', compact('header','data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
@@ -238,6 +245,9 @@ class ReportController extends Controller
                         'diagrams.ssp_isdiagram AS isdiagram'
                     )
                     ->where('isp.ssp_agn_id', '=', $agency_id)
+                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->orderBy('ssp_date', 'desc')
                     ->first();
                 $pdf = Pdf::loadView('pdf.part2-a', compact('header','data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
@@ -255,9 +265,9 @@ class ReportController extends Controller
                     ->whereNot('sys_yr_end', '<', $cyStart)
                     ->orderBy('sys_rank', 'asc')
                     ->get();
-                if ($data->count() == 0) {
-                    return response()->json(['error' => 'No data acquired.'], 404);
-                }
+                // if ($data->count() == 0) {
+                //     return response()->json(['error' => 'No data acquired.'], 404);
+                // }
                 $pdf = Pdf::loadView('pdf.part2-b', compact('header','data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
@@ -313,6 +323,9 @@ class ReportController extends Controller
                         'diagrams.ssp_ntwrklayout AS ntwrklayout'
                     )
                     ->where('isp.ssp_agn_id', '=', $agency_id)
+                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->orderBy('ssp_date', 'desc')
                     ->first();
                 $pdf = Pdf::loadView('pdf.part2-d', compact('header','data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();

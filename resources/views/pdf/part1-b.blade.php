@@ -205,21 +205,21 @@
                             <ul style="margin-left: 20px;">
                                 <li class="no-margin">
                                     <div>
-                                        {{ $data->total_employee}} Employees
+                                        {{ $data->total_employee ?? 0}} Total Employees
                                     </div>
                                 <li class="no-margin">
                                     <div>
-                                        {{ $data->regional}} Regional/Extension Offices
-                                    </div>
-                                </li>
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $data->provincial}} Provincial Offices
+                                        {{ $data->regional ?? 0}} Regional/Extension Offices
                                     </div>
                                 </li>
                                 <li class="no-margin">
                                     <div>
-                                        {{ $data->other_offices}} Other Offices
+                                        {{ $data->provincial ?? 0}} Provincial Offices
+                                    </div>
+                                </li>
+                                <li class="no-margin">
+                                    <div>
+                                        {{ $data->other_offices ?? 0}} Other Offices
                                     </div>
                                 </li>
                             </ul>
