@@ -342,7 +342,7 @@ class ReportController extends Controller
                 $projects = DB::table('tblict_projects')
                     ->where('prj_category', 1)
                     ->where('prj_agn_id', $agency_id)
-                    ->orderBy('prj_rank', 'ASC')
+                    ->orderBy('prj_rank', 'asc')
                     ->get();
                 $pdf = Pdf::loadView('pdf.part3-a', compact('header', 'projects'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
@@ -402,6 +402,13 @@ class ReportController extends Controller
                 ->where('es.ict_agn_id', $agency_id)
                 ->get();
 
+                $ictClass1 = EquipmentService::where('ict_aclass', 1)->get();
+                $ictClass2 = EquipmentService::where('ict_aclass', 2)->get();
+                $year1 = $cyStart;
+                $year2 = $cyStart + 1;
+                $year3 = $cyEnd;
+            
+
                 // Fetch data from tblresource_requirements
                 $resourceRequirements = DB::table('tblresource_requirements as rr')
                     ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
@@ -411,9 +418,10 @@ class ReportController extends Controller
                         'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
                     )
                     ->where('rr.res_agn_id', $agency_id)
+                    ->whereIn('ed.dst_year', [$year1, $year2, $year3])
                     ->get();
 
-                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements', 'ictClass1', 'ictClass2'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
 
@@ -710,6 +718,11 @@ class ReportController extends Controller
                     'part2b',
                     'part2c',
                     'part2d',
+                    'part3a',
+                    'part3b',
+                    'part3c',
+                    'part4a',
+                    'part4b',
                     'part5a',
                     'part5b'
                     ))

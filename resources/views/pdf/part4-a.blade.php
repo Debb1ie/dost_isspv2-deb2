@@ -184,160 +184,297 @@
                         <tr>
                             <td><i>Examples</i></td>
                             <td></td>
-                            <th>YEAR 1</th>
-                            <th>YEAR 2</th>
-                            <th>YEAR 3</th>
+                            @php
+                                // Group the data by dst_year
+                                $groupedByYear = $resourceRequirements->groupBy('dst_year');
+                            @endphp
+                            <th>Year {{ $year1 }}</th>
+                            <th>Year {{ $year2 }}</th>
+                            <th>Year {{ $year3 }}</th>
                         </tr>
                         <tr>
-                            <td>1.<i>Office Productivity</i></td>
+                            <td>1.<i>
+                                @php
+                                $CATEGORY = [
+                                    0 => '',
+                                    1 => 'Office Productivity',
+                                    2 => 'Continuing Costs'
+                                ]
+                                @endphp
+                                {{ $CATEGORY[$resourceRequirements['res_category']] }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><i>A. Capital Outlay</i></td>
+                            <td><i>A. {{ $ictClass1->ict_aclass }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><b><i>ICT Machinery and Equipment</i></b></td>
+                            <td><b><i>{{ $equipmentServices->ict_name }}</i></b></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><ul><li><i>Desktops</i></li></ul></td>
+                            <td><ul><li><i>{{ $resourceRequirements->res_name }}</i></li></ul></td>
                             <td><i>OSEC</i></td>
-                            <td><i>80</i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year1))
+                                @foreach ($groupedByYear[$year1] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year1 }}</p>
+                                @endif
+                            </i></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
                             <td></td>
                             <td><i>Regional Office I</i></td>
-                            <td><i>20</i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year1))
+                                @foreach ($groupedByYear[$year1] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year1 }}</p>
+                                @endif
+                            </i></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><b><i>Printing Equipment</i></b></td>
+                            <td><b><i>{{ $equipmentServices->ict_name }}</i></b></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>      
                         <tr>
-                            <td><ul><li><i> Heavy Duty Printer</i></li></ul></td>
+                            <td><ul><li><i> {{ $resourceRequirements->res_name }}</i></li></ul></td>
                             <td><i>Monitoring Office</i></td>
-                            <td><i>2</i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year1))
+                                @foreach ($groupedByYear[$year1] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year1 }}</p>
+                                @endif    
+                            </i></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><b><i>Software</i></b></td>
+                            <td><b><i>{{ $equipmentServices->ict_name }}</i></b></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr> 
                         <tr>
-                            <td><ul><li><i>Office Productivity Tool</i></li></ul></td>
+                            <td><ul><li><i>{{ $resourceRequirements->res_name }}</i></li></ul></td>
                             <td><i>OSEC</i></td>
-                            <td><i>80</i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year1))
+                                @foreach ($groupedByYear[$year1] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year1 }}</p>
+                                @endif
+                            </i></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><i>B. MOOE</i></td>
+                            <td><i>B. {{ $ictClass2->ict_aclass }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><b><i>Training</i></b></td>
+                            <td><b><i>{{ $equipmentServices->ict_name }}</i></b></td>
                             <td></td>
-                            <td><i>50</i></td>
-                            <td><i>50</i></td>
-                            <td><i>50</i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year1))
+                                @foreach ($groupedByYear[$year1] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year1 }}</p>
+                                @endif
+                            </i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year2))
+                                @foreach ($groupedByYear[$year2] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year2 }}</p>
+                                @endif
+                            </i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year3))
+                                @foreach ($groupedByYear[$year3] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year3 }}</p>
+                                @endif</i></td>
                         </tr>
                         
                         <tr>
-                            <td>2.<i>Internal ICT Project 1</i></td>
+                            <td>2.<i>
+                                @php
+                                $CATEGORY = [
+                                    0 => '',
+                                    1 => 'Internal ICT Projects',
+                                    2 => 'GIA Projects',
+                                    3 => 'Cross-Agency Projects'
+                                ]
+                                @endphp
+                                {{ $CATEGORY[$equipmentServices['ict_category']] }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><i>A. Capital Outlay</i></td>
+                            <td><i>A. {{ $ictClass1->ict_aclass }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><b><i>ICT Machinery and Equipment</i></b></td>
+                            <td><b><i>{{ $equipmentServices->ict_name }}</i></b></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><ul><li><i>Laptops</i></li></ul></td>
+                            <td><ul><li><i>{{ $resourceRequirements->res_name }}</i></li></ul></td>
                             <td><i></i></td>
-                            <td><i>1</i></td>
-                            <td><i>1</i></td>
-                            <td><i>1</i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year1))
+                                @foreach ($groupedByYear[$year1] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year1 }}</p>
+                                @endif    
+                            </i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year2))
+                                @foreach ($groupedByYear[$year2] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year2 }}</p>
+                                @endif    
+                            </i></td>
+                            <td><i>
+                                @if ($groupedByYear->has($year3))
+                                @foreach ($groupedByYear[$year3] as $requirement)
+                                    <div>
+                                        <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                    </div>
+                                @endforeach
+                                @else
+                                    <p>No data available for Year {{ $year3 }}</p>
+                                @endif    
+                            </i></td>
                         </tr>
                         <tr>
-                            <td><b><i>Printing Equipment</i></b></td>
+                            <td><b><i>{{ $equipmentServices->ict_name }}</i></b></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>      
                         <tr>
-                            <td><i>B. MOOE</i></td>
+                            <td><i>B. {{ $ictClass2->ict_aclass }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><b><i>Rents</i></b></td>
+                            <td><b><i>{{ $equipmentServices->ict_name }}</i></b></td>
                             <td></td>
                             <td><i></i></td>
                             <td><i></i></td>
                             <td><i></i></td>
                         </tr>
                         <tr>
-                            <td>3.<i>Cross-Agency ICT Project</i></td>
+                            <td>3.<i>
+                                @php
+                                $CATEGORY = [
+                                    0 => '',
+                                    1 => 'Internal ICT Projects',
+                                    2 => 'GIA Projects',
+                                    3 => 'Cross-Agency Projects'
+                                ]
+                                @endphp
+                                {{ $CATEGORY[$equipmentServices['ict_category']] }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><i>A. Capital Outlay</i></td>
+                            <td><i>A. {{ $ictClass1->ict_aclass }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td><i>B. MOOE</i></td>
+                            <td><i>B. {{ $ictClass2->ict_aclass }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                         </tr>
                         <tr>
-                            <td>4.<i>Continuing Costs</i></td>
+                            <td>4.<i>
+                                @php
+                                $CATEGORY = [
+                                    0 => '',
+                                    1 => 'Office Productivity',
+                                    2 => 'Continuing Costs'
+                                ]
+                                @endphp
+                                {{ $CATEGORY[$resourceRequirements['res_category']] }}</i></td>
                             <td></td>
                             <td></td>
                             <td></td>
