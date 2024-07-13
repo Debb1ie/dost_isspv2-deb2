@@ -3,7 +3,7 @@
         <input type="file" ref="fileInput" :name="modelName" @change="handleFileInputChange" accept="image/jpeg, image/png"
             style="display: none;" :disabled="disabled" required />
         <div class="drop-zone rounded-lg"
-            @dragover.prevent="disabled ? null : handleDragOver" @drop="disabled ? null : handleDrop">
+            @dragover.prevent="handleDragOver" @drop="handleDrop">
             <center><div v-if="imageUrl" class="image-preview"> 
                 <img :src="imageUrl" alt="Uploaded Image" />
                 <span class="ml-2 text-gray-700">{{ fileName }}</span>
@@ -77,9 +77,13 @@ export default {
             this.validateAndDisplayImage(file);
         },
         handleDragOver(event) {
+            if(this.disabled)
+                return;
             event.preventDefault();
         },
         handleDrop(event) {
+            if(this.disabled)
+                return;
             event.preventDefault();
             const file = event.dataTransfer.files[0];
             const droppedFiles = event.dataTransfer.files;

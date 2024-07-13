@@ -20282,9 +20282,11 @@ __webpack_require__.r(__webpack_exports__);
       this.validateAndDisplayImage(file);
     },
     handleDragOver: function handleDragOver(event) {
+      if (this.disabled) return;
       event.preventDefault();
     },
     handleDrop: function handleDrop(event) {
+      if (this.disabled) return;
       event.preventDefault();
       var file = event.dataTransfer.files[0];
       var droppedFiles = event.dataTransfer.files;
@@ -35666,11 +35668,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     required: ""
   }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_2), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "drop-zone rounded-lg",
-    onDragover: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $props.disabled ? null : $options.handleDragOver;
+    onDragover: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return $options.handleDragOver && $options.handleDragOver.apply($options, arguments);
     }, ["prevent"])),
-    onDrop: _cache[3] || (_cache[3] = function ($event) {
-      return $props.disabled ? null : $options.handleDrop;
+    onDrop: _cache[3] || (_cache[3] = function () {
+      return $options.handleDrop && $options.handleDrop.apply($options, arguments);
     })
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_center, null, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
