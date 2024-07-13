@@ -45,6 +45,9 @@ class ReportController extends Controller
     }
 
     public function generatePDF($id) {
+            if(!Session::has('pdfData')) {
+                return redirect('report');
+            }
             $rptType = Session::get('pdfData')['rptType'];
             $cyStart = Session::get('pdfData')['cyStart'];
             $cyEnd = Session::get('pdfData')['cyEnd'];
@@ -379,7 +382,7 @@ class ReportController extends Controller
                     return $pdf->stream($rptType . '.pdf');
                     break;
 
-            default:
+            case 'null':
                 /* PART 1-A */
                 $agn_profile = VisionMissionStatement::where('agn_id', $agency_id)->first();
                 $header = [
@@ -605,7 +608,12 @@ class ReportController extends Controller
                     ))
                     ->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
-                break;  
+                break;
+                
+            default:
+                $pdf = Pdf::loadView('pdf.cover')->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
         }
         
     }
