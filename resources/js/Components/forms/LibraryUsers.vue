@@ -564,9 +564,8 @@ export default {
                     }).then(() => {
                         //Display to table User Accounts
                         this.userTable.resetTable();
-                        this.getUserList();
-                        this.filterTable();
                         this.closeModal();
+                        this.filterTable();
                     });
                 }
             } catch (error) {
@@ -630,7 +629,6 @@ export default {
                                 }).then(() => {
                                     this.closeModal();
                                     this.userTable.resetTable();
-                                    this.getUserList();
                                     this.filterTable();
                                 });
                             })
