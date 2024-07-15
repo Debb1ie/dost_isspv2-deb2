@@ -219,7 +219,7 @@
                             <!-- Implementing Agencies -->
                             <div class="mt-6 mx-5">
                                 <span class="flex flex-row label-text">Implementing Agencies</span>
-                                <v-select multiple class="my-1 block border-gray-400 w-full rounded-md"
+                                <v-select v-bind="$attrs" multiple class="my-1 block border-gray-400 w-full rounded-md"
                                     id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
@@ -1154,7 +1154,7 @@ export default {
             sortBy: '',
             sortDir: 'asc',
             showNoRecord: false,
-
+            prevAgnVals: [],
             //initial selected calendar year
             startCY: null,
             endCY: null,
@@ -1540,12 +1540,48 @@ export default {
                 }
             }
         },
-        checkSelectedValue(value) {
-            if (value.length > 0) {
-                // Extract the relevant property from the object (e.g., id)
-                this.errors_ict.ict_imp_agencies = [''];
+        async checkSelectedValue(value) {
+            if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
+                this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
+            }
+            console.log(value.length + '-' + this.prevAgnVals.length);
+            if(value.length < this.prevAgnVals.length) {
+                const result = await Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                });
+                
+                if (result.dismiss === Swal.DismissReason.cancel) {
+                    // const missingAgns = this.prevAgnVals.filter(agn => !value.includes(agn));
+                    // missingAgns.forEach(agn => {
+                    //     value.push(agn);
+                    //     this.frmModICT.ict_imp_agencies = [...value]
+                    // });
+                    // User clicked Cancel, restore previous values
+                    this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
+                    // Update value to match previous values
+                    value = [...this.prevAgnVals];
+                }
+                else {
+                    console.log('Deleted');
+                    this.prevAgnVals = value;
+                }
+            }
+            else {
+                this.prevAgnVals = value;
+            }
+
+            if (value.length === 0) {
+                this.errors_ict.ict_imp_agencies  = ['This field is required.'];
             } else {
-                this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                this.errors_ict.ict_imp_agencies  = [''];
             }
         },
         //Validate if Website is a valid URL

@@ -20282,9 +20282,11 @@ __webpack_require__.r(__webpack_exports__);
       this.validateAndDisplayImage(file);
     },
     handleDragOver: function handleDragOver(event) {
+      if (this.disabled) return;
       event.preventDefault();
     },
     handleDrop: function handleDrop(event) {
+      if (this.disabled) return;
       event.preventDefault();
       var file = event.dataTransfer.files[0];
       var droppedFiles = event.dataTransfer.files;
@@ -24449,8 +24451,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 }).then(function () {
                   //Display to table User Accounts
                   _this4.userTable.resetTable();
-                  _this4.filterTable();
                   _this4.closeModal();
+                  _this4.filterTable();
                 });
               }
               _context3.next = 12;
@@ -26243,11 +26245,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _composables_tables_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../composables/tables.js */ "./resources/js/Components/composables/tables.js");
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
@@ -26411,7 +26417,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       pmf_indicator: "",
       pmf_base_data: "",
       pmf_targets: ""
-    }])), "isOpen", false), "isOpen_rr", false), "isOpen_add_rr", false), "isOpen_pmf", false), "isOpen_add_pmf", false), "isOpen_agn", false), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "editMode", false), "isCrossAgency", false), "tableData", []), "editedIndex", -1), "searchQuery", ""), "searchExpanded", false), "filteredDataProj", []), "filteredData", []), "errors", {}), "errors_ict", {}), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "errors_rr", {}), "errors_pmf", {}), "agenciesArray", []), "sortBy", ''), "sortDir", 'asc'), "showNoRecord", false), "startCY", null), "endCY", null), "initialAgencyID", 0);
+    }])), "isOpen", false), "isOpen_rr", false), "isOpen_add_rr", false), "isOpen_pmf", false), "isOpen_add_pmf", false), "isOpen_agn", false), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "editMode", false), "isCrossAgency", false), "tableData", []), "editedIndex", -1), "searchQuery", ""), "searchExpanded", false), "filteredDataProj", []), "filteredData", []), "errors", {}), "errors_ict", {}), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "errors_rr", {}), "errors_pmf", {}), "agenciesArray", []), "sortBy", ''), "sortDir", 'asc'), "showNoRecord", false), "prevAgnVals", []), "startCY", null), "endCY", null), "initialAgencyID", 0);
   },
   computed: _objectSpread(_objectSpread({
     filteredDataComp: function filteredDataComp() {
@@ -26838,12 +26844,64 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     },
     checkSelectedValue: function checkSelectedValue(value) {
-      if (value.length > 0) {
-        // Extract the relevant property from the object (e.g., id)
-        this.errors_ict.ict_imp_agencies = [''];
-      } else {
-        this.errors_ict.ict_imp_agencies = ['This field is required.'];
-      }
+      var _this8 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+        var result;
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
+          while (1) switch (_context4.prev = _context4.next) {
+            case 0:
+              if (_this8.prevAgnVals.length === 0 && _this8.frmModICT.ict_imp_agencies !== null) {
+                _this8.prevAgnVals = _toConsumableArray(_this8.frmModICT.ict_imp_agencies);
+              }
+              console.log(value.length + '-' + _this8.prevAgnVals.length);
+              if (!(value.length < _this8.prevAgnVals.length)) {
+                _context4.next = 9;
+                break;
+              }
+              _context4.next = 5;
+              return sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true
+              });
+            case 5:
+              result = _context4.sent;
+              if (result.dismiss === (sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().DismissReason).cancel) {
+                // const missingAgns = this.prevAgnVals.filter(agn => !value.includes(agn));
+                // missingAgns.forEach(agn => {
+                //     value.push(agn);
+                //     this.frmModICT.ict_imp_agencies = [...value]
+                // });
+                // User clicked Cancel, restore previous values
+                _this8.frmModICT.ict_imp_agencies = _toConsumableArray(_this8.prevAgnVals);
+                // Update value to match previous values
+                value = _toConsumableArray(_this8.prevAgnVals);
+              } else {
+                console.log('Deleted');
+                _this8.prevAgnVals = value;
+              }
+              _context4.next = 10;
+              break;
+            case 9:
+              _this8.prevAgnVals = value;
+            case 10:
+              if (value.length === 0) {
+                _this8.errors_ict.ict_imp_agencies = ['This field is required.'];
+              } else {
+                _this8.errors_ict.ict_imp_agencies = [''];
+              }
+            case 11:
+            case "end":
+              return _context4.stop();
+          }
+        }, _callee4);
+      }))();
     },
     //Validate if Website is a valid URL
     isValidUrl: function isValidUrl() {
@@ -26872,7 +26930,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Delete record for ICT Project
     delRecord: function delRecord(type) {
-      var _this8 = this;
+      var _this9 = this;
       var val_id = type === 'ict_proj' ? this.frmModICT.ict_proj_id : 0; //insert other id values
       sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
         title: "Are you sure you want to delete this item?",
@@ -26893,7 +26951,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this8.getCSRFToken()
+                  "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               }).then(function (response) {
                 if (!response.ok) {
@@ -26901,15 +26959,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 }
                 // return response.json();
               }).then(function (data) {
-                var proj_type = _this8.ict_project == '1' ? 'Internal' : _this8.ict_project == '2' ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
+                var proj_type = _this9.ict_project == '1' ? 'Internal' : _this9.ict_project == '2' ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                   icon: 'success',
                   title: proj_type + ' ICT Project deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this8.ictTable.resetTable();
-                  _this8.getICTProjects();
-                  _this8.closeModal();
+                  _this9.ictTable.resetTable();
+                  _this9.getICTProjects();
+                  _this9.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -26961,23 +27019,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // Function to hide the message after 5 seconds
     hideMessageAfterDelay: function hideMessageAfterDelay(element, delay) {
-      var _this9 = this;
+      var _this10 = this;
       setTimeout(function () {
         element.style.display = 'none';
-        _this9.filteredDataProj = _this9.filterbyType;
+        _this10.filteredDataProj = _this10.filterbyType;
       }, delay);
     },
     //Update ICT project Rank
     updateProjRank: function updateProjRank() {
-      var _this10 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+      var _this11 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var tableRowValues, formData, response, msg, currentDateTime;
-        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
-          while (1) switch (_context4.prev = _context4.next) {
+        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
+          while (1) switch (_context5.prev = _context5.next) {
             case 0:
-              _context4.prev = 0;
+              _context5.prev = 0;
               //get table rows from ICT Projects
-              tableRowValues = _this10.ictTable.data.value.map(function (row, index) {
+              tableRowValues = _this11.ictTable.data.value.map(function (row, index) {
                 return {
                   ranking: index + 1,
                   prj_id: row.prj_id
@@ -26986,34 +27044,34 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData = new FormData();
               formData.append('type', 'ict_project');
               formData.append('tableDataProj', JSON.stringify(tableRowValues));
-              _context4.next = 7;
+              _context5.next = 7;
               return axios.post('/update-rank', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
-                  "X-CSRF-TOKEN": _this10.getCSRFToken()
+                  "X-CSRF-TOKEN": _this11.getCSRFToken()
                 }
               });
             case 7:
-              response = _context4.sent;
+              response = _context5.sent;
               if (response.data.status === 'success') {
                 msg = document.getElementById('msg-rank');
-                currentDateTime = _this10.getCurrentDateTime();
+                currentDateTime = _this11.getCurrentDateTime();
                 msg.innerText = "***Successfully updated Ranking as of: ".concat(currentDateTime, "***");
                 msg.style.display = 'block'; // Ensure the message is visible
-                _this10.getICTProjects();
-                _this10.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
+                _this11.getICTProjects();
+                _this11.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
               }
-              _context4.next = 14;
+              _context5.next = 14;
               break;
             case 11:
-              _context4.prev = 11;
-              _context4.t0 = _context4["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context4.t0);
+              _context5.prev = 11;
+              _context5.t0 = _context5["catch"](0);
+              console.error('There was a problem with the fetch operation:', _context5.t0);
             case 14:
             case "end":
-              return _context4.stop();
+              return _context5.stop();
           }
-        }, _callee4, null, [[0, 11]]);
+        }, _callee5, null, [[0, 11]]);
       }))();
     },
     //Resoure Requirements functions
@@ -27076,7 +27134,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     },
     removeRowUnit: function removeRowUnit(index) {
-      var _this11 = this;
+      var _this12 = this;
       if (this.units.length > 1) {
         sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
           title: "Are you sure you want to delete this item?",
@@ -27095,14 +27153,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               title: 'OVI, Baseline Date and Targets deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
-              var removePesoComma = _this11.units[index].rr_prop_cost.replace(/[₱,]/g, '');
+              var removePesoComma = _this12.units[index].rr_prop_cost.replace(/[₱,]/g, '');
               // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
-              _this11.totalCost = _this11.totalCost - parseFloat(removePesoComma);
+              _this12.totalCost = _this12.totalCost - parseFloat(removePesoComma);
               // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
-              _this11.units.splice(index, 1);
-              var unitsLength = _this11.units.length;
-              _this11.year = _this11.units[unitsLength - 1].rr_prop_year;
-              _this11.errors_rr["units.".concat(index, ".rr_prop_year")] = [''];
+              _this12.units.splice(index, 1);
+              var unitsLength = _this12.units.length;
+              _this12.year = _this12.units[unitsLength - 1].rr_prop_year;
+              _this12.errors_rr["units.".concat(index, ".rr_prop_year")] = [''];
             });
           }
         });
@@ -27242,7 +27300,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Delete resource requirement
     delResReq: function delResReq() {
-      var _this12 = this;
+      var _this13 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
         title: "Are you sure you want to delete this record?",
         icon: "warning",
@@ -27256,10 +27314,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }).then(function (result) {
         if (result.isConfirmed == true) {
           try {
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = _this12.getCSRFToken();
-            var response = axios["delete"]('/delete-ict-resource/' + _this12.frmResReq.rr_id);
-            _this12.closeModal_add_rr();
-            _this12.getResourceRequirements(_this12.ict_proj_id);
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
+            var response = axios["delete"]('/delete-ict-resource/' + _this13.frmResReq.rr_id);
+            _this13.closeModal_add_rr();
+            _this13.getResourceRequirements(_this13.ict_proj_id);
             console.log('Item deleted:', response.data);
           } catch (error) {
             console.error('Error deleting item:', error);
@@ -27269,22 +27327,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Get ICT equipment cost
     getItemCost: function getItemCost(id) {
-      var _this13 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
-        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
-          while (1) switch (_context5.prev = _context5.next) {
+      var _this14 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
+          while (1) switch (_context6.prev = _context6.next) {
             case 0:
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
-              _context5.next = 3;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
+              _context6.next = 3;
               return axios.get("/get-item-cost/" + id).then(function (res) {
-                _this13.totalCost = 0;
-                var formattedCost = _this13.formatCurrency(parseFloat(res.data));
-                if (_this13.units.length > 0) {
+                _this14.totalCost = 0;
+                var formattedCost = _this14.formatCurrency(parseFloat(res.data));
+                if (_this14.units.length > 0) {
                   var percentagePerYear = 0.2;
                   var cost = parseFloat(res.data);
                   var unitCosts = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)([]);
-                  var duration = parseInt(_this13.maxDate.getFullYear()) - parseInt(_this13.minDate) + 1;
-                  var minDate = parseInt(_this13.minDate);
+                  var duration = parseInt(_this14.maxDate.getFullYear()) - parseInt(_this14.minDate) + 1;
+                  var minDate = parseInt(_this14.minDate);
 
                   //create complete list of year with 20% increment per year
                   for (var i = 0; i < duration; i++) {
@@ -27297,121 +27355,121 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   }
 
                   //display cost if input year matched in complete list
-                  _this13.units.forEach(function (item1, index) {
+                  _this14.units.forEach(function (item1, index) {
                     var match = unitCosts.value.find(function (item2) {
                       return item2.year === parseInt(item1.rr_prop_year);
                     });
                     if (match) {
                       var newCost;
-                      if (_this13.units[index].rr_prop_unit > 1) {
-                        newCost = _this13.units[index].rr_prop_unit * match.value;
+                      if (_this14.units[index].rr_prop_unit > 1) {
+                        newCost = _this14.units[index].rr_prop_unit * match.value;
                       } else {
                         newCost = match.value;
                       }
-                      _this13.units[index].rr_prop_cost = _this13.formatCurrency(newCost);
-                      _this13.units[index].rr_prop_unit_cost = match.value;
-                      _this13.totalCost = _this13.totalCost + newCost;
-                      _this13.ict_item_cost = match.value;
+                      _this14.units[index].rr_prop_cost = _this14.formatCurrency(newCost);
+                      _this14.units[index].rr_prop_unit_cost = match.value;
+                      _this14.totalCost = _this14.totalCost + newCost;
+                      _this14.ict_item_cost = match.value;
                     } else {
                       console.log("No match found for item: ".concat(item1.rr_prop_year));
                     }
                   });
                 } else {
-                  _this13.ict_item_cost = res.data;
-                  _this13.totalCost = parseFloat(res.data);
-                  _this13.units[0].rr_prop_cost = formattedCost;
+                  _this14.ict_item_cost = res.data;
+                  _this14.totalCost = parseFloat(res.data);
+                  _this14.units[0].rr_prop_cost = formattedCost;
                 }
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
             case 3:
             case "end":
-              return _context5.stop();
+              return _context6.stop();
           }
-        }, _callee5);
+        }, _callee6);
       }))();
     },
     //Get ICT project info for add/edit resource requirements
     getICTProjectData: function getICTProjectData() {
-      var _this14 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
-        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
-          while (1) switch (_context6.prev = _context6.next) {
+      var _this15 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
+        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
+          while (1) switch (_context7.prev = _context7.next) {
             case 0:
-              _context6.prev = 0;
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
-              _context6.next = 4;
-              return axios.get('/get-project-duration/' + _this14.ict_proj_id).then(function (res) {
+              _context7.prev = 0;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this15.getCSRFToken();
+              _context7.next = 4;
+              return axios.get('/get-project-duration/' + _this15.ict_proj_id).then(function (res) {
                 // console.log(res);
                 res.data.forEach(function (item) {
-                  _this14.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
-                  _this14.ict_start_year = item.prj_yr_start;
-                  _this14.ict_end_year = item.prj_yr_end;
-                  _this14.minDate = item.prj_yr_start;
-                  _this14.maxDate = new Date(item.prj_yr_end, 11, 31);
+                  _this15.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
+                  _this15.ict_start_year = item.prj_yr_start;
+                  _this15.ict_end_year = item.prj_yr_end;
+                  _this15.minDate = item.prj_yr_start;
+                  _this15.maxDate = new Date(item.prj_yr_end, 11, 31);
                 });
-                _this14.units.splice(0); // Clear existing data
-                _this14.units = (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
-                  rr_prop_year: _this14.ict_start_year,
+                _this15.units.splice(0); // Clear existing data
+                _this15.units = (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
+                  rr_prop_year: _this15.ict_start_year,
                   rr_prop_unit: "",
                   rr_prop_unit_cost: "",
-                  rr_prop_cost: _this14.formatCurrency(0)
+                  rr_prop_cost: _this15.formatCurrency(0)
                 }]);
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
             case 4:
-              _context6.next = 9;
+              _context7.next = 9;
               break;
             case 6:
-              _context6.prev = 6;
-              _context6.t0 = _context6["catch"](0);
-              console.error('Error fetching data:', _context6.t0);
+              _context7.prev = 6;
+              _context7.t0 = _context7["catch"](0);
+              console.error('Error fetching data:', _context7.t0);
             case 9:
             case "end":
-              return _context6.stop();
+              return _context7.stop();
           }
-        }, _callee6, null, [[0, 6]]);
+        }, _callee7, null, [[0, 6]]);
       }))();
     },
     //Save resource requirements
     saveResourceRequirements: function saveResourceRequirements() {
-      var _this15 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        var _this15$frmResReq$rr_, formData, response, title;
-        return _regeneratorRuntime().wrap(function _callee7$(_context7) {
-          while (1) switch (_context7.prev = _context7.next) {
+      var _this16 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
+        var _this16$frmResReq$rr_, formData, response, title;
+        return _regeneratorRuntime().wrap(function _callee8$(_context8) {
+          while (1) switch (_context8.prev = _context8.next) {
             case 0:
-              _context7.prev = 0;
+              _context8.prev = 0;
               formData = new FormData(); // Append units data
-              _this15.units.forEach(function (unitsItem, index) {
+              _this16.units.forEach(function (unitsItem, index) {
                 for (var key in unitsItem) {
                   if (unitsItem.hasOwnProperty(key)) {
                     formData.append("units[".concat(index, "][").concat(key, "]"), unitsItem[key]);
                   }
                 }
               });
-              formData.append('rr_id', (_this15$frmResReq$rr_ = _this15.frmResReq.rr_id) !== null && _this15$frmResReq$rr_ !== void 0 ? _this15$frmResReq$rr_ : 0);
-              formData.append('rr_proj_cat', _this15.ict_project);
-              formData.append('rr_item_name', _this15.ict_item_name);
-              formData.append('rr_proj_id', _this15.ict_proj_id);
-              if (_this15.frmResReq.rr_ict_item) {
-                formData.append('rr_ict_item', _this15.frmResReq.rr_ict_item.value);
+              formData.append('rr_id', (_this16$frmResReq$rr_ = _this16.frmResReq.rr_id) !== null && _this16$frmResReq$rr_ !== void 0 ? _this16$frmResReq$rr_ : 0);
+              formData.append('rr_proj_cat', _this16.ict_project);
+              formData.append('rr_item_name', _this16.ict_item_name);
+              formData.append('rr_proj_id', _this16.ict_proj_id);
+              if (_this16.frmResReq.rr_ict_item) {
+                formData.append('rr_ict_item', _this16.frmResReq.rr_ict_item.value);
               }
-              if (_this15.frmResReq.rr_allot_class) {
-                formData.append('rr_allot_class', _this15.frmResReq.rr_allot_class.value);
+              if (_this16.frmResReq.rr_allot_class) {
+                formData.append('rr_allot_class', _this16.frmResReq.rr_allot_class.value);
               }
-              if (_this15.frmResReq.rr_office) {
-                formData.append('rr_office', _this15.frmResReq.rr_office.value);
+              if (_this16.frmResReq.rr_office) {
+                formData.append('rr_office', _this16.frmResReq.rr_office.value);
               }
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this15.getCSRFToken();
-              _context7.next = 13;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
+              _context8.next = 13;
               return axios.post('/store-ict-resource', formData);
             case 13:
-              response = _context7.sent;
+              response = _context8.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this15.errors_rr = response.data.errors;
+                _this16.errors_rr = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -27420,49 +27478,49 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   text: response.data.error
                 });
               } else {
-                title = _this15.editMode == true ? 'Resource Requirements successfully updated.' : 'Resource Requirements added successfully.'; // Success case
+                title = _this16.editMode == true ? 'Resource Requirements successfully updated.' : 'Resource Requirements added successfully.'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                   icon: 'success',
                   title: title,
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this15.closeModal_add_rr();
-                  _this15.getResourceRequirements(_this15.ict_proj_id);
+                  _this16.closeModal_add_rr();
+                  _this16.getResourceRequirements(_this16.ict_proj_id);
                 });
               }
-              _context7.next = 21;
+              _context8.next = 21;
               break;
             case 17:
-              _context7.prev = 17;
-              _context7.t0 = _context7["catch"](0);
+              _context8.prev = 17;
+              _context8.t0 = _context8["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context7.t0);
+              console.error('There was a problem with the fetch operation:', _context8.t0);
             case 21:
             case "end":
-              return _context7.stop();
+              return _context8.stop();
           }
-        }, _callee7, null, [[0, 17]]);
+        }, _callee8, null, [[0, 17]]);
       }))();
     },
     //Get resource requirements
     getResourceRequirements: function getResourceRequirements(proj_id) {
-      var _this16 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
-        return _regeneratorRuntime().wrap(function _callee8$(_context8) {
-          while (1) switch (_context8.prev = _context8.next) {
+      var _this17 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
+        return _regeneratorRuntime().wrap(function _callee9$(_context9) {
+          while (1) switch (_context9.prev = _context9.next) {
             case 0:
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
-              _context8.next = 3;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this17.getCSRFToken();
+              _context9.next = 3;
               return axios.get("/get-project-resources/" + proj_id).then(function (res) {
-                _this16.resources = res.data;
-                _this16.coTotal = 0;
-                _this16.mooeTotal = 0;
-                _this16.grandTotal = 0;
+                _this17.resources = res.data;
+                _this17.coTotal = 0;
+                _this17.mooeTotal = 0;
+                _this17.grandTotal = 0;
                 if (res.data.length == 0) {
                   // this.res_years = 0;
                 } else {
@@ -27479,23 +27537,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                           item = _ref7[0],
                           office = _ref7[1];
                         office.forEach(function (row, index) {
-                          _this16.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                          _this17.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                         });
                       });
                     });
                   });
                   axios.get("/get-ict-total/" + proj_id).then(function (res) {
-                    _this16.res_co_total = res.data['co'];
-                    _this16.res_co_total.forEach(function (row) {
-                      _this16.coTotal += parseFloat(row.total);
+                    _this17.res_co_total = res.data['co'];
+                    _this17.res_co_total.forEach(function (row) {
+                      _this17.coTotal += parseFloat(row.total);
                     });
-                    _this16.res_mooe_total = res.data['mooe'];
-                    _this16.res_mooe_total.forEach(function (row) {
-                      _this16.mooeTotal += parseFloat(row.total);
+                    _this17.res_mooe_total = res.data['mooe'];
+                    _this17.res_mooe_total.forEach(function (row) {
+                      _this17.mooeTotal += parseFloat(row.total);
                     });
-                    _this16.res_grand_total = res.data['gtotal'];
-                    _this16.res_grand_total.forEach(function (row) {
-                      _this16.grandTotal += parseFloat(row.total);
+                    _this17.res_grand_total = res.data['gtotal'];
+                    _this17.res_grand_total.forEach(function (row) {
+                      _this17.grandTotal += parseFloat(row.total);
                     });
                   })["catch"](function (error) {
                     console.error('Error fetching IS data:', error);
@@ -27506,44 +27564,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
             case 3:
             case "end":
-              return _context8.stop();
+              return _context9.stop();
           }
-        }, _callee8);
+        }, _callee9);
       }))();
     },
     fetchIctOptions: function fetchIctOptions() {
-      var _this17 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
-        var response;
-        return _regeneratorRuntime().wrap(function _callee9$(_context9) {
-          while (1) switch (_context9.prev = _context9.next) {
-            case 0:
-              _context9.prev = 0;
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this17.getCSRFToken();
-              _context9.next = 4;
-              return axios.get('/get-ict-items');
-            case 4:
-              response = _context9.sent;
-              _this17.ictOptions = response.data.map(function (item) {
-                return {
-                  value: item.itm_id,
-                  label: item.itm_name
-                };
-              });
-              _context9.next = 11;
-              break;
-            case 8:
-              _context9.prev = 8;
-              _context9.t0 = _context9["catch"](0);
-              console.error('Error fetching data:', _context9.t0);
-            case 11:
-            case "end":
-              return _context9.stop();
-          }
-        }, _callee9, null, [[0, 8]]);
-      }))();
-    },
-    fetchOfficeOptions: function fetchOfficeOptions() {
       var _this18 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
         var response;
@@ -27553,13 +27579,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context10.prev = 0;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this18.getCSRFToken();
               _context10.next = 4;
-              return axios.get('/get-agency-offices');
+              return axios.get('/get-ict-items');
             case 4:
               response = _context10.sent;
-              _this18.officeOptions = response.data.map(function (item) {
+              _this18.ictOptions = response.data.map(function (item) {
                 return {
-                  value: item.ofc_id,
-                  label: item.ofc_name
+                  value: item.itm_id,
+                  label: item.itm_name
                 };
               });
               _context10.next = 11;
@@ -27575,70 +27601,102 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }, _callee10, null, [[0, 8]]);
       }))();
     },
-    editResReq: function editResReq(id) {
+    fetchOfficeOptions: function fetchOfficeOptions() {
       var _this19 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee11() {
+        var response;
         return _regeneratorRuntime().wrap(function _callee11$(_context11) {
           while (1) switch (_context11.prev = _context11.next) {
             case 0:
+              _context11.prev = 0;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this19.getCSRFToken();
-              _context11.next = 3;
+              _context11.next = 4;
+              return axios.get('/get-agency-offices');
+            case 4:
+              response = _context11.sent;
+              _this19.officeOptions = response.data.map(function (item) {
+                return {
+                  value: item.ofc_id,
+                  label: item.ofc_name
+                };
+              });
+              _context11.next = 11;
+              break;
+            case 8:
+              _context11.prev = 8;
+              _context11.t0 = _context11["catch"](0);
+              console.error('Error fetching data:', _context11.t0);
+            case 11:
+            case "end":
+              return _context11.stop();
+          }
+        }, _callee11, null, [[0, 8]]);
+      }))();
+    },
+    editResReq: function editResReq(id) {
+      var _this20 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee12() {
+        return _regeneratorRuntime().wrap(function _callee12$(_context12) {
+          while (1) switch (_context12.prev = _context12.next) {
+            case 0:
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this20.getCSRFToken();
+              _context12.next = 3;
               return axios.get("/get-item-info/" + id).then(function (res) {
                 //display data
                 res.data["item"].forEach(function (row) {
-                  _this19.ict_item_cost = parseFloat(row.itm_cost);
-                  _this19.frmResReq.rr_id = row.ict_id;
-                  _this19.ict_item_name = row.ict_name;
-                  var option = _this19.ictOptions.find(function (option) {
+                  _this20.ict_item_cost = parseFloat(row.itm_cost);
+                  _this20.frmResReq.rr_id = row.ict_id;
+                  _this20.ict_item_name = row.ict_name;
+                  var option = _this20.ictOptions.find(function (option) {
                     return option.value === row.ict_itm_id;
                   });
                   if (option) {
-                    _this19.frmResReq.rr_ict_item = option;
+                    _this20.frmResReq.rr_ict_item = option;
                   } else {
                     console.warn("Option not found");
                   }
-                  var option2 = _this19.allotmentOptions.find(function (option) {
+                  var option2 = _this20.allotmentOptions.find(function (option) {
                     return option.value === row.ict_aclass;
                   });
                   if (option2) {
-                    _this19.frmResReq.rr_allot_class = option2;
+                    _this20.frmResReq.rr_allot_class = option2;
                   } else {
                     console.warn("Option not found");
                   }
-                  var option3 = _this19.officeOptions.find(function (option) {
+                  var option3 = _this20.officeOptions.find(function (option) {
                     return option.value === row.ict_ofc_id;
                   });
                   if (option3) {
-                    _this19.frmResReq.rr_office = option3;
+                    _this20.frmResReq.rr_office = option3;
                   } else {
                     console.warn("Option not found");
                   }
                 });
 
                 //display list of proposed units per year
-                _this19.units.splice(0);
+                _this20.units.splice(0);
                 res.data["units"].forEach(function (row) {
-                  _this19.units.push({
+                  _this20.units.push({
                     rr_prop_year: row.dst_year,
                     rr_prop_unit: row.dst_qty,
-                    rr_prop_unit_cost: _this19.ict_item_cost,
-                    rr_prop_cost: _this19.formatCurrency(row.dst_cost)
+                    rr_prop_unit_cost: _this20.ict_item_cost,
+                    rr_prop_cost: _this20.formatCurrency(row.dst_cost)
                   });
-                  _this19.totalCost += parseFloat(row.dst_cost);
-                  _this19.ict_item_cost = _this19.ict_item_cost + _this19.ict_item_cost * .2;
-                  _this19.year = row.dst_year;
+                  _this20.totalCost += parseFloat(row.dst_cost);
+                  _this20.ict_item_cost = _this20.ict_item_cost + _this20.ict_item_cost * .2;
+                  _this20.year = row.dst_year;
                 });
-                _this19.ict_item_cost = _this19.units[_this19.units.length - 1].rr_prop_unit_cost;
-                _this19.isOpen_add_rr = true;
-                _this19.editMode = true;
+                _this20.ict_item_cost = _this20.units[_this20.units.length - 1].rr_prop_unit_cost;
+                _this20.isOpen_add_rr = true;
+                _this20.editMode = true;
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
             case 3:
             case "end":
-              return _context11.stop();
+              return _context12.stop();
           }
-        }, _callee11);
+        }, _callee12);
       }))();
     },
     //Performance Measurement Framework functions
@@ -27694,7 +27752,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     },
     removeRowPMF: function removeRowPMF(index) {
-      var _this20 = this;
+      var _this21 = this;
       if (this.ovis.length > 1) {
         sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
           title: "Are you sure you want to delete this item?",
@@ -27713,7 +27771,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               title: 'Successfully Deleted.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
-              _this20.ovis.splice(index, 1);
+              _this21.ovis.splice(index, 1);
             });
           }
         });
@@ -27721,37 +27779,37 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Save PMF
     savePMF: function savePMF() {
-      var _this21 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee12() {
-        var _this21$frmPMF$pmf_id, formData, response, title;
-        return _regeneratorRuntime().wrap(function _callee12$(_context12) {
-          while (1) switch (_context12.prev = _context12.next) {
+      var _this22 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee13() {
+        var _this22$frmPMF$pmf_id, formData, response, title;
+        return _regeneratorRuntime().wrap(function _callee13$(_context13) {
+          while (1) switch (_context13.prev = _context13.next) {
             case 0:
-              _context12.prev = 0;
+              _context13.prev = 0;
               formData = new FormData(); // Append ovi, baseline data, targets
-              _this21.ovis.forEach(function (ovisItem, index) {
+              _this22.ovis.forEach(function (ovisItem, index) {
                 for (var key in ovisItem) {
                   if (ovisItem.hasOwnProperty(key)) {
                     formData.append("ovis[".concat(index, "][").concat(key, "]"), ovisItem[key]);
                   }
                 }
               });
-              formData.append('pmf_id', (_this21$frmPMF$pmf_id = _this21.frmPMF.pmf_id) !== null && _this21$frmPMF$pmf_id !== void 0 ? _this21$frmPMF$pmf_id : 0);
-              formData.append('pmf_prj_id', _this21.ict_proj_id);
-              if (_this21.frmPMF.pmf_type) {
-                formData.append('pmf_type', _this21.frmPMF.pmf_type.value);
+              formData.append('pmf_id', (_this22$frmPMF$pmf_id = _this22.frmPMF.pmf_id) !== null && _this22$frmPMF$pmf_id !== void 0 ? _this22$frmPMF$pmf_id : 0);
+              formData.append('pmf_prj_id', _this22.ict_proj_id);
+              if (_this22.frmPMF.pmf_type) {
+                formData.append('pmf_type', _this22.frmPMF.pmf_type.value);
               }
-              formData.append('pmf_target', _this21.frmPMF.pmf_target);
-              formData.append('pmf_methods', _this21.frmPMF.pmf_methods);
-              formData.append('pmf_resp_coll_data', _this21.frmPMF.pmf_resp_coll_data);
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this21.getCSRFToken();
-              _context12.next = 12;
+              formData.append('pmf_target', _this22.frmPMF.pmf_target);
+              formData.append('pmf_methods', _this22.frmPMF.pmf_methods);
+              formData.append('pmf_resp_coll_data', _this22.frmPMF.pmf_resp_coll_data);
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this22.getCSRFToken();
+              _context13.next = 12;
               return axios.post('/store-pmf', formData);
             case 12:
-              response = _context12.sent;
+              response = _context13.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this21.errors_pmf = response.data.errors;
+                _this22.errors_pmf = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -27760,58 +27818,37 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   text: response.data.error
                 });
               } else {
-                title = _this21.editMode == true ? 'Performance Measurement Framework updated.' : 'Performance Measurement Framework saved.'; // Success case
+                title = _this22.editMode == true ? 'Performance Measurement Framework updated.' : 'Performance Measurement Framework saved.'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                   icon: 'success',
                   title: title,
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this21.closeModal_add_pmf();
-                  _this21.getPMF(_this21.ict_proj_id);
+                  _this22.closeModal_add_pmf();
+                  _this22.getPMF(_this22.ict_proj_id);
                 });
               }
-              _context12.next = 20;
+              _context13.next = 20;
               break;
             case 16:
-              _context12.prev = 16;
-              _context12.t0 = _context12["catch"](0);
+              _context13.prev = 16;
+              _context13.t0 = _context13["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context12.t0);
+              console.error('There was a problem with the fetch operation:', _context13.t0);
             case 20:
             case "end":
-              return _context12.stop();
+              return _context13.stop();
           }
-        }, _callee12, null, [[0, 16]]);
+        }, _callee13, null, [[0, 16]]);
       }))();
     },
     //Get PMF        
     getPMF: function getPMF(proj_id) {
-      var _this22 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee13() {
-        return _regeneratorRuntime().wrap(function _callee13$(_context13) {
-          while (1) switch (_context13.prev = _context13.next) {
-            case 0:
-              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this22.getCSRFToken();
-              _context13.next = 3;
-              return axios.get("/get-pmf/" + proj_id).then(function (res) {
-                _this22.pmfs = res.data;
-              })["catch"](function (error) {
-                console.error('Error fetching IS data:', error);
-              });
-            case 3:
-            case "end":
-              return _context13.stop();
-          }
-        }, _callee13);
-      }))();
-    },
-    //Edit PMF
-    editPMF: function editPMF(id) {
       var _this23 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee14() {
         return _regeneratorRuntime().wrap(function _callee14$(_context14) {
@@ -27819,34 +27856,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this23.getCSRFToken();
               _context14.next = 3;
-              return axios.get("/get-pmf-info/" + id).then(function (res) {
-                //display datacon
-                res.data["pmf"].forEach(function (row) {
-                  _this23.frmPMF.pmf_id = row.msm_id;
-                  var option = _this23.hTypeOptions.find(function (option) {
-                    return option.value === parseInt(row.msm_hierarchy);
-                  });
-                  if (option) {
-                    _this23.frmPMF.pmf_type = option;
-                  } else {
-                    console.warn("Option not found");
-                  }
-                  _this23.frmPMF.pmf_target = row.msm_outcome;
-                  _this23.frmPMF.pmf_methods = row.msm_method;
-                  _this23.frmPMF.pmf_resp_coll_data = row.msm_rspnsble;
-                });
-
-                //display list of proposed units per year
-                _this23.ovis.splice(0);
-                res.data["ovis"].forEach(function (row) {
-                  _this23.ovis.push({
-                    pmf_indicator: row.ovi_indicator,
-                    pmf_base_data: row.ovi_baseline,
-                    pmf_targets: row.ovi_target
-                  });
-                });
-                _this23.openModal_add_pmf();
-                _this23.editMode = true;
+              return axios.get("/get-pmf/" + proj_id).then(function (res) {
+                _this23.pmfs = res.data;
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
@@ -27857,9 +27868,56 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }, _callee14);
       }))();
     },
+    //Edit PMF
+    editPMF: function editPMF(id) {
+      var _this24 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee15() {
+        return _regeneratorRuntime().wrap(function _callee15$(_context15) {
+          while (1) switch (_context15.prev = _context15.next) {
+            case 0:
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this24.getCSRFToken();
+              _context15.next = 3;
+              return axios.get("/get-pmf-info/" + id).then(function (res) {
+                //display datacon
+                res.data["pmf"].forEach(function (row) {
+                  _this24.frmPMF.pmf_id = row.msm_id;
+                  var option = _this24.hTypeOptions.find(function (option) {
+                    return option.value === parseInt(row.msm_hierarchy);
+                  });
+                  if (option) {
+                    _this24.frmPMF.pmf_type = option;
+                  } else {
+                    console.warn("Option not found");
+                  }
+                  _this24.frmPMF.pmf_target = row.msm_outcome;
+                  _this24.frmPMF.pmf_methods = row.msm_method;
+                  _this24.frmPMF.pmf_resp_coll_data = row.msm_rspnsble;
+                });
+
+                //display list of proposed units per year
+                _this24.ovis.splice(0);
+                res.data["ovis"].forEach(function (row) {
+                  _this24.ovis.push({
+                    pmf_indicator: row.ovi_indicator,
+                    pmf_base_data: row.ovi_baseline,
+                    pmf_targets: row.ovi_target
+                  });
+                });
+                _this24.openModal_add_pmf();
+                _this24.editMode = true;
+              })["catch"](function (error) {
+                console.error('Error fetching IS data:', error);
+              });
+            case 3:
+            case "end":
+              return _context15.stop();
+          }
+        }, _callee15);
+      }))();
+    },
     //Delete resource requirement
     delPMF: function delPMF() {
-      var _this24 = this;
+      var _this25 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
         title: "Are you sure you want to delete this record?",
         icon: "warning",
@@ -27873,10 +27931,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }).then(function (result) {
         if (result.isConfirmed == true) {
           try {
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = _this24.getCSRFToken();
-            var response = axios["delete"]('/delete-pmf/' + _this24.frmPMF.pmf_id);
-            _this24.closeModal_add_pmf();
-            _this24.getPMF(_this24.ict_proj_id);
+            axios.defaults.headers.common['X-CSRF-TOKEN'] = _this25.getCSRFToken();
+            var response = axios["delete"]('/delete-pmf/' + _this25.frmPMF.pmf_id);
+            _this25.closeModal_add_pmf();
+            _this25.getPMF(_this25.ict_proj_id);
             console.log('Item deleted:', response.data);
           } catch (error) {
             console.error('Error deleting item:', error);
@@ -27886,24 +27944,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Save new Agency record
     saveAgency: function saveAgency() {
-      var _this25 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee15() {
+      var _this26 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee16() {
         var response;
-        return _regeneratorRuntime().wrap(function _callee15$(_context15) {
-          while (1) switch (_context15.prev = _context15.next) {
+        return _regeneratorRuntime().wrap(function _callee16$(_context16) {
+          while (1) switch (_context16.prev = _context16.next) {
             case 0:
-              _context15.prev = 0;
-              _context15.next = 3;
-              return axios.post('/store-agency', _this25.frmModal, {
+              _context16.prev = 0;
+              _context16.next = 3;
+              return axios.post('/store-agency', _this26.frmModal, {
                 headers: {
-                  "X-CSRF-TOKEN": _this25.getCSRFToken()
+                  "X-CSRF-TOKEN": _this26.getCSRFToken()
                 }
               });
             case 3:
-              response = _context15.sent;
+              response = _context16.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this25.errors = response.data.errors;
+                _this26.errors = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -27918,27 +27976,27 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Agency / Institution added successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this25.loadAgencies();
-                  _this25.closeModal_agn();
+                  _this26.loadAgencies();
+                  _this26.closeModal_agn();
                 });
               }
-              _context15.next = 11;
+              _context16.next = 11;
               break;
             case 7:
-              _context15.prev = 7;
-              _context15.t0 = _context15["catch"](0);
+              _context16.prev = 7;
+              _context16.t0 = _context16["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context15.t0);
+              console.error('There was a problem with the fetch operation:', _context16.t0);
             case 11:
             case "end":
-              return _context15.stop();
+              return _context16.stop();
           }
-        }, _callee15, null, [[0, 7]]);
+        }, _callee16, null, [[0, 7]]);
       }))();
     }
   },
@@ -28405,11 +28463,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     checkSelectedValue: function checkSelectedValue(value) {
       var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var result, missingDbs;
+        var result;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
-              if (_this5.frmModalProp.is_db_required !== null) {
+              if (_this5.prevdbVals.length === 0 && _this5.frmModalProp.is_db_required !== null) {
                 _this5.prevdbVals = _this5.frmModalProp.is_db_required;
               }
               if (!(value.length < _this5.prevdbVals.length)) {
@@ -28431,13 +28489,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 4:
               result = _context.sent;
               if (result.dismiss === (sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().DismissReason).cancel) {
-                missingDbs = _this5.prevdbVals.filter(function (db) {
-                  return !value.includes(db);
-                });
-                missingDbs.forEach(function (db) {
-                  value.push(db);
-                  _this5.frmModalProp.is_db_required = _toConsumableArray(value);
-                });
+                // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+                // missingDbs.forEach(db => {
+                //     value.push(db);
+                //     this.frmModalProp.is_db_required = [...value]
+                // });
+                _this5.frmModalProp.is_db_required = _toConsumableArray(_this5.prevdbVals);
+                // Update value to match previous values
+                value = _toConsumableArray(_this5.prevdbVals);
               } else {
                 console.log('Deleted');
                 _this5.prevdbVals = value;
@@ -35657,11 +35716,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     required: ""
   }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_2), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "drop-zone rounded-lg",
-    onDragover: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $props.disabled ? null : $options.handleDragOver;
+    onDragover: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return $options.handleDragOver && $options.handleDragOver.apply($options, arguments);
     }, ["prevent"])),
-    onDrop: _cache[3] || (_cache[3] = function ($event) {
-      return $props.disabled ? null : $options.handleDrop;
+    onDrop: _cache[3] || (_cache[3] = function () {
+      return $options.handleDrop && $options.handleDrop.apply($options, arguments);
     })
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_center, null, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
@@ -46134,7 +46193,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         placeholder: "Select Lead Agency",
         onKeyup: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)($options.openModal_agn, ["enter"]),
         disabled: _ctx.isDisabled
-      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce", "onKeyup", "disabled"]), $data.errors_ict.ict_lead_agency ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_lead_agency[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Implementing Agencies "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [_hoisted_67, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce", "onKeyup", "disabled"]), $data.errors_ict.ict_lead_agency ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_lead_agency[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Implementing Agencies "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [_hoisted_67, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)(_ctx.$attrs, {
         multiple: "",
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "ict_imp_agencies",
@@ -46150,7 +46209,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         placeholder: "Select Implementing Agency",
         onKeyup: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)($options.openModal_agn, ["enter"]),
         disabled: _ctx.isDisabled
-      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce", "onUpdate:modelValue", "onKeyup", "disabled"]), $data.errors_ict.ict_imp_agencies ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_68, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_imp_agencies[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.isCrossAgency]]), _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }), null, 16 /* FULL_PROPS */, ["modelValue", "options", "reduce", "onUpdate:modelValue", "onKeyup", "disabled"]), $data.errors_ict.ict_imp_agencies ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_68, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_imp_agencies[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.isCrossAgency]]), _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing never-disable",
         onClick: _cache[22] || (_cache[22] = function ($event) {
           return $options.closeModal();

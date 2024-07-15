@@ -1052,7 +1052,7 @@ export default {
             this.errors_dr = {}
         },
         async checkSelectedValue(value) {
-            if (this.frmModalProp.is_db_required !== null){
+            if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                 this.prevdbVals = this.frmModalProp.is_db_required;
             }
             if(value.length < this.prevdbVals.length) {
@@ -1069,11 +1069,14 @@ export default {
                 });
                 
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                    const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                    missingDbs.forEach(db => {
-                        value.push(db);
-                        this.frmModalProp.is_db_required = [...value]
-                    });
+                    // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+                    // missingDbs.forEach(db => {
+                    //     value.push(db);
+                    //     this.frmModalProp.is_db_required = [...value]
+                    // });
+                    this.frmModalProp.is_db_required = [...this.prevdbVals];
+                    // Update value to match previous values
+                    value = [...this.prevdbVals];
                 }
                 else {
                     console.log('Deleted');

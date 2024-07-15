@@ -431,7 +431,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
-                        this.ICTItemsTable.resetTable()
+                        this.ICTItemsTable.resetTable();
                         this.loadItems();
                         this.filterTable();
                         this.closeModal();
@@ -484,7 +484,7 @@ export default {
                                     title: 'ICT Item deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.ICTItemsTable.resetTable()
+                                    this.ICTItemsTable.resetTable();
                                     this.loadItems();
                                     this.filterTable();
                                     this.closeModal();

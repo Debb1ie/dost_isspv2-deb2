@@ -573,8 +573,8 @@ export default {
                     }).then(() => {
                         //Display to table User Accounts
                         this.userTable.resetTable();
-                        this.filterTable();
                         this.closeModal();
+                        this.filterTable();
                     });
                 }
             } catch (error) {

@@ -275,7 +275,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table Item Category
-                        this.ICTCategTable.resetTable()
+                        this.ICTCategTable.resetTable();
                         this.getItemCategories();
                         this.filterTable();
                         this.closeModal();
@@ -327,7 +327,7 @@ export default {
                                     title: 'ICT Item Category deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.ICTCategTable.resetTable()
+                                    this.ICTCategTable.resetTable();
                                     this.getItemCategories();
                                     this.filterTable();
                                     this.closeModal();
