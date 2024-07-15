@@ -1544,7 +1544,6 @@ export default {
             if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
                 this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
             }
-            console.log(value.length + '-' + this.prevAgnVals.length);
             if(value.length < this.prevAgnVals.length) {
                 const result = await Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1568,10 +1567,15 @@ export default {
                     this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
                     // Update value to match previous values
                     value = [...this.prevAgnVals];
-                }
-                else {
-                    console.log('Deleted');
-                    this.prevAgnVals = value;
+                }else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevAgnVals = value;
+                    });
                 }
             }
             else {
@@ -1969,9 +1973,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
-                        this.closeModal_add_rr();
-                        this.getResourceRequirements(this.ict_proj_id);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Resource Requirement deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal_add_rr();
+                            this.getResourceRequirements(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }
@@ -2446,9 +2456,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
-                        this.closeModal_add_pmf();
-                        this.getPMF(this.ict_proj_id);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Performance Measurement Framework deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal_add_pmf();
+                            this.getPMF(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }

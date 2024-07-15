@@ -774,7 +774,7 @@ export default {
             //uploaded files
             ssp_id: 0,
             file_existing_ictos: null,
-            existing_ict_org_struct_upload: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : '',
+            existing_ict_org_struct_upload: null,
             file_proposed_ictos: null,
             // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
             proposed_ict_org_struct_upload: null,
@@ -1347,15 +1347,19 @@ export default {
                     if(diagrams.length > 0){
                         diagrams.forEach((row) => {
                             this.ssp_id  = row.sspID;
+                            this.existing_ict_org_struct_upload = row.agn_ict_orgchart;
                             this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
                             this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                            this.file_existing_ictos = row.agn_ict_orgchart;
                             this.file_proposed_ictos = row.ssp_ict_orgchart;
                             this.file_placement_ictos = row.ssp_ict_orgplcmnt;
                         });
                     }else{
                         this.ssp_id = 0;
+                        this.existing_ict_org_struct_upload = null;
                         this.proposed_ict_org_struct_upload = null;
                         this.placement_ict_org_struct_upload = null;
+                        this.file_existing_ictos = null;
                         this.file_proposed_ictos = null;
                         this.file_placement_ictos = null;
                     }
@@ -1494,9 +1498,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
-                        this.closeModal();
-                        this.getResourceRequirements(this.rr_category);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Resource Requirement deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal();
+                            this.getResourceRequirements(this.rr_category);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }

@@ -447,7 +447,8 @@ class ResourceRequirementsController extends Controller
         
         $get_strat = DB::table('tblissps AS isp')
         ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
-        ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id');
+        ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+        ->leftJoin('tbldost_agency_profiles AS pfl', 'pfl.agn_id', '=', 'isp.ssp_agn_id');
 
         if(auth()->user()->usr_level == 3){
             $get_strat = $get_strat->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);

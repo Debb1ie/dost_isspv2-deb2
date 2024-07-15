@@ -1077,10 +1077,15 @@ export default {
                     this.frmModalProp.is_db_required = [...this.prevdbVals];
                     // Update value to match previous values
                     value = [...this.prevdbVals];
-                }
-                else {
-                    console.log('Deleted');
-                    this.prevdbVals = value;
+                }else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevdbVals = value;
+                    });
                 }
             }
             else {
@@ -1093,52 +1098,6 @@ export default {
                 this.errors_prop.is_db_required  = [''];
             }
         },
-        validateDelete(event){
-            // const deselectedOption = event.detail.data;
-
-            Swal.fire({
-                title: "Are you sure you want to delete this item?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#ea0606",
-                cancelButtonColor: "#8392ab",
-                confirmButtonText: "Delete",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                focusCancel: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // If confirmed, prevent default deselect action
-                    this.deselect(event);
-                }
-            }); 
-        },
-        // handleDeselectClick(event) {
-        //     // Prevent default action of the button
-        //     event.preventDefault();
-        //     Swal.fire({
-        //         title: "Are you sure you want to delete this item?",
-        //         icon: "warning",
-        //         showCancelButton: true,
-        //         confirmButtonColor: "#ea0606",
-        //         cancelButtonColor: "#8392ab",
-        //         confirmButtonText: "Delete",
-        //         cancelButtonText: "Cancel",
-        //         reverseButtons: true,
-        //         focusCancel: true,
-        //     }).then((result) => {
-        //         if (result.isConfirmed) {
-        //             const optionLabel = event.target.getAttribute('aria-label');
-        //             const selectedOptionIndex = this.frmModalProp.is_db_required.findIndex(option => option.label === optionLabel);
-        //             if (selectedOptionIndex !== -1) {
-        //                 this.frmModalProp.is_db_required.splice(selectedOptionIndex, 1);
-        //             }
-        //         }else {
-        //             // User canceled deletion
-        //             console.log('Deletion canceled');
-        //         }
-        //     });
-        // },
         //check Proposed IS Status
         check_status(value){
             return this.is_status = (value == '1') ? 'For Development' : 'For Enhancement';
