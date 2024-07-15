@@ -1386,7 +1386,7 @@
                                     <div>
                                         Legal Basis
                                         <p class="no-margin">
-                                            {{ $agency_profile->legal ?? ''}}
+                                            {{ $part1a['agency_profile']->legal ?? ''}}
                                         </p>
                                     </div>
                                 </li>
@@ -1394,7 +1394,7 @@
                                     <div>
                                         Functions
                                         <p class="no-margin">
-                                            {{ $agency_profile->function ?? ''}}
+                                            {{ $part1a['agency_profile']->function ?? ''}}
                                         </p>
                                     </div>
                                 </li>
@@ -1404,7 +1404,7 @@
                             Vision Statement
                             <div>
                                 <p class="indent-75 no-margin">
-                                    {{ $agency_profile->vision ?? ''}}
+                                    {{ $part1a['agency_profile']->vision ?? ''}}
                                 </p>
                             </div>
                         </li>
@@ -1412,23 +1412,22 @@
                             Mission Statement
                             <div class="indent-75">
                                 <p class="no-margin">
-                                    {{ $agency_profile->mission ?? ''}}
+                                    {{ $part1a['agency_profile']->mission ?? ''}}
                                 </p>
-                                
                             </div>
                         </li>
                         <li>Major Final Outputs</li>
                         <div>
                             <table class="table-3c indent-50">
                                 @php $counter = 1; @endphp
-                                    @foreach ($part1a_mfo as $item)
-                                        @if ($item->mfo != null)
-                                            <tr>
-                                                    <td>MFO {{ $counter++ }}</td>
-                                                    <td>:</td>
-                                                    <td>{{ $item->mfo }}</td>
-                                                </tr>
-                                        @endif
+                                    @foreach ($part1a['mfo'] as $item)
+                                       @if ($item->mfo != null)
+                                        <tr>
+                                                <td>MFO {{ $counter++ }}</td>
+                                                <td>:</td>
+                                                <td>{{ $item->mfo }}</td>
+                                            </tr>
+                                       @endif
                                     @endforeach
                             </table>
                         </div>
