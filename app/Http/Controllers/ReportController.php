@@ -610,10 +610,10 @@ class ReportController extends Controller
                 return $pdf->stream($rptType . '.pdf');
                 break;
                 
-            default:
-                $pdf = Pdf::loadView('pdf.cover')->setPaper('a4', 'landscape');
-                return $pdf->stream();
-                break;
+            // default:
+            //     $pdf = Pdf::loadView('pdf.cover')->setPaper('a4', 'landscape');
+            //     return $pdf->stream();
+            //     break;
         }
         
     }
