@@ -170,26 +170,34 @@
                     <ol>
                         <li>{{ $data->isp_fname . ' ' . $data->isp_mi . ' ' . $data->isp_lname . ($data->isp_sfx ? $data->isp_sfx : '' ) }}
                             <ul style="margin-left: 20px;">
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $data->isp_position }}
-                                    </div>
-                                </li>
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $data->isp_office }}
-                                    </div>
-                                </li>
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $data->isp_email }}
-                                    </div>
-                                </li>
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $data->isp_contact }}
-                                    </div>
-                                </li>
+                                @if ($data->isp_position != null)
+                                    <li class="no-margin">
+                                        <div>
+                                            {{ $data->isp_position }}
+                                        </div>
+                                    </li>
+                                @endif
+                                @if ($data->isp_office != null)
+                                    <li class="no-margin">
+                                        <div>
+                                            {{ $data->isp_office }}
+                                        </div>
+                                    </li>
+                                @endif
+                                @if ($data->isp_email != null)
+                                    <li class="no-margin">
+                                        <div>
+                                            {{ $data->isp_email }}
+                                        </div>
+                                    </li>
+                                @endif
+                                @if ($data->isp_contact != null)
+                                    <li class="no-margin">
+                                        <div>
+                                            {{ $data->isp_contact }}
+                                        </div>
+                                    </li>
+                                @endif
                             </ul>
                         </li>
                         <li>Current Annual ICT Budget

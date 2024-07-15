@@ -78,6 +78,7 @@ class ReportController extends Controller
                 $ssp_id = DB::table('tblissps')
                     ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
                     ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->where('ssp_agn_id', '=', $agency_id)
                     ->pluck('ssp_id');
                 // Get all the MFO associated to the agency using ssp_id
                 $mfo = DB::table('tblissps AS isp')
@@ -249,10 +250,8 @@ class ReportController extends Controller
                         'diagrams.ssp_isdiagram AS isdiagram'
                     )
                     ->where('isp.ssp_agn_id', '=', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                    ->orderBy('ssp_date', 'desc')
                     ->first();
+
                 $pdf = Pdf::loadView('pdf.part2-a', compact('header','data'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
@@ -329,9 +328,6 @@ class ReportController extends Controller
                         'diagrams.ssp_ntwrklayout AS ntwrklayout'
                     )
                     ->where('isp.ssp_agn_id', '=', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                    ->orderBy('ssp_date', 'desc')
                     ->first();
                 $pdf = Pdf::loadView('pdf.part2-d', compact('header','data'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
@@ -384,6 +380,7 @@ class ReportController extends Controller
 
             case 'null':
                 /* PART 1-A */
+                $content_pages = [];
                 $agn_profile = VisionMissionStatement::where('agn_id', $agency_id)->first();
                 $header = [
                     'title' => $rptType,
@@ -404,16 +401,18 @@ class ReportController extends Controller
                 $ssp_id = DB::table('tblissps')
                     ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
                     ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->where('ssp_agn_id', '=', $agency_id)
                     ->pluck('ssp_id');
-                $mfo = DB::table('tblissps AS isp')
-                    ->leftJoin('tblagency_mfos AS mfo', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
+                $part1a_mfo = DB::table('tblissps AS isp')
+                    ->leftJoin('tblagency_mfos AS mfos', 'isp.ssp_id', '=', 'mfos.mfo_ssp_id')
                     ->select(
-                        'mfo.mfo_desc AS mfo',
+                        'mfos.mfo_desc AS mfo',
                     )
                     ->whereIn('isp.ssp_id', $ssp_id)
                     ->get();
                 $agency_profile = $agency_profile[0];
                 $pages = 1;
+                $content_pages += ['part1a' => $pages];
 
 
                 /* Part 2-B */
@@ -443,7 +442,7 @@ class ReportController extends Controller
                     )
                     ->where('agn.agn_id', '=', $agency_id)
                     ->first();
-                $pages++;
+                $content_pages += ['part1b' => ++$pages];
 
 
                 /* PART 1-C */
@@ -451,7 +450,7 @@ class ReportController extends Controller
                     ->select('agn_func_chart AS func_chart')
                     ->where('agn_prf.agn_id', '=', $agency_id)
                     ->first();
-                $pages++;
+                $content_pages += ['part1c' => ++$pages];
 
 
                 /* PART 1-D */
@@ -465,7 +464,7 @@ class ReportController extends Controller
                     ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
                     ->orderBy('ssp_date', 'desc')
                     ->first();
-                $pages++;
+                $content_pages += ['part1d' => ++$pages];
                 
                 /* PART 1-E */
                 $ssp_id = DB::table('tblissps')
@@ -501,7 +500,7 @@ class ReportController extends Controller
                         'ict_use' => $conAndIct->where('ops_id', '=', $item->ops_id)->pluck('ict_use'),
                     ];
                 }
-                $pages++;
+                $content_pages += ['part1e' => ++$pages];
 
 
                 /* PART 2-A */
@@ -511,11 +510,8 @@ class ReportController extends Controller
                         'diagrams.ssp_isdiagram AS isdiagram'
                     )
                     ->where('isp.ssp_agn_id', '=', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                    ->orderBy('ssp_date', 'desc')
                     ->first();
-                $pages++;
+                $content_pages += ['part2a' => ++$pages];
 
 
                 /* PART 2-B */
@@ -525,7 +521,9 @@ class ReportController extends Controller
                     ->whereNot('sys_yr_end', '<', $cyStart)
                     ->orderBy('sys_rank', 'asc')
                     ->get();
+                $content_pages += ['part2b-start' => $pages + 1];
                 $pages += (count($part2b) == 0 )? 1 : count($part2b);
+                $content_pages += ['part2b-end' => $pages];
 
 
                 /* PART 2-C */
@@ -555,7 +553,9 @@ class ReportController extends Controller
                         'owner' => $item->db_owner
                     ];
                 }
+                $content_pages += ['part2c-start' => $pages + 1];
                 $pages += (count($part2c) == 0 )? 1 : count($part2c);
+                $content_pages += ['part2c-end' => $pages];
 
 
                 /* PART 2-D */
@@ -565,36 +565,28 @@ class ReportController extends Controller
                         'diagrams.ssp_ntwrklayout AS ntwrklayout'
                     )
                     ->where('isp.ssp_agn_id', '=', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                    ->orderBy('ssp_date', 'desc')
                     ->first();
-                $pages++;
+                $content_pages += ['part2d' => ++$pages];
 
 
                 /* PART 5-A */
                 $part5a = DB::table('tblict_projects')
                     ->where('prj_agn_id', '=', $agency_id)
                     ->get();
-                $pages++;
+                $content_pages += ['part5a' => ++$pages];
 
                 
                 /* Part 5-B */
                 $part5b = DB::table('tblinfo_systems')
                     ->where('sys_agn_id', '=', $agency_id)
                     ->get();
-                $pages++;
-
-
-
-
-                
+                $content_pages += ['part5b' => ++$pages];
 
                 $pdf = Pdf::loadView('pdf.all', compact(
                     'header',
                     'pages',
                     'agency_profile', 
-                    'mfo',
+                    'part1a_mfo',
                     'part1b',
                     'part1c',
                     'part1d',
@@ -604,7 +596,8 @@ class ReportController extends Controller
                     'part2c',
                     'part2d',
                     'part5a',
-                    'part5b'
+                    'part5b',
+                    'content_pages'
                     ))
                     ->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');

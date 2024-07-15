@@ -138,7 +138,8 @@
         }
 
         .table-of-contents td:last-child {
-            text-align: center;
+            text-align: left;
+            padding-left: 30px;
         }
 
         .dotted {
@@ -462,7 +463,7 @@
                 <td>&nbsp;</td>
                 <td class="section-a">A.</td>
                 <td colspan="2" class="dotted">Department/Agency Vision/Mission Statement</td>
-                <td>1</td>
+                <td>{{ $content_pages['part1a'] }}</td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
@@ -497,7 +498,7 @@
                 <td>&nbsp;</td>
                 <td class="section-a">B.</td>
                 <td colspan="2" class="dotted">Department/Agency Profile</td>
-                <td>1</td>
+                <td>{{ $content_pages['part1b'] }}</td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
@@ -525,21 +526,21 @@
                 <td>&nbsp;</td>
                 <td class="section-a">C.</td>
                 <td colspan="2" class="dotted">The Department/Agency and its Environment (Functional Interface Chart)</td>
-                <td>1</td>
+                <td>{{ $content_pages['part1c'] }}</td>
             </tr>
             {{-- D. STRATEGIC CHALLENGES --}}
             <tr class="section-a">
                 <td>&nbsp;</td>
                 <td class="section-a">D.</td>
                 <td colspan="2" class="dotted">Present ICT Situation (Strategic Challenges)</td>
-                <td>1</td>
+                <td>{{ $content_pages['part1d'] }}</td>
             </tr>
              {{-- E. ICT USE --}}
              <tr class="section-a">
                 <td>&nbsp;</td>
                 <td class="section-a">E.</td>
                 <td colspan="2" class="dotted">Strategic Concerns for ICT Use</td>
-                <td>1</td>
+                <td>{{ $content_pages['part1e'] }}</td>
             </tr>
             {{-- PART II. INFORMATION SYSTEMS STRATEGY --}}
             <tr class="section-a">
@@ -551,25 +552,37 @@
                 <td>&nbsp;</td>
                 <td class="section-a">A.</td>
                 <td colspan="2" class="dotted">Conceptual Framework for Information Systems (Diagram of IS Interface) </td>
-                <td>1</td>
+                <td>{{ $content_pages['part2a'] }}</td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
                 <td class="section-a">B.</td>
                 <td colspan="2" class="dotted">Detailed Description of Proposed Information Systems</td>
-                <td>1</td>
+                <td>
+                    @if ($content_pages['part2b-start'] == $content_pages['part2b-end'])
+                        {{ $content_pages['part2b-start'] }}
+                    @else
+                        {{ $content_pages['part2b-start'] }} - {{ $content_pages['part2b-end'] }}
+                    @endif
+                </td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
                 <td class="section-a">C.</td>
                 <td colspan="2" class="dotted">Databases Required</td>
-                <td>1</td>
+                <td>
+                    @if ($content_pages['part2c-start'] == $content_pages['part2c-end'])
+                        {{ $content_pages['part2c-start'] }}
+                    @else
+                        {{ $content_pages['part2c-start'] }} - {{ $content_pages['part2c-end'] }}
+                    @endif
+                </td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
                 <td class="section-a">D.</td>
                 <td colspan="2" class="dotted">Network Layout</td>
-                <td>1</td>
+                <td>{{ $content_pages['part2d'] }}</td>
             </tr>
         </table>
     </div>
@@ -657,13 +670,13 @@
                 <td>&nbsp;</td>
                 <td class="section-a">A.</td>
                 <td colspan="2" class="dotted">ICT Projects Implementation Schedule</td>
-                <td>1</td>
+                <td>{{ $content_pages['part5a'] }}</td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
                 <td class="section-a">B.</td>
                 <td colspan="2" class="dotted">IS Implementation Schedule</td>
-                <td>1</td>
+                <td>{{ $content_pages['part5b'] }}</td>
             </tr>
              <tr>
                 <td>&nbsp;</td>
@@ -1408,12 +1421,14 @@
                         <div>
                             <table class="table-3c indent-50">
                                 @php $counter = 1; @endphp
-                                    @foreach ($mfo as $item)
-                                        <tr>
-                                            <td>MFO {{ $counter++ }}</td>
-                                            <td>:</td>
-                                            <td>{{ $item->mfo }}</td>
-                                        </tr>
+                                    @foreach ($part1a_mfo as $item)
+                                        @if ($item->mfo != null)
+                                            <tr>
+                                                    <td>MFO {{ $counter++ }}</td>
+                                                    <td>:</td>
+                                                    <td>{{ $item->mfo }}</td>
+                                                </tr>
+                                        @endif
                                     @endforeach
                             </table>
                         </div>
@@ -1452,26 +1467,34 @@
                     <ol>
                         <li>{{ $part1b->isp_fname . ' ' . $part1b->isp_mi . ' ' . $part1b->isp_lname . ($part1b->isp_sfx ? $part1b->isp_sfx : '' ) }}
                             <ul style="margin-left: 20px;">
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $part1b->isp_position }}
-                                    </div>
-                                </li>
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $part1b->isp_office }}
-                                    </div>
-                                </li>
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $part1b->isp_email }}
-                                    </div>
-                                </li>
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $part1b->isp_contact }}
-                                    </div>
-                                </li>
+                                @if ($part1b->isp_position != null)
+                                    <li class="no-margin">
+                                        <div>
+                                            {{ $part1b->isp_position }}
+                                        </div>
+                                    </li>
+                                @endif
+                                @if ($part1b->isp_office != null)
+                                    <li class="no-margin">
+                                        <div>
+                                            {{ $part1b->isp_office }}
+                                        </div>
+                                    </li>
+                                @endif
+                                @if ($part1b->isp_email != null)
+                                    <li class="no-margin">
+                                        <div>
+                                            {{ $part1b->isp_email }}
+                                        </div>
+                                    </li>
+                                @endif
+                                @if ($part1b->isp_contact != null)
+                                    <li class="no-margin">
+                                        <div>
+                                            {{ $part1b->isp_contact }}
+                                        </div>
+                                    </li>
+                                @endif
                             </ul>
                         </li>
                         <li>Current Annual ICT Budget

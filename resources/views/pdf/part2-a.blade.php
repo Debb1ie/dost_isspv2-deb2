@@ -168,7 +168,7 @@
                     <b>CONCEPTUAL FRAMEWORK FOR INFORMATION SYSTEMS (DIAGRAM OF IS INTERFACE)</b>
                 </li>
             </ol>
-            @if ($data)
+            @if ($data->isdiagram != null )
                 <img class="chart" src="{{public_path('storage/file_uploads/' . $data->isdiagram)}}" alt="IS Interface Diagram">
                 <div style="margin-bottom: 450px"></div>
             @endif

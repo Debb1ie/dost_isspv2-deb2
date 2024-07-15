@@ -192,35 +192,6 @@
                                 <p class="no-margin">
                                     {{ $agency_profile->mission ?? ''}}
                                 </p>
-                                {{-- <p class="no-margin">The DICT commits to: </p>
-                                <ul>
-                                    <li class="no-margin">
-                                        <div >
-                                            Provide every Filipino access to vital ICT infostructure and services;
-                                        </div>
-                                    </li>
-                                    <li class="no-margin">
-                                        <div >
-                                            Ensure sustainable growth of Philippine ICT-enabled industries resulting to creation of more jobs;
-                                        </div>
-                                    </li>
-                                    <li class="no-margin">
-                                        <div>
-                                            Establish a one digitized government, one nation;
-                                        </div>
-                                    </li>
-                                    <li class="no-margin">
-                                        <div>
-                                            Support the National Government in fully achieving its goals; and
-                                        </div>
-                                    </li>
-                                    <li class="no-margin">
-                                        <div>
-                                            Make the DICT as the enabler, innovator, achiever, and leader in pushing the country’s development and 
-                                            transition towards a world-class digital economy.
-                                        </div>
-                                    </li>
-                                </ul> --}}
                             </div>
                         </li>
                         <li>Major Final Outputs</li>
@@ -228,11 +199,13 @@
                             <table class="table-3c indent-50">
                                 @php $counter = 1; @endphp
                                     @foreach ($mfo as $item)
+                                       @if ($item->mfo != null)
                                         <tr>
-                                            <td>MFO {{ $counter++ }}</td>
-                                            <td>:</td>
-                                            <td>{{ $item->mfo }}</td>
-                                        </tr>
+                                                <td>MFO {{ $counter++ }}</td>
+                                                <td>:</td>
+                                                <td>{{ $item->mfo }}</td>
+                                            </tr>
+                                       @endif
                                     @endforeach
                             </table>
                         </div>

@@ -168,7 +168,7 @@
                     <b>NETWORK LAYOUT</b>
                 </li>
             </ol>
-            @if ($data)
+            @if ($data->ntwrklayout != null)
                 <img class="chart" src="{{public_path('storage/file_uploads/' . $data->ntwrklayout)}}" alt="Network Layout">
                 <div style="margin-bottom: 450px"></div>
             @endif
