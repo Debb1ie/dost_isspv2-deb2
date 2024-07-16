@@ -157,15 +157,21 @@
                     <ol>
                         <li>EXISTING ICT ORGANIZATIONAL STRUCTURE
                         </li>
+                        @if ($data['agency_profile']->agn_ict_orgchart != null)
                         <img class="chart" src="{{public_path('storage/file_uploads/' . $data['agency_profile']->agn_ict_orgchart)}}" alt="">
+                        @endif
                         <li>
                             PROPOSED ICT ORGANIZATIONAL STRUCTURE
                         </li>
+                        @if ($data['diagrams']->ssp_ict_orgchart != null)
                         <img class="chart" src="{{public_path('storage/file_uploads/' . $data['diagrams']->ssp_ict_orgchart)}}" alt="">
+                        @endif
                         <li>
                             PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
                         </li>
+                        @if ($data['diagrams']->ssp_ict_orgplcmnt != null)
                         <img class="chart" src="{{public_path('storage/file_uploads/' . $data['diagrams']->ssp_ict_orgplcmnt)}}" alt="">
+                        @endif
                     </ol>
                     
                 </li>

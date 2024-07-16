@@ -343,6 +343,90 @@
         .greyed {
             background: #b3b3b3;
         }
+        /* Styling for Tables from 3A to 4B */
+        /* Table styling */
+        table.part3a {
+            width: 95%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-right: 0.1in;
+            margin-left: 0.1in;
+        }
+        table.part3a, .part3a th, .part3a td {
+            border: 1px solid black;
+        }
+        .part3a th, .part3a td {
+            padding: 8px;
+            text-align: left;
+        }
+        /* Column width styling */
+        .part3a colgroup col:nth-child(1) {
+            width: 25%;
+        }
+        .part3a colgroup col:nth-child(2) {
+            width: 75%;
+        }
+
+        /* Enforce column widths */
+        .part3a th:nth-child(1), .part3a td:nth-child(1) {
+            width: 40%;
+        }
+        .part3a th:nth-child(2), .part3a td:nth-child(2) {
+            width: 60%;
+        }
+
+        /* Table styling */
+        table.part3c {
+            width: 95%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-right: 0.1in;
+            margin-left: 0.1in;
+        }
+        table.part3c, .part3c th, .part3c td {
+            border: 1px solid black;
+        }
+        .part3c th, .part3c td {
+            padding: 8px;
+            text-align: left;
+        }
+        /* Column width styling */
+        .part3c colgroup col:nth-child(1) {
+            width: 30%;
+        }
+        .part3c colgroup col:nth-child(2),
+        .part3c colgroup col:nth-child(3),
+        .part3c colgroup col:nth-child(4),
+        .part3c colgroup col:nth-child(5),
+        .part3c colgroup col:nth-child(6) {
+            width: 14%;
+        }
+        .part3c th {
+            text-align: center;
+        }
+        table.part4a {
+            width: 95%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-right: 0.1in;
+            margin-left: 0.1in;
+        }
+        table.part4a, .part4a th, .part4a td {
+            border: 1px solid black;
+        }
+        .part4a th, .part4a td {
+            padding: 8px;
+            text-align: left;
+        }
+        .part4a colgroup col:nth-child(1),
+        .part4a colgroup col:nth-child(2) {
+            width: 30%;
+        }
+        .part4a colgroup col:nth-child(3),
+        .part4a colgroup col:nth-child(4),
+        .part4a colgroup col:nth-child(5) {
+            width: 20%;
+        }
     </style>
 
 </head>
@@ -607,19 +691,19 @@
                 <td>&nbsp;</td>
                 <td class="section-a">A.</td>
                 <td colspan="2" class="dotted">Internal ICT Projects</td>
-                <td>1</td>
+                <td>{{ $content_pages['part3a'] }}</td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
                 <td class="section-a">B.</td>
                 <td colspan="2" class="dotted">Cross-Agency ICT Projects</td>
-                <td>1</td>
+                <td>{{ $content_pages['part3b'] }}</td>
             </tr>
              <tr>
                 <td>&nbsp;</td>
                 <td class="section-a">C.</td>
                 <td colspan="2" class="dotted">Performance Measurement Framework</td>
-                <td>1</td>
+                <td>{{ $content_pages['part3c'] }}</td>
             </tr>
             {{-- PART IV. RESOURCE REQUIREMENTS --}}
             <tr class="section-a">
@@ -631,7 +715,7 @@
                 <td>&nbsp;</td>
                 <td class="section-a">A.</td>
                 <td colspan="2" class="dotted">Deployment of ICT Equipment and Services</td>
-                <td>1</td>
+                <td>{{ $content_pages['part4a'] }}</td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
@@ -644,21 +728,21 @@
                 <td></td>
                 <td class="section-a-1">B.1</td>
                 <td class="dotted">Existing ICT Organizational Structure </td>
-                <td>1</td>
+                <td>{{ $content_pages['part4b'] }}</td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
                 <td></td>
                 <td class="section-a-1">B.2</td>
                 <td class="dotted">Proposed ICT Organizational Structure</td>
-                <td>1</td>
+                <td>{{ $content_pages['part4b'] }}</td>
             </tr>
             <tr>
                 <td>&nbsp;</td>
                 <td></td>
                 <td class="section-a-1">B.3</td>
                 <td class="dotted">Placement of the Proposed ICT Organizational Structure In the Agency Organizational Chart</td>
-                <td>1</td>
+                <td>{{ $content_pages['part4b'] }}</td>
             </tr>
             {{-- PART V. DEVELOPMENT AND INVESTMENT PROGRAM --}}
             <tr class="section-a">
@@ -2052,6 +2136,446 @@
             @endif
         </div>
     </div>
+
+    {{-- PART 3-A --}}
+    <div class="page-break"></div>
+    {{-- Page Number --}}
+    <div class="pagenum"> Page {{ $pageCount++ }} of {{ $pages }} </div>
+    {{-- Header --}}
+    <div class="header">
+        <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
+        </div>
+    </div>
+    <hr>
+
+
+    {{-- Body --}}
+    <div class="container">
+        {{-- Subtitle --}}
+        <div class="subtitle-container">
+            <h4>PART III. DETAILED DESCRIPTION OF ICT PROJECTS</h4>
+        </div>
+        {{-- Content --}}
+        <div class="message-body">
+            <ol class="A">
+                <li><b>INTERNAL ICT PROJECTS</b>
+                    @if($part3a->isEmpty())
+                        <p>No projects found.</p>
+                    @else
+                        @foreach($part3a as $project)
+                            <table class="part3a">
+                                <colgroup>
+                                    <col>
+                                    <col>
+                                </colgroup>
+                                <tr>
+                                    <th>1 {{ $project->prj_name }}</th>
+                                    <th>RANK: {{ $project->prj_rank }}</th>
+                                </tr>
+                                <tr>
+                                    <th>2 OBJECTIVES</th>
+                                    <td>{{ $project->prj_objectives }}</td>
+                                </tr>
+                                <tr>
+                                    <th>3 DURATION</th>
+                                    <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td> 
+                                </tr>
+                                <tr>
+                                    <th>4 DELIVERABLES</th>
+                                    <td>{{ $project->prj_deliverables }}</td>
+                                </tr>
+                            </table>
+                        @endforeach
+                    @endif
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    {{-- PART 3-B --}}
+    <div class="page-break"></div>
+    {{-- Page Number --}}
+    <div class="pagenum"> Page {{ $pageCount++ }} of {{ $pages }} </div>
+    {{-- Header --}}
+    <div class="header">
+        <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
+        </div>
+    </div>
+    <hr>
+
+    {{-- Body --}}
+    <div class="container">
+        {{-- Subtitle --}}
+        <div class="subtitle-container">
+            <h4>PART III. DETAILED DESCRIPTION OF ICT PROJECTS</h4>
+        </div>
+        {{-- Content --}}
+        <div class="message-body">
+            <ol class="B">
+                <li><b>CROSS-AGENCY ICT PROJECTS</b>
+                    @if($part3b->isEmpty())
+                    <p>No projects found.</p>
+                    @else
+                        @foreach($part3b as $project)
+                            <table>
+                                <colgroup>
+                                    <col>
+                                    <col>
+                                </colgroup>
+                                <tr>
+                                    <th>1   {{ $project->prj_name }}</th>
+                                    <th>RANK: {{ $project->prj_rank }}</th>
+                                </tr>
+                                <tr>
+                                    <th>2   OBJECTIVES</th>
+                                    <td>{{ $project->prj_objectives }}</td>
+                                </tr>
+                                <tr>
+                                    <th>3   DURATION</th>
+                                    <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td>
+                                </tr>
+                                <tr>
+                                    <th>4   DELIVERABLES</th>
+                                    <td>{{ $project->prj_deliverables }}</td>
+                                </tr>
+                                <tr>
+                                    <th>5   LEAD AGENCY</th>
+                                    <td>{{ $project->prj_lead_agn_id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>6   IMPLEMENTING AGENCIES</th>
+                                    <td>{{ $project->prj_implmnt_agncy }}</td>
+                                </tr>
+                            </table>
+                        @endforeach
+                    @endif
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    {{-- PART 3-C --}}
+    <div class="page-break"></div>
+    {{-- Page Number --}}
+    <div class="pagenum"> Page {{ $pageCount++ }} of {{ $pages }} </div>
+    {{-- Header --}}
+    <div class="header">
+        <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
+        </div>
+    </div>
+    <hr>
+
+    {{-- Body --}}
+    <div class="container">
+        {{-- Subtitle --}}
+        <div class="subtitle-container">
+            <h4>PART III. DETAILED DESCRIPTION OF ICT PROJECTS</h4>
+        </div>
+        {{-- Content --}}
+        <div class="message-body">
+            <ol class="C">
+                <li><b>PERFORMANCE MEASUREMENT FRAMEWORK</b>
+                    <table class="part3c">
+                        <colgroup>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                        </colgroup>
+                        <tr>
+                            <th style="width: 30%;">Hierarchy of targeted results</th>
+                            <th style="width: 14%;">Objectively verifiable indicators (OVI) 2</th>
+                            <th style="width: 14%;">Baseline data</th>
+                            <th style="width: 14%;">Targets</th>
+                            <th style="width: 14%;">Data collection methods</th>
+                            <th style="width: 14%;">Responsibility to collect data</th>
+                        </tr>
+                        @foreach ($part3c as $item)
+                        <tr>
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }}% of delinquent 
+                                taxpayers<br><br> 
+                                {{ $item->indicator }}% of taxpayers filing 
+                                online</i></td>
+                            <td><i>{{ $item->baseline }}% of 
+                                delinquent taxpayers<br><br>
+                                {{ $item->baseline }}% of 
+                                taxpayers filing 
+                                online to total 
+                                taxpayers</i></td>
+                            <td>{{ $item->target }}% decrease in 
+                                delinquent taxpayers<br><br>
+                                <i>{{ $item->target }}% increase of 
+                                taxpayers filing online</i></td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
+                        </tr>
+                        @endforeach
+                        @foreach ($part3c as $item)
+                        <tr>
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }} Tax revenue-to-GDP 
+                                ratio<br><br> 
+                                {{ $item->indicator }} No. of personal 
+                                contact fortax 
+                                transactions</i></td>
+                            <td>{{ $item->baseline }} tax 
+                                revenue-GDP ratio<br><br> 
+                                {{ $item->baseline }} no. of 
+                                personal contact for 
+                                tax transactions</td>
+                            <td><i>{{ $item->target }} Tax revenue-to-GDP 
+                                ratio improved to 
+                                15.6% by 2016<br><br>
+                                Reduced no. of 
+                                personal contact to {{ $item->target }}</i></td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
+                        </tr>
+                        @endforeach
+                        @foreach ($part3c as $item)
+                        <tr>
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }} No. of simplified 
+                                forms<br><br> 
+                                {{ $item->indicator }} No. of processes<br><br> 
+                                {{ $item->indicator }} No. of policies issued</i></td>
+                            <td>{{ $item->baseline }} No. of forms to be 
+                                simplified<br><br> 
+                                {{ $item->baseline }} No. of 
+                                processes<br><br> 
+                                {{ $item->baseline }} of policies for 
+                                revision or issuance</td>
+                            <td>{{ $item->target }} of simplified 
+                                forms<br><br>
+                                Reduced no. of 
+                                processes to {{ $item->target }}<br><br> 
+                                Issued {{ $item->target }} policies</td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
+                        </tr>
+                        @endforeach
+                    </table>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    {{-- PART 4-A --}}
+    <div class="page-break"></div>
+    {{-- Page Number --}}
+    <div class="pagenum"> Page {{ $pageCount++ }} of {{ $pages }} </div>
+    {{-- Header --}}
+    <div class="header">
+        <img class="logo" src="{{ public_path('storage/assets/dict_logo.jpg') }}" alt="DICT Logo">
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3>{{ $header['cy'] }}</h3>
+        </div>
+    </div>
+    <hr>
+
+    {{-- Body --}}
+    <div class="container">
+        {{-- Subtitle --}}
+        <div class="subtitle-container">
+            <h4>PART IV. RESOURCE REQUIREMENTS</h4>
+        </div>
+        {{-- Content --}}
+        <div class="message-body">
+            <ol class="A">
+                <li><b>DEPLOYMENT OF ICT EQUIPMENT AND SERVICES</b>
+                    <!-- Table starts here -->
+                    <table class="part4a">
+                        <colgroup>
+                            <col style="width: 30%;">
+                            <col style="width: 20%;">
+                            <col style="width: 20%;">
+                            <col style="width: 20%;">
+                            <col style="width: 20%;">
+                        </colgroup>
+                        <tr>
+                            <th>I T E M 1 
+                                (Allotment Class/ Object of Expenditures)</th>
+                            <th>NAME OF OFFICE/ 
+                                ORGANIZATIONAL UNITS</th>
+                            <th colspan="3">PROPOSED NUMBER
+                                OF UNITS</th>
+                        </tr>
+                        <tr>
+                            <td><i>Examples</i></td>
+                            <td></td>
+                            @php
+                                // Group the data by dst_year
+                                $groupedByYear = $part4a['resourceRequirements']->groupBy('dst_year');
+                            @endphp
+                            <th>Year {{ $part4a['year1'] }}</th>
+                            <th>Year {{ $part4a['year2'] }}</th>
+                            <th>Year {{ $part4a['year3'] }}</th>
+                        </tr>
+                        @php
+                            $CATEGORY = [
+                                0 => '',
+                                1 => 'Office Productivity',
+                                2 => 'Continuing Costs'
+                            ];
+                        @endphp
+                        @if ($part4a['resourceRequirements']->isNotEmpty())
+                            <tr>
+                                <td>1.<i>{{ $CATEGORY[$part4a['resourceRequirements']->first()->res_category] ?? '' }}</i></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        @endif
+                        @foreach ($part4a['ictClass1'] as $class1)
+                            <tr>
+                                <td><i>A. {{ $class1->ict_aclass }}</i></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        @endforeach
+                        @foreach ($part4a['equipmentServices'] as $service)
+                            <tr>
+                                <td><b><i>{{ $service->ict_name }}</i></b></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        @endforeach
+                        @if ($part4a['resourceRequirements']->isNotEmpty())
+                            <tr>
+                                <td><ul><li><i>{{ $part4a['resourceRequirements']->first()->res_name ?? 'N/A' }}</i></li></ul></td>
+                                <td><i>OSEC</i></td>
+                                <td><i>
+                                    @if ($groupedByYear->has($part4a['year1']))
+                                        @foreach ($groupedByYear[$part4a['year1']] as $requirement)
+                                            <div>
+                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                            </div>
+                                        @endforeach
+                                    @else
+                                        <p>No data available for Year {{ $part4a['year1'] }}</p>
+                                    @endif
+                                </i></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td><i>Regional Office I</i></td>
+                                <td><i>
+                                    @if ($groupedByYear->has($part4a['year1']))
+                                        @foreach ($groupedByYear[$part4a['year1']] as $requirement)
+                                            <div>
+                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                            </div>
+                                        @endforeach
+                                    @else
+                                        <p>No data available for Year {{ $part4a['year1'] }}</p>
+                                    @endif
+                                </i></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            @foreach ($part4a['equipmentServices'] as $service)
+                                <tr>
+                                    <td><b><i>{{ $service->ict_name }}</i></b></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            @endforeach
+                            <tr>
+                                <td><ul><li><i>{{ $part4a['resourceRequirements']->first()->res_name ?? 'N/A' }}</i></li></ul></td>
+                                <td><i>Monitoring Office</i></td>
+                                <td><i>
+                                    @if ($groupedByYear->has($part4a['year1']))
+                                        @foreach ($groupedByYear[$part4a['year1']] as $requirement)
+                                            <div>
+                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                            </div>
+                                        @endforeach
+                                    @else
+                                        <p>No data available for Year {{ $part4a['year1'] }}</p>
+                                    @endif
+                                </i></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        @endif
+                    </table>
+                    <!-- Table ends here -->
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    {{-- PART 4-B --}}
+    <div class="page-break"></div>
+        {{-- Page Number --}}
+        <div class="pagenum"> Page {{ $pageCount++ }} of {{ $pages }} </div>
+        {{-- Header --}}
+        <div class="header">
+            <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+        </div>
+        <hr>
+    
+        {{-- Body --}}
+        <div class="container">
+            {{-- Subtitle --}}
+            <div class="subtitle-container">
+                <h4>PART IV. RESOURCE REQUIREMENTS</h4>
+            </div>
+            {{-- Content --}}
+            <div class="message-body">
+                <ol class="B">
+                    <li><b>ICT ORGANIZATIONAL STRUCTURE</b>
+                        <ol>
+                            <li>EXISTING ICT ORGANIZATIONAL STRUCTURE
+                            </li>
+                            @if ($part4b['agency_profile']->agn_ict_orgchart != null)
+                            <img class="chart" src="{{public_path('storage/file_uploads/' . $part4b['agency_profile']->agn_ict_orgchart)}}" alt="">
+                            @endif
+                            <li>
+                                PROPOSED ICT ORGANIZATIONAL STRUCTURE
+                            </li>
+                            @if ($part4b['diagrams']->ssp_ict_orgchart != null)
+                            <img class="chart" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgchart)}}" alt="">
+                            @endif
+                            <li>
+                                PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
+                            </li>
+                            @if ($part4b['diagrams']->ssp_ict_orgplcmnt != null)
+                            <img class="chart" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgplcmnt)}}" alt="">
+                            @endif
+                        </ol>
+                        
+                    </li>
+    
+                </ol>
+            </div>
+        </div>
 
 
     {{-- PART 5-A --}}

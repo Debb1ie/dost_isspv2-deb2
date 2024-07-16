@@ -176,11 +176,11 @@
                             <td></td>
                             @php
                                 // Group the data by dst_year
-                                $groupedByYear = $resourceRequirements->groupBy('dst_year');
+                                $groupedByYear = $part4a['resourceRequirements']->groupBy('dst_year');
                             @endphp
-                            <th>Year {{ $year1 }}</th>
-                            <th>Year {{ $year2 }}</th>
-                            <th>Year {{ $year3 }}</th>
+                            <th>Year {{ $part4a['year1'] }}</th>
+                            <th>Year {{ $part4a['year2'] }}</th>
+                            <th>Year {{ $part4a['year3'] }}</th>
                         </tr>
                         @php
                             $CATEGORY = [
@@ -189,16 +189,16 @@
                                 2 => 'Continuing Costs'
                             ];
                         @endphp
-                        @if ($resourceRequirements->isNotEmpty())
+                        @if ($part4a['resourceRequirements']->isNotEmpty())
                             <tr>
-                                <td>1.<i>{{ $CATEGORY[$resourceRequirements->first()->res_category] ?? '' }}</i></td>
+                                <td>1.<i>{{ $CATEGORY[$part4a['resourceRequirements']->first()->res_category] ?? '' }}</i></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
                             </tr>
                         @endif
-                        @foreach ($ictClass1 as $class1)
+                        @foreach ($part4a['ictClass1'] as $class1)
                             <tr>
                                 <td><i>A. {{ $class1->ict_aclass }}</i></td>
                                 <td></td>
@@ -207,7 +207,7 @@
                                 <td></td>
                             </tr>
                         @endforeach
-                        @foreach ($equipmentServices as $service)
+                        @foreach ($part4a['equipmentServices'] as $service)
                             <tr>
                                 <td><b><i>{{ $service->ict_name }}</i></b></td>
                                 <td></td>
@@ -216,19 +216,19 @@
                                 <td></td>
                             </tr>
                         @endforeach
-                        @if ($resourceRequirements->isNotEmpty())
+                        @if ($part4a['resourceRequirements']->isNotEmpty())
                             <tr>
-                                <td><ul><li><i>{{ $resourceRequirements->first()->res_name ?? 'N/A' }}</i></li></ul></td>
+                                <td><ul><li><i>{{ $part4a['resourceRequirements']->first()->res_name ?? 'N/A' }}</i></li></ul></td>
                                 <td><i>OSEC</i></td>
                                 <td><i>
-                                    @if ($groupedByYear->has($year1))
-                                        @foreach ($groupedByYear[$year1] as $requirement)
+                                    @if ($groupedByYear->has($part4a['year1']))
+                                        @foreach ($groupedByYear[$part4a['year1']] as $requirement)
                                             <div>
                                                 <p>Quantity: {{ $requirement->dst_qty }}</p>
                                             </div>
                                         @endforeach
                                     @else
-                                        <p>No data available for Year {{ $year1 }}</p>
+                                        <p>No data available for Year {{ $part4a['year1'] }}</p>
                                     @endif
                                 </i></td>
                                 <td></td>
@@ -238,20 +238,20 @@
                                 <td></td>
                                 <td><i>Regional Office I</i></td>
                                 <td><i>
-                                    @if ($groupedByYear->has($year1))
-                                        @foreach ($groupedByYear[$year1] as $requirement)
+                                    @if ($groupedByYear->has($part4a['year1']))
+                                        @foreach ($groupedByYear[$part4a['year1']] as $requirement)
                                             <div>
                                                 <p>Quantity: {{ $requirement->dst_qty }}</p>
                                             </div>
                                         @endforeach
                                     @else
-                                        <p>No data available for Year {{ $year1 }}</p>
+                                        <p>No data available for Year {{ $part4a['year1'] }}</p>
                                     @endif
                                 </i></td>
                                 <td></td>
                                 <td></td>
                             </tr>
-                            @foreach ($equipmentServices as $service)
+                            @foreach ($part4a['equipmentServices'] as $service)
                                 <tr>
                                     <td><b><i>{{ $service->ict_name }}</i></b></td>
                                     <td></td>
@@ -261,17 +261,17 @@
                                 </tr>
                             @endforeach
                             <tr>
-                                <td><ul><li><i>{{ $resourceRequirements->first()->res_name ?? 'N/A' }}</i></li></ul></td>
+                                <td><ul><li><i>{{ $part4a['resourceRequirements']->first()->res_name ?? 'N/A' }}</i></li></ul></td>
                                 <td><i>Monitoring Office</i></td>
                                 <td><i>
-                                    @if ($groupedByYear->has($year1))
-                                        @foreach ($groupedByYear[$year1] as $requirement)
+                                    @if ($groupedByYear->has($part4a['year1']))
+                                        @foreach ($groupedByYear[$part4a['year1']] as $requirement)
                                             <div>
                                                 <p>Quantity: {{ $requirement->dst_qty }}</p>
                                             </div>
                                         @endforeach
                                     @else
-                                        <p>No data available for Year {{ $year1 }}</p>
+                                        <p>No data available for Year {{ $part4a['year1'] }}</p>
                                     @endif
                                 </i></td>
                                 <td></td>
