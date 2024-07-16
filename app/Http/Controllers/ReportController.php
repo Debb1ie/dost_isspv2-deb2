@@ -342,14 +342,9 @@ class ReportController extends Controller
                 $projects = DB::table('tblict_projects')
                     ->where('prj_category', 1)
                     ->where('prj_agn_id', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
                     ->orderBy('prj_rank', 'asc')
                     ->get();
 
-                if ($projects->isEmpty()) {
-                    $projects = collect([['no_data' => 'No projects found.']]);
-                }
 
                 $pdf = Pdf::loadView('pdf.part3-a', compact('header', 'projects'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
@@ -358,18 +353,12 @@ class ReportController extends Controller
             case 11: // Part 3-B
                 $header = [
                     'title' => 'Part III. B. Cross-Agency ICT Projects',
-                    'cy' => $request->input('rpt_cy_start') . '-' . $request->input('rpt_cy_end'),
+                    'cy' => $cyStart . '-' . $cyEnd,
                 ];
                 $projects = DB::table('tblict_projects')
                     ->where('prj_category', 3)
                     ->where('prj_agn_id', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
                     ->get();
-
-                if ($projects->isEmpty()) {
-                    $projects = collect([['no_data' => 'No projects found.']]);
-                }
 
                 $pdf = Pdf::loadView('pdf.part3-b', compact('header', 'projects'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
@@ -385,8 +374,8 @@ class ReportController extends Controller
                     ->join('tblict_project_measurements AS msm', 'ovi.ovi_msm_id', '=', 'msm.msm_id')
                     ->join('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
                     ->select(
-                        'msm.msm_hierarchy AS hierarchy',
                         'msm.msm_outcome AS outcome',
+                        'msm.msm_hierarchy AS hierarchy',
                         'ovi.ovi_indicator AS indicator',
                         'ovi.ovi_baseline AS baseline',
                         'ovi.ovi_target AS target',
@@ -394,13 +383,7 @@ class ReportController extends Controller
                         'msm.msm_rspnsble AS responsibility'
                     )
                     ->where('prj.prj_agn_id', '=', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
                     ->get();
-
-                if ($data->isEmpty()) {
-                    $data = collect([['no_data' => 'No performance measurement data found.']]);
-                }
 
                 $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
@@ -420,23 +403,10 @@ class ReportController extends Controller
                     'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_res_id'
                 )
                 ->where('es.ict_agn_id', $agency_id)
-                ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
                 ->get();
-
-                if ($equipmentServices->isEmpty()) {
-                    $equipmentServices = collect([['no_data' => 'No equipment services found.']]);
-                }
             
-                $ictClass1 = EquipmentService::where('ict_aclass', 1)->get();
-                if ($ictClass1->isEmpty()) {
-                    $ictClass1 = collect([['no_data' => 'No ICT Class 1 equipment found.']]);
-                }
-            
-                $ictClass2 = EquipmentService::where('ict_aclass', 2)->get();
-                if ($ictClass2->isEmpty()) {
-                    $ictClass2 = collect([['no_data' => 'No ICT Class 2 equipment found.']]);
-                }
+                $ictClass1 = $equipmentServices->where('ict_aclass', 1);
+                $ictClass2 = $equipmentServices->where('ict_aclass', 2);
 
                 $year1 = $cyStart;
                 $year2 = $cyStart + 1;
@@ -451,16 +421,10 @@ class ReportController extends Controller
                         'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
                     )
                     ->where('rr.res_agn_id', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
                     ->whereIn('ed.dst_year', [$year1, $year2, $year3])
                     ->get();
 
-                if ($resourceRequirements->isEmpty()) {
-                    $resourceRequirements = collect([['no_data' => 'No resource requirements found.']]);
-                }
-
-                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements', 'ictClass1', 'ictClass2'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements', 'ictClass1', 'ictClass2', 'year1', 'year2','year3'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
 
@@ -475,13 +439,7 @@ class ReportController extends Controller
                 $agency_profile = DB::table('tbldost_agency_profiles')
                     ->where('agn_id', $agency_id)
                     ->select('agn_ict_orgchart')
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
                     ->first();
-
-                if (!$agency_profile) {
-                    $agency_profile = (object) ['agn_ict_orgchart' => 'No existing ICT organizational structure found.'];
-                }
 
                 // Fetch proposed ICT organizational structure and placement from tblissp_diagrams
                 $diagrams = DB::table('tblissp_diagrams AS diagrams')
@@ -492,17 +450,11 @@ class ReportController extends Controller
                     ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt')
                     ->first();
 
-                if (!$diagrams) {
-                    $diagrams = (object) [
-                        'ssp_ict_orgchart' => 'No proposed ICT organizational structure found.',
-                        'ssp_ict_orgplcmnt' => 'No proposed ICT organizational placement found.'
-                    ];
-                }
-
                 $data = [
                     'agency_profile' => $agency_profile,
                     'diagrams' => $diagrams
                 ];
+                
                 $pdf = Pdf::loadView('pdf.part4-b', compact('header', 'data'))->setPaper('a4', 'portrait');
                 return $pdf->stream('part4-b.pdf');
                 break;

@@ -174,38 +174,42 @@
         <div class="message-body">
             <ol type="A" start="2">
                 <li><b>CROSS-AGENCY ICT PROJECTS</b>
-                    @foreach($projects as $project)
-                        <table>
-                            <colgroup>
-                                <col>
-                                <col>
-                            </colgroup>
-                            <tr>
-                                <th>1   {{ $project->prj_name }}</th>
-                                <th>RANK: {{ $project->prj_rank }}</th>
-                            </tr>
-                            <tr>
-                                <th>2   OBJECTIVES</th>
-                                <td>{{ $project->prj_objectives }}</td>
-                            </tr>
-                            <tr>
-                                <th>3   DURATION</th>
-                                <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td>
-                            </tr>
-                            <tr>
-                                <th>4   DELIVERABLES</th>
-                                <td>{{ $project->prj_deliverables }}</td>
-                            </tr>
-                            <tr>
-                                <th>5   LEAD AGENCY</th>
-                                <td>{{ $project->prj_lead_agn_id }}</td>
-                            </tr>
-                            <tr>
-                                <th>6   IMPLEMENTING AGENCIES</th>
-                                <td>{{ $project->prj_implmnt_agncy }}</td>
-                            </tr>
-                        </table>
-                    @endforeach
+                    @if($projects->isEmpty())
+                    <p>No projects found.</p>
+                    @else
+                        @foreach($projects as $project)
+                            <table>
+                                <colgroup>
+                                    <col>
+                                    <col>
+                                </colgroup>
+                                <tr>
+                                    <th>1   {{ $project->prj_name }}</th>
+                                    <th>RANK: {{ $project->prj_rank }}</th>
+                                </tr>
+                                <tr>
+                                    <th>2   OBJECTIVES</th>
+                                    <td>{{ $project->prj_objectives }}</td>
+                                </tr>
+                                <tr>
+                                    <th>3   DURATION</th>
+                                    <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td>
+                                </tr>
+                                <tr>
+                                    <th>4   DELIVERABLES</th>
+                                    <td>{{ $project->prj_deliverables }}</td>
+                                </tr>
+                                <tr>
+                                    <th>5   LEAD AGENCY</th>
+                                    <td>{{ $project->prj_lead_agn_id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>6   IMPLEMENTING AGENCIES</th>
+                                    <td>{{ $project->prj_implmnt_agncy }}</td>
+                                </tr>
+                            </table>
+                        @endforeach
+                    @endif
                 </li>
             </ol>
         </div>

@@ -186,65 +186,71 @@
                             <th style="width: 14%;">Data collection methods</th>
                             <th style="width: 14%;">Responsibility to collect data</th>
                         </tr>
+                        @foreach ($data as $item)
                         <tr>
-                            <td>{{ $data->hierarchy }} {{ $data->outcome }}</td>
-                            <td><i>{{ $data->indicator }}% of delinquent 
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }}% of delinquent 
                                 taxpayers<br><br> 
-                                {{ $data->indicator }}% of taxpayers filing 
+                                {{ $item->indicator }}% of taxpayers filing 
                                 online</i></td>
-                            <td><i>{{ $data->baseline }}% of 
+                            <td><i>{{ $item->baseline }}% of 
                                 delinquent taxpayers<br><br>
-                                {{ $data->baseline }}% of 
+                                {{ $item->baseline }}% of 
                                 taxpayers filing 
                                 online to total 
                                 taxpayers</i></td>
-                            <td>{{ $data->target }}% decrease in 
+                            <td>{{ $item->target }}% decrease in 
                                 delinquent taxpayers<br><br>
-                                <i>{{ $data->target }}% increase of 
+                                <i>{{ $item->target }}% increase of 
                                 taxpayers filing online</i></td>
-                            <td>{{ $data->method}}</td>
-                            <td>{{ $data->responsibility}}</td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
                         </tr>
+                        @endforeach
+                        @foreach ($data as $item)
                         <tr>
-                            <td>{{ $data->hierarchy }} {{ $data->outcome }}</td>
-                            <td><i>{{ $data->indicator }} Tax revenue-to-GDP 
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }} Tax revenue-to-GDP 
                                 ratio<br><br> 
-                                {{ $data->indicator }} No. of personal 
+                                {{ $item->indicator }} No. of personal 
                                 contact fortax 
                                 transactions</i></td>
-                            <td>{{ $data->baseline }} tax 
+                            <td>{{ $item->baseline }} tax 
                                 revenue-GDP ratio<br><br> 
-                                {{ $data->baseline }} no. of 
+                                {{ $item->baseline }} no. of 
                                 personal contact for 
                                 tax transactions</td>
-                            <td><i>{{ $data->target }} Tax revenue-to-GDP 
+                            <td><i>{{ $item->target }} Tax revenue-to-GDP 
                                 ratio improved to 
                                 15.6% by 2016<br><br>
                                 Reduced no. of 
-                                personal contact to {{ $data->target }}</i></td>
-                            <td>{{ $data->method}}</td>
-                            <td>{{ $data->responsibility}}</td>
+                                personal contact to {{ $item->target }}</i></td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
                         </tr>
+                        @endforeach
+                        @foreach ($data as $item)
                         <tr>
-                            <td>{{ $data->hierarchy }} {{ $data->outcome }}</td>
-                            <td><i>{{ $data->indicator }} No. of simplified 
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }} No. of simplified 
                                 forms<br><br> 
-                                {{ $data->indicator }} No. of processes<br><br> 
-                                {{ $data->indicator }} No. of policies issued</i></td>
-                            <td>{{ $data->baseline }} No. of forms to be 
+                                {{ $item->indicator }} No. of processes<br><br> 
+                                {{ $item->indicator }} No. of policies issued</i></td>
+                            <td>{{ $item->baseline }} No. of forms to be 
                                 simplified<br><br> 
-                                {{ $data->baseline }} No. of 
+                                {{ $item->baseline }} No. of 
                                 processes<br><br> 
-                                {{ $data->baseline }} of policies for 
+                                {{ $item->baseline }} of policies for 
                                 revision or issuance</td>
-                            <td>{{ $data->target }} of simplified 
+                            <td>{{ $item->target }} of simplified 
                                 forms<br><br>
                                 Reduced no. of 
-                                processes to {{ $data->target }}<br><br> 
-                                Issued {{ $data->target }} policies</td>
-                            <td>{{ $data->method}}</td>
-                            <td>{{ $data->responsibility}}</td>
+                                processes to {{ $item->target }}<br><br> 
+                                Issued {{ $item->target }} policies</td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
                         </tr>
+                        @endforeach
                     </table>
                 </li>
             </ol>
