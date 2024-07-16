@@ -47,9 +47,9 @@ class AgencyProfileController extends Controller
             ];
             $validator = Validator::make($request->all(), [
                 'file_org_chart' => 'required',
-                'oc_no_reg_offices' => 'required',
-                'oc_no_prov_offices' => 'required',
-                'oc_no_other_offices' => 'required',
+                // 'oc_no_reg_offices' => 'required',
+                // 'oc_no_prov_offices' => 'required',
+                // 'oc_no_other_offices' => 'required',
                 'oc_no_actual_plntlla_pos' => 'required',
             ], $messages);
     

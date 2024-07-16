@@ -504,6 +504,7 @@ export default {
         const getCSRFToken = (function() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         });
+
         const mfo_ssp_id = ref(0);
         const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}`, 'mfo_desc');
         const errors = ref({});
@@ -609,7 +610,6 @@ export default {
             console.error('There was a problem with the fetch operation:', error);
             }
         };
-
 
         return {
             budget,
