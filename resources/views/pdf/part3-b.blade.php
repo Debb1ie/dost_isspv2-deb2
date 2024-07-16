@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         body{
            margin: 16px;
@@ -159,7 +159,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -174,38 +174,42 @@
         <div class="message-body">
             <ol type="A" start="2">
                 <li><b>CROSS-AGENCY ICT PROJECTS</b>
-                    <!-- Table starts here -->
-                    <table>
-                        <colgroup>
-                            <col>
-                            <col>
-                        </colgroup>
-                        <tr>
-                            <th>1   NAME/TITLE</th>
-                            <th>RANK:</th>
-                        </tr>
-                        <tr>
-                            <th>2   OBJECTIVES</th>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th>3   DURATION</th>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th>4   DELIVERABLES</th>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th>5   LEAD AGENCY</th>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th>6   IMPLEMENTING AGENCIES</th>
-                            <td></td>
-                        </tr>
-                    </table>
-                    <!-- Table ends here -->
+                    @if($projects->isEmpty())
+                    <p>No projects found.</p>
+                    @else
+                        @foreach($projects as $project)
+                            <table>
+                                <colgroup>
+                                    <col>
+                                    <col>
+                                </colgroup>
+                                <tr>
+                                    <th>1   {{ $project->prj_name }}</th>
+                                    <th>RANK: {{ $project->prj_rank }}</th>
+                                </tr>
+                                <tr>
+                                    <th>2   OBJECTIVES</th>
+                                    <td>{{ $project->prj_objectives }}</td>
+                                </tr>
+                                <tr>
+                                    <th>3   DURATION</th>
+                                    <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td>
+                                </tr>
+                                <tr>
+                                    <th>4   DELIVERABLES</th>
+                                    <td>{{ $project->prj_deliverables }}</td>
+                                </tr>
+                                <tr>
+                                    <th>5   LEAD AGENCY</th>
+                                    <td>{{ $project->prj_lead_agn_id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>6   IMPLEMENTING AGENCIES</th>
+                                    <td>{{ $project->prj_implmnt_agncy }}</td>
+                                </tr>
+                            </table>
+                        @endforeach
+                    @endif
                 </li>
             </ol>
         </div>

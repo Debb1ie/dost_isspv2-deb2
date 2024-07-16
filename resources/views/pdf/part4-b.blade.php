@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         body{
            margin: 16px;
@@ -139,7 +139,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -157,14 +157,17 @@
                     <ol>
                         <li>EXISTING ICT ORGANIZATIONAL STRUCTURE
                         </li>
+                        <img class="chart" src="{{public_path('storage/file_uploads/' . $data['agency_profile']->agn_ict_orgchart)}}" alt="">
                         <li>
                             PROPOSED ICT ORGANIZATIONAL STRUCTURE
                         </li>
+                        <img class="chart" src="{{public_path('storage/file_uploads/' . $data['diagrams']->ssp_ict_orgchart)}}" alt="">
                         <li>
                             PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
                         </li>
-                        
+                        <img class="chart" src="{{public_path('storage/file_uploads/' . $data['diagrams']->ssp_ict_orgplcmnt)}}" alt="">
                     </ol>
+                    
                 </li>
 
             </ol>

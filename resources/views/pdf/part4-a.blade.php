@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title>{{ $header['title'] }}</title>
     <style>
         body {
             margin: 16px;
@@ -17,7 +17,7 @@
             bottom: 2px;
             right: 50px;
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 8;
+            font-size: 8px;
             font-style: italic;
         }
         .pagenum:before {
@@ -30,8 +30,6 @@
         }
         .title {
             padding-left: 100px;
-        }
-        .header .title {
             line-height: 0.2;
             text-align: center;
         }
@@ -62,8 +60,6 @@
             font-family: Arial, Helvetica, sans-serif;
             margin: 0;
         }
-
-        /* Ordered List */
         ol {
             counter-reset: section;
             list-style-type: none;
@@ -73,7 +69,7 @@
             counter-increment: section;
         }
         ol > li:before {
-            margin-right: 20px; 
+            margin-right: 20px;
             content: counter(section, upper-alpha) ". ";
             font-weight: bold;
         }
@@ -88,7 +84,6 @@
             content: counter(section, upper-alpha) "." counter(subsection) ". ";
             font-weight: 400;
         }
-
         ul {
             list-style-type: disc;
         }
@@ -98,7 +93,6 @@
         ul li div {
             margin-left: 0.1in;
         }
-
         .message-body {
             font-family: Arial, Helvetica, sans-serif;
             font-size: 10px;
@@ -112,8 +106,6 @@
         .indent-75 {
             margin-left: 0.75in;
         }
-
-        /* Table styling */
         table {
             width: 95%;
             border-collapse: collapse;
@@ -128,7 +120,6 @@
             padding: 8px;
             text-align: left;
         }
-        /* Column width styling */
         colgroup col:nth-child(1),
         colgroup col:nth-child(2) {
             width: 30%;
@@ -139,17 +130,16 @@
             width: 20%;
         }
     </style>
-
 </head>
 <body>
     {{-- Page Number --}}
     <div class="pagenum"></div>
     {{-- Header --}}
     <div class="header">
-        <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
+        <img class="logo" src="{{ public_path('storage/assets/dict_logo.jpg') }}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3>{{ $header['cy'] }}</h3>
         </div>
     </div>
     <hr>
@@ -184,166 +174,110 @@
                         <tr>
                             <td><i>Examples</i></td>
                             <td></td>
-                            <th>YEAR 1</th>
-                            <th>YEAR 2</th>
-                            <th>YEAR 3</th>
+                            @php
+                                // Group the data by dst_year
+                                $groupedByYear = $resourceRequirements->groupBy('dst_year');
+                            @endphp
+                            <th>Year {{ $year1 }}</th>
+                            <th>Year {{ $year2 }}</th>
+                            <th>Year {{ $year3 }}</th>
                         </tr>
-                        <tr>
-                            <td>1.<i>Office Productivity</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>A. Capital Outlay</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><b><i>ICT Machinery and Equipment</i></b></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><ul><li><i>Desktops</i></li></ul></td>
-                            <td><i>OSEC</i></td>
-                            <td><i>80</i></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td><i>Regional Office I</i></td>
-                            <td><i>20</i></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><b><i>Printing Equipment</i></b></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>      
-                        <tr>
-                            <td><ul><li><i> Heavy Duty Printer</i></li></ul></td>
-                            <td><i>Monitoring Office</i></td>
-                            <td><i>2</i></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><b><i>Software</i></b></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr> 
-                        <tr>
-                            <td><ul><li><i>Office Productivity Tool</i></li></ul></td>
-                            <td><i>OSEC</i></td>
-                            <td><i>80</i></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>B. MOOE</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><b><i>Training</i></b></td>
-                            <td></td>
-                            <td><i>50</i></td>
-                            <td><i>50</i></td>
-                            <td><i>50</i></td>
-                        </tr>
-                        
-                        <tr>
-                            <td>2.<i>Internal ICT Project 1</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>A. Capital Outlay</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><b><i>ICT Machinery and Equipment</i></b></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><ul><li><i>Laptops</i></li></ul></td>
-                            <td><i></i></td>
-                            <td><i>1</i></td>
-                            <td><i>1</i></td>
-                            <td><i>1</i></td>
-                        </tr>
-                        <tr>
-                            <td><b><i>Printing Equipment</i></b></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>      
-                        <tr>
-                            <td><i>B. MOOE</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><b><i>Rents</i></b></td>
-                            <td></td>
-                            <td><i></i></td>
-                            <td><i></i></td>
-                            <td><i></i></td>
-                        </tr>
-                        <tr>
-                            <td>3.<i>Cross-Agency ICT Project</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>A. Capital Outlay</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td><i>B. MOOE</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td>4.<i>Continuing Costs</i></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                    
+                        @php
+                            $CATEGORY = [
+                                0 => '',
+                                1 => 'Office Productivity',
+                                2 => 'Continuing Costs'
+                            ];
+                        @endphp
+                        @if ($resourceRequirements->isNotEmpty())
+                            <tr>
+                                <td>1.<i>{{ $CATEGORY[$resourceRequirements->first()->res_category] ?? '' }}</i></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        @endif
+                        @foreach ($ictClass1 as $class1)
+                            <tr>
+                                <td><i>A. {{ $class1->ict_aclass }}</i></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        @endforeach
+                        @foreach ($equipmentServices as $service)
+                            <tr>
+                                <td><b><i>{{ $service->ict_name }}</i></b></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        @endforeach
+                        @if ($resourceRequirements->isNotEmpty())
+                            <tr>
+                                <td><ul><li><i>{{ $resourceRequirements->first()->res_name ?? 'N/A' }}</i></li></ul></td>
+                                <td><i>OSEC</i></td>
+                                <td><i>
+                                    @if ($groupedByYear->has($year1))
+                                        @foreach ($groupedByYear[$year1] as $requirement)
+                                            <div>
+                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                            </div>
+                                        @endforeach
+                                    @else
+                                        <p>No data available for Year {{ $year1 }}</p>
+                                    @endif
+                                </i></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td><i>Regional Office I</i></td>
+                                <td><i>
+                                    @if ($groupedByYear->has($year1))
+                                        @foreach ($groupedByYear[$year1] as $requirement)
+                                            <div>
+                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                            </div>
+                                        @endforeach
+                                    @else
+                                        <p>No data available for Year {{ $year1 }}</p>
+                                    @endif
+                                </i></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            @foreach ($equipmentServices as $service)
+                                <tr>
+                                    <td><b><i>{{ $service->ict_name }}</i></b></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            @endforeach
+                            <tr>
+                                <td><ul><li><i>{{ $resourceRequirements->first()->res_name ?? 'N/A' }}</i></li></ul></td>
+                                <td><i>Monitoring Office</i></td>
+                                <td><i>
+                                    @if ($groupedByYear->has($year1))
+                                        @foreach ($groupedByYear[$year1] as $requirement)
+                                            <div>
+                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                            </div>
+                                        @endforeach
+                                    @else
+                                        <p>No data available for Year {{ $year1 }}</p>
+                                    @endif
+                                </i></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        @endif
                     </table>
                     <!-- Table ends here -->
                 </li>

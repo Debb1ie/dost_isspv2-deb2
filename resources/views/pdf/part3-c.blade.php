@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $data['title'] }} </title>
+    <title> {{ $header['title'] }} </title>
     <style>
         body {
             margin: 16px;
@@ -154,7 +154,7 @@
         <img class="logo" src="{{public_path('storage/assets/dict_logo.jpg')}}" alt="DICT Logo">
         <div class="title">
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $data['cy'] }} </h3>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
     </div>
     <hr>
@@ -169,7 +169,6 @@
         <div class="message-body">
             <ol type="A" start="3">
                 <li><b>PERFORMANCE MEASUREMENT FRAMEWORK</b>
-                    <!-- Table starts here -->
                     <table>
                         <colgroup>
                             <col>
@@ -187,90 +186,72 @@
                             <th style="width: 14%;">Data collection methods</th>
                             <th style="width: 14%;">Responsibility to collect data</th>
                         </tr>
+                        @foreach ($data as $item)
                         <tr>
-                            <td><b>Intermediate outcome</b> of ICT project 
-                                refers to changes in behavior of targeted 
-                                stakeholders as a result of the 
-                                implementation of the ICT project. 
-                                Example: Enhanced access to collection 
-                                services</td>
-                            <td><i>% of delinquent 
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }}% of delinquent 
                                 taxpayers<br><br> 
-                                % of taxpayers filing 
+                                {{ $item->indicator }}% of taxpayers filing 
                                 online</i></td>
-                            <td><i>% of 
+                            <td><i>{{ $item->baseline }}% of 
                                 delinquent taxpayers<br><br>
-                                % of 
+                                {{ $item->baseline }}% of 
                                 taxpayers filing 
                                 online to total 
                                 taxpayers</i></td>
-                            <td>% decrease in 
+                            <td>{{ $item->target }}% decrease in 
                                 delinquent taxpayers<br><br>
-                                <i>% increase of 
+                                <i>{{ $item->target }}% increase of 
                                 taxpayers filing online</i></td>
-                            <td>Mandatory 
-                                reporting, Business 
-                                intelligence module</td>
-                            <td>ISG, Project M&E 
-                                Group</td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
                         </tr>
+                        @endforeach
+                        @foreach ($data as $item)
                         <tr>
-                            <td><b>Immediate outcome</b> of ICT project 
-                                implementation/ installation. 
-                                Immediate outcome refers to changes in 
-                                institutional capabilities of the Agency in 
-                                adopting/utilizing the ICT system 
-                                developed or installed 
-                                Example: Improved tax collection</td>
-                            <td><i>Tax revenue-to-GDP 
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }} Tax revenue-to-GDP 
                                 ratio<br><br> 
-                                No. of personal 
+                                {{ $item->indicator }} No. of personal 
                                 contact fortax 
                                 transactions</i></td>
-                            <td><> tax 
+                            <td>{{ $item->baseline }} tax 
                                 revenue-GDP ratio<br><br> 
-                                <> no. of 
+                                {{ $item->baseline }} no. of 
                                 personal contact for 
                                 tax transactions</td>
-                            <td><i>Tax revenue-to-GDP 
+                            <td><i>{{ $item->target }} Tax revenue-to-GDP 
                                 ratio improved to 
                                 15.6% by 2016<br><br>
                                 Reduced no. of 
-                                personal contact to ?</i></td>
-                            <td>Mandatory 
-                                reporting, Business 
-                                intelligence module</td>
-                            <td>ISG, Project M&E 
-                                Group </td>
+                                personal contact to {{ $item->target }}</i></td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
                         </tr>
+                        @endforeach
+                        @foreach ($data as $item)
                         <tr>
-                            <td><b>Outputs</b> related to the installation/ 
-                                implementation of the ICT project in the 
-                                agency within the lifetime of the project. 
-                                These are completed deliverables of the 
-                                project. 
-                                <i>Example: Enhanced eFPS adopted</i></td>
-                            <td><i>No. of simplified 
+                            <td>{{ $item->hierarchy }} {{ $item->outcome }}</td>
+                            <td><i>{{ $item->indicator }} No. of simplified 
                                 forms<br><br> 
-                                No. of processes<br><br> 
-                                No. of policies issued</i></td>
-                            <td>No. of forms to be 
+                                {{ $item->indicator }} No. of processes<br><br> 
+                                {{ $item->indicator }} No. of policies issued</i></td>
+                            <td>{{ $item->baseline }} No. of forms to be 
                                 simplified<br><br> 
-                                <> No. of 
+                                {{ $item->baseline }} No. of 
                                 processes<br><br> 
-                                # of policies for 
+                                {{ $item->baseline }} of policies for 
                                 revision or issuance</td>
-                            <td><> of simplified 
+                            <td>{{ $item->target }} of simplified 
                                 forms<br><br>
                                 Reduced no. of 
-                                processes<br><br> 
-                                Issued <> policies</td>
-                            <td>Mandatory reporting</td>
-                            <td>SG, Project M&E 
-                                Group</td>
+                                processes to {{ $item->target }}<br><br> 
+                                Issued {{ $item->target }} policies</td>
+                            <td>{{ $item->method}}</td>
+                            <td>{{ $item->responsibility}}</td>
                         </tr>
+                        @endforeach
                     </table>
-                    <!-- Table ends here -->
                 </li>
             </ol>
         </div>
