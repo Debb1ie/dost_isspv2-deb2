@@ -293,12 +293,10 @@ export default {
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID'])
     },
-    created() {
-        this.loadValues();
-    },
     mounted(){
         this.getSelAgency();
         this.getSelCY();
+        this.loadValues();
         console.log(this.$page.props);
     },
     // created: function () {},

@@ -21885,7 +21885,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Agency Profile added successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  window.location.reload();
+                  _this.getAgencyProfile();
                 });
               }
               _context.next = 15;
@@ -28856,7 +28856,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveISStrategy: function saveISStrategy() {
       var _this14 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        var formData, startYear, response;
+        var formData, startYear, endYear, agency, response;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
@@ -28864,19 +28864,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               // Create a FormData object
               formData = new FormData();
               startYear = _this14.startYear > 0 ? _this14.startYear : _this14.startCY > 0 ? _this14.startCY : new Date().getFullYear();
+              endYear = _this14.endYear > 0 ? _this14.endYear : _this14.endCY > 0 ? _this14.endCY : new Date().getFullYear();
+              agency = _this14.agencyID > 0 ? _this14.agencyID : _this14.initialAgencyID;
               formData.append('ssp_id', _this14.ssp_id);
               formData.append('ssp_year', startYear);
+              formData.append('ssp_endYear', endYear);
+              formData.append('ssp_agency', agency);
               formData.append('file_is_interface_chart', _this14.file_is === undefined || _this14.file_is === null || _this14.file_is === '' ? '' : _this14.file_is);
               formData.append('proposed_ntwrk_layout_chart', _this14.file_nl === undefined || _this14.file_nl === null || _this14.file_nl === '' ? '' : _this14.file_nl);
               console.log(formData.toString());
-              _context7.next = 10;
+              _context7.next = 14;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-is-strat', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   "X-CSRF-TOKEN": _this14.getCSRFToken()
                 }
               });
-            case 10:
+            case 14:
               response = _context7.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -28896,13 +28900,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'IS Strategy added successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  window.location.reload();
+                  _this14.getISStratData();
                 });
               }
-              _context7.next = 19;
+              _context7.next = 23;
               break;
-            case 15:
-              _context7.prev = 15;
+            case 19:
+              _context7.prev = 19;
               _context7.t0 = _context7["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -28911,11 +28915,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context7.t0);
-            case 19:
+            case 23:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[0, 15]]);
+        }, _callee7, null, [[0, 19]]);
       }))();
     },
     clearError: function clearError(field, frm) {
@@ -29696,6 +29700,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         start = new Date().getFullYear();
         end = new Date().getFullYear();
       }
+      console.log(start + '-' + end);
       //check if initial or dynamic agency id variables has value
       var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
       axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency).then(function (res) {
@@ -29775,7 +29780,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     saveOrgStructure: function saveOrgStructure() {
       var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var formData, key, startYear, response;
+        var formData, key, startYear, endYear, agency, response;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
@@ -29794,17 +29799,22 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
               //append ISSP ID
               startYear = _this4.startYear > 0 ? _this4.startYear : _this4.startCY > 0 ? _this4.startCY : new Date().getFullYear();
-              formData.append('ssp_year', startYear);
+              endYear = _this4.endYear > 0 ? _this4.endYear : _this4.endCY > 0 ? _this4.endCY : new Date().getFullYear();
+              agency = _this4.agencyID > 0 ? _this4.agencyID : _this4.initialAgencyID;
+              formData.append('ssp_id', _this4.ssp_id);
+              formData.append('ssp_startYear', startYear);
+              formData.append('ssp_endYear', endYear);
+              formData.append('ssp_agency', agency);
               console.log(formData.toString());
               //const response = await axios.post('/store-is-strat', formData);
-              _context2.next = 9;
+              _context2.next = 14;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].post('/store-org-struct', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 9:
+            case 14:
               response = _context2.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -29831,13 +29841,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Organizational Structure added successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  window.location.reload();
+                  _this4.getOrgStructureData();
                 });
               }
-              _context2.next = 18;
+              _context2.next = 23;
               break;
-            case 14:
-              _context2.prev = 14;
+            case 19:
+              _context2.prev = 19;
               _context2.t0 = _context2["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -29846,11 +29856,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context2.t0);
-            case 18:
+            case 23:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 14]]);
+        }, _callee2, null, [[0, 19]]);
       }))();
     },
     saveStratConcerns: function saveStratConcerns() {
@@ -30327,12 +30337,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   mounted: function mounted() {
-    this.getOrgStructureData();
-    this.loadMFOs();
-    this.loadFundSources();
     //Get selected calendar year
     this.getSelCY();
     this.getSelAgency();
+    this.getOrgStructureData();
+    this.loadMFOs();
+    this.loadFundSources();
   },
   watch: {
     startYear: 'checkYears',
@@ -33499,12 +33509,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     };
   },
   computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapGetters)('agency', ['agencyID'])),
-  created: function created() {
-    this.loadValues();
-  },
   mounted: function mounted() {
     this.getSelAgency();
     this.getSelCY();
+    this.loadValues();
     console.log(this.$page.props);
   },
   // created: function () {},

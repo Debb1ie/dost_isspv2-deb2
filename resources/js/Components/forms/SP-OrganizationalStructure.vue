@@ -722,6 +722,7 @@ export default {
                start = new Date().getFullYear();
                end = new Date().getFullYear();
             }
+            console.log(start + '-' + end)
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
 
@@ -813,7 +814,12 @@ export default {
                 });
                 //append ISSP ID
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
-                formData.append('ssp_year', startYear);
+                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+                const agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('ssp_id', this.ssp_id);
+                formData.append('ssp_startYear', startYear);
+                formData.append('ssp_endYear', endYear);
+                formData.append('ssp_agency', agency);
                 console.log(formData.toString());
                 //const response = await axios.post('/store-is-strat', formData);
                 const response = await axios.post('/store-org-struct', formData, {
@@ -847,7 +853,7 @@ export default {
                         title: 'Organizational Structure added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        this.getOrgStructureData();
                     });
                 }
             } catch (error) {
@@ -1264,12 +1270,12 @@ export default {
         },
     },
     mounted() {
-        this.getOrgStructureData();
-        this.loadMFOs();
-        this.loadFundSources();
         //Get selected calendar year
         this.getSelCY();
         this.getSelAgency();
+        this.getOrgStructureData();
+        this.loadMFOs();
+        this.loadFundSources();
     },
     watch: {
         startYear: 'checkYears',

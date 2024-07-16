@@ -296,7 +296,7 @@ export default {
                         title: 'Agency Profile added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        this.getAgencyProfile();
                     });
                 }
             } catch (error) {
