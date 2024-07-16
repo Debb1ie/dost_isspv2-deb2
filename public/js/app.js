@@ -37340,7 +37340,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_TextInput = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("TextInput");
   var _component_FileUpload = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("FileUpload");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" flash message "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    onSubmit: _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+    onSubmit: _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
     }, ["prevent"]))
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" A. Regional Office Details "), _ctx.$page.props.agency_profile1 !== undefined ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" *Name of Agency* "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_name) + " ", 1 /* TEXT */), _hoisted_4]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -37476,9 +37476,6 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "onUpdate:modelValue": _cache[9] || (_cache[9] = function ($event) {
       return $data.frmAgency.oc_no_reg_offices = $event;
     }),
-    onInput: _cache[10] || (_cache[10] = function ($event) {
-      return $options.clearError('oc_no_reg_offices');
-    }),
     readonly: _ctx.isDisabled
   }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_reg_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_62, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_reg_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_63, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_64, [_hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "oc_no_prov_offices",
@@ -37486,11 +37483,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md",
     required: "",
     modelValue: $data.frmAgency.oc_no_prov_offices,
-    "onUpdate:modelValue": _cache[11] || (_cache[11] = function ($event) {
+    "onUpdate:modelValue": _cache[10] || (_cache[10] = function ($event) {
       return $data.frmAgency.oc_no_prov_offices = $event;
-    }),
-    onInput: _cache[12] || (_cache[12] = function ($event) {
-      return $options.clearError('oc_no_prov_offices');
     }),
     readonly: _ctx.isDisabled
   }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_prov_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_67, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_prov_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_68, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_69, [_hoisted_70, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
@@ -37499,13 +37493,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md",
     required: "",
     modelValue: $data.frmAgency.oc_no_other_offices,
-    "onUpdate:modelValue": _cache[13] || (_cache[13] = function ($event) {
+    "onUpdate:modelValue": _cache[11] || (_cache[11] = function ($event) {
       return $data.frmAgency.oc_no_other_offices = $event;
     }),
     placeholder: "e.g. District, Field, etc.",
-    onInput: _cache[14] || (_cache[14] = function ($event) {
-      return $options.clearError('oc_no_other_offices');
-    }),
     readonly: _ctx.isDisabled
   }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_other_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_72, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_other_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_73, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [_hoisted_75, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "oc_no_actual_plntlla_pos",
@@ -37513,17 +37504,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md",
     required: "",
     modelValue: $data.frmAgency.oc_no_actual_plntlla_pos,
-    "onUpdate:modelValue": _cache[15] || (_cache[15] = function ($event) {
+    "onUpdate:modelValue": _cache[12] || (_cache[12] = function ($event) {
       return $data.frmAgency.oc_no_actual_plntlla_pos = $event;
     }),
-    onInput: _cache[16] || (_cache[16] = function ($event) {
+    onInput: _cache[13] || (_cache[13] = function ($event) {
       return $options.clearError('oc_no_actual_plntlla_pos');
     }),
     readonly: _ctx.isDisabled
   }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_actual_plntlla_pos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_77, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_actual_plntlla_pos[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _hoisted_78])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "disabled:cursor-not-allowed inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150",
-    onClick: _cache[17] || (_cache[17] = function () {
+    onClick: _cache[14] || (_cache[14] = function () {
       return $options.saveAgencyProfile && $options.saveAgencyProfile.apply($options, arguments);
     }),
     disabled: _ctx.isDisabled
