@@ -90,7 +90,7 @@ class DashboardController extends Controller
         return response()->json(['status' => 'success', 'data' => null]);
     }
 
-    public function getTotalBudgetData($start, $end, $agencyID)
+    public function getTotalBudgetData($start, $end, $agn)
     {
         //Display HR Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
@@ -101,7 +101,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
                 ->where('dst_year', '>=', $start)
                 ->where('dst_year', '<=', $end)
-                ->where('ict_agn_id', '=', $agencyID)
+                ->where('ict_agn_id', '=', $agn)
                 ->first();
 
             $coAmount1 = $resultsICT->coAmount1;
@@ -114,13 +114,16 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
                 ->where('dst_year', '>=', $start)
                 ->where('dst_year', '<=', $end)
-                ->where('res_agn_id', '=', $agencyID)
+                ->where('res_agn_id', '=', $agn)
                 ->first();
 
             $coAmount2 = $resultsRes->coAmount2;
             $mooeAmount2 = $resultsRes->mooeAmount2;
             $psAmount2 = $resultsRes->psAmount2;
+
+            $agencyID = $agn;
         }else{
+            $agencyID = auth()->user()->usr_agn_id;
             //ICT Equipment Resources - SP302
             $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
@@ -128,7 +131,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
                 ->where('dst_year', '>=', $start)
                 ->where('dst_year', '<=', $end)
-                ->where('ict_agn_id', auth()->user()->usr_agn_id)
+                ->where('ict_agn_id', $agencyID)
                 ->first();
 
             $coAmount1 = $resultsICT->coAmount1;
@@ -141,7 +144,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
                 ->where('dst_year', '>=', $start)
                 ->where('dst_year', '<=', $end)
-                ->where('res_agn_id', auth()->user()->usr_agn_id)
+                ->where('res_agn_id', $agencyID)
                 ->first();
 
             $coAmount2 = $resultsRes->coAmount2;
@@ -158,7 +161,27 @@ class DashboardController extends Controller
             'mooe' => $mooeAmount,
             'ps' => $psAmount,
             'totalAmount' => $coAmount + $mooeAmount + $psAmount,
+            'drilldownCO' => $this->getDrilldownArray($start, $end, $agencyID, 1),
+            'drilldownMOOE' => $this->getDrilldownArray($start, $end, $agencyID, 2),
+            'drilldownPS' => $this->getDrilldownArray($start, $end, $agencyID, 3),
+
         ]);
+    }
+    //Get drilldown array for CO/MOOE/PS
+    public function getDrilldownArray($start, $end, $agencyID, $aclass){
+        $result = DB::table('tblict_equipment_services AS eqp')
+            ->join('tblict_equipment_distributions AS dst', 'eqp.ict_id', '=', 'dst.dst_ict_id')
+            ->join('tblobject_items AS obj', 'eqp.ict_itm_id', '=', 'obj.itm_id')
+            ->join('tbl_library_item_category AS cat', 'obj.itm_cat_id', '=', 'cat.cat_id')
+            ->select(DB::raw('SUM(dst.dst_cost) AS TotalCost'), 'cat.cat_name')
+            ->where('dst.dst_year', '>=', $start)
+            ->where('dst.dst_year', '<=',$end)
+            ->where('eqp.ict_agn_id', $agencyID)
+            ->where('eqp.ict_aclass', $aclass)
+            ->groupBy('obj.itm_cat_id')
+            ->get();
+
+        return $result;
     }
 
     public function fetchHRData($start, $end, $agencyID)
