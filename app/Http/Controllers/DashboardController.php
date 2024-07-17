@@ -381,6 +381,56 @@ class DashboardController extends Controller
         return response()->json($result);
     }
 
+    public function fetchDrilldownData($category, $start, $end, $agencyID)
+    {
+        $totalRecords = 0;
+        switch ($category) {
+            case 'Plantilla':
+                $plantillaData =  DB::table('tblissps')
+                ->select('ssp_agn_id', 'ssp_prmnt_male AS Male', 'ssp_prmnt_female AS Female')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_agn_id', '=', $agencyID)
+                ->first();
+                $totalRecords = $plantillaData->Male + $plantillaData->Female;
+                $data = [
+                    ['Male', $plantillaData->Male/$totalRecords*100],
+                    ['Female', $plantillaData->Female/$totalRecords*100]
+                ];
+                break;
+            case 'COS':
+                $cosData =  DB::table('tblissps')
+                ->select('ssp_agn_id', 'ssp_cos_male AS Male', 'ssp_cos_female AS Female')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_agn_id', '=', $agencyID)
+                ->first();
+                $totalRecords = $cosData->Male + $cosData->Female;
+                $data = [
+                    ['Male', $cosData->Male/$totalRecords*100],
+                    ['Female', $cosData->Female/$totalRecords*100]
+                ];
+                break;
+            case 'Non-Permanent':
+                $nonPermaData =  DB::table('tblissps')
+                ->select('ssp_agn_id', 'ssp_nprmnt_male AS Male', 'ssp_nprmnt_female AS Female')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_agn_id', '=', $agencyID)
+                ->first();
+                $totalRecords = $nonPermaData->Male + $nonPermaData->Female;
+                $data = [
+                    ['Male', $nonPermaData->Male/$totalRecords*100],
+                    ['Female', $nonPermaData->Female/$totalRecords*100]
+                ];
+                break;
+            default:
+                $data = [];
+        }
+
+        return response()->json($data);
+    }
+
     public function firstLoginPage()
     {
         return Inertia::render("FirstLogin");

@@ -56,41 +56,29 @@
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center px-7 py-7">Budget</h1>
-                        <Chart :chartData="totalBudgetChartData">
-                            <div>
-                                <p>&#8369 {{ budgetTotal }}</p>
-                            </div>
-                        </Chart>
+                        <Highchart ref="highchartsRef" :chartData="totalBudgetChartData">
+                        </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
-                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="chart-title text-center px-7 py-7" style="color:white !important">Human Resources</h1>
-                        <Chart :chartData="totalHumanResourcesChartData">
-                            <div>
-                                <p class="text-white text-center">{{ totalHR }}</p>
-                            </div>
-                        </Chart>
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden" style="position: relative;">
+                        <h1 class="chart-title text-center px-7 py-7" style="color:white">Human Resources</h1>
+                        <Highchart ref="highchartsRef" :chartData="totalHumanResourcesChartData" @point-click="fetchDrilldownData">
+                        </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center px-7 py-7">Information Systems</h1>
-                        <Chart :chartData="totalInformationSystemsChartData">
-                            <div>
-                                <p>{{ totalIS }}</p>
-                            </div>
-                        </Chart>
+                        <Highchart ref="highchartsRef" :chartData="totalInformationSystemsChartData">
+                        </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center text-white px-7 py-7" style="color:white !important">ICT Projects</h1>
-                        <Chart :chartData="totalICTProjectsChartData">'
-                            <div>
-                                <p class="text-white text-center">{{ totalICTProjects }}</p>
-                            </div>
-                        </Chart>
+                        <Highchart ref="highchartsRef" :chartData="totalICTProjectsChartData">
+                        </Highchart>
                     </div>
                 </div>
             </div>
@@ -195,6 +183,7 @@ import { mapGetters } from 'vuex';
 import RemarksModal from "../Components/RemarksModal.vue";
 import Dropdown from "../Components/Dropdown.vue";
 import { mapActions } from 'vuex';
+import Highchart from '../Components/Highchart.vue';
 
 export default {
     components: {
@@ -202,63 +191,66 @@ export default {
         Chart,
         Swal,
         RemarksModal,
-        Dropdown
+        Dropdown,
+        Highchart
     },
     props: ["data", "errors"],
     data() {
         return {
             totalBudgetChartData: {
-                labels: ['CO', 'MOOE', 'PS'],
-                //labels: ['GIA', 'GAA'],
-                datasets: [{
-                    label: 'Budget',
-                    data: [],
-                    backgroundColor: [
+                prefix: '₱',
+                title: 'Budget',
+                legend: ['CO', 'MOOE', 'PS'],
+                mainData: [],
+                drilldownData: [],
+                backgroundColor: [
                         '#1FF3E2',
                         '#A9F8A3',
                         '#9AE8FA'
                     ],
-                    hoverOffset: 4
-                }]
+                total: 0,
+                isDrilldown: 1 // change to 0 when drilldown is applicable
             },
             totalHumanResourcesChartData: {
-                labels: ['Plantilla', 'COS', 'Non-Permanent'],
-
-                datasets: [{
-                    label: 'Human Resources',
-                    data: [],
-                    backgroundColor: [
+                prefix: '',
+                title: 'Human Resources',
+                legend: ['Plantilla', 'Non-Permanent', 'COS'],
+                mainData: [],
+                drilldownData: [],
+                backgroundColor: [
                         '#38817B',
                         '#F68988',
                         '#249BE8'
                     ],
-                    hoverOffset: 4
-                }]
+                total: 0,
+                isDrilldown: 0
             },
             totalInformationSystemsChartData: {
-                labels: ['For Development', 'For Enhancement'],
-                datasets: [{
-                    label: 'Information Systems',
-                    data: [],
-                    backgroundColor: [
+                prefix: '',
+                title: 'Information System',
+                legend: ['For Development', 'For Enhancement'],
+                mainData: [],
+                drilldownData: [],
+                backgroundColor: [
                         '#9AE8FA',
                         '#A9F8A3'
                     ],
-                    hoverOffset: 4
-                }]
+                total: 0,
+                isDrilldown: 1
             },
             totalICTProjectsChartData: {
-                labels: ['GAA', 'GIA', 'CA'],
-                datasets: [{
-                    label: 'ICT Projects',
-                    data: [],
-                    backgroundColor: [
+                prefix: '',
+                title: 'ICT Projects',
+                legend: ['GAA', 'GIA', 'CA'],
+                mainData: [],
+                drilldownData: [],
+                backgroundColor: [
                         'rgba(198,134,141,255)',
                         'rgba(56,129,123,255)',
                         'rgba(36,155,232,255)'
                     ],
-                    hoverOffset: 4
-                }]
+                total: 0,
+                isDrilldown: 1
             },
             budgetTotal: 0,
             totalHR: 0,
@@ -299,7 +291,6 @@ export default {
     mounted(){
         this.getSelAgency();
         this.getSelCY();
-        console.log(this.$page.props);
     },
     // created: function () {},
     methods: {
@@ -341,11 +332,21 @@ export default {
             axios.get("/api/total-budget-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const totalBudgetData = response.data;
-                    this.totalBudgetChartData.datasets[0].data = [
-                        totalBudgetData.co,
-                        totalBudgetData.mooe,
-                        totalBudgetData.ps,
+                    this.totalBudgetChartData.mainData = [
+                        {
+                            name: 'CO',
+                            y: Number(totalBudgetData.co)/totalBudgetData.totalAmount*100
+                        },
+                        {
+                            name: 'MOOE',
+                            y: Number(totalBudgetData.mooe)/totalBudgetData.totalAmount*100
+                        },
+                        {
+                            name: 'PS',
+                            y: Number(totalBudgetData.ps)/totalBudgetData.totalAmount*100
+                        }
                     ];
+                    this.totalBudgetChartData.total = totalBudgetData.totalAmount;
                     this.budgetTotal = totalBudgetData.totalAmount;
                 })
                 .catch(error => {
@@ -354,27 +355,72 @@ export default {
         },
         fetchHRChartData(start, end, agency) {
             axios.get("/api/hr-data/" + start + "/" + end + "/" + agency)
-                .then(response => {
-                    const hrData = response.data;
-                    this.totalHumanResourcesChartData.datasets[0].data = [
-                        hrData.plantilla,
-                        hrData.contractOfService,
-                        hrData.nonPermanent
-                    ];
-                    this.totalHR = hrData.totalHR;
-                })
+            .then(response => {
+                const hrData = response.data;
+                this.totalHumanResourcesChartData.mainData = [
+                    {
+                        name: 'Plantilla',
+                        y: Number(hrData.plantilla)/hrData.totalHR*100,
+                        drilldown: 'Plantilla',
+                        subtotal: Number(hrData.plantilla)
+                    },
+                    {
+                        name: 'COS',
+                        y: Number(hrData.contractOfService)/hrData.totalHR*100,
+                        drilldown: 'COS',
+                        subtotal: Number(hrData.contractOfService)
+                    },
+                    {
+                        name: 'Non-Permanent',
+                        y: Number(hrData.nonPermanent)/hrData.totalHR*100,
+                        drilldown: 'Non-Permanent',
+                        subtotal: Number(hrData.nonPermanent)
+                    }
+                ];
+                this.totalHumanResourcesChartData.total = hrData.totalHR;
+                this.totalHR = hrData.totalHR;
+            })
                 .catch(error => {
-                    console.error('Error fetching HR chart data:', error);
-                });
+                console.error('Error fetching HR chart data:', error);
+            });
+        },
+        fetchDrilldownData(category) {
+        axios.get("/api/hr-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
+            .then(response => {
+            const drilldownData = response.data.map(item => [item[0], Number(item[1])]);
+            const totalVal = drilldownData.reduce((acc, item) => acc + item[1], 0);
+            this.totalHumanResourcesChartData.drilldownData = [
+                {
+                    name: category,
+                    id: category,
+                    data: drilldownData,
+                    total: totalVal
+                }
+            ];
+
+            if (this.$refs.highchartsRef) {
+                this.$refs.highchartsRef.updateChartData();
+            }
+            })
+            .catch(error => {
+            console.error('Error fetching drilldown data:', error);
+            });
         },
         fetchInfoSystemsData(start, end, agency) {
             axios.get("/api/info-systems-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const infoSystemsData = response.data;
-                    this.totalInformationSystemsChartData.datasets[0].data = [
-                        infoSystemsData.forDevelopment,
-                        infoSystemsData.forEnhancement
+                    this.totalInformationSystemsChartData.mainData = [
+                        {
+                            name: 'For Development',
+                            y: Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS*100
+                        },
+                        {
+                            name: 'For Enhancement',
+                            y: Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS*100
+                        }
                     ];
+                    this.totalInformationSystemsChartData.total = infoSystemsData.totalIS;
                     this.totalIS = infoSystemsData.totalIS;
                 })
                 .catch(error => {
@@ -385,11 +431,21 @@ export default {
             axios.get("/api/ict-projects-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const ICTProjectsData = response.data;
-                    this.totalICTProjectsChartData.datasets[0].data = [
-                        ICTProjectsData.gaa,
-                        ICTProjectsData.gia,
-                        ICTProjectsData.ca
+                    this.totalICTProjectsChartData.mainData = [
+                        {
+                            name: 'GAA',
+                            y: Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects*100
+                        },
+                        {
+                            name: 'GIA',
+                            y: Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects*100
+                        },
+                        {
+                            name: 'CA',
+                            y: Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects*100
+                        }
                     ];
+                    this.totalICTProjectsChartData.total = ICTProjectsData.totalICTProjects;
                     this.totalICTProjects = ICTProjectsData.totalICTProjects;
                 })
                 .catch(error => {
@@ -400,7 +456,6 @@ export default {
             axios.get("/get-status/" + id)
                 .then(response => {
                     this.notifications = response.data;
-                    console.log(id);
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
@@ -469,7 +524,6 @@ export default {
         },
         async submitNotif(updatedRemarks) {
             this.remarks = updatedRemarks;
-            console.log(updatedRemarks);
             
             const promises = this.agencies.map(agn => {
                 if(agn.sts_stage < 9 && agn.sts_stage > 0) {
@@ -496,7 +550,6 @@ export default {
         },
         async submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
-            console.log(updatedRemarks);
             
             const promises = Object.keys(this.checked).map(check => {
                 return this.updateRecordFromAdmin('3', check, this.remarks);
@@ -575,7 +628,6 @@ export default {
             })
             localStorage.setItem("agencyID", agncyId);
             localStorage.setItem("agencyName", agnName);
-            console.log(agncyId);
             this.updateAgency(agncyId);
                 // Handle success
             } catch (error) {
@@ -615,8 +667,6 @@ export default {
             axios.get("/get-admin/" + usr_lvl)
                 .then(response => {
                     this.admin = response.data[0].usr_fname + ' ' + response.data[0].usr_mname + ' ' + response.data[0].usr_lname;
-                    console.log(this.admin);
-                    console.log(response.data);
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
