@@ -73,7 +73,8 @@ class DashboardController extends Controller
                     'sts_remarks' => ''
                 ]
             );
-        }else{
+        }
+        else{
             ISPStatusModel::create(
                 [
                     'sts_agn_id' => $id,
@@ -191,7 +192,8 @@ class DashboardController extends Controller
             $resultsHR = HumanResourceModel::selectRaw('SUM(ssp_prmnt_male + ssp_prmnt_female) AS plantilla')
                 ->selectRaw('SUM(ssp_cos_male + ssp_cos_female) AS contractOfService')
                 ->selectRaw('SUM(ssp_nprmnt_male + ssp_nprmnt_female) AS nonPermanent')
-                ->where('ssp_date', 'LIKE', '%' . $end . '%')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
                 ->where('ssp_agn_id', '=', $agencyID)
                 ->first();
 
@@ -200,11 +202,12 @@ class DashboardController extends Controller
             $nonPermanent = $resultsHR->nonPermanent;
         }else{
             $getHRData = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)
-                ->where('ssp_date', 'LIKE', '%' . $end . '%')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
                 ->first();
-            $plantilla = ($getHRData ? ($getHRData->ssp_prmnt_male ?? 0) + ($getHRData->ssp_prmnt_female ?? 0) : 0);
-            $contractOfService = ($getHRData ? ($getHRData->ssp_cos_male ?? 0) + ($getHRData->ssp_cos_female ?? 0) : 0);
-            $nonPermanent = ($getHRData ? ($getHRData->ssp_nprmnt_male ?? 0) + ($getHRData->ssp_nprmnt_female ?? 0) : 0);
+            $plantilla = $getHRData->ssp_prmnt_male + $getHRData->ssp_prmnt_female;
+            $contractOfService = $getHRData->ssp_cos_male + $getHRData->ssp_cos_female;
+            $nonPermanent = $getHRData->ssp_nprmnt_male + $getHRData->ssp_nprmnt_female;
         }
         
         //Get total employees
@@ -399,6 +402,56 @@ class DashboardController extends Controller
                     ->get();
 
         return response()->json($result);
+    }
+
+    public function fetchDrilldownData($category, $start, $end, $agencyID)
+    {
+        $totalRecords = 0;
+        switch ($category) {
+            case 'Plantilla':
+                $plantillaData =  DB::table('tblissps')
+                ->select('ssp_agn_id', 'ssp_prmnt_male AS Male', 'ssp_prmnt_female AS Female')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_agn_id', '=', $agencyID)
+                ->first();
+                $totalRecords = $plantillaData->Male + $plantillaData->Female;
+                $data = [
+                    ['Male', $plantillaData->Male/$totalRecords*100],
+                    ['Female', $plantillaData->Female/$totalRecords*100]
+                ];
+                break;
+            case 'COS':
+                $cosData =  DB::table('tblissps')
+                ->select('ssp_agn_id', 'ssp_cos_male AS Male', 'ssp_cos_female AS Female')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_agn_id', '=', $agencyID)
+                ->first();
+                $totalRecords = $cosData->Male + $cosData->Female;
+                $data = [
+                    ['Male', $cosData->Male/$totalRecords*100],
+                    ['Female', $cosData->Female/$totalRecords*100]
+                ];
+                break;
+            case 'Non-Permanent':
+                $nonPermaData =  DB::table('tblissps')
+                ->select('ssp_agn_id', 'ssp_nprmnt_male AS Male', 'ssp_nprmnt_female AS Female')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_agn_id', '=', $agencyID)
+                ->first();
+                $totalRecords = $nonPermaData->Male + $nonPermaData->Female;
+                $data = [
+                    ['Male', $nonPermaData->Male/$totalRecords*100],
+                    ['Female', $nonPermaData->Female/$totalRecords*100]
+                ];
+                break;
+            default:
+                $data = [];
+        }
+
+        return response()->json($data);
     }
 
     public function firstLoginPage()
