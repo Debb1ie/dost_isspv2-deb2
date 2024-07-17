@@ -19608,10 +19608,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     }
   }),
-  watch: {
+  watch: _defineProperty({
     agencyID: 'checkAgency',
     agencyName: 'checkAgency'
-  }
+  }, "agencyID", function agencyID(newVal) {
+    var agency = this.agenciesOptions.find(function (agency) {
+      return agency.value === newVal;
+    });
+    if (agency) {
+      this.buttonText = agency.label;
+    }
+  })
 });
 
 /***/ }),
@@ -20415,7 +20422,9 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
       drilldownPoint: null,
       isClicked: false,
       totalDisplay: this.chartData.total,
-      subtotal: 0
+      subtotal: 0,
+      name: '',
+      prevData: null
     };
   },
   mounted: function mounted() {
@@ -20519,6 +20528,11 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
     },
     updateChartData: function updateChartData() {
       var mainSeries = this.chart.series[0];
+      var isNewData = JSON.stringify(this.chartData.mainData) !== JSON.stringify(this.prevData);
+      if (isNewData) {
+        this.totalDisplay = this.chartData.total;
+        this.prevData = this.chartData.mainData;
+      }
       mainSeries.setData(this.chartData.mainData, false);
       this.chart.options.drilldown.series = this.chartData.drilldownData;
       this.chart.redraw();
@@ -20529,23 +20543,25 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
     handlePointClick: function handlePointClick(event) {
       if (this.chartData.isDrilldown == 0) {
         this.isClicked = true;
-        this.totalValue(event.point.subtotal);
+        this.totalValue(event.point);
       }
       if (event.point.drilldown) {
         this.isClicked = true;
         this.drilldownPoint = event.point;
         this.$emit('point-click', event.point.drilldown);
       }
-      console.log(event.point.subtotal);
     },
     resetPosition: function resetPosition() {
       this.isClicked = false;
       this.totalDisplay = this.chartData.total;
     },
     totalValue: function totalValue(value) {
-      if (value != undefined) {
-        this.subtotal = value;
+      if (value.subtotal != undefined) {
+        this.subtotal = value.subtotal;
         this.totalDisplay = this.subtotal;
+        this.name = value.name;
+      } else if (value.subotal != undefined && value.name != this.name) {
+        this.subtotal = 0;
       } else {
         this.totalDisplay = this.subtotal;
       }

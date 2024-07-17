@@ -73,7 +73,8 @@ class DashboardController extends Controller
                     'sts_remarks' => ''
                 ]
             );
-        }else{
+        }
+        else{
             ISPStatusModel::create(
                 [
                     'sts_agn_id' => $id,
@@ -168,7 +169,8 @@ class DashboardController extends Controller
             $resultsHR = HumanResourceModel::selectRaw('SUM(ssp_prmnt_male + ssp_prmnt_female) AS plantilla')
                 ->selectRaw('SUM(ssp_cos_male + ssp_cos_female) AS contractOfService')
                 ->selectRaw('SUM(ssp_nprmnt_male + ssp_nprmnt_female) AS nonPermanent')
-                ->where('ssp_date', 'LIKE', '%' . $end . '%')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
                 ->where('ssp_agn_id', '=', $agencyID)
                 ->first();
 
@@ -177,11 +179,12 @@ class DashboardController extends Controller
             $nonPermanent = $resultsHR->nonPermanent;
         }else{
             $getHRData = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)
-                ->where('ssp_date', 'LIKE', '%' . $end . '%')
+                ->where('ssp_date', '>=', $start.'-01-01')
+                ->where('ssp_date', '<=', $end.'-12-31')
                 ->first();
-            $plantilla = ($getHRData ? ($getHRData->ssp_prmnt_male ?? 0) + ($getHRData->ssp_prmnt_female ?? 0) : 0);
-            $contractOfService = ($getHRData ? ($getHRData->ssp_cos_male ?? 0) + ($getHRData->ssp_cos_female ?? 0) : 0);
-            $nonPermanent = ($getHRData ? ($getHRData->ssp_nprmnt_male ?? 0) + ($getHRData->ssp_nprmnt_female ?? 0) : 0);
+            $plantilla = $getHRData->ssp_prmnt_male + $getHRData->ssp_prmnt_female;
+            $contractOfService = $getHRData->ssp_cos_male + $getHRData->ssp_cos_female;
+            $nonPermanent = $getHRData->ssp_nprmnt_male + $getHRData->ssp_nprmnt_female;
         }
         
         //Get total employees

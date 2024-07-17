@@ -26,7 +26,9 @@ export default {
       drilldownPoint: null,
       isClicked: false,
       totalDisplay: this.chartData.total,
-      subtotal: 0
+      subtotal: 0,
+      name: '',
+      prevData: null
     };
   },
   mounted() {
@@ -128,6 +130,14 @@ export default {
     },
     updateChartData() {
       const mainSeries = this.chart.series[0];
+
+      const isNewData = JSON.stringify(this.chartData.mainData) !== JSON.stringify(this.prevData);
+
+      if (isNewData) {
+        this.totalDisplay = this.chartData.total;
+        this.prevData = this.chartData.mainData;
+      }
+
       mainSeries.setData(this.chartData.mainData, false);
       this.chart.options.drilldown.series = this.chartData.drilldownData;
       this.chart.redraw();
@@ -138,24 +148,26 @@ export default {
     handlePointClick(event) {
       if(this.chartData.isDrilldown == 0) {
         this.isClicked = true;
-        this.totalValue(event.point.subtotal);
+        this.totalValue(event.point);
       }
       if (event.point.drilldown) {
         this.isClicked = true;
         this.drilldownPoint = event.point;
         this.$emit('point-click', event.point.drilldown);
       }
-      console.log(event.point.subtotal);
-
     },
     resetPosition() {
       this.isClicked = false;
       this.totalDisplay = this.chartData.total;
     },
     totalValue(value) {
-      if(value != undefined) {
-        this.subtotal = value;
+      if(value.subtotal != undefined) {
+        this.subtotal = value.subtotal;
         this.totalDisplay = this.subtotal;
+        this.name = value.name;
+      }
+      else if (value.subotal != undefined && value.name != this.name) {
+        this.subtotal = 0;
       }
       else {
         this.totalDisplay = this.subtotal;
