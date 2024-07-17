@@ -46,6 +46,7 @@ class AgencyController extends Controller
             }
             $query->where('agn_code', '!=', 'DOST-CO');
             $query->orderBy($orderByColumn, $orderDirection);
+            $query->distinct();
         
             // Use paginate method for infinite scrolling
             return $query->paginate($perPage, ['*'], 'page', $page);

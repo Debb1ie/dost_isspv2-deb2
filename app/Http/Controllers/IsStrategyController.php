@@ -372,10 +372,16 @@ class IsStrategyController extends Controller
                         }
                     }
                     //Update IS Strat additional information
-                    //$cnt_rec = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->count();
-                    $ssp_id = $data['ssp_id'];
-                    if($ssp_id > 0){
-                        ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
+                    $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
+                    if($sspID > 0){
+                        $sspYear = $data['ssp_endYear'];
+                        $agencyID = $data['ssp_agency'];
+                    }else{
+                        $sspYear = $data['ssp_startYear'];
+                        $agencyID = auth()->user()->usr_agn_id;
+                    }
+                    if($sspID > 0){
+                        ResourceOrganizationalStructure::where('ssp_id', $sspID)
                             ->update([
                                 'ssp_isdiagram' => $data['file_is_interface_chart'],
                                 'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
@@ -383,8 +389,8 @@ class IsStrategyController extends Controller
                     }else{
                         //Save initial value to ISSP table
                         $ssp = HumanResourceModel::create([
-                            'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $data['ssp_year'] ? date('Y-m-d') : $data['ssp_year'].'-01-01',
+                            'ssp_agn_id' => $agencyID,
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
                             'ssp_cos_male' => 0,
@@ -414,7 +420,7 @@ class IsStrategyController extends Controller
                         ]
                     );
                     //Save Logs
-                    $log->save_logs('Updated IS Strategy Record with ID number:');
+                    $log->save_logs('Updated IS Strategy Record of Agency number:'.$agencyID);
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);

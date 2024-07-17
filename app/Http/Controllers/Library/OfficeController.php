@@ -46,6 +46,7 @@ class OfficeController extends Controller
 
             // Apply ordering
             $query->orderBy($orderByColumn, $orderDirection);
+            $query->distinct();
 
             // Return paginated result
             return $query->paginate($perPage, ['*'], 'page', $page);
