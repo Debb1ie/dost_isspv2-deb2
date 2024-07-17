@@ -14,9 +14,7 @@ class AgencyProfileController extends Controller
 {
     public function index()
     { 
-        $get_data1 = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
-        $get_data2 = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->first(); 
-        return Inertia::render('AgencyProfilePage', ['agency_profile1' => $get_data1, 'agency_profile2' => $get_data2]);
+        return Inertia::render('AgencyProfilePage', ['agency_profile1' => [], 'agency_profile2' => []]);
     }
 
     public function getAgencies(){
@@ -37,6 +35,11 @@ class AgencyProfileController extends Controller
         return response()->json($output);
     }
 
+    public function getAgencyIDFromAdmin($id){
+        $output = AgencyProfileModel::select('agn_id', 'agn_code', 'agn_name')->where('agn_id', $id);
+        return response()->json($output);
+    }
+
     public function saveAgencyProfile(Request $request) {
         try {   
             $messages = [
@@ -44,9 +47,9 @@ class AgencyProfileController extends Controller
             ];
             $validator = Validator::make($request->all(), [
                 'file_org_chart' => 'required',
-                'oc_no_reg_offices' => 'required',
-                'oc_no_prov_offices' => 'required',
-                'oc_no_other_offices' => 'required',
+                // 'oc_no_reg_offices' => 'required',
+                // 'oc_no_prov_offices' => 'required',
+                // 'oc_no_other_offices' => 'required',
                 'oc_no_actual_plntlla_pos' => 'required',
             ], $messages);
     
@@ -196,8 +199,17 @@ class AgencyProfileController extends Controller
         }
     }
 
-    public function getVisionMission(){
-        $get_data = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->first();
+    public function getAgencyProfile($agencyID){
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
+            ->where('agn.agn_id', $agencyID)
+            ->first();
+        return response()->json($get_data);
+    }
+
+    public function getVisionMission($agencyID){
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
         return response()->json($get_data);
     }
 }

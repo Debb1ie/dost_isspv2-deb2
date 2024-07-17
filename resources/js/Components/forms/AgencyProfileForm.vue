@@ -138,7 +138,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_reg_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_reg_offices" @input="clearError('oc_no_reg_offices')" :readonly = "isDisabled"/>
+                                v-model="frmAgency.oc_no_reg_offices" :readonly = "isDisabled"/>
                         </div>
                         <p v-if="errors.oc_no_reg_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_reg_offices[0] }}</p>
                     </div>
@@ -148,7 +148,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_prov_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_prov_offices" @input="clearError('oc_no_prov_offices')" :readonly = "isDisabled"/>
+                                v-model="frmAgency.oc_no_prov_offices" :readonly = "isDisabled"/>
                         </div>
                         <p v-if="errors.oc_no_prov_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_prov_offices[0] }}</p>
                     </div>
@@ -158,7 +158,7 @@
                         <div class="mt-0 flex justify-between">
                             <TextInput id="oc_no_other_offices" type="number"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md" required
-                                v-model="frmAgency.oc_no_other_offices" placeholder="e.g. District, Field, etc." @input="clearError('oc_no_other_offices')" :readonly = "isDisabled"/>
+                                v-model="frmAgency.oc_no_other_offices" placeholder="e.g. District, Field, etc." :readonly = "isDisabled"/>
                         </div>
                         <p v-if="errors.oc_no_other_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_other_offices[0] }}</p>
                     </div>
@@ -191,6 +191,7 @@
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import { inject } from "vue";
 import disableMixin from "../mixin/disableFormMixin.js"; 
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -201,6 +202,7 @@ import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
+import { mapGetters } from 'vuex';
 export default {
     components: {
         InputLabel,
@@ -215,45 +217,19 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-            agn_name: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-',
-            frmAgency: {
-                agn_head_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_head_fname !== null ? 
-                    (this.$page.props.agency_profile1.agn_head_fname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + 
-                    this.$page.props.agency_profile1.agn_head_lname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '')) 
-                    : '',
-                agn_cntct_name:  this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_cntct_fname !== null ? 
-                    (this.$page.props.agency_profile1.agn_cntct_fname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + 
-                    this.$page.props.agency_profile1.agn_cntct_lname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '')) 
-                    : '',
-                agn_isp_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_isp_fname !== null ? 
-                    (this.$page.props.agency_profile1.agn_isp_fname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + 
-                    this.$page.props.agency_profile1.agn_isp_lname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : '')) 
-                    : '',
-                agn_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_num !== null ? this.$page.props.agency_profile1.agn_cntct_num : '',
-                agn_cntct_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_email !== null ? this.$page.props.agency_profile1.agn_cntct_email : '',
-                agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
-                agn_isp_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
-                agn_isp_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
-                agn_isp_contact: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
-                oc_no_reg_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional !== null ? this.$page.props.agency_profile1.agn_regional : '',
-                oc_no_prov_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial !== null ? this.$page.props.agency_profile1.agn_provincial : '',
-                oc_no_other_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices !== null ? this.$page.props.agency_profile1.agn_other_offices : '',
-                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla !== null ? this.$page.props.agency_profile1.agn_plantilla : '',
-            },
+            agn_name: '-',
             file_oc: null,
-            file_org_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_org_chart !== null ? this.$page.props.agency_profile2.agn_org_chart : '',
+            file_org_chart: '',
             errors: {},
             positionApiArray: [],
+            frmAgency: this.initializeForm(),
+             //selected agency
+             initialAgencyID: 0
         };
+    },
+    computed: {
+        //listen to year changes from the side menu
+        ...mapGetters('agency', ['agencyID'])
     },
     methods: {
         getCSRFToken() {
@@ -320,7 +296,7 @@ export default {
                         title: 'Agency Profile added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        this.getAgencyProfile();
                     });
                 }
             } catch (error) {
@@ -362,9 +338,73 @@ export default {
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file.deleteImage();
-        }
+        },
+        async getAgencyProfile() {
+            try {
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await axios.get('/get-agency-profile/' + agency);
+                this.$page.props.agency_profile1 = response.data;
+                this.updateForm(); // Update the form with the fetched data
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        initializeForm() {
+            // Initialize form with default values or with values from agency_profile1
+            return {
+                agn_head_name: this.$page.props.agency_profile1 !== null && 
+                    this.$page.props.agency_profile1.agn_head_fname !== null ? 
+                    (this.$page.props.agency_profile1.agn_head_fname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + 
+                    this.$page.props.agency_profile1.agn_head_lname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '')) 
+                    : '',
+                agn_cntct_name:  this.$page.props.agency_profile1 !== null && 
+                    this.$page.props.agency_profile1.agn_cntct_fname !== null ? 
+                    (this.$page.props.agency_profile1.agn_cntct_fname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + 
+                    this.$page.props.agency_profile1.agn_cntct_lname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '')) 
+                    : '',
+                agn_isp_name: this.$page.props.agency_profile1 !== null && 
+                    this.$page.props.agency_profile1.agn_isp_fname !== null ? 
+                    (this.$page.props.agency_profile1.agn_isp_fname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + 
+                    this.$page.props.agency_profile1.agn_isp_lname + ' ' + 
+                    (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : '')) 
+                    : '',
+                agn_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_num !== null ? this.$page.props.agency_profile1.agn_cntct_num : '',
+                agn_cntct_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_email !== null ? this.$page.props.agency_profile1.agn_cntct_email : '',
+                agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
+                agn_isp_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
+                agn_isp_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
+                agn_isp_contact: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
+                oc_no_reg_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional !== null ? this.$page.props.agency_profile1.agn_regional : '',
+                oc_no_prov_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial !== null ? this.$page.props.agency_profile1.agn_provincial : '',
+                oc_no_other_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices !== null ? this.$page.props.agency_profile1.agn_other_offices : '',
+                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla !== null ? this.$page.props.agency_profile1.agn_plantilla : '',
+            };
+        },
+        updateForm() {
+            // Update form and file_func_chart with the new data
+            this.frmAgency = this.initializeForm();
+            this.agn_name = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
+            this.file_org_chart = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
+        },
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
+        },
+         //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
+                this.getAgencyProfile();
+            }
+        },
     },
     mounted() {
+        this.getSelAgency();
+        this.getAgencyProfile();
         // If there's an initial value, set it to the file property
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
@@ -381,6 +421,9 @@ export default {
             // Split into characters and join with commas
             this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
         }    
-    }
+    },
+    watch: {
+        agencyID: 'checkAgency',
+    },
 };
 </script>

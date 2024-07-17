@@ -73,8 +73,7 @@ class DashboardController extends Controller
                     'sts_remarks' => ''
                 ]
             );
-        }
-        else{
+        }else{
             ISPStatusModel::create(
                 [
                     'sts_agn_id' => $id,
@@ -169,8 +168,7 @@ class DashboardController extends Controller
             $resultsHR = HumanResourceModel::selectRaw('SUM(ssp_prmnt_male + ssp_prmnt_female) AS plantilla')
                 ->selectRaw('SUM(ssp_cos_male + ssp_cos_female) AS contractOfService')
                 ->selectRaw('SUM(ssp_nprmnt_male + ssp_nprmnt_female) AS nonPermanent')
-                ->where('ssp_date', '>=', $start.'-01-01')
-                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_date', 'LIKE', '%' . $end . '%')
                 ->where('ssp_agn_id', '=', $agencyID)
                 ->first();
 
@@ -179,12 +177,11 @@ class DashboardController extends Controller
             $nonPermanent = $resultsHR->nonPermanent;
         }else{
             $getHRData = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)
-                ->where('ssp_date', '>=', $start.'-01-01')
-                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_date', 'LIKE', '%' . $end . '%')
                 ->first();
-            $plantilla = $getHRData->ssp_prmnt_male + $getHRData->ssp_prmnt_female;
-            $contractOfService = $getHRData->ssp_cos_male + $getHRData->ssp_cos_female;
-            $nonPermanent = $getHRData->ssp_nprmnt_male + $getHRData->ssp_nprmnt_female;
+            $plantilla = ($getHRData ? ($getHRData->ssp_prmnt_male ?? 0) + ($getHRData->ssp_prmnt_female ?? 0) : 0);
+            $contractOfService = ($getHRData ? ($getHRData->ssp_cos_male ?? 0) + ($getHRData->ssp_cos_female ?? 0) : 0);
+            $nonPermanent = ($getHRData ? ($getHRData->ssp_nprmnt_male ?? 0) + ($getHRData->ssp_nprmnt_female ?? 0) : 0);
         }
         
         //Get total employees
@@ -306,6 +303,7 @@ class DashboardController extends Controller
                     'agencies.agn_cntct_lname',
                     'latest_status.latest_sts_time AS latest_sts_time',
                     'status.sts_agn_id',
+                    'status.sts_remarks',
                     DB::raw("DATE_FORMAT(latest_status.latest_sts_time, '%M %d, %Y') AS formatted_date"),
                     DB::raw("CASE
                         WHEN status.sts_stage = 1 THEN 'In Preparation'
@@ -343,7 +341,8 @@ class DashboardController extends Controller
                     'agencies.agn_cntct_lname',
                     'latest_status.latest_sts_time',
                     'status.sts_stage',
-                    'status.sts_agn_id'
+                    'status.sts_agn_id',
+                    'status.sts_remarks'
                 )
                 ->where('isp.ssp_date', '>=', $start.'-01-01')
                 ->where('isp.ssp_date', '<=', $end. '-12-31')
@@ -354,6 +353,29 @@ class DashboardController extends Controller
             $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
             return response()->json($offices);
         }
+    }
+    
+    public function getAdmin($usr_lvl) {
+        $result = DB::table('tblusers')
+                     ->select('usr_fname', 'usr_mname', 'usr_lname')
+                     ->where('usr_level', $usr_lvl)
+                     ->get();
+        return response()->json($result);
+    }
+
+    public function getStatus($agnId) 
+    {
+        $result = DB::table('tblissp_status')
+                    ->select('sts_agn_id', 
+                    DB::raw("CONCAT(DATE_FORMAT(DATE(sts_time), '%M %d, %Y'), ' | ', TIME_FORMAT(sts_time, '%I:%i %p')) AS formatted_date"),
+                    'sts_stage', 'sts_remarks')
+                    ->where('sts_agn_id', $agnId)
+                    ->whereNotNull('sts_remarks')
+                    ->where('sts_remarks', '!=', '')
+                    ->orderBy('sts_time', 'desc')
+                    ->get();
+
+        return response()->json($result);
     }
 
     public function firstLoginPage()

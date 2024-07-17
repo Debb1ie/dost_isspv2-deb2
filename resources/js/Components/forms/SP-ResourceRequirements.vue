@@ -301,7 +301,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
-                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :selectable="isDisabled"
+                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" 
                                 >
@@ -312,7 +312,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class" :selectable="isDisabled"
+                            <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
                                 >
@@ -327,7 +327,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be
                                 displayed
                             </p>
-                            <v-select v-model="frmResReq.rr_office" :options="officeOptions" :selectable="isDisabled"
+                            <v-select v-model="frmResReq.rr_office" :options="officeOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
                                 ></v-select>
@@ -479,7 +479,7 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Classification</span>
-                            <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" :selectable="isDisabled"
+                            <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_classif" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')" 
                                 >
@@ -490,7 +490,7 @@
                         <div v-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 1"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Ongoing ICT Project</span>
-                            <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj" :selectable="isDisabled"
+                            <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ongoing_proj" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')" 
                                 >
@@ -501,7 +501,7 @@
                         <div v-else-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 2"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Information System / Sub-System</span>
-                            <v-select :options="infoSysOptions" v-model="frmResReq.rr_system" :selectable="isDisabled"
+                            <v-select :options="infoSysOptions" v-model="frmResReq.rr_system" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_system" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_system')" 
                                 >
@@ -512,7 +512,7 @@
                         <div v-else-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 3"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Database</span>
-                            <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database" :selectable="isDisabled"
+                            <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_database" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_database')" 
                                 >
@@ -523,7 +523,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed.</p>
-                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :selectable="isDisabled"
+                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" 
                                 >
@@ -534,7 +534,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" :selectable="isDisabled"
+                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
                                 >
@@ -548,7 +548,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be
                                 displayed.
                             </p>
-                            <v-select v-model="frmResReq.rr_office" :options="officeOptions" :selectable="isDisabled"
+                            <v-select v-model="frmResReq.rr_office" :options="officeOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
                                 ></v-select>
@@ -774,7 +774,7 @@ export default {
             //uploaded files
             ssp_id: 0,
             file_existing_ictos: null,
-            existing_ict_org_struct_upload: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : '',
+            existing_ict_org_struct_upload: null,
             file_proposed_ictos: null,
             // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
             proposed_ict_org_struct_upload: null,
@@ -789,10 +789,8 @@ export default {
             //search
             searchQuery: null,
             searchExpanded: false,
-            
-            //selected calendar year
-            startCY: null,
-            endCY: null,
+
+            initialAgencyID: 0
         };
     },
     computed: {
@@ -1349,15 +1347,19 @@ export default {
                     if(diagrams.length > 0){
                         diagrams.forEach((row) => {
                             this.ssp_id  = row.sspID;
+                            this.existing_ict_org_struct_upload = row.agn_ict_orgchart;
                             this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
                             this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
+                            this.file_existing_ictos = row.agn_ict_orgchart;
                             this.file_proposed_ictos = row.ssp_ict_orgchart;
                             this.file_placement_ictos = row.ssp_ict_orgplcmnt;
                         });
                     }else{
                         this.ssp_id = 0;
+                        this.existing_ict_org_struct_upload = null;
                         this.proposed_ict_org_struct_upload = null;
                         this.placement_ict_org_struct_upload = null;
+                        this.file_existing_ictos = null;
                         this.file_proposed_ictos = null;
                         this.file_placement_ictos = null;
                     }
@@ -1496,9 +1498,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
-                        this.closeModal();
-                        this.getResourceRequirements(this.rr_category);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Resource Requirement deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal();
+                            this.getResourceRequirements(this.rr_category);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }

@@ -21,7 +21,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery"
+                        <input @keyup.enter="ictTable.search(searchQuery)" v-show="searchExpanded" type="text" v-model="searchQuery"
                             placeholder="Search..."
                             class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input never-disable" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
@@ -33,9 +33,9 @@
                         </button>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="m-4 max-h-[500px] overflow-y-auto" v-infinite-scroll="ictTable.loadMore">
                     <table class="w-full border-2 border-collapse border-gray-300 mb-5">
-                        <thead class="border bg-content text-white">
+                        <thead class="border bg-content text-white z-10 sticky top-[-1px]">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="prj_id"></td>
@@ -44,7 +44,7 @@
                                     style="width: 65%;color:white !important">
                                     <div class="flex items-center">
                                         <div class="flex flex-col gap-0 mr-1" style="cursor:default"
-                                            @click="sortColumn('prj_name')">
+                                            @click="ictTable.sortColumn('prj_name')">
                                             <!-- Render both up and down arrows -->
                                             <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                             <span class="hover:text-gray-500">▼</span>
@@ -66,8 +66,8 @@
                                 </td>
                             </tr>
                         </thead>
-                        <template v-if="tableData.length > 0">
-                            <draggable v-model="filteredDataProj" tag="tbody" item-key="prj_id"
+                        <template v-if="ictTable.data.value.length > 0">
+                            <draggable v-model="ictTable.data.value" tag="tbody" item-key="prj_id"
                                 ghost-class="ghost-class" @end="updateProjRank">
                                 <template #item="{ element, index }">
                                     <tr
@@ -212,18 +212,18 @@
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency"
                                     v-model="frmModICT.ict_lead_agency" :options="agenciesArray" label="agn_name"
                                     :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency"
-                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn" :selectable="isDisabled"></v-select>
+                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_lead_agency[0] }}</p>
                             </div>
                             <!-- Implementing Agencies -->
                             <div class="mt-6 mx-5">
                                 <span class="flex flex-row label-text">Implementing Agencies</span>
-                                <v-select multiple class="my-1 block border-gray-400 w-full rounded-md"
+                                <v-select v-bind="$attrs" multiple class="my-1 block border-gray-400 w-full rounded-md"
                                     id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
-                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :selectable="isDisabled"></v-select>
+                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_imp_agencies[0] }}</p>
                             </div>
@@ -434,7 +434,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" :selectable="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" :disabled="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -446,7 +446,7 @@
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
                             <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :selectable="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :disabled="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{
@@ -459,7 +459,7 @@
                             </p>
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" :selectable="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" :disabled="isDisabled"
                                 ></v-select>
                             <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_office[0] }}
@@ -735,7 +735,7 @@
                             <v-select :options="hTypeOptions" v-model="frmPMF.pmf_type"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="pmf_type" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'pmf_type')"
-                                placeholder="Select Hierarchy Type" :selectable="isDisabled">
+                                placeholder="Select Hierarchy Type" :disabled="isDisabled">
                             </v-select>
                             <p v-if="errors_pmf.pmf_type" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_type[0] }}
@@ -835,7 +835,8 @@
                                             :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && removeRowPMF(index)"/>
-</div>
+                                        </div>\
+
                                     </div>
                                 </div>
                             </div>
@@ -981,7 +982,7 @@
 
 <script>
 import disableMixin from "../mixin/disableFormMixin.js"; 
-import { reactive, ref, toHandlers, inject } from "vue";
+import { reactive, ref, toHandlers, inject,computed } from "vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
@@ -994,9 +995,47 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
 // import { extractIdentifiers } from "vue/compiler-sfc";
 
-import { mapGetters } from 'vuex';
+import { mapGetters, useStore } from 'vuex';
+
+import { vInfiniteScroll } from '@vueuse/components';
+import { useTableData } from "../composables/tables.js";
+
 
 export default {
+    setup(){
+        const store = useStore(); 
+
+        const startYear = computed(() => store.getters['year/startYear']);
+        const endYear = computed(() => store.getters['year/endYear']);
+        let agencyID = store.getters['agency/agencyID'];
+
+        const start = ref(null);
+        const end = ref(null);
+
+        if(startYear > 0 && endYear > 0){ //dynamic year value
+            start.value = startYear;
+            end.value = endYear;
+        }else{
+            start.value = new Date().getFullYear();
+            end.value = new Date().getFullYear();
+        }
+
+        const globalStateAgency = inject('globalStateAgency');
+        const initialAgencyID = globalStateAgency.globalAgencyID;
+
+        agencyID = (agencyID > 0) ? agencyID : initialAgencyID;
+
+        const ictTable = useTableData(`/get-ict-projects-with-pagination/${start.value}/${end.value}/${agencyID}`, 'prj_category');
+
+        const defaultICTCateg = 1;
+        ictTable.customParameters({
+            category: defaultICTCateg
+        });
+        return {ictTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         PrimaryButton,
         SecondaryButton,
@@ -1115,7 +1154,7 @@ export default {
             sortBy: '',
             sortDir: 'asc',
             showNoRecord: false,
-
+            prevAgnVals: [],
             //initial selected calendar year
             startCY: null,
             endCY: null,
@@ -1171,12 +1210,14 @@ export default {
         //function to be call if year changes
         checkYears() {
             if (this.startYear && this.endYear) {
+                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID)
                 this.getICTProjects();
             }
         },
         //function to be call if agency changes
         checkAgency() {
             if (this.agencyID) {
+                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID)
                 this.getICTProjects();
             }
         },
@@ -1228,6 +1269,10 @@ export default {
             }
         },
         changeICTProject(e) {
+            this.ictTable.customParameters({
+                category: e.target.options[e.target.options.selectedIndex].value
+            });
+
             var name = e.target.options[e.target.options.selectedIndex].text;
             var value = e.target.options[e.target.options.selectedIndex].value;
             this.ict_project_name = name;
@@ -1384,6 +1429,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
+                        this.ictTable.resetTable();
                         this.getICTProjects();
                         this.filteredDataProj = this.filterbyType;
                         this.closeModal();
@@ -1494,12 +1540,52 @@ export default {
                 }
             }
         },
-        checkSelectedValue(value) {
-            if (value.length > 0) {
-                // Extract the relevant property from the object (e.g., id)
-                this.errors_ict.ict_imp_agencies = [''];
+        async checkSelectedValue(value) {
+            if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
+                this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
+            }
+            if(value.length < this.prevAgnVals.length) {
+                const result = await Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                });
+                
+                if (result.dismiss === Swal.DismissReason.cancel) {
+                    // const missingAgns = this.prevAgnVals.filter(agn => !value.includes(agn));
+                    // missingAgns.forEach(agn => {
+                    //     value.push(agn);
+                    //     this.frmModICT.ict_imp_agencies = [...value]
+                    // });
+                    // User clicked Cancel, restore previous values
+                    this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
+                    // Update value to match previous values
+                    value = [...this.prevAgnVals];
+                }else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevAgnVals = value;
+                    });
+                }
+            }
+            else {
+                this.prevAgnVals = value;
+            }
+
+            if (value.length === 0) {
+                this.errors_ict.ict_imp_agencies  = ['This field is required.'];
             } else {
-                this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                this.errors_ict.ict_imp_agencies  = [''];
             }
         },
         //Validate if Website is a valid URL
@@ -1560,6 +1646,7 @@ export default {
                                         title: proj_type + ' ICT Project deleted successfully.',
                                         confirmButtonColor: '#0c6bcb',
                                     }).then(() => {
+                                        this.ictTable.resetTable();
                                         this.getICTProjects();
                                         this.closeModal();
                                     });
@@ -1616,7 +1703,7 @@ export default {
         async updateProjRank() {
             try {
                 //get table rows from ICT Projects
-                const tableRowValues = this.filteredDataProj.map((row, index) => ({
+                const tableRowValues = this.ictTable.data.value.map((row, index) => ({
                     ranking: index + 1,
                     prj_id: row.prj_id,
                 }));
@@ -1886,9 +1973,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
-                        this.closeModal_add_rr();
-                        this.getResourceRequirements(this.ict_proj_id);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Resource Requirement deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal_add_rr();
+                            this.getResourceRequirements(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }
@@ -2363,9 +2456,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
-                        this.closeModal_add_pmf();
-                        this.getPMF(this.ict_proj_id);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Performance Measurement Framework deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal_add_pmf();
+                            this.getPMF(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }

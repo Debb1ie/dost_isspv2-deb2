@@ -89,7 +89,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @keyup.enter="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @input="ICTItemsTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -105,8 +105,55 @@
                 </div>
             </div>
 
-            <table-infinite :key = "keyTable" @row-clicked="edit_data" :defaultSort="sortBy"
-            :search-query="searchQuery" :api-route="apiRoute" :columns="columns" :sortableColumns="sortableColumns" :tableRowID="tableRowID"></table-infinite>
+            <!-- table -->
+            <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="ICTItemsTable.loadMore">
+                <table class="w-full table-auto border border-collapse">
+                    <thead class="border bg-container  z-10 sticky top-[-1px]">
+                        <tr class="border mx-5 text-left">
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="ICTItemsTable.sortColumn('itm_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">ICT ITEM</div>
+                                </div>
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                ESTIMATED COST PER UOM
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                SPECIFICATIONS
+                            </td>
+                        </tr>
+                    </thead>
+                    <template v-if="ICTItemsTable.data.value.length > 0">
+                        <tbody>
+                            <tr v-for="(row,index) in ICTItemsTable.data.value" :key="row.itm_id"
+                                class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                                @click="edit_data(index)">
+                                <td class="border px-4 py-2">
+                                    {{ row.itm_name }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    ₱ {{ formatCurrency(calculateEstimatedCost(index)) }} / {{ row.itm_unit }}
+                                </td>
+                                <td class="border px-4 py-2 truncate-text">
+                                    {{ row.itm_desc }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </template>
+                    <template v-else>
+                        <tr>
+                            <td colspan="3"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                No data to display</td>
+                        </tr>
+                    </template>
+                </table>
+            </div>
         </div>
     </div>
 </template>
@@ -122,8 +169,18 @@ import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
-import TableInfinite from '../TableInfinite.vue';
+
+import { vInfiniteScroll } from '@vueuse/components' 
+import { useTableData } from "../composables/tables.js";
+
 export default {
+    setup(){
+        const ICTItemsTable  = useTableData('/get-items', 'itm_name');
+        return {ICTItemsTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -132,7 +189,6 @@ export default {
         TextInput,
         Modal,
         'v-select': VueSelect,
-        TableInfinite,
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -292,21 +348,24 @@ export default {
                 this.errors.itm_unit  = ['This field is required.'];
             }
         },
-        getEstimatedCost(row){
-            const itemCostDate = new Date(row.itm_cost_date);
+        //Get ICT PRojects List
+        calculateEstimatedCost(index) {
+            const item = this.ICTItemsTable.data.value[index];
+            const itemCostDate = new Date(item.itm_cost_date);
             const currentDate = new Date();
             const years = currentDate.getFullYear() - itemCostDate.getFullYear();
             const months = currentDate.getMonth() - itemCostDate.getMonth();
             const age = years - (months < 0 ? 1 : 0);
             const interest_rate = 0.2;
-            const estimatedCost = row.itm_cost * Math.pow((1 + interest_rate), age);
+            const estimatedCost = item.itm_cost * Math.pow((1 + interest_rate), age);
             return estimatedCost;
         },
+
         //Edit agency record
-        edit_data(rowData) {
+        edit_data(index) {
             this.editMode = true;
-            const record = rowData;
-            const value = this.getEstimatedCost(record);
+            const record = this.ICTItemsTable.data.value[index];
+            const value = this.calculateEstimatedCost(index);
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             this.frmModal = {
@@ -372,6 +431,8 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
+                        this.ICTItemsTable.resetTable();
+                        this.loadItems();
                         this.filterTable();
                         this.closeModal();
                     });
@@ -423,6 +484,8 @@ export default {
                                     title: 'ICT Item deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+                                    this.ICTItemsTable.resetTable();
+                                    this.loadItems();
                                     this.filterTable();
                                     this.closeModal();
                                 });
