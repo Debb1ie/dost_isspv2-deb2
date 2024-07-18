@@ -61,9 +61,10 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part I. A. Department/Agency Vision/Mission Statement',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
                 $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
-                $pdf = Pdf::loadView('pdf.part1-a', compact('header','part1a'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1a'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
             
@@ -72,13 +73,14 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part I. B. Department/Agency Profile',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
                 $view = 'part1-b-1';
                 if(!($user_level == 1)){
                     $view = 'part1-b';
                 }
-                $data = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
-                $pdf = Pdf::loadView('pdf.' . $view, compact('header', 'data'))->setPaper('a4', 'landscape');
+                $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
                 
@@ -87,9 +89,10 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
-                $data = $this->pdfPart1C($agency_id);
-                $pdf = Pdf::loadView('pdf.part1-c', compact('header','data'))->setPaper('a4', 'landscape');
+                $part1c = $this->pdfPart1C($agency_id);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1c'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -98,9 +101,10 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part I. D. Present ICT Situation (Strategic Challenges)',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
-                $data = $this->pdfPart1D($agency_id, $cyStart, $cyEnd);
-                $pdf = Pdf::loadView('pdf.part1-d', compact('header','data'))->setPaper('a4', 'landscape');
+                $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1d'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -109,9 +113,10 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part I. E. Strategic Concerns for ICT Use',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
-                $data = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
-                $pdf = Pdf::loadView('pdf.part1-e', compact('header','data'))->setPaper('a4', 'landscape');
+                $part1e = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1e'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -120,9 +125,10 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
-                $data = $this->pdfPart2A($agency_id);
-                $pdf = Pdf::loadView('pdf.part2-a', compact('header','data'))->setPaper('a4', 'landscape');
+                $part2a = $this->pdfPart2A($agency_id);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2a'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
             
@@ -131,13 +137,14 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part II. B. Detailed Description of Proposed Information Systems',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
-                $data = $this->pdfPart2B($agency_id, $cyStart, $cyEnd);                
-                if ($data->count() == 0) {
+                $part2b = $this->pdfPart2B($agency_id, $cyStart, $cyEnd);                
+                if ($part2b->count() == 0) {
                     return response()->json(['message' => 'PDF not found'], 404);
                 }
-                $pages = count($data);
-                $pdf = Pdf::loadView('pdf.part2-b', compact('header','data', 'pages'))->setPaper('a4', 'landscape');
+                $pages = count($part2b);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2b', 'pages'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -146,13 +153,14 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part II. C. Databases Required',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
-                $data = $this->pdfPart2C($agency_id, $cyStart, $cyEnd);
-                if (count($data) == 0) {
+                $part2c = $this->pdfPart2C($agency_id, $cyStart, $cyEnd);
+                if (count($part2c) == 0) {
                     return response()->json(['message' => 'PDF not found'], 404);
                 }
-                $pages = count($data);
-                $pdf = Pdf::loadView('pdf.part2-c', compact('header','data', 'pages'))->setPaper('a4', 'landscape');
+                $pages = count($part2c);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2c', 'pages'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -161,9 +169,10 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part II. D. Network Layout',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
-                $data = $this->pdfPart2D($agency_id);
-                $pdf = Pdf::loadView('pdf.part2-d', compact('header','data'))->setPaper('a4', 'landscape');
+                $part2d = $this->pdfPart2D($agency_id);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2d'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -172,6 +181,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part III. A. Internal ICT Projects',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
                 $projects = $this->pdfPart3A($agency_id);
                 $pdf = Pdf::loadView('pdf.part3-a', compact('header', 'projects'))->setPaper('a4', 'landscape');
@@ -183,6 +193,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part III. B. Cross-Agency ICT Projects',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
                 $projects = $this->pdfPart3B($agency_id);
                 $pdf = Pdf::loadView('pdf.part3-b', compact('header', 'projects'))->setPaper('a4', 'landscape');
@@ -194,6 +205,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part III. C. Performance Measurement Framework',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
                 $data = $this->pdfPart3C($agency_id);
                 $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
@@ -205,6 +217,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];           
                 $part4a = $this->pdfPart4A($agency_id, $cyStart, $cyEnd);
                 $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'part4a'))->setPaper('a4', 'landscape');
@@ -216,6 +229,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
                 $data = $this->pdfPart4B($agency_id, $cyStart, $cyEnd);
                 $pdf = Pdf::loadView('pdf.part4-b', compact('header', 'data'))->setPaper('a4', 'portrait');
@@ -228,6 +242,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part V. A. ICT Projects Implementation Schedule',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id,
                     'yearStart' => $cyStart,
                     'years' => $cyEnd - $cyStart
                 ];
@@ -241,6 +256,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part V. B. Information Systems (IS) Implementation Schedule',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id,
                     'yearStart' => $cyStart,
                     'years' => $cyEnd - $cyStart
                 ];
@@ -254,6 +270,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part V. B. Information Systems (IS) Implementation Schedule',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id,
                     'yearStart' => $cyStart,
                     'years' => $cyEnd - $cyStart
                 ];
@@ -270,6 +287,7 @@ class ReportController extends Controller
                 $header = [
                     'title' => $rptType,
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id,
                     'yearStart' => $cyStart,
                     'years' => $cyEnd - $cyStart
                 ];
@@ -375,10 +393,10 @@ class ReportController extends Controller
                 return $pdf->stream($rptType . '.pdf');
                 break;
                 
-            // default:
-            //     $pdf = Pdf::loadView('pdf.cover')->setPaper('a4', 'landscape');
-            //     return $pdf->stream();
-            //     break;
+            default:
+                $pdf = Pdf::loadView('pdf.logo')->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
         }
         
     }
