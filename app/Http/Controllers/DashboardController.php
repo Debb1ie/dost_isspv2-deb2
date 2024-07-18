@@ -162,14 +162,35 @@ class DashboardController extends Controller
             'mooe' => $mooeAmount,
             'ps' => $psAmount,
             'totalAmount' => $coAmount + $mooeAmount + $psAmount,
-            'drilldownCO' => $this->getDrilldownArray($start, $end, $agencyID, 1),
-            'drilldownMOOE' => $this->getDrilldownArray($start, $end, $agencyID, 2),
-            'drilldownPS' => $this->getDrilldownArray($start, $end, $agencyID, 3),
 
         ]);
     }
     //Get drilldown array for CO/MOOE/PS
-    public function getDrilldownArray($start, $end, $agencyID, $aclass){
+    public function getDrilldownArrayBudget($category, $start, $end, $agencyID)
+    {
+        $totalRecords = 0;
+        $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
+            ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
+            ->selectRaw('SUM(CASE WHEN ict_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount1')
+            ->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
+            ->where('dst_year', '>=', $start)
+            ->where('dst_year', '<=', $end)
+            ->where('ict_agn_id', $agencyID)
+            ->first();
+        //Resource Requirements - SP401
+        $resultsRes = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
+            ->selectRaw('SUM(CASE WHEN res_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount2')
+            ->selectRaw('SUM(CASE WHEN res_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount2')
+            ->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
+            ->where('dst_year', '>=', $start)
+            ->where('dst_year', '<=', $end)
+            ->where('res_agn_id', $agencyID)
+            ->first();
+        $coAmount = $resultsICT->coAmount1 + $resultsRes->coAmount2;
+        $mooeAmount = $resultsICT->mooeAmount1 + $resultsRes->mooeAmount2;
+        $psAmount= $resultsICT->psAmount1 + $resultsRes->psAmount2;
+
+        //Get Budget drilldown per category item
         $result = DB::table('tblict_equipment_services AS eqp')
             ->join('tblict_equipment_distributions AS dst', 'eqp.ict_id', '=', 'dst.dst_ict_id')
             ->join('tblobject_items AS obj', 'eqp.ict_itm_id', '=', 'obj.itm_id')
@@ -177,37 +198,82 @@ class DashboardController extends Controller
             ->select(DB::raw('SUM(dst.dst_cost) AS TotalCost'), 'cat.cat_name')
             ->where('dst.dst_year', '>=', $start)
             ->where('dst.dst_year', '<=',$end)
-            ->where('eqp.ict_agn_id', $agencyID)
-            ->where('eqp.ict_aclass', $aclass)
-            ->groupBy('obj.itm_cat_id')
-            ->get();
-
-        return $result;
+            ->where('eqp.ict_agn_id', $agencyID);
+        $data = [];
+        switch ($category) {
+            case 'CO':
+                $coData = clone $result;
+                $coData = $coData->where('eqp.ict_aclass', 1)
+                                ->groupBy('obj.itm_cat_id', 'cat.cat_name')
+                                ->get();
+                
+                foreach ($coData as $item) {
+                    $data[] = [
+                        $item->cat_name, $item->TotalCost / $coAmount * 100, $item->TotalCost,
+                    ];
+                }
+                break;
+            case 'MOOE':
+                $mooeData = clone $result;
+                $mooeData = $mooeData->where('eqp.ict_aclass', 2)
+                                ->groupBy('obj.itm_cat_id', 'cat.cat_name')
+                                ->get();
+                
+                foreach ($mooeData as $item) {
+                    $data[] = [
+                        $item->cat_name, $item->TotalCost / $mooeAmount * 100, $item->TotalCost,
+                    ];
+                }
+                break;
+            case 'PS':
+                $psData = clone $result;
+                $psData = $psData->where('eqp.ict_aclass', 3)
+                                ->groupBy('obj.itm_cat_id', 'cat.cat_name')
+                                ->get();
+                
+                foreach ($psData as $item) {
+                    $data[] = [
+                        $item->cat_name, $item->TotalCost / $psAmount * 100, $item->TotalCost,
+                    ];
+                }
+                break;
+            default:
+                break;
+        }
+        return response()->json($data);
     }
 
     public function fetchHRData($start, $end, $agencyID)
     {
+        $plantilla=0;$contractOfService=0;$nonPermanent=0;
         //Display HR Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
             $resultsHR = HumanResourceModel::selectRaw('SUM(ssp_prmnt_male + ssp_prmnt_female) AS plantilla')
                 ->selectRaw('SUM(ssp_cos_male + ssp_cos_female) AS contractOfService')
                 ->selectRaw('SUM(ssp_nprmnt_male + ssp_nprmnt_female) AS nonPermanent')
-                ->where('ssp_date', '>=', $start.'-01-01')
-                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_date', '>=', $start . '-01-01')
+                ->where('ssp_date', '<=', $end . '-12-31')
                 ->where('ssp_agn_id', '=', $agencyID)
+                ->groupBy('ssp_date')
+                ->orderBy('ssp_date', 'DESC')
                 ->first();
-
-            $plantilla = $resultsHR->plantilla;
-            $contractOfService = $resultsHR->contractOfService;
-            $nonPermanent = $resultsHR->nonPermanent;
+            if($resultsHR){
+                $plantilla = $resultsHR->plantilla;
+                $contractOfService = $resultsHR->contractOfService;
+                $nonPermanent = $resultsHR->nonPermanent;
+            }
         }else{
             $getHRData = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)
-                ->where('ssp_date', '>=', $start.'-01-01')
-                ->where('ssp_date', '<=', $end.'-12-31')
+                ->where('ssp_date', '>=', $start . '-01-01')
+                ->where('ssp_date', '<=', $end . '-12-31')
+                ->groupBy('ssp_date')
+                ->orderBy('ssp_date', 'DESC')
                 ->first();
-            $plantilla = $getHRData->ssp_prmnt_male + $getHRData->ssp_prmnt_female;
-            $contractOfService = $getHRData->ssp_cos_male + $getHRData->ssp_cos_female;
-            $nonPermanent = $getHRData->ssp_nprmnt_male + $getHRData->ssp_nprmnt_female;
+            if($resultsHR){
+                $plantilla = $getHRData->ssp_prmnt_male + $getHRData->ssp_prmnt_female;
+                $contractOfService = $getHRData->ssp_cos_male + $getHRData->ssp_cos_female;
+                $nonPermanent = $getHRData->ssp_nprmnt_male + $getHRData->ssp_nprmnt_female;
+            } 
         }
         
         //Get total employees
@@ -407,50 +473,44 @@ class DashboardController extends Controller
     public function fetchDrilldownData($category, $start, $end, $agencyID)
     {
         $totalRecords = 0;
+        $getHRData = HumanResourceModel::select('*')
+            ->where('ssp_agn_id', $agencyID)
+            ->where('ssp_date', '>=', $start . '-01-01')
+            ->where('ssp_date', '<=', $end . '-12-31')
+            ->orderBy('ssp_date', 'DESC')
+            ->first();
+
         switch ($category) {
             case 'Plantilla':
-                $plantillaData =  DB::table('tblissps')
-                ->select('ssp_agn_id', 'ssp_prmnt_male AS Male', 'ssp_prmnt_female AS Female')
-                ->where('ssp_date', '>=', $start.'-01-01')
-                ->where('ssp_date', '<=', $end.'-12-31')
-                ->where('ssp_agn_id', '=', $agencyID)
-                ->first();
-                $totalRecords = $plantillaData->Male + $plantillaData->Female;
+                $plantillaMale = $getHRData->ssp_prmnt_male ?? 0;
+                $plantillaFemale = $getHRData->ssp_prmnt_female ?? 0;
+                $totalRecords = $plantillaMale + $plantillaFemale;
                 $data = [
-                    ['Male', $plantillaData->Male/$totalRecords*100],
-                    ['Female', $plantillaData->Female/$totalRecords*100]
+                    ['Male', $plantillaMale / $totalRecords * 100, $plantillaMale],
+                    ['Female', $plantillaFemale / $totalRecords * 100, $plantillaFemale]
                 ];
                 break;
             case 'COS':
-                $cosData =  DB::table('tblissps')
-                ->select('ssp_agn_id', 'ssp_cos_male AS Male', 'ssp_cos_female AS Female')
-                ->where('ssp_date', '>=', $start.'-01-01')
-                ->where('ssp_date', '<=', $end.'-12-31')
-                ->where('ssp_agn_id', '=', $agencyID)
-                ->first();
-                $totalRecords = $cosData->Male + $cosData->Female;
+                $cosMale = $getHRData->ssp_cos_male ?? 0;
+                $cosFemale = $getHRData->ssp_cos_female ?? 0;
+                $totalRecords = $cosMale + $cosFemale;
                 $data = [
-                    ['Male', $cosData->Male/$totalRecords*100],
-                    ['Female', $cosData->Female/$totalRecords*100]
+                    ['Male', $cosMale  / $totalRecords * 100, $cosMale],
+                    ['Female', $cosFemale  / $totalRecords * 100, $cosFemale]
                 ];
                 break;
             case 'Non-Permanent':
-                $nonPermaData =  DB::table('tblissps')
-                ->select('ssp_agn_id', 'ssp_nprmnt_male AS Male', 'ssp_nprmnt_female AS Female')
-                ->where('ssp_date', '>=', $start.'-01-01')
-                ->where('ssp_date', '<=', $end.'-12-31')
-                ->where('ssp_agn_id', '=', $agencyID)
-                ->first();
-                $totalRecords = $nonPermaData->Male + $nonPermaData->Female;
+                $nonPermaMale = $getHRData->ssp_nprmnt_male;
+                $nonPermaFemale = $getHRData->ssp_nprmnt_female;
+                $totalRecords = $nonPermaMale  + $nonPermaFemale;
                 $data = [
-                    ['Male', $nonPermaData->Male/$totalRecords*100],
-                    ['Female', $nonPermaData->Female/$totalRecords*100]
+                    ['Male', $nonPermaMale / $totalRecords * 100, $nonPermaMale],
+                    ['Female', $nonPermaFemale / $totalRecords * 100, $nonPermaFemale]
                 ];
                 break;
             default:
                 $data = [];
         }
-
         return response()->json($data);
     }
 

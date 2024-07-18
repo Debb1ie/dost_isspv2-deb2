@@ -62,6 +62,7 @@ Route::middleware([
         Route::get('/get-status/{id}', [DashboardController::class, 'getStatus']);
         Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
         Route::get('/api/hr-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'fetchDrilldownData']);
+        Route::get('/api/budget-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'getDrilldownArrayBudget']);
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);

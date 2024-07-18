@@ -19,6 +19,10 @@ export default {
     chartData: {
       type: Object,
       required: true
+    },
+    disableDrilldownBreadcrumb: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -41,6 +45,7 @@ export default {
         if (this.drilldownPoint) {
           this.chart.series[0].chart.options.drilldown.series = this.chartData.drilldownData;
           this.chart.addSeriesAsDrilldown(this.drilldownPoint, this.chartData.drilldownData.find(series => series.id === this.drilldownPoint.drilldown));
+
           this.drilldownPoint = null;
         }
       },
@@ -74,10 +79,14 @@ export default {
             dataLabels: [{
               enabled: true,
               distance: 'none',
-              format: ''
+              format: '',
             }, {
               enabled: true,
-              distance: '-20%',
+              distance: '-5%',
+              softConnector: true,
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: '#AAA',
               filter: {
                 property: 'percentage',
                 operator: '>',
@@ -104,7 +113,7 @@ export default {
         tooltip: {
           headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
           pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-            '<b>{point.y:.2f}%</b> of total<br/>'
+            '<b>{point.value}</b> of total<br/>'
         },
         series: [{
           name: this.chartData.title,
@@ -124,9 +133,14 @@ export default {
               padding: 8
             },
             showFullPath: true
-          }
+          },
         }
       });
+    },
+    drillUp() {
+      if (this.chart) {
+        this.resetPosition; // Call Highcharts API method to drill up
+      }
     },
     updateChartData() {
       const mainSeries = this.chart.series[0];
@@ -134,7 +148,7 @@ export default {
       const isNewData = JSON.stringify(this.chartData.mainData) !== JSON.stringify(this.prevData);
 
       if (isNewData) {
-        this.totalDisplay = this.chartData.total;
+        this.totalDisplay = this.chartData.total.toLocaleString();
         this.prevData = this.chartData.mainData;
       }
 
@@ -142,7 +156,7 @@ export default {
       this.chart.options.drilldown.series = this.chartData.drilldownData;
       this.chart.redraw();
       if(this.subtotal == 0) {
-        this.totalDisplay = this.chartData.total;
+        this.totalDisplay = this.chartData.total.toLocaleString();
       }
     },
     handlePointClick(event) {
@@ -158,21 +172,21 @@ export default {
     },
     resetPosition() {
       this.isClicked = false;
-      this.totalDisplay = this.chartData.total;
+      this.totalDisplay = this.chartData.total.toLocaleString();
     },
     totalValue(value) {
       if(value.subtotal != undefined) {
         this.subtotal = value.subtotal;
-        this.totalDisplay = this.subtotal;
+        this.totalDisplay = this.subtotal.toLocaleString();
         this.name = value.name;
       }
       else if (value.subotal != undefined && value.name != this.name) {
         this.subtotal = 0;
       }
       else {
-        this.totalDisplay = this.subtotal;
+        this.totalDisplay = this.subtotal.toLocaleString();
       }
-    }
+    },
   }
 };
 </script>

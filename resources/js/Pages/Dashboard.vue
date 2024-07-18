@@ -56,28 +56,28 @@
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center px-7 py-7">Budget</h1>
-                        <Highchart ref="highchartsRef" :chartData="totalBudgetChartData">
+                        <Highchart ref="highchartsRef1" :chartData="totalBudgetChartData" @point-click="fetchDrilldownDataBudget">
                         </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden" style="position: relative;">
                         <h1 class="chart-title text-center px-7 py-7" style="color:white">Human Resources</h1>
-                        <Highchart ref="highchartsRef" :chartData="totalHumanResourcesChartData" @point-click="fetchDrilldownData">
+                        <Highchart ref="highchartsRef2" :chartData="totalHumanResourcesChartData" @point-click="fetchDrilldownData">
                         </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center px-7 py-7">Information Systems</h1>
-                        <Highchart ref="highchartsRef" :chartData="totalInformationSystemsChartData">
+                        <Highchart ref="highchartsRef3" :chartData="totalInformationSystemsChartData">
                         </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center text-white px-7 py-7" style="color:white !important">ICT Projects</h1>
-                        <Highchart ref="highchartsRef" :chartData="totalICTProjectsChartData">
+                        <Highchart ref="highchartsRef4" :chartData="totalICTProjectsChartData">
                         </Highchart>
                     </div>
                 </div>
@@ -198,7 +198,7 @@ export default {
     data() {
         return {
             totalBudgetChartData: {
-                prefix: '₱',
+                prefix: '₱ ',
                 title: 'Budget',
                 legend: ['CO', 'MOOE', 'PS'],
                 mainData: [],
@@ -209,7 +209,7 @@ export default {
                         '#9AE8FA'
                     ],
                 total: 0,
-                isDrilldown: 1 // change to 0 when drilldown is applicable
+                isDrilldown: 0 // change to 0 when drilldown is applicable
             },
             totalHumanResourcesChartData: {
                 prefix: '',
@@ -334,15 +334,24 @@ export default {
                     this.totalBudgetChartData.mainData = [
                         {
                             name: 'CO',
-                            y: Number(totalBudgetData.co)/totalBudgetData.totalAmount*100
+                            y: Number(totalBudgetData.co)/totalBudgetData.totalAmount*100,
+                            value: '₱ ' + totalBudgetData.co.toLocaleString(),
+                            drilldown: 'CO',
+                            subtotal: Number(totalBudgetData.co)
                         },
                         {
                             name: 'MOOE',
-                            y: Number(totalBudgetData.mooe)/totalBudgetData.totalAmount*100
+                            y: Number(totalBudgetData.mooe)/totalBudgetData.totalAmount*100,
+                            value: '₱ ' + totalBudgetData.mooe.toLocaleString(),
+                            drilldown: 'MOOE',
+                            subtotal: Number(totalBudgetData.mooe)
                         },
                         {
                             name: 'PS',
-                            y: Number(totalBudgetData.ps)/totalBudgetData.totalAmount*100
+                            y: Number(totalBudgetData.ps)/totalBudgetData.totalAmount*100,
+                            value: '₱ ' + totalBudgetData.ps.toLocaleString(),
+                            drilldown: 'PS',
+                            subtotal: Number(totalBudgetData.ps)
                         }
                     ];
                     this.totalBudgetChartData.total = totalBudgetData.totalAmount;
@@ -359,19 +368,22 @@ export default {
                 this.totalHumanResourcesChartData.mainData = [
                     {
                         name: 'Plantilla',
-                        y: Number(hrData.plantilla)/hrData.totalHR*100,
+                        y: parseFloat(this.validateValue(hrData.plantilla, hrData.totalHR)),
+                        value: hrData.plantilla.toLocaleString(),
                         drilldown: 'Plantilla',
                         subtotal: Number(hrData.plantilla)
                     },
                     {
                         name: 'COS',
-                        y: Number(hrData.contractOfService)/hrData.totalHR*100,
+                        y: parseFloat(this.validateValue(hrData.contractOfService, hrData.totalHR)),
+                        value: hrData.contractOfService.toLocaleString(),
                         drilldown: 'COS',
                         subtotal: Number(hrData.contractOfService)
                     },
                     {
                         name: 'Non-Permanent',
-                        y: Number(hrData.nonPermanent)/hrData.totalHR*100,
+                        y: parseFloat(this.validateValue(hrData.nonPermanent, hrData.totalHR)),
+                        value: hrData.nonPermanent.toLocaleString(),
                         drilldown: 'Non-Permanent',
                         subtotal: Number(hrData.nonPermanent)
                     }
@@ -383,26 +395,74 @@ export default {
                 console.error('Error fetching HR chart data:', error);
             });
         },
+        validateValue(number, total){
+            const percentage = Number(number / total) * 100;
+            return Math.round(percentage).toString(); // Round to 2 decimal places
+        },
         fetchDrilldownData(category) {
-        axios.get("/api/hr-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
-            .then(response => {
-            const drilldownData = response.data.map(item => [item[0], Number(item[1])]);
-            const totalVal = drilldownData.reduce((acc, item) => acc + item[1], 0);
-            this.totalHumanResourcesChartData.drilldownData = [
-                {
-                    name: category,
-                    id: category,
-                    data: drilldownData,
-                    total: totalVal
-                }
-            ];
+            axios.get("/api/hr-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
+                .then(response => {
+                    const drilldownData = response.data.map(item => ({
+                        name: item[0], // Assuming item[0] is the name
+                        y: Number(item[1]), // Assuming item[1] is the percentage
+                        value: Number(item[2]).toLocaleString(), // Assuming item[2] is the value
+                    }));
+                    
+                    const totalVal = drilldownData.reduce((acc, item) => acc + item.y, 0); // Calculate total percentage
+                    
+                    this.totalHumanResourcesChartData.drilldownData = [
+                        {
+                        name: category,
+                        id: category,
+                        data: drilldownData,
+                        total: totalVal,
+                        tooltip: {
+                            headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+                            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
+                            '<b>{point.value}</b> of total<br/>'
+                        }
+                        }
+                    ];  
 
-            if (this.$refs.highchartsRef) {
-                this.$refs.highchartsRef.updateChartData();
-            }
-            })
-            .catch(error => {
-            console.error('Error fetching drilldown data:', error);
+                if (this.$refs.highchartsRef2) {
+                    this.$refs.highchartsRef2.updateChartData();
+                }
+                })
+                .catch(error => {
+                console.error('Error fetching drilldown data:', error);
+            });
+        },
+        fetchDrilldownDataBudget(category) {
+            axios.get("/api/budget-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
+                .then(response => {
+                    const drilldownData = response.data.map(item => ({
+                        name: item[0], // Assuming item[0] is the name
+                        y: Number(item[1]), // Assuming item[1] is the percentage
+                        value: '₱ ' + Number(item[2]).toLocaleString(), // Assuming item[2] is the value
+                    }));
+                    
+                    const totalVal = drilldownData.reduce((acc, item) => acc + item.y, 0); // Calculate total percentage
+                    
+                    this.totalBudgetChartData.drilldownData = [
+                        {
+                        name: category,
+                        id: category,
+                        data: drilldownData,
+                        total: totalVal,
+                        tooltip: {
+                            headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+                            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
+                            '<b>{point.value}</b> of total<br/>'
+                        }
+                        }
+                    ];  
+
+                if (this.$refs.highchartsRef1) {
+                    this.$refs.highchartsRef1.updateChartData();
+                }
+                })
+                .catch(error => {
+                console.error('Error fetching drilldown data:', error);
             });
         },
         fetchInfoSystemsData(start, end, agency) {
@@ -412,11 +472,13 @@ export default {
                     this.totalInformationSystemsChartData.mainData = [
                         {
                             name: 'For Development',
-                            y: Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS*100
+                            y: Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS*100,
+                            value: infoSystemsData.forDevelopment,
                         },
                         {
                             name: 'For Enhancement',
-                            y: Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS*100
+                            y: Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS*100,
+                            value: infoSystemsData.forEnhancement,
                         }
                     ];
                     this.totalInformationSystemsChartData.total = infoSystemsData.totalIS;
@@ -433,15 +495,18 @@ export default {
                     this.totalICTProjectsChartData.mainData = [
                         {
                             name: 'GAA',
-                            y: Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects*100
+                            y: Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects*100,
+                            value: ICTProjectsData.gaa,
                         },
                         {
                             name: 'GIA',
-                            y: Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects*100
+                            y: Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects*100,
+                            value: ICTProjectsData.gia,
                         },
                         {
                             name: 'CA',
-                            y: Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects*100
+                            y: Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects*100,
+                            value: ICTProjectsData.ca,
                         }
                     ];
                     this.totalICTProjectsChartData.total = ICTProjectsData.totalICTProjects;
@@ -487,11 +552,15 @@ export default {
         checkYears() {
             if (this.startYear && this.endYear) {
                 this.loadValues();
+                this.$refs.highchartsRef1.renderChart();
+                this.$refs.highchartsRef2.renderChart();
             }
         },
         checkAgency() {
             if (this.agencyID) {
                 this.loadValues();
+                this.$refs.highchartsRef1.renderChart();
+                this.$refs.highchartsRef2.renderChart();
             }
         },
         //get initial global value of agency id
@@ -670,7 +739,7 @@ export default {
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
                 });
-        }
+        },
     },
 
     watch: {
