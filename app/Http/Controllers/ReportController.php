@@ -333,8 +333,9 @@ class ReportController extends Controller
                 $pdf = Pdf::loadView('pdf.part2-d', compact('header','data'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
-
-            case 10: // Part 3-A
+            
+             // Part 3-A 
+            case 10:
                 $header = [
                     'title' => 'Part III. A. Internal ICT Projects',
                     'cy' => $cyStart . '-' . $cyEnd,
@@ -349,8 +350,9 @@ class ReportController extends Controller
                 $pdf = Pdf::loadView('pdf.part3-a', compact('header', 'projects'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
-
-            case 11: // Part 3-B
+            
+            // Part 3-B
+            case 11: 
                 $header = [
                     'title' => 'Part III. B. Cross-Agency ICT Projects',
                     'cy' => $cyStart . '-' . $cyEnd,
@@ -364,7 +366,8 @@ class ReportController extends Controller
                 return $pdf->stream();
                 break;
 
-            case 12: // Part 3-C
+            // Part 3-C
+            case 12: 
                 $header = [
                     'title' => 'Part III. C. Performance Measurement Framework',
                     'cy' => $cyStart . '-' . $cyEnd,
@@ -388,8 +391,9 @@ class ReportController extends Controller
                 $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
-
-            case 13: // Part 4-A
+            
+            // Part 4-A
+            case 13: 
                 $header = [
                     'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
                     'cy' => $cyStart . '-' . $cyEnd,
@@ -427,8 +431,9 @@ class ReportController extends Controller
                 $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements', 'ictClass1', 'ictClass2', 'year1', 'year2','year3'))->setPaper('a4', 'landscape');
                 return $pdf->stream();
                 break;
-
-             case 14: // Part 4-B
+            
+            // Part 4-B
+             case 14: 
 
                 $header = [
                     'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
