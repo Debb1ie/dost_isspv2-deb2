@@ -32954,13 +32954,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var submitForm = function submitForm() {
       if (form.email && form.password && isValidEmail(form.email)) {
         // Include the remember me functionality
-        var remember = form.remember ? "on" : "";
-
+        //  const remember = form.remember ? "on" : "";
         // If both fields are filled out, proceed with form submission
         form.transform(function (data) {
-          return _objectSpread(_objectSpread({}, data), {}, {
-            remember: remember
-          });
+          return _objectSpread({}, data);
         }).post(route("login"), {
           onFinish: function onFinish(response) {
             if (response.onError) {
