@@ -219,7 +219,7 @@
                             <!-- Implementing Agencies -->
                             <div class="mt-6 mx-5">
                                 <span class="flex flex-row label-text">Implementing Agencies</span>
-                                <v-select multiple class="my-1 block border-gray-400 w-full rounded-md"
+                                <v-select v-bind="$attrs" multiple class="my-1 block border-gray-400 w-full rounded-md"
                                     id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
@@ -434,7 +434,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" :selectable="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" :disabled="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -446,7 +446,7 @@
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
                             <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :selectable="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :disabled="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{
@@ -459,7 +459,7 @@
                             </p>
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" :selectable="isDisabled"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" :disabled="isDisabled"
                                 ></v-select>
                             <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_office[0] }}
@@ -735,7 +735,7 @@
                             <v-select :options="hTypeOptions" v-model="frmPMF.pmf_type"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="pmf_type" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'pmf_type')"
-                                placeholder="Select Hierarchy Type" :selectable="isDisabled">
+                                placeholder="Select Hierarchy Type" :disabled="isDisabled">
                             </v-select>
                             <p v-if="errors_pmf.pmf_type" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_type[0] }}
@@ -1154,7 +1154,7 @@ export default {
             sortBy: '',
             sortDir: 'asc',
             showNoRecord: false,
-
+            prevAgnVals: [],
             //initial selected calendar year
             startCY: null,
             endCY: null,
@@ -1540,12 +1540,52 @@ export default {
                 }
             }
         },
-        checkSelectedValue(value) {
-            if (value.length > 0) {
-                // Extract the relevant property from the object (e.g., id)
-                this.errors_ict.ict_imp_agencies = [''];
+        async checkSelectedValue(value) {
+            if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
+                this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
+            }
+            if(value.length < this.prevAgnVals.length) {
+                const result = await Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                });
+                
+                if (result.dismiss === Swal.DismissReason.cancel) {
+                    // const missingAgns = this.prevAgnVals.filter(agn => !value.includes(agn));
+                    // missingAgns.forEach(agn => {
+                    //     value.push(agn);
+                    //     this.frmModICT.ict_imp_agencies = [...value]
+                    // });
+                    // User clicked Cancel, restore previous values
+                    this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
+                    // Update value to match previous values
+                    value = [...this.prevAgnVals];
+                }else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevAgnVals = value;
+                    });
+                }
+            }
+            else {
+                this.prevAgnVals = value;
+            }
+
+            if (value.length === 0) {
+                this.errors_ict.ict_imp_agencies  = ['This field is required.'];
             } else {
-                this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                this.errors_ict.ict_imp_agencies  = [''];
             }
         },
         //Validate if Website is a valid URL
@@ -1933,9 +1973,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
-                        this.closeModal_add_rr();
-                        this.getResourceRequirements(this.ict_proj_id);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Resource Requirement deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal_add_rr();
+                            this.getResourceRequirements(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }
@@ -2410,9 +2456,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
-                        this.closeModal_add_pmf();
-                        this.getPMF(this.ict_proj_id);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Performance Measurement Framework deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal_add_pmf();
+                            this.getPMF(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }

@@ -20,25 +20,15 @@ class OrgStructureController extends Controller
     public function getOrgStructure($start, $end, $agencyID){
         try {
             if($start > 0 && $end > 0){
-                // $query = DB::table('tblissps AS isp')
-                // ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                // ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
-                // // Query to select rows where year_column is between min and max years
-                // $latestRecord= $query->where(function ($query) use ($start, $end) {
-                //     $query->where('isp.ssp_date', 'LIKE', '%' . $start . '%')
-                //           ->orWhere('isp.ssp_date', 'LIKE', '%' . $end . '%');
-                // })
-                // ->orderBy('isp.ssp_date', 'DESC')->first();
-
                 $latestRecord = DB::table('tblissps AS isp')
+                        ->select('agn.agn_name', 'isp.*', 'diagram.*')
+                        ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
                         ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                        ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
                         ->where('isp.ssp_date', '>=', $start . '-01-01')
                         ->where('isp.ssp_date', '<=', $end . '-12-31');
             }
-            if($agencyID > 0){
-                $latestRecord = $latestRecord->where('isp.ssp_agn_id', $agencyID);
-            }
+            $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+            $latestRecord = $latestRecord->where('isp.ssp_agn_id', $agencyID);
             $latestRecord = $latestRecord->orderBy('isp.ssp_date', 'DESC')->first();
             return response()->json($latestRecord);
         } catch (\Exception $e) {
@@ -49,10 +39,11 @@ class OrgStructureController extends Controller
 
     public function getStrategicConcerns(Request $request, $id)
     {
-        $perPage = $request->input('per_page', 50);
-        $orderByColumn = $request->input('column', 'mfo.mfo_desc');
-        $orderDirection = $request->input('direction', 'ASC');
-        $searchString = $request->input('search', '');
+        $page = $request->input('page', 1); 
+        $perPage = $request->input('per_page', 50); 
+        $orderByColumn = $request->input('column', 'ofc_code'); 
+        $orderDirection = $request->input('direction', 'ASC'); 
+        $searchString = $request->input('search', ''); 
     
         $query = DB::table('tblagency_mfos AS mfo')
             ->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
@@ -76,12 +67,11 @@ class OrgStructureController extends Controller
                   ->orWhere('use.use_desc', 'LIKE', "%{$searchString}%");
             });
         }
-    
-        $query->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
-              ->where('mfo.mfo_ssp_id', $id)
-              ->orderBy($orderByColumn, $orderDirection);
-    
-        $paginatedResults = $query->paginate($perPage);
+        $query->where('mfo.mfo_ssp_id', $id);
+        $query->orderBy($orderByColumn, $orderDirection);
+
+            // Use paginate method for infinite scrolling
+        $paginatedResults = $query->paginate($perPage, ['*'], 'page', $page);
     
         // Convert the results to an array
         $arrayResult = json_decode(json_encode($paginatedResults->items()), true);
@@ -166,12 +156,14 @@ class OrgStructureController extends Controller
                     // Access request data
                     $data = $request->all();
                     $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
+                    $sspYear = $sspID > 0 ? $data['ssp_endYear'] : $data['ssp_startYear'];
+                    $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
                     // Save/Update human resource data
                     $humanResource = HumanResourceModel::updateOrCreate(
-                        ['ssp_id' => $sspID, 'ssp_agn_id' => auth()->user()->usr_agn_id, [DB::raw('YEAR(ssp_date)'), '=', $data['ssp_year']]],
+                        ['ssp_id' => $sspID, 'ssp_agn_id' => $agencyID, [DB::raw('YEAR(ssp_date)'), '=', $sspYear]],
                         [
-                            'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $data['ssp_year'] ? date('Y-m-d') : $data['ssp_year'].'-01-01',
+                            'ssp_agn_id' => $agencyID,
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
                             'ssp_prmnt_male' => $data['male_filled_up'],
                             'ssp_prmnt_female' => $data['female_filled_up'],
                             'ssp_cos_male' => $data['male_contractual'],

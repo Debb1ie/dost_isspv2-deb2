@@ -147,7 +147,7 @@ export function useTableData(route, defaultOrderBy = null) {
 
     async function loadMore() {
         if(loading.value || !hasMoreData.value) return; // Check if already loading or no more data
-        loading.value = true;
+            loading.value = true;
         try {
             const response = await axios.get(routConst, {
                 params: {
@@ -160,12 +160,22 @@ export function useTableData(route, defaultOrderBy = null) {
                 }
             });
             
-            const responseData = response.data.data || response.data;
-            data.value = data.value.concat(responseData);
-            pageNumber.value += 1;
+            const newRecords = response.data.data || response.data;
+            // If searchValue is empty, reset data.value to newRecords
+            if (searchValue.value === '') {
+                data.value = newRecords;
+            } else {
+                // Filter out duplicates based on a unique identifier (e.g., id)
+                const uniqueIds = new Set(data.value.map(item => item.id));
+                const filteredRecords = newRecords.filter(item => !uniqueIds.has(item.id));
 
-            // Adjust the hasMoreData check based on the actual data structure
-            hasMoreData.value = Array.isArray(responseData) && responseData.length === pageSize.value;
+                // Merge filtered new records with existing data
+                data.value = [...data.value, ...filteredRecords];
+            }
+
+            // Determine if there's more data to load
+            hasMoreData.value = Array.isArray(newRecords) && newRecords.length === pageSize.value;
+            pageNumber.value++;
         } catch (err) {
             error.value = err;
         } finally {

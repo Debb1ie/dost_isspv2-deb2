@@ -19,6 +19,7 @@ export default {
 
         const stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
         // Will be disabled
+        //(5) - Submitted
         const isDisabledCondition = stsStage == 2 || stsStage >= 4;
         return isDisabledCondition; // Corrected to return the condition directly
         

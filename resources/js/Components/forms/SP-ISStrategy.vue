@@ -277,7 +277,7 @@
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModalProp.sys_id"/>
                             <span class="flex flex-row label-text">Parent Information System</span>
-                                <v-select :selectable="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
+                                <v-select :disabled="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
                                     label="sys_name" :reduce="sys_name => sys_name.sys_id" placeholder="Select Parent IS"></v-select>
                                 <!-- <select v-model="frmModalProp.is_parent_name" class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" placeholder="Select IS" required></select> -->
                         </div>
@@ -1052,7 +1052,7 @@ export default {
             this.errors_dr = {}
         },
         async checkSelectedValue(value) {
-            if (this.frmModalProp.is_db_required !== null){
+            if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                 this.prevdbVals = this.frmModalProp.is_db_required;
             }
             if(value.length < this.prevdbVals.length) {
@@ -1069,15 +1069,23 @@ export default {
                 });
                 
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                    const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                    missingDbs.forEach(db => {
-                        value.push(db);
-                        this.frmModalProp.is_db_required = [...value]
+                    // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+                    // missingDbs.forEach(db => {
+                    //     value.push(db);
+                    //     this.frmModalProp.is_db_required = [...value]
+                    // });
+                    this.frmModalProp.is_db_required = [...this.prevdbVals];
+                    // Update value to match previous values
+                    value = [...this.prevdbVals];
+                }else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevdbVals = value;
                     });
-                }
-                else {
-                    console.log('Deleted');
-                    this.prevdbVals = value;
                 }
             }
             else {
@@ -1090,52 +1098,6 @@ export default {
                 this.errors_prop.is_db_required  = [''];
             }
         },
-        validateDelete(event){
-            // const deselectedOption = event.detail.data;
-
-            Swal.fire({
-                title: "Are you sure you want to delete this item?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#ea0606",
-                cancelButtonColor: "#8392ab",
-                confirmButtonText: "Delete",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                focusCancel: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // If confirmed, prevent default deselect action
-                    this.deselect(event);
-                }
-            }); 
-        },
-        // handleDeselectClick(event) {
-        //     // Prevent default action of the button
-        //     event.preventDefault();
-        //     Swal.fire({
-        //         title: "Are you sure you want to delete this item?",
-        //         icon: "warning",
-        //         showCancelButton: true,
-        //         confirmButtonColor: "#ea0606",
-        //         cancelButtonColor: "#8392ab",
-        //         confirmButtonText: "Delete",
-        //         cancelButtonText: "Cancel",
-        //         reverseButtons: true,
-        //         focusCancel: true,
-        //     }).then((result) => {
-        //         if (result.isConfirmed) {
-        //             const optionLabel = event.target.getAttribute('aria-label');
-        //             const selectedOptionIndex = this.frmModalProp.is_db_required.findIndex(option => option.label === optionLabel);
-        //             if (selectedOptionIndex !== -1) {
-        //                 this.frmModalProp.is_db_required.splice(selectedOptionIndex, 1);
-        //             }
-        //         }else {
-        //             // User canceled deletion
-        //             console.log('Deletion canceled');
-        //         }
-        //     });
-        // },
         //check Proposed IS Status
         check_status(value){
             return this.is_status = (value == '1') ? 'For Development' : 'For Enhancement';
@@ -1361,8 +1323,12 @@ export default {
                 // Create a FormData object
                 const formData = new FormData();
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+                const agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('ssp_id', this.ssp_id);
                 formData.append('ssp_year', startYear);
+                formData.append('ssp_endYear', endYear);
+                formData.append('ssp_agency', agency);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
                 formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
                 console.log(formData.toString());
@@ -1390,7 +1356,7 @@ export default {
                         title: 'IS Strategy added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        this.getISStratData();
                     });
                 }
             } catch (error) {

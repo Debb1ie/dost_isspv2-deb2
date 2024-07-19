@@ -30,7 +30,7 @@ class ValidateEditableSPAP
         $stsStage = $cnt_status ? $cnt_status->sts_stage : null;
 
         // If stsStage is for revision(2) or submitted(4) and above, then it should be considered disabled
-        if ($stsStage == 2 || $stsStage >= 4) {
+        if ($stsStage == 2 || $stsStage >=4 ) {
             // Here you can decide how to handle the request when it is "disabled"
             // For example, you could return a 403 Forbidden response
             return response()->json(['status' => 'failed', 'error' =>  "You do not have the permission to edit or submit this Form."]);
