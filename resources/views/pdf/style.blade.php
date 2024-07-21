@@ -379,6 +379,22 @@
     }
 
     /* Table Formatting */
+    .part1b-table {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8.5;
+            border-collapse: collapse;
+            margin-left: 25px;
+        }
+    .part1b-table th, .part1b-table td{
+        vertical-align: middle;
+        border: 1px solid #707070;
+        margin: 0;
+        padding: 0 10px;
+    }
+    .part1b-table td {
+        font-size: 8;
+    }
+    
     .table-plain {
         font-family: Arial, Helvetica, sans-serif;
         font-size: 8.5;

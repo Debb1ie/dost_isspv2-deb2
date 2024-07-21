@@ -29,33 +29,33 @@
         <ol class="B">
             <li><b>DEPARTMENT / AGENCY PROFILE</b>
                 <ol>
-                    <li>{{ $part1b->isp_fname . ' ' . $part1b->isp_mi . ' ' . $part1b->isp_lname . ($part1b->isp_sfx ? $part1b->isp_sfx : '' ) }}
+                    <li>{{ $part1b['own']->isp_fname . ' ' . $part1b['own']->isp_mi . ' ' . $part1b['own']->isp_lname . ($part1b['own']->isp_sfx ? $part1b['own']->isp_sfx : '' ) }}
                         <ul style="margin-left: 20px;">
-                            @if ($part1b->isp_position != null)
+                            @if ($part1b['own']->isp_position != null)
                                 <li class="no-margin">
                                     <div>
-                                        {{ $part1b->isp_position }}
+                                        {{ $part1b['own']->isp_position }}
                                     </div>
                                 </li>
                             @endif
-                            @if ($part1b->isp_office != null)
+                            @if ($part1b['own']->isp_office != null)
                                 <li class="no-margin">
                                     <div>
-                                        {{ $part1b->isp_office }}
+                                        {{ $part1b['own']->isp_office }}
                                     </div>
                                 </li>
                             @endif
-                            @if ($part1b->isp_email != null)
+                            @if ($part1b['own']->isp_email != null)
                                 <li class="no-margin">
                                     <div>
-                                        {{ $part1b->isp_email }}
+                                        {{ $part1b['own']->isp_email }}
                                     </div>
                                 </li>
                             @endif
-                            @if ($part1b->isp_contact != null)
+                            @if ($part1b['own']->isp_contact != null)
                                 <li class="no-margin">
                                     <div>
-                                        {{ $part1b->isp_contact }}
+                                        {{ $part1b['own']->isp_contact }}
                                     </div>
                                 </li>
                             @endif
@@ -74,21 +74,21 @@
                         <ul style="margin-left: 20px;">
                             <li class="no-margin">
                                 <div>
-                                    {{ $part1b->total_employee ?? 0}} Total Employees
+                                    {{ $part1b['own']->total_employee ?? 0}} Total Employees
                                 </div>
                             <li class="no-margin">
                                 <div>
-                                    {{ $part1b->regional ?? 0}} Regional/Extension Offices
-                                </div>
-                            </li>
-                            <li class="no-margin">
-                                <div>
-                                    {{ $part1b->provincial ?? 0}} Provincial Offices
+                                    {{ $part1b['own']->regional ?? 0}} Regional/Extension Offices
                                 </div>
                             </li>
                             <li class="no-margin">
                                 <div>
-                                    {{ $part1b->other_offices ?? 0}} Other Offices
+                                    {{ $part1b['own']->provincial ?? 0}} Provincial Offices
+                                </div>
+                            </li>
+                            <li class="no-margin">
+                                <div>
+                                    {{ $part1b['own']->other_offices ?? 0}} Other Offices
                                 </div>
                             </li>
                         </ul>
@@ -98,3 +98,110 @@
         </ol>
     </div>
 </div>
+
+{{-- PART 1-B-1 --}}
+@if ($part1b['consolidated'] != '')
+    @php
+        $agency_count = count($part1b['consolidated']);
+        $current_agency = 0;
+        $iteration = 0;
+        $agency = $part1b['consolidated'];
+    @endphp
+    @while ($iteration++ != ($pages - 1))
+        @php
+            $counter = 0;
+        @endphp
+        <div class="page-break"></div>
+        {{-- Page Number --}}
+        <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+        {{-- Header --}}
+        <div class="header">
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+        </div>
+        <hr>
+
+        {{-- Body --}}
+        <div class="container">
+            {{-- Subtitle --}}
+            <div class="subtitle-container">
+                <h4>PART I. ORGANIZATIONAL PROFILE</h4>
+            </div>
+            {{-- Content --}}
+            <div class="message-body">
+                <p style="margin-left: 10px;"><b>TABLE B-1 (FOR DEPARTMENT-WIDE ORGANIZATIONS ONLY)</b></p>
+                <table class="part1b-table" style="margin-bottom: 50px;">
+                    <tr>
+                        <th rowspan="2" style="width: 121px;">ORGANIZATIONAL UNIT</th>
+                        <th rowspan="2" style="width: 85px;">NAME OF AGENCY HEAD</th>
+                        <th colspan="4">DESIGNATED IS PLANNER</th>
+                        <th rowspan="2" style="width: 68px;">NUMBER OF EMPLOYEES</th>
+                        <th rowspan="2" style="width: 79px;">CURRENT ANNUAL ICT BUDGET</th>
+                    </tr>
+                    <tr>
+                        <th style="width: 91px;">NAME</th>
+                        <th style="width: 57px;">PLANTILLA POSITION</th>
+                        <th style="width: 57px;">EMAIL ADDRESS</th>
+                        <th style="width: 57px;">CONTACT NUMBER</th>
+                    </tr>
+                    @if (($agency_count - $current_agency) >= 25)
+                        @for ($i = 0; $i < 25; $i++) {
+                            <tr>
+                                <td>{{ $agency[$current_agency + $i]->agn_name }}</td>
+                                <td>{{ $agency[$current_agency + $i]->head_fname . ' ' . $agency[$current_agency + $i]->head_mi . ' ' . $agency[$current_agency + $i]->head_lname . ($agency[$current_agency + $i]->head_sfx ? $agency[$current_agency + $i]->head_sfx : '' ) }}</td>
+                                <td>{{ $agency[$current_agency + $i]->isp_fname . ' ' . $agency[$current_agency + $i]->isp_mi . ' ' . $agency[$current_agency + $i]->isp_lname . ($agency[$current_agency + $i]->isp_sfx ? $agency[$current_agency + $i]->isp_sfx : '' ) }}</td>
+                                <td>{{ $agency[$current_agency + $i]->isp_position }}</td>
+                                <td>{{ $agency[$current_agency + $i]->isp_email }}</td>
+                                <td>{{ $agency[$current_agency + $i]->isp_contact }}</td>
+                                <td>{{ $agency[$current_agency + $i]->total_employee ?? 0 }}</td>
+                                <td></td>
+                            </tr>
+                            @php
+                                $current_agency++;
+                            @endphp
+                        }
+                        @endfor 
+                    @else
+                        @for ($i = 0; $i < $agency_count - $current_agency; $i++) {
+                            <tr>
+                                <td>{{ $agency[$current_agency + $i]->agn_name }}</td>
+                                <td>{{ $agency[$current_agency + $i]->head_fname . ' ' . $agency[$current_agency + $i]->head_mi . ' ' . $agency[$current_agency + $i]->head_lname . ($agency[$current_agency + $i]->head_sfx ? $agency[$current_agency + $i]->head_sfx : '' ) }}</td>
+                                <td>{{ $agency[$current_agency + $i]->isp_fname . ' ' . $agency[$current_agency + $i]->isp_mi . ' ' . $agency[$current_agency + $i]->isp_lname . ($agency[$current_agency + $i]->isp_sfx ? $agency[$current_agency + $i]->isp_sfx : '' ) }}</td>
+                                <td>{{ $agency[$current_agency + $i]->isp_position }}</td>
+                                <td>{{ $agency[$current_agency + $i]->isp_email }}</td>
+                                <td>{{ $agency[$current_agency + $i]->isp_contact }}</td>
+                                <td>{{ $agency[$current_agency + $i]->total_employee ?? 0 }}</td>
+                                <td></td>
+                            </tr>
+                            @php
+                                $counter = $i;
+                            @endphp
+                        }
+                        @endfor 
+                        @php
+                            $current_agency += $counter;
+                        @endphp
+                        @while(($current_agency % 25) != 24)
+                            @php $current_agency++ @endphp
+                            <tr>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                        @endwhile
+                    @endif
+                </table>
+            </div>
+        </div>
+    @endwhile
+@endif

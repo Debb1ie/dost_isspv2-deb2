@@ -64,6 +64,11 @@ class ReportController extends Controller
                     'id' => $id
                 ];
                 $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
+                if(count($part1a) < 1) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1a'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
@@ -75,12 +80,13 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $view = 'part1-b-1';
-                if(!($user_level == 1)){
-                    $view = 'part1-b';
-                }
                 $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b'))->setPaper('a4', 'landscape');
+                $pages = 1;
+                if ($user_level == 1) {
+                    $pages = (int) (count($part1b['consolidated']) / 25) + 2;
+                }
+                // $part1b = json_encode($part1b);
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
                 
@@ -438,62 +444,73 @@ class ReportController extends Controller
 
     public function pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level)
     {
-        $isDeptWide = ($user_level == 1); //if user level 1 all // if user level 3 page 2 ang igenerate
-        if(!$isDeptWide) {
-            $part1b = DB::table('tbldost_agencies AS agn')
-                // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
-                ->leftJoin('tblissps AS isp', function($join) use ($cyEnd, $cyStart){
-                    $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
-                        ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                        ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                        ->orderBy('ssp_date', 'desc')
-                        ->limit(1);
-                })
-                ->select(
-                    'agn.agn_isp_fname AS isp_fname',
-                    'agn.agn_isp_mi AS isp_mi',
-                    'agn.agn_isp_lname AS isp_lname',
-                    'agn.agn_isp_sfx AS isp_sfx',
-                    'agn.agn_isp_position AS isp_position',
-                    'agn.agn_isp_office AS isp_office',
-                    'agn.agn_isp_email AS isp_email',
-                    'agn.agn_isp_contact AS isp_contact',
-                    'agn.agn_regional AS regional',
-                    'agn.agn_provincial AS provincial',
-                    'agn.agn_other_offices AS other_offices',
-                    DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
-                )
-                ->where('agn.agn_id', '=', $agency_id)
-                ->first();
-        } else {
-            $part1b = DB::table('tbldost_agencies AS agn')
-                // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
-                ->leftJoin('tblissps AS isp', function($join) use ($cyEnd, $cyStart){
-                    $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
-                        ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                        ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                        ->orderBy('ssp_date', 'desc')
-                        ->limit(1);
-                })
-                ->select(
-                    'agn.agn_name',
-                    'agn.agn_head_fname AS head_fname',
-                    'agn.agn_head_mi AS head_mi',
-                    'agn.agn_head_lname AS head_lname',
-                    'agn.agn_head_sfx AS head_sfx',
-                    'agn.agn_isp_fname AS isp_fname',
-                    'agn.agn_isp_mi AS isp_mi',
-                    'agn.agn_isp_lname AS isp_lname',
-                    'agn.agn_isp_sfx AS isp_sfx',
-                    'agn.agn_isp_position AS isp_position',
-                    'agn.agn_isp_office AS isp_office',
-                    'agn.agn_isp_email AS isp_email',
-                    'agn.agn_isp_contact AS isp_contact',
-                    DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
-                )
-                ->get();
+        $own = DB::table('tbldost_agencies AS agn')
+            // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
+            ->leftJoin('tblissps AS isp', function($join) use ($cyEnd, $cyStart){
+                $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
+                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->orderBy('ssp_date', 'desc')
+                    ->limit(1);
+            })
+            ->select(
+                'agn.agn_isp_fname AS isp_fname',
+                'agn.agn_isp_mi AS isp_mi',
+                'agn.agn_isp_lname AS isp_lname',
+                'agn.agn_isp_sfx AS isp_sfx',
+                'agn.agn_isp_position AS isp_position',
+                'agn.agn_isp_office AS isp_office',
+                'agn.agn_isp_email AS isp_email',
+                'agn.agn_isp_contact AS isp_contact',
+                'agn.agn_regional AS regional',
+                'agn.agn_provincial AS provincial',
+                'agn.agn_other_offices AS other_offices',
+                DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
+            )
+            ->where('agn.agn_id', '=', $agency_id)
+            ->first();
+        if ($user_level == 1) {
+            // Subquery to get the latest entries
+            $latestISP = DB::table('tblissps')
+            ->select('ssp_agn_id', DB::raw('MAX(ssp_date) as max_ssp_date'))
+            ->whereYear('ssp_date', '>=', $cyStart)
+            ->whereYear('ssp_date', '<=', $cyEnd)
+            ->groupBy('ssp_agn_id');
+
+            // Main query with join on the subquery
+            $consolidated = DB::table('tbldost_agencies AS agn')
+            ->leftJoinSub($latestISP, 'latest_entries', function($join) {
+                $join->on('agn.agn_id', '=', 'latest_entries.ssp_agn_id');
+            })
+            ->leftJoin('tblissps AS isp', function($join) {
+                $join->on('isp.ssp_agn_id', '=', 'latest_entries.ssp_agn_id')
+                    ->on('isp.ssp_date', '=', 'latest_entries.max_ssp_date');
+            })
+            ->select(
+                'agn.agn_name',
+                'agn.agn_head_fname AS head_fname',
+                'agn.agn_head_mi AS head_mi',
+                'agn.agn_head_lname AS head_lname',
+                'agn.agn_head_sfx AS head_sfx',
+                'agn.agn_isp_fname AS isp_fname',
+                'agn.agn_isp_mi AS isp_mi',
+                'agn.agn_isp_lname AS isp_lname',
+                'agn.agn_isp_sfx AS isp_sfx',
+                'agn.agn_isp_position AS isp_position',
+                'agn.agn_isp_office AS isp_office',
+                'agn.agn_isp_email AS isp_email',
+                'agn.agn_isp_contact AS isp_contact',
+                DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
+            )
+            ->distinct()
+            ->get();
+
         }
-        return $part1b;
+        // return $consolidated;
+        return [
+            'own' => $own,
+            'consolidated' => $consolidated ?? ''
+        ];
     }
 
     public function pdfPart1C($agency_id)
