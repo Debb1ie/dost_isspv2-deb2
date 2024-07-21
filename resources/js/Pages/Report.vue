@@ -136,11 +136,10 @@ export default {
         })
         .catch(error => {
           console.error('Error fetching PDF:', error);
-          // Handle error case
           Swal.fire({
-            title: 'No data for this on Database',
-            icon: 'error',
-            confirmButtonText: 'OK'
+              title: error.response.data.message || 'An unexpected error occurred',
+              icon: 'error',
+              confirmButtonText: 'OK'
           });
         });
       })
