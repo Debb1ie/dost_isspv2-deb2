@@ -27,7 +27,7 @@ class AgencyController extends Controller
     {
         try {
             $page = $request->input('page', 1); 
-            $perPage = $request->input('per_page', 50); 
+            $perPage = $request->input('per_page', 100); 
             $orderByColumn = $request->input('column', 'agn_code'); 
             $orderDirection = $request->input('direction', 'ASC'); 
             $searchString = $request->input('search', ''); 

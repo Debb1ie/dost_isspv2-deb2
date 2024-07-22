@@ -54687,7 +54687,7 @@ function useTableData(route) {
   var data = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]);
   var error = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null);
   var pageNumber = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(1);
-  var pageSize = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(50);
+  var pageSize = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(100);
   var columnOrder = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(defaultOrderBy);
   var columnDirection = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('asc');
   var searchValue = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('');
