@@ -8,67 +8,70 @@
     @include('pdf.style')
 </head>
 <body>
-@switch($header['id'])
-    @case(1)
-        @include('pdf.part1-a')
-        @break
-    @case(2)
-        @include('pdf.part1-b')
-        @break
-    @case(3)
-        @include('pdf.part1-c')
-        @break
-    @case(4)
-        @include('pdf.part1-d')
-        @break
-    @case(5)
-        @include('pdf.part1-e')
-        @break
-    @case(6)
-        @include('pdf.part2-a')
-        @break
-    @case(7)
-        @include('pdf.part2-b')
-        @break
-    @case(8)
-        @include('pdf.part2-c')
-        @break
-    @case(9)
-        @include('pdf.part2-d')
-        @break
-    @case(10)
-        
-        @break
-    @case(11)
-        
-        @break
-    @case(12)
-        
-        @break
-    @case(13)
-        
-        @break
-    @case(14)
-        
-        @break
-    @case(15)
-        
-        @break
-    @case(16)
-        
-        @break
-    @case(17)
-        
-        @break
-    @case(18)
-        
-        @break
-    @case('null')
-        
-        @break
-                         
-    @default
-        
-@endswitch
+    @php
+        $pageCount = 1;
+    @endphp
+    @switch($header['id'])
+        @case(1)
+            @include('pdf.part1-a')
+            @break
+        @case(2)
+            @include('pdf.part1-b')
+            @break
+        @case(3)
+            @include('pdf.part1-c')
+            @break
+        @case(4)
+            @include('pdf.part1-d')
+            @break
+        @case(5)
+            @include('pdf.part1-e')
+            @break
+        @case(6)
+            @include('pdf.part2-a')
+            @break
+        @case(7)
+            @include('pdf.part2-b')
+            @break
+        @case(8)
+            @include('pdf.part2-c')
+            @break
+        @case(9)
+            @include('pdf.part2-d')
+            @break
+        @case(10)
+            
+            @break
+        @case(11)
+            
+            @break
+        @case(12)
+            
+            @break
+        @case(13)
+            
+            @break
+        @case(14)
+            
+            @break
+        @case(15)
+            @include('pdf.part5-a')
+            @break
+        @case(16)
+            @include('pdf.part5-b')
+            @break
+        @case(17)
+            
+            @break
+        @case(18)
+            
+            @break
+        @case('null')
+            
+            @break
+                            
+        @default
+            
+    @endswitch
 </body>
 </html>

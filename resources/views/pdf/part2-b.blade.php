@@ -2,7 +2,6 @@
     if(!isset($pages)){
         $pages = 1;
     }
-    $pageCount = 1  
 @endphp
 @if (count($part2b) == 0)
         {{-- Page Number --}}

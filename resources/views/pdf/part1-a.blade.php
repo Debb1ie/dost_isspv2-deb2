@@ -1,10 +1,9 @@
 {{-- PART 1-A --}}
 {{-- Page Number --}}
 @php
-    if(!isset($pages)){
+    if(!isset($pages)) {
         $pages = 1;
     }
-    $pageCount = 1  
 @endphp
 <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
 {{-- Header --}}
@@ -52,8 +51,8 @@
                     </li>
                     <li>
                         Vision Statement
-                        <div>
-                            <p class="indent-75 no-margin">
+                        <div class="indent-75">
+                            <p class="no-margin">
                                 {{ $part1a['agency_profile']->vision ?? ''}}
                             </p>
                         </div>

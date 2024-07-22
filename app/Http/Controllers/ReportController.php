@@ -64,7 +64,7 @@ class ReportController extends Controller
                     'id' => $id
                 ];
                 $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
-                if(count($part1a) < 1) {
+                if($part1a['agency_profile'] == null) {
                     return response()->json([
                         'message' => 'No data found',
                     ], 404);
@@ -81,6 +81,11 @@ class ReportController extends Controller
                     'id' => $id
                 ];
                 $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
+                if($part1b['own'] == null || $part1b['consolidated'] == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
                 $pages = 1;
                 if ($user_level == 1) {
                     $pages = (int) (count($part1b['consolidated']) / 25) + 2;
@@ -253,7 +258,7 @@ class ReportController extends Controller
                     'years' => $cyEnd - $cyStart
                 ];
                 $projects = $this->pdfPart5A($agency_id);
-                $pdf = Pdf::loadView('pdf.part5-a', compact('header','projects'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','projects'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -267,7 +272,7 @@ class ReportController extends Controller
                     'years' => $cyEnd - $cyStart
                 ];
                 $systems = $this->pdfPart5B($agency_id);
-                $pdf = Pdf::loadView('pdf.part5-b', compact('header','systems'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','systems'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -289,22 +294,45 @@ class ReportController extends Controller
 
             case 'null':
                 /* PART 1-A */
+                if( $user_level != 1) {
+                    return response()->json([
+                        'message' => 'Consolidated Report is for Admin/Secretariat Only',
+                    ], 404);
+                }
                 $content_pages = [];
                 $header = [
                     'title' => $rptType,
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id,
                     'yearStart' => $cyStart,
+                    'yearEnd' => $cyEnd,
                     'years' => $cyEnd - $cyStart
                 ];
                 $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd);
                 $pages = 1;
                 $content_pages += ['part1a' => $pages];
 
+                /* COVER */
+                $agency = DB::table('tbldost_agencies')
+                    ->where('agn_id', '=', $agency_id)
+                    ->first();
+                $cover = [
+                    'website' => $agency->agn_website,
+                    'agency_name' => $agency->agn_name,
+                    'name' => Auth::user()->usr_fname . ' ' . Auth::user()->usr_mname . ' ' . Auth::user()->usr_lname . (Auth::user()->usr_sfx ? Auth::user()->usr_sfx : '' ),
+                    'position' => Auth::user()->usr_position,
+                    'telephone' => Auth::user()->usr_contact,
+                    'fax' => '',
+                    'email' => Auth::user()->email,
+                    'agency_head' => $agency->agn_head_fname . ' ' . $agency->agn_head_mi . ' ' . $agency->agn_head_lname . ($agency->agn_head_sfx ? $agency->agn_head_sfx : '' )
+                ];
 
-                /* Part 2-B */
+
+                /* Part 1-B */
                 $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
-                $content_pages += ['part1b' => ++$pages];
+                $content_pages += ['part1b-start' => $pages + 1];
+                $pages += (((int) (count($part1b['consolidated']) / 25) + 2) == 1 )? 1 : (int) (count($part1b['consolidated']) / 25) + 2;
+                $content_pages += ['part1b-end' => $pages];
 
 
                 /* PART 1-C */
@@ -374,8 +402,9 @@ class ReportController extends Controller
                 $part5b = $this->pdfPart5B($agency_id);
                 $content_pages += ['part5b' => ++$pages];
 
-                $pdf = Pdf::loadView('pdf.all', compact(
+                $pdf = Pdf::loadView('pdf.test', compact(
                     'header',
+                    'cover',
                     'pages',
                     'part1a',
                     'part1b',
@@ -394,6 +423,7 @@ class ReportController extends Controller
                     'part5a',
                     'part5b',
                     'content_pages'
+                    
                     ))
                     ->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
@@ -409,16 +439,15 @@ class ReportController extends Controller
 
     public function pdfPart1A($agency_id, $cyStart, $cyEnd)
     {
-        $agency_profile = DB::table('tbldost_agencies AS agn')
-            ->leftJoin('tbldost_agency_profiles AS agn_prf', 'agn.agn_id', '=','agn_prf.agn_id')
+        $agency_profile = DB::table('tbldost_agency_profiles AS agn_prf')
             ->select(
                 'agn_prf.agn_mndt_legal AS legal',
                 'agn_prf.agn_mndt_func AS function',
                 'agn_prf.agn_vision AS vision',
                 'agn_prf.agn_mission AS mission'
             )
-            ->where('agn.agn_id', '=', $agency_id)
-            ->get();
+            ->where('agn_prf.agn_id', '=', $agency_id)
+            ->first();
         // Get the ssp_id(s)
         $ssp_id = DB::table('tblissps')
             ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
@@ -433,7 +462,6 @@ class ReportController extends Controller
             )
             ->whereIn('isp.ssp_id', $ssp_id)
             ->get();
-        $agency_profile = $agency_profile[0];
 
         $part1a = [
             'agency_profile' => $agency_profile,
@@ -506,7 +534,6 @@ class ReportController extends Controller
             ->get();
 
         }
-        // return $consolidated;
         return [
             'own' => $own,
             'consolidated' => $consolidated ?? ''

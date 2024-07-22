@@ -1,9 +1,8 @@
 {{-- Page Number --}}
 @php
-    if(!isset($pages)){
+    if(!isset($pages)) {
         $pages = 1;
     }
-    $pageCount = 1  
 @endphp
 <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
 {{-- Header --}}

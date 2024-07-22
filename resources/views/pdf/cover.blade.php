@@ -2,39 +2,50 @@
 <div class="header-container-cover t-c">
     @include('pdf.cover-logo')
     <div>
-        <p class="f-8" style="margin-top: 35px;">Website: ____________________</p>
+        <p class="f-8" style="margin-top: 35px;">Website: <span class="underline w-150"> {{ $cover['website'] }} </span></p>
     </div>
 </div>
 {{-- Body --}}
 <div class="container-cover t-c">
     <h3 class="m-0 f-16">INFORMATION SYSTEMS STRATEGIC PLAN (ISSP)</h3>
-    <p class="f-10 m-0">For the Period ________ to _________</p>
-    <hr class="m-0" style="margin:auto; margin-top: 38px; width: 290px; ">
+    <p class="f-10 m-0">For the Period <span class="underline w-75"> {{ $header['yearStart'] }} </span> to <span class="underline w-75"> {{ $header['yearEnd'] }} </span> </p>
+    <p class="m-0" style="margin-top: 32px; margin-bottom: 2px; text-transform: uppercase"> {{ $cover['agency_name'] }} </p>
+    <hr class="m-0" style="margin:auto; width: 290px; ">
     <p class="f-8 m-0">Name of Department/Agency</p>
     <div class="col" style="margin-top: 20px;">
         <div class="col-2 t-l">
             <p class="f-8" style="margin-bottom: 30px;">Prepared by:</p>
             <p class="f-8">
                 Signature:
-                <span style="text-decoration: underline; white-space: pre;">                                                                                         </span>
+                <span class="underline" style="width: 280px;"></span>
             </p>
             <p class="f-8">
                 Name in Print:
-                <span style="text-decoration: underline; white-space: pre;">                                                                                   </span>
+                <span class="underline" style="width: 260px; text-transform: uppercase">
+                    <span style="padding-left: 20px"> {{ $cover['name'] }} </span>
+                </span>
             </p>
             <p class="f-8">
                 Position:
-                <span style="text-decoration: underline; white-space: pre;">                                                                                            </span>
+                <span class="underline" style="width: 289px;">
+                    <span style="padding-left: 20px"> {{ $cover['position'] }} </span>
+                </span>
             </p>
             <p class="f-8">
                 Tel. No.:
-                <span style="text-decoration: underline; white-space: pre;">                                    </span>
+                <span class="underline" style="width: 135px;">
+                    <span style="padding-left: 20px"> {{ $cover['telephone'] }} </span>
+                </span>
                 Fax No.:
-                <span style="text-decoration: underline; white-space: pre;">                                         </span>
+                <span class="underline" style="width: 105px;">
+                    <span style="padding-left: 20px">  </span>
+                </span>
             </p>
             <p class="f-8">
                 E-Mail Address:
-                <span style="text-decoration: underline; white-space: pre;">                                                                                 </span>
+                <span class="underline" style="width: 255px;">
+                    <span style="padding-left: 20px"> {{ $cover['email'] }} </span>
+                </span>
             </p>
         </div>
         <div class="col-2 t-l" style="padding-left: 150px;">
@@ -55,7 +66,8 @@
     </div>
     <div class="t-c">
         <p class="f-8">APPROVED BY:</p>
-        <hr style="margin:auto; margin-top: 50px; width: 200px;">
+        <p class="m-0 f-10" style="margin-top: 50px; margin-bottom: 2px; text-transform: uppercase"> {{ $cover['agency_head'] }} </p>
+        <hr style="margin:auto; width: 200px;">
         <p class="m-0 f-8">Name & Signature of Agency Head</p>
     </div>
 </div>
@@ -146,7 +158,13 @@
             <td>&nbsp;</td>
             <td class="section-a">B.</td>
             <td colspan="2" class="dotted">Department/Agency Profile</td>
-            <td>{{ $content_pages['part1b'] }}</td>
+            <<td>
+                @if ($content_pages['part1b-start'] == $content_pages['part1b-end'])
+                    {{ $content_pages['part1b-start'] }}
+                @else
+                    {{ $content_pages['part1b-start'] }} - {{ $content_pages['part1b-end'] }}
+                @endif
+            </td>
         </tr>
         <tr>
             <td>&nbsp;</td>

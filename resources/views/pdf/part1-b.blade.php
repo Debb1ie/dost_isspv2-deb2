@@ -1,9 +1,8 @@
 {{-- Page Number --}}
 @php
-    if(!isset($pages)){
+    if(!isset($pages)) {
         $pages = 1;
     }
-    $pageCount = 1  
 @endphp
 <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
 {{-- Header --}}
@@ -107,7 +106,7 @@
         $iteration = 0;
         $agency = $part1b['consolidated'];
     @endphp
-    @while ($iteration++ != ($pages - 1))
+    @while ($iteration++ != (int) ($agency_count / 25) + 1)
         @php
             $counter = 0;
         @endphp
