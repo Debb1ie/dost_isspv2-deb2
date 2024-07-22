@@ -29,8 +29,8 @@ const toggleVisibility = (type) => {
   }
 };
 
-const submit = () => {
-    if((form.password && form.password_confirmation) && (form.password == form.password_confirmation)) {
+const submitForm = () => {
+    if(form.current_password && validatePassword(form.password) && form.password == form.password_confirmation) {
         form.put(route('user-password.update'), {
             onSuccess: (response) => {
                 Swal.fire({
@@ -41,23 +41,23 @@ const submit = () => {
             },
             onError: (error) => {
                 // Swal.fire({
-                //     title: 'Error!',
-                //     text: 'Incorrect current password.',
+                //     title: "The password you've entered is incorrect. Please try again.",
                 //     icon: 'error',
                 //     confirmButtonText: 'OK'
                 // });
-                document.getElementById('error_cur_pwd').innerText = error;
+                document.getElementById('error_cur_pwd').innerText = "The password you've entered is incorrect. Please try again.";
                 console.error('Password update failed:', error);
             },
         });
     }else{
-        check_val('password');
+        check_val('current_password');
         check_val('password_confirmation');
-    } 
+        validatePassword('password');
+    }
 };
 
 const check_val = (field) => {
-    const err = (field == 'password') ? "error_pwd1" : "error_pwd2";
+    const err = (field == 'password') ? "error_pwd1" : (field == 'password_confirmation') ? "error_pwd2" : "error_cur_pwd";
     if(!form[field]){
         document.getElementById(err).innerText = "This field is required.";
     }else{
@@ -66,6 +66,31 @@ const check_val = (field) => {
         }else{
             document.getElementById(err).innerText = "";
         }
+    }
+};
+
+const validatePassword = (field) => {
+    const password = field;
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumbers = /\d/.test(password);
+    const hasSpecialChars = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    const isValidLength = password.length >= 8;
+
+    // Combine all checks
+    const isValidPassword = hasUpperCase && hasLowerCase && hasNumbers && hasSpecialChars && isValidLength;
+
+    // Provide feedback to the user
+    // This is a simple example, you might want to update the UI or show messages
+    if(!field){
+        document.getElementById('error_pwd1').innerText = "This field is required.";
+        return false;
+    }else if (!isValidPassword) {
+        document.getElementById('error_pwd1').innerText = "Password must be strong.";
+        return false;
+    } else {
+        document.getElementById('error_pwd1').innerText = "";
+        return true;
     }
 };
 </script>
@@ -91,7 +116,7 @@ const check_val = (field) => {
                 <div class="mt-14"></div>
                 <p class="sys_title">ISSP Integrated System</p>
                 <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
-                    <form @submit.prevent="submit">
+                    <form novalidate @keyup.enter="submitForm">
                         <div class="text-2xl font-bold text-center">
                             <p class="mt-4 login-lbl">Update Password</p>
                             <label class="mt-6 lbl_login ml-2 opacity-50">Set your new password</label>
@@ -111,6 +136,7 @@ const check_val = (field) => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
+                                     @input="check_val('current_password')"
 
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
@@ -129,13 +155,29 @@ const check_val = (field) => {
                                     <!-- Your additional icon -->
                                     <font-awesome-icon icon="fa-solid fa-lock" color="#d1d5db" />
                                 </span>
-                                <input
+                                <tippy placement="top" interactive = "true" >
+                                    <template #content>
+                                        <b>Password Requirements:</b>
+                                        <ul class="list-disc list-inside">
+                                            <li><b>Length:</b> Your password must be at least 8 characters long.</li>
+                                            <li><b>Complexity:</b> Include a mix of uppercase and lowercase letters.</li>
+                                            <li><b>Numbers:</b> Use at least one numeric digit (0-9)</li>
+                                            <li><b>Special Characters:</b> Include at least one special character (eg., !, @, #, $, %)</li>
+                                            <li><b>Exclusions:</b> Avoid using easily guessable information like your name, username, or common words.</li>
+                                        </ul>
+                                    </template>
+                                    <input
+                                    ref="passwordInput"
                                     id="password"
                                     v-model="form.password"
                                     :type="showPassword ? 'text' : 'password'"
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
-                                />
+                                    autocomplete="new-password"
+                                    @input="check_val('password')"
+                                    name = password
+                                    />
+                                </tippy>
                                 <!-- Font Awesome icon with absolute positioning -->
                                 <span @click="toggleVisibility('password')" class="absolute inset-y-0 right-0 flex items-center pr-4">
                                     <font-awesome-icon v-if="showPassword" icon="fa-solid fa-eye-slash" color="#278FA6" />
@@ -159,6 +201,7 @@ const check_val = (field) => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
+                                    @input="check_val('password_confirmation')"
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
                                 <span @click="toggleVisibility('confirmPassword')" class="absolute inset-y-0 right-0 flex items-center pr-4">
@@ -169,10 +212,10 @@ const check_val = (field) => {
                             <p id="error_pwd2" class="mt-1 text-red-500 text-sm text-error"></p>
                         </div>
                         <div class="flex mt-10 text-center">
-                            <button
+                            <button type="button"
                                 class="w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center"
                                 :class="{ 'opacity-25': form.processing }"
-                                :disabled="form.processing"
+                                :disabled="form.processing" @click="submitForm"
                             >
                                 Update Password
                             </button>
@@ -210,3 +253,11 @@ const check_val = (field) => {
         </div>
     </div>
 </template>
+<script>
+    import { Tippy } from 'vue-tippy'
+    import 'tippy.js/dist/tippy.css'
+
+    export default {
+    components: [Tippy],
+    }
+</script>

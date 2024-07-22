@@ -254,6 +254,7 @@ class DashboardController extends Controller
                 ->where('ssp_date', '>=', $start . '-01-01')
                 ->where('ssp_date', '<=', $end . '-12-31')
                 ->where('ssp_agn_id', '=', $agencyID)
+                ->groupBy('ssp_date')
                 ->orderBy('ssp_date', 'DESC')
                 ->first();
             if($resultsHR){
