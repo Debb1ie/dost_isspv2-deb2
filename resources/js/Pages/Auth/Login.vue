@@ -20,12 +20,11 @@ const showPassword = ref(false);
 const submitForm = () => {
      if (form.email && form.password && isValidEmail(form.email)) {
          // Include the remember me functionality
-         const remember = form.remember ? "on" : "";
-
+        //  const remember = form.remember ? "on" : "";
         // If both fields are filled out, proceed with form submission
         form.transform((data) => ({
             ...data,
-            remember: remember,
+            // remember: remember,
         })).post(route("login"), {
             onFinish: (response) => {
                 if (response.onError) {

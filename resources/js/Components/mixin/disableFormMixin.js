@@ -1,3 +1,7 @@
+// this is just for FRONT END VALIDATION of disabling forms in SP and AP pages 
+// you have to manipulate the middleware/backend to perfectly fix the disable/enable forms
+// middleware name is app\Http\Middleware\ValidateEditableSPAP.php
+
 import axios from 'axios';
 
 export default {
