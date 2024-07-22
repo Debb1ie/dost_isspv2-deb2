@@ -254,7 +254,6 @@ class DashboardController extends Controller
                 ->where('ssp_date', '>=', $start . '-01-01')
                 ->where('ssp_date', '<=', $end . '-12-31')
                 ->where('ssp_agn_id', '=', $agencyID)
-                ->groupBy('ssp_date')
                 ->orderBy('ssp_date', 'DESC')
                 ->first();
             if($resultsHR){
@@ -266,10 +265,9 @@ class DashboardController extends Controller
             $getHRData = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)
                 ->where('ssp_date', '>=', $start . '-01-01')
                 ->where('ssp_date', '<=', $end . '-12-31')
-                ->groupBy('ssp_date')
                 ->orderBy('ssp_date', 'DESC')
                 ->first();
-            if($resultsHR){
+            if($getHRData){
                 $plantilla = $getHRData->ssp_prmnt_male + $getHRData->ssp_prmnt_female;
                 $contractOfService = $getHRData->ssp_cos_male + $getHRData->ssp_cos_female;
                 $nonPermanent = $getHRData->ssp_nprmnt_male + $getHRData->ssp_nprmnt_female;
