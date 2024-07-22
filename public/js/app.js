@@ -22176,10 +22176,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         agn_isp_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
         agn_isp_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
         agn_isp_contact: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
-        oc_no_reg_offices: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional !== null ? this.$page.props.agency_profile1.agn_regional : '',
-        oc_no_prov_offices: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial !== null ? this.$page.props.agency_profile1.agn_provincial : '',
-        oc_no_other_offices: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices !== null ? this.$page.props.agency_profile1.agn_other_offices : '',
-        oc_no_actual_plntlla_pos: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla !== null ? this.$page.props.agency_profile1.agn_plantilla : ''
+        oc_no_reg_offices: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional > 0 ? this.$page.props.agency_profile1.agn_regional : '',
+        oc_no_prov_offices: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial > 0 ? this.$page.props.agency_profile1.agn_provincial : '',
+        oc_no_other_offices: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices > 0 ? this.$page.props.agency_profile1.agn_other_offices : '',
+        oc_no_actual_plntlla_pos: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla > 0 ? this.$page.props.agency_profile1.agn_plantilla : ''
       };
     },
     updateForm: function updateForm() {
