@@ -5,7 +5,7 @@
                 <b><p class="mt-5 page-title">Library</p></b>
                 <!-- <SystemBreadCrumbs :navitem="navList" /> -->
             </div>
-            <div class="mx-5 mt-3">
+            <div class="mx-10 mt-3">
                 <div class="text-sm font-medium text-center text-black-500 flex justify-between">
                     <ul class="flex flex-wrap -mb-px">
                         <!-- Agency / Institution Tab -->
@@ -55,22 +55,22 @@
             </div>
 
             <!-- Content for each tab -->
-            <div class="" v-if="tabPage === 0">
+            <div class="ml-5 mr-2" v-if="tabPage === 0">
                 <LibraryAgency />
             </div>
-            <div v-if="tabPage === 1">
+            <div class="ml-5 mr-2" v-if="tabPage === 1">
                 <LibraryOffice />
             </div>
-            <div v-if="tabPage === 2">
+            <div class="ml-5 mr-2" v-if="tabPage === 2">
                 <LibraryFundingSource />
             </div>
-            <div v-if="tabPage === 3">
+            <div class="ml-5 mr-2" v-if="tabPage === 3">
                 <LibraryICTCategories />
             </div>
-            <div v-if="tabPage === 4">
+            <div class="ml-5 mr-2" v-if="tabPage === 4">
                 <LibraryICTItems />
             </div>
-            <div v-if="tabPage === 5">
+            <div class="ml-5 mr-2" v-if="tabPage === 5">
                 <LibraryUsers />
             </div>
         </div>

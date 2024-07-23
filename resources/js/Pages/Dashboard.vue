@@ -93,6 +93,7 @@
                             </button>
                         </div>
                         <!-- table -->
+                        <div v-infinite-scroll="loadMore" infinite-scroll-disabled="loading" class = "scroll-table">
                         <table class="mx-2 w-full border-0 border-collapse">
                             <thead class="border-0 mx-5 text-white bg-sidebar">
                                 <!-- columns (head) -->
@@ -128,33 +129,34 @@
                                     </td>
                                 </tr>
                             </thead>
-                            <tbody class="text-gray-300 bg-sidebar">
-                                <tr v-for="agency in agencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click = "chooseAgncy(agency.agn_id, agency.agn_name)">
+                                <tbody class="text-gray-300 bg-sidebar">
+                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgncy(agency.agn_id, agency.agn_name)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
-                                        {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
+                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
-                                        <span class="inline-block">
-                                            {{ agency.sts_stage_desc }}
-                                        </span>
-                                        <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
-                                            <input
-                                                class="input"
-                                                type="checkbox"
-                                                :value = "agency.agn_id"
-                                                v-model="checked[agency.agn_id]"
-                                                @change="toggleSwitch(agency.sts_agn_id)"
-                                            />
-                                            <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
-                                        </label>
-                                        <label v-else></label>
+                                    <span class="inline-block">
+                                        {{ agency.sts_stage_desc }}
+                                    </span>
+                                    <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
+                                        <input
+                                        class="input"
+                                        type="checkbox"
+                                        :value = "agency.agn_id"
+                                        v-model="checked[agency.agn_id]"
+                                        @change="toggleSwitch(agency.sts_agn_id)"
+                                        />
+                                        <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
+                                    </label>
+                                    <label v-else></label>
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
                                 </tr>
-                            </tbody>
+                                </tbody>
                         </table>
+                    </div>
                         <RemarksModal :show="isRemarks" @close="closeModal" @confirm = "submitRemarks">
                             <template #title>
                                 Remarks
@@ -184,8 +186,12 @@ import RemarksModal from "../Components/RemarksModal.vue";
 import Dropdown from "../Components/Dropdown.vue";
 import { mapActions } from 'vuex';
 import Highchart from '../Components/Highchart.vue';
+import { vInfiniteScroll } from '@vueuse/components';
 
 export default {
+    directives: {
+        infiniteScroll: vInfiniteScroll,
+    },
     components: {
         SystemLayout,
         Chart,
@@ -278,18 +284,23 @@ export default {
             agency: '',
             //selected agency for admin account
             initialAgencyID: 0,
+            displayedCount: 5, // change the amount to adjust the number of rows shown in the IISP Table
+            loading: false,
         };
     },
     computed: {
         //listen to year changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
+        ...mapGetters('agency', ['agencyID']),
+        displayedAgencies() {
+            return this.agencies.slice(0, this.displayedCount);
+        }
     },
     mounted(){
         this.getSelAgency();
         this.getSelCY();
         this.loadValues();
-        console.log(this.$page.props);
+        document.body.style.overflowY = 'hidden';
     },
     // created: function () {},
     methods: {
@@ -740,6 +751,11 @@ export default {
                     console.error('Error fetching agency profiles:', error);
                 });
         },
+        loadMore() {
+            if (this.displayedCount < this.agencies.length) {
+                this.displayedCount += 5; // change the amount to adjust the number of rows added whenever scroll reached the bottom
+            }
+        }
     },
 
     watch: {

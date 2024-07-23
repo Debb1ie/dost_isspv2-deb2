@@ -5,7 +5,7 @@
                 <b><p class="mt-5 page-title">Agency Profile</p></b>
                 <!-- <SystemBreadCrumbs :navitem="navList" /> -->
             </div>
-            <div class="mx-5 mt-3">
+            <div class="mx-10 mt-3">
                 <div
                     class="text-sm font-medium text-center text-black-500 flex justify-between"
                 >
@@ -38,10 +38,10 @@
                 </div>
             </div>
 
-            <div class="" v-if="tabPage === 0">
+            <div class="ml-5 mr-2" v-if="tabPage === 0">
                 <AgencyProfileForm />
             </div>
-            <div v-if="tabPage === 1">
+            <div class="ml-5 mr-2" v-if="tabPage === 1">
                 <VisionMissionStatementForm />
             </div>
         </div>
