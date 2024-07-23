@@ -4,8 +4,8 @@
         <div class="w-full flex flex-row h-screen bg-main">
             <SystemSideBar :isHidden="isHiddenSidebar" :style="{ width: sidebarWidth + 'px' }" />
 
-            <div class="w-full h-full overflow-y-hidden flex flex-col">
-                <SystemNavBar :hide-sidebar="hideSidebar" />
+            <div :style="getStyle(isHiddenSidebar)" class="w-full h-full overflow-y-hidden flex flex-col">
+                <SystemNavBar :isHide = "!isHiddenSidebar" :hide-sidebar="hideSidebar" :style = "getRadiusNavBar(isHiddenSidebar)" />
                 <div class="swipe-button" 
                     @mousedown="startDrag" 
                     @click="hideSidebar">
@@ -22,7 +22,7 @@
                         class="text-xl"
                     />
                 </div>
-                <div class="scroll-adjust">
+                <div class="scroll-adjust" :style="getRadiusMain(isHiddenSidebar)">
                     <main class="h-full">
                         <slot />
                     </main>
@@ -88,6 +88,22 @@ export default {
             document.removeEventListener('mousemove', this.onDrag);
             document.removeEventListener('mouseup', this.stopDrag);
         },
+        getStyle(hidden) {
+        if (hidden == true) {
+            return 'margin-left: 30px; border-radius: 30px 30px 30px 0; ';
+        }
+        },
+        getRadiusNavBar(hidden) {
+        if (hidden == true) {
+            return 'border-radius: 30px 30px 0 0';
+        }
+        },
+        getRadiusMain(hidden) {
+        if (hidden == true) {
+            return 'border-radius: 0 0 30px 30px';
+        }
+        }
+        
     },
 };
 </script>
