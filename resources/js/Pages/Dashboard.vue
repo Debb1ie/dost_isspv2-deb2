@@ -8,7 +8,7 @@
                     </b>
                 </label>
                 <div class="mt-6 relative inline-flex items-center justify-center">
-                    <div v-if="this.$page.props.check_status.sts_remarks !== null && this.$page.props.auth.user.usr_level !== 1" 
+                    <div v-if="this.$page.props.check_status !== null && this.$page.props.check_status.sts_remarks !== null && this.$page.props.auth.user.usr_level !== 1" 
                             class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
                             @click="setDropdown(!isDropDown)" 
                             :class="dropdownClassHover()"

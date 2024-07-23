@@ -437,7 +437,7 @@ class IsStrategyController extends Controller
     public function getPropISList(Request $request, $start, $end, $agencyID){
         try{
             $page = $request->input('page', 1); 
-            $perPage = $request->input('per_page', 50); 
+            $perPage = $request->input('per_page', 100); 
             $orderByColumn = $request->input('column', 'sys_rank'); 
             $orderDirection = $request->input('direction', 'ASC'); 
             $searchString = $request->input('search', ''); 
@@ -471,7 +471,7 @@ class IsStrategyController extends Controller
     {
         try{
             $page = $request->input('page', 1);
-            $perPage = $request->input('per_page', 50);
+            $perPage = $request->input('per_page', 100);
             $orderByColumn = $request->input('column', 'db_name'); // Default order by 'db_name'
             $orderDirection = $request->input('direction', 'ASC');
             $searchString = $request->input('search', '');

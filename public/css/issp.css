@@ -844,6 +844,10 @@
     background: #f1f7ff;
 }
 
+.ck-content{
+  height: 200px !important;
+}
+
 .scroll-table {
   max-height: 400px;
   overflow-y: auto;

@@ -25,7 +25,7 @@ class UserAccountController extends Controller
         try{
 
             $page = $request->input('page', 1); 
-            $perPage = $request->input('per_page', 50); 
+            $perPage = $request->input('per_page', 100); 
             $orderByColumn = $request->input('column', 'usr.usr_id'); 
             $orderDirection = $request->input('direction', 'ASC'); 
             $searchString = $request->input('search', ''); 

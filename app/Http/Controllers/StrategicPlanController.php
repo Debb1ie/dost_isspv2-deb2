@@ -25,7 +25,10 @@ class StrategicPlanController extends Controller
         if (!$get_strat) {
             $get_strat = null;
         }
-        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat]);
+
+        //Get agency name
+        $get_agn_name = AgencyProfileModel::select('agn_name')->where('agn_id', auth()->user()->usr_agn_id)->first();
+        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agn_name' => $get_agn_name]);
     }
 
     //Update Ranking from table data
