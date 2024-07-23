@@ -4,7 +4,7 @@
             <div class="mx-5 flex justify-between">
                 <b><p class="mt-5 page-title">Report</p></b>
             </div>
-            <div class="mx-5 mt-3 ">
+            <div class="mx-10 mt-3 ">
                 <div class="mt-4 bg-content rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                     <div class="mt-16 mx-5 p-10 px-24">
                         <input
