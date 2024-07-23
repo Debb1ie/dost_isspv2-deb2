@@ -84,7 +84,7 @@ export default {
               enabled: true,
               distance: '-5%',
               softConnector: true,
-              borderRadius: 8,
+              borderRadius: 15,
               backgroundColor: 'auto',
               shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
               filter: {
