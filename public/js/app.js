@@ -54567,12 +54567,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
@@ -54725,7 +54719,7 @@ function useTableData(route) {
   }
   function _loadMore() {
     _loadMore = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-      var response, newRecords, uniqueIds, filteredRecords;
+      var response, responseData;
       return _regeneratorRuntime().wrap(function _callee2$(_context2) {
         while (1) switch (_context2.prev = _context2.next) {
           case 0:
@@ -54750,23 +54744,32 @@ function useTableData(route) {
             });
           case 6:
             response = _context2.sent;
-            newRecords = response.data.data || response.data; // If searchValue is empty, reset data.value to newRecords
-            if (searchValue.value === '') {
-              data.value = newRecords;
-            } else {
-              // Filter out duplicates based on a unique identifier (e.g., id)
-              uniqueIds = new Set(data.value.map(function (item) {
-                return item.id;
-              }));
-              filteredRecords = newRecords.filter(function (item) {
-                return !uniqueIds.has(item.id);
-              }); // Merge filtered new records with existing data
-              data.value = [].concat(_toConsumableArray(data.value), _toConsumableArray(filteredRecords));
-            }
+            responseData = response.data.data || response.data;
+            data.value = data.value.concat(responseData);
+            pageNumber.value += 1;
 
-            // Determine if there's more data to load
-            hasMoreData.value = Array.isArray(newRecords) && newRecords.length === pageSize.value;
-            pageNumber.value++;
+            // Adjust the hasMoreData check based on the actual data structure
+            hasMoreData.value = Array.isArray(responseData) && responseData.length === pageSize.value;
+            //console.log(data.value);
+
+            // const newRecords = response.data.data || response.data;
+            // // If searchValue is empty, reset data.value to newRecords
+            // if (searchValue.value === '') {
+            //     //data.value = newRecords;
+            //     data.value = data.value.concat(newRecords);
+            // } else {
+            //     // Filter out duplicates based on a unique identifier (e.g., id)
+            //     const uniqueIds = new Set(data.value.map(item => item.id));
+            //     const filteredRecords = newRecords.filter(item => !uniqueIds.has(item.id));
+
+            //     // Merge filtered new records with existing data
+            //     data.value = [...data.value, ...filteredRecords];
+            //     //data.value = data.value.concat(newRecords);
+            // }
+            // pageNumber.value += 1;
+            // // Determine if there's more data to load
+            // hasMoreData.value = Array.isArray(newRecords) && newRecords.length === pageSize.value;
+            // console.log(data.value);
             _context2.next = 16;
             break;
           case 13:
