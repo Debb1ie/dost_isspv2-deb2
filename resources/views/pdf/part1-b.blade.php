@@ -28,34 +28,54 @@
         <ol class="B">
             <li><b>DEPARTMENT / AGENCY PROFILE</b>
                 <ol>
-                    <li>{{ $part1b['own']->isp_fname . ' ' . $part1b['own']->isp_mi . ' ' . $part1b['own']->isp_lname . ($part1b['own']->isp_sfx ? $part1b['own']->isp_sfx : '' ) }}
+                    <li>@if ($part1b['own_agency']->isp_fname != null && $part1b['own_agency']->isp_lname != null)
+{{ $part1b['own_agency']->isp_fname . ' ' . $part1b['own_agency']->isp_mi . ' ' . $part1b['own_agency']->isp_lname . ($part1b['own_agency']->isp_sfx ? $part1b['own_agency']->isp_sfx : '') }}
+                        @else
+No Designated IS Planner
+                        @endif
                         <ul style="margin-left: 20px;">
-                            @if ($part1b['own']->isp_position != null)
+                            @if ($part1b['own_agency']->isp_position != null)
                                 <li class="no-margin">
                                     <div>
-                                        {{ $part1b['own']->isp_position }}
+                                        {{ $part1b['own_agency']->isp_position }}
                                     </div>
                                 </li>
-                            @endif
-                            @if ($part1b['own']->isp_office != null)
+                            @else
                                 <li class="no-margin">
-                                    <div>
-                                        {{ $part1b['own']->isp_office }}
-                                    </div>
+                                    <div>No Position</div>
                                 </li>
                             @endif
-                            @if ($part1b['own']->isp_email != null)
+                            @if ($part1b['own_agency']->isp_office != null)
                                 <li class="no-margin">
                                     <div>
-                                        {{ $part1b['own']->isp_email }}
+                                        {{ $part1b['own_agency']->isp_office }}
                                     </div>
                                 </li>
+                            @else
+                                <li class="no-margin">
+                                    <div>No Office</div>
+                                </li>
                             @endif
-                            @if ($part1b['own']->isp_contact != null)
+                            @if ($part1b['own_agency']->isp_email != null)
                                 <li class="no-margin">
                                     <div>
-                                        {{ $part1b['own']->isp_contact }}
+                                        {{ $part1b['own_agency']->isp_email }}
                                     </div>
+                                </li>
+                            @else
+                                <li class="no-margin">
+                                    <div>No Email</div>
+                                </li>
+                            @endif
+                            @if ($part1b['own_agency']->isp_contact != null)
+                                <li class="no-margin">
+                                    <div>
+                                        {{ $part1b['own_agency']->isp_contact }}
+                                    </div>
+                                </li>
+                            @else
+                                <li class="no-margin">
+                                    <div>No Contact</div>
                                 </li>
                             @endif
                         </ul>
@@ -73,21 +93,41 @@
                         <ul style="margin-left: 20px;">
                             <li class="no-margin">
                                 <div>
-                                    {{ $part1b['own']->total_employee ?? 0}} Total Employees
+                                    @if ($part1b['agencies'] != '')
+                                        {{ $part1b['org_structure']['total_employee']}}
+                                    @else
+                                        {{ $part1b['own_agency']->total_employee ?? 0}}
+                                    @endif
+                                    Total Employees
                                 </div>
                             <li class="no-margin">
                                 <div>
-                                    {{ $part1b['own']->regional ?? 0}} Regional/Extension Offices
+                                    @if ($part1b['agencies'] != '')
+                                        {{ $part1b['org_structure']['regional']}}
+                                    @else
+                                        {{ $part1b['own_agency']->regional ?? 0}}
+                                    @endif
+                                    Regional/Extension Offices
                                 </div>
                             </li>
                             <li class="no-margin">
                                 <div>
-                                    {{ $part1b['own']->provincial ?? 0}} Provincial Offices
+                                    @if ($part1b['agencies'] != '')
+                                        {{ $part1b['org_structure']['provincial']}}
+                                    @else
+                                        {{ $part1b['own_agency']->provincial ?? 0}}
+                                    @endif
+                                    Provincial Offices
                                 </div>
                             </li>
                             <li class="no-margin">
                                 <div>
-                                    {{ $part1b['own']->other_offices ?? 0}} Other Offices
+                                    @if ($part1b['agencies'] != '')
+                                        {{ $part1b['org_structure']['other_offices']}}
+                                    @else
+                                        {{ $part1b['own_agency']->other_offices ?? 0}}
+                                    @endif
+                                    Other Offices
                                 </div>
                             </li>
                         </ul>
@@ -99,12 +139,12 @@
 </div>
 
 {{-- PART 1-B-1 --}}
-@if ($part1b['consolidated'] != '')
+@if ($part1b['agencies'] != '')
     @php
-        $agency_count = count($part1b['consolidated']);
+        $agency_count = count($part1b['agencies']);
         $current_agency = 0;
         $iteration = 0;
-        $agency = $part1b['consolidated'];
+        $agency = $part1b['agencies'];
     @endphp
     @while ($iteration++ != (int) ($agency_count / 25) + 1)
         @php

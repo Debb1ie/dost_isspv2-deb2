@@ -24,7 +24,7 @@
     @include('pdf.part1-c')
 
     <div class="page-break"></div>
-    @php $pageCount = $content_pages['part1d']; @endphp
+    @php $pageCount = $content_pages['part1d-start']; @endphp
     @include('pdf.part1-d')
 
     <div class="page-break"></div>

@@ -199,7 +199,13 @@
             <td>&nbsp;</td>
             <td class="section-a">D.</td>
             <td colspan="2" class="dotted">Present ICT Situation (Strategic Challenges)</td>
-            <td>{{ $content_pages['part1d'] }}</td>
+            <td>
+                @if ($content_pages['part1d-start'] == $content_pages['part1d-end'])
+                    {{ $content_pages['part1d-start'] }}
+                @else
+                    {{ $content_pages['part1d-start'] }} - {{ $content_pages['part1d-end'] }}
+                @endif
+            </td>
         </tr>
             {{-- E. ICT USE --}}
             <tr class="section-a">

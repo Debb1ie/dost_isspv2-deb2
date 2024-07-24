@@ -81,14 +81,14 @@ class ReportController extends Controller
                     'id' => $id
                 ];
                 $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
-                if($part1b['own'] == null || $part1b['consolidated'] == null) {
+                if($part1b['own_agency'] == null) {
                     return response()->json([
                         'message' => 'No data found',
                     ], 404);
                 }
                 $pages = 1;
                 if ($user_level == 1) {
-                    $pages = (int) (count($part1b['consolidated']) / 25) + 2;
+                    $pages = (int) (count($part1b['agencies']) / 25) + 2;
                 }
                 // $part1b = json_encode($part1b);
                 $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages'))->setPaper('a4', 'landscape');
@@ -114,8 +114,26 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part1d'))->setPaper('a4', 'landscape');
+                $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level);
+                if(is_array($part1d)){
+                    if($part1d[0] == null) {
+                        return response()->json([
+                            'message' => 'No data found',
+                        ], 404);
+                    }
+                } else {
+                    if($part1d == null) {
+                        return response()->json([
+                            'message' => 'No data found',
+                        ], 404);
+                    }
+                }
+                $pages = 1;
+                if ($user_level == 1) {
+                    $pages = count($part1d);
+                }
+                // $part1d = json_encode($part1d);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1d', 'pages'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -341,8 +359,10 @@ class ReportController extends Controller
 
 
                 /* PART 1-D */
-                $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd);
-                $content_pages += ['part1d' => ++$pages];
+                $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level);
+                $content_pages += ['part1d-start' => $pages + 1];
+                $pages += (count($part1d) == 0 )? 1 : count($part1d);
+                $content_pages += ['part1d-end' => $pages];
                 
                 /* PART 1-E */
                 $part1e = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
@@ -472,7 +492,7 @@ class ReportController extends Controller
 
     public function pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level)
     {
-        $own = DB::table('tbldost_agencies AS agn')
+        $own_agency = DB::table('tbldost_agencies AS agn')
             // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
             ->leftJoin('tblissps AS isp', function($join) use ($cyEnd, $cyStart){
                 $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
@@ -506,7 +526,7 @@ class ReportController extends Controller
             ->groupBy('ssp_agn_id');
 
             // Main query with join on the subquery
-            $consolidated = DB::table('tbldost_agencies AS agn')
+            $agencies = DB::table('tbldost_agencies AS agn')
             ->leftJoinSub($latestISP, 'latest_entries', function($join) {
                 $join->on('agn.agn_id', '=', 'latest_entries.ssp_agn_id');
             })
@@ -528,15 +548,31 @@ class ReportController extends Controller
                 'agn.agn_isp_office AS isp_office',
                 'agn.agn_isp_email AS isp_email',
                 'agn.agn_isp_contact AS isp_contact',
+                'agn.agn_regional AS regional',
+                'agn.agn_provincial AS provincial',
+                'agn.agn_other_offices AS other_offices',
                 DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
             )
             ->distinct()
             ->get();
 
-        }
+            $org_structure = [
+                'total_employee' => 0,
+                'regional' => 0,
+                'provincial' => 0,
+                'other_offices' => 0
+            ];
+            foreach ($agencies as $agency) {
+                $org_structure['total_employee'] += $agency->total_employee;
+                $org_structure['regional'] += $agency->regional;
+                $org_structure['provincial'] += $agency->provincial;
+                $org_structure['other_offices'] += $agency->other_offices;
+            }
+        } 
         return [
-            'own' => $own,
-            'consolidated' => $consolidated ?? ''
+            'own_agency' => $own_agency,
+            'agencies' => $agencies ?? '',
+            'org_structure' => $org_structure ?? ''
         ];
     }
 
@@ -549,18 +585,26 @@ class ReportController extends Controller
         return $part1c;
     }
 
-    public function pdfPart1D($agency_id, $cyStart, $cyEnd)
+    public function pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $part1d = DB::table('tblissps AS isp')
             ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+            ->leftJoin('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
             ->select(
-                'diagrams.ssp_ict_situation AS ict_situation'
+                'diagrams.ssp_ict_situation AS ict_situation',
+                'agn.agn_name AS agency'
             )
-            ->where('isp.ssp_agn_id', '=', $agency_id)
+            // ->where('isp.ssp_agn_id', '=', $agency_id)
             ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
             ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-            ->orderBy('ssp_date', 'desc')
-            ->first();
+            ->orderBy('ssp_date', 'desc');
+            // ->first();
+
+        if($user_level == 1) {
+            $part1d = $part1d->get();
+        } else {
+            $part1d = $part1d->where('isp.ssp_agn_id', '=', $agency_id)->first();
+        }
         return $part1d;
     }
 
