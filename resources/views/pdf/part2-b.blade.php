@@ -101,6 +101,9 @@
                             <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
                         </li>
                     </ol>
+                    @if ($agencyNames != null)
+                        <h4 class="m-0 indent-75" style="margin-bottom: 8px;">{{ $agencyNames[$item->sys_agn_id] }}</h4>
+                    @endif
                     <table class="table-plain part2">
                         <tr>
                             <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>

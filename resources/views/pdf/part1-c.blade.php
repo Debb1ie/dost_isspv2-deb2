@@ -30,9 +30,13 @@
                 <b>THE DEPARTMENT/ AGENCY AND ITS ENVIRONMENT (FUNCTIONAL INTERFACE CHART)</b>
             </li>
         </ol>
-        @if ($part1c)
+        @if ($part1c->func_chart)
             <img class="chart" src="{{public_path('storage/file_uploads/' . $part1c->func_chart)}}" alt="Functional Interface Chart">
             <div style="margin-bottom: 450px"></div>
+        @else
+            <div style="margin-bottom: 100px"></div>
+            <h3 class="t-c">No entry found on the database</h3>
+            <div style="margin-bottom: 250px"></div>
         @endif
     </div>
 </div>

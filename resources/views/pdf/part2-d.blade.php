@@ -30,9 +30,13 @@
                 <b>NETWORK LAYOUT</b>
             </li>
         </ol>
-        @if ($part2d)
+        @if ($part2d->ntwrklayout)
             <img class="chart" src="{{public_path('storage/file_uploads/' . $part2d->ntwrklayout)}}" alt="Network Layout">
             <div style="margin-bottom: 450px"></div>
+        @else
+            <div style="margin-bottom: 100px"></div>
+            <h3 class="t-c">No entry found on the database</h3>
+            <div style="margin-bottom: 250px"></div>
         @endif
     </div>
 </div>

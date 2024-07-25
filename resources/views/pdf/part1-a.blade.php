@@ -35,7 +35,7 @@
                                 <div>
                                     Legal Basis
                                     <p class="no-margin">
-                                        {{ $part1a['agency_profile']->legal ?? ''}}
+                                        {{ (Str::length($part1a['agency_profile']->legal) != 0) ? $part1a['agency_profile']->legal : 'No entry found on the database' }}
                                     </p>
                                 </div>
                             </li>
@@ -43,7 +43,7 @@
                                 <div>
                                     Functions
                                     <p class="no-margin">
-                                        {{ $part1a['agency_profile']->function ?? ''}}
+                                        {{ (Str::length($part1a['agency_profile']->function) != 0) ? $part1a['agency_profile']->function : 'No entry found on the database' }}
                                     </p>
                                 </div>
                             </li>
@@ -53,7 +53,7 @@
                         Vision Statement
                         <div class="indent-75">
                             <p class="no-margin">
-                                {{ $part1a['agency_profile']->vision ?? ''}}
+                                {{ (Str::length($part1a['agency_profile']->vision) != 0) ? $part1a['agency_profile']->vision : 'No entry found on the database' }}
                             </p>
                         </div>
                     </li>
@@ -61,7 +61,7 @@
                         Mission Statement
                         <div class="indent-75">
                             <p class="no-margin">
-                                {{ $part1a['agency_profile']->mission ?? ''}}
+                                {{(Str::length($part1a['agency_profile']->mission) != 0) ? $part1a['agency_profile']->mission : 'No entry found on the database' }}
                             </p>
                         </div>
                     </li>
@@ -69,15 +69,15 @@
                     <div>
                         <table class="table-3c indent-50">
                             @php $counter = 1; @endphp
-                                @foreach ($part1a['mfo'] as $item)
-                                    @if ($item->mfo != null)
+                            @foreach ($part1a['mfo'] as $item)
+                                @if ($item->mfo != null)
                                     <tr>
                                             <td>MFO {{ $counter++ }}</td>
                                             <td>:</td>
                                             <td>{{ $item->mfo }}</td>
-                                        </tr>
-                                    @endif
-                                @endforeach
+                                    </tr>
+                                @endif
+                            @endforeach
                         </table>
                     </div>
                 </ol>

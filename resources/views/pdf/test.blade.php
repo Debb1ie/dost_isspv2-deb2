@@ -46,5 +46,17 @@
     <div class="page-break"></div>
     @php $pageCount = $content_pages['part2d']; @endphp
     @include('pdf.part2-d')
+
+
+
+
+
+    <div class="page-break"></div>
+    @php $pageCount = $content_pages['part2d']; @endphp
+    @include('pdf.part5-a')
+
+    <div class="page-break"></div>
+    @php $pageCount = $content_pages['part2d']; @endphp
+    @include('pdf.part5-b')
 </body>
 </html>

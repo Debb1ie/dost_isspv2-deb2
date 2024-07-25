@@ -17,34 +17,34 @@
             <p class="f-8" style="margin-bottom: 30px;">Prepared by:</p>
             <p class="f-8">
                 Signature:
-                <span class="underline" style="width: 280px;"></span>
+                <span class="underline" style="width: 300px;"></span>
             </p>
             <p class="f-8">
                 Name in Print:
-                <span class="underline" style="width: 260px; text-transform: uppercase">
-                    <span style="padding-left: 20px"> {{ $cover['name'] }} </span>
+                <span class="underline" style="width: 260px; text-transform: uppercase; padding-left: 20px">
+                    <span> {{ $cover['name'] }} </span>
                 </span>
             </p>
             <p class="f-8">
                 Position:
-                <span class="underline" style="width: 289px;">
-                    <span style="padding-left: 20px"> {{ $cover['position'] }} </span>
+                <span class="underline" style="width: 289px; padding-left: 20px">
+                    <span> {{ $cover['position'] }} </span>
                 </span>
             </p>
             <p class="f-8">
                 Tel. No.:
-                <span class="underline" style="width: 135px;">
-                    <span style="padding-left: 20px"> {{ $cover['telephone'] }} </span>
+                <span class="underline" style="width: 115px; padding-left: 20px">
+                    <span>{{ $cover['telephone'] }} </span>
                 </span>
                 Fax No.:
-                <span class="underline" style="width: 105px;">
-                    <span style="padding-left: 20px">  </span>
+                <span class="underline" style="width: 105px; padding-left: 20px">
+                    <span>  </span>
                 </span>
             </p>
             <p class="f-8">
                 E-Mail Address:
-                <span class="underline" style="width: 255px;">
-                    <span style="padding-left: 20px"> {{ $cover['email'] }} </span>
+                <span class="underline" style="width: 255px; padding-left: 20px">
+                    <span> {{ $cover['email'] }} </span>
                 </span>
             </p>
         </div>

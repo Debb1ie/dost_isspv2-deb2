@@ -28,6 +28,7 @@ class ReportController extends Controller
             'rpt_type' => 'required|string|max:255',
             'rpt_cy_start' => 'required|integer',
             'rpt_cy_end' => 'required|integer',
+            'selectedAgency' => 'required|integer',
             // 'selectedSection' => 'required|integer',
             // 'pdfNumber' => 'required|integer',
         ]);
@@ -36,6 +37,7 @@ class ReportController extends Controller
             'rptType' => $validated['rpt_type'],
             'cyStart' => $validated['rpt_cy_start'],
             'cyEnd' => $validated['rpt_cy_end'],
+            'selectedAgency' => $validated['selectedAgency'],
             // 'selectedSection' => $validated['selectedSection'],
             // 'pdfNumber' => $validated['pdfNumber'],
             // 'agency_id' => Auth::user()->usr_agn_id,
@@ -54,6 +56,7 @@ class ReportController extends Controller
             // $selectedSection = Session::get('pdfData')['selectedSection'];
             // $pdfNumber = Session::get('pdfData')['pdfNumber'];
             $agency_id = Auth::user()->usr_agn_id;
+            $selectedAgency = Session::get('pdfData')['selectedAgency'];
             $user_level = Auth::user()->usr_level;
         switch($id) {
             // Part 1-A
@@ -63,7 +66,11 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
+                if($user_level == 1){
+                    $part1a = $this->pdfPart1A($selectedAgency, $cyStart, $cyEnd, $user_level);
+                } else {
+                    $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
+                }
                 if($part1a['agency_profile'] == null) {
                     return response()->json([
                         'message' => 'No data found',
@@ -102,7 +109,16 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $part1c = $this->pdfPart1C($agency_id);
+                if($user_level == 1){
+                    $part1c = $this->pdfPart1C($selectedAgency);
+                } else {
+                    $part1c = $this->pdfPart1C($agency_id);
+                }
+                if($part1c->func_chart == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1c'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
@@ -144,7 +160,16 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $part1e = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
+                if($user_level == 1){
+                    $part1e = $this->pdfPart1E($selectedAgency, $cyStart, $cyEnd);
+                } else {
+                    $part1e = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
+                }
+                if(count($part1e) < 1) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1e'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
@@ -156,7 +181,16 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $part2a = $this->pdfPart2A($agency_id);
+                if($user_level == 1){
+                    $part2a = $this->pdfPart2A($selectedAgency);
+                } else {
+                    $part2a = $this->pdfPart2A($agency_id);
+                }
+                if($part2a->isdiagram == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2a'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
@@ -168,12 +202,16 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $part2b = $this->pdfPart2B($agency_id, $cyStart, $cyEnd);                
+                $part2b = $this->pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level);                
                 if ($part2b->count() == 0) {
                     return response()->json(['message' => 'PDF not found'], 404);
                 }
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
                 $pages = count($part2b);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part2b', 'pages'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2b', 'pages', 'agencyNames'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -184,12 +222,16 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $part2c = $this->pdfPart2C($agency_id, $cyStart, $cyEnd);
+                $part2c = $this->pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level);
                 if (count($part2c) == 0) {
                     return response()->json(['message' => 'PDF not found'], 404);
                 }
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
                 $pages = count($part2c);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part2c', 'pages'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2c', 'pages','agencyNames'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -200,7 +242,16 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
-                $part2d = $this->pdfPart2D($agency_id);
+                if($user_level == 1){
+                    $part2d = $this->pdfPart2D($selectedAgency);
+                } else {
+                    $part2d = $this->pdfPart2D($agency_id);
+                }
+                if($part2d->ntwrklayout == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2d'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
@@ -275,8 +326,8 @@ class ReportController extends Controller
                     'yearStart' => $cyStart,
                     'years' => $cyEnd - $cyStart
                 ];
-                $projects = $this->pdfPart5A($agency_id);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','projects'))->setPaper('a4', 'landscape');
+                $part5a = $this->pdfPart5A($agency_id, $cyStart, $cyEnd, $user_level);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5a'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -289,8 +340,8 @@ class ReportController extends Controller
                     'yearStart' => $cyStart,
                     'years' => $cyEnd - $cyStart
                 ];
-                $systems = $this->pdfPart5B($agency_id);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','systems'))->setPaper('a4', 'landscape');
+                $part5b = $this->pdfPart5B($agency_id, $cyStart, $cyEnd, $user_level);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5b'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -317,6 +368,9 @@ class ReportController extends Controller
                         'message' => 'Consolidated Report is for Admin/Secretariat Only',
                     ], 404);
                 }
+                if($user_level == 1) {
+                    $agency_id = $selectedAgency;
+                }
                 $content_pages = [];
                 $header = [
                     'title' => $rptType,
@@ -326,6 +380,7 @@ class ReportController extends Controller
                     'yearEnd' => $cyEnd,
                     'years' => $cyEnd - $cyStart
                 ];
+                $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd);
                 $pages = 1;
                 $content_pages += ['part1a' => $pages];
@@ -349,7 +404,7 @@ class ReportController extends Controller
                 /* Part 1-B */
                 $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part1b-start' => $pages + 1];
-                $pages += (((int) (count($part1b['consolidated']) / 25) + 2) == 1 )? 1 : (int) (count($part1b['consolidated']) / 25) + 2;
+                $pages += (((int) (count($part1b['agencies']) / 25) + 2) == 1 )? 1 : (int) (count($part1b['agencies']) / 25) + 2;
                 $content_pages += ['part1b-end' => $pages];
 
 
@@ -375,14 +430,14 @@ class ReportController extends Controller
 
 
                 /* PART 2-B */
-                $part2b = $this->pdfPart2B($agency_id, $cyStart, $cyEnd);
+                $part2b = $this->pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part2b-start' => $pages + 1];
                 $pages += (count($part2b) == 0 )? 1 : count($part2b);
                 $content_pages += ['part2b-end' => $pages];
 
 
                 /* PART 2-C */
-                $part2c = $this->pdfPart2C($agency_id, $cyStart, $cyEnd);
+                $part2c = $this->pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part2c-start' => $pages + 1];
                 $pages += (count($part2c) == 0 )? 1 : count($part2c);
                 $content_pages += ['part2c-end' => $pages];
@@ -414,18 +469,19 @@ class ReportController extends Controller
 
 
                 /* PART 5-A */
-                $part5a = $this->pdfPart5A($agency_id);
+                $part5a = $this->pdfPart5A($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part5a' => ++$pages];
 
                 
                 /* Part 5-B */
-                $part5b = $this->pdfPart5B($agency_id);
+                $part5b = $this->pdfPart5B($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part5b' => ++$pages];
 
                 $pdf = Pdf::loadView('pdf.test', compact(
                     'header',
                     'cover',
                     'pages',
+                    'agencyNames',
                     'part1a',
                     'part1b',
                     'part1c',
@@ -658,35 +714,48 @@ class ReportController extends Controller
         return $part2a;
     }
     
-    public function pdfPart2B($agency_id, $cyStart, $cyEnd)
+    public function pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $part2b = DB::table('tblinfo_systems')
-            ->where('sys_agn_id', '=', $agency_id)
+            // ->where('sys_agn_id', '=', $agency_id)
             ->whereNot('sys_yr_start', '>', $cyEnd)
             ->whereNot('sys_yr_end', '<', $cyStart)
-            ->orderBy('sys_rank', 'asc')
-            ->get();
+            ->orderBy('sys_rank', 'asc');
+            // ->get();
+        if($user_level == 1) {
+            $part2b = $part2b->get();
+        } else {
+            $part2b = $part2b->where('sys_agn_id', '=', $agency_id)->get();
+        }
         return $part2b;
     }
 
-    public function pdfPart2C($agency_id, $cyStart, $cyEnd)
+    public function pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $system = DB::table('tblinfo_systems')
-            ->where('sys_agn_id', '=', $agency_id)
+            // ->where('sys_agn_id', '=', $agency_id)
             ->whereNot('sys_yr_start', '>', $cyEnd)
             ->whereNot('sys_yr_end', '<', $cyStart)
-            ->orderBy('sys_rank', 'asc')
-            ->get();
+            ->orderBy('sys_rank', 'asc');
+            // ->get();
         $database = DB::table('tblinfo_system_databases')
-            ->where('db_agn_id', '=', $agency_id)
+            // ->where('db_agn_id', '=', $agency_id)
             ->whereNot('db_yr_start', '<', $cyStart)
-            ->whereNot('db_yr_end', '>', $cyEnd)
-            ->get();
+            ->whereNot('db_yr_end', '>', $cyEnd);
+            // ->get();
+        if($user_level == 1) {
+            $system = $system->get();
+            $database = $database->get();
+        } else {
+            $system = $system->where('sys_agn_id', '=', $agency_id)->get();
+            $database = $database->where('db_agn_id', '=', $agency_id)->get();
+        }
         $part2c = [];
         foreach ($database as $item) {
             $is = $system->where('sys_dbid', '=', $item->db_id)->pluck('sys_name')->toArray();
             array_unshift($is, $item->db_infosys);
             $part2c[] = [
+                'agency_id' => $item->db_agn_id,
                 'name' => $item->db_name,
                 'description' => $item->db_desc,
                 'status' => $item->db_status,
@@ -814,19 +883,33 @@ class ReportController extends Controller
         return $part4b;
     }
 
-    public function pdfPart5A ($agency_id)
+    public function pdfPart5A ($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $part5a = DB::table('tblict_projects')
-                    ->where('prj_agn_id', '=', $agency_id)
-                    ->get();
+            // ->where('prj_agn_id', '=', $agency_id)
+            ->whereNot('prj_yr_start', '>', $cyEnd)
+            ->whereNot('prj_yr_end', '<', $cyStart);
+            // ->get();
+        if($user_level == 1) {
+            $part5a = $part5a->get();
+        } else {
+            $part5a = $part5a->where('prj_agn_id', '=', $agency_id)->get();
+        }
         return $part5a;
     }
 
-    public function pdfPart5B ($agency_id)
+    public function pdfPart5B ($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $part5b = DB::table('tblinfo_systems')
-            ->where('sys_agn_id', '=', $agency_id)
-            ->get();
+            // ->where('sys_agn_id', '=', $agency_id)
+            ->whereNot('sys_yr_start', '>', $cyEnd)
+            ->whereNot('sys_yr_end', '<', $cyStart);
+            // ->get();
+        if($user_level == 1) {
+            $part5b = $part5b->get();
+        } else {
+            $part5b = $part5b->where('sys_agn_id', '=', $agency_id)->get();
+        }
         return $part5b;
     }
     
