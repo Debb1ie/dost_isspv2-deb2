@@ -70,6 +70,9 @@
 </template>
 
 <script>
+import { inject } from 'vue';
+import { mapActions } from 'vuex';
+import { mapGetters } from 'vuex';
 import axios from 'axios';
 import SystemLayout from "../Layouts/SystemLayout.vue";
 import YearPicker from "../Components/YearPicker.vue";
@@ -88,10 +91,24 @@ export default {
       years: [],
       selectedSection: null,
       isModalVisible: false,
+      agency: '',
+      initialAgencyID: 0,
       pdfUrl: ''
     };
+    
+  },
+  computed: {
+        ...mapGetters('agency', ['agencyID'])
+  },
+  mounted(){
+    this.getSelAgency();
+    this.loadValues();
   },
   methods: {
+    ...mapActions('agency', ['updateAgency']),
+    loadValues(){
+        this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+    },
     previewSpecificPage() {
       const sectionPageMap = {
         'Part I. A.': 1,
@@ -125,6 +142,7 @@ export default {
         rpt_cy_start: this.rpt_cy_start,
         rpt_cy_end: this.rpt_cy_end,
         selectedSection: pdfNumber,
+        selectedAgency:  this.agency,
         pdfNumber: pdfNumber
       })
       .then(response => {
@@ -153,9 +171,22 @@ export default {
     handleYearUpdate(data) {
       this.rpt_cy_start = data['startYear'];
       this.rpt_cy_end = data['endYear'];
-    }
-  }
+    },
+    getSelAgency() {
+      const globalStateAgency = inject('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
+    },
+    checkAgency() {
+      if (this.agencyID) {
+        this.loadValues();
+      }
+    },
+  },
+  watch: {
+        agencyID: 'checkAgency',
+    },
 };
+
 </script>
 
 <style scoped>
