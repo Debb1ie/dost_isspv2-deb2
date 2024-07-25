@@ -372,10 +372,15 @@ class ReportController extends Controller
                     'title' => 'Part III. B. Cross-Agency ICT Projects',
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
-                $projects = DB::table('tblict_projects')
-                    ->where('prj_category', 3)
-                    ->where('prj_agn_id', $agency_id)
-                    ->get();
+
+                $projectsQuery = DB::table('tblict_projects')
+                    ->where('prj_category', 3);
+
+                if ($user_level == 1) {
+                    $projects = $projectsQuery->get();
+                } else {
+                    $projects = $projectsQuery->where('prj_agn_id', $agency_id)->get();
+                }
 
                 $pdf = Pdf::loadView('pdf.part3-b', compact('header', 'projects'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
@@ -416,36 +421,38 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
 
-                // Fetch data from tblict_equipment_services
-                $equipmentServices = DB::table('tblict_equipment_services as es')
+                $equipmentServicesQuery = DB::table('tblict_equipment_services as es')
                 ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
                 ->select(
                     'es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
                     'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_res_id'
-                )
-                ->where('es.ict_agn_id', $agency_id)
-                ->get();
-            
-                $ictClass1 = $equipmentServices->where('ict_aclass', 1);
-                $ictClass2 = $equipmentServices->where('ict_aclass', 2);
+                );
 
-                $year1 = $cyStart;
-                $year2 = $cyStart + 1;
-                $year3 = $cyEnd;
-            
-                // Fetch data from tblresource_requirements
-                $resourceRequirements = DB::table('tblresource_requirements as rr')
+                $resourceRequirementsQuery = DB::table('tblresource_requirements as rr')
                     ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
                     ->select(
                         'rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
                         'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
                         'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
                     )
-                    ->where('rr.res_agn_id', $agency_id)
-                    ->whereIn('ed.dst_year', [$year1, $year2, $year3])
-                    ->get();
+                    ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd]);
 
-                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements', 'ictClass1', 'ictClass2', 'year1', 'year2','year3'))->setPaper('a4', 'landscape');
+                if ($user_level == 1) {
+                    $equipmentServices = $equipmentServicesQuery->get();
+                    $resourceRequirements = $resourceRequirementsQuery->get();
+                } else {
+                    $equipmentServices = $equipmentServicesQuery->where('es.ict_agn_id', $agency_id)->get();
+                    $resourceRequirements = $resourceRequirementsQuery->where('rr.res_agn_id', $agency_id)->get();
+                }
+
+                $ictClass1 = $equipmentServices->where('ict_aclass', 1);
+                $ictClass2 = $equipmentServices->where('ict_aclass', 2);
+
+                $year1 = $cyStart;
+                $year2 = $cyStart + 1;
+                $year3 = $cyEnd;
+
+                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements', 'ictClass1', 'ictClass2', 'year1', 'year2', 'year3'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
