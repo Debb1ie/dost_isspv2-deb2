@@ -26490,10 +26490,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var agencyID = store.getters['agency/agencyID'];
     var start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
     var end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
+    var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
+    var startCY = globalState.globalStartCY;
+    var endCY = globalState.globalEndCY;
     if (startYear > 0 && endYear > 0) {
       //dynamic year value
       start.value = startYear;
       end.value = endYear;
+    } else if (startCY > 0 && endCY > 0) {
+      // initial year value if any
+      start.value = startCY;
+      end.value = endCY;
     } else {
       start.value = new Date().getFullYear();
       end.value = new Date().getFullYear();
@@ -26664,14 +26671,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     checkYears: function checkYears() {
       if (this.startYear && this.endYear) {
         this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        this.getICTProjects();
+        //this.getICTProjects();
+      } else if (this.startCY && this.endCY) {
+        this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
       }
     },
     //function to be call if agency changes
     checkAgency: function checkAgency() {
       if (this.agencyID) {
-        this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        this.getICTProjects();
+        if (this.startYear && this.endYear) {
+          this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+        } else if (this.startCY && this.endCY) {
+          this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+        }
+        //this.getICTProjects();
       }
     },
     //get initial global value of start and end year
@@ -28308,10 +28321,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var agencyID = store.getters['agency/agencyID'];
     var start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
     var end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
+    var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
+    var startCY = globalState.globalStartCY;
+    var endCY = globalState.globalEndCY;
     if (startYear > 0 && endYear > 0) {
       //dynamic year value
       start.value = startYear;
       end.value = endYear;
+    } else if (startCY > 0 && endCY > 0) {
+      // initial year value if any
+      start.value = startCY;
+      end.value = endCY;
     } else {
       start.value = new Date().getFullYear();
       end.value = new Date().getFullYear();
@@ -29439,24 +29459,36 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.tagsISServed.splice(index, 1);
     },
     checkYears: function checkYears() {
+      this.getSelCY();
+      this.getSelAgency();
       if (this.startYear && this.endYear) {
         this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
         this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        this.getISStratData();
-        this.getPropISList();
-        this.getDBReqList();
+      } else if (this.startCY && this.endCY) {
+        this.proposedISTable.changeRoute("/get-is-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+        this.databaseTable.changeRoute("/get-dbreq-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
       }
+      this.getISStratData();
+      this.getPropISList();
+      this.getDBReqList();
     },
     //function to be call if agency changes
     checkAgency: function checkAgency() {
+      this.getSelCY();
+      this.getSelAgency();
       if (this.agencyID) {
         console.log(this.agencyID);
-        this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        this.getISStratData();
-        this.getPropISList();
-        this.getDBReqList();
+        if (this.startYear && this.endYear) {
+          this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+          this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+        } else if (this.startCY && this.endCY) {
+          this.proposedISTable.changeRoute("/get-is-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+          this.databaseTable.changeRoute("/get-dbreq-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+        }
       }
+      this.getISStratData();
+      this.getPropISList();
+      this.getDBReqList();
     },
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
@@ -29902,16 +29934,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       //check if initial or dynamic agency id variables has value
       var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
       axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency).then(function (res) {
-        var _res$data$ssp_id, _res$data$ssp_prmnt_m, _res$data$ssp_prmnt_f, _res$data$ssp_cos_mal, _res$data$ssp_cos_fem, _res$data$ssp_nprmnt_, _res$data$ssp_nprmnt_2, _res$data$ssp_ict_sit;
+        var _res$data$ssp_id;
         //this.tableData = res.data;
         _this2.ssp_id = (_res$data$ssp_id = res.data.ssp_id) !== null && _res$data$ssp_id !== void 0 ? _res$data$ssp_id : 0, _this2.formOrgStructure = {
-          male_filled_up: (_res$data$ssp_prmnt_m = res.data.ssp_prmnt_male) !== null && _res$data$ssp_prmnt_m !== void 0 ? _res$data$ssp_prmnt_m : '',
-          female_filled_up: (_res$data$ssp_prmnt_f = res.data.ssp_prmnt_female) !== null && _res$data$ssp_prmnt_f !== void 0 ? _res$data$ssp_prmnt_f : '',
-          male_contractual: (_res$data$ssp_cos_mal = res.data.ssp_cos_male) !== null && _res$data$ssp_cos_mal !== void 0 ? _res$data$ssp_cos_mal : '',
-          female_contractual: (_res$data$ssp_cos_fem = res.data.ssp_cos_female) !== null && _res$data$ssp_cos_fem !== void 0 ? _res$data$ssp_cos_fem : '',
-          male_non_permanent: (_res$data$ssp_nprmnt_ = res.data.ssp_nprmnt_male) !== null && _res$data$ssp_nprmnt_ !== void 0 ? _res$data$ssp_nprmnt_ : '',
-          female_non_permanent: (_res$data$ssp_nprmnt_2 = res.data.ssp_nprmnt_female) !== null && _res$data$ssp_nprmnt_2 !== void 0 ? _res$data$ssp_nprmnt_2 : '',
-          present_ict_situation: (_res$data$ssp_ict_sit = res.data.ssp_ict_situation) !== null && _res$data$ssp_ict_sit !== void 0 ? _res$data$ssp_ict_sit : ''
+          male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '',
+          female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
+          male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
+          female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
+          male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
+          female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
+          present_ict_situation: res.data.ssp_ict_situation > 0 ? res.data.ssp_ict_situation : ''
         };
         //Get total numbers of Employees
         var totalFilledUp = _this2.formOrgStructure.male_filled_up + _this2.formOrgStructure.female_filled_up;
@@ -30063,7 +30095,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     saveStratConcerns: function saveStratConcerns() {
       var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var _this5$ssp_id, formData, startYear, response, msg;
+        var _this5$ssp_id, formData, startYear, endYear, response, msg;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
@@ -30092,15 +30124,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               formData.append('major_final_output', _this5.major_final_output);
               formData.append('critical_mngt', _this5.critical_mngt);
               startYear = _this5.startYear > 0 ? _this5.startYear : _this5.startCY > 0 ? _this5.startCY : new Date().getFullYear();
-              formData.append('ssp_year', startYear);
-              _context3.next = 13;
+              endYear = _this5.endYear > 0 ? _this5.endYear : _this5.endCY > 0 ? _this5.endCY : new Date().getFullYear();
+              formData.append('ssp_startYear', startYear);
+              formData.append('ssp_endYear', endYear);
+              _context3.next = 15;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].post('/store-stratConcern', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   "X-CSRF-TOKEN": _this5.getCSRFToken()
                 }
               });
-            case 13:
+            case 15:
               response = _context3.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -30138,10 +30172,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   }
                 });
               }
-              _context3.next = 22;
+              _context3.next = 24;
               break;
-            case 18:
-              _context3.prev = 18;
+            case 20:
+              _context3.prev = 20;
               _context3.t0 = _context3["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -30150,11 +30184,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context3.t0);
-            case 22:
+            case 24:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 18]]);
+        }, _callee3, null, [[0, 20]]);
       }))();
     },
     //load database required list
@@ -32268,8 +32302,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       return {
         agn_legal_basis: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_legal ? this.$page.props.agency_profile2.agn_mndt_legal : '',
         agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
-        agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
-        agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : ''
+        agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
+        agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : ''
       };
     },
     updateForm: function updateForm() {
@@ -47120,7 +47154,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return !_ctx.isDisabled && $options.removeRowPMF(index);
           }
-        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("\\ ")])])]);
+        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
       }), 128 /* KEYED_FRAGMENT */))]), _hoisted_213, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_214, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base mr-2 no_spacing never-disable",
         onClick: _cache[46] || (_cache[46] = function ($event) {

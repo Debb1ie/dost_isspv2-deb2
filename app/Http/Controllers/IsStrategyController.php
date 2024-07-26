@@ -451,6 +451,7 @@ class IsStrategyController extends Controller
                       ->orWhere('sys_owner', 'LIKE', "%{$searchString}%");
                 });
             }
+
             if(auth()->user()->usr_level != 1){
                 $query->where('sys_agn_id', auth()->user()->usr_agn_id)
                       ->where('sys_yr_start', '<=', $end)
