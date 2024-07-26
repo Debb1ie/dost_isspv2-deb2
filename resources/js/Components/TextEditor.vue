@@ -27,7 +27,7 @@ export default {
       internalValue: this.modelValue,
       editorConfig: {
         // CKEditor configuration options
-        height: '250px'
+        height: '300px'
       },
       editorInstance: null,
     };

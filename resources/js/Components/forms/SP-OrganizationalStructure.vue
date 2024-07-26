@@ -17,7 +17,7 @@
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
-                                    <b class="uppercase">{{ agn_name }}</b>
+                                    <b class="uppercase">{{ this.$page.props.agn_name.agn_name }}</b>
                                 </td>
                                 <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
                                     <b>MALE</b>
@@ -456,7 +456,6 @@ export default {
             //modal
             isOpen: false,
             editMode: false,
-            agn_name: '-',
             ssp_id: 0,
             formOrgStructure: {
                 male_filled_up: '',
@@ -740,7 +739,6 @@ export default {
                         female_non_permanent: res.data.ssp_nprmnt_female ?? '',
                         present_ict_situation: res.data.ssp_ict_situation ?? '',
                     };
-                    this.agn_name = res.data.agn_name ?? '';
                     //Get total numbers of Employees
                     const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
                     const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;

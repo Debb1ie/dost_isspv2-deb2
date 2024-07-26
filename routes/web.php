@@ -37,6 +37,11 @@ use Inertia\Inertia;
 |
 */
 
+
+Route::get('/csrf-token', function () {
+    return response()->json(['csrfToken' => csrf_token()]);
+});
+
 Route::get('/', function () {
     return redirect('login');
 });
@@ -61,6 +66,8 @@ Route::middleware([
         Route::post('/update-status-admin/{status}/{id}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
         Route::get('/get-status/{id}', [DashboardController::class, 'getStatus']);
         Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
+        Route::get('/api/hr-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'fetchDrilldownData']);
+        Route::get('/api/budget-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'getDrilldownArrayBudget']);
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);

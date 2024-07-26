@@ -146,7 +146,13 @@ export default {
   },
   watch: {
         agencyID: 'checkAgency',
-        agencyName: 'checkAgency'
+        agencyName: 'checkAgency',
+        agencyID(newVal) {
+        const agency = this.agenciesOptions.find(agency => agency.value === newVal);
+        if (agency) {
+            this.buttonText = agency.label;
+        }
+    }
     },
 };
 </script>
