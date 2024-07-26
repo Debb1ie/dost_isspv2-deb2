@@ -23,7 +23,7 @@
                     class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                     :disabled="!rpt_cy_end"
                     v-model="selectedSection">
-              <option value="null" selected disabled>Select Section</option>
+              <option value="null" selected>Select Section</option>
               <option value="Part I. A.">Part I. A. Department/Agency Vision/Mission Statement</option>
               <option value="Part I. B.">Part I. B. Department/Agency Profile</option>
               <option value="Part I. C.">Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)</option>
