@@ -162,7 +162,7 @@
                             <col style="width: 20%;">
                             <col style="width: 20%;">
                             <col style="width: 20%;">
-                        </colgroup>
+                        </colgroup> 
                         <tr>
                             <th>I T E M 1 
                                 (Allotment Class/ Object of Expenditures)</th>
@@ -224,7 +224,7 @@
                                     @if ($groupedByYear->has($part4a['year1']))
                                         @foreach ($groupedByYear[$part4a['year1']] as $requirement)
                                             <div>
-                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                                <p>{{ $requirement->dst_qty }}</p>
                                             </div>
                                         @endforeach
                                     @else
@@ -241,7 +241,7 @@
                                     @if ($groupedByYear->has($part4a['year1']))
                                         @foreach ($groupedByYear[$part4a['year1']] as $requirement)
                                             <div>
-                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                                <p>{{ $requirement->dst_qty }}</p>
                                             </div>
                                         @endforeach
                                     @else
@@ -267,7 +267,7 @@
                                     @if ($groupedByYear->has($part4a['year1']))
                                         @foreach ($groupedByYear[$part4a['year1']] as $requirement)
                                             <div>
-                                                <p>Quantity: {{ $requirement->dst_qty }}</p>
+                                                <p>{{ $requirement->dst_qty }}</p>
                                             </div>
                                         @endforeach
                                     @else

@@ -104,6 +104,13 @@ export default {
     this.getSelAgency();
     this.loadValues();
   },
+  computed: {
+        ...mapGetters('agency', ['agencyID'])
+  },
+  mounted(){
+    this.getSelAgency();
+    this.loadValues();
+  },
   methods: {
     ...mapActions('agency', ['updateAgency']),
     loadValues(){

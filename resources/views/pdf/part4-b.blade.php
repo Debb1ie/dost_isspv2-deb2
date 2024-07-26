@@ -152,31 +152,26 @@
         </div>
         {{-- Content --}}
         <div class="message-body">
-            <ol>
-                <li><b>ICT ORGANIZATIONAL STRUCTURE</b>
-                    <ol>
-                        <li>EXISTING ICT ORGANIZATIONAL STRUCTURE
-                        </li>
-                        @if ($data['agency_profile']->agn_ict_orgchart != null)
-                        <img class="chart" src="{{public_path('storage/file_uploads/' . $data['agency_profile']->agn_ict_orgchart)}}" alt="">
-                        @endif
-                        <li>
-                            PROPOSED ICT ORGANIZATIONAL STRUCTURE
-                        </li>
-                        @if ($data['diagrams']->ssp_ict_orgchart != null)
-                        <img class="chart" src="{{public_path('storage/file_uploads/' . $data['diagrams']->ssp_ict_orgchart)}}" alt="">
-                        @endif
-                        <li>
-                            PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
-                        </li>
-                        @if ($data['diagrams']->ssp_ict_orgplcmnt != null)
-                        <img class="chart" src="{{public_path('storage/file_uploads/' . $data['diagrams']->ssp_ict_orgplcmnt)}}" alt="">
-                        @endif
-                    </ol>
-                    
-                </li>
-
-            </ol>
+            <h3 style="margin-left: 90px"><b>B.  ICT ORGANIZATIONAL STRUCTURE</b></h1>
+            <p style="margin-left: 120px">B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE
+            </p>
+            
+            @if ($data['agency_profile'] && $data['agency_profile']->agn_ict_orgchart)
+                <img style="margin-left: 200px" class="chart" src="{{public_path('storage/file_uploads/' . $data['agency_profile']->agn_ict_orgchart)}} " alt="">
+            
+            @endif    
+            <p style="margin-left: 120px">
+                B.2 PROPOSED ICT ORGANIZATIONAL STRUCTURE
+            </p>
+            @if($data['diagrams'] && $data['diagrams']->ssp_ict_orgchart)
+            <img style="margin-left: 200px" class="chart" src="{{public_path('storage/file_uploads/' . $data['diagrams']->ssp_ict_orgchart)}}" alt="">
+            @endif
+            <p style="margin-left: 120px">
+                B.3 PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
+            </p>
+            @if($data['diagrams'] && $data['diagrams']->ssp_ict_orgplcmnt)
+            <img style="margin-left: 200px" class="chart" src="{{public_path('storage/file_uploads/' . $data['diagrams']->ssp_ict_orgplcmnt)}}" alt="">
+            @endif
         </div>
     </div>
 </body>
