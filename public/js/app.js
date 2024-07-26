@@ -34722,19 +34722,30 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
-/* harmony import */ var _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Layouts/SystemLayout.vue */ "./resources/js/Layouts/SystemLayout.vue");
-/* harmony import */ var _Components_YearPicker_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Components/YearPicker.vue */ "./resources/js/Components/YearPicker.vue");
-/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
-/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
+/* harmony import */ var _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Layouts/SystemLayout.vue */ "./resources/js/Layouts/SystemLayout.vue");
+/* harmony import */ var _Components_YearPicker_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Components/YearPicker.vue */ "./resources/js/Components/YearPicker.vue");
+/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
+/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_3__);
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+
+
+
 
 
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
-    YearPicker: _Components_YearPicker_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
-    SystemLayout: _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
+    YearPicker: _Components_YearPicker_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
+    SystemLayout: _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
   data: function data() {
     return {
@@ -34744,10 +34755,20 @@ __webpack_require__.r(__webpack_exports__);
       years: [],
       selectedSection: null,
       isModalVisible: false,
+      agency: '',
+      initialAgencyID: 0,
       pdfUrl: ''
     };
   },
-  methods: {
+  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapGetters)('agency', ['agencyID'])),
+  mounted: function mounted() {
+    this.getSelAgency();
+    this.loadValues();
+  },
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('agency', ['updateAgency'])), {}, {
+    loadValues: function loadValues() {
+      this.agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+    },
     previewSpecificPage: function previewSpecificPage() {
       var _this = this;
       var sectionPageMap = {
@@ -34776,21 +34797,22 @@ __webpack_require__.r(__webpack_exports__);
       // window.location.href = '/report/pdf/' + pdfNumber;
 
       // Post data to the route
-      axios__WEBPACK_IMPORTED_MODULE_3__["default"].post('/report/pdf', {
+      axios__WEBPACK_IMPORTED_MODULE_5__["default"].post('/report/pdf', {
         rpt_type: this.rpt_type,
         rpt_cy_start: this.rpt_cy_start,
         rpt_cy_end: this.rpt_cy_end,
         selectedSection: pdfNumber,
+        selectedAgency: this.agency,
         pdfNumber: pdfNumber
       }).then(function (response) {
         var routeData = '/report/pdf/' + pdfNumber;
-        axios__WEBPACK_IMPORTED_MODULE_3__["default"].get(routeData).then(function (response) {
+        axios__WEBPACK_IMPORTED_MODULE_5__["default"].get(routeData).then(function (response) {
           _this.isModalVisible = true;
           _this.pdfUrl = routeData;
         })["catch"](function (error) {
           console.error('Error fetching PDF:', error);
           // Handle error case
-          sweetalert2__WEBPACK_IMPORTED_MODULE_2___default().fire({
+          sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
             title: 'No data for this on Database',
             icon: 'error',
             confirmButtonText: 'OK'
@@ -34804,7 +34826,19 @@ __webpack_require__.r(__webpack_exports__);
     handleYearUpdate: function handleYearUpdate(data) {
       this.rpt_cy_start = data['startYear'];
       this.rpt_cy_end = data['endYear'];
+    },
+    getSelAgency: function getSelAgency() {
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency');
+      this.initialAgencyID = globalStateAgency.globalAgencyID;
+    },
+    checkAgency: function checkAgency() {
+      if (this.agencyID) {
+        this.loadValues();
+      }
     }
+  }),
+  watch: {
+    agencyID: 'checkAgency'
   }
 });
 

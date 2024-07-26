@@ -28,6 +28,8 @@ class ReportController extends Controller
             'rpt_type' => 'required|string|max:255',
             'rpt_cy_start' => 'required|integer',
             'rpt_cy_end' => 'required|integer',
+            'selectedAgency' => 'required|integer',
+            
             // 'selectedSection' => 'required|integer',
             // 'pdfNumber' => 'required|integer',
         ]);
@@ -36,6 +38,7 @@ class ReportController extends Controller
             'rptType' => $validated['rpt_type'],
             'cyStart' => $validated['rpt_cy_start'],
             'cyEnd' => $validated['rpt_cy_end'],
+            'selectedAgency' => $validated['selectedAgency'],
             // 'selectedSection' => $validated['selectedSection'],
             // 'pdfNumber' => $validated['pdfNumber'],
             // 'agency_id' => Auth::user()->usr_agn_id,
@@ -51,6 +54,7 @@ class ReportController extends Controller
             // $selectedSection = Session::get('pdfData')['selectedSection'];
             // $pdfNumber = Session::get('pdfData')['pdfNumber'];
             $agency_id = Auth::user()->usr_agn_id;
+            $selectedAgency = Session::get('pdfData')['selectedAgency'];
             $user_level = Auth::user()->usr_level;
         switch($id) {
             // Part 1-A
@@ -394,7 +398,7 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
 
-                $data = DB::table('tblict_project_ovis AS ovi')
+                $dataQuery = DB::table('tblict_project_ovis AS ovi')
                     ->join('tblict_project_measurements AS msm', 'ovi.ovi_msm_id', '=', 'msm.msm_id')
                     ->join('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
                     ->select(
@@ -405,9 +409,16 @@ class ReportController extends Controller
                         'ovi.ovi_target AS target',
                         'msm.msm_method AS method',
                         'msm.msm_rspnsble AS responsibility'
-                    )
-                    ->where('prj.prj_agn_id', '=', $agency_id)
-                    ->get();
+                    );
+
+                if ($user_level == 1) {
+                    if ($selectedAgency != null) {
+                        $data = $dataQuery->where('prj.prj_agn_id', $selectedAgency)->get();
+                        $data = $dataQuery->where('prj.prj_agn_id', $agency_id)->get();
+                    }
+                } else {
+                    $data = $dataQuery->where('prj.prj_agn_id', $agency_id)->get();
+                }
 
                 $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
@@ -458,33 +469,44 @@ class ReportController extends Controller
                 break;
             
             // Part 4-B
-             case 14: 
+            case 14: 
 
                 $header = [
                     'title' => 'Part IV. B. ICT Organizational Structure',
                     'cy' => $cyStart . '-' . $cyEnd,
                 ];
 
-                 // Fetch existing ICT organizational structure from tbldost_agency_profiles
-                $agency_profile = DB::table('tbldost_agency_profiles')
-                    ->where('agn_id', $agency_id)
-                    ->select('agn_ict_orgchart')
-                    ->first();
+                // Fetch existing ICT organizational structure from tbldost_agency_profiles
+                $agencyProfileQuery = DB::table('tbldost_agency_profiles')
+                    ->select('agn_ict_orgchart');
 
                 // Fetch proposed ICT organizational structure and placement from tblissp_diagrams
-                $diagrams = DB::table('tblissp_diagrams AS diagrams')
+                $diagramsQuery = DB::table('tblissp_diagrams AS diagrams')
                     ->leftJoin('tblissps AS isps', 'diagrams.ssp_id', '=', 'isps.ssp_id')
-                    ->where('isps.ssp_agn_id', $agency_id)
                     ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
                     ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                    ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt')
-                    ->first();
+                    ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt');
+
+                if ($user_level == 1) {
+                    if ($selectedAgency != null) {
+                        $agency_profile = $agencyProfileQuery->where('agn_id', $selectedAgency)->first();
+                        $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $selectedAgency)->first();
+                    } else {
+                        $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
+                        $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
+                    }
+                } else {
+                    $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
+                    $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
+                }
+
+                
 
                 $data = [
                     'agency_profile' => $agency_profile,
                     'diagrams' => $diagrams
                 ];
-                
+
                 $pdf = Pdf::loadView('pdf.part4-b', compact('header', 'data'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
