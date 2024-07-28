@@ -164,13 +164,13 @@ class OrgStructureController extends Controller
                         [
                             'ssp_agn_id' => $agencyID,
                             'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
-                            'ssp_prmnt_male' => $data['male_filled_up'],
-                            'ssp_prmnt_female' => $data['female_filled_up'],
-                            'ssp_cos_male' => $data['male_contractual'],
-                            'ssp_cos_female' => $data['female_contractual'],
-                            'ssp_nprmnt_male' => $data['male_non_permanent'],
-                            'ssp_nprmnt_female' => $data['female_non_permanent'],
-                            'ssp_ict_situation' => $data['present_ict_situation'],
+                            'ssp_prmnt_male' => $data['male_filled_up'] ?? 0,
+                            'ssp_prmnt_female' => $data['female_filled_up'] ?? 0,
+                            'ssp_cos_male' => $data['male_contractual'] ?? 0,
+                            'ssp_cos_female' => $data['female_contractual'] ?? 0,
+                            'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
+                            'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
+                            'ssp_ict_situation' => $data['present_ict_situation'] ?? 0,
                         ]
                     );
                     $ssp_id = $humanResource->ssp_id; 
@@ -262,13 +262,14 @@ class OrgStructureController extends Controller
                 if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
                     //Access request data
                     $data = $request->all();
-                    
+                    $sspYear = $data['ssp_id'] > 0 ? $data['ssp_endYear'] : $data['ssp_startYear'];
+
                     if($data['ssp_id'] > 0){
                         $ssp_id = $data['ssp_id']; 
                     }else{
                         $humanResource = HumanResourceModel::create([
                             'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => date('Y-m-d'),
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
                             'ssp_cos_male' => 0,

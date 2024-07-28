@@ -671,10 +671,16 @@ export default {
 
         const start = ref(null);
         const end = ref(null);
+        const globalState = inject('globalState');
+        const startCY = globalState.globalStartCY;
+        const endCY = globalState.globalEndCY;
 
         if(startYear > 0 && endYear > 0){ //dynamic year value
             start.value = startYear;
             end.value = endYear;
+        }else if(startCY > 0 && endCY > 0){ // initial year value if any
+            start.value = startCY;
+            end.value = endCY;
         }else{
             start.value = new Date().getFullYear();
             end.value = new Date().getFullYear();
@@ -1661,24 +1667,36 @@ export default {
             this.tagsISServed.splice(index, 1);
         },
         checkYears() {
+            this.getSelCY();
+            this.getSelAgency();
             if (this.startYear && this.endYear) {
                 this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                this.getISStratData();
-                this.getPropISList();
-                this.getDBReqList();
+                this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID); 
+            }else if(this.startCY && this.endCY){
+                this.proposedISTable.changeRoute("/get-is-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+                this.databaseTable.changeRoute("/get-dbreq-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID); 
             }
+            this.getISStratData();
+            this.getPropISList();
+            this.getDBReqList();
         },
          //function to be call if agency changes
          checkAgency() {
+            this.getSelCY();
+            this.getSelAgency();
             if (this.agencyID) {
                 console.log(this.agencyID);
-                this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                this.getISStratData();
-                this.getPropISList();
-                this.getDBReqList();
+                if (this.startYear && this.endYear) {
+                    this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                    this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
+                }else if(this.startCY && this.endCY){
+                    this.proposedISTable.changeRoute("/get-is-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+                    this.databaseTable.changeRoute("/get-dbreq-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID); 
+                }
             }
+            this.getISStratData();
+            this.getPropISList();
+            this.getDBReqList();
         },
         getSelCY() {
             const globalState = inject('globalState');

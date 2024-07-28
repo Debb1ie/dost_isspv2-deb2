@@ -731,13 +731,13 @@ export default {
                     //this.tableData = res.data;
                     this.ssp_id = res.data.ssp_id ?? 0,
                     this.formOrgStructure = {
-                        male_filled_up: res.data.ssp_prmnt_male ?? '', 
-                        female_filled_up: res.data.ssp_prmnt_female ?? '',
-                        male_contractual: res.data.ssp_cos_male ?? '',
-                        female_contractual: res.data.ssp_cos_female ?? '',
-                        male_non_permanent: res.data.ssp_nprmnt_male ?? '',
-                        female_non_permanent: res.data.ssp_nprmnt_female ?? '',
-                        present_ict_situation: res.data.ssp_ict_situation ?? '',
+                        male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
+                        female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
+                        male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
+                        female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
+                        male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
+                        female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
+                        present_ict_situation: res.data.ssp_ict_situation > 0 ? res.data.ssp_ict_situation : '',
                     };
                     //Get total numbers of Employees
                     const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
@@ -891,7 +891,10 @@ export default {
                 formData.append('major_final_output', this.major_final_output);
                 formData.append('critical_mngt', this.critical_mngt);
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
-                formData.append('ssp_year', startYear);
+                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+                formData.append('ssp_startYear', startYear);
+                formData.append('ssp_endYear', endYear);
+
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
