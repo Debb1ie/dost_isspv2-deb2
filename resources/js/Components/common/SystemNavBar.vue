@@ -4,12 +4,12 @@
         <div class="flex flex-row justify-between items-center text-white z-20">
             <div
                 class="flex flex-row justify-between items-center text-2xl p-2"
-                @click="hiddenSidebar"
+                
             >
-            <div v-if="!isHide">
+            <div @click="hiddenSidebar" v-if="!isHide">
                     <font-awesome-icon icon="fa-solid fa-bars" color="#003548" />&emsp;
             </div>
-                <label class="date-time border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">{{ timestamp }}</label>
+                <label class="date-time border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click.stop>{{ timestamp }}</label>
             </div>
             <div class="relative">
                 <div @click="setDropdown(!isOpen)" :class="dropdownClassHover()">
