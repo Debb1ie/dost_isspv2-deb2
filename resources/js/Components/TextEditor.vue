@@ -67,7 +67,8 @@ import {
 	TextPartLanguage,
 	TextTransformation,
 	Underline,
-	Undo
+	Undo,
+  List
 } from 'ckeditor5';
 import CKEditor from '@ckeditor/ckeditor5-vue';
 import 'ckeditor5/ckeditor5.css';
@@ -81,7 +82,7 @@ export default {
       type: String,
       default: ''
     },
-    readonly: { // Add readonly prop
+    readonly: {
       type: Boolean,
       default: false
     }
@@ -89,7 +90,7 @@ export default {
 	data() {
 		return {
 			isLayoutReady: false,
-			config: null, // CKEditor needs the DOM tree before calculating the configuration.
+			config: null,
 			editor: ClassicEditor,
       editorInstance: null,
 		};
@@ -101,6 +102,7 @@ export default {
   },
   methods: {
     onEditorReady(editor) {
+      //console.log(Array.from( editor.ui.componentFactory.names() )); run to check available plugins
       this.editorInstance = editor;
       this.toggleReadOnlyMode(this.readonly);
     },
@@ -157,8 +159,12 @@ export default {
 					'|',
 					'outdent',
 					'indent',
+          '|',
+					'numberedList',
+          'bulletedList',
 					'|',
-					'accessibilityHelp'
+					'accessibilityHelp',
+
 				],
 				shouldNotGroupWhenFull: false
 			},
@@ -215,7 +221,8 @@ export default {
 				TextPartLanguage,
 				TextTransformation,
 				Underline,
-				Undo
+				Undo,
+        List
 			],
 			fontFamily: {
 				supportAllValues: true
