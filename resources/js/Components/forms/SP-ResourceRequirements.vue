@@ -1330,19 +1330,18 @@ export default {
                     }
 
                     let diagrams = res.data['diagrams'];
-                    if(diagrams.length > 0){
-                        diagrams.forEach((row) => {
-                            this.ssp_id  = row.sspID;
-                            this.existing_ict_org_struct_upload = row.agn_ict_orgchart;
-                            this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
-                            this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
-                            this.file_existing_ictos = row.agn_ict_orgchart;
-                            this.file_proposed_ictos = row.ssp_ict_orgchart;
-                            this.file_placement_ictos = row.ssp_ict_orgplcmnt;
-                            this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
-                            this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
-                            this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
-                        });
+                    //alert(diagrams.sspID);
+                    if(diagrams.sspID > 0){
+                        this.ssp_id  = diagrams.sspID;
+                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart;
+                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart;
+                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt;
+                        this.file_existing_ictos = diagrams.agn_ict_orgchart;
+                        this.file_proposed_ictos = diagrams.ssp_ict_orgchart;
+                        this.file_placement_ictos = diagrams.ssp_ict_orgplcmnt;
+                        this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
+                        this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
+                        this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }else{
                         this.ssp_id = 0;
                         this.existing_ict_org_struct_upload = null;
@@ -1626,7 +1625,8 @@ export default {
                         title: 'Successfully Saved ICT Organizational Structure.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        //window.location.reload();
+                        this.getResourceRequirements(this.rr_category);
                     });
                 }
 

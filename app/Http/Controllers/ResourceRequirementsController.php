@@ -43,6 +43,7 @@ class ResourceRequirementsController extends Controller
         }
 
         $data = $request->all();
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
 
         //Existing ICT Org Struct
         if ($request->hasFile('existing_ict_org_struct_upload')) {
@@ -59,9 +60,9 @@ class ResourceRequirementsController extends Controller
         }
 
         VisionMissionStatement::updateOrCreate(
-            ['agn_id' => auth()->user()->usr_agn_id],
+            ['agn_id' => $agencyID],
             [
-                'agn_id' => auth()->user()->usr_agn_id,
+                'agn_id' => $agencyID,
                 'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
             ]
         );
@@ -92,7 +93,6 @@ class ResourceRequirementsController extends Controller
                 $data['placement_ict_org_struct_upload'] = "";
             }
         }
-        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         if($request->ssp_id > 0){  
             //check if exsit in tblissp_diagrams
             if($request->start_year > 0){
@@ -476,7 +476,7 @@ class ResourceRequirementsController extends Controller
         }
         
         $get_strat = DB::table('tblissps AS isp')
-        ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+        ->select('pfl.agn_ict_orgchart', 'ssp_ict_orgchart', 'ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
         ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
         ->leftJoin('tbldost_agency_profiles AS pfl', 'pfl.agn_id', '=', 'isp.ssp_agn_id');
 
@@ -495,8 +495,8 @@ class ResourceRequirementsController extends Controller
             //check if data exist for the current year
             $get_strat = $get_strat->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%' . date('Y') . '%');
         }
-
-        $get_strat = $get_strat->get();
+        $get_strat = $get_strat->orderBy('isp.ssp_date', 'DESC')->first();
+        // $get_strat = $get_strat->get();
 
         if (!$get_strat) {
          $get_strat = null;
@@ -516,7 +516,6 @@ class ResourceRequirementsController extends Controller
         // }
         
         return response()->json(['resources' => $nestedArray, 'diagrams' => $get_strat]);
-        // return response()->json($nestedArray);
     }
 
     public function getYears(int $catID, int $resourceID){
