@@ -29,8 +29,6 @@ class ReportController extends Controller
             'rpt_cy_start' => 'required|integer',
             'rpt_cy_end' => 'required|integer',
             'selectedAgency' => 'required|integer',
-            // 'selectedSection' => 'required|integer',
-            // 'pdfNumber' => 'required|integer',
         ]);
         // Retrieve the validated input data
         $pdfData = [
@@ -38,11 +36,6 @@ class ReportController extends Controller
             'cyStart' => $validated['rpt_cy_start'],
             'cyEnd' => $validated['rpt_cy_end'],
             'selectedAgency' => $validated['selectedAgency'],
-            'selectedAgency' => $validated['selectedAgency'],
-            // 'selectedSection' => $validated['selectedSection'],
-            // 'pdfNumber' => $validated['pdfNumber'],
-            // 'agency_id' => Auth::user()->usr_agn_id,
-            // 'user_level' => Auth::user()->usr_level
         ];
         Session::put('pdfData', $pdfData);
     }
@@ -54,12 +47,10 @@ class ReportController extends Controller
             $rptType = Session::get('pdfData')['rptType'];
             $cyStart = Session::get('pdfData')['cyStart'];
             $cyEnd = Session::get('pdfData')['cyEnd'];
-            // $selectedSection = Session::get('pdfData')['selectedSection'];
-            // $pdfNumber = Session::get('pdfData')['pdfNumber'];
             $agency_id = Auth::user()->usr_agn_id;
             $selectedAgency = Session::get('pdfData')['selectedAgency'];
-            $selectedAgency = Session::get('pdfData')['selectedAgency'];
             $user_level = Auth::user()->usr_level;
+
         switch($id) {
             // Part 1-A
             case 1:
@@ -99,7 +90,6 @@ class ReportController extends Controller
                 if ($user_level == 1) {
                     $pages = (int) (count($part1b['agencies']) / 25) + 2;
                 }
-                // $part1b = json_encode($part1b);
                 $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
@@ -150,7 +140,6 @@ class ReportController extends Controller
                 if ($user_level == 1) {
                     $pages = count($part1d);
                 }
-                // $part1d = json_encode($part1d);
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1d', 'pages'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
@@ -436,7 +425,11 @@ class ReportController extends Controller
                     'years' => $cyEnd - $cyStart
                 ];
                 $part5a = $this->pdfPart5A($agency_id, $cyStart, $cyEnd, $user_level);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part5a'))->setPaper('a4', 'landscape');
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5a', 'agencyNames'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 
@@ -450,7 +443,11 @@ class ReportController extends Controller
                     'years' => $cyEnd - $cyStart
                 ];
                 $part5b = $this->pdfPart5B($agency_id, $cyStart, $cyEnd, $user_level);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part5b'))->setPaper('a4', 'landscape');
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5b', 'agencyNames'))->setPaper('a4', 'landscape');
                 return $pdf->stream($rptType . '.pdf');
                 break;
 

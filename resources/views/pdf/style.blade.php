@@ -7,7 +7,7 @@
         border: none;
         height: 1px;
         color: black;
-        background-color: black;
+        /* background-color: black; */
         border-top: 1px solid black;
         width: 935px;
     }
