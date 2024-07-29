@@ -18,8 +18,8 @@ class AgencyProfileController extends Controller
     }
 
     public function getAgencies(){
-        //Get list of agencies
-        $agn_list = AgencyProfileModel::orderBy('agn_name', 'ASC')->get();
+        //Get list of agencies, default by status = Active
+        $agn_list = AgencyProfileModel::orderBy('agn_name', 'ASC')->where('agn_isActive', 1)->get();
 
         return response()->json($agn_list);
     }
