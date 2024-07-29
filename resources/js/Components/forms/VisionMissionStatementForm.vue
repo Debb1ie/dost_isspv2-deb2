@@ -144,6 +144,8 @@ export default {
                 for (const key in this.form) {
                     formData.append(key, this.form[key]);  
                 }
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agency);
                 formData.append('file_func_chart', this.file_fic === undefined || this.file_fic === null || this.file_fic === '' ? '' : this.file_fic);
                 const response = await axios.post('/store-vision-mission', formData, {
                     headers: {

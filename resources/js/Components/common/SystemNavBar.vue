@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-container sys-navbar border-navbar">
+    <div class="bg-container sys-navbar border-navbar z-50">
         <!--<div @click="logout">Logout</div>-->
         <div class="flex flex-row justify-between items-center text-white z-20">
             <div
