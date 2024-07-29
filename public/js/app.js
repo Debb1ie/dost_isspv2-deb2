@@ -29428,18 +29428,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     handleNewTag: function handleNewTag() {
       var _this19 = this;
-      // // console.log(this.frmModalDR.is_db_served);
-      // // Assuming frmModalDR.is_db_served contains sys_id values of selected items
-      // const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
-      // // Check if any tag matches any sys_name in tableData_prop
-      // const isMatch = tags.some(tag => 
-      //     this.tableData_prop.some(item => item.sys_name === tag)
-      // );
-      // console.log(isMatch);
-      // if (!isMatch) {
-      //     this.closeModal_dr();
-      //     this.openModal_prop();
-      // }
       // Split tagInput by commas and trim whitespace
       var newTags = this.frmModalDR.is_db_served.split(',').map(function (tag) {
         return tag.trim();
@@ -29459,32 +29447,43 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.tagsISServed.splice(index, 1);
     },
     checkYears: function checkYears() {
-      this.getSelCY();
-      this.getSelAgency();
-      if (this.startYear && this.endYear) {
-        this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-      } else if (this.startCY && this.endCY) {
-        this.proposedISTable.changeRoute("/get-is-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
-        this.databaseTable.changeRoute("/get-dbreq-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+      var start, end;
+      if (this.startYear > 0 && this.endYear > 0) {
+        //dynamic year value
+        start = this.startYear;
+        end = this.endYear;
+      } else if (this.startCY > 0 && this.endCY > 0) {
+        // initial year value if any
+        start = this.startCY;
+        end = this.endCY;
+      } else {
+        start = new Date().getFullYear();
+        end = new Date().getFullYear();
       }
+      this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
+      this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID);
       this.getISStratData();
       this.getPropISList();
       this.getDBReqList();
     },
     //function to be call if agency changes
     checkAgency: function checkAgency() {
-      this.getSelCY();
-      this.getSelAgency();
       if (this.agencyID) {
-        console.log(this.agencyID);
-        if (this.startYear && this.endYear) {
-          this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-          this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        } else if (this.startCY && this.endCY) {
-          this.proposedISTable.changeRoute("/get-is-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
-          this.databaseTable.changeRoute("/get-dbreq-list/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+        var start, end;
+        if (this.startYear > 0 && this.endYear > 0) {
+          //dynamic year value
+          start = this.startYear;
+          end = this.endYear;
+        } else if (this.startCY > 0 && this.endCY > 0) {
+          // initial year value if any
+          start = this.startCY;
+          end = this.endCY;
+        } else {
+          start = new Date().getFullYear();
+          end = new Date().getFullYear();
         }
+        this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
+        this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID);
       }
       this.getISStratData();
       this.getPropISList();
@@ -29654,6 +29653,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       isOpen: false,
       editMode: false,
       ssp_id: 0,
+      agn_name: "",
       formOrgStructure: {
         male_filled_up: '',
         female_filled_up: '',
@@ -29936,14 +29936,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency).then(function (res) {
         var _res$data$ssp_id;
         //this.tableData = res.data;
-        _this2.ssp_id = (_res$data$ssp_id = res.data.ssp_id) !== null && _res$data$ssp_id !== void 0 ? _res$data$ssp_id : 0, _this2.formOrgStructure = {
+        _this2.agn_name = res.data.agn_name, _this2.ssp_id = (_res$data$ssp_id = res.data.ssp_id) !== null && _res$data$ssp_id !== void 0 ? _res$data$ssp_id : 0, _this2.formOrgStructure = {
           male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '',
           female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
           male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
           female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
           male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
           female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
-          present_ict_situation: res.data.ssp_ict_situation > 0 ? res.data.ssp_ict_situation : ''
+          present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : ''
         };
         //Get total numbers of Employees
         var totalFilledUp = _this2.formOrgStructure.male_filled_up + _this2.formOrgStructure.female_filled_up;
@@ -31253,7 +31253,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveResourceRequirements: function saveResourceRequirements() {
       var _this9 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        var _this9$frmResReq$rr_i, formData, classificationValue, response;
+        var _this9$frmResReq$rr_i, formData, agencyID, classificationValue, response;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
@@ -31266,6 +31266,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   }
                 }
               });
+              agencyID = _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID;
+              formData.append('agencyID', agencyID);
               formData.append('rr_id', (_this9$frmResReq$rr_i = _this9.frmResReq.rr_id) !== null && _this9$frmResReq$rr_i !== void 0 ? _this9$frmResReq$rr_i : 0);
               // formData.append('rr_proj_id', this.ict_proj_id);
               formData.append('rr_proj_cat', _this9.rr_category);
@@ -31298,9 +31300,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   formData.append('rr_classif_rel_name', _this9.frmResReq.rr_database.label);
                 }
               }
-              _context7.next = 12;
+              _context7.next = 14;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].post('/store-resource-req', formData);
-            case 12:
+            case 14:
               response = _context7.sent;
               // console.log(response);
               if (response.data.status === 'validation') {
@@ -31324,10 +31326,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this9.closeModal();
                 });
               }
-              _context7.next = 20;
+              _context7.next = 22;
               break;
-            case 16:
-              _context7.prev = 16;
+            case 18:
+              _context7.prev = 18;
               _context7.t0 = _context7["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -31336,11 +31338,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context7.t0);
-            case 20:
+            case 22:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[0, 16]]);
+        }, _callee7, null, [[0, 18]]);
       }))();
     },
     //Get resource requirements
@@ -31425,6 +31427,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     _this10.file_existing_ictos = row.agn_ict_orgchart;
                     _this10.file_proposed_ictos = row.ssp_ict_orgchart;
                     _this10.file_placement_ictos = row.ssp_ict_orgplcmnt;
+                    _this10.$refs.img_file1.displayImage(_this10.existing_ict_org_struct_upload);
+                    _this10.$refs.img_file2.displayImage(_this10.proposed_ict_org_struct_upload);
+                    _this10.$refs.img_file3.displayImage(_this10.placement_ict_org_struct_upload);
                   });
                 } else {
                   _this10.ssp_id = 0;
@@ -31677,7 +31682,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveICTStructure: function saveICTStructure() {
       var _this13 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
-        var formData, response;
+        var formData, agencyID, response;
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
           while (1) switch (_context10.prev = _context10.next) {
             case 0:
@@ -31685,6 +31690,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
               // Create a FormData object
               formData = new FormData();
+              agencyID = _this13.agencyID > 0 ? _this13.agencyID : _this13.initialAgencyID;
+              formData.append('agencyID', agencyID);
               formData.append('ssp_id', _this13.ssp_id);
               // append the 3 image files
               formData.append('existing_ict_org_struct_upload', _this13.file_existing_ictos === undefined || _this13.file_existing_ictos === null || _this13.file_existing_ictos === '' ? '' : _this13.file_existing_ictos);
@@ -31697,14 +31704,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 // initial year value if any
                 formData.append('start_year', _this13.startCY);
               }
-              _context10.next = 10;
+              _context10.next = 12;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].post('/store-ict-structure', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   'X-CSRF-TOKEN': _this13.getCSRFToken()
                 }
               });
-            case 10:
+            case 12:
               response = _context10.sent;
               // console.log(response);
               if (response.data.status === 'validation') {
@@ -31727,10 +31734,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   window.location.reload();
                 });
               }
-              _context10.next = 18;
+              _context10.next = 20;
               break;
-            case 14:
-              _context10.prev = 14;
+            case 16:
+              _context10.prev = 16;
               _context10.t0 = _context10["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -31739,11 +31746,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context10.t0);
-            case 18:
+            case 20:
             case "end":
               return _context10.stop();
           }
-        }, _callee10, null, [[0, 14]]);
+        }, _callee10, null, [[0, 16]]);
       }))();
     }
   },
@@ -48956,7 +48963,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onSubmit: _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
     }, ["prevent"]))
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Human resource "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_hoisted_3, _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(this.$page.props.agn_name.agn_name), 1 /* TEXT */)]), _hoisted_11, _hoisted_12, _hoisted_13])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" For the input fields "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [_hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Male Filled Up Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Human resource "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_hoisted_3, _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_name), 1 /* TEXT */)]), _hoisted_11, _hoisted_12, _hoisted_13])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" For the input fields "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [_hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Male Filled Up Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[0] || (_cache[0] = function ($event) {
       return $options.validateNumber($event, 'male_filled_up');
     }),
@@ -49820,7 +49827,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
   var _component_Modal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Modal");
   var _directive_disable_all = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDirective)("disable-all");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @submit.prevent=\"submit\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8 \"\n                role=\"alert\" v-bind=\"$page\" v-if=\"$page.props.flash.message\">\n                <div class=\"flex\">\n                    <div>\n                        <p class=\"text-sm\">\n                            {{ $page.props.flash.message }}\n                        </p>\n                    </div>\n                </div>\n            </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ICT Project options "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Resource Requirements "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ICT Project options "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     onChange: _cache[0] || (_cache[0] = function () {
       return $options.changeRRCategory && $options.changeRRCategory.apply($options, arguments);
     }),

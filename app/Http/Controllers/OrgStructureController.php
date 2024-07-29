@@ -30,7 +30,15 @@ class OrgStructureController extends Controller
             $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             $latestRecord = $latestRecord->where('isp.ssp_agn_id', $agencyID);
             $latestRecord = $latestRecord->orderBy('isp.ssp_date', 'DESC')->first();
-            return response()->json($latestRecord);
+            //Get agency name
+            $get_agn_name = AgencyProfileModel::select('agn_name')->where('agn_id', $agencyID)->first(); 
+            $agnName = $get_agn_name ? $get_agn_name->agn_name : null;
+
+            // Merge agency name with latest record data
+            $latestRecordData = $latestRecord ? (array) $latestRecord : [];
+            $latestRecordData['agn_name'] = $agnName;
+
+            return response()->json($latestRecordData);
         } catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();
