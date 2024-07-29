@@ -264,6 +264,8 @@ export default {
                 for (const key in this.frmAgency) {
                     formData.append(key, this.frmAgency[key]); 
                 }
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agency);
                 formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
                 const response = await axios.post('/store-agency-profile', formData, {
                     headers: {

@@ -22052,7 +22052,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveAgencyProfile: function saveAgencyProfile() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var formData, key, response;
+        var formData, key, agency, response;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
@@ -22063,15 +22063,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               for (key in _this.frmAgency) {
                 formData.append(key, _this.frmAgency[key]);
               }
+              agency = _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID;
+              formData.append('agencyID', agency);
               formData.append('file_org_chart', _this.file_oc === undefined || _this.file_oc === null || _this.file_oc === '' ? '' : _this.file_oc);
-              _context.next = 6;
+              _context.next = 8;
               return axios__WEBPACK_IMPORTED_MODULE_11__["default"].post('/store-agency-profile', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   "X-CSRF-TOKEN": _this.getCSRFToken()
                 }
               });
-            case 6:
+            case 8:
               response = _context.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -22101,10 +22103,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this.getAgencyProfile();
                 });
               }
-              _context.next = 15;
+              _context.next = 17;
               break;
-            case 11:
-              _context.prev = 11;
+            case 13:
+              _context.prev = 13;
               _context.t0 = _context["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
@@ -22113,11 +22115,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context.t0);
-            case 15:
+            case 17:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[0, 11]]);
+        }, _callee, null, [[0, 13]]);
       }))();
     },
     clearError: function clearError(field) {
@@ -26683,22 +26685,38 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //function to be call if year changes
     checkYears: function checkYears() {
-      if (this.startYear && this.endYear) {
-        this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        //this.getICTProjects();
-      } else if (this.startCY && this.endCY) {
-        this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+      var start, end;
+      if (this.startYear > 0 && this.endYear > 0) {
+        //dynamic year value
+        start = this.startYear;
+        end = this.endYear;
+      } else if (this.startCY > 0 && this.endCY > 0) {
+        // initial year value if any
+        start = this.startCY;
+        end = this.endCY;
+      } else {
+        start = new Date().getFullYear();
+        end = new Date().getFullYear();
       }
+      this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID);
     },
     //function to be call if agency changes
     checkAgency: function checkAgency() {
       if (this.agencyID) {
-        if (this.startYear && this.endYear) {
-          this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-        } else if (this.startCY && this.endCY) {
-          this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startCY + "/" + this.endCY + "/" + this.agencyID);
+        var start, end;
+        if (this.startYear > 0 && this.endYear > 0) {
+          //dynamic year value
+          start = this.startYear;
+          end = this.endYear;
+        } else if (this.startCY > 0 && this.endCY > 0) {
+          // initial year value if any
+          start = this.startCY;
+          end = this.endCY;
+        } else {
+          start = new Date().getFullYear();
+          end = new Date().getFullYear();
         }
-        //this.getICTProjects();
+        this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID);
       }
     },
     //get initial global value of start and end year
@@ -31432,19 +31450,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   });
                 }
                 var diagrams = res.data['diagrams'];
-                if (diagrams.length > 0) {
-                  diagrams.forEach(function (row) {
-                    _this10.ssp_id = row.sspID;
-                    _this10.existing_ict_org_struct_upload = row.agn_ict_orgchart;
-                    _this10.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
-                    _this10.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
-                    _this10.file_existing_ictos = row.agn_ict_orgchart;
-                    _this10.file_proposed_ictos = row.ssp_ict_orgchart;
-                    _this10.file_placement_ictos = row.ssp_ict_orgplcmnt;
-                    _this10.$refs.img_file1.displayImage(_this10.existing_ict_org_struct_upload);
-                    _this10.$refs.img_file2.displayImage(_this10.proposed_ict_org_struct_upload);
-                    _this10.$refs.img_file3.displayImage(_this10.placement_ict_org_struct_upload);
-                  });
+                //alert(diagrams.sspID);
+                if (diagrams.sspID > 0) {
+                  _this10.ssp_id = diagrams.sspID;
+                  _this10.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart;
+                  _this10.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart;
+                  _this10.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt;
+                  _this10.file_existing_ictos = diagrams.agn_ict_orgchart;
+                  _this10.file_proposed_ictos = diagrams.ssp_ict_orgchart;
+                  _this10.file_placement_ictos = diagrams.ssp_ict_orgplcmnt;
+                  _this10.$refs.img_file1.displayImage(_this10.existing_ict_org_struct_upload);
+                  _this10.$refs.img_file2.displayImage(_this10.proposed_ict_org_struct_upload);
+                  _this10.$refs.img_file3.displayImage(_this10.placement_ict_org_struct_upload);
                 } else {
                   _this10.ssp_id = 0;
                   _this10.existing_ict_org_struct_upload = null;
@@ -31745,7 +31762,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Successfully Saved ICT Organizational Structure.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  window.location.reload();
+                  //window.location.reload();
+                  _this13.getResourceRequirements(_this13.rr_category);
                 });
               }
               _context10.next = 20;
@@ -32195,7 +32213,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveVisionMission: function saveVisionMission() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var formData, key, response;
+        var formData, key, agency, response;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
@@ -32204,14 +32222,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               for (key in _this.form) {
                 formData.append(key, _this.form[key]);
               }
+              agency = _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID;
+              formData.append('agencyID', agency);
               formData.append('file_func_chart', _this.file_fic === undefined || _this.file_fic === null || _this.file_fic === '' ? '' : _this.file_fic);
-              _context.next = 6;
+              _context.next = 8;
               return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/store-vision-mission', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this.getCSRFToken()
                 }
               });
-            case 6:
+            case 8:
               response = _context.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -32241,10 +32261,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this.getVisionMission();
                 });
               }
-              _context.next = 15;
+              _context.next = 17;
               break;
-            case 11:
-              _context.prev = 11;
+            case 13:
+              _context.prev = 13;
               _context.t0 = _context["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -32253,11 +32273,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context.t0);
-            case 15:
+            case 17:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[0, 11]]);
+        }, _callee, null, [[0, 13]]);
       }))();
     },
     clearError: function clearError(field) {

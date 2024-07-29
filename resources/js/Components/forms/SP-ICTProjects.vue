@@ -1215,22 +1215,34 @@ export default {
 
         //function to be call if year changes
         checkYears() {
-            if (this.startYear && this.endYear) {
-                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID)
-                //this.getICTProjects();
-            }else if(this.startCY && this.endCY) {
-                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startCY + "/" + this.endCY + "/" + this.agencyID)
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
+             this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
         },
         //function to be call if agency changes
         checkAgency() {
             if (this.agencyID) {
-                if (this.startYear && this.endYear) {
-                    this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID)
-                }else if (this.startCY && this.endCY){
-                    this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startCY + "/" + this.endCY + "/" + this.agencyID)
+                let start,end;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    start = this.startYear;
+                    end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    start = this.startCY;
+                    end = this.endCY;
+                }else{
+                    start = new Date().getFullYear();
+                    end = new Date().getFullYear();
                 }
-                //this.getICTProjects();
+                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
             }
         },
         //get initial global value of start and end year
