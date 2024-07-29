@@ -54840,6 +54840,7 @@ function useTableData(route) {
   var loading = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(false);
   var hasMoreData = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(true);
   var routConst = route;
+  var debounceTimeout;
 
   // if you want to add more params
   var additionalParams = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({});
@@ -54858,15 +54859,17 @@ function useTableData(route) {
     resetTable();
   }
   function resetTable() {
-    var defaultPageNumber = 1;
-    var defaultHasMoreData = true;
-    var defaultLoading = false;
-    data.value.splice(0);
-    pageNumber.value = defaultPageNumber;
-    hasMoreData.value = defaultHasMoreData;
-    loading.value = defaultLoading;
-    loadMore();
-    // console.log(data.value)
+    clearTimeout(debounceTimeout);
+    debounceTimeout = setTimeout(function () {
+      var defaultPageNumber = 1;
+      var defaultHasMoreData = true;
+      var defaultLoading = false;
+      data.value.splice(0);
+      pageNumber.value = defaultPageNumber;
+      hasMoreData.value = defaultHasMoreData;
+      loading.value = defaultLoading;
+      loadMore();
+    }, 500); // Adjust the debounce delay as needed
   }
   function loadMore() {
     return _loadMore.apply(this, arguments);

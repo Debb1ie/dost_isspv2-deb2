@@ -112,6 +112,7 @@ export function useTableData(route, defaultOrderBy = null) {
     const loading = ref(false);
     const hasMoreData = ref(true);
     let routConst = route;
+    let debounceTimeout;
 
     // if you want to add more params
     const additionalParams = ref({});
@@ -132,18 +133,21 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable();
     }
 
-    function resetTable(){
-        const defaultPageNumber = 1;
-        const defaultHasMoreData = true;
-        const defaultLoading = false;
+    function resetTable() {
+        clearTimeout(debounceTimeout);
+        debounceTimeout = setTimeout(() => {
+            const defaultPageNumber = 1;
+            const defaultHasMoreData = true;
+            const defaultLoading = false;
 
-        data.value.splice(0);
-        pageNumber.value = defaultPageNumber;
-        hasMoreData.value = defaultHasMoreData;
-        loading.value = defaultLoading;
-        loadMore();
-        // console.log(data.value)
+            data.value.splice(0);
+            pageNumber.value = defaultPageNumber;
+            hasMoreData.value = defaultHasMoreData;
+            loading.value = defaultLoading;
+            loadMore();
+        }, 500); // Adjust the debounce delay as needed
     }
+
 
     async function loadMore() {
         if(loading.value || !hasMoreData.value) return; // Check if already loading or no more data
