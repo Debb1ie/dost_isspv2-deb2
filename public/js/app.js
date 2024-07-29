@@ -36983,7 +36983,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 
 var _hoisted_1 = {
-  "class": "bg-container sys-navbar border-navbar"
+  "class": "bg-container sys-navbar border-navbar z-50"
 };
 var _hoisted_2 = {
   "class": "flex flex-row justify-between items-center text-white z-20"
