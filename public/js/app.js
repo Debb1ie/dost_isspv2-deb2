@@ -54888,7 +54888,7 @@ function useTableData(route) {
       pageNumber.value = defaultPageNumber;
       hasMoreData.value = defaultHasMoreData;
       loading.value = defaultLoading;
-      loadMore();
+      loadMore(true);
     }, 500); // Adjust the debounce delay as needed
   }
   function loadMore() {
@@ -54896,20 +54896,24 @@ function useTableData(route) {
   }
   function _loadMore() {
     _loadMore = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-      var response, responseData;
+      var isReset,
+        response,
+        responseData,
+        _args2 = arguments;
       return _regeneratorRuntime().wrap(function _callee2$(_context2) {
         while (1) switch (_context2.prev = _context2.next) {
           case 0:
+            isReset = _args2.length > 0 && _args2[0] !== undefined ? _args2[0] : false;
             if (!(loading.value || !hasMoreData.value)) {
-              _context2.next = 2;
+              _context2.next = 3;
               break;
             }
             return _context2.abrupt("return");
-          case 2:
+          case 3:
             // Check if already loading or no more data
             loading.value = true;
-            _context2.prev = 3;
-            _context2.next = 6;
+            _context2.prev = 4;
+            _context2.next = 7;
             return axios.get(routConst, {
               params: _objectSpread({
                 page: pageNumber.value,
@@ -54919,10 +54923,14 @@ function useTableData(route) {
                 search: searchValue.value
               }, additionalParams.value)
             });
-          case 6:
+          case 7:
             response = _context2.sent;
             responseData = response.data.data || response.data;
-            data.value = data.value.concat(responseData);
+            if (isReset) {
+              data.value = responseData;
+            } else {
+              data.value = data.value.concat(responseData);
+            }
             pageNumber.value += 1;
 
             // Adjust the hasMoreData check based on the actual data structure
@@ -54947,21 +54955,21 @@ function useTableData(route) {
             // // Determine if there's more data to load
             // hasMoreData.value = Array.isArray(newRecords) && newRecords.length === pageSize.value;
             // console.log(data.value);
-            _context2.next = 16;
+            _context2.next = 17;
             break;
-          case 13:
-            _context2.prev = 13;
-            _context2.t0 = _context2["catch"](3);
+          case 14:
+            _context2.prev = 14;
+            _context2.t0 = _context2["catch"](4);
             error.value = _context2.t0;
-          case 16:
-            _context2.prev = 16;
+          case 17:
+            _context2.prev = 17;
             loading.value = false;
-            return _context2.finish(16);
-          case 19:
+            return _context2.finish(17);
+          case 20:
           case "end":
             return _context2.stop();
         }
-      }, _callee2, null, [[3, 13, 16, 19]]);
+      }, _callee2, null, [[4, 14, 17, 20]]);
     }));
     return _loadMore.apply(this, arguments);
   }
