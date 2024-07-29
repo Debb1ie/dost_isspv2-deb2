@@ -17,7 +17,7 @@
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
-                                    <b class="uppercase">{{ this.$page.props.agn_name.agn_name }}</b>
+                                    <b class="uppercase">{{ agn_name }}</b>
                                 </td>
                                 <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
                                     <b>MALE</b>
@@ -457,6 +457,7 @@ export default {
             isOpen: false,
             editMode: false,
             ssp_id: 0,
+            agn_name: "",
             formOrgStructure: {
                 male_filled_up: '',
                 female_filled_up: '',
@@ -729,6 +730,7 @@ export default {
                 .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     //this.tableData = res.data;
+                    this.agn_name = res.data.agn_name,
                     this.ssp_id = res.data.ssp_id ?? 0,
                     this.formOrgStructure = {
                         male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
@@ -737,7 +739,7 @@ export default {
                         female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
                         male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
                         female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
-                        present_ict_situation: res.data.ssp_ict_situation > 0 ? res.data.ssp_ict_situation : '',
+                        present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
                     };
                     //Get total numbers of Employees
                     const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;

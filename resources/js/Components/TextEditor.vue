@@ -4,7 +4,7 @@
 			<div class="editor-container editor-container_classic-editor editor-container_include-style" ref="editorContainerElement">
 				<div class="editor-container__editor">
 					<div ref="editorElement">
-						<ckeditor v-if="isLayoutReady" :editor="editor" :config="config" @ready="onEditorReady" />
+						<ckeditor v-if="isLayoutReady" v-model="internalValue" :editor="editor" :config="config" @ready="onEditorReady" />
 					</div>
 				</div>
 			</div>
@@ -89,6 +89,7 @@ export default {
   },
 	data() {
 		return {
+      internalValue: this.modelValue,
 			isLayoutReady: false,
 			config: null,
 			editor: ClassicEditor,
@@ -96,6 +97,12 @@ export default {
 		};
 	},
   watch: {
+    internalValue(newValue) {
+      this.$emit('update:modelValue', newValue);
+    },
+    modelValue(newValue) {
+      this.internalValue = newValue;
+    },
     readonly(newValue) {
       this.toggleReadOnlyMode(newValue);
     }

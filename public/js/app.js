@@ -21125,6 +21125,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   data: function data() {
     return {
+      internalValue: this.modelValue,
       isLayoutReady: false,
       config: null,
       editor: ckeditor5__WEBPACK_IMPORTED_MODULE_0__.ClassicEditor,
@@ -21132,6 +21133,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     };
   },
   watch: {
+    internalValue: function internalValue(newValue) {
+      this.$emit('update:modelValue', newValue);
+    },
+    modelValue: function modelValue(newValue) {
+      this.internalValue = newValue;
+    },
     readonly: function readonly(newValue) {
       this.toggleReadOnlyMode(newValue);
     }
@@ -29768,6 +29775,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       isOpen: false,
       editMode: false,
       ssp_id: 0,
+      agn_name: "",
       formOrgStructure: {
         male_filled_up: '',
         female_filled_up: '',
@@ -30050,14 +30058,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency).then(function (res) {
         var _res$data$ssp_id;
         //this.tableData = res.data;
-        _this2.ssp_id = (_res$data$ssp_id = res.data.ssp_id) !== null && _res$data$ssp_id !== void 0 ? _res$data$ssp_id : 0, _this2.formOrgStructure = {
+        _this2.agn_name = res.data.agn_name, _this2.ssp_id = (_res$data$ssp_id = res.data.ssp_id) !== null && _res$data$ssp_id !== void 0 ? _res$data$ssp_id : 0, _this2.formOrgStructure = {
           male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '',
           female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
           male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
           female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
           male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
           female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
-          present_ict_situation: res.data.ssp_ict_situation > 0 ? res.data.ssp_ict_situation : ''
+          present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : ''
         };
         //Get total numbers of Employees
         var totalFilledUp = _this2.formOrgStructure.male_filled_up + _this2.formOrgStructure.female_filled_up;
@@ -36883,10 +36891,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_ckeditor = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("ckeditor");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [$data.isLayoutReady ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_ckeditor, {
     key: 0,
+    modelValue: $data.internalValue,
+    "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
+      return $data.internalValue = $event;
+    }),
     editor: $data.editor,
     config: $data.config,
     onReady: $options.onEditorReady
-  }, null, 8 /* PROPS */, ["editor", "config", "onReady"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */)])], 512 /* NEED_PATCH */)])]);
+  }, null, 8 /* PROPS */, ["modelValue", "editor", "config", "onReady"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */)])], 512 /* NEED_PATCH */)])]);
 }
 
 /***/ }),
@@ -49080,7 +49092,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onSubmit: _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
     }, ["prevent"]))
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Human resource "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_hoisted_3, _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(this.$page.props.agn_name.agn_name), 1 /* TEXT */)]), _hoisted_11, _hoisted_12, _hoisted_13])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" For the input fields "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [_hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Male Filled Up Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Human resource "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_hoisted_3, _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_name), 1 /* TEXT */)]), _hoisted_11, _hoisted_12, _hoisted_13])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" For the input fields "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [_hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Male Filled Up Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[0] || (_cache[0] = function ($event) {
       return $options.validateNumber($event, 'male_filled_up');
     }),
