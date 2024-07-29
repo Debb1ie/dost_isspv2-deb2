@@ -45,6 +45,7 @@ class AgencyController extends Controller
                 });
             }
             $query->where('agn_code', '!=', 'DOST-CO');
+            $query->where('agn_isActive', 1);
             $query->orderBy($orderByColumn, $orderDirection);
             $query->distinct();
         

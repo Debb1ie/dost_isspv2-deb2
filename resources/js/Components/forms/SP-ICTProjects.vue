@@ -835,7 +835,7 @@
                                             :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && removeRowPMF(index)"/>
-                                        </div>\
+                                        </div>
 
                                     </div>
                                 </div>
@@ -1011,10 +1011,16 @@ export default {
 
         const start = ref(null);
         const end = ref(null);
+        const globalState = inject('globalState');
+        const startCY = globalState.globalStartCY;
+        const endCY = globalState.globalEndCY;
 
         if(startYear > 0 && endYear > 0){ //dynamic year value
             start.value = startYear;
             end.value = endYear;
+        }else if(startCY > 0 && endCY > 0){ // initial year value if any
+            start.value = startCY;
+            end.value = endCY;
         }else{
             start.value = new Date().getFullYear();
             end.value = new Date().getFullYear();
@@ -1209,16 +1215,34 @@ export default {
 
         //function to be call if year changes
         checkYears() {
-            if (this.startYear && this.endYear) {
-                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID)
-                this.getICTProjects();
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
+             this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
         },
         //function to be call if agency changes
         checkAgency() {
             if (this.agencyID) {
-                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID)
-                this.getICTProjects();
+                let start,end;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    start = this.startYear;
+                    end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    start = this.startCY;
+                    end = this.endCY;
+                }else{
+                    start = new Date().getFullYear();
+                    end = new Date().getFullYear();
+                }
+                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
             }
         },
         //get initial global value of start and end year

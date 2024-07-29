@@ -671,10 +671,16 @@ export default {
 
         const start = ref(null);
         const end = ref(null);
+        const globalState = inject('globalState');
+        const startCY = globalState.globalStartCY;
+        const endCY = globalState.globalEndCY;
 
         if(startYear > 0 && endYear > 0){ //dynamic year value
             start.value = startYear;
             end.value = endYear;
+        }else if(startCY > 0 && endCY > 0){ // initial year value if any
+            start.value = startCY;
+            end.value = endCY;
         }else{
             start.value = new Date().getFullYear();
             end.value = new Date().getFullYear();
@@ -1632,18 +1638,6 @@ export default {
             }
         },
         handleNewTag() {
-            // // console.log(this.frmModalDR.is_db_served);
-            // // Assuming frmModalDR.is_db_served contains sys_id values of selected items
-            // const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
-            // // Check if any tag matches any sys_name in tableData_prop
-            // const isMatch = tags.some(tag => 
-            //     this.tableData_prop.some(item => item.sys_name === tag)
-            // );
-            // console.log(isMatch);
-            // if (!isMatch) {
-            //     this.closeModal_dr();
-            //     this.openModal_prop();
-            // }
             // Split tagInput by commas and trim whitespace
             const newTags = this.frmModalDR.is_db_served.split(',').map(tag => tag.trim());
             
@@ -1661,24 +1655,45 @@ export default {
             this.tagsISServed.splice(index, 1);
         },
         checkYears() {
-            if (this.startYear && this.endYear) {
-                this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                this.getISStratData();
-                this.getPropISList();
-                this.getDBReqList();
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
+
+            this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
+            this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
+            this.getISStratData();
+            this.getPropISList();
+            this.getDBReqList();
         },
          //function to be call if agency changes
          checkAgency() {
             if (this.agencyID) {
-                console.log(this.agencyID);
-                this.proposedISTable.changeRoute("/get-is-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                this.databaseTable.changeRoute("/get-dbreq-list/" + this.startYear + "/" + this.endYear + "/" + this.agencyID);
-                this.getISStratData();
-                this.getPropISList();
-                this.getDBReqList();
+                let start,end;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    start = this.startYear;
+                    end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    start = this.startCY;
+                    end = this.endCY;
+                }else{
+                    start = new Date().getFullYear();
+                    end = new Date().getFullYear();
+                }
+
+                this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
+                this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
             }
+            this.getISStratData();
+            this.getPropISList();
+            this.getDBReqList();
         },
         getSelCY() {
             const globalState = inject('globalState');

@@ -55,7 +55,7 @@
             <div class="ml-5 mr-2" v-if="tabPage === 3">
                 <ResourceRequirementsForm />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 3">
+            <div class="ml-5 mr-2" v-if="tabPage === 4">
                 <InfrastructureInventoryForm />
             </div>
         </div>
