@@ -106,7 +106,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @input="officeTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -123,50 +123,61 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
-                <thead class="border bg-container">
-                    <tr class="border mx-5 text-left">
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('ofc_code')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+            <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="officeTable.loadMore">
+                <table class="w-full table-auto border border-collapse">
+                    <thead class="border bg-container  z-10 sticky top-[-1px]">
+                        <tr class="border mx-5 text-left">
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="officeTable.sortColumn('ofc_code')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">OFFICE CODE</div>
                                 </div>
-                                <div class="text-left">OFFICE CODE</div>
-                            </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('ofc_name')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="officeTable.sortColumn('ofc_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">OFFICE</div>
                                 </div>
-                                <div class="text-left">OFFICE</div>
-                            </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            OFFICE HEAD
-                        </td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.ofc_id"
-                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                        @click="edit_data(index)">
-                        <td class="border px-4 py-2">
-                             {{ row.ofc_code }}
-                        </td>
-                        <td class="border px-4 py-2 truncate-text">
-                            {{ row.ofc_name }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            {{ row.ofc_head_fname }} {{ row.ofc_head_mi }} {{ row.ofc_head_lname }} {{ row.ofc_head_sfx }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                OFFICE HEAD
+                            </td>
+                        </tr>
+                    </thead>
+                    <template v-if="officeTable.data.value.length > 0">
+                        <tbody>
+                            <tr v-for="(row,index) in officeTable.data.value" :key="row.ofc_id"
+                                class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                                @click="edit_data(index)">
+                                <td class="border px-4 py-2">
+                                    {{ row.ofc_code }}
+                                </td>
+                                <td class="border px-4 py-2 truncate-text">
+                                    {{ row.ofc_name }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    {{ row.ofc_head_fname }} {{ row.ofc_head_mi }} {{ row.ofc_head_lname }} {{ row.ofc_head_sfx }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </template>
+                    <template v-else>
+                        <tr>
+                            <td colspan="3"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                No data to display</td>
+                        </tr>
+                    </template>
+                </table>
+            </div>
         </div>
     </div>
 </template>
@@ -182,7 +193,19 @@ import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
+
+import { vInfiniteScroll } from '@vueuse/components'
+import { useTableData } from "../composables/tables.js";
+
+
 export default {
+    setup(){
+        const officeTable  = useTableData('/get-offices', 'ofc_code');
+        return {officeTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -214,9 +237,18 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'ofc_id', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-offices',
+            columns: {
+                'OFFICE CODE': 'ofc_code',
+                'OFFICE': 'ofc_name',
+                'OFFICE HEAD': [ 'ofc_head_fname' , 'ofc_head_mi' ,'ofc_head_lname' ,'ofc_head_sfx'],
+            },
+            sortableColumns: ['OFFICE CODE', 'OFFICE'],
+            tableRowID: 'ofc_id',
         };
     },
 
@@ -280,7 +312,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable += 1;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -292,19 +324,10 @@ export default {
                 this.errors[field] = ['This field is required.'];
             }
         },
-        //Get Offices List
-        async getOfficeList() {
-            await axios
-                .get("/get-offices")
-                .then((res) => {
-                    this.tableData = res.data;
-                })
-                .catch();
-        },
         //Edit agency record
         edit_data(index) {
             this.editMode = true;
-            const record = this.tableData[index];
+            const record = this.officeTable.data.value[index];
             this.frmModal = {
                 ofc_id : record.ofc_id,
                 ofc_code : record.ofc_code,
@@ -353,9 +376,9 @@ export default {
                         title: 'Office '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        //Display to table ict projects
-                        this.getOfficeList();
+                        this.officeTable.resetTable();
                         this.loadOffices();
+                        this.filterTable();
                         this.closeModal();
                     });
                 }
@@ -406,8 +429,9 @@ export default {
                                     title: 'Office deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.getOfficeList();
+                                    this.officeTable.resetTable();
                                     this.loadOffices();
+                                    this.filterTable();
                                     this.closeModal();
                                 });
                             })
@@ -458,7 +482,6 @@ export default {
         },
     },
     mounted(){
-        this.getOfficeList();
         this.loadAgencies();
         this.loadOffices();
     }

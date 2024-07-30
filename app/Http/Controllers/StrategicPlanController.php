@@ -26,14 +26,9 @@ class StrategicPlanController extends Controller
             $get_strat = null;
         }
 
-        $get_org_chart = DB::table('tbldost_agencies AS agn')->select('pfl.agn_ict_orgchart','agn.agn_name')
-        ->join('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
-        ->where('agn.agn_id', auth()->user()->usr_agn_id)->first();
-
-        if (!$get_org_chart) {
-            $get_org_chart = null;
-        }
-        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'get_org_chart' => $get_org_chart]);
+        //Get agency name
+        $get_agn_name = AgencyProfileModel::select('agn_name')->where('agn_id', auth()->user()->usr_agn_id)->first();
+        return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agn_name' => $get_agn_name]);
     }
 
     //Update Ranking from table data

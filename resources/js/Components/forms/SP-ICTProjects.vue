@@ -1,12 +1,12 @@
 <template>
-    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
+    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar" v-disable-all="isDisabled">
         <form>
             <!-- ICT Projects -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-11 mb-10">
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
                     <select name="ict_project" id="ict_project" @change="changeICTProject"
-                        class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] never-disable"
                         v-model="ict_project" ref="ictProjectSelect">
                         <option value="1">
                             Internal ICT Projects
@@ -21,20 +21,21 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="filterTable" v-show="searchExpanded" type="text" v-model="searchQuery"
+                        <input @input="ictTable.search(searchQuery)" v-show="searchExpanded" type="text" v-model="searchQuery"
                             placeholder="Search..."
-                            class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                            class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input never-disable" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
                             @click="toggleSearch" />
-                        <button type="button" @click="openModal(true)"
+                        <button type="button" @click="openModal(true)" :disabled="isDisabled"
+                        :class="{'cursor-not-allowed': isDisabled}" 
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="m-4 max-h-[500px] overflow-y-auto" v-infinite-scroll="ictTable.loadMore">
                     <table class="w-full border-2 border-collapse border-gray-300 mb-5">
-                        <thead class="border bg-content text-white">
+                        <thead class="border bg-content text-white z-10 sticky top-[-1px]">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="prj_id"></td>
@@ -43,7 +44,7 @@
                                     style="width: 65%;color:white !important">
                                     <div class="flex items-center">
                                         <div class="flex flex-col gap-0 mr-1" style="cursor:default"
-                                            @click="sortColumn('prj_name')">
+                                            @click="ictTable.sortColumn('prj_name')">
                                             <!-- Render both up and down arrows -->
                                             <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                             <span class="hover:text-gray-500">▼</span>
@@ -65,8 +66,8 @@
                                 </td>
                             </tr>
                         </thead>
-                        <template v-if="tableData.length > 0">
-                            <draggable v-model="filteredDataProj" tag="tbody" item-key="prj_id"
+                        <template v-if="ictTable.data.value.length > 0">
+                            <draggable v-model="ictTable.data.value" tag="tbody" item-key="prj_id"
                                 ghost-class="ghost-class" @end="updateProjRank">
                                 <template #item="{ element, index }">
                                     <tr
@@ -82,15 +83,15 @@
                                             {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
                                         </td>
                                         <td class="border px-4 py-2 text-center">
-                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2"
-                                                @click="openModal_rr(index, element.prj_id, true)">
+                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
+                                                @click="openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, true)">
                                                 <font-awesome-icon icon="fa-solid fa-code-branch"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
                                         </td>
                                         <td class="border px-4 py-2 text-center">
-                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2"
-                                                @click="openModal_pmf(index, element.prj_id, true)">
+                                            <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
+                                                @click="openModal_pmf(index, element.prj_id, element.prj_category, element.prj_name, true)">
                                                 <font-awesome-icon icon="fa-solid fa-gauge-high"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
@@ -114,12 +115,12 @@
         </form>
         <!-- modal -->
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <!-- <label id="ict_proj_type"></label>   -->{{ ict_project_name }}
-                            <button @click="closeModal()">
+                            <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -136,7 +137,7 @@
                             <span class="flex flex-row label-text">Name / Title of ICT Project</span>
                             <TextInput id="ict_proj_name" type="text"
                                 class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" />
+                                v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" :disabled="isDisabled"/>
                             <p v-if="errors_ict.ict_proj_name" class="text-red-500 text-sm text-error">{{
                                 errors_ict.ict_proj_name[0] }}</p>
                         </div>
@@ -149,7 +150,7 @@
                                         <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker
                                             hide-input-icon
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')">
+                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -168,7 +169,7 @@
                                         <VueDatePicker text-input v-model="frmModICT.ict_yr_to" year-picker
                                             hide-input-icon
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')">
+                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -187,7 +188,7 @@
                             </p>
                             <TextAreaInput id="ict_objectives" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
-                                v-model="frmModICT.ict_objectives" @input="clearError('ict_objectives', 'ict_proj')" />
+                                v-model="frmModICT.ict_objectives" @input="clearError('ict_objectives', 'ict_proj')" :readonly="isDisabled"/>
                             <p v-if="errors_ict.ict_objectives" class="text-red-500 text-sm text-error">{{
                                 errors_ict.ict_objectives[0] }}</p>
                         </div>
@@ -200,7 +201,7 @@
                             <TextAreaInput id="ict_deliverables" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
                                 v-model="frmModICT.ict_deliverables" @input="clearError('ict_deliverables', 'ict_proj')"
-                                @keydown.enter.prevent="addBullet" />
+                                @keydown.enter.prevent="addBullet" :readonly="isDisabled"/>
                             <p v-if="errors_ict.ict_deliverables" class="text-red-500 text-sm text-error">{{
                                 errors_ict.ict_deliverables[0] }}</p>
                         </div>
@@ -211,18 +212,18 @@
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="ict_lead_agency"
                                     v-model="frmModICT.ict_lead_agency" :options="agenciesArray" label="agn_name"
                                     :reduce="agn_name => agn_name.agn_id" placeholder="Select Lead Agency"
-                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn"></v-select>
+                                    @update:modelValue="clearError('ict_lead_agency', 'ict_proj')" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_lead_agency" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_lead_agency[0] }}</p>
                             </div>
                             <!-- Implementing Agencies -->
                             <div class="mt-6 mx-5">
                                 <span class="flex flex-row label-text">Implementing Agencies</span>
-                                <v-select multiple class="my-1 block border-gray-400 w-full rounded-md"
+                                <v-select v-bind="$attrs" multiple class="my-1 block border-gray-400 w-full rounded-md"
                                     id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
-                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn"></v-select>
+                                    @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
                                 <p v-if="errors_ict.ict_imp_agencies" class="text-red-500 text-sm text-error">{{
                                     errors_ict.ict_imp_agencies[0] }}</p>
                             </div>
@@ -231,15 +232,15 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="delRecord('ict_proj')">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="delRecord('ict_proj')" :disabled="isDisabled">
                                     Delete
                                 </SecondaryButton>
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                                @click="saveICTProject">
+                                @click="saveICTProject" :disabled="isDisabled">
                                 Save
                             </PrimaryButton>
                         </div>
@@ -250,12 +251,12 @@
 
         <!-- Resource Requirements Modal -->
         <Modal :show="isOpen_rr" maxWidth="custom" bgColor="custom">
-            <div class="w-full rounded-lg mx-auto">
+            <div class="w-full rounded-lg mx-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
                             <span class="flex-grow text-center">Resource Requirements</span>
-                            <button @click="closeModal_rr()">
+                            <button @click="closeModal_rr()" class="never-disable">
                                 <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full"
                                     color="#fff" />
                             </button>
@@ -275,7 +276,8 @@
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
-                                    <button type="button" @click="openModal_add_rr(true)"
+                                    <button type="button" @click="openModal_add_rr(true)" :disabled="isDisabled"
+                                    :class="{'cursor-not-allowed': isDisabled}" 
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
@@ -410,12 +412,12 @@
 
         <!-- Add Resource Requirements Modal -->
         <Modal :show="isOpen_add_rr">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <label>Resource Requirements</label>
-                            <button @click="closeModal_add_rr()">
+                            <button @click="closeModal_add_rr()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -432,7 +434,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" :disabled="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -444,7 +446,7 @@
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
                             <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :disabled="isDisabled"
                                 >
                             </v-select>
                             <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{
@@ -457,7 +459,7 @@
                             </p>
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" :disabled="isDisabled"
                                 ></v-select>
                             <p v-if="errors_rr.rr_office" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_office[0] }}
@@ -498,7 +500,7 @@
                                             <VueDatePicker text-input year-picker hide-input-icon
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                                 ref="datepicker" :min-date="minDate" :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)">
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" :disabled="isDisabled">
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days"
@@ -514,7 +516,7 @@
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
                                             @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
-                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
+                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" :readonly="isDisabled"/>
                                         <p v-if="errors_rr[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_rr[`units.${index}.rr_prop_unit`][0] }}
@@ -533,15 +535,17 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowUnit(index)" />
+                                            :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && addRowUnit(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRowUnit(index)" />
+                                            :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
                                     </div>
                                 </div>
@@ -561,19 +565,19 @@
                             <div class="footer-end">
                                 <div class="mt-8  flex flex-row justify-end">
                                     <div v-show="!editMode">
-                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal_add_rr()">Cancel
+                                        <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal_add_rr()">Cancel
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base" 
-                                            @click="saveResourceRequirements" v-show="!editMode">
+                                            @click="saveResourceRequirements" v-show="!editMode" :disabled="isDisabled">
                                             Save
                                         </PrimaryButton>
                                     </div>
                                     <div class="flex flex-row gap-1" v-show="editMode">
-                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()" :disabled="isDisabled">
                                             Delete
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base"
-                                            @click="saveResourceRequirements">
+                                            @click="saveResourceRequirements" :disabled="isDisabled">
                                             Update
                                         </PrimaryButton>
                                     </div>
@@ -587,12 +591,12 @@
 
         <!-- Performance Measurement Framework Modal -->
         <Modal :show="isOpen_pmf" maxWidth="custom" bgColor="custom">
-            <div class="w-full rounded-lg mx-auto">
+            <div class="w-full rounded-lg mx-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md mod-title-text px-5 pt-5 pb-3 flex items-center w-full">
                             <span class="flex-grow text-center">Performance Measurement Framework</span>
-                            <button @click="closeModal_pmf()">
+                            <button @click="closeModal_pmf()" class="never-disable">
                                 <font-awesome-icon icon="fa-solid fa-xmark" class="text-2xl rounded-full"
                                     color="#fff" />
                             </button>
@@ -612,7 +616,8 @@
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
-                                    <button type="button" @click="openModal_add_pmf(true)"
+                                    <button type="button" @click="openModal_add_pmf(true)" :disabled="isDisabled"
+                                    :class="{'cursor-not-allowed': isDisabled}" 
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
@@ -708,12 +713,12 @@
 
         <!-- Add Performance Measurement Framework Modal -->
         <Modal :show="isOpen_add_pmf">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <label>Performance Measurement Framework</label>
-                            <button @click="closeModal_add_pmf()">
+                            <button @click="closeModal_add_pmf()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -730,7 +735,7 @@
                             <v-select :options="hTypeOptions" v-model="frmPMF.pmf_type"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="pmf_type" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'pmf_type')"
-                                placeholder="Select Hierarchy Type">
+                                placeholder="Select Hierarchy Type" :disabled="isDisabled">
                             </v-select>
                             <p v-if="errors_pmf.pmf_type" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_type[0] }}
@@ -741,7 +746,7 @@
                             <p class="text-xs text-gray-500 mb-2">Write the hierarchy of outcomes of the ICT Project</p>
                             <TextAreaInput id="pmf_target" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
-                                v-model="frmPMF.pmf_target" @input="clearError('pmf_target', 'ict_pmf')" />
+                                v-model="frmPMF.pmf_target" @input="clearError('pmf_target', 'ict_pmf')" :readonly="isDisabled"/>
                             <p v-if="errors_pmf.pmf_target" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_target[0]
                                 }}</p>
@@ -753,7 +758,7 @@
                                 data</p>
                             <TextAreaInput id="pmf_methods" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
-                                v-model="frmPMF.pmf_methods" @input="clearError('pmf_methods', 'ict_pmf')" />
+                                v-model="frmPMF.pmf_methods" @input="clearError('pmf_methods', 'ict_pmf')" :readonly="isDisabled"/>
                             <p v-if="errors_pmf.pmf_methods" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_methods[0] }}</p>
                         </div>
@@ -764,7 +769,7 @@
                             <TextInput id="pmf_resp_coll_data" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
                                 v-model="frmPMF.pmf_resp_coll_data"
-                                @input="clearError('pmf_resp_coll_data', 'ict_pmf')" />
+                                @input="clearError('pmf_resp_coll_data', 'ict_pmf')" :readonly="isDisabled"/>
                             <p v-if="errors_pmf.pmf_resp_coll_data" class="text-red-500 text-sm text-error">{{
                                 errors_pmf.pmf_resp_coll_data[0] }}</p>
                         </div>
@@ -795,7 +800,7 @@
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_indicator"
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                            @input="clearError(`ovis.${index}.pmf_indicator`, 'ict_pmf')" />
+                                            @input="clearError(`ovis.${index}.pmf_indicator`, 'ict_pmf')" :readonly="isDisabled"/>
                                         <p v-if="errors_pmf[`ovis.${index}.pmf_indicator`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_pmf[`ovis.${index}.pmf_indicator`][0] }}
@@ -804,7 +809,7 @@
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_base_data"
                                             class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                            @input="clearError(`ovis.${index}.pmf_base_data`, 'ict_pmf')" />
+                                            @input="clearError(`ovis.${index}.pmf_base_data`, 'ict_pmf')" :readonly="isDisabled"/>
                                         <p v-if="errors_pmf[`ovis.${index}.pmf_base_data`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_pmf[`ovis.${index}.pmf_base_data`][0] }} </p>
@@ -812,23 +817,26 @@
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_targets"
                                             class=" border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-                                            @input="clearError(`ovis.${index}.pmf_targets`, 'ict_pmf')" />
+                                            @input="clearError(`ovis.${index}.pmf_targets`, 'ict_pmf')" :readonly="isDisabled"/>
                                         <p v-if="errors_pmf[`ovis.${index}.pmf_targets`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_pmf[`ovis.${index}.pmf_targets`][0] }} </p>
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === ovis.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowPMF(index)" />
+                                            :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && addRowPMF(index)"/>
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < ovis.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRowPMF(index)" />
+                                            :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && removeRowPMF(index)"/>
                                         </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -837,15 +845,15 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base mr-2 no_spacing" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
+                                <SecondaryButton class="border-btn text-base mr-2 no_spacing never-disable" @click="closeModal_add_pmf()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="delPMF()">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="delPMF()" :disabled="isDisabled">
                                     Delete
                                 </SecondaryButton>
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                                @click="savePMF">
+                                @click="savePMF" :disabled="isDisabled">
                                 Save
                             </PrimaryButton>
                         </div>
@@ -856,12 +864,12 @@
 
         <!-- Agency Modal -->
         <Modal :show="isOpen_agn">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                              Agency / Institution
-                            <button @click="closeModal_agn()">
+                            <button @click="closeModal_agn()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -879,20 +887,20 @@
                             <span class="flex flex-row label-text">Name of Agency</span>
                             <TextInput id="agn_name" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.agn_name" @input="clearError('agn_name','agn')"/>
+                                    required v-model="frmModal.agn_name" @input="clearError('agn_name','agn')" :readonly="isDisabled"/>
                                 <p v-if="errors.agn_name" class="text-red-500 text-sm text-error">{{ errors.agn_name[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Alias <i>(short name)</i></span>
                             <TextInput id="agn_code" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
-                                    required v-model="frmModal.agn_code" @input="clearError('agn_code','agn')"/>
+                                    required v-model="frmModal.agn_code" @input="clearError('agn_code','agn')" :readonly="isDisabled"/>
                                 <p v-if="errors.agn_code" class="text-red-500 text-sm text-error">{{ errors.agn_code[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Agency Group</span>
                             <select name="agn_group" id="agn_group" @change="clearError('agn_group','agn')"
-                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.agn_group">
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.agn_group" :disabled="isDisabled">
                                     <option value="1">Office of the Secretary</option>
                                     <option value="2">Regional Offices</option>
                                     <option value="3">Sectoral Planning Councils</option>
@@ -906,7 +914,7 @@
                             <span class="flex flex-row label-text">Agency Official Website Link</span>
                             <TextInput id="agn_website" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.agn_website" @input="isValidUrl"/>
+                                    required v-model="frmModal.agn_website" @input="isValidUrl" :readonly="isDisabled"/>
                                 <p v-if="errors.agn_website" class="text-red-500 text-sm text-error">{{ errors.agn_website[0] }}</p>
                         </div>
                         <div class="flex justify-between mt-10 mx-5">
@@ -915,7 +923,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_fname" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal.agn_head_fname" @input="clearError('agn_head_fname','agn')" placeholder="First Name"/>
+                                        v-model="frmModal.agn_head_fname" @input="clearError('agn_head_fname','agn')" placeholder="First Name" :readonly="isDisabled"/>
                                 </div>
                                 <p v-if="errors.agn_head_fname" class="text-red-500 text-sm text-error">{{ errors.agn_head_fname[0] }}</p>
                             </div>
@@ -925,7 +933,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_mi" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
-                                    max:8 v-model="frmModal.agn_head_mi" placeholder="M.I."/>
+                                    max:8 v-model="frmModal.agn_head_mi" placeholder="M.I." :readonly="isDisabled"/>
                                 </div>
                                 <p v-if="errors.agn_head_mi" class="text-red-500 text-sm text-error">{{ errors.agn_head_mi[0] }}</p>
                             </div>
@@ -935,7 +943,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_lname" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal.agn_head_lname" @input="clearError('agn_head_lname','agn')" placeholder="Surname"/>
+                                    required v-model="frmModal.agn_head_lname" @input="clearError('agn_head_lname','agn')" placeholder="Surname" :readonly="isDisabled"/>
                                 </div>
                                 <p v-if="errors.agn_head_lname" class="text-red-500 text-sm text-error">{{ errors.agn_head_lname[0] }}</p>
                             </div>
@@ -945,7 +953,7 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="agn_head_sfx" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    v-model="frmModal.agn_head_sfx" placeholder="Suffix"/>
+                                    v-model="frmModal.agn_head_sfx" placeholder="Suffix" :readonly="isDisabled"/>
                                 </div>
                                 <p v-if="errors.agn_head_sfx" class="text-red-500 text-sm text-error">{{ errors.agn_head_sfx[0] }}</p>
                             </div>
@@ -954,10 +962,10 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1">
-                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_agn()">Cancel</SecondaryButton> 
+                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal_agn()">Cancel</SecondaryButton> 
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
-                                @click="saveAgency">
+                                @click="saveAgency" :disabled="isDisabled">
                                 Save
                             </PrimaryButton>
                         </div>
@@ -973,8 +981,8 @@
 </style>
 
 <script>
-
-import { reactive, ref, toHandlers, inject } from "vue";
+import disableMixin from "../mixin/disableFormMixin.js"; 
+import { reactive, ref, toHandlers, inject,computed } from "vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
@@ -987,9 +995,53 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
 // import { extractIdentifiers } from "vue/compiler-sfc";
 
-import { mapGetters } from 'vuex';
+import { mapGetters, useStore } from 'vuex';
+
+import { vInfiniteScroll } from '@vueuse/components';
+import { useTableData } from "../composables/tables.js";
+
 
 export default {
+    setup(){
+        const store = useStore(); 
+
+        const startYear = computed(() => store.getters['year/startYear']);
+        const endYear = computed(() => store.getters['year/endYear']);
+        let agencyID = store.getters['agency/agencyID'];
+
+        const start = ref(null);
+        const end = ref(null);
+        const globalState = inject('globalState');
+        const startCY = globalState.globalStartCY;
+        const endCY = globalState.globalEndCY;
+
+        if(startYear > 0 && endYear > 0){ //dynamic year value
+            start.value = startYear;
+            end.value = endYear;
+        }else if(startCY > 0 && endCY > 0){ // initial year value if any
+            start.value = startCY;
+            end.value = endCY;
+        }else{
+            start.value = new Date().getFullYear();
+            end.value = new Date().getFullYear();
+        }
+
+        const globalStateAgency = inject('globalStateAgency');
+        const initialAgencyID = globalStateAgency.globalAgencyID;
+
+        agencyID = (agencyID > 0) ? agencyID : initialAgencyID;
+
+        const ictTable = useTableData(`/get-ict-projects-with-pagination/${start.value}/${end.value}/${agencyID}`, 'prj_category');
+
+        const defaultICTCateg = 1;
+        ictTable.customParameters({
+            category: defaultICTCateg
+        });
+        return {ictTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         PrimaryButton,
         SecondaryButton,
@@ -1000,6 +1052,7 @@ export default {
         VueDatePicker,
         draggable,
     },
+    mixins: [disableMixin],
     props: ["data", "errors", "title"],
     data() {
         return {
@@ -1107,10 +1160,13 @@ export default {
             sortBy: '',
             sortDir: 'asc',
             showNoRecord: false,
-
-            //selected calendar year
+            prevAgnVals: [],
+            //initial selected calendar year
             startCY: null,
             endCY: null,
+            
+            //selected agency for admin account
+            initialAgencyID: 0,
         };
     },
     computed: {
@@ -1133,11 +1189,14 @@ export default {
             return this.tableData.filter(item => item.prj_category == this.ict_project);
         },
         //listen to year changes from the side menu
-        ...mapGetters(['startYear', 'endYear'])
+        ...mapGetters('year', ['startYear', 'endYear']),
+        ...mapGetters('agency', ['agencyID'])
     },
     mounted() {
         //Get selected calendar year if has selected value initially
         this.getSelCY();
+        //Get selected agency if has selected value initially
+        this.getSelAgency();
 
         this.loadAgencies();
         this.getICTProjects();
@@ -1156,14 +1215,46 @@ export default {
 
         //function to be call if year changes
         checkYears() {
-            if (this.startYear && this.endYear) {
-                this.getICTProjects();
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
+            }
+             this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
+        },
+        //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
+                let start,end;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    start = this.startYear;
+                    end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    start = this.startCY;
+                    end = this.endCY;
+                }else{
+                    start = new Date().getFullYear();
+                    end = new Date().getFullYear();
+                }
+                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
             }
         },
+        //get initial global value of start and end year
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
+        },
+        //get initial global value of agency id
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
         formatCurrency(value) {
             // Parse the value to a float
@@ -1202,6 +1293,10 @@ export default {
             }
         },
         changeICTProject(e) {
+            this.ictTable.customParameters({
+                category: e.target.options[e.target.options.selectedIndex].value
+            });
+
             var name = e.target.options[e.target.options.selectedIndex].text;
             var value = e.target.options[e.target.options.selectedIndex].value;
             this.ict_project_name = name;
@@ -1323,6 +1418,7 @@ export default {
                 }
                 formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
                 formData.append('ict_project', this.ict_project);
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 const response = await axios.post('/store-ict-project', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -1358,6 +1454,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
+                        this.ictTable.resetTable();
                         this.getICTProjects();
                         this.filteredDataProj = this.filterbyType;
                         this.closeModal();
@@ -1378,6 +1475,7 @@ export default {
 
             let start,end;
 
+            //check if initial or dynamic year variables has value
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -1386,10 +1484,13 @@ export default {
                end = this.endCY;
             }
 
+            //check if initial or dynamic agency id variables has value
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+
             await axios
-                .get("/get-ict-projects/" + start + "/" + end)
+                .get("/get-ict-projects/" + start + "/" + end + "/" + agency)
                 .then((res) => {
-                    console.log(res);
+                    // console.log(res);
                     this.tableData = res.data;
                 })
                 .catch();
@@ -1464,12 +1565,52 @@ export default {
                 }
             }
         },
-        checkSelectedValue(value) {
-            if (value.length > 0) {
-                // Extract the relevant property from the object (e.g., id)
-                this.errors_ict.ict_imp_agencies = [''];
+        async checkSelectedValue(value) {
+            if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
+                this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
+            }
+            if(value.length < this.prevAgnVals.length) {
+                const result = await Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                });
+                
+                if (result.dismiss === Swal.DismissReason.cancel) {
+                    // const missingAgns = this.prevAgnVals.filter(agn => !value.includes(agn));
+                    // missingAgns.forEach(agn => {
+                    //     value.push(agn);
+                    //     this.frmModICT.ict_imp_agencies = [...value]
+                    // });
+                    // User clicked Cancel, restore previous values
+                    this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
+                    // Update value to match previous values
+                    value = [...this.prevAgnVals];
+                }else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevAgnVals = value;
+                    });
+                }
+            }
+            else {
+                this.prevAgnVals = value;
+            }
+
+            if (value.length === 0) {
+                this.errors_ict.ict_imp_agencies  = ['This field is required.'];
             } else {
-                this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                this.errors_ict.ict_imp_agencies  = [''];
             }
         },
         //Validate if Website is a valid URL
@@ -1530,6 +1671,7 @@ export default {
                                         title: proj_type + ' ICT Project deleted successfully.',
                                         confirmButtonColor: '#0c6bcb',
                                     }).then(() => {
+                                        this.ictTable.resetTable();
                                         this.getICTProjects();
                                         this.closeModal();
                                     });
@@ -1586,7 +1728,7 @@ export default {
         async updateProjRank() {
             try {
                 //get table rows from ICT Projects
-                const tableRowValues = this.filteredDataProj.map((row, index) => ({
+                const tableRowValues = this.ictTable.data.value.map((row, index) => ({
                     ranking: index + 1,
                     prj_id: row.prj_id,
                 }));
@@ -1640,30 +1782,38 @@ export default {
             this.frmResReq.rr_id = 0;
             this.getICTProjectData();
         },
-        addRowUnit: function () {
-            if (this.year == null) {
-                this.year = this.ict_start_year;
-            }
-
-            if (this.year != null && this.year < this.ict_end_year) {
-                const unitsLength = this.units.length;
-                this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
-
-                if (this.ict_item_cost > 0) {
-                    const percentagePerYear = 0.2;
-                    // const cost = parseFloat(this.ict_item_cost);
-                    let cost = this.units[this.units.length - 1].rr_prop_cost;
-                    let clean_cost = cost.replace(/[₱,]/g, '');
-                    cost = parseFloat(clean_cost);
-                    // Calculate the new cost with 20% increment
-                    const newCost = cost + (cost * percentagePerYear);
-                    // Store the result as a number, formatted to two decimal places
-                    this.ict_item_cost = parseFloat(newCost);
-                    this.totalCost += parseFloat(this.ict_item_cost);
+        addRowUnit: function (index) {
+            if(this.units[index].rr_prop_unit && parseInt(this.units[index].rr_prop_cost.replace(/[₱,]/g, '')) > 0){
+                if (this.year == null) {
+                    this.year = this.ict_start_year;
                 }
 
-                this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+                if (this.year != null && this.year < this.ict_end_year) {
+                    const unitsLength = this.units.length;
+                    this.year = parseInt(this.units[unitsLength - 1].rr_prop_year) + 1;
+
+                    if (this.ict_item_cost > 0) {
+                        const percentagePerYear = 0.2;
+                        let cost = parseFloat(this.ict_item_cost);
+                        
+                        // Calculate the new cost with 20% increment
+                        const newCost = cost + (cost * percentagePerYear);
+                        // Store the result as a number, formatted to two decimal places
+                        this.ict_item_cost = parseFloat(newCost);
+                        this.totalCost += parseFloat(this.ict_item_cost);
+                    }
+
+                    this.units.push({ rr_prop_year: this.year, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
+                }
+            }else{
+                this.errors_rr[`units.${index}.rr_prop_unit`] = ['This field is required.'];
+                if(this.frmResReq.rr_ict_item){
+                    this.errors_rr[`rr_ict_item`] = [''];
+                }else{
+                    this.errors_rr[`rr_ict_item`] = ['This field is required.'];
+                }
             }
+            
         },
         removeRowUnit: function (index) {
             if (this.units.length > 1) {
@@ -1685,9 +1835,9 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
-                            const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
+                            // const removePesoCommaLastUnit = this.units[this.units.length - 2].rr_prop_cost.replace(/[₱,]/g, '');
                             this.totalCost = this.totalCost - parseFloat(removePesoComma);
-                            this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
+                            // this.ict_item_cost = parseFloat(removePesoCommaLastUnit);
                             this.units.splice(index, 1);
                             const unitsLength = this.units.length;
                             this.year = this.units[unitsLength - 1].rr_prop_year;
@@ -1697,10 +1847,10 @@ export default {
                 });
             }
         },
-        openModal_rr: function (index, proj_id) {
-            const record = this.tableData[index];
-            const prj_category = this.check_type(record.prj_category);
-            this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
+        openModal_rr: function (index, proj_id, proj_cty, prj_name) {
+            //const record = this.tableData[index];
+            const prj_category = this.check_type(proj_cty);
+            this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_rr = true;
             this.getResourceRequirements(proj_id);
@@ -1848,9 +1998,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
-                        this.closeModal_add_rr();
-                        this.getResourceRequirements(this.ict_proj_id);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Resource Requirement deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal_add_rr();
+                            this.getResourceRequirements(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }
@@ -1863,6 +2019,7 @@ export default {
             await axios
                 .get("/get-item-cost/" + id)
                 .then((res) => {
+                    this.totalCost = 0;
                     const formattedCost = this.formatCurrency(parseFloat(res.data));
                     if (this.units.length > 0) {
 
@@ -1884,9 +2041,15 @@ export default {
                             const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
 
                             if (match) {
-                                this.units[index].rr_prop_cost = this.formatCurrency(match.value);
+                                let newCost;
+                                if(this.units[index].rr_prop_unit > 1){
+                                    newCost = this.units[index].rr_prop_unit * match.value;
+                                }else{
+                                    newCost = match.value;
+                                }
+                                this.units[index].rr_prop_cost = this.formatCurrency(newCost);
                                 this.units[index].rr_prop_unit_cost = match.value;
-                                this.totalCost = this.totalCost + match.value;
+                                this.totalCost = this.totalCost + newCost;
                                 this.ict_item_cost = match.value;
                             } else {
                                 console.log(`No match found for item: ${item1.rr_prop_year}`);
@@ -1909,7 +2072,8 @@ export default {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
                     .get('/get-project-duration/' + this.ict_proj_id)
-                    .then((res) => {console.log(res);
+                    .then((res) => {
+                        // console.log(res);
                         res.data.forEach((item) => {
                             this.res_years = parseInt(item.prj_yr_end) - parseInt(item.prj_yr_start) + 1;
                             this.ict_start_year = item.prj_yr_start;
@@ -1955,7 +2119,7 @@ export default {
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
-
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-ict-resource', formData);
                 
@@ -1993,7 +2157,6 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(proj_id) {
-            console.log('Function called in Component A');
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
                 .get("/get-project-resources/" + proj_id)
@@ -2080,6 +2243,7 @@ export default {
                     //display data
                     res.data["item"].forEach((row) => {
 
+                        this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.ict_id;
                         this.ict_item_name = row.ict_name;
                         const option = this.ictOptions.find(option => option.value === row.ict_itm_id);
@@ -2108,12 +2272,12 @@ export default {
                     //display list of proposed units per year
                     this.units.splice(0)
                     res.data["units"].forEach((row) => {
-                        this.ict_item_cost = row.dst_cost;
-                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_cost: this.formatCurrency(row.dst_cost) });
-                        this.year = row.dst_year;
+                        this.units.push({ rr_prop_year: row.dst_year, rr_prop_unit: row.dst_qty, rr_prop_unit_cost: this.ict_item_cost ,rr_prop_cost: this.formatCurrency(row.dst_cost) });
                         this.totalCost += parseFloat(row.dst_cost);
-                        this.ict_item_cost = row.dst_cost;
+                        this.ict_item_cost = this.ict_item_cost + (this.ict_item_cost * .2);
+                        this.year = row.dst_year;
                     });
+                    this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
 
                     this.isOpen_add_rr = true;
                     this.editMode = true;
@@ -2123,10 +2287,10 @@ export default {
                 });
         },
         //Performance Measurement Framework functions
-        openModal_pmf: function (index, proj_id) {
-            const record = this.tableData[index];
-            const prj_category = this.check_type(record.prj_category);
-            this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
+        openModal_pmf: function (index, proj_id, proj_cty, prj_name) {
+            //const record = this.ictTable[index];
+            const prj_category = this.check_type(proj_cty);
+            this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_pmf = true;
             this.getPMF(proj_id);
@@ -2151,8 +2315,20 @@ export default {
             this.isOpen_add_pmf = true;
             this.frmResReq.pmf_id = 0;
         },
-        addRowPMF: function () {
-            this.ovis.push({ rr_prop_year: "", rr_prop_unit: "", rr_prop_cost: "" });
+        addRowPMF: function (index) {
+            if(this.ovis[index].pmf_indicator && this.ovis[index].pmf_base_data && this.ovis[index].pmf_targets){
+                this.ovis.push({ pmf_indicator: "", pmf_base_data: "", pmf_targets: "" });
+            }else{
+                if(this.ovis[index].pmf_indicator == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_indicator`] = ['This field is required.'];
+                }
+                if(this.ovis[index].pmf_base_data == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_base_data`] = ['This field is required.'];
+                }
+                if(this.ovis[index].pmf_targets == ''){
+                    this.errors_pmf[`ovis.${index}.pmf_targets`] = ['This field is required.'];
+                }
+            }
         },
         removeRowPMF: function (index) {
             if (this.ovis.length > 1) {
@@ -2203,7 +2379,7 @@ export default {
                 formData.append('pmf_methods', this.frmPMF.pmf_methods);
                 formData.append('pmf_resp_coll_data', this.frmPMF.pmf_resp_coll_data);
 
-
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-pmf', formData);
 
@@ -2305,9 +2481,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-pmf/' + this.frmPMF.pmf_id);
-                        this.closeModal_add_pmf();
-                        this.getPMF(this.ict_proj_id);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Performance Measurement Framework deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal_add_pmf();
+                            this.getPMF(this.ict_proj_id);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }
@@ -2359,8 +2541,10 @@ export default {
             this.filteredDataProj = newVal;
             //console.log(this.filteredDataProj);
         },
+        //check if dynamic variables has value
         startYear: 'checkYears',
-        endYear: 'checkYears'
+        endYear: 'checkYears',
+        agencyID: 'checkAgency',
     },
 };
 

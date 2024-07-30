@@ -12,7 +12,13 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 /* import specific icons */
 // import { faTwitterSquare } from "@fortawesome/free-brands-svg-icons";
 
-import store from './storeSelectedYear.js'; //store dynamically selected year from the side menu
+// custom directives - for disabling forms(relevant to submission status of is)
+import disableAll from './Directives/disabledAllInputsDirectives.js';
+
+import store from './store.js'; //store dynamically selected year from the side menu
+
+import { csrfTokenMixin } from './Components/mixin/csrf.js';
+
 
 import {
     faGripVertical, //slider
@@ -49,6 +55,7 @@ import {
     faDatabase,
     faFolderTree,
     faArrowRightLong,
+    faArrowLeftLong,
     faDesktop,
     faCircleCheck,
     faBuildingColumns,
@@ -125,6 +132,7 @@ library.add(
     faFolderTree,
     faPen,
     faArrowRightLong,
+    faArrowLeftLong,
     faDesktop,
     faCircleCheck,
     faBuildingColumns,
@@ -176,6 +184,12 @@ const globalState = reactive({
     globalEndCY: 0
   });
 
+// store selected year from the side menu to be use in get function before clicking a tab in strat plan
+// if no selected year, import store from './storeSelectedYear.js' will be use for dynamic retreival of the selected year
+const globalStateAgency = reactive({
+    globalAgencyID: 0,
+  });
+
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
 
@@ -184,12 +198,17 @@ createInertiaApp({
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue, Ziggy)
+            .mixin(csrfTokenMixin) 
             .use(store)
             .component("font-awesome-icon", FontAwesomeIcon)
             .provide('globalState', globalState)
+            .directive('disable-all', disableAll)
+            .provide('globalStateAgency', globalStateAgency)
             .mount(el);
     },
     progress: {
         color: "#4B5563",
     },
 });
+
+

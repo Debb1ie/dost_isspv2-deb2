@@ -14,16 +14,30 @@ class AgencyProfileController extends Controller
 {
     public function index()
     { 
-        $get_data1 = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->first();
-        $get_data2 = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->first(); 
-        return Inertia::render('AgencyProfilePage', ['agency_profile1' => $get_data1, 'agency_profile2' => $get_data2]);
+        return Inertia::render('AgencyProfilePage', ['agency_profile1' => [], 'agency_profile2' => []]);
     }
 
     public function getAgencies(){
-        //Get list of agencies
-        $agn_list = AgencyProfileModel::orderBy('agn_name', 'ASC')->get();
+        //Get list of agencies, default by status = Active
+        $agn_list = AgencyProfileModel::orderBy('agn_name', 'ASC')->where('agn_isActive', 1)->get();
 
         return response()->json($agn_list);
+    }
+
+    /**
+     * get agency id and name for default value in filter agency in side menu
+     *
+     * @return The JSON response containing the agency details.
+     */         
+    
+    public function getAgencyID(){
+        $output = AgencyProfileModel::select('agn_id', 'agn_code', 'agn_name')->where('agn_id', auth()->user()->usr_agn_id)->get();
+        return response()->json($output);
+    }
+
+    public function getAgencyIDFromAdmin($id){
+        $output = AgencyProfileModel::select('agn_id', 'agn_code', 'agn_name')->where('agn_id', $id);
+        return response()->json($output);
     }
 
     public function saveAgencyProfile(Request $request) {
@@ -33,9 +47,9 @@ class AgencyProfileController extends Controller
             ];
             $validator = Validator::make($request->all(), [
                 'file_org_chart' => 'required',
-                'oc_no_reg_offices' => 'required',
-                'oc_no_prov_offices' => 'required',
-                'oc_no_other_offices' => 'required',
+                // 'oc_no_reg_offices' => 'required',
+                // 'oc_no_prov_offices' => 'required',
+                // 'oc_no_other_offices' => 'required',
                 'oc_no_actual_plntlla_pos' => 'required',
             ], $messages);
     
@@ -45,19 +59,20 @@ class AgencyProfileController extends Controller
             }
             // Access request data
             $data = $request->all();
+            $agencyID =  $data['agencyID'] > 0 ? $data['agencyID'] : auth()->user()->usr_agn_id;
             if (auth()->user()->usr_id) {
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     $timestamp = Carbon::now();
                     //Check if request is add or edit
 
                     //Save Agency Profile Part 1
-                    $agencyProfile = AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)
+                    $agencyProfile = AgencyProfileModel::where('agn_id', $agencyID)
                     ->update([
-                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'],
-                        'agn_regional' => $data['oc_no_reg_offices'],
-                        'agn_provincial' => $data['oc_no_prov_offices'],
-                        'agn_other_offices' => $data['oc_no_other_offices'],
+                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'] ?? 0,
+                        'agn_regional' => $data['oc_no_reg_offices'] ?? 0,
+                        'agn_provincial' => $data['oc_no_prov_offices'] ?? 0,
+                        'agn_other_offices' => $data['oc_no_other_offices'] ?? 0,
                     ]);
 
                     // Get the ID of the last saved record
@@ -79,16 +94,16 @@ class AgencyProfileController extends Controller
                     }
                     
                     //Save Agency Profile additional information
-                    $cnt_rec = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->count();
+                    $cnt_rec = VisionMissionStatement::where('agn_id', $agencyID)->count();
 
                     if($cnt_rec > 0){
-                        $visMis = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)
+                        $visMis = VisionMissionStatement::where('agn_id', $agencyID)
                         ->update([
                             'agn_org_chart' => $data['file_org_chart'],
                         ]);
                     }else{
                         $visMis = VisionMissionStatement::create([
-                            'agn_id' => auth()->user()->usr_agn_id,
+                            'agn_id' => $agencyID,
                             'agn_mndt_legal' => '',
                             'agn_mndt_func' => '',
                             'agn_vision' => '',
@@ -131,9 +146,10 @@ class AgencyProfileController extends Controller
             }
             // Access request data
             $data = $request->all();
+            $agencyID =  $data['agencyID'] > 0 ? $data['agencyID'] : auth()->user()->usr_agn_id;
             if (auth()->user()->usr_id) {
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     if ($request->hasFile('file_func_chart')) {
                         $originalFile2 = $request->file('file_func_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
@@ -148,10 +164,10 @@ class AgencyProfileController extends Controller
                         }
                     }
                     //Update Agency Profile additional information
-                    $cnt_rec = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->count();
+                    $cnt_rec = VisionMissionStatement::where('agn_id', $agencyID)->count();
     
                     if($cnt_rec > 0){
-                        $visMis = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)
+                        $visMis = VisionMissionStatement::where('agn_id', $agencyID)
                         ->update([
                             'agn_mndt_legal' => $data['agn_legal_basis'],
                             'agn_mndt_func' => $data['agn_functions'],
@@ -161,7 +177,7 @@ class AgencyProfileController extends Controller
                         ]);
                     }else{
                         $visMis = VisionMissionStatement::create([
-                            'agn_id' => auth()->user()->usr_agn_id,
+                            'agn_id' => $agencyID,
                             'agn_mndt_legal' => $data['agn_legal_basis'],
                             'agn_mndt_func' => $data['agn_functions'],
                             'agn_vision' => $data['agn_vision'],
@@ -185,8 +201,23 @@ class AgencyProfileController extends Controller
         }
     }
 
-    public function getVisionMission(){
-        $get_data = VisionMissionStatement::where('agn_id', auth()->user()->usr_agn_id)->first();
+    public function getAgencyProfile($agencyID){
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
+            ->where('agn.agn_id', $agencyID)
+            ->first();
         return response()->json($get_data);
+    }
+
+    public function getVisionMission($agencyID){
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
+        return response()->json($get_data);
+    }
+
+    public function getAgencyCode($id){
+        $get_agn_code = AgencyProfileModel::select('agn_code')->where('agn_id', $id)->first(); 
+        return response()->json($get_agn_code);
+
     }
 }

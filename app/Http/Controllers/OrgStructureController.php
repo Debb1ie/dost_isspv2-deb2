@@ -17,60 +17,79 @@ use Carbon\Carbon;
 class OrgStructureController extends Controller
 {
     //Get ORganizational Structure data of agency based on selected year/s
-    public function getOrgStructure($start, $end){
+    public function getOrgStructure($start, $end, $agencyID){
         try {
             if($start > 0 && $end > 0){
-                // $query = DB::table('tblissps AS isp')
-                // ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                // ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
-                // // Query to select rows where year_column is between min and max years
-                // $latestRecord= $query->where(function ($query) use ($start, $end) {
-                //     $query->where('isp.ssp_date', 'LIKE', '%' . $start . '%')
-                //           ->orWhere('isp.ssp_date', 'LIKE', '%' . $end . '%');
-                // })
-                // ->orderBy('isp.ssp_date', 'DESC')->first();
-
                 $latestRecord = DB::table('tblissps AS isp')
+                        ->select('agn.agn_name', 'isp.*', 'diagram.*')
+                        ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
                         ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                        ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
                         ->where('isp.ssp_date', '>=', $start . '-01-01')
-                        ->where('isp.ssp_date', '<=', $end . '-12-31')
-                        ->orderBy('isp.ssp_date', 'DESC')
-                        ->first();
-
-                return response()->json($latestRecord);
+                        ->where('isp.ssp_date', '<=', $end . '-12-31');
             }
+            $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+            $latestRecord = $latestRecord->where('isp.ssp_agn_id', $agencyID);
+            $latestRecord = $latestRecord->orderBy('isp.ssp_date', 'DESC')->first();
+            //Get agency name
+            $get_agn_name = AgencyProfileModel::select('agn_name')->where('agn_id', $agencyID)->first(); 
+            $agnName = $get_agn_name ? $get_agn_name->agn_name : null;
+
+            // Merge agency name with latest record data
+            $latestRecordData = $latestRecord ? (array) $latestRecord : [];
+            $latestRecordData['agn_name'] = $agnName;
+
+            return response()->json($latestRecordData);
         } catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();
         }
     }
 
-    public function getStrategicConcerns($id)
+    public function getStrategicConcerns(Request $request, $id)
     {
-        $get_ict_use = DB::table('tblagency_mfos AS mfo')
+        $page = $request->input('page', 1); 
+        $perPage = $request->input('per_page', 100); 
+        $orderByColumn = $request->input('column', 'ofc_code'); 
+        $orderDirection = $request->input('direction', 'ASC'); 
+        $searchString = $request->input('search', ''); 
+    
+        $query = DB::table('tblagency_mfos AS mfo')
             ->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
             ->join('tblagency_mfo_operations AS ops', 'ops.ops_mfo_id', '=', 'mfo.mfo_id')
             ->join('tblagency_mfo_concerns AS con', 'con.con_ops_id', '=', 'ops.ops_id')
             ->join('tblagency_mfo_ict_uses AS use', 'use.use_con_id', '=', 'con.con_id')
             ->select(
-                'mfo.*',
-                'ops.*',
-                'con.*',
-                'use.*'
-            )
-            ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
-            ->where('mfo.mfo_ssp_id', $id)
-            ->orderBy('mfo.mfo_desc', 'ASC')
-            ->get();
-            $arrayResult = json_decode(json_encode($get_ict_use), true);
+                'mfo.mfo_id',
+                'mfo.mfo_desc',
+                'ops.ops_id',
+                'ops.ops_desc',
+                'con.con_desc',
+                'use.use_desc'
+            );
+    
+        if (!empty($searchString)) {
+            $query->where(function($q) use ($searchString) {
+                $q->where('mfo.mfo_desc', 'LIKE', "%{$searchString}%")
+                  ->orWhere('ops.ops_desc', 'LIKE', "%{$searchString}%")
+                  ->orWhere('con.con_desc', 'LIKE', "%{$searchString}%")
+                  ->orWhere('use.use_desc', 'LIKE', "%{$searchString}%");
+            });
+        }
+        $query->where('mfo.mfo_ssp_id', $id);
+        $query->orderBy($orderByColumn, $orderDirection);
 
+            // Use paginate method for infinite scrolling
+        $paginatedResults = $query->paginate($perPage, ['*'], 'page', $page);
+    
+        // Convert the results to an array
+        $arrayResult = json_decode(json_encode($paginatedResults->items()), true);
+    
         // Grouping the array by mfo_desc and ops_desc
         $groupedArray = collect($arrayResult)->groupBy([
             'mfo_desc',
             'ops_desc',
         ])->toArray();
-
+    
         // Combining con_desc and use_desc based on the unique combinations of mfo_desc and ops_desc
         $tableData = [];
         foreach ($groupedArray as $mfoDesc => $mfoItems) {
@@ -78,14 +97,14 @@ class OrgStructureController extends Controller
                 $conDescs = [];
                 $useDescs = [];
                 foreach ($opsItems as $item) {
-                    $conDescs[] = $item['con_desc'];
-                    $useDescs[] = $item['use_desc'];
+                    $conDescs[] = $item['con_desc'] ?? ''; // Ensure 'con_desc' exists
+                    $useDescs[] = $item['use_desc'] ?? ''; // Ensure 'use_desc' exists
                 }
                 $combinedConDesc = implode('|', array_unique($conDescs));
                 $combinedUseDesc = implode('|', array_unique($useDescs));
-
+    
                 $tableData[] = [
-                    'mfo_id' => $opsItems[0]['mfo_id'], 
+                    'mfo_id' => $opsItems[0]['mfo_id'],
                     'ops_id' => $opsItems[0]['ops_id'],
                     'mfo_desc' => $mfoDesc,
                     'ops_desc' => $opsDesc,
@@ -94,6 +113,8 @@ class OrgStructureController extends Controller
                 ];
             }
         }
+    
+        // Return the table data along with pagination info
         return $tableData;
     }
 
@@ -143,19 +164,21 @@ class OrgStructureController extends Controller
                     // Access request data
                     $data = $request->all();
                     $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
+                    $sspYear = $sspID > 0 ? $data['ssp_endYear'] : $data['ssp_startYear'];
+                    $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
                     // Save/Update human resource data
                     $humanResource = HumanResourceModel::updateOrCreate(
-                        ['ssp_id' => $sspID, 'ssp_agn_id' => auth()->user()->usr_agn_id, [DB::raw('YEAR(ssp_date)'), '=', $data['ssp_year']]],
+                        ['ssp_id' => $sspID, 'ssp_agn_id' => $agencyID, [DB::raw('YEAR(ssp_date)'), '=', $sspYear]],
                         [
-                            'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $data['ssp_year'] ? date('Y-m-d') : $data['ssp_year'].'-01-01',
-                            'ssp_prmnt_male' => $data['male_filled_up'],
-                            'ssp_prmnt_female' => $data['female_filled_up'],
-                            'ssp_cos_male' => $data['male_contractual'],
-                            'ssp_cos_female' => $data['female_contractual'],
-                            'ssp_nprmnt_male' => $data['male_non_permanent'],
-                            'ssp_nprmnt_female' => $data['female_non_permanent'],
-                            'ssp_ict_situation' => $data['present_ict_situation'],
+                            'ssp_agn_id' => $agencyID,
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
+                            'ssp_prmnt_male' => $data['male_filled_up'] ?? 0,
+                            'ssp_prmnt_female' => $data['female_filled_up'] ?? 0,
+                            'ssp_cos_male' => $data['male_contractual'] ?? 0,
+                            'ssp_cos_female' => $data['female_contractual'] ?? 0,
+                            'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
+                            'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
+                            'ssp_ict_situation' => $data['present_ict_situation'] ?? 0,
                         ]
                     );
                     $ssp_id = $humanResource->ssp_id; 
@@ -247,13 +270,14 @@ class OrgStructureController extends Controller
                 if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
                     //Access request data
                     $data = $request->all();
-                    
+                    $sspYear = $data['ssp_id'] > 0 ? $data['ssp_endYear'] : $data['ssp_startYear'];
+
                     if($data['ssp_id'] > 0){
                         $ssp_id = $data['ssp_id']; 
                     }else{
                         $humanResource = HumanResourceModel::create([
                             'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => date('Y-m-d'),
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
                             'ssp_cos_male' => 0,

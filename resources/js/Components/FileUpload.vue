@@ -1,11 +1,10 @@
 <template>
     <div class="image-upload rounded-lg"> 
         <input type="file" ref="fileInput" :name="modelName" @change="handleFileInputChange" accept="image/jpeg, image/png"
-            style="display: none;" required />
+            style="display: none;" :disabled="disabled" required />
         <div class="drop-zone rounded-lg"
             @dragover.prevent="handleDragOver" @drop="handleDrop">
             <center><div v-if="imageUrl" class="image-preview"> 
-                <!-- <span class="delete-icon" @click="deleteImage" color="red">&#10006;</span> -->
                 <img :src="imageUrl" alt="Uploaded Image" />
                 <span class="ml-2 text-gray-700">{{ fileName }}</span>
                 <hr class="mt-5 img-hr">
@@ -16,7 +15,7 @@
             <p class="mt-4 text-base">Drag your file/s here</p>
             <p class="mt-4 text-base">or</p>
             <button type="button" @click="openFileInput"
-                class="mt-4 hover:bg-blue-600 text-base">
+                class="mt-4 hover:bg-blue-600 text-base disabled:cursor-not-allowed" :disabled="disabled">
                 Browse
             </button>
             <p class="mt-5 text-sm text-gray-400">Maximum file size: 10 MB</p>
@@ -35,25 +34,23 @@ export default {
         initialValue: {
             type: String,
             default: ''
+        },
+        disabled: {
+            type: Boolean,
+            default: false
         }
     },
     data() {
         return {
             imageUrl: null,
             fileName: '', // Initialize with empty string
-            errorMessage: null
+            errorMessage: null,
         };
     },
     mounted() {
         console.log('Initial value:', this.initialValue);
         // Set initial value if provided
         this.displayImage(this.initialValue);
-        // if (this.initialValue) {
-        //     this.fileName = this.initialValue;
-        //     // Optional: Load the image preview if needed
-        //     this.imageUrl = `/storage/file_uploads/${this.initialValue}`;
-        //     this.$emit('file-selected', this.initialValue, this.modelName);
-        // }
     },
     methods: {
         displayImage(file){
@@ -62,6 +59,11 @@ export default {
                 // Optional: Load the image preview if needed
                 this.imageUrl = `/storage/file_uploads/${this.fileName}`;
                 this.$emit('file-selected', this.fileName, this.modelName);
+            }else{
+                this.imageUrl = null;
+                this.fileName = "";
+                this.$refs.fileInput.value = '';
+                this.$emit('file-selected', '', this.modelName);
             }
         },
         handleFileInputChange(event) {
@@ -75,9 +77,13 @@ export default {
             this.validateAndDisplayImage(file);
         },
         handleDragOver(event) {
+            if(this.disabled)
+                return;
             event.preventDefault();
         },
         handleDrop(event) {
+            if(this.disabled)
+                return;
             event.preventDefault();
             const file = event.dataTransfer.files[0];
             const droppedFiles = event.dataTransfer.files;
@@ -128,6 +134,14 @@ export default {
             //this.errorMessage = 'This field is required.';
             this.$emit('file-selected', '', this.modelName);
         },
+    },
+    watch: {
+        //retreive file uploads from method in resource requirements
+        initialValue(newVal) {
+            this.fileName = newVal;
+            this.imageUrl = `/storage/file_uploads/${newVal}`;
+            this.$emit('file-selected', newVal, this.modelName);
+        }
     },
 };
 </script>
