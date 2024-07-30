@@ -177,6 +177,8 @@ Route::middleware([
 
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);
+        Route::post('/report/pdf', [ReportController::class, "storePDFData"]);
+        Route::get('/report/pdf/{id}', [ReportController::class, "generatePDF"]);
 
         //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);
