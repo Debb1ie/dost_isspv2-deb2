@@ -21,7 +21,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @keyup.enter="ictTable.search(searchQuery)" v-show="searchExpanded" type="text" v-model="searchQuery"
+                        <input @input="ictTable.search(searchQuery)" v-show="searchExpanded" type="text" v-model="searchQuery"
                             placeholder="Search..."
                             class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input never-disable" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"

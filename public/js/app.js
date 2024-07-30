@@ -46622,9 +46622,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     ref: "ictProjectSelect"
   }, [].concat(_hoisted_7), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.ict_project]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    onKeyup: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function ($event) {
+    onInput: _cache[2] || (_cache[2] = function ($event) {
       return $setup.ictTable.search($data.searchQuery);
-    }, ["enter"])),
+    }),
     type: "text",
     "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
       return $data.searchQuery = $event;
@@ -48126,9 +48126,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   }, null, 8 /* PROPS */, ["initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.file_is_interface_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_6, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_is_interface_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_7]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Proposed Information Systems "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), $data.showSearchInput_is ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
     key: 0,
-    onKeyup: _cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function ($event) {
+    onInput: _cache[1] || (_cache[1] = function ($event) {
       return $setup.proposedISTable.search($data.searchInput_prop);
-    }, ["enter"])),
+    }),
     type: "text",
     "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
       return $data.searchInput_prop = $event;
@@ -48188,9 +48188,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     _: 1 /* STABLE */
   }, 8 /* PROPS */, ["modelValue", "onEnd"])])])), [[_directive_infinite_scroll, $setup.proposedISTable.loadMore]]), _hoisted_34, $data.showNoRecord_is ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_35, "***No record/s found***")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" pagination below, not needed anymore "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"mt-4 flex justify-between p-5\">\n                    <p class=\"text-center ml-4\">\n                        Showing\n                        {{\n                        Math.min(\n                            paginatedData_prop.length,\n                            pageSize * (currentPage - 1) + 1\n                        )\n                    }}\n                        to\n                        {{ Math.min(pageSize * currentPage, paginatedData_prop.length) }} of\n                        {{ paginatedData_prop.length }} entries\n                    </p>\n                    <nav>\n                        <ul class=\"pagination\">\n                            <div class=\"flex justify-end px-6\">\n                                <li class=\"page-item\" :class=\"{ disabled: currentPage === 1 }\">\n                                    <a class=\"page-link border border-black p-2 cursor-pointer hover:bg-gray-300\"\n                                        @click=\"prevPage\">Previous</a>\n                                </li>\n                                <li class=\"page-item\" v-for=\"pageNumber in totalPages_prop\" :key=\"pageNumber\"\n                                    :class=\"{ active: pageNumber === currentPage }\">\n                                    <a class=\"page-link bg-container text-black  p-2 border-black border cursor-pointer\"\n                                        @click=\"changePage(pageNumber)\">{{ pageNumber }}</a>\n                                </li>\n                                <li class=\"page-item\" :class=\"{ disabled: currentPage === totalPages_prop }\">\n                                    <a class=\"page-link border border-black p-2 cursor-pointer hover:bg-gray-300\"\n                                        @click=\"nextPage('totalPages_prop')\">Next</a>\n                                </li>\n                            </div>\n                        </ul>\n                    </nav>\n                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Database Required "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _hoisted_38, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), $data.showSearchInput_db ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
     key: 0,
-    onKeyup: _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function ($event) {
+    onInput: _cache[7] || (_cache[7] = function ($event) {
       return $setup.databaseTable.search($data.searchInput_db);
-    }, ["enter"])),
+    }),
     type: "text",
     "onUpdate:modelValue": _cache[8] || (_cache[8] = function ($event) {
       return $data.searchInput_db = $event;
