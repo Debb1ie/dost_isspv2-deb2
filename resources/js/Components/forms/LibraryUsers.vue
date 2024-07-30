@@ -452,6 +452,7 @@ export default {
             return regex.test(email);
         },
         changeAgency(value) {
+            this.frmModal.usr_office = "";
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors.usr_agency  = [''];
             }else{
@@ -562,10 +563,6 @@ export default {
                     });
                 }else {
                     // Success case
-                    if (this.frmModal.usr_id == 0) {
-                        // Send invitation email
-                        this.sendInvite();
-                    }
                     Swal.fire({
                         icon: 'success',
                         title: msg,
@@ -576,6 +573,10 @@ export default {
                         this.closeModal();
                         this.filterTable();
                     });
+                    if (this.frmModal.usr_id == 0) {
+                        // Send invitation email
+                        this.sendInvite();
+                    }
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors

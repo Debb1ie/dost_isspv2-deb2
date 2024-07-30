@@ -18,8 +18,8 @@ class AgencyProfileController extends Controller
     }
 
     public function getAgencies(){
-        //Get list of agencies
-        $agn_list = AgencyProfileModel::orderBy('agn_name', 'ASC')->get();
+        //Get list of agencies, default by status = Active
+        $agn_list = AgencyProfileModel::orderBy('agn_name', 'ASC')->where('agn_isActive', 1)->get();
 
         return response()->json($agn_list);
     }
@@ -213,5 +213,11 @@ class AgencyProfileController extends Controller
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
         return response()->json($get_data);
+    }
+
+    public function getAgencyCode($id){
+        $get_agn_code = AgencyProfileModel::select('agn_code')->where('agn_id', $id)->first(); 
+        return response()->json($get_agn_code);
+
     }
 }

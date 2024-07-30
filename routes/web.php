@@ -81,7 +81,8 @@ Route::middleware([
         });
         Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
         Route::get('/get-agency-id-admin/{id}', [AgencyProfileController::class, 'getAgencyIDFromAdmin']);
-
+        Route::get('/get-agn-code/{id}', [AgencyProfileController::class, 'getAgencyCode']);
+        
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
         Route::post('/update-rank', [StrategicPlanController::class, 'updateRanking']);
@@ -177,6 +178,8 @@ Route::middleware([
 
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);
+        Route::post('/report/pdf', [ReportController::class, "storePDFData"]);
+        Route::get('/report/pdf/{id}', [ReportController::class, "generatePDF"]);
 
         //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);
@@ -187,6 +190,7 @@ Route::middleware([
         Route::get('/get-agencies-library', [AgencyController::class, "getAgency"]);
         Route::get('/get-agency-list', [AgencyController::class, "getAgency"]);
         Route::post('/store-agency', [AgencyController::class, "saveAgency"]);
+        Route::get('/check-existing-agency/{id}', [AgencyController::class, "checkExistingRecord"]);
         Route::delete('/del-agency/{id}', [AgencyController::class, "deleteAgency"]);
 
         //Library > Office

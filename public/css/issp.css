@@ -17,6 +17,13 @@
     font-size:25px;
     font-weight: 400;
   }
+
+  .lbl_sidebar-agency{
+    font-family: 'Archivo', sans-serif;
+    font-size:20px;
+    font-weight: 200;
+    margin-bottom: -8px;
+  }
   
   .lbl_sidebar_mini{
     font-family: 'Archivo', sans-serif;
@@ -845,7 +852,7 @@
 }
 
 .ck-content{
-  height: 200px !important;
+  height: 300px !important;
 }
 
 .scroll-table {

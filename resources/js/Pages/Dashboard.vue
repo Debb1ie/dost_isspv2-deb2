@@ -599,6 +599,7 @@ export default {
         },
         closeModal() {
             this.isRemarks = false;
+            this.remarks = null;
             this.checked = {};
         },
         async submitNotif(updatedRemarks) {
