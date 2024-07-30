@@ -27839,10 +27839,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         });
       }
     },
-    openModal_rr: function openModal_rr(index, proj_id) {
-      var record = this.tableData[index];
-      var prj_category = this.check_type(record.prj_category);
-      this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
+    openModal_rr: function openModal_rr(index, proj_id, proj_cty, prj_name) {
+      //const record = this.tableData[index];
+      var prj_category = this.check_type(proj_cty);
+      this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
       this.ict_proj_id = proj_id;
       this.isOpen_rr = true;
       this.getResourceRequirements(proj_id);
@@ -28380,10 +28380,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     //Performance Measurement Framework functions
-    openModal_pmf: function openModal_pmf(index, proj_id) {
-      var record = this.tableData[index];
-      var prj_category = this.check_type(record.prj_category);
-      this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
+    openModal_pmf: function openModal_pmf(index, proj_id, proj_cty, prj_name) {
+      //const record = this.ictTable[index];
+      var prj_category = this.check_type(proj_cty);
+      this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + prj_name;
       this.ict_proj_id = proj_id;
       this.isOpen_pmf = true;
       this.getPMF(proj_id);
@@ -30626,7 +30626,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                     _this5.mfoTable.resetTable();
                     _this5.closeModal();
                   } else {
-                    window.location.reload();
+                    _this5.getOrgStructureData();
+                    _this5.loadMFOs();
+                    _this5.mfoTable.resetTable();
+                    _this5.closeModal();
                   }
                 });
               }
@@ -47213,7 +47216,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         type: "button",
         "class": "bg-sidebar rounded-full px-3 mx-2 never-disable",
         onClick: function onClick($event) {
-          return $options.openModal_rr(index, element.prj_id, true);
+          return $options.openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, true);
         }
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-code-branch",
@@ -47223,7 +47226,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         type: "button",
         "class": "bg-sidebar rounded-full px-3 mx-2 never-disable",
         onClick: function onClick($event) {
-          return $options.openModal_pmf(index, element.prj_id, true);
+          return $options.openModal_pmf(index, element.prj_id, element.prj_category, element.prj_name, true);
         }
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-gauge-high",
@@ -49060,7 +49063,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(tag) + " ", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           "class": "cursor-pointer ml-1",
           onClick: function onClick($event) {
-            return $options.removeTag(index);
+            return !_ctx.isDisabled && $options.removeTag(index);
           }
         }, " ✕ ", 8 /* PROPS */, _hoisted_149)]);
       }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -49757,7 +49760,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "color": "#0B6687"
       },
       onClick: function onClick($event) {
-        return $setup.removeRow(index, item.budget_fnd_time, 'budget');
+        return !_ctx.isDisabled && $setup.removeRow(index, item.budget_fnd_time, 'budget');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
   }), 128 /* KEYED_FRAGMENT */)), _hoisted_53]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Present ICT Situation "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [_hoisted_55, _hoisted_56, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" text editor "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextEditor, {
