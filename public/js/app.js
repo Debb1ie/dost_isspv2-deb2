@@ -27323,13 +27323,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               formData.append('ict_proj_id', (_this4$frmModICT$ict_ = _this4.frmModICT.ict_proj_id) !== null && _this4$frmModICT$ict_ !== void 0 ? _this4$frmModICT$ict_ : 0);
               formData.append('ict_project', _this4.ict_project);
-              _context.next = 8;
+              formData.append('agencyID', _this4.agencyID > 0 ? _this4.agencyID : _this4.initialAgencyID);
+              _context.next = 9;
               return axios.post('/store-ict-project', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 8:
+            case 9:
               response = _context.sent;
               //console.log(formData.toString());
               if (response.data.status === 'validation') {
@@ -27366,10 +27367,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this4.closeModal();
                 });
               }
-              _context.next = 16;
+              _context.next = 17;
               break;
-            case 12:
-              _context.prev = 12;
+            case 13:
+              _context.prev = 13;
               _context.t0 = _context["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -27378,11 +27379,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context.t0);
-            case 16:
+            case 17:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[0, 12]]);
+        }, _callee, null, [[0, 13]]);
       }))();
     },
     //Get ICT PRojects List
@@ -28140,10 +28141,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               if (_this16.frmResReq.rr_office) {
                 formData.append('rr_office', _this16.frmResReq.rr_office.value);
               }
+              formData.append('agencyID', _this16.agencyID > 0 ? _this16.agencyID : _this16.initialAgencyID);
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
-              _context8.next = 13;
+              _context8.next = 14;
               return axios.post('/store-ict-resource', formData);
-            case 13:
+            case 14:
               response = _context8.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
@@ -28166,10 +28168,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this16.getResourceRequirements(_this16.ict_proj_id);
                 });
               }
-              _context8.next = 21;
+              _context8.next = 22;
               break;
-            case 17:
-              _context8.prev = 17;
+            case 18:
+              _context8.prev = 18;
               _context8.t0 = _context8["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -28178,11 +28180,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context8.t0);
-            case 21:
+            case 22:
             case "end":
               return _context8.stop();
           }
-        }, _callee8, null, [[0, 17]]);
+        }, _callee8, null, [[0, 18]]);
       }))();
     },
     //Get resource requirements
@@ -28480,10 +28482,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData.append('pmf_target', _this22.frmPMF.pmf_target);
               formData.append('pmf_methods', _this22.frmPMF.pmf_methods);
               formData.append('pmf_resp_coll_data', _this22.frmPMF.pmf_resp_coll_data);
+              formData.append('agencyID', _this22.agencyID > 0 ? _this22.agencyID : _this22.initialAgencyID);
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this22.getCSRFToken();
-              _context13.next = 12;
+              _context13.next = 13;
               return axios.post('/store-pmf', formData);
-            case 12:
+            case 13:
               response = _context13.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
@@ -28506,10 +28509,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this22.getPMF(_this22.ict_proj_id);
                 });
               }
-              _context13.next = 20;
+              _context13.next = 21;
               break;
-            case 16:
-              _context13.prev = 16;
+            case 17:
+              _context13.prev = 17;
               _context13.t0 = _context13["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -28518,11 +28521,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context13.t0);
-            case 20:
+            case 21:
             case "end":
               return _context13.stop();
           }
-        }, _callee13, null, [[0, 16]]);
+        }, _callee13, null, [[0, 17]]);
       }))();
     },
     //Get PMF        

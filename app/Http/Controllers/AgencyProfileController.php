@@ -69,10 +69,10 @@ class AgencyProfileController extends Controller
                     //Save Agency Profile Part 1
                     $agencyProfile = AgencyProfileModel::where('agn_id', $agencyID)
                     ->update([
-                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'],
-                        'agn_regional' => $data['oc_no_reg_offices'],
-                        'agn_provincial' => $data['oc_no_prov_offices'],
-                        'agn_other_offices' => $data['oc_no_other_offices'],
+                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'] ?? 0,
+                        'agn_regional' => $data['oc_no_reg_offices'] ?? 0,
+                        'agn_provincial' => $data['oc_no_prov_offices'] ?? 0,
+                        'agn_other_offices' => $data['oc_no_other_offices'] ?? 0,
                     ]);
 
                     // Get the ID of the last saved record
