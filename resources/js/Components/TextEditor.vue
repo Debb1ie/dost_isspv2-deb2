@@ -18,7 +18,7 @@ import {
 	AccessibilityHelp,
 	Alignment,
 	Autoformat,
-  AutoImage,
+  	AutoImage,
 	AutoLink,
 	Autosave,
 	BlockQuote,
@@ -35,7 +35,7 @@ import {
 	Heading,
 	Highlight,
 	HorizontalLine,
-  ImageBlock,
+  	ImageBlock,
 	ImageInsertViaUrl,
 	ImageToolbar,
 	ImageUpload,
@@ -67,7 +67,7 @@ import {
 	TextTransformation,
 	Underline,
 	Undo,
-  List
+  	List
 } from 'ckeditor5';
 import CKEditor from '@ckeditor/ckeditor5-vue';
 import 'ckeditor5/ckeditor5.css';
@@ -164,9 +164,9 @@ export default {
 					'|',
 					'outdent',
 					'indent',
-          '|',
+          			'|',
 					'numberedList',
-          'bulletedList',
+          			'bulletedList',
 					'|',
 					'accessibilityHelp',
 
@@ -177,7 +177,7 @@ export default {
 				AccessibilityHelp,
 				Alignment,
 				Autoformat,
-        AutoImage,
+        		AutoImage,
 				AutoLink,
 				Autosave,
 				BlockQuote,
@@ -194,7 +194,7 @@ export default {
 				Heading,
 				Highlight,
 				HorizontalLine,
-        ImageBlock,
+        		ImageBlock,
 				ImageInsertViaUrl,
 				ImageToolbar,
 				ImageUpload,
@@ -226,7 +226,7 @@ export default {
 				TextTransformation,
 				Underline,
 				Undo,
-        List
+        		List
 			],
 			fontFamily: {
 				supportAllValues: true
