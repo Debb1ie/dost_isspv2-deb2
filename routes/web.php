@@ -189,6 +189,7 @@ Route::middleware([
         Route::get('/get-agencies-library', [AgencyController::class, "getAgency"]);
         Route::get('/get-agency-list', [AgencyController::class, "getAgency"]);
         Route::post('/store-agency', [AgencyController::class, "saveAgency"]);
+        Route::get('/check-existing-agency/{id}', [AgencyController::class, "checkExistingRecord"]);
         Route::delete('/del-agency/{id}', [AgencyController::class, "deleteAgency"]);
 
         //Library > Office
