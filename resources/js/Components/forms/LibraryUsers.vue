@@ -568,15 +568,16 @@ export default {
                         title: msg,
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        if (this.frmModal.usr_id == 0) {
+                            // Send invitation email
+                            this.sendInvite();
+                        }
                         //Display to table User Accounts
                         this.userTable.resetTable();
-                        this.closeModal();
                         this.filterTable();
+                        this.closeModal();
                     });
-                    if (this.frmModal.usr_id == 0) {
-                        // Send invitation email
-                        this.sendInvite();
-                    }
+                    
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors

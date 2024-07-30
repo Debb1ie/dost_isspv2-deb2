@@ -25078,15 +25078,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: msg,
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  if (_this4.frmModal.usr_id == 0) {
+                    // Send invitation email
+                    _this4.sendInvite();
+                  }
                   //Display to table User Accounts
                   _this4.userTable.resetTable();
-                  _this4.closeModal();
                   _this4.filterTable();
+                  _this4.closeModal();
                 });
-                if (_this4.frmModal.usr_id == 0) {
-                  // Send invitation email
-                  _this4.sendInvite();
-                }
               }
               _context3.next = 12;
               break;
