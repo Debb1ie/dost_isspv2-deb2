@@ -34581,6 +34581,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     closeModal: function closeModal() {
       this.isRemarks = false;
+      this.remarks = null;
       this.checked = {};
     },
     submitNotif: function submitNotif(updatedRemarks) {
