@@ -81,7 +81,8 @@ Route::middleware([
         });
         Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
         Route::get('/get-agency-id-admin/{id}', [AgencyProfileController::class, 'getAgencyIDFromAdmin']);
-
+        Route::get('/get-agn-code/{id}', [AgencyProfileController::class, 'getAgencyCode']);
+        
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
         Route::post('/update-rank', [StrategicPlanController::class, 'updateRanking']);

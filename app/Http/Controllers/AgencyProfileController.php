@@ -214,4 +214,10 @@ class AgencyProfileController extends Controller
         $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
         return response()->json($get_data);
     }
+
+    public function getAgencyCode($id){
+        $get_agn_code = AgencyProfileModel::select('agn_code')->where('agn_id', $id)->first(); 
+        return response()->json($get_agn_code);
+
+    }
 }

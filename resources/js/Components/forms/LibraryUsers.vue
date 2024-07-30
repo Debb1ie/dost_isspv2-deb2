@@ -452,6 +452,7 @@ export default {
             return regex.test(email);
         },
         changeAgency(value) {
+            this.frmModal.usr_office = "";
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors.usr_agency  = [''];
             }else{
