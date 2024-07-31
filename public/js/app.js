@@ -23916,7 +23916,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       apiRoute: '/get-items',
       columns: {
         'ICT ITEM': 'itm_name',
-        'ESTIMATED COST PER UOM': function ESTIMATEDCOSTPERUOM(row) {
+        'ESTIMATED COST PER UOM': function ESTIMATED_COST_PER_UOM(row) {
           var itemCostDate = new Date(row.itm_cost_date);
           var currentDate = new Date();
           var years = currentDate.getFullYear() - itemCostDate.getFullYear();
