@@ -127,7 +127,7 @@ Route::middleware([
 
         Route::middleware(['validateEditableSPAP'])->group(function () {
             Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
-            Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
+            // Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
             Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
         });
         
