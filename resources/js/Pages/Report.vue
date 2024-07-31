@@ -144,7 +144,7 @@ export default {
       // window.location.href = '/report/pdf/' + pdfNumber;
 
        // Post data to the route
-       axios.post('/report/pdf', {
+       axios.post('/report/store-pdf', {
         rpt_type: this.rpt_type,
         rpt_cy_start: this.rpt_cy_start,
         rpt_cy_end: this.rpt_cy_end,
@@ -153,7 +153,7 @@ export default {
         pdfNumber: pdfNumber
       })
       .then(response => {
-        const routeData = '/report/pdf/' + pdfNumber;
+        const routeData = '/report/generate-pdf/' + pdfNumber;
         axios.get(routeData)
         .then(response => {
             this.isModalVisible = true;
