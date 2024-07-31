@@ -35800,7 +35800,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // window.location.href = '/report/pdf/' + pdfNumber;
 
     // Post data to the route
-    axios__WEBPACK_IMPORTED_MODULE_5__["default"].post('/report/pdf', {
+    axios__WEBPACK_IMPORTED_MODULE_5__["default"].post('/report/store-pdf', {
       rpt_type: this.rpt_type,
       rpt_cy_start: this.rpt_cy_start,
       rpt_cy_end: this.rpt_cy_end,
@@ -35808,7 +35808,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       selectedAgency: this.agency,
       pdfNumber: pdfNumber
     }).then(function (response) {
-      var routeData = '/report/pdf/' + pdfNumber;
+      var routeData = '/report/generate-pdf/' + pdfNumber;
       axios__WEBPACK_IMPORTED_MODULE_5__["default"].get(routeData).then(function (response) {
         _this.isModalVisible = true;
         _this.pdfUrl = routeData;
