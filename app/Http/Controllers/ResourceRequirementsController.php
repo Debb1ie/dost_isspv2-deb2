@@ -48,7 +48,7 @@ class ResourceRequirementsController extends Controller
         //Existing ICT Org Struct
         if ($request->hasFile('existing_ict_org_struct_upload')) {
             $originalFile1 = $request->file('existing_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['existing_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
@@ -70,7 +70,7 @@ class ResourceRequirementsController extends Controller
         //Proposed ICT Org Struct
         if ($request->hasFile('proposed_ict_org_struct_upload')) {
             $originalFile1 = $request->file('proposed_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['proposed_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
@@ -83,7 +83,7 @@ class ResourceRequirementsController extends Controller
         //Placement ICT Org Struct
         if ($request->hasFile('placement_ict_org_struct_upload')) {
             $originalFile1 = $request->file('placement_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['placement_ict_org_struct_upload'] = $modifiedFilename1;
         } else {

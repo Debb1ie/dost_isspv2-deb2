@@ -286,6 +286,7 @@ export default {
             initialAgencyID: 0,
             displayedCount: 5, // change the amount to adjust the number of rows shown in the IISP Table
             loading: false,
+            isClick: false
         };
     },
     computed: {
@@ -317,7 +318,12 @@ export default {
                 this.end = new Date().getFullYear();
             }
             //check if initial or dynamic agency id variables has value
-            this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            if(this.$page.props.auth.user.usr_level !== 1) {
+                this.agency = this.$page.props.auth.user.usr_agn_id;
+            }
+            else {
+                this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            }
             this.fetchTotalBudgetData(this.start, this.end, this.agency);
             this.fetchHRChartData(this.start, this.end, this.agency);
             this.fetchInfoSystemsData(this.start, this.end, this.agency);
@@ -325,6 +331,7 @@ export default {
             this.fetchAgencyProfiles(this.start, this.end, this.agency);
             this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
             this.getAdminName('1');
+            console.log(this.agencies);
         },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -411,6 +418,9 @@ export default {
             return Math.round(percentage).toString(); // Round to 2 decimal places
         },
         fetchDrilldownData(category) {
+            if(this.isClick) return;
+
+            this.isClick = true;
             axios.get("/api/hr-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
                 .then(response => {
                     const drilldownData = response.data.map(item => ({
@@ -435,9 +445,10 @@ export default {
                         }
                     ];  
 
-                if (this.$refs.highchartsRef2) {
-                    this.$refs.highchartsRef2.updateChartData();
-                }
+                    if (this.$refs.highchartsRef2) {
+                        this.$refs.highchartsRef2.updateChartData();
+                        this.isClick = false;
+                    }
                 })
                 .catch(error => {
                 console.error('Error fetching drilldown data:', error);
