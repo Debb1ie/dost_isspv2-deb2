@@ -82,7 +82,7 @@ class AgencyProfileController extends Controller
                     if ($request->hasFile('file_org_chart')) {
                         $originalFile1 = $request->file('file_org_chart');
                         //$modifiedFilename1 = $originalFile1->getClientOriginalName();
-                        $modifiedFilename1 = time(). 'OC-'. $originalFile1->getClientOriginalName();
+                        $modifiedFilename1 = $originalFile1->getClientOriginalName();
                         $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
                         $data['file_org_chart'] = $modifiedFilename1;
                     } else {
@@ -153,7 +153,7 @@ class AgencyProfileController extends Controller
                     if ($request->hasFile('file_func_chart')) {
                         $originalFile2 = $request->file('file_func_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                        $modifiedFilename2 = time(). 'FIC-'. $originalFile2->getClientOriginalName();
+                        $modifiedFilename2 = $originalFile2->getClientOriginalName();
                         $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
                         $data['file_func_chart'] = $modifiedFilename2;
                     } else {

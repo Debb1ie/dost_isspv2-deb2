@@ -392,6 +392,18 @@ export default {
             this.frmAgency = this.initializeForm();
             this.agn_name = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
             this.file_org_chart = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
+            if (this.frmAgency.agn_isp_contact) {
+                // Remove leading and trailing whitespace from originalValues
+                let trimmedValues = this.frmAgency.agn_isp_contact.trim();
+                // Split into characters and join with commas
+                this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
+            }
+            if (this.frmAgency.agn_cntct_no) {
+                // Remove leading and trailing whitespace from originalValues
+                let trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
+                // Split into characters and join with commas
+                this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
+            }    
         },
         getSelAgency() {
             const globalStateAgency = inject('globalStateAgency');
@@ -411,18 +423,6 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
-        if (this.frmAgency.agn_isp_contact) {
-            // Remove leading and trailing whitespace from originalValues
-            let trimmedValues = this.frmAgency.agn_isp_contact.trim();
-            // Split into characters and join with commas
-            this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
-        }
-        if (this.frmAgency.agn_cntct_no) {
-            // Remove leading and trailing whitespace from originalValues
-            let trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
-            // Split into characters and join with commas
-            this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
-        }    
     },
     watch: {
         agencyID: 'checkAgency',

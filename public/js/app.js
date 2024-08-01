@@ -22563,6 +22563,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.frmAgency = this.initializeForm();
       this.agn_name = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
       this.file_org_chart = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
+      if (this.frmAgency.agn_isp_contact) {
+        // Remove leading and trailing whitespace from originalValues
+        var trimmedValues = this.frmAgency.agn_isp_contact.trim();
+        // Split into characters and join with commas
+        this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
+      }
+      if (this.frmAgency.agn_cntct_no) {
+        // Remove leading and trailing whitespace from originalValues
+        var trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
+        // Split into characters and join with commas
+        this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
+      }
     },
     getSelAgency: function getSelAgency() {
       var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency');
@@ -22581,18 +22593,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // If there's an initial value, set it to the file property
     if (this.file_org_chart) {
       this.file_oc = this.file_org_chart;
-    }
-    if (this.frmAgency.agn_isp_contact) {
-      // Remove leading and trailing whitespace from originalValues
-      var trimmedValues = this.frmAgency.agn_isp_contact.trim();
-      // Split into characters and join with commas
-      this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
-    }
-    if (this.frmAgency.agn_cntct_no) {
-      // Remove leading and trailing whitespace from originalValues
-      var trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
-      // Split into characters and join with commas
-      this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
     }
   },
   watch: {
@@ -52550,7 +52550,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     required: "",
     autofocus: "",
     autocomplete: "username",
-    onMouseleave: $setup.handleEmail
+    onInput: _cache[1] || (_cache[1] = function ($event) {
+      return $setup.check_val('email');
+    })
   }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $setup.form.email]])]), _hoisted_12]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
     "for": "password",
     "class": "font-bold lbl_login",
@@ -52560,7 +52562,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "password",
-    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
+    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
       return $setup.form.password = $event;
     }),
     type: $setup.showPassword ? 'text' : 'password',
@@ -52568,7 +52570,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     maxlength: "50",
     required: "",
     autocomplete: "current-password",
-    onInput: _cache[2] || (_cache[2] = function ($event) {
+    onInput: _cache[3] || (_cache[3] = function ($event) {
       return $setup.check_val('password');
     })
   }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_16), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -52589,11 +52591,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "input",
     type: "checkbox",
     checked: $props.checked,
-    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
+    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
       return $setup.form.remember = $event;
     }),
     name: "remember",
-    onChange: _cache[4] || (_cache[4] = function ($event) {
+    onChange: _cache[5] || (_cache[5] = function ($event) {
       return _ctx.$emit('update:checked', $event.target.checked);
     })
   }), null, 16 /* FULL_PROPS */, _hoisted_21), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $setup.form.remember]]), _hoisted_22, _hoisted_23]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [$props.canResetPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)($setup["Link"], {

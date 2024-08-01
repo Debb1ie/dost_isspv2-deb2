@@ -108,7 +108,7 @@ const togglePasswordVisibility = () => {
                                     required
                                     autofocus
                                     autocomplete="username"
-                                    @mouseleave="handleEmail"
+                                    @input="check_val('email')"
                                 />
                             </div>
                             <p id="error_email" class="mt-1 text-red-500 text-sm text-error"></p>
