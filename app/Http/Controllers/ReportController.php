@@ -500,7 +500,23 @@ class ReportController extends Controller
                     $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
                 }
 
-                
+                if($agencyProfileQuery->agn_ict_orgchart == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+
+                if($diagramsQuery->ssp_ict_orgplcmnt == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+
+                if($diagramsQuery->ssp_ict_orgchart == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
 
                 $data = [
                     'agency_profile' => $agency_profile,
@@ -751,91 +767,25 @@ class ReportController extends Controller
                 $pages++;
 
                 /* PART 3-A */
-                $part3a= DB::table('tblict_projects')
-                    ->where('prj_category', 1)
-                    ->where('prj_agn_id', $agency_id)
-                    ->orderBy('prj_rank', 'asc')
-                    ->get();
-                $pages++;
+                $part3a = $this->pdfPart3A($agency_id);
+                $content_pages += ['part3a' => ++$pages];
 
                 /* PART 3-B */
-                $part3b = DB::table('tblict_projects')
-                    ->where('prj_category', 3)
-                    ->where('prj_agn_id', $agency_id)
-                    ->get();
-                $pages++;
+                $part3b = $this->pdfPart3B($agency_id);
+                $content_pages += ['part3b' => ++$pages];
 
                 /* PART 3-C */
-                $part3c = DB::table('tblict_project_ovis AS ovi')
-                    ->join('tblict_project_measurements AS msm', 'ovi.ovi_msm_id', '=', 'msm.msm_id')
-                    ->join('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
-                    ->select(
-                        'msm.msm_outcome AS outcome',
-                        'msm.msm_hierarchy AS hierarchy',
-                        'ovi.ovi_indicator AS indicator',
-                        'ovi.ovi_baseline AS baseline',
-                        'ovi.ovi_target AS target',
-                        'msm.msm_method AS method',
-                        'msm.msm_rspnsble AS responsibility'
-                    )
-                    ->where('prj.prj_agn_id', '=', $agency_id)
-                    ->get();
-                $pages++;
+                $part3c = $this->pdfPart3C($agency_id);
+                $content_pages += ['part3c' => ++$pages];
+
 
                 /* PART 4-A */
-
-                $equipmentServices = DB::table('tblict_equipment_services as es')
-                ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
-                ->select(
-                    'es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
-                    'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_res_id'
-                )
-                ->where('es.ict_agn_id', $agency_id)
-                ->get();
-            
-                $ictClass1 = $equipmentServices->where('ict_aclass', 1);
-                $ictClass2 = $equipmentServices->where('ict_aclass', 2);
-
-                $year1 = $cyStart;
-                $year2 = $cyStart + 1;
-                $year3 = $cyEnd;
-            
-                // Fetch data from tblresource_requirements
-                $resourceRequirements = DB::table('tblresource_requirements as rr')
-                    ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
-                    ->select(
-                        'rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
-                        'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
-                        'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
-                    )
-                    ->where('rr.res_agn_id', $agency_id)
-                    ->whereIn('ed.dst_year', [$year1, $year2, $year3])
-                    ->get();
-                
-                $part4a = [
-                    'equipmentServices' => $equipmentServices,
-                    'resourceRequirements' => $resourceRequirements
-                ];
-                $pages++;
+                $part4a = $this->pdfPart4A($agency_id, $cyStart, $cyEnd);
+                $content_pages += ['part4a' => ++$pages];
 
                 /* PART 4-B */
-                $agency_profile = DB::table('tbldost_agency_profiles')
-                    ->where('agn_id', $agency_id)
-                    ->select('agn_ict_orgchart')
-                    ->first();
-                    
-                $diagrams = DB::table('tblissp_diagrams AS diagrams')
-                    ->leftJoin('tblissps AS isps', 'diagrams.ssp_id', '=', 'isps.ssp_id')
-                    ->where('isps.ssp_agn_id', $agency_id)
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                    ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt')
-                    ->first();
-
-                $part4b = [
-                    'agency_profile' => $agency_profile,
-                    'diagrams' => $diagrams
-                ];
+                $part4b = $this->pdfPart4B($agency_id, $cyStart, $cyEnd);
+                $content_pages += ['part4b' => ++$pages];
 
                 /* PART 5-A */
                 $part5a = DB::table('tblict_projects')
