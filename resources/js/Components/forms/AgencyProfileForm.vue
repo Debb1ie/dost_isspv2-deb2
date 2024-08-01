@@ -49,13 +49,17 @@
                         <span class="ml-4 profile-label">Focal Person Contact Details</span>
                         <div class="mt-0 flex justify-left">
                             <hr class="ml-1 vertical-hr" />
-                            <div class="my-3 mx-6 w-full relative">
-                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
-                            </div>
-                            <div class="my-3 w-full relative">
-                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full text-sm brk-word" v-model="frmAgency.agn_cntct_no" readonly />
+                            <div class="my-3 mx-6 w-full">
+                                <!-- Email Addess -->
+                                <div class="relative mb-4"> <!-- Added mb-4 to provide spacing between fields -->
+                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
+                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
+                                </div>
+                                <!-- Contact number -->
+                                <div class="relative">
+                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
+                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_no" readonly />
+                                </div>
                             </div>
                         </div>
                     </div>

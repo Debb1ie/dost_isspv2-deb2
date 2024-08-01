@@ -100,6 +100,7 @@ const togglePasswordVisibility = () => {
                                     <font-awesome-icon icon="fa-solid fa-envelope" color="#d1d5db" />
                                 </span>
                                 <input
+                                    ref="emailInput"
                                     id="email"
                                     v-model="form.email"
                                     type="email"
