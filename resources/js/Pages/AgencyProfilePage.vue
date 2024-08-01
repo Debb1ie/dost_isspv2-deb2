@@ -38,10 +38,20 @@
                 </div>
             </div>
 
-            <div class="ml-5 mr-2" v-if="tabPage === 0">
+            <!-- loading screen -->
+            <div v-if="isLoading == true" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
+            <div v-if="isLoading == true" class = "pls-wait">
+                <h2>Pls wait...</h2>
+            </div>
+
+            <div v-if="!isLoading && tabPage === 0" class="ml-5 mr-2">
                 <AgencyProfileForm />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 1">
+            <div v-if="!isLoading && tabPage === 1" class="ml-5 mr-2">
                 <VisionMissionStatementForm />
             </div>
         </div>
@@ -97,6 +107,7 @@ export default {
                 },
             ],
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
+            isLoading: false
         };
     },
 
@@ -166,9 +177,21 @@ export default {
             }
             return "inline-block p-4 border-transparent rounded-t-lg hover:text-blue-800 hover:border-gray-300 cursor-pointer";
         },
-        setPageOnClick: function (page = 0) {
+        async setPageOnClick(page = 0) {
+            this.isLoading = true;
             this.tabPage = page;
+            
+            await this.fetchTabData();
+            
+            this.isLoading = false;
         },
+        async fetchTabData() {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve();
+                }, 500);
+            });
+        }
     },
 };
 </script>

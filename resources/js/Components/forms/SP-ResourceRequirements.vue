@@ -664,6 +664,15 @@
                 </div>
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 <style>
@@ -775,7 +784,8 @@ export default {
             searchQuery: null,
             searchExpanded: false,
 
-            initialAgencyID: 0
+            initialAgencyID: 0,
+            isLoading: false
         };
     },
     computed: {
@@ -1193,6 +1203,7 @@ export default {
         // save resource requirements
         async saveResourceRequirements() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
 
                 // Append units data
@@ -1274,6 +1285,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get resource requirements
@@ -1580,6 +1594,7 @@ export default {
         // save image file/s 
         async saveICTStructure() {
             try {
+                this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 // Create a FormData object
                 const formData = new FormData();
@@ -1638,6 +1653,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
 

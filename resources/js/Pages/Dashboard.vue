@@ -167,6 +167,14 @@
                                 Remarks
                             </template>
                         </RemarksModal>
+                        <div v-if="isLoading == true" class = "loading-screen">
+                            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                                <div></div><div></div><div></div><div></div><div></div>
+                            </div></div>
+                        </div>
+                        <div v-if="isLoading == true" class = "pls-wait">
+                            <h2>Pls wait...</h2>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -286,7 +294,8 @@ export default {
             initialAgencyID: 0,
             displayedCount: 5, // change the amount to adjust the number of rows shown in the IISP Table
             loading: false,
-            isClick: false
+            isClick: false,
+            isLoading: false
         };
     },
     computed: {
@@ -615,6 +624,7 @@ export default {
         },
         async submitNotif(updatedRemarks) {
             this.remarks = updatedRemarks;
+            this.isLoading = true;
             
             const promises = this.agencies.map(agn => {
                 if(agn.sts_stage < 9 && agn.sts_stage > 0) {
@@ -637,11 +647,14 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
             }
+            finally {
+                this.isLoading = false;
+            }
             this.isNotify = false;
         },
         async submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
-            
+            this.isLoading = true;
             const promises = Object.keys(this.checked).map(check => {
                 return this.updateRecordFromAdmin('3', check, this.remarks);
             })
@@ -660,6 +673,9 @@ export default {
                     title: 'Oops...',
                     text: 'There was a problem with the form submission.',
                 });
+            }
+            finally {
+                this.isLoading = false;
             }
             this.isRemarks = false;
         },

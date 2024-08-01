@@ -41,21 +41,29 @@
                     </ul>
                 </div>
             </div>
-
+            <!-- loading screen -->
+            <div v-if="isLoading == true" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
+            <div v-if="isLoading == true" class = "pls-wait">
+                <h2>Pls wait...</h2>
+            </div>
             
-            <div class="ml-5 mr-2" v-if="tabPage === 0">
+            <div v-if="!isLoading && tabPage === 0" class="ml-5 mr-2">
                 <OrganizationalStructureForm />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 1">
+            <div v-if="!isLoading && tabPage === 1" class="ml-5 mr-2">
                 <ISStrategyForm />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 2">
+            <div v-if="!isLoading && tabPage === 2" class="ml-5 mr-2">
                 <ICTProjectsForm />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 3">
+            <div v-if="!isLoading && tabPage === 3" class="ml-5 mr-2">
                 <ResourceRequirementsForm />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 4">
+            <div v-if="!isLoading && tabPage === 4" class="ml-5 mr-2">
                 <InfrastructureInventoryForm />
             </div>
         </div>
@@ -110,6 +118,7 @@ export default {
             ],
             tabPage: 0,
             showStepper: false,
+            isLoading: false
         };
     },
     methods: {
@@ -119,14 +128,25 @@ export default {
             }
             return "inline-block py-5 px-6 rounded-t-lg hover:text-blue-800 hover:border-gray-500 cursor-pointer border-t border-x border-gray-400  shadow-inner";
         },
-        setPageOnClick: function (page = 0) {
+        async setPageOnClick(page = 0) {
             this.tabPage = page;
+            this.isLoading = true;
+            await this.fetchTabData();
+            
+            this.isLoading = false;
             if (page === 1 || page === 2 || page === 3) {
                 this.showStepper = true;
             } else {
                 this.showStepper = false;
             }
         },
+        async fetchTabData() {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve();
+                }, 500);
+            });
+        }
     },
 };
 </script>

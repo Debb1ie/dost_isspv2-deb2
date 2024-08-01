@@ -633,6 +633,14 @@
                 </div>  
             </div>
         </Modal>
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 <style>
@@ -779,6 +787,7 @@ export default {
             showNoRecord_db: false,
             prevdbVals: [],
             startDate: new Date().getFullYear().toString(),
+            isLoading: false,
 
             //selected calendar year
             startCY: null,
@@ -1154,6 +1163,7 @@ export default {
             try {
                 this.frmModalProp.is_sched_from = parseInt(this.frmModalProp.is_sched_from);
                 this.frmModalProp.is_sched_to = parseInt(this.frmModalProp.is_sched_to);
+                this.isLoading = true;
                 const response = await axios.post('/store-proposed-is', this.frmModalProp, {
                     headers: {
                         'Content-Type': 'application/json',
@@ -1187,10 +1197,14 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         async saveModDR(){
             const msg = this.editMode === false ? 'added' : 'updated';
             try {
+                this.isLoading = true;
                 this.frmModalDR.is_db_served = this.tagsISServed;
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
@@ -1226,6 +1240,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get Oranizational Structure data
@@ -1326,6 +1343,7 @@ export default {
         //Save Agency Profile Information  
         async saveISStrategy() {
             try {
+                this.isLoading = true;
                 // Create a FormData object
                 const formData = new FormData();
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
@@ -1373,6 +1391,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         clearError(field, frm) {

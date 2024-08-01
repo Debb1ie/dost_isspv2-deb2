@@ -411,6 +411,15 @@
                 </div>  
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 <style>
@@ -490,6 +499,7 @@ export default {
             sortDir: 'asc',
             MFOsArray: [],
             fundSourcesArray: [],
+            isLoading: false,
 
             //selected calendar year
             startCY: null,
@@ -800,6 +810,7 @@ export default {
         },
         async saveOrgStructure() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 for (const key in this.formOrgStructure) {
                     formData.append(key, this.formOrgStructure[key]);  
@@ -865,9 +876,13 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         async saveStratConcerns() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 // Append ict use data
                 this.ict_use.forEach((ictItem, index) => {
@@ -949,6 +964,9 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
 
+            }
+            finally {
+                this.isLoading = false;
             }
 
         },
