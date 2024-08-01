@@ -53,6 +53,10 @@ const check_val = (field) => {
     }
 };
 
+const handleEmail = (e) => {
+    check_val('email');
+};
+
 const isValidEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
     return regex.test(email);
@@ -104,7 +108,7 @@ const togglePasswordVisibility = () => {
                                     required
                                     autofocus
                                     autocomplete="username"
-                                    @input="check_val('email')"
+                                    @mouseleave="handleEmail"
                                 />
                             </div>
                             <p id="error_email" class="mt-1 text-red-500 text-sm text-error"></p>

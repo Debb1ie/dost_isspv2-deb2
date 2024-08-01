@@ -104,6 +104,7 @@ class UserAccountController extends Controller
                 'usr_lname' => 'required',
                 'usr_email' => 'required|email',
                 'usr_contact' => 'required',
+                'usr_position' => 'required',
                 'usr_level' => 'required',
                 'usr_agency' => 'required',
                 'usr_mname' => 'max:5',

@@ -355,21 +355,21 @@ export default {
             // Initialize form with default values or with values from agency_profile1
             return {
                 agn_head_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_head_fname !== null ? 
+                    this.$page.props.agency_profile1.agn_head_fname !== null && this.$page.props.agency_profile1.agn_head_fname !== 'undefined' ? 
                     (this.$page.props.agency_profile1.agn_head_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_head_lname + ' ' + 
                     (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '')) 
                     : '',
                 agn_cntct_name:  this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_cntct_fname !== null ? 
+                    this.$page.props.agency_profile1.agn_cntct_fname !== null && this.$page.props.agency_profile1.agn_cntct_fname !== 'undefined' ? 
                     (this.$page.props.agency_profile1.agn_cntct_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_cntct_lname + ' ' + 
                     (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '')) 
                     : '',
                 agn_isp_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_isp_fname !== null ? 
+                    this.$page.props.agency_profile1.agn_isp_fname !== null && this.$page.props.agency_profile1.agn_isp_fname !== 'undefined'  ? 
                     (this.$page.props.agency_profile1.agn_isp_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_isp_lname + ' ' + 
