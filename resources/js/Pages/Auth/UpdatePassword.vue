@@ -61,8 +61,8 @@ const check_val = (field) => {
     if(!form[field]){
         document.getElementById(err).innerText = "This field is required.";
     }else{
-        if(field == 'password_confirmation' && form[field] != form.password){
-            document.getElementById(err).innerText = "The Password Confirmation does not match.";
+        if(field == 'password_confirmation' && form[field] && form[field] != form.password){
+            document.getElementById(err).innerText = "Confirm Password does not match.";
         }else{
             document.getElementById(err).innerText = "";
         }
@@ -174,7 +174,7 @@ const validatePassword = (field) => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
-                                    @input="check_val('password')"
+                                    @input="validatePassword('password')"
                                     name = password
                                     />
                                 </tippy>

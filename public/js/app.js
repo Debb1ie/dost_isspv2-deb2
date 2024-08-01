@@ -33783,8 +33783,8 @@ var __default__ = {
         document.getElementById(err).innerText = "This field is required.";
         return false;
       } else {
-        if (field == 'password_confirmation' && form[field] != form.password) {
-          document.getElementById(err).innerText = "The Password Confirmation does not match.";
+        if (field == 'password_confirmation' && form[field] && form[field] != form.password) {
+          document.getElementById(err).innerText = "Confirm Password does not match.";
           return false;
         } else {
           document.getElementById(err).innerText = "";
@@ -34039,8 +34039,8 @@ var __default__ = {
       if (!form[field]) {
         document.getElementById(err).innerText = "This field is required.";
       } else {
-        if (field == 'password_confirmation' && form[field] != form.password) {
-          document.getElementById(err).innerText = "The Password Confirmation does not match.";
+        if (field == 'password_confirmation' && form[field] && form[field] != form.password) {
+          document.getElementById(err).innerText = "Confirm Password does not match.";
         } else {
           document.getElementById(err).innerText = "";
         }
@@ -34296,7 +34296,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       initialAgencyID: 0,
       displayedCount: 5,
       // change the amount to adjust the number of rows shown in the IISP Table
-      loading: false
+      loading: false,
+      isClick: false
     };
   },
   computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)('agency', ['agencyID'])), {}, {
@@ -34326,7 +34327,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.end = new Date().getFullYear();
       }
       //check if initial or dynamic agency id variables has value
-      this.agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      if (this.$page.props.auth.user.usr_level !== 1) {
+        this.agency = this.$page.props.auth.user.usr_agn_id;
+      } else {
+        this.agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      }
       this.fetchTotalBudgetData(this.start, this.end, this.agency);
       this.fetchHRChartData(this.start, this.end, this.agency);
       this.fetchInfoSystemsData(this.start, this.end, this.agency);
@@ -34334,6 +34339,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.fetchAgencyProfiles(this.start, this.end, this.agency);
       this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
       this.getAdminName('1');
+      console.log(this.agencies);
     },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -34410,6 +34416,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     fetchDrilldownData: function fetchDrilldownData(category) {
       var _this4 = this;
+      if (this.isClick) return;
+      this.isClick = true;
       axios__WEBPACK_IMPORTED_MODULE_9__["default"].get("/api/hr-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency).then(function (response) {
         var drilldownData = response.data.map(function (item) {
           return {
@@ -34436,6 +34444,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }];
         if (_this4.$refs.highchartsRef2) {
           _this4.$refs.highchartsRef2.updateChartData();
+          _this4.isClick = false;
         }
       })["catch"](function (error) {
         console.error('Error fetching drilldown data:', error);
@@ -53220,7 +53229,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         required: "",
         autocomplete: "new-password",
         onInput: _cache[4] || (_cache[4] = function ($event) {
-          return $setup.check_val('password');
+          return $setup.validatePassword('password');
         }),
         name: "password"
       }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_19), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]])];
