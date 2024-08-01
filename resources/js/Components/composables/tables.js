@@ -133,7 +133,7 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable();
     }
 
-    function resetTable(){
+    function resetTable() {
         clearTimeout(debounceTimeout);
         debounceTimeout = setTimeout(() => {
             const defaultPageNumber = 1;
@@ -144,12 +144,12 @@ export function useTableData(route, defaultOrderBy = null) {
             pageNumber.value = defaultPageNumber;
             hasMoreData.value = defaultHasMoreData;
             loading.value = defaultLoading;
-            loadMore();
+            loadMore(true);
         }, 500); // Adjust the debounce delay as needed
-        // console.log(data.value)
     }
 
-    async function loadMore() {
+
+    async function loadMore(isReset = false) {
         if(loading.value || !hasMoreData.value) return; // Check if already loading or no more data
             loading.value = true;
         try {
@@ -165,7 +165,11 @@ export function useTableData(route, defaultOrderBy = null) {
             });
 
             const responseData = response.data.data || response.data;
-            data.value = data.value.concat(responseData);
+            if (isReset) {
+                data.value = responseData;
+            } else {
+                data.value = data.value.concat(responseData);
+            }
             pageNumber.value += 1;
 
             // Adjust the hasMoreData check based on the actual data structure

@@ -187,7 +187,7 @@
                                 <font-awesome-icon icon="fa-solid fa-circle-minus" 
                                 :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
-                                    @click="removeRow(index, item.budget_fnd_time,'budget')" />
+                                    @click="!isDisabled && removeRow(index, item.budget_fnd_time,'budget')" />
                             </div>
                         </div>
                     </div>
@@ -936,7 +936,10 @@ export default {
                             this.mfoTable.resetTable();
                             this.closeModal();
                         }else{
-                            window.location.reload();
+                            this.getOrgStructureData();
+                            this.loadMFOs();
+                            this.mfoTable.resetTable();
+                            this.closeModal();
                         }
                     });
                 }

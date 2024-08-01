@@ -452,6 +452,7 @@ export default {
             return regex.test(email);
         },
         changeAgency(value) {
+            this.frmModal.usr_office = "";
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors.usr_agency  = [''];
             }else{
@@ -562,20 +563,21 @@ export default {
                     });
                 }else {
                     // Success case
-                    if (this.frmModal.usr_id == 0) {
-                        // Send invitation email
-                        this.sendInvite();
-                    }
                     Swal.fire({
                         icon: 'success',
                         title: msg,
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        if (this.frmModal.usr_id == 0) {
+                            // Send invitation email
+                            this.sendInvite();
+                        }
                         //Display to table User Accounts
                         this.userTable.resetTable();
-                        this.closeModal();
                         this.filterTable();
+                        this.closeModal();
                     });
+                    
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors

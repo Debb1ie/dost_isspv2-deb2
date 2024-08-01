@@ -88,7 +88,7 @@
                         <div class="flex justify-content items-center">
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
-                            <button v-if="checkSts() === true" class="sel-rmrk mr-6" @click="notifyAll">
+                            <button class="sel-rmrk mr-6" @click="notifyAll">
                                 <b>Notification</b>
                             </button>
                         </div>
@@ -599,6 +599,7 @@ export default {
         },
         closeModal() {
             this.isRemarks = false;
+            this.remarks = null;
             this.checked = {};
         },
         async submitNotif(updatedRemarks) {

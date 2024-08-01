@@ -35,7 +35,7 @@ class ReportController extends Controller
             'rptType' => $validated['rpt_type'],
             'cyStart' => $validated['rpt_cy_start'],
             'cyEnd' => $validated['rpt_cy_end'],
-            'selectedAgency' => $validated['selectedAgency'],
+            'selectedAgency' => $validated['selectedAgency'] > 0 ? $validated['selectedAgency'] : auth()->user()->usr_agn_id,
         ];
         Session::put('pdfData', $pdfData);
     }

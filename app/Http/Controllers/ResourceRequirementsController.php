@@ -241,13 +241,14 @@ class ResourceRequirementsController extends Controller
         
         $classif_rel = ($request->rr_ongoing_proj > 0) ? $request->rr_ongoing_proj :
             (($request->rr_system > 0) ? $request->rr_system : $request->rr_database); 
-        
+            
+        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
         $check_if_existing = ResourceRequirementsModel::where('res_itm_id', $request->rr_ict_item)
         ->where('res_aclass',$request->rr_allot_class)
         ->where('res_category',$request->rr_proj_cat)
         ->where('res_ofc_id',$request->rr_office)
-        ->where('res_agn_id',auth()->user()->usr_agn_id);
+        ->where('res_agn_id',$agencyID);
 
         if($request->rr_proj_cat == 2){
             $check_if_existing =  $check_if_existing->where('res_classif', $request->rr_classif)
@@ -268,7 +269,6 @@ class ResourceRequirementsController extends Controller
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
-        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
 
         $post = ResourceRequirementsModel::updateOrCreate(
             ['res_id' => $request->rr_id],

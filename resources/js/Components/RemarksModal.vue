@@ -76,11 +76,15 @@ defineProps({
 
 const close = () => {
     errors.value.remarks = null;
+    remarks.value = null;
     emit('close');
 };
 
 const confirm = () => {
     emit('confirm', remarks.value);
+    setTimeout(() => { // So it will null the field just in time the remarks closes.
+        remarks.value = null;
+    }, 1000);
 };
 
 const clearError = () => {

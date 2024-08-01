@@ -5,7 +5,7 @@
         <b><p class="mt-5 page-title">Report</p></b>
       </div>
       <div class="mx-5 mt-3">
-        <div class="mt-4 bg-content rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+        <div class="mt-4 mx-5 bg-content rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
           <div class="mt-16 mx-5 p-10 px-24">
             <input
               id="rpt_type"
@@ -144,7 +144,7 @@ export default {
       // window.location.href = '/report/pdf/' + pdfNumber;
 
        // Post data to the route
-       axios.post('/report/pdf', {
+       axios.post('/report/store-pdf', {
         rpt_type: this.rpt_type,
         rpt_cy_start: this.rpt_cy_start,
         rpt_cy_end: this.rpt_cy_end,
@@ -153,7 +153,7 @@ export default {
         pdfNumber: pdfNumber
       })
       .then(response => {
-        const routeData = '/report/pdf/' + pdfNumber;
+        const routeData = '/report/generate-pdf/' + pdfNumber;
         axios.get(routeData)
         .then(response => {
             this.isModalVisible = true;

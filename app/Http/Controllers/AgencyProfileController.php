@@ -69,10 +69,10 @@ class AgencyProfileController extends Controller
                     //Save Agency Profile Part 1
                     $agencyProfile = AgencyProfileModel::where('agn_id', $agencyID)
                     ->update([
-                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'],
-                        'agn_regional' => $data['oc_no_reg_offices'],
-                        'agn_provincial' => $data['oc_no_prov_offices'],
-                        'agn_other_offices' => $data['oc_no_other_offices'],
+                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'] ?? 0,
+                        'agn_regional' => $data['oc_no_reg_offices'] ?? 0,
+                        'agn_provincial' => $data['oc_no_prov_offices'] ?? 0,
+                        'agn_other_offices' => $data['oc_no_other_offices'] ?? 0,
                     ]);
 
                     // Get the ID of the last saved record
@@ -213,5 +213,11 @@ class AgencyProfileController extends Controller
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
         return response()->json($get_data);
+    }
+
+    public function getAgencyCode($id){
+        $get_agn_code = AgencyProfileModel::select('agn_code')->where('agn_id', $id)->first(); 
+        return response()->json($get_agn_code);
+
     }
 }
