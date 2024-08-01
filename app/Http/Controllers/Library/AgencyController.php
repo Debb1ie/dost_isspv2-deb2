@@ -19,9 +19,43 @@ class AgencyController extends Controller
     //Get List of Agencies / Institutions
     public function getAgency()
     {
-        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->get();
+        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->where('agn_code', '!=', 'DOST-CO')->get();
         return $query;
     }
+
+    public function getAgenciesWithPagination(Request $request)
+    {
+        try {
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 100); 
+            $orderByColumn = $request->input('column', 'agn_code'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+        
+            $query = AgencyProfileModel::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('agn_code', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_name', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_fname', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_lname', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_mi', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_head_sfx', 'LIKE', "%{$searchString}%")
+                    ->orWhere('agn_website', 'LIKE', "%{$searchString}%");
+                });
+            }
+            $query->where('agn_code', '!=', 'DOST-CO');
+            $query->where('agn_isActive', 1);
+            $query->orderBy($orderByColumn, $orderDirection);
+            $query->distinct();
+        
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
+
 
     //Save Agency / Institution record
     public function saveAgency(Request $request, UserLogsController $log) {
@@ -49,11 +83,9 @@ class AgencyController extends Controller
             
             // Conditionally add the unique rule only if agn_id is 0
             if ($request->agn_id == 0) {
-                $rules['agn_code'] .= '|unique:tbldost_agencies';
                 $rules['agn_name'] .= '|unique:tbldost_agencies';
                 $rules['agn_website'] .= '|unique:tbldost_agencies';
             }else{
-                $rules['agn_code'] .= '|unique:tbldost_agencies,agn_code,' . $request->agn_id . ',agn_id';
                 $rules['agn_name'] .= '|unique:tbldost_agencies,agn_name,' . $request->agn_id . ',agn_id';
                 $rules['agn_website'] .= '|unique:tbldost_agencies,agn_website,' . $request->agn_id . ',agn_id';
             }
@@ -80,6 +112,7 @@ class AgencyController extends Controller
                         'agn_head_mi' => $middle_initial,
                         'agn_head_lname' => $data['agn_head_lname'],
                         'agn_head_sfx' => $data['agn_head_sfx'],
+                        'agn_dt_added' => date('Y-m-d'),
                     ]);
                 }else{
                     $action = "Added New Agency/Institution Entry: " . $data['agn_name'];
@@ -110,6 +143,7 @@ class AgencyController extends Controller
                         'agn_regional' => 0,
                         'agn_provincial' => 0,
                         'agn_other_offices' => 0,
+                        'agn_dt_added' => date('Y-m-d'),
                     ]);
                 }
 
@@ -126,20 +160,61 @@ class AgencyController extends Controller
         }      
     }
 
-    //Delete agency record
+    //Check existing record prior deletion
+    public function checkExistingRecord($id){
+        try{
+            // Define a list of tables and their foreign key columns that reference agn_id
+            $relatedTables = [
+                'tbldost_agency_profiles' => 'agn_id',
+                'tblissps' => 'ssp_agn_id',
+                'tblict_projects' => 'prj_agn_id',
+                'tblinfo_systems' => 'sys_agn_id',
+                'tblinfo_system_databases' => 'db_agn_id',
+                'tblict_equipment_services' => 'ict_agn_id',
+                'tblresource_requirements' => 'res_agn_id',  
+            ];
+
+            foreach ($relatedTables as $table => $foreignKeyColumn) {
+                // Check if there are any records in the related tables
+                $exists = DB::table($table)
+                            ->where($foreignKeyColumn, $id)
+                            ->exists();
+
+                if ($exists) {
+                    // If any related records exist, return an error or a message
+                    return response()->json(['status' => 'hasExistingRecord', 'data' => null]);
+                    //return response()->json(['error' => 'Cannot delete agency profile. Related records exist.'], 400);
+                }
+            }
+
+            // If no related records exist, proceed with deleting the agency profile and user accounts
+            User::where('usr_agn_id', $id)->delete();
+            //Delete Agency record
+            AgencyProfileModel::where('agn_id', $id)->delete();
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        }catch (Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
+    }
+
+    //Delete or deactivate agency record
     public function deleteAgency($id){
         try{
             //Update user's assigned agency ID
-            User::where('usr_agn_id', $id)->update(['usr_agn_id' => null, 'usr_ofc_id' => null]);
+            User::where('usr_agn_id', $id)->update(['usr_agn_id' => 0, 'usr_ofc_id' => 0, 'usr_active' => 0]);
 
             //Delete related SSP ID record
-            HumanResourceModel::where('ssp_agn_id', $id)->delete();
+            //HumanResourceModel::where('ssp_agn_id', $id)->delete();
 
             //Delete ISSP status related records
-            ISPStatusModel::where('sts_agn_id', $id)->delete();
+            //ISPStatusModel::where('sts_agn_id', $id)->delete();
 
             //Delete Agency record
-            AgencyProfileModel::where('agn_id', $id)->delete();
+            AgencyProfileModel::where('agn_id', $id)->update(['agn_isActive' => 0]);
     
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {

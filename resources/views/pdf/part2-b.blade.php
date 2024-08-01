@@ -1,0 +1,166 @@
+@php
+    if(!isset($pages)){
+        $pages = 1;
+    }
+@endphp
+@if (count($part2b) == 0)
+        {{-- Page Number --}}
+        <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+        {{-- Header --}}
+        <div class="header">
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+        </div>
+        <hr>
+
+        {{-- Body --}}
+        <div class="container">
+            {{-- Subtitle --}}
+            <div class="subtitle-container">
+                <h4>PART II. INFORMATION SYSTEMS STRATEGY</h4>
+            </div>
+            {{-- Content --}}
+            <div class="message-body">
+                <ol class="B">
+                    <li>
+                        <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
+                    </li>
+                </ol>
+                <table class="table-plain part2">
+                    <tr>
+                        <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" style="height: 95px">DESCRIPTION</th>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th colspan="2">STATUS</th>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" >DEVELOPMENT STRATEGY</th>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" >COMPUTING SCHEME</th>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th rowspan="2">USERS</th>
+                        <th>INTERNAL</th>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th>EXTERNAL</th>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th colspan="2" style="height: 32px">SYSTEM OWNER</th>
+                        <td></td>
+                    </tr>
+                </table>
+                <div style="margin-bottom: 50px"></div>
+            </div>
+        </div>        
+    @else
+        @foreach ($part2b as $item)
+            @if (!($loop->first))
+                <div class="page-break"></div>
+            @endif
+            {{-- Page Number --}}
+            <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+            {{-- Header --}}
+            <div class="header">
+                <div class="logo">
+                    @include('pdf.logo')
+                </div>
+                <div class="title">
+                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                    <h3> {{ $header['cy'] }} </h3>
+                </div>
+            </div>
+            <hr>
+
+            {{-- Body --}}
+            <div class="container">
+                {{-- Subtitle --}}
+                <div class="subtitle-container">
+                    <h4>PART II. INFORMATION SYSTEMS STRATEGY</h4>
+                </div>
+                {{-- Content --}}
+                <div class="message-body">
+                    <ol class="B">
+                        <li>
+                            <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
+                        </li>
+                    </ol>
+                    @if ($agencyNames != null)
+                        <h4 class="m-0 indent-75" style="margin-bottom: 8px;">{{ $agencyNames[$item->sys_agn_id] }}</h4>
+                    @endif
+                    <table class="table-plain part2">
+                        <tr>
+                            <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
+                            <td> {{ $item->sys_name }} </td>
+                        </tr>
+                        <tr>
+                            <th colspan="2" style="height: 95px">DESCRIPTION</th>
+                            <td> {{ $item->sys_desc }} </td>
+                        </tr>
+                        <tr>
+                            <th colspan="2">STATUS</th>
+                            <td>
+                                @php
+                                    $STATUS = [
+                                        0 => '',
+                                        1 => 'For Development',
+                                        2 => 'For Enhancement'
+                                    ]
+                                @endphp
+                                {{ $STATUS[$item->sys_status] }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th colspan="2" >DEVELOPMENT STRATEGY</th>
+                            <td>
+                                @php
+                                $STRATEGY = [
+                                    0 => '',
+                                    1 => 'Adopt',
+                                    2 => 'In-House',
+                                    3 => 'Outsource',
+                                    4 => 'In-House and Outsource'
+                                ]
+                                @endphp
+                                {{ $STRATEGY[$item->sys_strategy] }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th colspan="2" >COMPUTING SCHEME</th>
+                            <td> {{ $item->sys_scheme }} </td>
+                        </tr>
+                        <tr>
+                            <th rowspan="2">USERS</th>
+                            <th>INTERNAL</th>
+                            <td> {{ $item->sys_int_user }} </td>
+                        </tr>
+                        <tr>
+                            <th>EXTERNAL</th>
+                            <td> {{ $item->sys_ext_user }} </td>
+                        </tr>
+                        <tr>
+                            <th colspan="2" style="height: 32px">SYSTEM OWNER</th>
+                            <td> {{ $item->sys_owner }} </td>
+                        </tr>
+                    </table>
+                    <div style="margin-bottom: 50px"></div>
+                </div>
+            </div>
+        @endforeach
+    @endif

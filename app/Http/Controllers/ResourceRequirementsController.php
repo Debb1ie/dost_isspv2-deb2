@@ -43,6 +43,7 @@ class ResourceRequirementsController extends Controller
         }
 
         $data = $request->all();
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
 
         //Existing ICT Org Struct
         if ($request->hasFile('existing_ict_org_struct_upload')) {
@@ -59,9 +60,9 @@ class ResourceRequirementsController extends Controller
         }
 
         VisionMissionStatement::updateOrCreate(
-            ['agn_id' => auth()->user()->usr_agn_id],
+            ['agn_id' => $agencyID],
             [
-                'agn_id' => auth()->user()->usr_agn_id,
+                'agn_id' => $agencyID,
                 'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
             ]
         );
@@ -92,7 +93,6 @@ class ResourceRequirementsController extends Controller
                 $data['placement_ict_org_struct_upload'] = "";
             }
         }
-
         if($request->ssp_id > 0){  
             //check if exsit in tblissp_diagrams
             if($request->start_year > 0){
@@ -108,14 +108,23 @@ class ResourceRequirementsController extends Controller
                     ]);
                 }else{
                     $newRecord = HumanResourceModel::create([
-                        'ssp_agn_id' => auth()->user()->usr_agn_id,
-                        'ssp_date' => $request->start_year,
+                        'ssp_agn_id' => $agencyID,
+                        'ssp_date' => $request->start_year.'-01-01',
+                        'ssp_prmnt_male' => 0,
+                        'ssp_prmnt_female' => 0,
+                        'ssp_cos_male' => 0,
+                        'ssp_cos_female' => 0,
+                        'ssp_nprmnt_male' => 0,
+                        'ssp_nprmnt_female' => 0,
                     ]);
         
                     $sspID = $newRecord->ssp_id;
         
                     ResourceOrganizationalStructure::create([
                         'ssp_id' => $sspID,
+                        'ssp_ict_situation' => '',
+                        'ssp_isdiagram' => '',
+                        'ssp_ntwrklayout' => '',
                         'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                         'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
                     ]);
@@ -137,14 +146,23 @@ class ResourceRequirementsController extends Controller
                     ]);
                 }else{
                     $newRecord = HumanResourceModel::create([
-                        'ssp_agn_id' => auth()->user()->usr_agn_id,
-                        'ssp_date' => now(),
+                        'ssp_agn_id' => $agencyID,
+                        'ssp_date' => date('Y-m-d'),
+                        'ssp_prmnt_male' => 0,
+                        'ssp_prmnt_female' => 0,
+                        'ssp_cos_male' => 0,
+                        'ssp_cos_female' => 0,
+                        'ssp_nprmnt_male' => 0,
+                        'ssp_nprmnt_female' => 0,
                     ]);
         
                     $sspID = $newRecord->ssp_id;
         
                     ResourceOrganizationalStructure::create([
                         'ssp_id' => $sspID,
+                        'ssp_ict_situation' => '',
+                        'ssp_isdiagram' => '',
+                        'ssp_ntwrklayout' => '',
                         'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                         'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
                     ]);
@@ -156,14 +174,23 @@ class ResourceRequirementsController extends Controller
             $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
 
             $newRecord = HumanResourceModel::create([
-                'ssp_agn_id' => auth()->user()->usr_agn_id,
+                'ssp_agn_id' => $agencyID,
                 'ssp_date' => $year,
+                'ssp_prmnt_male' => 0,
+                'ssp_prmnt_female' => 0,
+                'ssp_cos_male' => 0,
+                'ssp_cos_female' => 0,
+                'ssp_nprmnt_male' => 0,
+                'ssp_nprmnt_female' => 0,
             ]);
 
             $sspID = $newRecord->ssp_id;
 
             ResourceOrganizationalStructure::create([
                 'ssp_id' => $sspID,
+                'ssp_ict_situation' => '',
+                'ssp_isdiagram' => '',
+                'ssp_ntwrklayout' => '',
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
             ]);
@@ -214,13 +241,14 @@ class ResourceRequirementsController extends Controller
         
         $classif_rel = ($request->rr_ongoing_proj > 0) ? $request->rr_ongoing_proj :
             (($request->rr_system > 0) ? $request->rr_system : $request->rr_database); 
-        
+            
+        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
         $check_if_existing = ResourceRequirementsModel::where('res_itm_id', $request->rr_ict_item)
         ->where('res_aclass',$request->rr_allot_class)
         ->where('res_category',$request->rr_proj_cat)
         ->where('res_ofc_id',$request->rr_office)
-        ->where('res_agn_id',auth()->user()->usr_agn_id);
+        ->where('res_agn_id',$agencyID);
 
         if($request->rr_proj_cat == 2){
             $check_if_existing =  $check_if_existing->where('res_classif', $request->rr_classif)
@@ -249,7 +277,7 @@ class ResourceRequirementsController extends Controller
                 'res_aclass' => $request->rr_allot_class,
                 'res_ofc_id' => $request->rr_office,
                 'res_category' => $request->rr_proj_cat,
-                'res_agn_id' => auth()->user()->usr_agn_id,
+                'res_agn_id' => $agencyID,
                 'res_name' => $request->rr_item_name,
                 'res_classif' => $request->rr_classif,
                 'res_classif_related' => $classif_rel,
@@ -364,7 +392,9 @@ class ResourceRequirementsController extends Controller
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
-        ->orderBy('ofc_code', 'asc')->groupBy('res_id')->get();
+        ->orderBy('ofc_code', 'asc')
+        //->groupBy('res_id')
+        ->get();
 
 
         //office productivity
@@ -446,8 +476,9 @@ class ResourceRequirementsController extends Controller
         }
         
         $get_strat = DB::table('tblissps AS isp')
-        ->select('ssp_ict_orgchart', 'ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
-        ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id');
+        ->select('pfl.agn_ict_orgchart', 'ssp_ict_orgchart', 'ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+        ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+        ->leftJoin('tbldost_agency_profiles AS pfl', 'pfl.agn_id', '=', 'isp.ssp_agn_id');
 
         if(auth()->user()->usr_level == 3){
             $get_strat = $get_strat->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
@@ -464,8 +495,8 @@ class ResourceRequirementsController extends Controller
             //check if data exist for the current year
             $get_strat = $get_strat->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%' . date('Y') . '%');
         }
-
-        $get_strat = $get_strat->get();
+        $get_strat = $get_strat->orderBy('isp.ssp_date', 'DESC')->first();
+        // $get_strat = $get_strat->get();
 
         if (!$get_strat) {
          $get_strat = null;
@@ -485,7 +516,6 @@ class ResourceRequirementsController extends Controller
         // }
         
         return response()->json(['resources' => $nestedArray, 'diagrams' => $get_strat]);
-        // return response()->json($nestedArray);
     }
 
     public function getYears(int $catID, int $resourceID){

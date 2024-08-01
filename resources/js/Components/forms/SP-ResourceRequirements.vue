@@ -1,23 +1,12 @@
 <template>
-    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar">
-
-        <!-- @submit.prevent="submit" -->
-        <!-- <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8 "
-                role="alert" v-bind="$page" v-if="$page.props.flash.message">
-                <div class="flex">
-                    <div>
-                        <p class="text-sm">
-                            {{ $page.props.flash.message }}
-                        </p>
-                    </div>
-                </div>
-            </div> -->
+    <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar" v-disable-all="isDisabled">
         <form>
+            <!-- Resource Requirements -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-11 mb-10">
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
                     <select @change="changeRRCategory"
-                        class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                        class="never-disable uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                         v-model="rr_category">
                         <option value="1">
                             Office Productivity
@@ -28,10 +17,11 @@
                     </select>
                     <!-- Button -->
                     <div class="flex items-center">
-                        <!-- Input Box -->
-                        <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                         <!-- Input Box -->
+                         <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
-                        <button type="button" @click="openModal(true)"
+                        <button type="button" @click="openModal(true)" 
+                        :class="{'cursor-not-allowed': isDisabled}"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -202,7 +192,6 @@
                     </table>
                 </div>
             </div>
-
             <!-- ict organizational structure -->
             <div class=" rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
@@ -223,7 +212,7 @@
                             outsourced, or project-based manpower by position.
                         </p>
 
-                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden" :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
+                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
                         <p v-if="errors.existing_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.existing_ict_org_struct_upload[0] }}</p>
 
 
@@ -242,7 +231,7 @@
                             by position.
                         </p>
 
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
+                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
                         <p v-if="errors.proposed_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ict_org_struct_upload[0] }}</p>
 
                     </div>
@@ -261,7 +250,7 @@
                             supervision and control over it.
                         </p>
 
-                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden" :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
+                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
                     </div>
                 </div>
@@ -270,21 +259,21 @@
             <div class="flex flex-row justify-end mt-12">
                 <!-- Save button -->
                 <button type="button"
+                :class="{'cursor-not-allowed': isDisabled}"
                     class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                    @click="saveICTStructure">
+                    @click="saveICTStructure" >
                     Save
                 </button>
             </div>
         </form>
-
         <!-- Add Office Productivity -->
         <Modal :show="isOpen_add_op">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <label>Office Productivity</label>
-                            <button @click="closeModal()">
+                            <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -299,9 +288,9 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
-                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
+                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -310,9 +299,9 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class"
+                            <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
                                 >
                             </v-select>
 
@@ -325,9 +314,9 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be
                                 displayed
                             </p>
-                            <v-select v-model="frmResReq.rr_office" :options="officeOptions"
+                            <v-select v-model="frmResReq.rr_office" :options="officeOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
                                 ></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
@@ -367,7 +356,7 @@
                                             <VueDatePicker text-input year-picker hide-input-icon
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                                 ref="datepicker" :min-date="minDate" :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)">
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days"
@@ -382,7 +371,7 @@
                                     </div>
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
-                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
+                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)" 
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -404,13 +393,15 @@
                                         <!-- Button add and minus -->
                                         <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowUnit(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && addRowUnit(index)" />
                                         </div>
                                         <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRowUnit(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
                                     </div>
                                 </div>
@@ -429,7 +420,7 @@
                             <div class="footer-end">
                                 <div class="mt-8  flex flex-row justify-end">
                                     <div v-show="!editMode">
-                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel
+                                        <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal()">Cancel
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base" 
                                             @click="saveResourceRequirements" v-show="!editMode">
@@ -437,11 +428,11 @@
                                         </PrimaryButton>
                                     </div>
                                     <div class="flex flex-row gap-1" v-show="editMode">
-                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()" >
                                             Delete
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base"
-                                            @click="saveResourceRequirements">
+                                            @click="saveResourceRequirements" >
                                             Update
                                         </PrimaryButton>
                                     </div>
@@ -455,12 +446,12 @@
 
         <!-- Add Continuin Costs -->
         <Modal :show="isOpen_add_cc">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
                             <label>Continuing Costs</label>
-                            <button @click="closeModal()">
+                            <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
                                         style="color: #000" />
@@ -475,9 +466,9 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Classification</span>
-                            <v-select :options="classificationOptions" v-model="frmResReq.rr_classification"
+                            <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_classif" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_classif" class="text-red-500 text-sm text-error">{{ errors.rr_classif[0]
@@ -486,9 +477,9 @@
                         <div v-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 1"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Ongoing ICT Project</span>
-                            <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj"
+                            <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ongoing_proj" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_ongoing_proj" class="text-red-500 text-sm text-error">{{
@@ -497,9 +488,9 @@
                         <div v-else-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 2"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Information System / Sub-System</span>
-                            <v-select :options="infoSysOptions" v-model="frmResReq.rr_system"
+                            <v-select :options="infoSysOptions" v-model="frmResReq.rr_system" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_system" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_system')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_system')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_system" class="text-red-500 text-sm text-error">{{ errors.rr_system[0] }}
@@ -508,9 +499,9 @@
                         <div v-else-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 3"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Database</span>
-                            <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database"
+                            <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_database" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_database')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_database')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_database" class="text-red-500 text-sm text-error">{{
@@ -519,9 +510,9 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed.</p>
-                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item"
+                            <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -530,9 +521,9 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
+                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
                                 >
                             </v-select>
                             <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{
@@ -544,9 +535,9 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the location where the ICT items will be
                                 displayed.
                             </p>
-                            <v-select v-model="frmResReq.rr_office" :options="officeOptions"
+                            <v-select v-model="frmResReq.rr_office" :options="officeOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
                                 ></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
@@ -586,7 +577,7 @@
                                             <VueDatePicker text-input year-picker hide-input-icon
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                                 ref="datepicker" :min-date="minDate" :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)">
+                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days"
@@ -602,6 +593,7 @@
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
                                             @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
+                                            
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -623,13 +615,15 @@
                                         <!-- Button add and minus -->
                                         <div v-if="index === 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="addRowUnit(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && addRowUnit(index)" />
                                         </div>
                                         <div v-if="index > 0">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                                class="text-xl cursor-pointer" style="color: #0B6687"
-                                                @click="removeRowUnit(index)" />
+                                                :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                               style="color: #0B6687"
+                                                @click="!isDisabled && removeRowUnit(index)" />
                                         </div>
                                     </div>
                                 </div>
@@ -647,15 +641,15 @@
                             <div class="footer-end">
                                 <div class="mt-8  flex flex-row justify-end">
                                     <div v-show="!editMode">
-                                        <SecondaryButton class="border-btn text-base mr-2" @click="closeModal()">Cancel
+                                        <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal()">Cancel
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base" 
-                                            @click="saveResourceRequirements" v-show="!editMode">
+                                            @click="saveResourceRequirements" v-show="!editMode" >
                                             Save
                                         </PrimaryButton>
                                     </div>
                                     <div class="flex flex-row gap-1" v-show="editMode">
-                                        <SecondaryButton class="border-btn text-base" @click="delResReq()">
+                                        <SecondaryButton class="border-btn text-base" @click="delResReq()" >
                                             Delete
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base"
@@ -670,14 +664,13 @@
                 </div>
             </div>
         </Modal>
-
     </div>
 </template>
-
 <style>
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
+import disableMixin from "../mixin/disableFormMixin.js"; 
 import { reactive, ref, inject } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -706,6 +699,7 @@ export default {
         'v-select': VueSelect,
         VueDatePicker,
     },
+    mixins: [disableMixin],
     props: ["data", "errors", "title"],
     data() {
         return {
@@ -765,7 +759,7 @@ export default {
             //uploaded files
             ssp_id: 0,
             file_existing_ictos: null,
-            existing_ict_org_struct_upload: this.$page.props.get_org_chart !== null && this.$page.props.get_org_chart.agn_ict_orgchart !== null ? this.$page.props.get_org_chart.agn_ict_orgchart : '',
+            existing_ict_org_struct_upload: null,
             file_proposed_ictos: null,
             // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
             proposed_ict_org_struct_upload: null,
@@ -780,10 +774,8 @@ export default {
             //search
             searchQuery: null,
             searchExpanded: false,
-            
-            //selected calendar year
-            startCY: null,
-            endCY: null,
+
+            initialAgencyID: 0
         };
     },
     computed: {
@@ -1211,7 +1203,8 @@ export default {
                         }
                     }
                 });
-
+                const agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agencyID);
                 formData.append('rr_id', this.frmResReq.rr_id ?? 0);
                 // formData.append('rr_proj_id', this.ict_proj_id);
                 formData.append('rr_proj_cat', this.rr_category);
@@ -1337,18 +1330,24 @@ export default {
                     }
 
                     let diagrams = res.data['diagrams'];
-                    if(diagrams.length > 0){
-                        diagrams.forEach((row) => {
-                            this.ssp_id  = row.sspID;
-                            this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
-                            this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
-                            this.file_proposed_ictos = row.ssp_ict_orgchart;
-                            this.file_placement_ictos = row.ssp_ict_orgplcmnt;
-                        });
+                    //alert(diagrams.sspID);
+                    if(diagrams.sspID > 0){
+                        this.ssp_id  = diagrams.sspID;
+                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart;
+                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart;
+                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt;
+                        this.file_existing_ictos = diagrams.agn_ict_orgchart;
+                        this.file_proposed_ictos = diagrams.ssp_ict_orgchart;
+                        this.file_placement_ictos = diagrams.ssp_ict_orgplcmnt;
+                        this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
+                        this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
+                        this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }else{
                         this.ssp_id = 0;
+                        this.existing_ict_org_struct_upload = null;
                         this.proposed_ict_org_struct_upload = null;
                         this.placement_ict_org_struct_upload = null;
+                        this.file_existing_ictos = null;
                         this.file_proposed_ictos = null;
                         this.file_placement_ictos = null;
                     }
@@ -1487,9 +1486,15 @@ export default {
                     try {
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
-                        this.closeModal();
-                        this.getResourceRequirements(this.rr_category);
-                        console.log('Item deleted:', response.data);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Resource Requirement deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal();
+                            this.getResourceRequirements(this.rr_category);
+                            console.log('Item deleted:', response.data);
+                        });
                     } catch (error) {
                         console.error('Error deleting item:', error);
                     }
@@ -1578,6 +1583,8 @@ export default {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 // Create a FormData object
                 const formData = new FormData();
+                const agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agencyID);
                 formData.append('ssp_id', this.ssp_id);
                 // append the 3 image files
                 formData.append('existing_ict_org_struct_upload', this.file_existing_ictos === undefined || this.file_existing_ictos === null || this.file_existing_ictos === '' ? '' : this.file_existing_ictos);
@@ -1618,7 +1625,8 @@ export default {
                         title: 'Successfully Saved ICT Organizational Structure.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        //window.location.reload();
+                        this.getResourceRequirements(this.rr_category);
                     });
                 }
 

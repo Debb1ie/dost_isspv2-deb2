@@ -1,13 +1,15 @@
 <template>
-    <div class="bg-container sys-navbar border-navbar">
+    <div class="bg-container sys-navbar border-navbar z-50">
         <!--<div @click="logout">Logout</div>-->
         <div class="flex flex-row justify-between items-center text-white z-20">
             <div
                 class="flex flex-row justify-between items-center text-2xl p-2"
-                @click="hiddenSidebar"
+                
             >
-                <font-awesome-icon icon="fa-solid fa-bars" color="#003548" />&emsp;
-                <label class="date-time border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">{{ timestamp }}</label>
+            <div @click="hiddenSidebar" v-if="!isHide">
+                    <font-awesome-icon icon="fa-solid fa-bars" color="#003548" />&emsp;
+            </div>
+                <label class="date-time border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click.stop>{{ timestamp }}</label>
             </div>
             <div class="relative">
                 <div @click="setDropdown(!isOpen)" :class="dropdownClassHover()">
@@ -61,7 +63,7 @@ export default {
         Head,
         Dropdown,
     },
-    props: ["data", "errors", "title", "hideSidebar", "usrPhoto"],
+    props: ["data", "errors", "title", "hideSidebar", "usrPhoto", "isHide"],
     data() {
         return {
             isOpen: false,

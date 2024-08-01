@@ -14,11 +14,36 @@ use Illuminate\Support\Facades\Validator;
 class ICTItemController extends Controller
 {
     //Get List of ICT Object Items
-    public function getItems()
+    
+    public function getItems(Request $request)
     {
-        $query = LibraryObjectItems::orderBy('itm_name', 'ASC')->get();
-        return $query;
+        try{
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 100); 
+            $orderByColumn = $request->input('column', 'itm_name'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+
+            $query = LibraryObjectItems::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('itm_name', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_desc', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_unit', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_cost', 'LIKE', "%{$searchString}%");
+                });
+            }
+            $query->orderBy($orderByColumn, $orderDirection);
+            $query->distinct();
+
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        }
+        catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
     }
+
 
     //Save ICT Item record
     public function saveItem(Request $request, UserLogsController $log) {

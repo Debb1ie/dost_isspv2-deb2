@@ -5,7 +5,7 @@
                 <b><p class="mt-5 page-title">Strategic Plan</p></b>
                 <!-- <SystemBreadCrumbs :navitem="navList" /> -->
             </div>
-            <div class="mx-5 mt-3">
+            <div class="mx-10 mt-3">
                 <div class="text-sm font-medium text-center text-black-500 flex justify-between">
                     <ul class="flex flex-wrap -mb-px">
                         <li class="mr-0.5 rounded-t-lg tab-border">
@@ -43,19 +43,19 @@
             </div>
 
             
-            <div v-if="tabPage === 0">
+            <div class="ml-5 mr-2" v-if="tabPage === 0">
                 <OrganizationalStructureForm />
             </div>
-            <div v-if="tabPage === 1">
+            <div class="ml-5 mr-2" v-if="tabPage === 1">
                 <ISStrategyForm />
             </div>
-            <div v-if="tabPage === 2">
+            <div class="ml-5 mr-2" v-if="tabPage === 2">
                 <ICTProjectsForm />
             </div>
-            <div v-if="tabPage === 3">
+            <div class="ml-5 mr-2" v-if="tabPage === 3">
                 <ResourceRequirementsForm />
             </div>
-            <div v-if="tabPage === 3">
+            <div class="ml-5 mr-2" v-if="tabPage === 4">
                 <InfrastructureInventoryForm />
             </div>
         </div>
