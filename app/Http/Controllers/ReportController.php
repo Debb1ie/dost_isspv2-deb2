@@ -70,7 +70,8 @@ class ReportController extends Controller
                     ], 404);
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1a'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
             
             // Part 1-B
@@ -91,7 +92,8 @@ class ReportController extends Controller
                     $pages = (int) (count($part1b['agencies']) / 25) + 2;
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
                 
             // Part 1-C
@@ -112,7 +114,8 @@ class ReportController extends Controller
                     ], 404);
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1c'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
             // Part 1-D
@@ -141,7 +144,8 @@ class ReportController extends Controller
                     $pages = count($part1d);
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1d', 'pages'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
             // Part 1-E
@@ -162,7 +166,8 @@ class ReportController extends Controller
                     ], 404);
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1e'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
             // Part 2-A
@@ -183,7 +188,8 @@ class ReportController extends Controller
                     ], 404);
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2a'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
             
             // Part 2-B
@@ -203,7 +209,8 @@ class ReportController extends Controller
                 } 
                 $pages = count($part2b);
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2b', 'pages', 'agencyNames'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
             // Part 2-C
@@ -223,7 +230,8 @@ class ReportController extends Controller
                 } 
                 $pages = count($part2c);
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2c', 'pages','agencyNames'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
             // Part 2-D
@@ -244,7 +252,8 @@ class ReportController extends Controller
                     ], 404);
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2d'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
             
              // Part 3-A 
@@ -254,19 +263,9 @@ class ReportController extends Controller
                     'cy' => $cyStart . '-' . $cyEnd,
                     'id' => $id
                 ];
+                $part3a = $this->pdfPart3A($agency_id, $user_level);
 
-                $projectsQuery = DB::table('tblict_projects')
-                    ->where('prj_category', 1)
-                    ->orderBy('prj_rank', 'asc');
-
-                if ($user_level == 1) {
-                    $projects = $projectsQuery->get();
-                } else {
-                    $projects = $projectsQuery->where('prj_agn_id', $agency_id)->get();
-                }
-
-
-                $pdf = Pdf::loadView('pdf.part3-a', compact('header', 'projects'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3a'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -279,16 +278,9 @@ class ReportController extends Controller
                     'id' => $id
                 ];
 
-                $projectsQuery = DB::table('tblict_projects')
-                    ->where('prj_category', 3);
+                $part3b = $this->pdfPart3B($agency_id, $user_level);
 
-                if ($user_level == 1) {
-                    $projects = $projectsQuery->get();
-                } else {
-                    $projects = $projectsQuery->where('prj_agn_id', $agency_id)->get();
-                }
-
-                $pdf = Pdf::loadView('pdf.part3-b', compact('header', 'projects'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3b'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -298,31 +290,16 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part III. C. Performance Measurement Framework',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
 
-                $dataQuery = DB::table('tblict_project_ovis AS ovi')
-                    ->join('tblict_project_measurements AS msm', 'ovi.ovi_msm_id', '=', 'msm.msm_id')
-                    ->join('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
-                    ->select(
-                        'msm.msm_outcome AS outcome',
-                        'msm.msm_hierarchy AS hierarchy',
-                        'ovi.ovi_indicator AS indicator',
-                        'ovi.ovi_baseline AS baseline',
-                        'ovi.ovi_target AS target',
-                        'msm.msm_method AS method',
-                        'msm.msm_rspnsble AS responsibility'
-                    );
-
-                if ($user_level == 1) {
-                    if ($selectedAgency != null) {
-                        $data = $dataQuery->where('prj.prj_agn_id', $selectedAgency)->get();
-                        $data = $dataQuery->where('prj.prj_agn_id', $agency_id)->get();
-                    }
+                if($user_level == 1){
+                    $part3c = $this->pdfPart3C($selectedAgency);
                 } else {
-                    $data = $dataQuery->where('prj.prj_agn_id', $agency_id)->get();
+                    $part3c = $this->pdfPart3C($agency_id);
                 }
 
-                $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3c'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -332,40 +309,12 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
 
-                $equipmentServicesQuery = DB::table('tblict_equipment_services as es')
-                ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
-                ->select(
-                    'es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
-                    'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_res_id'
-                );
+                $part4a = $this->pdfPart4A($agency_id, $cyStart, $cyEnd, $user_level);
 
-                $resourceRequirementsQuery = DB::table('tblresource_requirements as rr')
-                    ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
-                    ->select(
-                        'rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
-                        'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
-                        'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
-                    )
-                    ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd]);
-
-                if ($user_level == 1) {
-                    $equipmentServices = $equipmentServicesQuery->get();
-                    $resourceRequirements = $resourceRequirementsQuery->get();
-                } else {
-                    $equipmentServices = $equipmentServicesQuery->where('es.ict_agn_id', $agency_id)->get();
-                    $resourceRequirements = $resourceRequirementsQuery->where('rr.res_agn_id', $agency_id)->get();
-                }
-
-                $ictClass1 = $equipmentServices->where('ict_aclass', 1);
-                $ictClass2 = $equipmentServices->where('ict_aclass', 2);
-
-                $year1 = $cyStart;
-                $year2 = $cyStart + 1;
-                $year3 = $cyEnd;
-
-                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements', 'ictClass1', 'ictClass2', 'year1', 'year2', 'year3'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part4a'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -376,40 +325,12 @@ class ReportController extends Controller
                 $header = [
                     'title' => 'Part IV. B. ICT Organizational Structure',
                     'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
                 ];
 
-                // Fetch existing ICT organizational structure from tbldost_agency_profiles
-                $agencyProfileQuery = DB::table('tbldost_agency_profiles')
-                    ->select('agn_ict_orgchart');
+                $part4b = $this->pdfPart4B($agency_id, $cyStart, $cyEnd, $user_level, $selectedAgency);
 
-                // Fetch proposed ICT organizational structure and placement from tblissp_diagrams
-                $diagramsQuery = DB::table('tblissp_diagrams AS diagrams')
-                    ->leftJoin('tblissps AS isps', 'diagrams.ssp_id', '=', 'isps.ssp_id')
-                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-                    ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt');
-
-                if ($user_level == 1) {
-                    if ($selectedAgency != null) {
-                        $agency_profile = $agencyProfileQuery->where('agn_id', $selectedAgency)->first();
-                        $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $selectedAgency)->first();
-                    } else {
-                        $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
-                        $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
-                    }
-                } else {
-                    $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
-                    $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
-                }
-
-                
-
-                $data = [
-                    'agency_profile' => $agency_profile,
-                    'diagrams' => $diagrams
-                ];
-
-                $pdf = Pdf::loadView('pdf.part4-b', compact('header', 'data'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part4b'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -430,7 +351,8 @@ class ReportController extends Controller
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 } 
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part5a', 'agencyNames'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
             // Part 5-B
@@ -448,7 +370,8 @@ class ReportController extends Controller
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 } 
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part5b', 'agencyNames'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
             // Part 5-C
@@ -464,7 +387,8 @@ class ReportController extends Controller
                     ->where('sys_agn_id', '=', $agency_id)
                     ->get();
                 $pdf = Pdf::loadView('pdf.part5-c', compact('header','systems'))->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
             case 'null':
@@ -554,25 +478,24 @@ class ReportController extends Controller
                 $content_pages += ['part2d' => ++$pages];
 
                 /* PART 3-A */
-                $part3a = $this->pdfPart3A($agency_id);
+                $part3a = $this->pdfPart3A($agency_id, $user_level);
                 $content_pages += ['part3a' => ++$pages];
 
                 /* PART 3-B */
-                $part3b = $this->pdfPart3B($agency_id);
+                $part3b = $this->pdfPart3B($agency_id, $user_level);
                 $content_pages += ['part3b' => ++$pages];
 
                 /* PART 3-C */
-                $part3c = $this->pdfPart3C($agency_id);
+                $part3c = $this->pdfPart3C($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part3c' => ++$pages];
 
                 /* PART 4-A */
-                $part4a = $this->pdfPart4A($agency_id, $cyStart, $cyEnd);
+                $part4a = $this->pdfPart4A($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part4a' => ++$pages];
 
                 /* PART 4-B */
-                $part4b = $this->pdfPart4B($agency_id, $cyStart, $cyEnd);
+                $part4b = $this->pdfPart4B($agency_id, $cyStart, $cyEnd, $user_level, $selectedAgency);
                 $content_pages += ['part4b' => ++$pages];
-
 
                 /* PART 5-A */
                 $part5a = $this->pdfPart5A($agency_id, $cyStart, $cyEnd, $user_level);
@@ -583,7 +506,7 @@ class ReportController extends Controller
                 $part5b = $this->pdfPart5B($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part5b' => ++$pages];
 
-                $pdf = Pdf::loadView('pdf.test', compact(
+                $pdf = Pdf::loadView('pdf.all', compact(
                     'header',
                     'cover',
                     'pages',
@@ -608,12 +531,8 @@ class ReportController extends Controller
                     
                     ))
                     ->setPaper('a4', 'landscape');
-                return $pdf->stream($rptType . '.pdf');
-                break;
-                
-            default:
-                $pdf = Pdf::loadView('pdf.logo')->setPaper('a4', 'landscape');
-                return $pdf->stream();
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
                 break;
         }
         
@@ -887,22 +806,31 @@ class ReportController extends Controller
         return $part2d;
     }
 
-    public function pdfPart3A($agency_id)
+    public function pdfPart3A($agency_id, $user_level)
     {
         $part3a = DB::table('tblict_projects')
-            ->where('prj_category', 1)
-            ->where('prj_agn_id', $agency_id)
-            ->orderBy('prj_rank', 'asc')
-            ->get();
+        ->where('prj_category', 1)
+        ->orderBy('prj_rank', 'asc');
+
+        if ($user_level == 1) {
+            $part3a = $part3a->get();
+        } else {
+            $part3a = $part3a->where('prj_agn_id', $agency_id)->get();
+        }
         return $part3a;
     }
 
-    public function pdfPart3B($agency_id)
+    public function pdfPart3B($agency_id, $user_level)
     {
         $part3b = DB::table('tblict_projects')
-            ->where('prj_category', 3)
-            ->where('prj_agn_id', $agency_id)
-            ->get();
+        ->where('prj_category', 3);
+
+        if ($user_level == 1) {
+            $part3b = $part3b->get();
+        } else {
+            $part3b = $part3b->where('prj_agn_id', $agency_id)->get();
+        }
+
         return $part3b;
     }
 
@@ -919,42 +847,45 @@ class ReportController extends Controller
                 'ovi.ovi_target AS target',
                 'msm.msm_method AS method',
                 'msm.msm_rspnsble AS responsibility'
-            )
-            ->where('prj.prj_agn_id', '=', $agency_id)
-            ->get();
+            );
+
+        $part3c = $part3c->where('prj.prj_agn_id', $agency_id)->get();
+
         return $part3c;
     }
 
-    public function pdfPart4A($agency_id, $cyStart, $cyEnd)
+    public function pdfPart4A($agency_id, $cyStart, $cyEnd, $user_level)
     {
-        // Fetch data from tblict_equipment_services
-        $equipmentServices = DB::table('tblict_equipment_services as es')
+        $equipmentServicesQuery = DB::table('tblict_equipment_services as es')
             ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
             ->select(
                 'es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
                 'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_res_id'
-            )
-            ->where('es.ict_agn_id', $agency_id)
-            ->get();
-    
-        $ictClass1 = $equipmentServices->where('ict_aclass', 1);
-        $ictClass2 = $equipmentServices->where('ict_aclass', 2);
+            );
 
-        $year1 = $cyStart;
-        $year2 = $cyStart + 1;
-        $year3 = $cyEnd;
-    
-        // Fetch data from tblresource_requirements
-        $resourceRequirements = DB::table('tblresource_requirements as rr')
+        $resourceRequirementsQuery = DB::table('tblresource_requirements as rr')
             ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
             ->select(
                 'rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
                 'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
                 'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
             )
-            ->where('rr.res_agn_id', $agency_id)
-            ->whereIn('ed.dst_year', [$year1, $year2, $year3])
-            ->get();
+            ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd]);
+
+        if ($user_level == 1) {
+            $equipmentServices = $equipmentServicesQuery->get();
+            $resourceRequirements = $resourceRequirementsQuery->get();
+        } else {
+            $equipmentServices = $equipmentServicesQuery->where('es.ict_agn_id', $agency_id)->get();
+            $resourceRequirements = $resourceRequirementsQuery->where('rr.res_agn_id', $agency_id)->get();
+        }
+
+        $ictClass1 = $equipmentServices->where('ict_aclass', 1);
+        $ictClass2 = $equipmentServices->where('ict_aclass', 2);
+
+        $year1 = $cyStart;
+        $year2 = $cyStart + 1;
+        $year3 = $cyEnd;
         $part4a = [
             'equipmentServices' => $equipmentServices,
             'resourceRequirements' => $resourceRequirements,
@@ -967,21 +898,32 @@ class ReportController extends Controller
         return $part4a;
     }
 
-    public function pdfPart4B($agency_id, $cyStart, $cyEnd)
+    public function pdfPart4B($agency_id, $cyStart, $cyEnd, $user_level, $selectedAgency)
     {
         // Fetch existing ICT organizational structure from tbldost_agency_profiles
-        $agency_profile = DB::table('tbldost_agency_profiles')
-            ->where('agn_id', $agency_id)
-            ->select('agn_ict_orgchart')
-            ->first();
+        $agencyProfileQuery = DB::table('tbldost_agency_profiles')
+            ->select('agn_ict_orgchart');
+
         // Fetch proposed ICT organizational structure and placement from tblissp_diagrams
-        $diagrams = DB::table('tblissp_diagrams AS diagrams')
+        $diagramsQuery = DB::table('tblissp_diagrams AS diagrams')
             ->leftJoin('tblissps AS isps', 'diagrams.ssp_id', '=', 'isps.ssp_id')
-            ->where('isps.ssp_agn_id', $agency_id)
             ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
             ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-            ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt')
-            ->first();
+            ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt');
+
+        if ($user_level == 1) {
+            if ($selectedAgency != null) {
+                $agency_profile = $agencyProfileQuery->where('agn_id', $selectedAgency)->first();
+                $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $selectedAgency)->first();
+            } else {
+                $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
+                $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
+            }
+        } else {
+            $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
+            $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
+        }
+
         $part4b = [
             'agency_profile' => $agency_profile,
             'diagrams' => $diagrams

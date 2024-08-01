@@ -1,15 +1,20 @@
  @if (count($part5b) > 1)
     {{-- Page Number --}}
-    <div class="pagenum"></div>
+    @php
+    if(!isset($pages)) {
+        $pages = 1;
+    }
+    @endphp
+    <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
     {{-- Header --}}
     <div class="header">
-        <div class="logo">
-            @include('pdf.logo')
-        </div>
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $header['cy'] }} </h3>
-        </div>
+    <div class="logo">
+        @include('pdf.logo')
+    </div>
+    <div class="title">
+        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+        <h3> {{ $header['cy'] }} </h3>
+    </div>
     </div>
     <hr>
 
@@ -97,17 +102,22 @@
         </div>
     </div>
  @else
-    {{-- Page Number --}}
-    <div class="pagenum"></div>
+   {{-- Page Number --}}
+    @php
+    if(!isset($pages)) {
+        $pages = 1;
+    }
+    @endphp
+    <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
     {{-- Header --}}
     <div class="header">
-        <div class="logo">
-            @include('pdf.logo')
-        </div>
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $header['cy'] }} </h3>
-        </div>
+    <div class="logo">
+        @include('pdf.logo')
+    </div>
+    <div class="title">
+        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+        <h3> {{ $header['cy'] }} </h3>
+    </div>
     </div>
     <hr>
 
