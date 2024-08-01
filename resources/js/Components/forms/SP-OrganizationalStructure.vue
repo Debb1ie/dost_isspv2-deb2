@@ -177,13 +177,13 @@
                                     {{ errors[`budget.${index}.budget_amount`][0] }} </p>
                             </div>
                             <!-- Button add and minus -->
-                            <div class="mt-4" v-if="index === 0">
+                            <div class="mt-4" v-if="index === budget.length - 1">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" 
                                     :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                     @click="!isDisabled && addRowBudget(index)" />
                             </div>
-                            <div class="mt-4" v-if="index > 0">
+                            <div class="mt-4" v-if="index < budget.length - 1">
                                 <font-awesome-icon icon="fa-solid fa-circle-minus" 
                                 :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -374,13 +374,13 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-left h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === ict_use.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && addICT_Use(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < ict_use.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
