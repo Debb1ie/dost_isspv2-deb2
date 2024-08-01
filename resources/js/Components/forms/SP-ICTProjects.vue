@@ -84,14 +84,14 @@
                                         </td>
                                         <td class="border px-4 py-2 text-center">
                                             <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
-                                                @click="openModal_rr(index, element.prj_id, true)">
+                                                @click="openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, true)">
                                                 <font-awesome-icon icon="fa-solid fa-code-branch"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
                                         </td>
                                         <td class="border px-4 py-2 text-center">
                                             <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
-                                                @click="openModal_pmf(index, element.prj_id, true)">
+                                                @click="openModal_pmf(index, element.prj_id, element.prj_category, element.prj_name, true)">
                                                 <font-awesome-icon icon="fa-solid fa-gauge-high"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
@@ -1429,6 +1429,7 @@ export default {
                 }
                 formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
                 formData.append('ict_project', this.ict_project);
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 const response = await axios.post('/store-ict-project', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -1860,10 +1861,10 @@ export default {
                 });
             }
         },
-        openModal_rr: function (index, proj_id) {
-            const record = this.tableData[index];
-            const prj_category = this.check_type(record.prj_category);
-            this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
+        openModal_rr: function (index, proj_id, proj_cty, prj_name) {
+            //const record = this.tableData[index];
+            const prj_category = this.check_type(proj_cty);
+            this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_rr = true;
             this.getResourceRequirements(proj_id);
@@ -2133,7 +2134,7 @@ export default {
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
-
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-ict-resource', formData);
                 
@@ -2304,10 +2305,10 @@ export default {
                 });
         },
         //Performance Measurement Framework functions
-        openModal_pmf: function (index, proj_id) {
-            const record = this.tableData[index];
-            const prj_category = this.check_type(record.prj_category);
-            this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
+        openModal_pmf: function (index, proj_id, proj_cty, prj_name) {
+            //const record = this.ictTable[index];
+            const prj_category = this.check_type(proj_cty);
+            this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_pmf = true;
             this.getPMF(proj_id);
@@ -2397,7 +2398,7 @@ export default {
                 formData.append('pmf_methods', this.frmPMF.pmf_methods);
                 formData.append('pmf_resp_coll_data', this.frmPMF.pmf_resp_coll_data);
 
-
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-pmf', formData);
 

@@ -69,10 +69,10 @@ class AgencyProfileController extends Controller
                     //Save Agency Profile Part 1
                     $agencyProfile = AgencyProfileModel::where('agn_id', $agencyID)
                     ->update([
-                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'],
-                        'agn_regional' => $data['oc_no_reg_offices'],
-                        'agn_provincial' => $data['oc_no_prov_offices'],
-                        'agn_other_offices' => $data['oc_no_other_offices'],
+                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'] ?? 0,
+                        'agn_regional' => $data['oc_no_reg_offices'] ?? 0,
+                        'agn_provincial' => $data['oc_no_prov_offices'] ?? 0,
+                        'agn_other_offices' => $data['oc_no_other_offices'] ?? 0,
                     ]);
 
                     // Get the ID of the last saved record
@@ -82,7 +82,7 @@ class AgencyProfileController extends Controller
                     if ($request->hasFile('file_org_chart')) {
                         $originalFile1 = $request->file('file_org_chart');
                         //$modifiedFilename1 = $originalFile1->getClientOriginalName();
-                        $modifiedFilename1 = time(). 'OC-'. $originalFile1->getClientOriginalName();
+                        $modifiedFilename1 = $originalFile1->getClientOriginalName();
                         $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
                         $data['file_org_chart'] = $modifiedFilename1;
                     } else {
@@ -153,7 +153,7 @@ class AgencyProfileController extends Controller
                     if ($request->hasFile('file_func_chart')) {
                         $originalFile2 = $request->file('file_func_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                        $modifiedFilename2 = time(). 'FIC-'. $originalFile2->getClientOriginalName();
+                        $modifiedFilename2 = $originalFile2->getClientOriginalName();
                         $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
                         $data['file_func_chart'] = $modifiedFilename2;
                     } else {

@@ -48,7 +48,7 @@ class ResourceRequirementsController extends Controller
         //Existing ICT Org Struct
         if ($request->hasFile('existing_ict_org_struct_upload')) {
             $originalFile1 = $request->file('existing_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['existing_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
@@ -70,7 +70,7 @@ class ResourceRequirementsController extends Controller
         //Proposed ICT Org Struct
         if ($request->hasFile('proposed_ict_org_struct_upload')) {
             $originalFile1 = $request->file('proposed_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['proposed_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
@@ -83,7 +83,7 @@ class ResourceRequirementsController extends Controller
         //Placement ICT Org Struct
         if ($request->hasFile('placement_ict_org_struct_upload')) {
             $originalFile1 = $request->file('placement_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['placement_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
@@ -241,13 +241,14 @@ class ResourceRequirementsController extends Controller
         
         $classif_rel = ($request->rr_ongoing_proj > 0) ? $request->rr_ongoing_proj :
             (($request->rr_system > 0) ? $request->rr_system : $request->rr_database); 
-        
+            
+        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
         $check_if_existing = ResourceRequirementsModel::where('res_itm_id', $request->rr_ict_item)
         ->where('res_aclass',$request->rr_allot_class)
         ->where('res_category',$request->rr_proj_cat)
         ->where('res_ofc_id',$request->rr_office)
-        ->where('res_agn_id',auth()->user()->usr_agn_id);
+        ->where('res_agn_id',$agencyID);
 
         if($request->rr_proj_cat == 2){
             $check_if_existing =  $check_if_existing->where('res_classif', $request->rr_classif)
@@ -268,7 +269,6 @@ class ResourceRequirementsController extends Controller
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
-        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
 
         $post = ResourceRequirementsModel::updateOrCreate(
             ['res_id' => $request->rr_id],

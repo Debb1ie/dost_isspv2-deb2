@@ -18,8 +18,8 @@
                         <!-- Office Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
                             <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
-                                <font-awesome-icon icon="fa-solid fa-briefcase" class="text-xl" />
-                                Office
+                                <font-awesome-icon icon="fa-solid fa-briefcase" class="text-xl ml-6" />
+                                <label class="mr-6">&nbsp;Office</label>
                             </p>
                         </li>
                         <!-- Funding Source Tab -->
@@ -39,8 +39,8 @@
                         <!-- ICT Items Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
-                                <font-awesome-icon icon="fa-solid fa-tv" class="text-xl" />
-                                ICT Items
+                                <font-awesome-icon icon="fa-solid fa-tv" class="text-xl ml-4" />
+                                <label class="mr-4">&nbsp;ICT Items</label>
                             </p>
                         </li>
                         <!-- User Accounts Tab -->

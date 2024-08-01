@@ -73,7 +73,7 @@
                             </div>
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6 mt-5">
-                                <span class="flex flex-row label-text">Contact Details</span>
+                                <span class="flex flex-row label-text">Contact Number</span>
                                 <TextAreaInput id="usr_contact" type="text" class="my-1 block w-full border-1 border-gray-400 rounded-md bxs-none" rows="1"
                                     required v-model="frmModal.usr_contact" @input="clearError('usr_contact')" placeholder="Mobile No., Landline No., etc."/>
                                     <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
@@ -93,7 +93,7 @@
                                         <option value="2" v-if="this.$page.props.auth.user.usr_level === 1">
                                             IS Planner
                                         </option>
-                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
+                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1">
                                             Agency Focal Person
                                         </option>
                                         <option value="4" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
@@ -586,15 +586,16 @@ export default {
                         title: msg,
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        if (this.frmModal.usr_id == 0) {
+                            // Send invitation email
+                            this.sendInvite();
+                        }
                         //Display to table User Accounts
                         this.userTable.resetTable();
-                        this.closeModal();
                         this.filterTable();
+                        this.closeModal();
                     });
-                    if (this.frmModal.usr_id == 0) {
-                        // Send invitation email
-                        this.sendInvite();
-                    }
+                    
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors

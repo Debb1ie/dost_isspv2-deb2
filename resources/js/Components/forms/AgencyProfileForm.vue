@@ -49,13 +49,17 @@
                         <span class="ml-4 profile-label">Focal Person Contact Details</span>
                         <div class="mt-0 flex justify-left">
                             <hr class="ml-1 vertical-hr" />
-                            <div class="my-3 mx-6 w-full relative">
-                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
-                            </div>
-                            <div class="my-3 w-full relative">
-                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full text-sm brk-word" v-model="frmAgency.agn_cntct_no" readonly />
+                            <div class="my-3 mx-6 w-full">
+                                <!-- Email Addess -->
+                                <div class="relative mb-4"> <!-- Added mb-4 to provide spacing between fields -->
+                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
+                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
+                                </div>
+                                <!-- Contact number -->
+                                <div class="relative">
+                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
+                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_no" readonly />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -368,21 +372,21 @@ export default {
             // Initialize form with default values or with values from agency_profile1
             return {
                 agn_head_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_head_fname !== null ? 
+                    this.$page.props.agency_profile1.agn_head_fname !== null && this.$page.props.agency_profile1.agn_head_fname !== 'undefined' ? 
                     (this.$page.props.agency_profile1.agn_head_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_head_lname + ' ' + 
                     (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '')) 
                     : '',
                 agn_cntct_name:  this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_cntct_fname !== null ? 
+                    this.$page.props.agency_profile1.agn_cntct_fname !== null && this.$page.props.agency_profile1.agn_cntct_fname !== 'undefined' ? 
                     (this.$page.props.agency_profile1.agn_cntct_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_cntct_lname + ' ' + 
                     (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '')) 
                     : '',
                 agn_isp_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_isp_fname !== null ? 
+                    this.$page.props.agency_profile1.agn_isp_fname !== null && this.$page.props.agency_profile1.agn_isp_fname !== 'undefined'  ? 
                     (this.$page.props.agency_profile1.agn_isp_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_isp_lname + ' ' + 
@@ -405,6 +409,18 @@ export default {
             this.frmAgency = this.initializeForm();
             this.agn_name = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
             this.file_org_chart = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
+            if (this.frmAgency.agn_isp_contact) {
+                // Remove leading and trailing whitespace from originalValues
+                let trimmedValues = this.frmAgency.agn_isp_contact.trim();
+                // Split into characters and join with commas
+                this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
+            }
+            if (this.frmAgency.agn_cntct_no) {
+                // Remove leading and trailing whitespace from originalValues
+                let trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
+                // Split into characters and join with commas
+                this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
+            }    
         },
         getSelAgency() {
             const globalStateAgency = inject('globalStateAgency');
@@ -424,18 +440,6 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
-        if (this.frmAgency.agn_isp_contact) {
-            // Remove leading and trailing whitespace from originalValues
-            let trimmedValues = this.frmAgency.agn_isp_contact.trim();
-            // Split into characters and join with commas
-            this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
-        }
-        if (this.frmAgency.agn_cntct_no) {
-            // Remove leading and trailing whitespace from originalValues
-            let trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
-            // Split into characters and join with commas
-            this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
-        }    
     },
     watch: {
         agencyID: 'checkAgency',

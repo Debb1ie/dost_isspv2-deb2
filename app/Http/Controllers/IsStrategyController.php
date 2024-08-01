@@ -347,7 +347,7 @@ class IsStrategyController extends Controller
                     if ($request->hasFile('file_is_interface_chart')) {
                         $originalFile1 = $request->file('file_is_interface_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                        $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+                        $modifiedFilename1 = $originalFile1->getClientOriginalName();
                         $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
                         $data['file_is_interface_chart'] = $modifiedFilename1;
                     } else {
@@ -361,7 +361,7 @@ class IsStrategyController extends Controller
                     if ($request->hasFile('proposed_ntwrk_layout_chart')) {
                         $originalFile2 = $request->file('proposed_ntwrk_layout_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                        $modifiedFilename2 = time(). 'NLC-'. $originalFile2->getClientOriginalName();
+                        $modifiedFilename2 = $originalFile2->getClientOriginalName();
                         $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
                         $data['proposed_ntwrk_layout_chart'] = $modifiedFilename2;
                     } else {

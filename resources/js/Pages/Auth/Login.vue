@@ -53,6 +53,10 @@ const check_val = (field) => {
     }
 };
 
+const handleEmail = (e) => {
+    check_val('email');
+};
+
 const isValidEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
     return regex.test(email);
@@ -96,6 +100,7 @@ const togglePasswordVisibility = () => {
                                     <font-awesome-icon icon="fa-solid fa-envelope" color="#d1d5db" />
                                 </span>
                                 <input
+                                    ref="emailInput"
                                     id="email"
                                     v-model="form.email"
                                     type="email"

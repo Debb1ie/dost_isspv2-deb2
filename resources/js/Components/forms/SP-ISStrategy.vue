@@ -497,7 +497,7 @@
                             <div class="flex flex-wrap items-center mt-2">
                                 <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
                                     {{ tag }}
-                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
+                                    <span class="cursor-pointer ml-1" @click="!isDisabled && removeTag(index)">
                                         &#x2715;
                                     </span>
                                 </span>

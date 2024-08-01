@@ -127,7 +127,7 @@ Route::middleware([
 
         Route::middleware(['validateEditableSPAP'])->group(function () {
             Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
-            Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
+            // Route::post('/store-pmf', [IctProjectController::class, 'savePMF']);
             Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
         });
         
@@ -178,8 +178,8 @@ Route::middleware([
 
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);
-        Route::post('/report/pdf', [ReportController::class, "storePDFData"]);
-        Route::get('/report/pdf/{id}', [ReportController::class, "generatePDF"]);
+        Route::post('/report/store-pdf', [ReportController::class, "storePDFData"]);
+        Route::get('/report/generate-pdf/{id}', [ReportController::class, "generatePDF"]);
 
         //Manage Library
         Route::get('/library', [LibraryController::class, "libraryPage"]);
