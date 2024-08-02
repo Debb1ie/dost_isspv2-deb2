@@ -353,9 +353,17 @@
                                     <div class="flex-1">
                                         <div class="relative">
                                             <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                            <VueDatePicker text-input year-picker hide-input-icon
+                                            <VueDatePicker 
+                                                :config="datepickerConfig" 
+                                                text-input 
+                                                year-picker 
+                                                hide-input-icon
+                                                :year-range="yearRange"
+                                                auto-apply
+                                                :min-date="minDate" 
+                                                :max-date="maxDate"
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                                ref="datepicker" :min-date="minDate" :max-date="maxDate"
+                                                ref="datepicker"
                                                 v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
@@ -574,9 +582,17 @@
                                     <div class="flex-1">
                                         <div class="relative">
                                             <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                            <VueDatePicker text-input year-picker hide-input-icon
+                                            <VueDatePicker 
+                                                :config="datepickerConfig" 
+                                                text-input 
+                                                year-picker 
+                                                hide-input-icon
+                                                :year-range="yearRange"
+                                                auto-apply
+                                                :min-date="minDate" 
+                                                :max-date="maxDate"
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                                ref="datepicker" :min-date="minDate" :max-date="maxDate"
+                                                ref="datepicker"
                                                 v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
@@ -703,6 +719,27 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+
+            
+
+            datepickerConfig: {
+                allowStopPropagation: true,
+                closeOnScroll: false,
+                modeHeight: 255,
+                allowPreventDefault: false,
+                closeOnClearValue: true,
+                closeOnAutoApply: true,
+                noSwipe: false,
+                keepActionRow: false,
+                onClickOutside: undefined,
+                tabOutClosesMenu: true,
+                arrowLeft: undefined,
+                keepViewOnOffsetClick: false,
+                timeArrowHoldThreshold: 0,
+                shadowDom: false,
+            },
+            yearRange: [1990, new Date().getFullYear() + 10],
+            
             rr_category: 1,
 
             frmResReq: {
