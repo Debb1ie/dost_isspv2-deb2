@@ -93,6 +93,14 @@
                 </a>
             </div>
         </div>
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 
@@ -132,7 +140,8 @@ export default {
                 },
             ],
             filterAgency: 'all',
-            agencyList: []
+            agencyList: [],
+            isLoading: true
         };
     },
     created: function () {
@@ -188,6 +197,9 @@ export default {
         }
     },
     mounted(){
+    setTimeout(() => {
+        this.isLoading = false;
+    }, 2000);
         this.getAgencyCode();
         this.loadAgencies();
     }

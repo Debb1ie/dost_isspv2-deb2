@@ -226,7 +226,14 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else>
+                    <template v-else-if="userTable.checker.value == true">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                Loading data...</td>
+                        </tr>
+                    </template>
+                    <template v-else-if="userTable.checker.value == false">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -235,6 +242,15 @@
                     </template>
                 </table>
             </div>
+        </div>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
         </div>
     </div>
 </template>
@@ -321,6 +337,7 @@ export default {
             },
             sortableColumns: ['NAME', 'ACCESS LEVEL'],
             tableRowID: 'ofc_id',
+            isLoading: false
         };
     },
 
@@ -538,6 +555,7 @@ export default {
         //Save User Account record
         async saveUserAccount() {
             try {
+                this.isLoading = true;
                 const msg = this.editMode === false ? 'Invitation Link sent succesfully.' : 'User Account updated successfully.';
                 const response = await axios.post('/store-user', this.frmModal, {
                     headers: {
@@ -587,6 +605,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Send invite confirmation email

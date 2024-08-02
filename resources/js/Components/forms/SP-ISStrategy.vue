@@ -68,7 +68,7 @@
                                 </td>
                             </tr>
                         </thead>
-                        <draggable v-model="proposedISTable.data.value" tag="tbody" item-key="sys_id" ghost-class="ghost-class" @end="updatePropISRank">
+                        <draggable v-if="proposedISTable.data.value.length > 0" v-model="proposedISTable.data.value" tag="tbody" item-key="sys_id" ghost-class="ghost-class" @end="updatePropISRank">
                             <template #item="{ element, index }">
                                 <tr class="border mx-5 text-sm text-left odd:white even:bg-gray-100 hover:bg-gray-200" @click="edit_data(element.sys_id, 'is')">
                                     <td class="d-none">{{ element.sys_id }}</td>
@@ -85,6 +85,20 @@
                                 </tr>
                             </template>
                         </draggable>
+                        <template v-else-if="proposedISTable.checker.value == true">
+                            <tr>
+                                <td colspan="6"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template  v-else-if="proposedISTable.checker.value == false">
+                            <tr>
+                                <td colspan="6"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    No data to display</td>
+                            </tr>
+                        </template>
                     </table>
                 </div>
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
@@ -170,6 +184,7 @@
                             </tr>
                         </thead>
                         <tbody class="text-sm">
+                            <template v-if="databaseTable.data.value.length > 0">
                             <tr v-for="row in databaseTable.data.value" :key="row.db_id" @click="edit_data(row.db_id, 'db')"
                                 class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200">
                                 <td class="border px-4 py-2">
@@ -183,6 +198,21 @@
                                 <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
                                 <td class="border px-4 py-2">{{ row.db_owner }}</td>
                             </tr>
+                            </template>
+                            <template v-else-if="databaseTable.checker.value == true">
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                            </template>
+                            <template  v-else-if="databaseTable.checker.value == false">
+                                <tr>
+                                    <td colspan="4"
+                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        No data to display</td>
+                                </tr>
+                            </template>
                         </tbody>
                     </table>
                 </div>
@@ -497,7 +527,7 @@
                             <div class="flex flex-wrap items-center mt-2">
                                 <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
                                     {{ tag }}
-                                    <span class="cursor-pointer ml-1" @click="!isDisabled && removeTag(index)">
+                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
                                         &#x2715;
                                     </span>
                                 </span>
@@ -633,6 +663,14 @@
                 </div>  
             </div>
         </Modal>
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 <style>
@@ -780,6 +818,7 @@ export default {
             prevdbVals: [],
             startDate: new Date().getFullYear().toString(),
             new_added_db: 0,
+            isLoading: false,
 
             //selected calendar year
             startCY: null,
@@ -1201,10 +1240,14 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         async saveModDR(){
             const msg = this.editMode === false ? 'added' : 'updated';
             try {
+                this.isLoading = true;
                 this.frmModalDR.is_db_served = this.tagsISServed;
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
@@ -1252,6 +1295,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get Oranizational Structure data
@@ -1352,6 +1398,7 @@ export default {
         //Save Agency Profile Information  
         async saveISStrategy() {
             try {
+                this.isLoading = true;
                 // Create a FormData object
                 const formData = new FormData();
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
@@ -1399,6 +1446,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         clearError(field, frm) {

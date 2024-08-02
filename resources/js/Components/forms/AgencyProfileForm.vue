@@ -220,6 +220,14 @@
                 </div>
             </div>
         </form>
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 <style>
@@ -260,7 +268,8 @@ export default {
             get_focal_persons: [{ agn_contact_name: "", agn_contact_email: "", agn_contact_number: "" }],
             frmAgency: this.initializeForm(),
              //selected agency
-             initialAgencyID: 0
+             initialAgencyID: 0,
+             isLoading: false
         };
     },
     computed: {
@@ -294,6 +303,7 @@ export default {
             try {
                 //append the 2 image files
                 // Create a FormData object
+                this.isLoading = true;
                 const formData = new FormData();
                 
                 // Append additional fields from frmAgency object
@@ -345,6 +355,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         clearError(field) {

@@ -100,9 +100,16 @@
                                 </template>
                             </draggable>
                         </template>
-                        <template v-else>
+                        <template v-else-if="ictTable.checker.value == true">
                             <tr>
-                                <td colspan="5"
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template v-else-if="ictTable.checker.value == false">
+                            <tr>
+                                <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                     No data to display</td>
                             </tr>
@@ -973,6 +980,15 @@
                 </div>
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 
@@ -1161,6 +1177,7 @@ export default {
             sortDir: 'asc',
             showNoRecord: false,
             prevAgnVals: [],
+            isLoading: false,
             //initial selected calendar year
             startCY: null,
             endCY: null,
@@ -1409,6 +1426,7 @@ export default {
         },
         async saveICTProject() {
             try {
+                this.isLoading = true;
                 const msg = this.editMode === false ? 'added' : 'updated';
                 const formData = new FormData();
                 for (const key in this.frmModICT) {
@@ -1468,6 +1486,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get ICT PRojects List
@@ -2094,6 +2115,7 @@ export default {
         //Save resource requirements
         async saveResourceRequirements() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
 
                 // Append units data
@@ -2153,6 +2175,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get resource requirements
@@ -2358,6 +2383,7 @@ export default {
         //Save PMF
         async savePMF() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 // Append ovi, baseline data, targets
                 this.ovis.forEach((ovisItem, index) => {
@@ -2413,6 +2439,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get PMF        
@@ -2499,6 +2528,7 @@ export default {
         //Save new Agency record
         async saveAgency() {
             try {
+                this.isLoading = true;
                 const response = await axios.post('/store-agency', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -2533,6 +2563,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
     },

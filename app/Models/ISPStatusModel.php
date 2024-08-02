@@ -15,6 +15,7 @@ class ISPStatusModel extends Model
         'sts_time',
         'sts_stage',
         'sts_remarks',
+        'sts_usr_id',
     ];
     public $timestamps = false;
 }
