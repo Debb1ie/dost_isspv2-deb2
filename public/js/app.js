@@ -30722,14 +30722,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               endYear = _this5.endYear > 0 ? _this5.endYear : _this5.endCY > 0 ? _this5.endCY : new Date().getFullYear();
               formData.append('ssp_startYear', startYear);
               formData.append('ssp_endYear', endYear);
-              _context3.next = 16;
+              formData.append('agencyID', _this5.agencyID > 0 ? _this5.agencyID : _this5.initialAgencyID);
+              _context3.next = 17;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].post('/store-stratConcern', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   "X-CSRF-TOKEN": _this5.getCSRFToken()
                 }
               });
-            case 16:
+            case 17:
               response = _context3.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -30770,10 +30771,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   }
                 });
               }
-              _context3.next = 25;
+              _context3.next = 26;
               break;
-            case 21:
-              _context3.prev = 21;
+            case 22:
+              _context3.prev = 22;
               _context3.t0 = _context3["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -30782,15 +30783,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context3.t0);
-            case 25:
-              _context3.prev = 25;
+            case 26:
+              _context3.prev = 26;
               _this5.isLoading = false;
-              return _context3.finish(25);
-            case 28:
+              return _context3.finish(26);
+            case 29:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 21, 25, 28]]);
+        }, _callee3, null, [[0, 22, 26, 29]]);
       }))();
     },
     //load database required list
