@@ -130,6 +130,7 @@
                                 </tr>
                             </thead>
                                 <tbody class="text-gray-300 bg-sidebar">
+                                <template v-if="displayedAgencies.length > 0">
                                 <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgncy(agency.agn_id, agency.agn_name)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
@@ -154,6 +155,21 @@
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
                                 </tr>
+                                </template>
+                                <template v-else-if="checker == false">
+                                    <tr>
+                                        <td colspan="4"
+                                            class="py-3 px-5 text-center align-text-top border-gray-300" style="padding-left: 20%;">
+                                            Loading data...</td>
+                                    </tr>
+                                </template>
+                                <template  v-else-if="checker == true && displayedAgencies.length == 0">
+                                    <tr>
+                                        <td colspan="4"
+                                            class="py-3 px-5 text-center align-text-top border-gray-300">
+                                            No data to display</td>
+                                    </tr>
+                                </template>
                                 </tbody>
                         </table>
                     </div>
@@ -295,7 +311,8 @@ export default {
             displayedCount: 5, // change the amount to adjust the number of rows shown in the IISP Table
             loading: false,
             isClick: false,
-            isLoading: false
+            isLoading: false,
+            checker: false
         };
     },
     computed: {
@@ -311,6 +328,7 @@ export default {
         this.getSelCY();
         this.loadValues();
         document.body.style.overflowY = 'hidden';
+        console.log(this.displayedAgencies);
     },
     // created: function () {},
     methods: {
@@ -349,6 +367,10 @@ export default {
             axios.get("/api/agency-profiles/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     this.agencies = response.data;
+                    this.checker = true;
+                    if (response.data == null) {
+                        this.checker = false;
+                    }
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);

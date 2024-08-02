@@ -100,9 +100,16 @@
                                 </template>
                             </draggable>
                         </template>
-                        <template v-else>
+                        <template v-else-if="ictTable.checker.value == true">
                             <tr>
-                                <td colspan="5"
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template v-else-if="ictTable.checker.value == false">
+                            <tr>
+                                <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                     No data to display</td>
                             </tr>

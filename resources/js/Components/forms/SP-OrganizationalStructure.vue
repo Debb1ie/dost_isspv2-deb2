@@ -281,7 +281,14 @@
                                 </tr>
                             </tbody>
                         </template>
-                        <template v-else>
+                        <template v-else-if="mfoTable.checker.value == true">
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template v-else-if="mfoTable.checker.value == false">
                             <tr>
                                 <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">

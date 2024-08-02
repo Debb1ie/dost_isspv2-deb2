@@ -52,7 +52,15 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <template v-if="resources.length == 0">
+                            <template v-if="resources.length == 0 && checker == true">
+                                <tr>
+                                    <td :colspan="res_years + 3"
+                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        Loading data...
+                                    </td>
+                                </tr>
+                            </template>
+                            <template v-else-if="resources.length == 0 && checker == false">
                                 <tr>
                                     <td :colspan="res_years + 3"
                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -785,7 +793,8 @@ export default {
             searchExpanded: false,
 
             initialAgencyID: 0,
-            isLoading: false
+            isLoading: false,
+            checker: false,
         };
     },
     computed: {
@@ -1294,7 +1303,7 @@ export default {
         async getResourceRequirements(cat_id) {
             
             let start,end;
-
+            this.checker = true;
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -1393,6 +1402,7 @@ export default {
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
                 });
+                this.checker = false;
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -1498,6 +1508,7 @@ export default {
             }).then((result) => {
                 if (result.isConfirmed == true) {
                     try {
+                        this.isLoading = true;
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
                         Swal.fire({
@@ -1511,6 +1522,9 @@ export default {
                         });
                     } catch (error) {
                         console.error('Error deleting item:', error);
+                    }
+                    finally {
+                        this.isLoading = false;
                     }
                 }
             });

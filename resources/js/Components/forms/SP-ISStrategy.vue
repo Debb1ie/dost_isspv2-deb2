@@ -68,7 +68,7 @@
                                 </td>
                             </tr>
                         </thead>
-                        <draggable v-model="proposedISTable.data.value" tag="tbody" item-key="sys_id" ghost-class="ghost-class" @end="updatePropISRank">
+                        <draggable v-if="proposedISTable.data.value.length > 0" v-model="proposedISTable.data.value" tag="tbody" item-key="sys_id" ghost-class="ghost-class" @end="updatePropISRank">
                             <template #item="{ element, index }">
                                 <tr class="border mx-5 text-sm text-left odd:white even:bg-gray-100 hover:bg-gray-200" @click="edit_data(element.sys_id, 'is')">
                                     <td class="d-none">{{ element.sys_id }}</td>
@@ -85,6 +85,20 @@
                                 </tr>
                             </template>
                         </draggable>
+                        <template v-else-if="proposedISTable.checker.value == true">
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template  v-else-if="proposedISTable.checker.value == false">
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    No data to display</td>
+                            </tr>
+                        </template>
                     </table>
                 </div>
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
@@ -170,6 +184,7 @@
                             </tr>
                         </thead>
                         <tbody class="text-sm">
+                            <template v-if="databaseTable.data.value.length > 0">
                             <tr v-for="row in databaseTable.data.value" :key="row.db_id" @click="edit_data(row.db_id, 'db')"
                                 class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200">
                                 <td class="border px-4 py-2">
@@ -183,6 +198,21 @@
                                 <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
                                 <td class="border px-4 py-2">{{ row.db_owner }}</td>
                             </tr>
+                            </template>
+                            <template v-else-if="databaseTable.checker.value == true">
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                            </template>
+                            <template  v-else-if="databaseTable.checker.value == false">
+                                <tr>
+                                    <td colspan="4"
+                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        No data to display</td>
+                                </tr>
+                            </template>
                         </tbody>
                     </table>
                 </div>
@@ -497,7 +527,7 @@
                             <div class="flex flex-wrap items-center mt-2">
                                 <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
                                     {{ tag }}
-                                    <span class="cursor-pointer ml-1" @click="!isDisabled && removeTag(index)">
+                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
                                         &#x2715;
                                     </span>
                                 </span>
