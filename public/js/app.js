@@ -28891,6 +28891,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       showNoRecord_db: false,
       prevdbVals: [],
       startDate: new Date().getFullYear().toString(),
+      new_added_db: 0,
       //selected calendar year
       startCY: null,
       endCY: null,
@@ -29122,6 +29123,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.resetDR();
       this.editMode = false;
     },
+    addNewDR_field: function addNewDR_field() {
+      this.new_added_db = 1;
+      this.openModal_dr(true);
+    },
     resetProp: function resetProp() {
       this.frmModalProp = {
         sys_id: 0,
@@ -29308,7 +29313,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveModProp: function saveModProp() {
       var _this8 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        var msg, response;
+        var msg, formData, key, response;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
@@ -29316,14 +29321,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context4.prev = 1;
               _this8.frmModalProp.is_sched_from = parseInt(_this8.frmModalProp.is_sched_from);
               _this8.frmModalProp.is_sched_to = parseInt(_this8.frmModalProp.is_sched_to);
-              _context4.next = 6;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-proposed-is', _this8.frmModalProp, {
+              formData = new FormData();
+              for (key in _this8.frmModalProp) {
+                if (_this8.frmModalProp[key]) {
+                  formData.append(key, _this8.frmModalProp[key]);
+                }
+              }
+              formData.append('agencyID', _this8.agencyID > 0 ? _this8.agencyID : _this8.initialAgencyID);
+              _context4.next = 9;
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-proposed-is', formData, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this8.getCSRFToken()
                 }
               });
-            case 6:
+            case 9:
               response = _context4.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -29343,10 +29355,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this8.closeModal_prop();
                 });
               }
-              _context4.next = 15;
+              _context4.next = 18;
               break;
-            case 11:
-              _context4.prev = 11;
+            case 14:
+              _context4.prev = 14;
               _context4.t0 = _context4["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -29355,17 +29367,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context4.t0);
-            case 15:
+            case 18:
             case "end":
               return _context4.stop();
           }
-        }, _callee4, null, [[1, 11]]);
+        }, _callee4, null, [[1, 14]]);
       }))();
     },
     saveModDR: function saveModDR() {
       var _this9 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
-        var msg, response;
+        var msg, formData, key, response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
@@ -29374,14 +29386,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this9.frmModalDR.is_db_served = _this9.tagsISServed;
               _this9.frmModalDR.db_sched_from = parseInt(_this9.frmModalDR.db_sched_from);
               _this9.frmModalDR.db_sched_to = parseInt(_this9.frmModalDR.db_sched_to);
-              _context5.next = 7;
+              formData = new FormData();
+              for (key in _this9.frmModalDR) {
+                if (_this9.frmModalDR[key]) {
+                  formData.append(key, _this9.frmModalDR[key]);
+                }
+              }
+              formData.append('agencyID', _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
+              _context5.next = 10;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-db-req', _this9.frmModalDR, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               });
-            case 7:
+            case 10:
               response = _context5.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -29398,13 +29417,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this9.loadDbReqs();
                   _this9.databaseTable.resetTable();
                   _this9.getDBReqList();
+                  //push the nwely added entry to Proposed IS databaswe required field, if any
+                  if (_this9.new_added_db > 0) {
+                    _this9.frmModalProp.is_db_required.push(_this9.frmModalDR.is_db_name);
+                  }
                   _this9.closeModal_dr();
                 });
               }
-              _context5.next = 16;
+              _context5.next = 19;
               break;
-            case 12:
-              _context5.prev = 12;
+            case 15:
+              _context5.prev = 15;
               _context5.t0 = _context5["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -29413,11 +29436,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context5.t0);
-            case 16:
+            case 19:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[1, 12]]);
+        }, _callee5, null, [[1, 15]]);
       }))();
     },
     //Get Oranizational Structure data
@@ -48869,7 +48892,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           "color": "#0B6687"
         },
         onClick: _cache[21] || (_cache[21] = function ($event) {
-          return !_ctx.isDisabled && $options.openModal_dr(true);
+          return !_ctx.isDisabled && $options.addNewDR_field();
         })
       }, null, 8 /* PROPS */, ["class"])])]), $data.errors_prop.is_db_required ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_84, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_db_required[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_85, [_hoisted_86, _hoisted_87, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
         id: "is_description",
@@ -49482,10 +49505,10 @@ var _hoisted_69 = {
   "class": "border mx-5 p-3 text-white"
 };
 var _hoisted_70 = {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
+  "class": "mx-5 py-2 pl-5 border-r-2 border-white thead-title text-center"
 };
 var _hoisted_71 = {
-  "class": "flex items-center"
+  "class": "flex items-center justify-center"
 };
 var _hoisted_72 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   style: {
@@ -49500,13 +49523,13 @@ var _hoisted_74 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
   "class": "text-center"
 }, "MAJOR FINAL OUTPUT (MFO)", -1 /* HOISTED */);
 var _hoisted_75 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
+  "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
 }, " CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS ", -1 /* HOISTED */);
 var _hoisted_76 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
+  "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
 }, " PROBLEMS ", -1 /* HOISTED */);
 var _hoisted_77 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
+  "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
 }, " INTENDED USE OF ICT ", -1 /* HOISTED */);
 var _hoisted_78 = {
   key: 0,

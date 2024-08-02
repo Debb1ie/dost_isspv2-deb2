@@ -237,8 +237,8 @@
                         <thead class="border bg-container">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                    <div class="flex items-center">
+                                <td class="mx-5 py-2 pl-5 border-r-2 border-white thead-title text-center">
+                                    <div class="flex items-center justify-center">
                                         <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="mfoTable.sortColumn('mfo_desc')">
                                             <!-- Render both up and down arrows -->
                                             <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
@@ -247,13 +247,13 @@
                                         <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
                                     </div>
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     PROBLEMS
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     INTENDED USE OF ICT
                                 </td>
                             </tr>

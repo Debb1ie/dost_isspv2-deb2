@@ -295,7 +295,7 @@
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
-                                        style="color: #0B6687" @click="!isDisabled && openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}"/>
+                                        style="color: #0B6687" @click="!isDisabled && addNewDR_field()" :class="{'cursor-not-allowed': isDisabled}"/>
                                 </button>
                             </div>
                             <p v-if="errors_prop.is_db_required" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_required[0] }}</p>
@@ -779,6 +779,7 @@ export default {
             showNoRecord_db: false,
             prevdbVals: [],
             startDate: new Date().getFullYear().toString(),
+            new_added_db: 0,
 
             //selected calendar year
             startCY: null,
@@ -1023,6 +1024,11 @@ export default {
             this.editMode = false;
         },
 
+        addNewDR_field(){
+            this.new_added_db = 1;
+            this.openModal_dr(true);
+        },
+
         resetProp: function () {
             this.frmModalProp = {
                 sys_id: 0,
@@ -1154,7 +1160,15 @@ export default {
             try {
                 this.frmModalProp.is_sched_from = parseInt(this.frmModalProp.is_sched_from);
                 this.frmModalProp.is_sched_to = parseInt(this.frmModalProp.is_sched_to);
-                const response = await axios.post('/store-proposed-is', this.frmModalProp, {
+
+                const formData = new FormData();
+                for (const key in this.frmModalProp) {
+                    if(this.frmModalProp[key]){
+                        formData.append(key, this.frmModalProp[key]);  
+                    } 
+                }
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                const response = await axios.post('/store-proposed-is', formData, {
                     headers: {
                         'Content-Type': 'application/json',
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -1194,6 +1208,14 @@ export default {
                 this.frmModalDR.is_db_served = this.tagsISServed;
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
+
+                const formData = new FormData();
+                for (const key in this.frmModalDR) {
+                    if(this.frmModalDR[key]){
+                        formData.append(key, this.frmModalDR[key]);  
+                    } 
+                }
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 const response = await axios.post('/store-db-req', this.frmModalDR, {
                     headers: {
                         'Content-Type': 'application/json',
@@ -1215,6 +1237,10 @@ export default {
                         this.loadDbReqs();
                         this.databaseTable.resetTable();
                         this.getDBReqList();
+                        //push the nwely added entry to Proposed IS databaswe required field, if any
+                        if(this.new_added_db > 0){
+                            this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
+                        }
                         this.closeModal_dr();
                     });
                 }

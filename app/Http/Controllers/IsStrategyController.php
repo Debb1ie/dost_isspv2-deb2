@@ -141,6 +141,7 @@ class IsStrategyController extends Controller
             $db_name = !empty($nonExistingDB) ? implode('|', $nonExistingDB) : '';
             // Convert the array to a string with "|" delimiter
             if (auth()->user()->usr_id) {
+                $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
                 if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
                     //Update Agency Profile additional information
@@ -148,7 +149,7 @@ class IsStrategyController extends Controller
                     $prop_is = ProposedISModel::updateOrCreate(
                         ['sys_id' => $id],
                         [
-                            'sys_agn_id' => auth()->user()->usr_agn_id,
+                            'sys_agn_id' => $agencyID,
                             'sys_name' => $request->is_name,
                             'sys_desc' => $request->is_description,
                             'sys_yr_start' => $request->is_sched_from,
@@ -260,6 +261,7 @@ class IsStrategyController extends Controller
             // Convert the array to a string with "|" delimiter
             $infosys_val = implode(',', $infosys);
             if (auth()->user()->usr_id) {
+                $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
                 if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
                     //Update Agency Profile additional information
@@ -267,7 +269,7 @@ class IsStrategyController extends Controller
                     $db_is = DatabaseRequiredModel::updateOrCreate(
                         ['db_id' => $id],
                         [
-                            'db_agn_id' => auth()->user()->usr_agn_id,
+                            'db_agn_id' => $agencyID,
                             'db_name' => $request->is_db_name,
                             'db_desc' => $request->is_db_description,
                             'db_status' => $request->is_db_status,
@@ -283,7 +285,7 @@ class IsStrategyController extends Controller
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
-                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
                             'sts_stage' =>  '1',
                             'sts_remarks' => '',
@@ -413,7 +415,7 @@ class IsStrategyController extends Controller
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
-                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
                             'sts_stage' =>  '1',
                             'sts_remarks' => '',
@@ -457,7 +459,7 @@ class IsStrategyController extends Controller
                       ->where('sys_yr_start', '<=', $end)
                       ->where('sys_yr_end', '>=', $start);
             }
-            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_id', 'ASC');;
+            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_rank', 'ASC');;
             if($agencyID > 0){
                 $query = $query->where('sys_agn_id', $agencyID);
             }
