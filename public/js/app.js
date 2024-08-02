@@ -22391,6 +22391,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       file_org_chart: '',
       errors: {},
       positionApiArray: [],
+      get_focal_persons: [{
+        agn_contact_name: "",
+        agn_contact_email: "",
+        agn_contact_number: ""
+      }],
       frmAgency: this.initializeForm(),
       //selected agency
       initialAgencyID: 0,
@@ -22542,29 +22547,44 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios__WEBPACK_IMPORTED_MODULE_11__["default"].get('/get-agency-profile/' + agency);
             case 4:
               response = _context2.sent;
-              _this2.$page.props.agency_profile1 = response.data;
+              _this2.$page.props.agency_profile1 = response.data.agency_data;
               _this2.updateForm(); // Update the form with the fetched data
-              _context2.next = 12;
+              //Display all focal person/s
+              _this2.get_focal_persons.splice(0);
+              response.data.agency_focal_persons.forEach(function (item, index) {
+                // Map each item to a new object with desired property names
+                var newItem = {
+                  agn_contact_name: item.usr_fname !== null && item.usr_fname !== 'undefined' ? item.usr_fname + ' ' + (item.usr_mname ? item.usr_mname + ' ' : '') + item.usr_lname + ' ' + (item.usr_sfx ? item.usr_sfx : '') : '',
+                  agn_contact_email: item.email,
+                  agn_contact_number: _this2.trimValues(item.usr_contact)
+                };
+                _this2.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
+              });
+              _context2.next = 14;
               break;
-            case 9:
-              _context2.prev = 9;
+            case 11:
+              _context2.prev = 11;
               _context2.t0 = _context2["catch"](0);
               console.error('There was a problem with the fetch operation:', _context2.t0);
-            case 12:
+            case 14:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 9]]);
+        }, _callee2, null, [[0, 11]]);
       }))();
     },
     initializeForm: function initializeForm() {
       // Initialize form with default values or with values from agency_profile1
       return {
         agn_head_name: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_head_fname !== null && this.$page.props.agency_profile1.agn_head_fname !== 'undefined' ? this.$page.props.agency_profile1.agn_head_fname + ' ' + (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + this.$page.props.agency_profile1.agn_head_lname + ' ' + (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '') : '',
-        agn_cntct_name: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_fname !== null && this.$page.props.agency_profile1.agn_cntct_fname !== 'undefined' ? this.$page.props.agency_profile1.agn_cntct_fname + ' ' + (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + this.$page.props.agency_profile1.agn_cntct_lname + ' ' + (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '') : '',
         agn_isp_name: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_fname !== null && this.$page.props.agency_profile1.agn_isp_fname !== 'undefined' ? this.$page.props.agency_profile1.agn_isp_fname + ' ' + (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + this.$page.props.agency_profile1.agn_isp_lname + ' ' + (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : '') : '',
-        agn_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_num !== null ? this.$page.props.agency_profile1.agn_cntct_num : '',
-        agn_cntct_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_email !== null ? this.$page.props.agency_profile1.agn_cntct_email : '',
+        // agn_cntct_name:  this.$page.props.agency_profile1 !== null && 
+        //     this.$page.props.agency_profile1.agn_cntct_fname !== null && this.$page.props.agency_profile1.agn_cntct_fname !== 'undefined' ? 
+        //     (this.$page.props.agency_profile1.agn_cntct_fname + ' ' + 
+        //     (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + 
+        //     this.$page.props.agency_profile1.agn_cntct_lname + ' ' + 
+        //     (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '')) 
+        //     : '',
         agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
         agn_isp_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
         agn_isp_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
@@ -22581,17 +22601,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.agn_name = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
       this.file_org_chart = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
       if (this.frmAgency.agn_isp_contact) {
-        // Remove leading and trailing whitespace from originalValues
-        var trimmedValues = this.frmAgency.agn_isp_contact.trim();
         // Split into characters and join with commas
-        this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
+        this.frmAgency.agn_isp_contact = this.trimValues(this.frmAgency.agn_isp_contact);
       }
-      if (this.frmAgency.agn_cntct_no) {
-        // Remove leading and trailing whitespace from originalValues
-        var trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
-        // Split into characters and join with commas
-        this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
-      }
+    },
+    trimValues: function trimValues(field) {
+      // Remove leading and trailing whitespace from originalValues
+      var trimmedValues = field.trim();
+      // Split into characters and join with commas
+      var value = trimmedValues.replace(/\n/g, ', ');
+      return value;
     },
     getSelAgency: function getSelAgency() {
       var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency');
@@ -28964,6 +28983,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       showNoRecord_db: false,
       prevdbVals: [],
       startDate: new Date().getFullYear().toString(),
+      new_added_db: 0,
       isLoading: false,
       //selected calendar year
       startCY: null,
@@ -29197,6 +29217,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.resetDR();
       this.editMode = false;
     },
+    addNewDR_field: function addNewDR_field() {
+      this.new_added_db = 1;
+      this.openModal_dr(true);
+    },
     resetProp: function resetProp() {
       this.frmModalProp = {
         sys_id: 0,
@@ -29386,7 +29410,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveModProp: function saveModProp() {
       var _this8 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        var msg, response;
+        var msg, formData, key, response;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
@@ -29394,15 +29418,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context4.prev = 1;
               _this8.frmModalProp.is_sched_from = parseInt(_this8.frmModalProp.is_sched_from);
               _this8.frmModalProp.is_sched_to = parseInt(_this8.frmModalProp.is_sched_to);
-              _this8.isLoading = true;
-              _context4.next = 7;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-proposed-is', _this8.frmModalProp, {
+              formData = new FormData();
+              for (key in _this8.frmModalProp) {
+                if (_this8.frmModalProp[key]) {
+                  formData.append(key, _this8.frmModalProp[key]);
+                }
+              }
+              formData.append('agencyID', _this8.agencyID > 0 ? _this8.agencyID : _this8.initialAgencyID);
+              _context4.next = 9;
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-proposed-is', formData, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this8.getCSRFToken()
                 }
               });
-            case 7:
+            case 9:
               response = _context4.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -29422,10 +29452,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this8.closeModal_prop();
                 });
               }
-              _context4.next = 16;
+              _context4.next = 18;
               break;
-            case 12:
-              _context4.prev = 12;
+            case 14:
+              _context4.prev = 14;
               _context4.t0 = _context4["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -29434,21 +29464,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context4.t0);
-            case 16:
-              _context4.prev = 16;
+            case 18:
+              _context4.prev = 18;
               _this8.isLoading = false;
-              return _context4.finish(16);
-            case 19:
+              return _context4.finish(18);
+            case 21:
             case "end":
               return _context4.stop();
           }
-        }, _callee4, null, [[1, 12, 16, 19]]);
+        }, _callee4, null, [[1, 14, 18, 21]]);
       }))();
     },
     saveModDR: function saveModDR() {
       var _this9 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
-        var msg, response;
+        var msg, formData, key, response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
@@ -29458,14 +29488,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this9.frmModalDR.is_db_served = _this9.tagsISServed;
               _this9.frmModalDR.db_sched_from = parseInt(_this9.frmModalDR.db_sched_from);
               _this9.frmModalDR.db_sched_to = parseInt(_this9.frmModalDR.db_sched_to);
-              _context5.next = 8;
+              formData = new FormData();
+              for (key in _this9.frmModalDR) {
+                if (_this9.frmModalDR[key]) {
+                  formData.append(key, _this9.frmModalDR[key]);
+                }
+              }
+              formData.append('agencyID', _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
+              _context5.next = 11;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-db-req', _this9.frmModalDR, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               });
-            case 8:
+            case 11:
               response = _context5.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -29482,13 +29519,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this9.loadDbReqs();
                   _this9.databaseTable.resetTable();
                   _this9.getDBReqList();
+                  //push the nwely added entry to Proposed IS databaswe required field, if any
+                  if (_this9.new_added_db > 0) {
+                    _this9.frmModalProp.is_db_required.push(_this9.frmModalDR.is_db_name);
+                  }
                   _this9.closeModal_dr();
                 });
               }
-              _context5.next = 17;
+              _context5.next = 20;
               break;
-            case 13:
-              _context5.prev = 13;
+            case 16:
+              _context5.prev = 16;
               _context5.t0 = _context5["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -29497,15 +29538,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context5.t0);
-            case 17:
-              _context5.prev = 17;
-              _this9.isLoading = false;
-              return _context5.finish(17);
             case 20:
+              _context5.prev = 20;
+              _this9.isLoading = false;
+              return _context5.finish(20);
+            case 23:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[1, 13, 17, 20]]);
+        }, _callee5, null, [[1, 16, 20, 23]]);
       }))();
     },
     //Get Oranizational Structure data
@@ -30685,14 +30726,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               endYear = _this5.endYear > 0 ? _this5.endYear : _this5.endCY > 0 ? _this5.endCY : new Date().getFullYear();
               formData.append('ssp_startYear', startYear);
               formData.append('ssp_endYear', endYear);
-              _context3.next = 16;
+              formData.append('agencyID', _this5.agencyID > 0 ? _this5.agencyID : _this5.initialAgencyID);
+              _context3.next = 17;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].post('/store-stratConcern', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   "X-CSRF-TOKEN": _this5.getCSRFToken()
                 }
               });
-            case 16:
+            case 17:
               response = _context3.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -30733,10 +30775,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   }
                 });
               }
-              _context3.next = 25;
+              _context3.next = 26;
               break;
-            case 21:
-              _context3.prev = 21;
+            case 22:
+              _context3.prev = 22;
               _context3.t0 = _context3["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -30745,15 +30787,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context3.t0);
-            case 25:
-              _context3.prev = 25;
+            case 26:
+              _context3.prev = 26;
               _this5.isLoading = false;
-              return _context3.finish(25);
-            case 28:
+              return _context3.finish(26);
+            case 29:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 21, 25, 28]]);
+        }, _callee3, null, [[0, 22, 26, 29]]);
       }))();
     },
     //load database required list
@@ -38583,7 +38625,7 @@ var _hoisted_4 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementV
   "class": "title-hr"
 }, null, -1 /* HOISTED */);
 var _hoisted_5 = {
-  "class": "flex justify-between mt-8 mx-5"
+  "class": "flex justify-between mt-8 mx-4"
 };
 var _hoisted_6 = {
   "class": "w-full md:w-3\\/6"
@@ -38605,246 +38647,266 @@ var _hoisted_11 = {
 };
 var _hoisted_12 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "ml-4 profile-label"
-}, "Focal Person", -1 /* HOISTED */);
+}, "Agency Official Website Link", -1 /* HOISTED */);
 var _hoisted_13 = {
   "class": "mt-0 flex justify-between"
 };
 var _hoisted_14 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
   "class": "ml-1 vertical-hr"
 }, null, -1 /* HOISTED */);
-var _hoisted_15 = {
-  "class": "flex justify-between mt-6 mx-5"
-};
-var _hoisted_16 = {
-  "class": "w-full md:w-3\\/6"
-};
-var _hoisted_17 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "ml-4 profile-label"
-}, "Agency Official Website Link", -1 /* HOISTED */);
-var _hoisted_18 = {
-  "class": "mt-0 flex justify-between"
-};
-var _hoisted_19 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-  "class": "ml-1 vertical-hr"
-}, null, -1 /* HOISTED */);
-var _hoisted_20 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "w-16"
-}, null, -1 /* HOISTED */);
-var _hoisted_21 = {
-  "class": "w-full md:w-3\\/6"
-};
-var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "ml-4 profile-label"
-}, "Focal Person Contact Details", -1 /* HOISTED */);
-var _hoisted_23 = {
-  "class": "mt-0 flex justify-left"
-};
-var _hoisted_24 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-  "class": "ml-1 vertical-hr"
-}, null, -1 /* HOISTED */);
-var _hoisted_25 = {
-  "class": "my-3 mx-6 w-full"
-};
-var _hoisted_26 = {
-  "class": "relative mb-4"
-};
-var _hoisted_27 = {
-  "class": "relative"
-};
-var _hoisted_28 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_15 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "mb-6"
 }, null, -1 /* HOISTED */);
-var _hoisted_29 = {
+var _hoisted_16 = {
   "class": "mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-6"
 };
-var _hoisted_30 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+var _hoisted_17 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  "class": "font-bold text-black card-title mt-5 ml-5"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Focal Person/s "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  "class": "title-hr"
+})], -1 /* HOISTED */);
+var _hoisted_18 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_19 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "ml-4 profile-label"
+}, "Name", -1 /* HOISTED */);
+var _hoisted_20 = {
+  "class": "mt-0 flex justify-between"
+};
+var _hoisted_21 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  "class": "ml-1 vertical-hr"
+}, null, -1 /* HOISTED */);
+var _hoisted_22 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "w-14"
+}, null, -1 /* HOISTED */);
+var _hoisted_23 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_24 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "ml-4 profile-label"
+}, "Email Address", -1 /* HOISTED */);
+var _hoisted_25 = {
+  "class": "mt-0 flex justify-left"
+};
+var _hoisted_26 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  "class": "ml-1 vertical-hr"
+}, null, -1 /* HOISTED */);
+var _hoisted_27 = {
+  "class": "my-3 mx-6 w-full relative"
+};
+var _hoisted_28 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "w-14"
+}, null, -1 /* HOISTED */);
+var _hoisted_29 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_30 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "ml-4 profile-label"
+}, "Contact Number", -1 /* HOISTED */);
+var _hoisted_31 = {
+  "class": "mt-0 flex justify-left"
+};
+var _hoisted_32 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  "class": "ml-1 vertical-hr"
+}, null, -1 /* HOISTED */);
+var _hoisted_33 = {
+  "class": "my-3 mx-6 w-full relative"
+};
+var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "mb-6"
+}, null, -1 /* HOISTED */);
+var _hoisted_35 = {
+  "class": "mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-6"
+};
+var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "font-bold text-black card-title mt-5 ml-5"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" IS Planner "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
   "class": "title-hr"
 })], -1 /* HOISTED */);
-var _hoisted_31 = {
+var _hoisted_37 = {
   "class": "flex justify-between mt-8 mx-5"
 };
-var _hoisted_32 = {
+var _hoisted_38 = {
   "class": "w-full md:w-3\\/6"
 };
-var _hoisted_33 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_39 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "ml-4 profile-label"
 }, "Designated IS Planner", -1 /* HOISTED */);
-var _hoisted_34 = {
+var _hoisted_40 = {
   "class": "mt-0 flex justify-between"
 };
-var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+var _hoisted_41 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
   "class": "ml-1 vertical-hr"
 }, null, -1 /* HOISTED */);
-var _hoisted_36 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_42 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "w-16"
 }, null, -1 /* HOISTED */);
-var _hoisted_37 = {
-  "class": "w-full md:w-3\\/6"
-};
-var _hoisted_38 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "ml-4 profile-label"
-}, "Email Address", -1 /* HOISTED */);
-var _hoisted_39 = {
-  "class": "mt-0 flex justify-left"
-};
-var _hoisted_40 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-  "class": "ml-1 vertical-hr"
-}, null, -1 /* HOISTED */);
-var _hoisted_41 = {
-  "class": "my-3 mx-6 w-full relative"
-};
-var _hoisted_42 = {
-  "class": "flex justify-between mt-6 mx-5"
-};
 var _hoisted_43 = {
   "class": "w-full md:w-3\\/6"
 };
 var _hoisted_44 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "ml-4 profile-label"
-}, "Plantilla Position", -1 /* HOISTED */);
+}, "Email Address", -1 /* HOISTED */);
 var _hoisted_45 = {
-  "class": "mt-0 flex justify-between"
+  "class": "mt-0 flex justify-left"
 };
 var _hoisted_46 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
   "class": "ml-1 vertical-hr"
 }, null, -1 /* HOISTED */);
-var _hoisted_47 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "w-16"
-}, null, -1 /* HOISTED */);
-var _hoisted_48 = {
-  "class": "w-full md:w-3\\/6"
-};
-var _hoisted_49 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-  "class": "ml-4 profile-label"
-}, "Contact Number", -1 /* HOISTED */);
-var _hoisted_50 = {
-  "class": "mt-0 flex justify-left"
-};
-var _hoisted_51 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-  "class": "ml-1 vertical-hr"
-}, null, -1 /* HOISTED */);
-var _hoisted_52 = {
+var _hoisted_47 = {
   "class": "my-3 mx-6 w-full relative"
 };
+var _hoisted_48 = {
+  "class": "flex justify-between mt-6 mx-5"
+};
+var _hoisted_49 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_50 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "ml-4 profile-label"
+}, "Plantilla Position", -1 /* HOISTED */);
+var _hoisted_51 = {
+  "class": "mt-0 flex justify-between"
+};
+var _hoisted_52 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  "class": "ml-1 vertical-hr"
+}, null, -1 /* HOISTED */);
 var _hoisted_53 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-  "class": "mb-6"
+  "class": "w-16"
 }, null, -1 /* HOISTED */);
 var _hoisted_54 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_55 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "ml-4 profile-label"
+}, "Contact Number", -1 /* HOISTED */);
+var _hoisted_56 = {
+  "class": "mt-0 flex justify-left"
+};
+var _hoisted_57 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  "class": "ml-1 vertical-hr"
+}, null, -1 /* HOISTED */);
+var _hoisted_58 = {
+  "class": "my-3 mx-6 w-full relative"
+};
+var _hoisted_59 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "mb-6"
+}, null, -1 /* HOISTED */);
+var _hoisted_60 = {
   "class": "mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
 };
-var _hoisted_55 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+var _hoisted_61 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "font-bold text-black card-title mt-5 ml-5"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Organizational Chart "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
   "class": "title-hr"
 })], -1 /* HOISTED */);
-var _hoisted_56 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+var _hoisted_62 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
   "class": "note-lbl mt-5 ml-5"
 }, " Indicate the number of regional offices, provincial offices, and other offices, if any. Indicate the total number of actual plantilla positions. ", -1 /* HOISTED */);
-var _hoisted_57 = {
+var _hoisted_63 = {
   "class": "mt-4 mx-5"
 };
-var _hoisted_58 = {
+var _hoisted_64 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_59 = {
+var _hoisted_65 = {
   "class": "flex justify-between mt-10 mx-5"
 };
-var _hoisted_60 = {
+var _hoisted_66 = {
   "class": "w-full md:w-3\\/6"
 };
-var _hoisted_61 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_67 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
 }, "No. of Regional/Extension Offices", -1 /* HOISTED */);
-var _hoisted_62 = {
+var _hoisted_68 = {
   "class": "mt-0 flex justify-between"
 };
-var _hoisted_63 = {
+var _hoisted_69 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_64 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_70 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "w-16"
 }, null, -1 /* HOISTED */);
-var _hoisted_65 = {
+var _hoisted_71 = {
   "class": "w-full md:w-3\\/6"
 };
-var _hoisted_66 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_72 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
 }, "No. of Provincial Offices", -1 /* HOISTED */);
-var _hoisted_67 = {
+var _hoisted_73 = {
   "class": "mt-0 flex justify-between"
 };
-var _hoisted_68 = {
+var _hoisted_74 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_69 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_75 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "w-16"
 }, null, -1 /* HOISTED */);
-var _hoisted_70 = {
+var _hoisted_76 = {
   "class": "w-full md:w-3\\/6"
 };
-var _hoisted_71 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_77 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
 }, "No. of Other Offices", -1 /* HOISTED */);
-var _hoisted_72 = {
+var _hoisted_78 = {
   "class": "mt-0 flex justify-between"
 };
-var _hoisted_73 = {
+var _hoisted_79 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_74 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_80 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "w-16"
 }, null, -1 /* HOISTED */);
-var _hoisted_75 = {
+var _hoisted_81 = {
   "class": "w-full md:w-3\\/6"
 };
-var _hoisted_76 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_82 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
 }, "No. of Actual Plantilla Positions", -1 /* HOISTED */);
-var _hoisted_77 = {
+var _hoisted_83 = {
   "class": "mt-0 flex justify-between"
 };
-var _hoisted_78 = {
+var _hoisted_84 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_79 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_85 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "mb-8"
 }, null, -1 /* HOISTED */);
-var _hoisted_80 = {
+var _hoisted_86 = {
   "class": "flex flex-row justify-end mt-12"
 };
-var _hoisted_81 = {
+var _hoisted_87 = {
   "class": "flex flex-row gap-3"
 };
-var _hoisted_82 = ["disabled"];
-var _hoisted_83 = {
+var _hoisted_88 = ["disabled"];
+var _hoisted_89 = {
   key: 0,
   "class": "loading-screen"
 };
-var _hoisted_84 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_90 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "loadingio-spinner-ellipsis-2by998twmg8"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "ldio-yzaezf3dcmj"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div")])], -1 /* HOISTED */);
-var _hoisted_85 = [_hoisted_84];
-var _hoisted_86 = {
+var _hoisted_91 = [_hoisted_90];
+var _hoisted_92 = {
   key: 1,
   "class": "pls-wait"
 };
-var _hoisted_87 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", null, "Pls wait...", -1 /* HOISTED */);
-var _hoisted_88 = [_hoisted_87];
+var _hoisted_93 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", null, "Pls wait...", -1 /* HOISTED */);
+var _hoisted_94 = [_hoisted_93];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_TextInput = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("TextInput");
   var _component_FileUpload = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("FileUpload");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" flash message "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    onSubmit: _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+    onSubmit: _cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
     }, ["prevent"]))
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" A. Regional Office Details "), _ctx.$page.props.agency_profile1 !== undefined ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" *Name of Agency* "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_name) + " ", 1 /* TEXT */), _hoisted_4]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -38866,104 +38928,113 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }), _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [_hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "agn_head_fname",
     "class": "my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full",
-    modelValue: $data.frmAgency.agn_cntct_name,
-    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
-      return $data.frmAgency.agn_cntct_name = $event;
-    }),
-    readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-    icon: "fa-solid fa-circle",
-    "class": "text-sm",
-    color: "#0C6787"
-  }), _hoisted_17, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [_hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
-    id: "agn_head_fname",
-    "class": "my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full",
     modelValue: $data.frmAgency.agn_web_link,
-    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
+    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
       return $data.frmAgency.agn_web_link = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])]), _hoisted_20, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["modelValue"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"flex justify-between mt-6 mx-5\">\n                    <div class=\"w-16\"></div>\n                    <div class=\"w-full md:w-3\\/6\">\n                        <font-awesome-icon icon=\"fa-solid fa-circle\" class=\"text-sm\" color=\"#0C6787\"/>\n                        <span class=\"ml-4 profile-label\">Focal Person Contact Details</span>\n                        <div class=\"mt-0 flex justify-left\">\n                            <hr class=\"ml-1 vertical-hr\" />\n                            <div class=\"my-3 mx-6 w-full\">\n                                <div class=\"relative mb-4\"> \n                                    <font-awesome-icon class=\"absolute top-1/2 transform -translate-y-1/2 ml-4\" icon=\"fa-solid fa-envelope\" color=\"#9ca3af\" />\n                                    <TextInput class=\"block w-full h-10 pl-10 border-gray-400 rounded-full\" v-model=\"frmAgency.agn_cntct_email\" readonly />\n                                </div>\n                                <div class=\"relative\">\n                                    <font-awesome-icon class=\"absolute top-1/2 transform -translate-y-1/2 ml-4\" icon=\"fa-solid fa-phone\" color=\"#9ca3af\" />\n                                    <TextInput class=\"block w-full h-10 pl-10 border-gray-400 rounded-full\" v-model=\"frmAgency.agn_cntct_no\" readonly />\n                                </div>\n                            </div>\n                        </div>\n                    </div>\n                </div> "), _hoisted_15])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" A.1. Focal Person/s "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [_hoisted_17, ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.get_focal_persons, function (item, index) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      "class": "flex justify-between mt-8 mx-5",
+      key: index
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      icon: "fa-solid fa-circle",
+      "class": "text-sm",
+      color: "#0C6787"
+    }), _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [_hoisted_21, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+      id: "agn_head_fname",
+      "class": "my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full",
+      readonly: "",
+      modelValue: item.agn_contact_name,
+      "onUpdate:modelValue": function onUpdateModelValue($event) {
+        return item.agn_contact_name = $event;
+      }
+    }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"])])]), _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      icon: "fa-solid fa-circle",
+      "class": "text-sm",
+      color: "#0C6787"
+    }), _hoisted_24, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [_hoisted_26, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      "class": "absolute top-1/2 transform -translate-y-1/2 ml-4",
+      icon: "fa-solid fa-envelope",
+      color: "#9ca3af"
+    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+      "class": "block w-full h-10 pl-10 border-gray-400 rounded-full",
+      readonly: "",
+      modelValue: item.agn_contact_email,
+      "onUpdate:modelValue": function onUpdateModelValue($event) {
+        return item.agn_contact_email = $event;
+      }
+    }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"])])])]), _hoisted_28, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      icon: "fa-solid fa-circle",
+      "class": "text-sm",
+      color: "#0C6787"
+    }), _hoisted_30, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [_hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      "class": "absolute top-1/2 transform -translate-y-1/2 ml-4",
+      icon: "fa-solid fa-phone",
+      color: "#9ca3af"
+    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+      "class": "block w-full h-10 pl-10 border-gray-400 rounded-full",
+      readonly: "",
+      modelValue: item.agn_contact_number,
+      "onUpdate:modelValue": function onUpdateModelValue($event) {
+        return item.agn_contact_number = $event;
+      }
+    }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"])])])])]);
+  }), 128 /* KEYED_FRAGMENT */)), _hoisted_34]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" B. IS Planner "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_hoisted_36, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [_hoisted_24, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Email Addess "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Added mb-4 to provide spacing between fields "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-    "class": "absolute top-1/2 transform -translate-y-1/2 ml-4",
-    icon: "fa-solid fa-envelope",
-    color: "#9ca3af"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
-    "class": "block w-full h-10 pl-10 border-gray-400 rounded-full",
-    modelValue: $data.frmAgency.agn_cntct_email,
-    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
-      return $data.frmAgency.agn_cntct_email = $event;
-    }),
-    readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Contact number "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-    "class": "absolute top-1/2 transform -translate-y-1/2 ml-4",
-    icon: "fa-solid fa-phone",
-    color: "#9ca3af"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
-    "class": "block w-full h-10 pl-10 border-gray-400 rounded-full",
-    modelValue: $data.frmAgency.agn_cntct_no,
-    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
-      return $data.frmAgency.agn_cntct_no = $event;
-    }),
-    readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])])])])]), _hoisted_28])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" B. IS Planner "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_hoisted_30, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-    icon: "fa-solid fa-circle",
-    "class": "text-sm",
-    color: "#0C6787"
-  }), _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [_hoisted_35, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+  }), _hoisted_39, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [_hoisted_41, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "agn_head_fname",
     "class": "my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full",
     modelValue: $data.frmAgency.agn_isp_name,
-    "onUpdate:modelValue": _cache[5] || (_cache[5] = function ($event) {
+    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
       return $data.frmAgency.agn_isp_name = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])]), _hoisted_36, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["modelValue"])])]), _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _hoisted_38, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [_hoisted_40, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), _hoisted_44, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [_hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     "class": "absolute top-1/2 transform -translate-y-1/2 ml-4",
     icon: "fa-solid fa-envelope",
     color: "#9ca3af"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     "class": "block w-full h-10 pl-10 border-gray-400 rounded-full",
     modelValue: $data.frmAgency.agn_isp_email,
-    "onUpdate:modelValue": _cache[6] || (_cache[6] = function ($event) {
+    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
       return $data.frmAgency.agn_isp_email = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["modelValue"])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _hoisted_44, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [_hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+  }), _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [_hoisted_52, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "agn_head_fname",
     "class": "my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full",
     modelValue: $data.frmAgency.agn_isp_position,
-    "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
+    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
       return $data.frmAgency.agn_isp_position = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])]), _hoisted_47, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["modelValue"])])]), _hoisted_53, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [_hoisted_51, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), _hoisted_55, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [_hoisted_57, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     "class": "absolute top-1/2 transform -translate-y-1/2 ml-4",
     icon: "fa-solid fa-phone",
     color: "#9ca3af"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     "class": "block w-full h-10 pl-10 border-gray-400 rounded-full",
     modelValue: $data.frmAgency.agn_isp_contact,
-    "onUpdate:modelValue": _cache[8] || (_cache[8] = function ($event) {
+    "onUpdate:modelValue": _cache[5] || (_cache[5] = function ($event) {
       return $data.frmAgency.agn_isp_contact = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])])])]), _hoisted_53]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" C. Organizational Chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [_hoisted_55, _hoisted_56, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
+  }, null, 8 /* PROPS */, ["modelValue"])])])])]), _hoisted_59]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" C. Organizational Chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [_hoisted_61, _hoisted_62, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
     ref: "img_file",
     "class": "bg-transparent overflow-hidden",
     "initial-value": $data.file_org_chart,
@@ -38971,58 +39042,58 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onFileSelected: $options.handleFileSelected,
     onErrorMessage: $options.error_msg,
     onClearError: $options.clearErrorChart
-  }, null, 8 /* PROPS */, ["initial-value", "disabled", "onFileSelected", "onErrorMessage", "onClearError"]), $data.errors.file_org_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_58, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_org_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [_hoisted_61, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+  }, null, 8 /* PROPS */, ["initial-value", "disabled", "onFileSelected", "onErrorMessage", "onClearError"]), $data.errors.file_org_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_64, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_org_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [_hoisted_67, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "oc_no_reg_offices",
     type: "number",
     "class": "my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md",
     required: "",
     modelValue: $data.frmAgency.oc_no_reg_offices,
-    "onUpdate:modelValue": _cache[9] || (_cache[9] = function ($event) {
+    "onUpdate:modelValue": _cache[6] || (_cache[6] = function ($event) {
       return $data.frmAgency.oc_no_reg_offices = $event;
     }),
     readonly: _ctx.isDisabled
-  }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_reg_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_63, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_reg_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_64, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [_hoisted_66, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+  }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_reg_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_reg_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_70, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [_hoisted_72, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "oc_no_prov_offices",
     type: "number",
     "class": "my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md",
     required: "",
     modelValue: $data.frmAgency.oc_no_prov_offices,
-    "onUpdate:modelValue": _cache[10] || (_cache[10] = function ($event) {
+    "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
       return $data.frmAgency.oc_no_prov_offices = $event;
     }),
     readonly: _ctx.isDisabled
-  }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_prov_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_68, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_prov_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [_hoisted_71, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+  }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_prov_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_74, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_prov_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_75, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [_hoisted_77, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "oc_no_other_offices",
     type: "number",
     "class": "my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md",
     required: "",
     modelValue: $data.frmAgency.oc_no_other_offices,
-    "onUpdate:modelValue": _cache[11] || (_cache[11] = function ($event) {
+    "onUpdate:modelValue": _cache[8] || (_cache[8] = function ($event) {
       return $data.frmAgency.oc_no_other_offices = $event;
     }),
     placeholder: "e.g. District, Field, etc.",
     readonly: _ctx.isDisabled
-  }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_other_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_73, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_other_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_74, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [_hoisted_76, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+  }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_other_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_79, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_other_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_80, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_81, [_hoisted_82, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_83, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "oc_no_actual_plntlla_pos",
     type: "number",
     "class": "my-1 block w-72 h-10 border-gray-400 w-full no-stepper rounded-md",
     required: "",
     modelValue: $data.frmAgency.oc_no_actual_plntlla_pos,
-    "onUpdate:modelValue": _cache[12] || (_cache[12] = function ($event) {
+    "onUpdate:modelValue": _cache[9] || (_cache[9] = function ($event) {
       return $data.frmAgency.oc_no_actual_plntlla_pos = $event;
     }),
-    onInput: _cache[13] || (_cache[13] = function ($event) {
+    onInput: _cache[10] || (_cache[10] = function ($event) {
       return $options.clearError('oc_no_actual_plntlla_pos');
     }),
     readonly: _ctx.isDisabled
-  }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_actual_plntlla_pos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_78, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_actual_plntlla_pos[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _hoisted_79])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_81, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 8 /* PROPS */, ["modelValue", "readonly"])]), $data.errors.oc_no_actual_plntlla_pos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_84, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_actual_plntlla_pos[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _hoisted_85])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_86, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_87, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "disabled:cursor-not-allowed inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150",
-    onClick: _cache[14] || (_cache[14] = function () {
+    onClick: _cache[11] || (_cache[11] = function () {
       return $options.saveAgencyProfile && $options.saveAgencyProfile.apply($options, arguments);
     }),
     disabled: _ctx.isDisabled
-  }, " Save ", 8 /* PROPS */, _hoisted_82)])])], 32 /* NEED_HYDRATION */), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_83, [].concat(_hoisted_85))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_86, [].concat(_hoisted_88))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
+  }, " Save ", 8 /* PROPS */, _hoisted_88)])])], 32 /* NEED_HYDRATION */), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_89, [].concat(_hoisted_91))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_92, [].concat(_hoisted_94))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
 }
 
 /***/ }),
@@ -48640,18 +48711,15 @@ var _hoisted_34 = {
   key: 1
 };
 var _hoisted_35 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  colspan: "4",
-  "class": "py-3 px-5 text-center align-text-top border-gray-300",
-  style: {
-    "padding-left": "30%"
-  }
+  colspan: "6",
+  "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
 }, " Loading data...", -1 /* HOISTED */);
 var _hoisted_36 = [_hoisted_35];
 var _hoisted_37 = {
   key: 2
 };
 var _hoisted_38 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  colspan: "4",
+  colspan: "6",
   "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
 }, " No data to display", -1 /* HOISTED */);
 var _hoisted_39 = [_hoisted_38];
@@ -49397,7 +49465,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           "color": "#0B6687"
         },
         onClick: _cache[20] || (_cache[20] = function ($event) {
-          return !_ctx.isDisabled && $options.openModal_dr(true);
+          return !_ctx.isDisabled && $options.addNewDR_field();
         })
       }, null, 8 /* PROPS */, ["class"])])]), $data.errors_prop.is_db_required ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_96, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_db_required[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_97, [_hoisted_98, _hoisted_99, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
         id: "is_description",
@@ -50010,10 +50078,10 @@ var _hoisted_69 = {
   "class": "border mx-5 p-3 text-white"
 };
 var _hoisted_70 = {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
+  "class": "mx-5 py-2 pl-5 border-r-2 border-white thead-title text-center"
 };
 var _hoisted_71 = {
-  "class": "flex items-center"
+  "class": "flex items-center justify-center"
 };
 var _hoisted_72 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   style: {
@@ -50028,13 +50096,13 @@ var _hoisted_74 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
   "class": "text-center"
 }, "MAJOR FINAL OUTPUT (MFO)", -1 /* HOISTED */);
 var _hoisted_75 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
+  "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
 }, " CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS ", -1 /* HOISTED */);
 var _hoisted_76 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
+  "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
 }, " PROBLEMS ", -1 /* HOISTED */);
 var _hoisted_77 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
+  "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
 }, " INTENDED USE OF ICT ", -1 /* HOISTED */);
 var _hoisted_78 = {
   key: 0,
@@ -54123,10 +54191,7 @@ var _hoisted_30 = {
   "class": "mb-6 rounded-2xl pb-3 overflow-hidden"
 };
 var _hoisted_31 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
-  "class": "chart-title text-center px-7 py-7",
-  style: {
-    "color": "#003446"
-  }
+  "class": "chart-title text-center px-7 py-7"
 }, "Budget", -1 /* HOISTED */);
 var _hoisted_32 = {
   "class": "my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2"
@@ -54140,7 +54205,7 @@ var _hoisted_33 = {
 var _hoisted_34 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
   "class": "chart-title text-center px-7 py-7",
   style: {
-    "color": "#B8D6E1"
+    "color": "white"
   }
 }, "Human Resources", -1 /* HOISTED */);
 var _hoisted_35 = {
@@ -54150,10 +54215,7 @@ var _hoisted_36 = {
   "class": "mb-6 rounded-2xl pb-3 overflow-hidden"
 };
 var _hoisted_37 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
-  "class": "chart-title text-center px-7 py-7",
-  style: {
-    "color": "#003446"
-  }
+  "class": "chart-title text-center px-7 py-7"
 }, "Information Systems", -1 /* HOISTED */);
 var _hoisted_38 = {
   "class": "my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2"
@@ -54164,7 +54226,7 @@ var _hoisted_39 = {
 var _hoisted_40 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
   "class": "chart-title text-center text-white px-7 py-7",
   style: {
-    "color": "#B8D6E1 !important"
+    "color": "white !important"
   }
 }, "ICT Projects", -1 /* HOISTED */);
 var _hoisted_41 = {

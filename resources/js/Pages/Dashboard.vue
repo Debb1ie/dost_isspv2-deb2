@@ -55,28 +55,28 @@
             <div class="mx-10 mt-2 grid grid-cols-4 gap-5">
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="chart-title text-center px-7 py-7" style="color:#003446">Budget</h1>
+                        <h1 class="chart-title text-center px-7 py-7">Budget</h1>
                         <Highchart ref="highchartsRef1" :chartData="totalBudgetChartData" @point-click="fetchDrilldownDataBudget">
                         </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden" style="position: relative;">
-                        <h1 class="chart-title text-center px-7 py-7" style="color:#B8D6E1">Human Resources</h1>
+                        <h1 class="chart-title text-center px-7 py-7" style="color:white">Human Resources</h1>
                         <Highchart ref="highchartsRef2" :chartData="totalHumanResourcesChartData" @point-click="fetchDrilldownData">
                         </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="chart-title text-center px-7 py-7" style="color:#003446">Information Systems</h1>
+                        <h1 class="chart-title text-center px-7 py-7">Information Systems</h1>
                         <Highchart ref="highchartsRef3" :chartData="totalInformationSystemsChartData">
                         </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="chart-title text-center text-white px-7 py-7" style="color:#B8D6E1 !important">ICT Projects</h1>
+                        <h1 class="chart-title text-center text-white px-7 py-7" style="color:white !important">ICT Projects</h1>
                         <Highchart ref="highchartsRef4" :chartData="totalICTProjectsChartData">
                         </Highchart>
                     </div>

@@ -89,6 +89,11 @@ class IctProjectController extends Controller
                 if($data['ict_proj_id'] == 0){
                     $ict_project->prj_rank = 0;
                     $ict_project->save;
+
+                    $sts_stat = 1;
+                }else{
+                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                    $sts_stat = $lastStatus->sts_stage;
                 }
                 //Update Lead agencies for Cross agency ICT Project
                 if($data['ict_project'] == 3){
@@ -103,10 +108,11 @@ class IctProjectController extends Controller
                 //Save or update status of submission
                 ISPStatusModel::create(
                     [
-                        'sts_agn_id' => auth()->user()->usr_agn_id,
+                        'sts_agn_id' => $agencyID,
                         'sts_time' => date('Y-m-d H:i:s'),
-                        'sts_stage' =>  '1',
+                        'sts_stage' =>  $sts_stat,
                         'sts_remarks' => '',
+                        'sts_usr_id' => auth()->user()->usr_id,
                     ]
                 );
                 //Save Logs
@@ -261,8 +267,13 @@ class IctProjectController extends Controller
             $unit->delete();
 
             $log->save_logs('Updated ICT Project Resource Requirements Record with ID number: ' . $request->rr_id);
+            //Set status ID
+            $sts_stat = 1;
         }else{
             $log->save_logs('Added new ICT Project Resource Requirements entry');
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
 
         $lastInsertedId = $post->ict_id;
@@ -275,7 +286,16 @@ class IctProjectController extends Controller
             $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
             $unit->save();
         }
-
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
 
     // Function to get duplicate indices
@@ -567,15 +587,20 @@ class IctProjectController extends Controller
                 'msm_rspnsble' => $request->pmf_resp_coll_data,
             ]
         );
-
+        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         // Find the record by its ID
         if($request->pmf_id > 0){
             $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovis->delete();
 
             $log->save_logs('Updated Performance Measurement Framework Record with ID number: ' . $request->pmf_id);
+            //Set status ID
+            $sts_stat = 1;
         }else{
             $log->save_logs('Added new Performance Measurement Framework entry');
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
 
         $lastInsertedId = $post->msm_id;
@@ -589,7 +614,16 @@ class IctProjectController extends Controller
             $ovis->save();
         }
         
-
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
 
     //Get project pmf

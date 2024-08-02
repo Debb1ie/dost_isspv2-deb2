@@ -17,6 +17,7 @@ use App\Models\ResourceRequirementsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\VisionMissionStatement;
 use App\Models\HumanResourceModel;
+use App\Models\ISPStatusModel;
 
 use Carbon\Carbon;
 class ResourceRequirementsController extends Controller
@@ -168,7 +169,8 @@ class ResourceRequirementsController extends Controller
                     ]);
                 }
             }
-
+            //Set status ID
+            $sts_stat = 1;
         }else{
             
             $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
@@ -194,7 +196,20 @@ class ResourceRequirementsController extends Controller
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
             ]);
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
 
     public function getResourceICTStruct()
@@ -290,8 +305,13 @@ class ResourceRequirementsController extends Controller
             $unit->delete();
 
             $log->save_logs('Updated Resource Requirements Record with ID number: ' . $request->rr_id);
+             //Set status ID
+             $sts_stat = 1;
         }else{
             $log->save_logs('Added new Resource Requirements entry');
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
 
         $lastInsertedId = $post->res_id;
@@ -304,7 +324,16 @@ class ResourceRequirementsController extends Controller
             $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
             $unit->save();
         }
-
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
     
     // Function to get duplicate indices
