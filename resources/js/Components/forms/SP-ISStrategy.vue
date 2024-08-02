@@ -321,7 +321,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
                             <div class="flex justify-left gap-2">
-                                <v-select :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" v-model="frmModalProp.is_db_required" :options="dbreqsArray"
+                                <v-select :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" :modelValue="frmModalProp.is_db_required" :options="dbreqsArray"
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
@@ -1128,6 +1128,7 @@ export default {
             this.isOpen_prop = false;
             this.resetProp();
             this.editMode = false;
+            this.prevdbVals = [];
         },
 
         openModal_dr: function () {
@@ -1179,51 +1180,54 @@ export default {
             this.errors_dr = {}
         },
         async checkSelectedValue(value) {
-            if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
+        let tempValue = [...value];
+        if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                 this.prevdbVals = this.frmModalProp.is_db_required;
             }
-            if(value.length < this.prevdbVals.length) {
-                const result = await Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                });
-                
-                if (result.dismiss === Swal.DismissReason.cancel) {
-                    // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                    // missingDbs.forEach(db => {
-                    //     value.push(db);
-                    //     this.frmModalProp.is_db_required = [...value]
-                    // });
-                    this.frmModalProp.is_db_required = [...this.prevdbVals];
-                    // Update value to match previous values
-                    value = [...this.prevdbVals];
-                }else {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Successfully Deleted.',
-                        confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        console.log('Deleted');
-                        this.prevdbVals = value;
-                    });
-                }
-            }
-            else {
-                this.prevdbVals = value;
-            }
 
-            if (value.length === 0) {
-                this.errors_prop.is_db_required  = ['This field is required.'];
+        if(tempValue.length < this.frmModalProp.is_db_required.length) {
+            const result = await Swal.fire({
+            title: "Are you sure you want to delete this item?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ea0606",
+            cancelButtonColor: "#8392ab",
+            confirmButtonText: "Delete",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            focusCancel: true,
+            });
+
+            if (result.dismiss === Swal.DismissReason.cancel) {
+            // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+            // missingDbs.forEach(db => {
+            //     value.push(db);
+            //     this.frmModalProp.is_db_required = [...value]
+            // });
+            this.frmModalProp.is_db_required = [...this.prevdbVals];
+            tempValue = this.prevdbVals;
+            this.prevdbVals = [];
             } else {
-                this.errors_prop.is_db_required  = [''];
+            Swal.fire({
+                icon: 'success',
+                title: 'Successfully Deleted.',
+                confirmButtonColor: '#0c6bcb',
+            }).then(() => {
+                console.log('Deleted');
+                this.prevdbVals = tempValue;
+                this.frmModalProp.is_db_required = tempValue;
+            });
             }
+        } else {
+            this.prevdbVals = [];
+            this.frmModalProp.is_db_required = tempValue;
+        }
+
+        if (tempValue.length === 0) {
+            this.errors_prop.is_db_required = ['This field is required.'];
+        } else {
+            this.errors_prop.is_db_required = [''];
+        }
         },
         //check Proposed IS Status
         check_status(value){
