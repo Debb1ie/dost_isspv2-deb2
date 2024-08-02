@@ -587,15 +587,20 @@ class IctProjectController extends Controller
                 'msm_rspnsble' => $request->pmf_resp_coll_data,
             ]
         );
-
+        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         // Find the record by its ID
         if($request->pmf_id > 0){
             $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovis->delete();
 
             $log->save_logs('Updated Performance Measurement Framework Record with ID number: ' . $request->pmf_id);
+            //Set status ID
+            $sts_stat = 1;
         }else{
             $log->save_logs('Added new Performance Measurement Framework entry');
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
 
         $lastInsertedId = $post->msm_id;
@@ -609,7 +614,16 @@ class IctProjectController extends Controller
             $ovis->save();
         }
         
-
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
 
     //Get project pmf
