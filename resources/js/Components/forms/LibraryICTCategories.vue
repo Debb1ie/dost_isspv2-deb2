@@ -115,7 +115,7 @@
             </div>
         </div>
         <!-- loading screen -->
-        <div v-if="isLoading == true || ICTCategTable.checker.value == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -174,7 +174,7 @@ export default {
             },
             sortableColumns: ['ICT ITEM CATEGORY'],
             tableRowID: 'cat_id',
-            isLoading: false
+            isLoading: true
         };
     },
 
@@ -248,6 +248,7 @@ export default {
                 .get("/get-category")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },

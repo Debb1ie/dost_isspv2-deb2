@@ -135,7 +135,7 @@
             </div>
         </div>
         <!-- loading screen -->
-        <div v-if="isLoading == true || fundingSourceTable.checker.value == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -196,6 +196,7 @@ export default {
             },
             sortableColumns: ['FUNDING SOURCE CODE', 'FUNDING SOURCE'],
             tableRowID: 'fnd_id',
+            isLoading: true,
         };
     },
 
@@ -271,6 +272,7 @@ export default {
                 .get("/get-funding")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },

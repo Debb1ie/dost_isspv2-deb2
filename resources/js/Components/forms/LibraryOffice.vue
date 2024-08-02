@@ -187,7 +187,7 @@
             </div>
         </div>
         <!-- loading screen -->
-        <div v-if="isLoading == true || officeTable.checker.value == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -262,7 +262,7 @@ export default {
             },
             sortableColumns: ['OFFICE CODE', 'OFFICE'],
             tableRowID: 'ofc_id',
-            isLoading: false
+            isLoading: true
         };
     },
 
@@ -496,6 +496,8 @@ export default {
                 }));
             } catch (error) {
                 console.error(error);
+            } finally {
+                this.isLoading = false;
             }
         },
     },

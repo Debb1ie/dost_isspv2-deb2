@@ -334,7 +334,7 @@ export default {
             },
             sortableColumns: ['NAME', 'ACCESS LEVEL'],
             tableRowID: 'ofc_id',
-            isLoading: false
+            isLoading: true
         };
     },
 
@@ -524,6 +524,8 @@ export default {
                 }));
             }catch (error) {
                 console.error(error);
+            } finally {
+                this.isLoading = false;
             }
         },
         async loadOffices(id) {

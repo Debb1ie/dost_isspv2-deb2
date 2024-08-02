@@ -204,7 +204,7 @@
                         </tr>
                     </template>
                     <!-- loading screen -->
-                    <div v-if="isLoading == true || agencyTable.checker.value == true" class = "loading-screen">
+                    <div v-if="isLoading == true" class = "loading-screen">
                         <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                             <div></div><div></div><div></div><div></div><div></div>
                         </div></div>
@@ -278,7 +278,7 @@ export default {
             },
             sortableColumns: ['AGENCY CODE', 'AGENCY / INSTITUTION'],
             tableRowID: 'agn_id',
-            isLoading: false,
+            isLoading: true,
         };
     },
 
@@ -383,6 +383,7 @@ export default {
                 .get("/get-agency-list")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },

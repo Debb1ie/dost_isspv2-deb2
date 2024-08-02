@@ -419,7 +419,7 @@
             </div>
         </Modal>
         <!-- loading screen -->
-        <div v-if="mfoTable.checker.value == true || checker == true || isLoading == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -503,8 +503,7 @@ export default {
             sortDir: 'asc',
             MFOsArray: [],
             fundSourcesArray: [],
-            isLoading: false,
-            checker: true,
+            isLoading: true,
 
             //selected calendar year
             startCY: null,
@@ -776,7 +775,6 @@ export default {
                     this.errors = {};
                 })
                 .catch();
-                this.checker = false;
         },
         validateValue(value){
             if(value !== null || value !== 'undefined'){
@@ -812,7 +810,6 @@ export default {
                 .catch((error) => {
                     console.error('Error fetching budget data:', error);
                 });
-                this.checker = false;
         },
         async saveOrgStructure() {
             try {
@@ -991,6 +988,7 @@ export default {
                 this.MFOsArray = uniqueMFOs.map(mfo => ({
                     mfo_desc: mfo
                 }));
+                this.isLoading = false;
             } catch (error) {
                 console.error(error);
             }
