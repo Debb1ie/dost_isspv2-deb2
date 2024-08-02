@@ -169,14 +169,21 @@ class IsStrategyController extends Controller
                         // Only set sys_rank when $id is 0
                         $prop_is->sys_rank = 0;
                         $prop_is->save();
+                        //Set status ID
+            	        $sts_stat = 1;
+                    }else{
+                        //Set status ID
+                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                        $sts_stat = $lastStatus->sts_stage;
                     }
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
-                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  '1',
+                            'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
+                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
                     //Save Logs
@@ -282,13 +289,22 @@ class IsStrategyController extends Controller
                             'db_yr_end' => $request->db_sched_to,
                         ]
                     );
+                    if($id == 0){
+                        //Set status ID
+                        $sts_stat = 1;
+                    }else{
+                        //Set status ID
+                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                        $sts_stat = $lastStatus->sts_stage;
+                    }
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
                             'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  '1',
+                            'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
+                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
                     //Save Logs
@@ -388,6 +404,8 @@ class IsStrategyController extends Controller
                                 'ssp_isdiagram' => $data['file_is_interface_chart'],
                                 'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
                             ]);
+                        //Set status ID
+            	        $sts_stat = 1;
                     }else{
                         //Save initial value to ISSP table
                         $ssp = HumanResourceModel::create([
@@ -411,14 +429,19 @@ class IsStrategyController extends Controller
                             'ssp_ict_orgchart' => '',
                             'ssp_ict_orgplcmnt' => '',
                         ]);
+
+                        //Set status ID
+                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                        $sts_stat = $lastStatus->sts_stage;
                     }
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
                             'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  '1',
+                            'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
+                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
                     //Save Logs
