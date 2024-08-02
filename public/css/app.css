@@ -1328,6 +1328,10 @@ select {
   margin-top: 1.5rem;
   margin-bottom: 1.5rem;
 }
+.mx-4 {
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
 .-mb-1 {
   margin-bottom: -0.25rem;
 }
@@ -1666,6 +1670,9 @@ select {
 }
 .w-full {
   width: 100%;
+}
+.w-14 {
+  width: 3.5rem;
 }
 .min-w-0 {
   min-width: 0px;
@@ -3372,6 +3379,10 @@ select {
 
   .md\:w-3 {
     width: 0.75rem;
+  }
+
+  .md\:w-3\/6 {
+    width: 50%;
   }
 
   .md\:flex-shrink-0 {
