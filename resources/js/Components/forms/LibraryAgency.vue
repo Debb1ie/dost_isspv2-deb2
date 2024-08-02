@@ -209,9 +209,6 @@
                             <div></div><div></div><div></div><div></div><div></div>
                         </div></div>
                     </div>
-                    <div v-if="isLoading == true" class = "pls-wait">
-                        <h2>Pls wait...</h2>
-                    </div>
                 </table>
             </div>
         </div>
@@ -281,7 +278,7 @@ export default {
             },
             sortableColumns: ['AGENCY CODE', 'AGENCY / INSTITUTION'],
             tableRowID: 'agn_id',
-            isLoading: false,
+            isLoading: true,
         };
     },
 
@@ -386,6 +383,7 @@ export default {
                 .get("/get-agency-list")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },

@@ -424,9 +424,6 @@
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
         </div>
-        <div v-if="isLoading == true" class = "pls-wait">
-            <h2>Pls wait...</h2>
-        </div>
     </div>
 </template>
 <style>
@@ -506,7 +503,7 @@ export default {
             sortDir: 'asc',
             MFOsArray: [],
             fundSourcesArray: [],
-            isLoading: false,
+            isLoading: true,
 
             //selected calendar year
             startCY: null,
@@ -728,7 +725,6 @@ export default {
         //Get Oranizational Structure data
         getOrgStructureData: function () {
             let start,end;
-
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -996,6 +992,7 @@ export default {
                 this.MFOsArray = uniqueMFOs.map(mfo => ({
                     mfo_desc: mfo
                 }));
+                this.isLoading = false;
             } catch (error) {
                 console.error(error);
             }

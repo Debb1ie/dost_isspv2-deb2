@@ -728,9 +728,6 @@
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
         </div>
-        <div v-if="isLoading == true" class = "pls-wait">
-            <h2>Pls wait...</h2>
-        </div>
     </div>
 </template>
 <style>
@@ -894,7 +891,7 @@ export default {
             prevdbVals: [],
             startDate: new Date().getFullYear().toString(),
             new_added_db: 0,
-            isLoading: false,
+            isLoading: true,
 
             //selected calendar year
             startCY: null,
@@ -1253,6 +1250,7 @@ export default {
                 this.dbreqsArray = dbList.map(db => ({
                     db_name: db.db_name
                 }));
+                this.isLoading = false;
             } catch (error) {
                 console.error(error);
             }
@@ -1657,7 +1655,7 @@ export default {
                         // const is_names = item.db_infosys.split(',');
                         // this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
                     });
-
+                    this.isLoading = false;
                     //Fetch Proposed IS Served
                     this.db_is_served = res.data.proposed_is_served;
                     // res.data.proposed_is_served.forEach((item) => {

@@ -120,9 +120,6 @@
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
         </div>
-        <div v-if="isLoading == true" class = "pls-wait">
-            <h2>Pls wait...</h2>
-        </div>
     </div>
 </template>
 <script>
@@ -177,7 +174,7 @@ export default {
             },
             sortableColumns: ['ICT ITEM CATEGORY'],
             tableRowID: 'cat_id',
-            isLoading: false
+            isLoading: true
         };
     },
 
@@ -251,6 +248,7 @@ export default {
                 .get("/get-category")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },
