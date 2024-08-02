@@ -311,6 +311,15 @@
                 </ul>
             </nav>
         </div>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 
@@ -349,6 +358,7 @@ export default {
             tableData: [],
             pageSize: 10, // Number of rows per page
             currentPage: 1, // Current page number
+            isLoading: false,
             addRow: () => {
                 this.critical.push({ critical: "" });
             },
@@ -485,6 +495,7 @@ export default {
         },
 
         save: function (major, critical, problem, intended) {
+            this.isLoading = true;
             const data = {
                 major,
                 critical,
@@ -497,6 +508,7 @@ export default {
                     this.editMode = false;
                     this.closeModal();
                     this.getStrategicConcerns();
+                    this.isLoading = false;
                 },
                 onError: (err) => {
                     console.log(err);

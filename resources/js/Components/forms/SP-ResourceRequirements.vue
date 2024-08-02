@@ -52,7 +52,15 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <template v-if="resources.length == 0">
+                            <template v-if="resources.length == 0 && checker == true">
+                                <tr>
+                                    <td :colspan="res_years + 3"
+                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        Loading data...
+                                    </td>
+                                </tr>
+                            </template>
+                            <template v-else-if="resources.length == 0 && checker == false">
                                 <tr>
                                     <td :colspan="res_years + 3"
                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -664,6 +672,15 @@
                 </div>
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 <style>
@@ -775,7 +792,9 @@ export default {
             searchQuery: null,
             searchExpanded: false,
 
-            initialAgencyID: 0
+            initialAgencyID: 0,
+            isLoading: false,
+            checker: false,
         };
     },
     computed: {
@@ -1193,6 +1212,7 @@ export default {
         // save resource requirements
         async saveResourceRequirements() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
 
                 // Append units data
@@ -1275,12 +1295,15 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Get resource requirements
         async getResourceRequirements(cat_id) {
             
             let start,end;
-
+            this.checker = true;
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -1379,6 +1402,7 @@ export default {
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
                 });
+                this.checker = false;
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -1484,6 +1508,7 @@ export default {
             }).then((result) => {
                 if (result.isConfirmed == true) {
                     try {
+                        this.isLoading = true;
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
                         Swal.fire({
@@ -1497,6 +1522,9 @@ export default {
                         });
                     } catch (error) {
                         console.error('Error deleting item:', error);
+                    }
+                    finally {
+                        this.isLoading = false;
                     }
                 }
             });
@@ -1580,6 +1608,7 @@ export default {
         // save image file/s 
         async saveICTStructure() {
             try {
+                this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 // Create a FormData object
                 const formData = new FormData();
@@ -1638,6 +1667,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
 

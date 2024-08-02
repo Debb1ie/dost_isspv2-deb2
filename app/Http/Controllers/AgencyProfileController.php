@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
 use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
 use App\Http\Controllers\UserLogsController;
@@ -203,10 +204,13 @@ class AgencyProfileController extends Controller
 
     public function getAgencyProfile($agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        //get agency details
         $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
             ->where('agn.agn_id', $agencyID)
             ->first();
-        return response()->json($get_data);
+        //get agency focal persons
+        $get_focals = User::where('usr_agn_id', $agencyID)->get();
+        return response()->json(['agency_data' => $get_data, 'agency_focal_persons' => $get_focals]);
     }
 
     public function getVisionMission($agencyID){

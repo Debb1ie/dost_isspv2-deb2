@@ -54,23 +54,33 @@
                 </div>
             </div>
 
+            <!-- loading screen -->
+            <div v-if="isLoading == true" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
+            <div v-if="isLoading == true" class = "pls-wait">
+                <h2>Pls wait...</h2>
+            </div>
+
             <!-- Content for each tab -->
-            <div class="ml-5 mr-2" v-if="tabPage === 0">
+            <div v-if="!isLoading && tabPage === 0" class="ml-5 mr-2">
                 <LibraryAgency />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 1">
+            <div v-if="!isLoading && tabPage === 1" class="ml-5 mr-2">
                 <LibraryOffice />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 2">
+            <div v-if="!isLoading && tabPage === 2" class="ml-5 mr-2" >
                 <LibraryFundingSource />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 3">
+            <div v-if="!isLoading && tabPage === 3" class="ml-5 mr-2" >
                 <LibraryICTCategories />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 4">
+            <div v-if="!isLoading && tabPage === 4" class="ml-5 mr-2" >
                 <LibraryICTItems />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 5">
+            <div v-if="!isLoading && tabPage === 5" class="ml-5 mr-2" >
                 <LibraryUsers />
             </div>
         </div>
@@ -124,6 +134,7 @@ export default {
                 },
             ],
             tabPage: this.$page.props.auth.user.usr_level === 1  ? 0 : 1, // 
+            isLoading: false
         };
     },
     // created: function () {
@@ -136,9 +147,21 @@ export default {
             }
             return "inline-block p-4 border-transparent rounded-t-lg hover:text-blue-800 hover:border-gray-300 cursor-pointer";
         },
-        setPageOnClick: function (page = 0) {
+        async setPageOnClick(page = 0) {
+            this.isLoading = true;
             this.tabPage = page;
+            
+            await this.fetchTabData();
+            
+            this.isLoading = false;
         },
+        async fetchTabData() {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve();
+                }, 500);
+            });
+        }
     },
 };
 </script>

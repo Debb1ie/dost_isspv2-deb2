@@ -130,6 +130,7 @@
                                 </tr>
                             </thead>
                                 <tbody class="text-gray-300 bg-sidebar">
+                                <template v-if="displayedAgencies.length > 0">
                                 <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgncy(agency.agn_id, agency.agn_name)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
@@ -154,6 +155,21 @@
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
                                 </tr>
+                                </template>
+                                <template v-else-if="checker == false">
+                                    <tr>
+                                        <td colspan="4"
+                                            class="py-3 px-5 text-center align-text-top border-gray-300" style="padding-left: 20%;">
+                                            Loading data...</td>
+                                    </tr>
+                                </template>
+                                <template  v-else-if="checker == true && displayedAgencies.length == 0">
+                                    <tr>
+                                        <td colspan="4"
+                                            class="py-3 px-5 text-center align-text-top border-gray-300">
+                                            No data to display</td>
+                                    </tr>
+                                </template>
                                 </tbody>
                         </table>
                     </div>
@@ -167,6 +183,14 @@
                                 Remarks
                             </template>
                         </RemarksModal>
+                        <div v-if="isLoading == true" class = "loading-screen">
+                            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                                <div></div><div></div><div></div><div></div><div></div>
+                            </div></div>
+                        </div>
+                        <div v-if="isLoading == true" class = "pls-wait">
+                            <h2>Pls wait...</h2>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -205,6 +229,8 @@ export default {
         return {
             totalBudgetChartData: {
                 prefix: '₱ ',
+                numColor: '#003548',
+                legendColor: '#003446',
                 title: 'Budget',
                 legend: ['CO', 'MOOE', 'PS'],
                 mainData: [],
@@ -219,6 +245,8 @@ export default {
             },
             totalHumanResourcesChartData: {
                 prefix: '',
+                numColor: '#B8D6E1',
+                legendColor: '#B8D6E1',
                 title: 'Human Resources',
                 legend: ['Plantilla', 'Non-Permanent', 'COS'],
                 mainData: [],
@@ -233,27 +261,32 @@ export default {
             },
             totalInformationSystemsChartData: {
                 prefix: '',
+                numColor: '#003548',
+                legendColor: '#003446',
                 title: 'Information System',
                 legend: ['For Development', 'For Enhancement'],
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#9AE8FA',
-                        '#A9F8A3'
+                        '#1FF3E2',
+                        '#A9F8A3',
+                        '#9AE8FA'
                     ],
                 total: 0,
                 isDrilldown: 1
             },
             totalICTProjectsChartData: {
                 prefix: '',
+                numColor: '#B8D6E1',
+                legendColor: '#B8D6E1',
                 title: 'ICT Projects',
                 legend: ['GAA', 'GIA', 'CA'],
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        'rgba(198,134,141,255)',
-                        'rgba(56,129,123,255)',
-                        'rgba(36,155,232,255)'
+                        '#38817B',
+                        '#F68988',
+                        '#249BE8'
                     ],
                 total: 0,
                 isDrilldown: 1
@@ -286,7 +319,9 @@ export default {
             initialAgencyID: 0,
             displayedCount: 5, // change the amount to adjust the number of rows shown in the IISP Table
             loading: false,
-            isClick: false
+            isClick: false,
+            isLoading: false,
+            checker: false
         };
     },
     computed: {
@@ -302,6 +337,7 @@ export default {
         this.getSelCY();
         this.loadValues();
         document.body.style.overflowY = 'hidden';
+        console.log(this.displayedAgencies);
     },
     // created: function () {},
     methods: {
@@ -340,6 +376,10 @@ export default {
             axios.get("/api/agency-profiles/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     this.agencies = response.data;
+                    this.checker = true;
+                    if (response.data == null) {
+                        this.checker = false;
+                    }
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
@@ -615,6 +655,7 @@ export default {
         },
         async submitNotif(updatedRemarks) {
             this.remarks = updatedRemarks;
+            this.isLoading = true;
             
             const promises = this.agencies.map(agn => {
                 if(agn.sts_stage < 9 && agn.sts_stage > 0) {
@@ -637,11 +678,14 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
             }
+            finally {
+                this.isLoading = false;
+            }
             this.isNotify = false;
         },
         async submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
-            
+            this.isLoading = true;
             const promises = Object.keys(this.checked).map(check => {
                 return this.updateRecordFromAdmin('3', check, this.remarks);
             })
@@ -660,6 +704,9 @@ export default {
                     title: 'Oops...',
                     text: 'There was a problem with the form submission.',
                 });
+            }
+            finally {
+                this.isLoading = false;
             }
             this.isRemarks = false;
         },

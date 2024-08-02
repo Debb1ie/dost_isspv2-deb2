@@ -237,8 +237,8 @@
                         <thead class="border bg-container">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                    <div class="flex items-center">
+                                <td class="mx-5 py-2 pl-5 border-r-2 border-white thead-title text-center">
+                                    <div class="flex items-center justify-center">
                                         <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="mfoTable.sortColumn('mfo_desc')">
                                             <!-- Render both up and down arrows -->
                                             <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
@@ -247,13 +247,13 @@
                                         <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
                                     </div>
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     PROBLEMS
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     INTENDED USE OF ICT
                                 </td>
                             </tr>
@@ -281,7 +281,14 @@
                                 </tr>
                             </tbody>
                         </template>
-                        <template v-else>
+                        <template v-else-if="mfoTable.checker.value == true">
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template v-else-if="mfoTable.checker.value == false">
                             <tr>
                                 <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -411,6 +418,15 @@
                 </div>  
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
+        <div v-if="isLoading == true" class = "pls-wait">
+            <h2>Pls wait...</h2>
+        </div>
     </div>
 </template>
 <style>
@@ -490,6 +506,7 @@ export default {
             sortDir: 'asc',
             MFOsArray: [],
             fundSourcesArray: [],
+            isLoading: false,
 
             //selected calendar year
             startCY: null,
@@ -800,6 +817,7 @@ export default {
         },
         async saveOrgStructure() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 for (const key in this.formOrgStructure) {
                     formData.append(key, this.formOrgStructure[key]);  
@@ -865,9 +883,13 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         async saveStratConcerns() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 // Append ict use data
                 this.ict_use.forEach((ictItem, index) => {
@@ -952,6 +974,9 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
 
+            }
+            finally {
+                this.isLoading = false;
             }
 
         },
