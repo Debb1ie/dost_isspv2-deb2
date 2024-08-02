@@ -113,7 +113,7 @@ export function useTableData(route, defaultOrderBy = null) {
     const hasMoreData = ref(true);
     let routConst = route;
     let debounceTimeout;
-    let checker = ref(false);
+    let checker = ref(true);
 
     // if you want to add more params
     const additionalParams = ref({});
@@ -202,6 +202,7 @@ export function useTableData(route, defaultOrderBy = null) {
             error.value = err;
         } finally {
             loading.value = false;
+            checker.value = false;
         } 
     }
 

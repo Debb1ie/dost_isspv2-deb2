@@ -44,9 +44,6 @@
                     <div></div><div></div><div></div><div></div><div></div>
                 </div></div>
             </div>
-            <div v-if="isLoading == true" class = "pls-wait">
-                <h2>Pls wait...</h2>
-            </div>
 
             <div v-if="!isLoading && tabPage === 0" class="ml-5 mr-2">
                 <AgencyProfileForm />

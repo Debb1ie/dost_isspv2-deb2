@@ -93,9 +93,6 @@
                     <div></div><div></div><div></div><div></div><div></div>
                 </div></div>
             </div>
-            <div v-if="isLoading == true" class = "pls-wait">
-                <h2>Pls wait...</h2>
-            </div>
         </form>
     </div>
 </template>
@@ -130,7 +127,7 @@ export default {
             errors: {},
             //selected agency
             initialAgencyID: 0,
-            isLoading: false
+            isLoading: true
         };
     },
     computed: {
@@ -246,6 +243,7 @@ export default {
         },
         initializeForm() {
             // Initialize form with default values or with values from agency_profile2
+            this.isLoading = false;
             return {
                 agn_legal_basis: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_legal ? this.$page.props.agency_profile2.agn_mndt_legal : '',
                 agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
