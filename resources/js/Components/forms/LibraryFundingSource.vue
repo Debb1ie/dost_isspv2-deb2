@@ -140,9 +140,6 @@
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
         </div>
-        <div v-if="isLoading == true" class = "pls-wait">
-            <h2>Pls wait...</h2>
-        </div>
     </div>
 </template>
 <script>
@@ -199,6 +196,7 @@ export default {
             },
             sortableColumns: ['FUNDING SOURCE CODE', 'FUNDING SOURCE'],
             tableRowID: 'fnd_id',
+            isLoading: true,
         };
     },
 
@@ -274,6 +272,7 @@ export default {
                 .get("/get-funding")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },

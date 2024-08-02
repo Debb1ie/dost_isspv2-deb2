@@ -243,7 +243,7 @@
                             <div class="mt-6 mx-5">
                                 <span class="flex flex-row label-text">Implementing Agencies</span>
                                 <v-select v-bind="$attrs" multiple class="my-1 block border-gray-400 w-full rounded-md"
-                                    id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
+                                    id="ict_imp_agencies" :modelValue="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
                                     @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
@@ -1007,9 +1007,6 @@
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
         </div>
-        <div v-if="isLoading == true" class = "pls-wait">
-            <h2>Pls wait...</h2>
-        </div>
     </div>
 </template>
 
@@ -1234,7 +1231,7 @@ export default {
             sortDir: 'asc',
             showNoRecord: false,
             prevAgnVals: [],
-            isLoading: false,
+            isLoading: true,
             //initial selected calendar year
             startCY: null,
             endCY: null,
@@ -1434,6 +1431,7 @@ export default {
             this.isOpen = false;
             this.resetModalFields();
             this.editMode = false;
+            this.prevAgnVals = [];
         },
         resetModalFields() {
             this.frmModICT = {
@@ -1643,51 +1641,52 @@ export default {
             }
         },
         async checkSelectedValue(value) {
+            let tempValue = [...value];
             if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
                 this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
             }
-            if(value.length < this.prevAgnVals.length) {
+            if(tempValue.length < this.frmModICT.ict_imp_agencies.length) {
                 const result = await Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
                 });
-                
+
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                    // const missingAgns = this.prevAgnVals.filter(agn => !value.includes(agn));
-                    // missingAgns.forEach(agn => {
-                    //     value.push(agn);
-                    //     this.frmModICT.ict_imp_agencies = [...value]
-                    // });
-                    // User clicked Cancel, restore previous values
-                    this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
-                    // Update value to match previous values
-                    value = [...this.prevAgnVals];
-                }else {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Successfully Deleted.',
-                        confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        console.log('Deleted');
-                        this.prevAgnVals = value;
-                    });
+                // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+                // missingDbs.forEach(db => {
+                //     value.push(db);
+                //     this.frmModalProp.is_db_required = [...value]
+                // });
+                this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
+                tempValue = this.prevAgnVals;
+                this.prevAgnVals = [];
+                } else {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Successfully Deleted.',
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    console.log('Deleted');
+                    this.prevAgnVals = tempValue;
+                    this.frmModICT.ict_imp_agencies = tempValue;
+                });
                 }
-            }
-            else {
-                this.prevAgnVals = value;
+            } else {
+                this.prevAgnVals = [];
+                this.frmModICT.ict_imp_agencies = tempValue;
             }
 
-            if (value.length === 0) {
-                this.errors_ict.ict_imp_agencies  = ['This field is required.'];
+            if (tempValue.length === 0) {
+                this.errors_ict.ict_imp_agencies = ['This field is required.'];
             } else {
-                this.errors_ict.ict_imp_agencies  = [''];
+                this.errors_ict.ict_imp_agencies = [''];
             }
         },
         //Validate if Website is a valid URL
@@ -2158,6 +2157,7 @@ export default {
                             this.minDate = item.prj_yr_start;
                             this.maxDate = new Date(item.prj_yr_end, 11, 31);
                         });
+                        this.isLoading = false;
                         this.units.splice(0); // Clear existing data
                         this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
                     })
@@ -2299,6 +2299,7 @@ export default {
                     value: item.itm_id,
                     label: item.itm_name,
                 }));
+                this.isLoading = false;
             } catch (error) {
                 console.error('Error fetching data:', error);
             }

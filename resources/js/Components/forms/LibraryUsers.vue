@@ -244,13 +244,10 @@
             </div>
         </div>
         <!-- loading screen -->
-        <div v-if="isLoading == true" class = "loading-screen">
+        <div v-if="isLoading == true|| userTable.checker.value == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
-        </div>
-        <div v-if="isLoading == true" class = "pls-wait">
-            <h2>Pls wait...</h2>
         </div>
     </div>
 </template>
@@ -337,7 +334,7 @@ export default {
             },
             sortableColumns: ['NAME', 'ACCESS LEVEL'],
             tableRowID: 'ofc_id',
-            isLoading: false
+            isLoading: true
         };
     },
 
@@ -527,6 +524,8 @@ export default {
                 }));
             }catch (error) {
                 console.error(error);
+            } finally {
+                this.isLoading = false;
             }
         },
         async loadOffices(id) {

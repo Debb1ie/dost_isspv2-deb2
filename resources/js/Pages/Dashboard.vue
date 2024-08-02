@@ -134,7 +134,7 @@
                                 <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgncy(agency.agn_id, agency.agn_name)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
-                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
+                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
@@ -183,13 +183,10 @@
                                 Remarks
                             </template>
                         </RemarksModal>
-                        <div v-if="isLoading == true" class = "loading-screen">
+                        <div v-if="isLoading == true || checker == false" class = "loading-screen">
                             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                                 <div></div><div></div><div></div><div></div><div></div>
                             </div></div>
-                        </div>
-                        <div v-if="isLoading == true" class = "pls-wait">
-                            <h2>Pls wait...</h2>
                         </div>
                     </div>
                 </div>

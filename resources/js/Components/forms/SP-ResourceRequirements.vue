@@ -689,13 +689,10 @@
             </div>
         </Modal>
         <!-- loading screen -->
-        <div v-if="isLoading == true" class = "loading-screen">
+        <div v-if="checker == true || isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
-        </div>
-        <div v-if="isLoading == true" class = "pls-wait">
-            <h2>Pls wait...</h2>
         </div>
     </div>
 </template>
@@ -831,7 +828,7 @@ export default {
 
             initialAgencyID: 0,
             isLoading: false,
-            checker: false,
+            checker: true,
         };
     },
     computed: {
@@ -1340,7 +1337,6 @@ export default {
         async getResourceRequirements(cat_id) {
             
             let start,end;
-            this.checker = true;
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
