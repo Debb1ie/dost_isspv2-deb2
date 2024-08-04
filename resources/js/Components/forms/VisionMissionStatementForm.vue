@@ -88,6 +88,11 @@
                     </button>
                 </div>
             </div>
+            <div v-if="isLoading == true" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
         </form>
     </div>
 </template>
@@ -121,7 +126,8 @@ export default {
             file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
             errors: {},
             //selected agency
-            initialAgencyID: 0
+            initialAgencyID: 0,
+            isLoading: true
         };
     },
     computed: {
@@ -138,12 +144,15 @@ export default {
         //Save Agency Profile Information  
         async saveVisionMission() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 
                 // Append additional fields from frmAgency object
                 for (const key in this.form) {
                     formData.append(key, this.form[key]);  
                 }
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agency);
                 formData.append('file_func_chart', this.file_fic === undefined || this.file_fic === null || this.file_fic === '' ? '' : this.file_fic);
                 const response = await axios.post('/store-vision-mission', formData, {
                     headers: {
@@ -186,6 +195,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         clearError(field) {
@@ -231,11 +243,12 @@ export default {
         },
         initializeForm() {
             // Initialize form with default values or with values from agency_profile2
+            this.isLoading = false;
             return {
                 agn_legal_basis: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_legal ? this.$page.props.agency_profile2.agn_mndt_legal : '',
                 agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
-                agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
-                agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : '',
+                agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
+                agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : '',
             };
         },
         updateForm() {

@@ -13,7 +13,7 @@ use App\Models\LibraryICTItemsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\LibraryOffices;
 use App\Models\AgencyProfileModel;
-use App\Models\PMFModel;
+use App\Models\PmfModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ICTEquipmentServices;
 use App\Models\ProjectOvisModel;
@@ -67,7 +67,7 @@ class IctProjectController extends Controller
         // Access request data
         $data = $request->all();
         $deliverable = isset($data['ict_deliverables']) && !preg_match('/^\s*•\s*$/', $data['ict_deliverables']) ? $data['ict_deliverables'] : '';
-        
+        $agencyID =  $data['agencyID'] > 0 ? $data['agencyID'] : auth()->user()->usr_agn_id;
         if (auth()->user()->usr_id) {
             //Check if affiliated agency of the user is existing or not
             if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
@@ -75,7 +75,7 @@ class IctProjectController extends Controller
                 $ict_project = ICTProjectsModel::updateOrCreate(
                     ['prj_id' => $data['ict_proj_id']],
                     [
-                        'prj_agn_id' => auth()->user()->usr_agn_id,
+                        'prj_agn_id' => $agencyID,
                         'prj_name' => $data['ict_proj_name'],
                         'prj_objectives' => $data['ict_objectives'],
                         'prj_yr_start' => $data['ict_yr_from'],
@@ -89,6 +89,11 @@ class IctProjectController extends Controller
                 if($data['ict_proj_id'] == 0){
                     $ict_project->prj_rank = 0;
                     $ict_project->save;
+
+                    $sts_stat = 1;
+                }else{
+                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                    $sts_stat = $lastStatus->sts_stage;
                 }
                 //Update Lead agencies for Cross agency ICT Project
                 if($data['ict_project'] == 3){
@@ -103,10 +108,11 @@ class IctProjectController extends Controller
                 //Save or update status of submission
                 ISPStatusModel::create(
                     [
-                        'sts_agn_id' => auth()->user()->usr_agn_id,
+                        'sts_agn_id' => $agencyID,
                         'sts_time' => date('Y-m-d H:i:s'),
-                        'sts_stage' =>  '1',
+                        'sts_stage' =>  $sts_stat,
                         'sts_remarks' => '',
+                        'sts_usr_id' => auth()->user()->usr_id,
                     ]
                 );
                 //Save Logs
@@ -216,14 +222,14 @@ class IctProjectController extends Controller
                 }
             }
         });
-
+        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
         $check_if_existing = ICTEquipmentServices::where('ict_prj_id', $request->rr_proj_id)
         ->where('ict_itm_id',$request->rr_ict_item)
         ->where('ict_aclass',$request->rr_allot_class)
         ->where('ict_category',$request->rr_proj_cat)
         ->where('ict_ofc_id',$request->rr_office)
-        ->where('ict_agn_id',auth()->user()->usr_agn_id);
+        ->where('ict_agn_id',$agencyID);
         
         if($request->rr_id > 0){
             $check_if_existing =  $check_if_existing->where('ict_id', '!=', $request->rr_id);
@@ -251,7 +257,7 @@ class IctProjectController extends Controller
                 'ict_aclass' => $request->rr_allot_class,
                 'ict_ofc_id' => $request->rr_office,
                 'ict_category' => $request->rr_proj_cat,
-                'ict_agn_id' => auth()->user()->usr_agn_id,
+                'ict_agn_id' => $agencyID,
                 'ict_name' => $request->rr_item_name,
             ]
         );
@@ -261,8 +267,13 @@ class IctProjectController extends Controller
             $unit->delete();
 
             $log->save_logs('Updated ICT Project Resource Requirements Record with ID number: ' . $request->rr_id);
+            //Set status ID
+            $sts_stat = 1;
         }else{
             $log->save_logs('Added new ICT Project Resource Requirements entry');
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
 
         $lastInsertedId = $post->ict_id;
@@ -275,7 +286,16 @@ class IctProjectController extends Controller
             $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
             $unit->save();
         }
-
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
 
     // Function to get duplicate indices
@@ -567,15 +587,20 @@ class IctProjectController extends Controller
                 'msm_rspnsble' => $request->pmf_resp_coll_data,
             ]
         );
-
+        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         // Find the record by its ID
         if($request->pmf_id > 0){
             $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovis->delete();
 
             $log->save_logs('Updated Performance Measurement Framework Record with ID number: ' . $request->pmf_id);
+            //Set status ID
+            $sts_stat = 1;
         }else{
             $log->save_logs('Added new Performance Measurement Framework entry');
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
 
         $lastInsertedId = $post->msm_id;
@@ -589,7 +614,16 @@ class IctProjectController extends Controller
             $ovis->save();
         }
         
-
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
 
     //Get project pmf
@@ -677,10 +711,8 @@ class IctProjectController extends Controller
                 $query->where('prj_yr_start', '<=', $end)
                     ->where('prj_yr_end', '>=', $start);
             }
-            
-            if($agencyID > 0){
-                $query = $query->where('prj_agn_id', $agencyID);
-            }
+            $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+            $query = $query->where('prj_agn_id', $agencyID);
             $query->orderBy($orderByColumn, $orderDirection)->orderBy('prj_rank', 'ASC');
 
             return $query->paginate($perPage, ['*'], 'page', $page);

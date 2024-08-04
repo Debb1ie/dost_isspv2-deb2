@@ -97,15 +97,28 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else>
+                    <template v-else-if="ICTCategTable.checker.value == true">
                         <tr>
-                            <td colspan="1"
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                Loading data...</td>
+                        </tr>
+                    </template>
+                    <template v-else-if="ICTCategTable.checker.value == false">
+                        <tr>
+                            <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                 No data to display</td>
                         </tr>
                     </template>
                 </table>
             </div>
+        </div>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
         </div>
     </div>
 </template>
@@ -161,6 +174,7 @@ export default {
             },
             sortableColumns: ['ICT ITEM CATEGORY'],
             tableRowID: 'cat_id',
+            isLoading: true
         };
     },
 
@@ -234,6 +248,7 @@ export default {
                 .get("/get-category")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },
@@ -251,6 +266,7 @@ export default {
         //Save Item Category record
         async saveCategory() {
             try {
+                this.isLoading = true;
                 const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-category', this.frmModal, {
                     headers: {
@@ -289,6 +305,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Delete record for Item Category

@@ -2,7 +2,7 @@
     <div class="">
         <Head :title="title" />
         <div class="w-full flex flex-row h-screen bg-main">
-            <SystemSideBar :isHidden="isHiddenSidebar" :style="{ width: sidebarWidth + 'px' }" />
+            <SystemSideBar :label="label" :isHidden="isHiddenSidebar" :style="{ width: sidebarWidth + 'px' }" />
 
             <div :style="getStyle(isHiddenSidebar)" class="w-full h-full overflow-y-hidden flex flex-col">
                 <SystemNavBar :isHide = "!isHiddenSidebar" :hide-sidebar="hideSidebar" :style = "getRadiusNavBar(isHiddenSidebar)" />

@@ -17,7 +17,7 @@
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
                                 <td class="mx-5 pl-5 text-white border-white border-r-2 border-b-2">
-                                    <b class="uppercase">{{ this.$page.props.agn_name.agn_name }}</b>
+                                    <b class="uppercase">{{ agn_name }}</b>
                                 </td>
                                 <td class="mx-5 p-3 text-center text-white border-r-2 border-white">
                                     <b>MALE</b>
@@ -177,17 +177,17 @@
                                     {{ errors[`budget.${index}.budget_amount`][0] }} </p>
                             </div>
                             <!-- Button add and minus -->
-                            <div class="mt-4" v-if="index === 0">
+                            <div class="mt-4" v-if="index === budget.length - 1">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" 
                                     :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                     @click="!isDisabled && addRowBudget(index)" />
                             </div>
-                            <div class="mt-4" v-if="index > 0">
+                            <div class="mt-4" v-if="index < budget.length - 1">
                                 <font-awesome-icon icon="fa-solid fa-circle-minus" 
                                 :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
-                                    @click="removeRow(index, item.budget_fnd_time,'budget')" />
+                                    @click="!isDisabled && removeRow(index, item.budget_fnd_time,'budget')" />
                             </div>
                         </div>
                     </div>
@@ -237,8 +237,8 @@
                         <thead class="border bg-container">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                    <div class="flex items-center">
+                                <td class="mx-5 py-2 pl-5 border-r-2 border-white thead-title text-center">
+                                    <div class="flex items-center justify-center">
                                         <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="mfoTable.sortColumn('mfo_desc')">
                                             <!-- Render both up and down arrows -->
                                             <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
@@ -247,13 +247,13 @@
                                         <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
                                     </div>
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     PROBLEMS
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     INTENDED USE OF ICT
                                 </td>
                             </tr>
@@ -281,7 +281,14 @@
                                 </tr>
                             </tbody>
                         </template>
-                        <template v-else>
+                        <template v-else-if="mfoTable.checker.value == true">
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template v-else-if="mfoTable.checker.value == false">
                             <tr>
                                 <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -374,13 +381,13 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-left h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === ict_use.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && addICT_Use(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < ict_use.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -411,6 +418,12 @@
                 </div>  
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 <style>
@@ -457,6 +470,7 @@ export default {
             isOpen: false,
             editMode: false,
             ssp_id: 0,
+            agn_name: "",
             formOrgStructure: {
                 male_filled_up: '',
                 female_filled_up: '',
@@ -489,6 +503,7 @@ export default {
             sortDir: 'asc',
             MFOsArray: [],
             fundSourcesArray: [],
+            isLoading: true,
 
             //selected calendar year
             startCY: null,
@@ -710,7 +725,6 @@ export default {
         //Get Oranizational Structure data
         getOrgStructureData: function () {
             let start,end;
-
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -729,15 +743,16 @@ export default {
                 .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     //this.tableData = res.data;
+                    this.agn_name = res.data.agn_name,
                     this.ssp_id = res.data.ssp_id ?? 0,
                     this.formOrgStructure = {
-                        male_filled_up: res.data.ssp_prmnt_male ?? '', 
-                        female_filled_up: res.data.ssp_prmnt_female ?? '',
-                        male_contractual: res.data.ssp_cos_male ?? '',
-                        female_contractual: res.data.ssp_cos_female ?? '',
-                        male_non_permanent: res.data.ssp_nprmnt_male ?? '',
-                        female_non_permanent: res.data.ssp_nprmnt_female ?? '',
-                        present_ict_situation: res.data.ssp_ict_situation ?? '',
+                        male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
+                        female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
+                        male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
+                        female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
+                        male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
+                        female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
+                        present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
                     };
                     //Get total numbers of Employees
                     const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
@@ -798,6 +813,7 @@ export default {
         },
         async saveOrgStructure() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 for (const key in this.formOrgStructure) {
                     formData.append(key, this.formOrgStructure[key]);  
@@ -863,9 +879,13 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         async saveStratConcerns() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 // Append ict use data
                 this.ict_use.forEach((ictItem, index) => {
@@ -891,7 +911,10 @@ export default {
                 formData.append('major_final_output', this.major_final_output);
                 formData.append('critical_mngt', this.critical_mngt);
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
-                formData.append('ssp_year', startYear);
+                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+                formData.append('ssp_startYear', startYear);
+                formData.append('ssp_endYear', endYear);
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -931,7 +954,10 @@ export default {
                             this.mfoTable.resetTable();
                             this.closeModal();
                         }else{
-                            window.location.reload();
+                            this.getOrgStructureData();
+                            this.loadMFOs();
+                            this.mfoTable.resetTable();
+                            this.closeModal();
                         }
                     });
                 }
@@ -944,6 +970,9 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
 
+            }
+            finally {
+                this.isLoading = false;
             }
 
         },
@@ -959,6 +988,7 @@ export default {
                 this.MFOsArray = uniqueMFOs.map(mfo => ({
                     mfo_desc: mfo
                 }));
+                this.isLoading = false;
             } catch (error) {
                 console.error(error);
             }

@@ -3,7 +3,7 @@
     <div class="chart-container">
       <div class="chart-overlay" ref="highchartsRef"></div>
       <slot></slot>
-        <p class="totalVal" :class="{ lowered: isClicked }">{{ this.chartData.prefix + totalDisplay }}</p>
+        <p class="totalVal" :class="{ lowered : isClicked }" :style="{ color: this.chartData.numColor }">{{ this.chartData.prefix + totalDisplay }}</p>
     </div>
   </div>
 </template>
@@ -62,6 +62,11 @@ export default {
             drillup: this.resetPosition
           }
         },
+        legend: {
+          itemStyle: {
+              color: this.chartData.legendColor
+          },
+        },
         colors: this.chartData.backgroundColor,
         credits: {
           enabled: false
@@ -70,7 +75,7 @@ export default {
         plotOptions: {
           pie: {
             innerSize: '60%',
-            showInLegend: true
+            showInLegend: true,
           },
           series: {
             borderRadius: 1,
@@ -84,8 +89,9 @@ export default {
               enabled: true,
               distance: '-5%',
               softConnector: true,
-              borderRadius: 8,
+              borderRadius: 15,
               backgroundColor: 'auto',
+              color: this.chartData.numColor,
               shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
               filter: {
                 property: 'percentage',

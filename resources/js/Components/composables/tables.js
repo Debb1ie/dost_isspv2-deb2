@@ -104,14 +104,16 @@ export function useTableData(route, defaultOrderBy = null) {
     // state encapsulated and managed by the composable
     const data = ref([]);
     const error = ref(null);
-    const pageNumber = ref(1)
-    const pageSize = ref(100)
-    const columnOrder = ref(defaultOrderBy)
-    const columnDirection = ref('asc')
-    const searchValue = ref('')
-    const loading = ref(false)
-    const hasMoreData = ref(true)
+    const pageNumber = ref(1);
+    const pageSize = ref(100);
+    const columnOrder = ref(defaultOrderBy);
+    const columnDirection = ref('asc');
+    const searchValue = ref('');
+    const loading = ref(false);
+    const hasMoreData = ref(true);
     let routConst = route;
+    let debounceTimeout;
+    let checker = ref(true);
 
     // if you want to add more params
     const additionalParams = ref({});
@@ -132,22 +134,26 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable();
     }
 
-    function resetTable(){
-        const defaultPageNumber = 1;
-        const defaultHasMoreData = true;
-        const defaultLoading = false;
+    function resetTable() {
+        clearTimeout(debounceTimeout);
+        debounceTimeout = setTimeout(() => {
+            const defaultPageNumber = 1;
+            const defaultHasMoreData = true;
+            const defaultLoading = false;
 
-        data.value.splice(0);
-        pageNumber.value = defaultPageNumber;
-        hasMoreData.value = defaultHasMoreData;
-        loading.value = defaultLoading;
-        loadMore();
-        // console.log(data.value)
+            data.value.splice(0);
+            pageNumber.value = defaultPageNumber;
+            hasMoreData.value = defaultHasMoreData;
+            loading.value = defaultLoading;
+            loadMore(true);
+        }, 500); // Adjust the debounce delay as needed
     }
 
-    async function loadMore() {
+
+    async function loadMore(isReset = false) {
         if(loading.value || !hasMoreData.value) return; // Check if already loading or no more data
             loading.value = true;
+            checker.value = true;
         try {
             const response = await axios.get(routConst, {
                 params: {
@@ -159,29 +165,45 @@ export function useTableData(route, defaultOrderBy = null) {
                     ...additionalParams.value
                 }
             });
-            
-            const newRecords = response.data.data || response.data;
-            // If searchValue is empty, reset data.value to newRecords
-            if (searchValue.value === '') {
-                data.value = newRecords;
+
+            const responseData = response.data.data || response.data;
+            if (isReset) {
+                data.value = responseData;
             } else {
-                // Filter out duplicates based on a unique identifier (e.g., id)
-                const uniqueIds = new Set(data.value.map(item => item.id));
-                const filteredRecords = newRecords.filter(item => !uniqueIds.has(item.id));
-
-                // Merge filtered new records with existing data
-                data.value = [...data.value, ...filteredRecords];
+                data.value = data.value.concat(responseData);
             }
+            pageNumber.value += 1;
 
-            // Determine if there's more data to load
-            hasMoreData.value = Array.isArray(newRecords) && newRecords.length === pageSize.value;
-            pageNumber.value++;
+            // Adjust the hasMoreData check based on the actual data structure
+            hasMoreData.value = Array.isArray(responseData) && responseData.length === pageSize.value;
+            //console.log(data.value);
+            if (loading.value && data.value.length === 0) {
+                checker.value = false;
+            }
+            // const newRecords = response.data.data || response.data;
+            // // If searchValue is empty, reset data.value to newRecords
+            // if (searchValue.value === '') {
+            //     //data.value = newRecords;
+            //     data.value = data.value.concat(newRecords);
+            // } else {
+            //     // Filter out duplicates based on a unique identifier (e.g., id)
+            //     const uniqueIds = new Set(data.value.map(item => item.id));
+            //     const filteredRecords = newRecords.filter(item => !uniqueIds.has(item.id));
+
+            //     // Merge filtered new records with existing data
+            //     data.value = [...data.value, ...filteredRecords];
+            //     //data.value = data.value.concat(newRecords);
+            // }
+            // pageNumber.value += 1;
+            // // Determine if there's more data to load
+            // hasMoreData.value = Array.isArray(newRecords) && newRecords.length === pageSize.value;
+            // console.log(data.value);
         } catch (err) {
             error.value = err;
         } finally {
             loading.value = false;
-        }
-        
+            checker.value = false;
+        } 
     }
 
     function changeRoute (newRoute){
@@ -208,6 +230,7 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable,
         loadMore,
         changeRoute,
-        customParameters
+        customParameters,
+        checker
     }
 }

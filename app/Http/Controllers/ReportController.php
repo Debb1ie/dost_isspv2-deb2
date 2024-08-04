@@ -4,9 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserProfileModel;
+use App\Models\VisionMissionStatement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
 
 class ReportController extends Controller
 {
@@ -16,5 +22,1001 @@ class ReportController extends Controller
         return Inertia::render('Report');
     }
 
+    public function storePDFData(Request $request){
+        // Validate the incoming request data
+        $validated = $request->validate([
+            'rpt_type' => 'required|string|max:255',
+            'rpt_cy_start' => 'required|integer',
+            'rpt_cy_end' => 'required|integer',
+            'selectedAgency' => 'required|integer',
+        ]);
+        // Retrieve the validated input data
+        $pdfData = [
+            'rptType' => $validated['rpt_type'],
+            'cyStart' => $validated['rpt_cy_start'],
+            'cyEnd' => $validated['rpt_cy_end'],
+            'selectedAgency' => $validated['selectedAgency'] > 0 ? $validated['selectedAgency'] : auth()->user()->usr_agn_id,
+        ];
+        Session::put('pdfData', $pdfData);
+    }
+
+    public function generatePDF($id) {
+            if(!Session::has('pdfData')) {
+                return redirect('report');
+            }
+            $rptType = Session::get('pdfData')['rptType'];
+            $cyStart = Session::get('pdfData')['cyStart'];
+            $cyEnd = Session::get('pdfData')['cyEnd'];
+            $agency_id = Auth::user()->usr_agn_id;
+            $selectedAgency = Session::get('pdfData')['selectedAgency'];
+            $user_level = Auth::user()->usr_level;
+
+        switch($id) {
+            // Part 1-A
+            case 1:
+                $header = [
+                    'title' => 'Part I. A. Department/Agency Vision/Mission Statement',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                if($user_level == 1){
+                    $part1a = $this->pdfPart1A($selectedAgency, $cyStart, $cyEnd, $user_level);
+                } else {
+                    $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
+                }
+                if($part1a['agency_profile'] == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1a'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+            
+            // Part 1-B
+            case 2:
+                $header = [
+                    'title' => 'Part I. B. Department/Agency Profile',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
+                if($part1b['own_agency'] == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+                $pages = 1;
+                if ($user_level == 1) {
+                    $pages = (int) (count($part1b['agencies']) / 25) + 2;
+                }
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+                
+            // Part 1-C
+            case 3:
+                $header = [
+                    'title' => 'Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                if($user_level == 1){
+                    $part1c = $this->pdfPart1C($selectedAgency);
+                } else {
+                    $part1c = $this->pdfPart1C($agency_id);
+                }
+                if($part1c->func_chart == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1c'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+
+            // Part 1-D
+            case 4:
+                $header = [
+                    'title' => 'Part I. D. Present ICT Situation (Strategic Challenges)',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level);
+                if(is_array($part1d)){
+                    if($part1d[0] == null) {
+                        return response()->json([
+                            'message' => 'No data found',
+                        ], 404);
+                    }
+                } else {
+                    if($part1d == null) {
+                        return response()->json([
+                            'message' => 'No data found',
+                        ], 404);
+                    }
+                }
+                $pages = 1;
+                if ($user_level == 1) {
+                    $pages = count($part1d);
+                }
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1d', 'pages'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+
+            // Part 1-E
+            case 5:
+                $header = [
+                    'title' => 'Part I. E. Strategic Concerns for ICT Use',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                if($user_level == 1){
+                    $part1e = $this->pdfPart1E($selectedAgency, $cyStart, $cyEnd);
+                } else {
+                    $part1e = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
+                }
+                if(count($part1e) < 1) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1e'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+
+            // Part 2-A
+            case 6:
+                $header = [
+                    'title' => 'Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                if($user_level == 1){
+                    $part2a = $this->pdfPart2A($selectedAgency);
+                } else {
+                    $part2a = $this->pdfPart2A($agency_id);
+                }
+                if($part2a->isdiagram == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2a'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+            
+            // Part 2-B
+            case 7:
+                $header = [
+                    'title' => 'Part II. B. Detailed Description of Proposed Information Systems',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                $part2b = $this->pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level);                
+                if ($part2b->count() == 0) {
+                    return response()->json(['message' => 'PDF not found'], 404);
+                }
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
+                $pages = count($part2b);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2b', 'pages', 'agencyNames'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+
+            // Part 2-C
+            case 8:
+                $header = [
+                    'title' => 'Part II. C. Databases Required',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                $part2c = $this->pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level);
+                if (count($part2c) == 0) {
+                    return response()->json(['message' => 'PDF not found'], 404);
+                }
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
+                $pages = count($part2c);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2c', 'pages','agencyNames'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+
+            // Part 2-D
+            case 9:
+                $header = [
+                    'title' => 'Part II. D. Network Layout',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+                if($user_level == 1){
+                    $part2d = $this->pdfPart2D($selectedAgency);
+                } else {
+                    $part2d = $this->pdfPart2D($agency_id);
+                }
+                if($part2d->ntwrklayout == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2d'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+            
+             // Part 3-A 
+            case 10:
+                $header = [
+                    'title' => 'Part III. A. Internal ICT Projects',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+
+                $projectsQuery = DB::table('tblict_projects')
+                    ->where('prj_category', 1)
+                    ->orderBy('prj_rank', 'asc');
+
+                if ($user_level == 1) {
+                    $projects = $projectsQuery->get();
+                } else {
+                    $projects = $projectsQuery->where('prj_agn_id', $agency_id)->get();
+                }
+
+
+                $pdf = Pdf::loadView('pdf.part3-a', compact('header', 'projects'))->setPaper('a4', 'landscape');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
+                break;
+            
+            // Part 3-B
+            case 11: 
+                $header = [
+                    'title' => 'Part III. B. Cross-Agency ICT Projects',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id
+                ];
+
+                $projectsQuery = DB::table('tblict_projects')
+                    ->where('prj_category', 3);
+
+                if ($user_level == 1) {
+                    $projects = $projectsQuery->get();
+                } else {
+                    $projects = $projectsQuery->where('prj_agn_id', $agency_id)->get();
+                }
+
+                $pdf = Pdf::loadView('pdf.part3-b', compact('header', 'projects'))->setPaper('a4', 'landscape');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
+                break;
+
+            // Part 3-C
+            case 12: 
+                $header = [
+                    'title' => 'Part III. C. Performance Measurement Framework',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+
+                $dataQuery = DB::table('tblict_project_ovis AS ovi')
+                    ->join('tblict_project_measurements AS msm', 'ovi.ovi_msm_id', '=', 'msm.msm_id')
+                    ->join('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
+                    ->select(
+                        'msm.msm_outcome AS outcome',
+                        'msm.msm_hierarchy AS hierarchy',
+                        'ovi.ovi_indicator AS indicator',
+                        'ovi.ovi_baseline AS baseline',
+                        'ovi.ovi_target AS target',
+                        'msm.msm_method AS method',
+                        'msm.msm_rspnsble AS responsibility'
+                    );
+
+                if ($user_level == 1) {
+                    if ($selectedAgency != null) {
+                        $data = $dataQuery->where('prj.prj_agn_id', $selectedAgency)->get();
+                        $data = $dataQuery->where('prj.prj_agn_id', $agency_id)->get();
+                    }
+                } else {
+                    $data = $dataQuery->where('prj.prj_agn_id', $agency_id)->get();
+                }
+
+                $pdf = Pdf::loadView('pdf.part3-c', compact('header', 'data'))->setPaper('a4', 'landscape');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
+                break;
+            
+            // Part 4-A
+            case 13: 
+                $header = [
+                    'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+
+                $equipmentServicesQuery = DB::table('tblict_equipment_services as es')
+                ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
+                ->select(
+                    'es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
+                    'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_res_id'
+                );
+
+                $resourceRequirementsQuery = DB::table('tblresource_requirements as rr')
+                    ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
+                    ->select(
+                        'rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
+                        'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
+                        'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
+                    )
+                    ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd]);
+
+                if ($user_level == 1) {
+                    $equipmentServices = $equipmentServicesQuery->get();
+                    $resourceRequirements = $resourceRequirementsQuery->get();
+                } else {
+                    $equipmentServices = $equipmentServicesQuery->where('es.ict_agn_id', $agency_id)->get();
+                    $resourceRequirements = $resourceRequirementsQuery->where('rr.res_agn_id', $agency_id)->get();
+                }
+
+                $ictClass1 = $equipmentServices->where('ict_aclass', 1);
+                $ictClass2 = $equipmentServices->where('ict_aclass', 2);
+
+                $year1 = $cyStart;
+                $year2 = $cyStart + 1;
+                $year3 = $cyEnd;
+
+                $pdf = Pdf::loadView('pdf.part4-a', compact('header', 'equipmentServices', 'resourceRequirements', 'ictClass1', 'ictClass2', 'year1', 'year2', 'year3'))->setPaper('a4', 'landscape');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
+                break;
+            
+            // Part 4-B
+            case 14: 
+
+                $header = [
+                    'title' => 'Part IV. B. ICT Organizational Structure',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                ];
+
+                // Fetch existing ICT organizational structure from tbldost_agency_profiles
+                $agencyProfileQuery = DB::table('tbldost_agency_profiles')
+                    ->select('agn_ict_orgchart');
+
+                // Fetch proposed ICT organizational structure and placement from tblissp_diagrams
+                $diagramsQuery = DB::table('tblissp_diagrams AS diagrams')
+                    ->leftJoin('tblissps AS isps', 'diagrams.ssp_id', '=', 'isps.ssp_id')
+                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt');
+
+                if ($user_level == 1) {
+                    if ($selectedAgency != null) {
+                        $agency_profile = $agencyProfileQuery->where('agn_id', $selectedAgency)->first();
+                        $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $selectedAgency)->first();
+                    } else {
+                        $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
+                        $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
+                    }
+                } else {
+                    $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
+                    $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
+                }
+
+                
+
+                $data = [
+                    'agency_profile' => $agency_profile,
+                    'diagrams' => $diagrams
+                ];
+
+                $pdf = Pdf::loadView('pdf.part4-b', compact('header', 'data'))->setPaper('a4', 'landscape');
+                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
+                return $pdf->stream($filename, array('Attachment' => false));
+                break;
+
+
+            // Part 5-A
+            case 15:
+                $header = [
+                    'title' => 'Part V. A. ICT Projects Implementation Schedule',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id,
+                    'yearStart' => $cyStart,
+                    'years' => $cyEnd - $cyStart
+                ];
+                $part5a = $this->pdfPart5A($agency_id, $cyStart, $cyEnd, $user_level);
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5a', 'agencyNames'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+
+            // Part 5-B
+            case 16:
+                $header = [
+                    'title' => 'Part V. B. Information Systems (IS) Implementation Schedule',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id,
+                    'yearStart' => $cyStart,
+                    'years' => $cyEnd - $cyStart
+                ];
+                $part5b = $this->pdfPart5B($agency_id, $cyStart, $cyEnd, $user_level);
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5b', 'agencyNames'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+
+            // Part 5-C
+            case 17:
+                $header = [
+                    'title' => 'Part V. B. Information Systems (IS) Implementation Schedule',
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id,
+                    'yearStart' => $cyStart,
+                    'years' => $cyEnd - $cyStart
+                ];
+                $systems = DB::table('tblinfo_systems')
+                    ->where('sys_agn_id', '=', $agency_id)
+                    ->get();
+                $pdf = Pdf::loadView('pdf.part5-c', compact('header','systems'))->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+
+            case 'null':
+                /* PART 1-A */
+                if( $user_level != 1) {
+                    return response()->json([
+                        'message' => 'Consolidated Report is for Admin/Secretariat Only',
+                    ], 404);
+                }
+                if($user_level == 1) {
+                    $agency_id = $selectedAgency;
+                }
+                $content_pages = [];
+                $header = [
+                    'title' => $rptType,
+                    'cy' => $cyStart . '-' . $cyEnd,
+                    'id' => $id,
+                    'yearStart' => $cyStart,
+                    'yearEnd' => $cyEnd,
+                    'years' => $cyEnd - $cyStart
+                ];
+                $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd);
+                $pages = 1;
+                $content_pages += ['part1a' => $pages];
+
+                /* COVER */
+                $agency = DB::table('tbldost_agencies')
+                    ->where('agn_id', '=', $agency_id)
+                    ->first();
+                $cover = [
+                    'website' => $agency->agn_website,
+                    'agency_name' => $agency->agn_name,
+                    'name' => Auth::user()->usr_fname . ' ' . Auth::user()->usr_mname . ' ' . Auth::user()->usr_lname . (Auth::user()->usr_sfx ? Auth::user()->usr_sfx : '' ),
+                    'position' => Auth::user()->usr_position,
+                    'telephone' => Auth::user()->usr_contact,
+                    'fax' => '',
+                    'email' => Auth::user()->email,
+                    'agency_head' => $agency->agn_head_fname . ' ' . $agency->agn_head_mi . ' ' . $agency->agn_head_lname . ($agency->agn_head_sfx ? $agency->agn_head_sfx : '' )
+                ];
+
+
+                /* Part 1-B */
+                $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
+                $content_pages += ['part1b-start' => $pages + 1];
+                $pages += (((int) (count($part1b['agencies']) / 25) + 2) == 1 )? 1 : (int) (count($part1b['agencies']) / 25) + 2;
+                $content_pages += ['part1b-end' => $pages];
+
+
+                /* PART 1-C */
+                $part1c = $this->pdfPart1C($agency_id);
+                $content_pages += ['part1c' => ++$pages];
+
+
+                /* PART 1-D */
+                $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level);
+                $content_pages += ['part1d-start' => $pages + 1];
+                $pages += (count($part1d) == 0 )? 1 : count($part1d);
+                $content_pages += ['part1d-end' => $pages];
+                
+                /* PART 1-E */
+                $part1e = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
+                $content_pages += ['part1e' => ++$pages];
+
+
+                /* PART 2-A */
+                $part2a =$this->pdfPart2A($agency_id);
+                $content_pages += ['part2a' => ++$pages];
+
+
+                /* PART 2-B */
+                $part2b = $this->pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level);
+                $content_pages += ['part2b-start' => $pages + 1];
+                $pages += (count($part2b) == 0 )? 1 : count($part2b);
+                $content_pages += ['part2b-end' => $pages];
+
+
+                /* PART 2-C */
+                $part2c = $this->pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level);
+                $content_pages += ['part2c-start' => $pages + 1];
+                $pages += (count($part2c) == 0 )? 1 : count($part2c);
+                $content_pages += ['part2c-end' => $pages];
+
+
+                /* PART 2-D */
+                $part2d = $this->pdfPart2D($agency_id);
+                $content_pages += ['part2d' => ++$pages];
+
+                /* PART 3-A */
+                $part3a = $this->pdfPart3A($agency_id);
+                $content_pages += ['part3a' => ++$pages];
+
+                /* PART 3-B */
+                $part3b = $this->pdfPart3B($agency_id);
+                $content_pages += ['part3b' => ++$pages];
+
+                /* PART 3-C */
+                $part3c = $this->pdfPart3C($agency_id);
+                $content_pages += ['part3c' => ++$pages];
+
+                /* PART 4-A */
+                $part4a = $this->pdfPart4A($agency_id, $cyStart, $cyEnd);
+                $content_pages += ['part4a' => ++$pages];
+
+                /* PART 4-B */
+                $part4b = $this->pdfPart4B($agency_id, $cyStart, $cyEnd);
+                $content_pages += ['part4b' => ++$pages];
+
+
+                /* PART 5-A */
+                $part5a = $this->pdfPart5A($agency_id, $cyStart, $cyEnd, $user_level);
+                $content_pages += ['part5a' => ++$pages];
+
+                
+                /* Part 5-B */
+                $part5b = $this->pdfPart5B($agency_id, $cyStart, $cyEnd, $user_level);
+                $content_pages += ['part5b' => ++$pages];
+
+                $pdf = Pdf::loadView('pdf.test', compact(
+                    'header',
+                    'cover',
+                    'pages',
+                    'agencyNames',
+                    'part1a',
+                    'part1b',
+                    'part1c',
+                    'part1d',
+                    'part1e',
+                    'part2a',
+                    'part2b',
+                    'part2c',
+                    'part2d',
+                    'part3a',
+                    'part3b',
+                    'part3c',
+                    'part4a',
+                    'part4b',
+                    'part5a',
+                    'part5b',
+                    'content_pages'
+                    
+                    ))
+                    ->setPaper('a4', 'landscape');
+                return $pdf->stream($rptType . '.pdf');
+                break;
+                
+            default:
+                $pdf = Pdf::loadView('pdf.logo')->setPaper('a4', 'landscape');
+                return $pdf->stream();
+                break;
+        }
+        
+    }
+
+    public function pdfPart1A($agency_id, $cyStart, $cyEnd)
+    {
+        $agency_profile = DB::table('tbldost_agency_profiles AS agn_prf')
+            ->select(
+                'agn_prf.agn_mndt_legal AS legal',
+                'agn_prf.agn_mndt_func AS function',
+                'agn_prf.agn_vision AS vision',
+                'agn_prf.agn_mission AS mission'
+            )
+            ->where('agn_prf.agn_id', '=', $agency_id)
+            ->first();
+        // Get the ssp_id(s)
+        $ssp_id = DB::table('tblissps')
+            ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+            ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+            ->where('ssp_agn_id', '=', $agency_id)
+            ->pluck('ssp_id');
+        // Get all the MFO associated to the agency using ssp_id
+        $mfo = DB::table('tblissps AS isp')
+            ->leftJoin('tblagency_mfos AS mfo', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
+            ->select(
+                'mfo.mfo_desc AS mfo',
+            )
+            ->whereIn('isp.ssp_id', $ssp_id)
+            ->get();
+
+        $part1a = [
+            'agency_profile' => $agency_profile,
+            'mfo' => $mfo
+        ];
+        return $part1a;
+    }
+
+    public function pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level)
+    {
+        $own_agency = DB::table('tbldost_agencies AS agn')
+            // ->leftJoin('tblissps AS isp', 'agn.agn_id', '=', 'isp.ssp_agn_id')
+            ->leftJoin('tblissps AS isp', function($join) use ($cyEnd, $cyStart){
+                $join->on('agn.agn_id', '=', 'isp.ssp_agn_id')
+                    ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+                    ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+                    ->orderBy('ssp_date', 'desc')
+                    ->limit(1);
+            })
+            ->select(
+                'agn.agn_isp_fname AS isp_fname',
+                'agn.agn_isp_mi AS isp_mi',
+                'agn.agn_isp_lname AS isp_lname',
+                'agn.agn_isp_sfx AS isp_sfx',
+                'agn.agn_isp_position AS isp_position',
+                'agn.agn_isp_office AS isp_office',
+                'agn.agn_isp_email AS isp_email',
+                'agn.agn_isp_contact AS isp_contact',
+                'agn.agn_regional AS regional',
+                'agn.agn_provincial AS provincial',
+                'agn.agn_other_offices AS other_offices',
+                DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
+            )
+            ->where('agn.agn_id', '=', $agency_id)
+            ->first();
+        if ($user_level == 1) {
+            // Subquery to get the latest entries
+            $latestISP = DB::table('tblissps')
+            ->select('ssp_agn_id', DB::raw('MAX(ssp_date) as max_ssp_date'))
+            ->whereYear('ssp_date', '>=', $cyStart)
+            ->whereYear('ssp_date', '<=', $cyEnd)
+            ->groupBy('ssp_agn_id');
+
+            // Main query with join on the subquery
+            $agencies = DB::table('tbldost_agencies AS agn')
+            ->leftJoinSub($latestISP, 'latest_entries', function($join) {
+                $join->on('agn.agn_id', '=', 'latest_entries.ssp_agn_id');
+            })
+            ->leftJoin('tblissps AS isp', function($join) {
+                $join->on('isp.ssp_agn_id', '=', 'latest_entries.ssp_agn_id')
+                    ->on('isp.ssp_date', '=', 'latest_entries.max_ssp_date');
+            })
+            ->select(
+                'agn.agn_name',
+                'agn.agn_head_fname AS head_fname',
+                'agn.agn_head_mi AS head_mi',
+                'agn.agn_head_lname AS head_lname',
+                'agn.agn_head_sfx AS head_sfx',
+                'agn.agn_isp_fname AS isp_fname',
+                'agn.agn_isp_mi AS isp_mi',
+                'agn.agn_isp_lname AS isp_lname',
+                'agn.agn_isp_sfx AS isp_sfx',
+                'agn.agn_isp_position AS isp_position',
+                'agn.agn_isp_office AS isp_office',
+                'agn.agn_isp_email AS isp_email',
+                'agn.agn_isp_contact AS isp_contact',
+                'agn.agn_regional AS regional',
+                'agn.agn_provincial AS provincial',
+                'agn.agn_other_offices AS other_offices',
+                DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
+            )
+            ->distinct()
+            ->get();
+
+            $org_structure = [
+                'total_employee' => 0,
+                'regional' => 0,
+                'provincial' => 0,
+                'other_offices' => 0
+            ];
+            foreach ($agencies as $agency) {
+                $org_structure['total_employee'] += $agency->total_employee;
+                $org_structure['regional'] += $agency->regional;
+                $org_structure['provincial'] += $agency->provincial;
+                $org_structure['other_offices'] += $agency->other_offices;
+            }
+        } 
+        return [
+            'own_agency' => $own_agency,
+            'agencies' => $agencies ?? '',
+            'org_structure' => $org_structure ?? ''
+        ];
+    }
+
+    public function pdfPart1C($agency_id)
+    {
+        $part1c = DB::table('tbldost_agency_profiles AS agn_prf')
+            ->select('agn_func_chart AS func_chart')
+            ->where('agn_prf.agn_id', '=', $agency_id)
+            ->first();
+        return $part1c;
+    }
+
+    public function pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level)
+    {
+        $part1d = DB::table('tblissps AS isp')
+            ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+            ->leftJoin('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
+            ->select(
+                'diagrams.ssp_ict_situation AS ict_situation',
+                'agn.agn_name AS agency'
+            )
+            // ->where('isp.ssp_agn_id', '=', $agency_id)
+            ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+            ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+            ->orderBy('ssp_date', 'desc');
+            // ->first();
+
+        if($user_level == 1) {
+            $part1d = $part1d->get();
+        } else {
+            $part1d = $part1d->where('isp.ssp_agn_id', '=', $agency_id)->first();
+        }
+        return $part1d;
+    }
+
+    public function pdfPart1E($agency_id, $cyStart, $cyEnd)
+    {
+        $ssp_id = DB::table('tblissps')
+            ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+            ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+            ->where('ssp_agn_id', '=', $agency_id)
+            ->pluck('ssp_id');
+        $mfo = DB::table('tblagency_mfos AS mfo')
+            ->leftJoin('tblagency_mfo_operations AS operations', 'mfo.mfo_id', '=', 'operations.ops_mfo_id')
+            ->select(
+                'mfo.mfo_desc AS mfo',
+                'operations.ops_desc AS operation',
+                'operations.ops_id AS ops_id'
+            )
+            ->whereIn('mfo.mfo_ssp_id', $ssp_id)
+            ->get();
+        $ops_id = $mfo->pluck('ops_id');
+        $conAndIct = DB::table('tblagency_mfo_concerns AS con')
+                ->leftJoin('tblagency_mfo_ict_uses AS ict', 'con.con_id', '=', 'ict.use_con_id')
+                ->select(
+                    'con.con_ops_id AS ops_id',
+                    'con.con_desc AS concerns',
+                    'ict.use_desc AS ict_use'
+                )
+                ->whereIn('con.con_ops_id', $ops_id)
+                ->get();
+        $part1e = [];
+        foreach ($mfo as $item) {
+            $part1e[] = [
+                'mfo' => $item->mfo,
+                'operation' => $item->operation,
+                'concerns' => $conAndIct->where('ops_id', '=', $item->ops_id)->pluck('concerns'),
+                'ict_use' => $conAndIct->where('ops_id', '=', $item->ops_id)->pluck('ict_use'),
+            ];
+        }
+        return $part1e;
+    }
+
+    public function pdfPart2A($agency_id)
+    {
+        $part2a = DB::table('tblissps AS isp')
+            ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+            ->select(
+                'diagrams.ssp_isdiagram AS isdiagram'
+            )
+            ->where('isp.ssp_agn_id', '=', $agency_id)
+            ->first();
+        return $part2a;
+    }
     
+    public function pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level)
+    {
+        $part2b = DB::table('tblinfo_systems')
+            // ->where('sys_agn_id', '=', $agency_id)
+            ->whereNot('sys_yr_start', '>', $cyEnd)
+            ->whereNot('sys_yr_end', '<', $cyStart)
+            ->orderBy('sys_rank', 'asc');
+            // ->get();
+        if($user_level == 1) {
+            $part2b = $part2b->get();
+        } else {
+            $part2b = $part2b->where('sys_agn_id', '=', $agency_id)->get();
+        }
+        return $part2b;
+    }
+
+    public function pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level)
+    {
+        $system = DB::table('tblinfo_systems')
+            // ->where('sys_agn_id', '=', $agency_id)
+            ->whereNot('sys_yr_start', '>', $cyEnd)
+            ->whereNot('sys_yr_end', '<', $cyStart)
+            ->orderBy('sys_rank', 'asc');
+            // ->get();
+        $database = DB::table('tblinfo_system_databases')
+            // ->where('db_agn_id', '=', $agency_id)
+            ->whereNot('db_yr_start', '<', $cyStart)
+            ->whereNot('db_yr_end', '>', $cyEnd);
+            // ->get();
+        if($user_level == 1) {
+            $system = $system->get();
+            $database = $database->get();
+        } else {
+            $system = $system->where('sys_agn_id', '=', $agency_id)->get();
+            $database = $database->where('db_agn_id', '=', $agency_id)->get();
+        }
+        $part2c = [];
+        foreach ($database as $item) {
+            $is = $system->where('sys_dbid', '=', $item->db_id)->pluck('sys_name')->toArray();
+            array_unshift($is, $item->db_infosys);
+            $part2c[] = [
+                'agency_id' => $item->db_agn_id,
+                'name' => $item->db_name,
+                'description' => $item->db_desc,
+                'status' => $item->db_status,
+                'is_served' => $is,
+                'storage' => $item->db_storage,
+                'int_user' => $item->db_int_user,
+                'ext_user' => $item->db_ext_user,
+                'owner' => $item->db_owner
+            ];
+        }
+        return $part2c;
+    }
+
+    public function pdfPart2D($agency_id)
+    {
+        $part2d = DB::table('tblissps AS isp')
+            ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+            ->select(
+                'diagrams.ssp_ntwrklayout AS ntwrklayout'
+            )
+            ->where('isp.ssp_agn_id', '=', $agency_id)
+            ->first();
+        return $part2d;
+    }
+
+    public function pdfPart3A($agency_id)
+    {
+        $part3a = DB::table('tblict_projects')
+            ->where('prj_category', 1)
+            ->where('prj_agn_id', $agency_id)
+            ->orderBy('prj_rank', 'asc')
+            ->get();
+        return $part3a;
+    }
+
+    public function pdfPart3B($agency_id)
+    {
+        $part3b = DB::table('tblict_projects')
+            ->where('prj_category', 3)
+            ->where('prj_agn_id', $agency_id)
+            ->get();
+        return $part3b;
+    }
+
+    public function pdfPart3C($agency_id)
+    {
+        $part3c = DB::table('tblict_project_ovis AS ovi')
+            ->join('tblict_project_measurements AS msm', 'ovi.ovi_msm_id', '=', 'msm.msm_id')
+            ->join('tblict_projects AS prj', 'msm.msm_prj_id', '=', 'prj.prj_id')
+            ->select(
+                'msm.msm_outcome AS outcome',
+                'msm.msm_hierarchy AS hierarchy',
+                'ovi.ovi_indicator AS indicator',
+                'ovi.ovi_baseline AS baseline',
+                'ovi.ovi_target AS target',
+                'msm.msm_method AS method',
+                'msm.msm_rspnsble AS responsibility'
+            )
+            ->where('prj.prj_agn_id', '=', $agency_id)
+            ->get();
+        return $part3c;
+    }
+
+    public function pdfPart4A($agency_id, $cyStart, $cyEnd)
+    {
+        // Fetch data from tblict_equipment_services
+        $equipmentServices = DB::table('tblict_equipment_services as es')
+            ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
+            ->select(
+                'es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
+                'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_res_id'
+            )
+            ->where('es.ict_agn_id', $agency_id)
+            ->get();
+    
+        $ictClass1 = $equipmentServices->where('ict_aclass', 1);
+        $ictClass2 = $equipmentServices->where('ict_aclass', 2);
+
+        $year1 = $cyStart;
+        $year2 = $cyStart + 1;
+        $year3 = $cyEnd;
+    
+        // Fetch data from tblresource_requirements
+        $resourceRequirements = DB::table('tblresource_requirements as rr')
+            ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
+            ->select(
+                'rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
+                'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
+                'rr.res_classif_rel_name', 'ed.dst_year', 'ed.dst_qty', 'ed.dst_cost', 'ed.dst_ict_id'
+            )
+            ->where('rr.res_agn_id', $agency_id)
+            ->whereIn('ed.dst_year', [$year1, $year2, $year3])
+            ->get();
+        $part4a = [
+            'equipmentServices' => $equipmentServices,
+            'resourceRequirements' => $resourceRequirements,
+            'ictClass1' => $ictClass1,
+            'ictClass2' => $ictClass2,
+            'year1' => $year1,
+            'year2' => $year2,
+            'year3' => $year3,
+        ];
+        return $part4a;
+    }
+
+    public function pdfPart4B($agency_id, $cyStart, $cyEnd)
+    {
+        // Fetch existing ICT organizational structure from tbldost_agency_profiles
+        $agency_profile = DB::table('tbldost_agency_profiles')
+            ->where('agn_id', $agency_id)
+            ->select('agn_ict_orgchart')
+            ->first();
+        // Fetch proposed ICT organizational structure and placement from tblissp_diagrams
+        $diagrams = DB::table('tblissp_diagrams AS diagrams')
+            ->leftJoin('tblissps AS isps', 'diagrams.ssp_id', '=', 'isps.ssp_id')
+            ->where('isps.ssp_agn_id', $agency_id)
+            ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+            ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+            ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt')
+            ->first();
+        $part4b = [
+            'agency_profile' => $agency_profile,
+            'diagrams' => $diagrams
+        ];
+        return $part4b;
+    }
+
+    public function pdfPart5A ($agency_id, $cyStart, $cyEnd, $user_level)
+    {
+        $part5a = DB::table('tblict_projects')
+            // ->where('prj_agn_id', '=', $agency_id)
+            ->whereNot('prj_yr_start', '>', $cyEnd)
+            ->whereNot('prj_yr_end', '<', $cyStart);
+            // ->get();
+        if($user_level == 1) {
+            $part5a = $part5a->get();
+        } else {
+            $part5a = $part5a->where('prj_agn_id', '=', $agency_id)->get();
+        }
+        return $part5a;
+    }
+
+    public function pdfPart5B ($agency_id, $cyStart, $cyEnd, $user_level)
+    {
+        $part5b = DB::table('tblinfo_systems')
+            // ->where('sys_agn_id', '=', $agency_id)
+            ->whereNot('sys_yr_start', '>', $cyEnd)
+            ->whereNot('sys_yr_end', '<', $cyStart);
+            // ->get();
+        if($user_level == 1) {
+            $part5b = $part5b->get();
+        } else {
+            $part5b = $part5b->where('sys_agn_id', '=', $agency_id)->get();
+        }
+        return $part5b;
+    }
+
 }

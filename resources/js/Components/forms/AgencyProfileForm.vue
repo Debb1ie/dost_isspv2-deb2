@@ -9,7 +9,7 @@
                     {{ agn_name }}
                     <hr class="title-hr" />
                 </p>
-                <div class="flex justify-between mt-8 mx-5">
+                <div class="flex justify-between mt-8 mx-4">
                     <div class="w-full md:w-3\/6">
                         <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
                         <span class="ml-4 profile-label">Agency Head</span>
@@ -23,18 +23,6 @@
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
                         <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
-                        <span class="ml-4 profile-label">Focal Person</span>
-                        <div class="mt-0 flex justify-between">
-                            <hr class="ml-1 vertical-hr" />
-                            <TextInput id="agn_head_fname" 
-                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
-                            v-model="frmAgency.agn_cntct_name" readonly/>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-6 mx-5">
-                    <div class="w-full md:w-3\/6">
-                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
                         <span class="ml-4 profile-label">Agency Official Website Link</span>
                         <div class="mt-0 flex justify-between">
                             <hr class="ml-1 vertical-hr" />
@@ -43,43 +31,46 @@
                             v-model="frmAgency.agn_web_link" readonly/>
                         </div>
                     </div>
+                </div>
+                <!-- <div class="flex justify-between mt-6 mx-5">
                     <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
                         <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
                         <span class="ml-4 profile-label">Focal Person Contact Details</span>
                         <div class="mt-0 flex justify-left">
                             <hr class="ml-1 vertical-hr" />
-                            <div class="my-3 mx-6 w-full relative">
-                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
-                            </div>
-                            <div class="my-3 w-full relative">
-                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full text-sm brk-word" v-model="frmAgency.agn_cntct_no" readonly />
+                            <div class="my-3 mx-6 w-full">
+                                <div class="relative mb-4"> 
+                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
+                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
+                                </div>
+                                <div class="relative">
+                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
+                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_no" readonly />
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> -->
                 <div class="mb-6"></div>
             </div>
-             <!-- B. IS Planner -->
-             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-6">
+            <!-- A.1. Focal Person/s -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-6">
                 <p class="font-bold text-black card-title mt-5 ml-5">
-                    IS Planner
+                    Focal Person/s
                     <hr class="title-hr" />
                 </p>
-                <div class="flex justify-between mt-8 mx-5">
+                <div class="flex justify-between mt-8 mx-5" v-for="(item, index) in get_focal_persons" :key="index">
                     <div class="w-full md:w-3\/6">
                         <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
-                        <span class="ml-4 profile-label">Designated IS Planner</span>
+                        <span class="ml-4 profile-label">Name</span>
                         <div class="mt-0 flex justify-between">
                             <hr class="ml-1 vertical-hr" />
-                            <TextInput id="agn_head_fname"
-                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
-                            v-model="frmAgency.agn_isp_name" readonly/>
+                            <TextInput id="agn_head_fname" 
+                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full" readonly v-model="item.agn_contact_name"/>
                         </div>
                     </div>
-                    <div class="w-16"></div>
+                    <div class="w-14"></div>
                     <div class="w-full md:w-3\/6">
                         <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
                         <span class="ml-4 profile-label">Email Address</span>
@@ -87,23 +78,11 @@
                             <hr class="ml-1 vertical-hr" />
                             <div class="my-3 mx-6 w-full relative">
                                 <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_isp_email" readonly />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" readonly v-model="item.agn_contact_email" />
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="flex justify-between mt-6 mx-5">
-                    <div class="w-full md:w-3\/6">
-                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
-                        <span class="ml-4 profile-label">Plantilla Position</span>
-                        <div class="mt-0 flex justify-between">
-                            <hr class="ml-1 vertical-hr" />
-                            <TextInput id="agn_head_fname"
-                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
-                            v-model="frmAgency.agn_isp_position" readonly/>
-                        </div>
-                    </div>
-                    <div class="w-16"></div>
+                    <div class="w-14"></div>
                     <div class="w-full md:w-3\/6">
                         <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
                         <span class="ml-4 profile-label">Contact Number</span>
@@ -111,13 +90,69 @@
                             <hr class="ml-1 vertical-hr" />
                             <div class="my-3 mx-6 w-full relative">
                                 <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
-                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_isp_contact" readonly />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" readonly v-model="item.agn_contact_number" />
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="mb-6"></div>
             </div>
+            <!-- B. IS Planner -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-6">
+            <p class="font-bold text-black card-title mt-5 ml-5">
+                IS Planner
+                <hr class="title-hr" />
+            </p>
+            <div class="flex justify-between mt-8 mx-5">
+                <div class="w-full md:w-3\/6">
+                    <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                    <span class="ml-4 profile-label">Designated IS Planner</span>
+                    <div class="mt-0 flex justify-between">
+                        <hr class="ml-1 vertical-hr" />
+                        <TextInput id="agn_head_fname"
+                        class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
+                        v-model="frmAgency.agn_isp_name" readonly/>
+                    </div>
+                </div>
+                <div class="w-16"></div>
+                <div class="w-full md:w-3\/6">
+                    <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                    <span class="ml-4 profile-label">Email Address</span>
+                    <div class="mt-0 flex justify-left">
+                        <hr class="ml-1 vertical-hr" />
+                        <div class="my-3 mx-6 w-full relative">
+                            <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
+                            <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_isp_email" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-between mt-6 mx-5">
+                <div class="w-full md:w-3\/6">
+                    <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                    <span class="ml-4 profile-label">Plantilla Position</span>
+                    <div class="mt-0 flex justify-between">
+                        <hr class="ml-1 vertical-hr" />
+                        <TextInput id="agn_head_fname"
+                        class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full"
+                        v-model="frmAgency.agn_isp_position" readonly/>
+                    </div>
+                </div>
+                <div class="w-16"></div>
+                <div class="w-full md:w-3\/6">
+                    <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                    <span class="ml-4 profile-label">Contact Number</span>
+                    <div class="mt-0 flex justify-left">
+                        <hr class="ml-1 vertical-hr" />
+                        <div class="my-3 mx-6 w-full relative">
+                            <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
+                            <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_isp_contact" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-6"></div>
+        </div>
 
             <!-- C. Organizational Chart -->
             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
@@ -185,6 +220,11 @@
                 </div>
             </div>
         </form>
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 <style>
@@ -222,9 +262,11 @@ export default {
             file_org_chart: '',
             errors: {},
             positionApiArray: [],
+            get_focal_persons: [{ agn_contact_name: "", agn_contact_email: "", agn_contact_number: "" }],
             frmAgency: this.initializeForm(),
              //selected agency
-             initialAgencyID: 0
+             initialAgencyID: 0,
+             isLoading: true
         };
     },
     computed: {
@@ -258,12 +300,15 @@ export default {
             try {
                 //append the 2 image files
                 // Create a FormData object
+                this.isLoading = true;
                 const formData = new FormData();
                 
                 // Append additional fields from frmAgency object
                 for (const key in this.frmAgency) {
                     formData.append(key, this.frmAgency[key]); 
                 }
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agency);
                 formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
                 const response = await axios.post('/store-agency-profile', formData, {
                     headers: {
@@ -308,6 +353,9 @@ export default {
                     });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         clearError(field) {
             // Check if the field is not empty
@@ -343,46 +391,61 @@ export default {
             try {
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 const response = await axios.get('/get-agency-profile/' + agency);
-                this.$page.props.agency_profile1 = response.data;
+                this.$page.props.agency_profile1 = response.data.agency_data;
                 this.updateForm(); // Update the form with the fetched data
+                //Display all focal person/s
+                this.get_focal_persons.splice(0);
+                response.data.agency_focal_persons.forEach((item, index) => {
+                    // Map each item to a new object with desired property names
+                    const newItem = {
+                        agn_contact_name: item.usr_fname !== null && item.usr_fname !== 'undefined' ? 
+                            (item.usr_fname + ' ' + 
+                            (item.usr_mname ? item.usr_mname + ' ' : '') + 
+                            item.usr_lname + ' ' + 
+                            (item.usr_sfx ? item.usr_sfx : '')) 
+                            : '',
+                        agn_contact_email: item.email,
+                        agn_contact_number: this.trimValues(item.usr_contact)
+                    };
+                    this.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
+                });
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
         initializeForm() {
             // Initialize form with default values or with values from agency_profile1
+            this.isLoading = false;
             return {
                 agn_head_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_head_fname !== null ? 
+                    this.$page.props.agency_profile1.agn_head_fname !== null && this.$page.props.agency_profile1.agn_head_fname !== 'undefined' ? 
                     (this.$page.props.agency_profile1.agn_head_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_head_lname + ' ' + 
                     (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '')) 
                     : '',
-                agn_cntct_name:  this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_cntct_fname !== null ? 
-                    (this.$page.props.agency_profile1.agn_cntct_fname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + 
-                    this.$page.props.agency_profile1.agn_cntct_lname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '')) 
-                    : '',
                 agn_isp_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_isp_fname !== null ? 
+                    this.$page.props.agency_profile1.agn_isp_fname !== null && this.$page.props.agency_profile1.agn_isp_fname !== 'undefined'  ? 
                     (this.$page.props.agency_profile1.agn_isp_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_isp_lname + ' ' + 
                     (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : '')) 
                     : '',
-                agn_cntct_no: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_num !== null ? this.$page.props.agency_profile1.agn_cntct_num : '',
-                agn_cntct_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_cntct_email !== null ? this.$page.props.agency_profile1.agn_cntct_email : '',
+                // agn_cntct_name:  this.$page.props.agency_profile1 !== null && 
+                //     this.$page.props.agency_profile1.agn_cntct_fname !== null && this.$page.props.agency_profile1.agn_cntct_fname !== 'undefined' ? 
+                //     (this.$page.props.agency_profile1.agn_cntct_fname + ' ' + 
+                //     (this.$page.props.agency_profile1.agn_cntct_mi ? this.$page.props.agency_profile1.agn_cntct_mi + ' ' : '') + 
+                //     this.$page.props.agency_profile1.agn_cntct_lname + ' ' + 
+                //     (this.$page.props.agency_profile1.agn_cntct_sfx ? this.$page.props.agency_profile1.agn_cntct_sfx : '')) 
+                //     : '',
                 agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
                 agn_isp_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
                 agn_isp_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
                 agn_isp_contact: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
-                oc_no_reg_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional !== null ? this.$page.props.agency_profile1.agn_regional : '',
-                oc_no_prov_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial !== null ? this.$page.props.agency_profile1.agn_provincial : '',
-                oc_no_other_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices !== null ? this.$page.props.agency_profile1.agn_other_offices : '',
-                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla !== null ? this.$page.props.agency_profile1.agn_plantilla : '',
+                oc_no_reg_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional > 0 ? this.$page.props.agency_profile1.agn_regional : '',
+                oc_no_prov_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial > 0 ? this.$page.props.agency_profile1.agn_provincial : '',
+                oc_no_other_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices > 0 ? this.$page.props.agency_profile1.agn_other_offices : '',
+                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla > 0 ? this.$page.props.agency_profile1.agn_plantilla : '',
             };
         },
         updateForm() {
@@ -390,6 +453,18 @@ export default {
             this.frmAgency = this.initializeForm();
             this.agn_name = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
             this.file_org_chart = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
+            if (this.frmAgency.agn_isp_contact) {
+                // Split into characters and join with commas
+                this.frmAgency.agn_isp_contact = this.trimValues(this.frmAgency.agn_isp_contact);
+            }   
+        },
+        trimValues(field){
+            // Remove leading and trailing whitespace from originalValues
+            let trimmedValues = field.trim();
+                // Split into characters and join with commas
+            const value = trimmedValues.replace(/\n/g, ', ');
+
+            return value;
         },
         getSelAgency() {
             const globalStateAgency = inject('globalStateAgency');
@@ -409,18 +484,6 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
-        if (this.frmAgency.agn_isp_contact) {
-            // Remove leading and trailing whitespace from originalValues
-            let trimmedValues = this.frmAgency.agn_isp_contact.trim();
-            // Split into characters and join with commas
-            this.frmAgency.agn_isp_contact = trimmedValues.replace(/\n/g, ', ');
-        }
-        if (this.frmAgency.agn_cntct_no) {
-            // Remove leading and trailing whitespace from originalValues
-            let trimmedValues2 = this.frmAgency.agn_cntct_no.trim();
-            // Split into characters and join with commas
-            this.frmAgency.agn_cntct_no = trimmedValues2.replace(/\n/g, ', ');
-        }    
     },
     watch: {
         agencyID: 'checkAgency',

@@ -73,7 +73,7 @@
                             </div>
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6 mt-5">
-                                <span class="flex flex-row label-text">Contact Details</span>
+                                <span class="flex flex-row label-text">Contact Number</span>
                                 <TextAreaInput id="usr_contact" type="text" class="my-1 block w-full border-1 border-gray-400 rounded-md bxs-none" rows="1"
                                     required v-model="frmModal.usr_contact" @input="clearError('usr_contact')" placeholder="Mobile No., Landline No., etc."/>
                                     <p v-if="errors.usr_contact" class="text-red-500 text-sm text-error">{{ errors.usr_contact[0] }}</p>
@@ -93,7 +93,7 @@
                                         <option value="2" v-if="this.$page.props.auth.user.usr_level === 1">
                                             IS Planner
                                         </option>
-                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
+                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1">
                                             Agency Focal Person
                                         </option>
                                         <option value="4" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
@@ -226,7 +226,14 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else>
+                    <template v-else-if="userTable.checker.value == true">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                Loading data...</td>
+                        </tr>
+                    </template>
+                    <template v-else-if="userTable.checker.value == false">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -235,6 +242,12 @@
                     </template>
                 </table>
             </div>
+        </div>
+        <!-- loading screen -->
+        <div v-if="isLoading == true|| userTable.checker.value == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
         </div>
     </div>
 </template>
@@ -321,6 +334,7 @@ export default {
             },
             sortableColumns: ['NAME', 'ACCESS LEVEL'],
             tableRowID: 'ofc_id',
+            isLoading: true
         };
     },
 
@@ -452,6 +466,7 @@ export default {
             return regex.test(email);
         },
         changeAgency(value) {
+            this.frmModal.usr_office = "";
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors.usr_agency  = [''];
             }else{
@@ -509,6 +524,8 @@ export default {
                 }));
             }catch (error) {
                 console.error(error);
+            } finally {
+                this.isLoading = false;
             }
         },
         async loadOffices(id) {
@@ -537,6 +554,7 @@ export default {
         //Save User Account record
         async saveUserAccount() {
             try {
+                this.isLoading = true;
                 const msg = this.editMode === false ? 'Invitation Link sent succesfully.' : 'User Account updated successfully.';
                 const response = await axios.post('/store-user', this.frmModal, {
                     headers: {
@@ -562,20 +580,21 @@ export default {
                     });
                 }else {
                     // Success case
-                    if (this.frmModal.usr_id == 0) {
-                        // Send invitation email
-                        this.sendInvite();
-                    }
                     Swal.fire({
                         icon: 'success',
                         title: msg,
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        if (this.frmModal.usr_id == 0) {
+                            // Send invitation email
+                            this.sendInvite();
+                        }
                         //Display to table User Accounts
                         this.userTable.resetTable();
-                        this.closeModal();
                         this.filterTable();
+                        this.closeModal();
                     });
+                    
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors
@@ -585,6 +604,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Send invite confirmation email

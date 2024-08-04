@@ -21,7 +21,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @keyup.enter="ictTable.search(searchQuery)" v-show="searchExpanded" type="text" v-model="searchQuery"
+                        <input @input="ictTable.search(searchQuery)" v-show="searchExpanded" type="text" v-model="searchQuery"
                             placeholder="Search..."
                             class="mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input never-disable" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
@@ -84,14 +84,14 @@
                                         </td>
                                         <td class="border px-4 py-2 text-center">
                                             <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
-                                                @click="openModal_rr(index, element.prj_id, true)">
+                                                @click="openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, true)">
                                                 <font-awesome-icon icon="fa-solid fa-code-branch"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
                                         </td>
                                         <td class="border px-4 py-2 text-center">
                                             <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
-                                                @click="openModal_pmf(index, element.prj_id, true)">
+                                                @click="openModal_pmf(index, element.prj_id, element.prj_category, element.prj_name, true)">
                                                 <font-awesome-icon icon="fa-solid fa-gauge-high"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
@@ -100,9 +100,16 @@
                                 </template>
                             </draggable>
                         </template>
-                        <template v-else>
+                        <template v-else-if="ictTable.checker.value == true">
                             <tr>
-                                <td colspan="5"
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template v-else-if="ictTable.checker.value == false">
+                            <tr>
+                                <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                     No data to display</td>
                             </tr>
@@ -835,7 +842,7 @@
                                             :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && removeRowPMF(index)"/>
-                                        </div>\
+                                        </div>
 
                                     </div>
                                 </div>
@@ -973,6 +980,12 @@
                 </div>
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 
@@ -1011,10 +1024,16 @@ export default {
 
         const start = ref(null);
         const end = ref(null);
+        const globalState = inject('globalState');
+        const startCY = globalState.globalStartCY;
+        const endCY = globalState.globalEndCY;
 
         if(startYear > 0 && endYear > 0){ //dynamic year value
             start.value = startYear;
             end.value = endYear;
+        }else if(startCY > 0 && endCY > 0){ // initial year value if any
+            start.value = startCY;
+            end.value = endCY;
         }else{
             start.value = new Date().getFullYear();
             end.value = new Date().getFullYear();
@@ -1155,6 +1174,7 @@ export default {
             sortDir: 'asc',
             showNoRecord: false,
             prevAgnVals: [],
+            isLoading: true,
             //initial selected calendar year
             startCY: null,
             endCY: null,
@@ -1209,16 +1229,34 @@ export default {
 
         //function to be call if year changes
         checkYears() {
-            if (this.startYear && this.endYear) {
-                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID)
-                this.getICTProjects();
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
+             this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
         },
         //function to be call if agency changes
         checkAgency() {
             if (this.agencyID) {
-                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + this.startYear + "/" + this.endYear + "/" + this.agencyID)
-                this.getICTProjects();
+                let start,end;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    start = this.startYear;
+                    end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    start = this.startCY;
+                    end = this.endCY;
+                }else{
+                    start = new Date().getFullYear();
+                    end = new Date().getFullYear();
+                }
+                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
             }
         },
         //get initial global value of start and end year
@@ -1385,6 +1423,7 @@ export default {
         },
         async saveICTProject() {
             try {
+                this.isLoading = true;
                 const msg = this.editMode === false ? 'added' : 'updated';
                 const formData = new FormData();
                 for (const key in this.frmModICT) {
@@ -1394,6 +1433,7 @@ export default {
                 }
                 formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
                 formData.append('ict_project', this.ict_project);
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 const response = await axios.post('/store-ict-project', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -1443,6 +1483,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get ICT PRojects List
@@ -1822,10 +1865,10 @@ export default {
                 });
             }
         },
-        openModal_rr: function (index, proj_id) {
-            const record = this.tableData[index];
-            const prj_category = this.check_type(record.prj_category);
-            this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + record.prj_name;
+        openModal_rr: function (index, proj_id, proj_cty, prj_name) {
+            //const record = this.tableData[index];
+            const prj_category = this.check_type(proj_cty);
+            this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_rr = true;
             this.getResourceRequirements(proj_id);
@@ -2056,6 +2099,7 @@ export default {
                             this.minDate = item.prj_yr_start;
                             this.maxDate = new Date(item.prj_yr_end, 11, 31);
                         });
+                        this.isLoading = false;
                         this.units.splice(0); // Clear existing data
                         this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
                     })
@@ -2069,6 +2113,7 @@ export default {
         //Save resource requirements
         async saveResourceRequirements() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
 
                 // Append units data
@@ -2094,7 +2139,7 @@ export default {
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
-
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-ict-resource', formData);
                 
@@ -2128,6 +2173,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get resource requirements
@@ -2193,6 +2241,7 @@ export default {
                     value: item.itm_id,
                     label: item.itm_name,
                 }));
+                this.isLoading = false;
             } catch (error) {
                 console.error('Error fetching data:', error);
             }
@@ -2262,10 +2311,10 @@ export default {
                 });
         },
         //Performance Measurement Framework functions
-        openModal_pmf: function (index, proj_id) {
-            const record = this.tableData[index];
-            const prj_category = this.check_type(record.prj_category);
-            this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + record.prj_name;
+        openModal_pmf: function (index, proj_id, proj_cty, prj_name) {
+            //const record = this.ictTable[index];
+            const prj_category = this.check_type(proj_cty);
+            this.ict_proj_name_pmf = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_pmf = true;
             this.getPMF(proj_id);
@@ -2333,6 +2382,7 @@ export default {
         //Save PMF
         async savePMF() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 // Append ovi, baseline data, targets
                 this.ovis.forEach((ovisItem, index) => {
@@ -2354,7 +2404,7 @@ export default {
                 formData.append('pmf_methods', this.frmPMF.pmf_methods);
                 formData.append('pmf_resp_coll_data', this.frmPMF.pmf_resp_coll_data);
 
-
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-pmf', formData);
 
@@ -2388,6 +2438,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get PMF        
@@ -2474,6 +2527,7 @@ export default {
         //Save new Agency record
         async saveAgency() {
             try {
+                this.isLoading = true;
                 const response = await axios.post('/store-agency', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -2508,6 +2562,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
     },

@@ -14,6 +14,7 @@
             </div>
         </a>
         <div class="mt-8 flex flex-col">
+            <label v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ agn_code }}</label>
             <YearRange></YearRange>
             <!-- @input="handleCycleYear" -->
                 <!-- <select for="cy" name="cy" id="cy"
@@ -92,6 +93,11 @@
                 </a>
             </div>
         </div>
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 
@@ -107,6 +113,7 @@ export default {
     data() {
         return {
             isdropdown: false,
+            agn_code: '',
             sidebarLinks: [
                 {
                     label: "Dashboard",
@@ -130,7 +137,8 @@ export default {
                 },
             ],
             filterAgency: 'all',
-            agencyList: []
+            agencyList: [],
+            isLoading: false
         };
     },
     created: function () {
@@ -180,8 +188,16 @@ export default {
                 console.error(error);
             }
         },
+        async getAgencyCode(){
+            const response = await axios.get('/get-agn-code/' + this.$page.props.auth.user.usr_agn_id);
+            this.agn_code = response.data.agn_code;
+        }
     },
     mounted(){
+    setTimeout(() => {
+        this.isLoading = false;
+    }, 2000);
+        this.getAgencyCode();
         this.loadAgencies();
     }
 };

@@ -141,6 +141,7 @@ class IsStrategyController extends Controller
             $db_name = !empty($nonExistingDB) ? implode('|', $nonExistingDB) : '';
             // Convert the array to a string with "|" delimiter
             if (auth()->user()->usr_id) {
+                $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
                 if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
                     //Update Agency Profile additional information
@@ -148,7 +149,7 @@ class IsStrategyController extends Controller
                     $prop_is = ProposedISModel::updateOrCreate(
                         ['sys_id' => $id],
                         [
-                            'sys_agn_id' => auth()->user()->usr_agn_id,
+                            'sys_agn_id' => $agencyID,
                             'sys_name' => $request->is_name,
                             'sys_desc' => $request->is_description,
                             'sys_yr_start' => $request->is_sched_from,
@@ -168,14 +169,21 @@ class IsStrategyController extends Controller
                         // Only set sys_rank when $id is 0
                         $prop_is->sys_rank = 0;
                         $prop_is->save();
+                        //Set status ID
+            	        $sts_stat = 1;
+                    }else{
+                        //Set status ID
+                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                        $sts_stat = $lastStatus->sts_stage;
                     }
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
-                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  '1',
+                            'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
+                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
                     //Save Logs
@@ -260,6 +268,7 @@ class IsStrategyController extends Controller
             // Convert the array to a string with "|" delimiter
             $infosys_val = implode(',', $infosys);
             if (auth()->user()->usr_id) {
+                $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
                 if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
                     //Update Agency Profile additional information
@@ -267,7 +276,7 @@ class IsStrategyController extends Controller
                     $db_is = DatabaseRequiredModel::updateOrCreate(
                         ['db_id' => $id],
                         [
-                            'db_agn_id' => auth()->user()->usr_agn_id,
+                            'db_agn_id' => $agencyID,
                             'db_name' => $request->is_db_name,
                             'db_desc' => $request->is_db_description,
                             'db_status' => $request->is_db_status,
@@ -280,13 +289,22 @@ class IsStrategyController extends Controller
                             'db_yr_end' => $request->db_sched_to,
                         ]
                     );
+                    if($id == 0){
+                        //Set status ID
+                        $sts_stat = 1;
+                    }else{
+                        //Set status ID
+                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                        $sts_stat = $lastStatus->sts_stage;
+                    }
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
-                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  '1',
+                            'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
+                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
                     //Save Logs
@@ -347,7 +365,7 @@ class IsStrategyController extends Controller
                     if ($request->hasFile('file_is_interface_chart')) {
                         $originalFile1 = $request->file('file_is_interface_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                        $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+                        $modifiedFilename1 = $originalFile1->getClientOriginalName();
                         $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
                         $data['file_is_interface_chart'] = $modifiedFilename1;
                     } else {
@@ -361,7 +379,7 @@ class IsStrategyController extends Controller
                     if ($request->hasFile('proposed_ntwrk_layout_chart')) {
                         $originalFile2 = $request->file('proposed_ntwrk_layout_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                        $modifiedFilename2 = time(). 'NLC-'. $originalFile2->getClientOriginalName();
+                        $modifiedFilename2 = $originalFile2->getClientOriginalName();
                         $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
                         $data['proposed_ntwrk_layout_chart'] = $modifiedFilename2;
                     } else {
@@ -386,6 +404,8 @@ class IsStrategyController extends Controller
                                 'ssp_isdiagram' => $data['file_is_interface_chart'],
                                 'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
                             ]);
+                        //Set status ID
+            	        $sts_stat = 1;
                     }else{
                         //Save initial value to ISSP table
                         $ssp = HumanResourceModel::create([
@@ -409,14 +429,19 @@ class IsStrategyController extends Controller
                             'ssp_ict_orgchart' => '',
                             'ssp_ict_orgplcmnt' => '',
                         ]);
+
+                        //Set status ID
+                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                        $sts_stat = $lastStatus->sts_stage;
                     }
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
-                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  '1',
+                            'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
+                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
                     //Save Logs
@@ -451,12 +476,13 @@ class IsStrategyController extends Controller
                       ->orWhere('sys_owner', 'LIKE', "%{$searchString}%");
                 });
             }
+
             if(auth()->user()->usr_level != 1){
                 $query->where('sys_agn_id', auth()->user()->usr_agn_id)
                       ->where('sys_yr_start', '<=', $end)
                       ->where('sys_yr_end', '>=', $start);
             }
-            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_id', 'ASC');;
+            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_rank', 'ASC');;
             if($agencyID > 0){
                 $query = $query->where('sys_agn_id', $agencyID);
             }

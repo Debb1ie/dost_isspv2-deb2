@@ -1,18 +1,7 @@
 <template>
     <div class="mx-5 pt-2 p-5 text-gray-700 bg-white rounded-b-2xl rounded-r-2xl bg-sidebar" v-disable-all="isDisabled">
-
-        <!-- @submit.prevent="submit" -->
-        <!-- <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8 "
-                role="alert" v-bind="$page" v-if="$page.props.flash.message">
-                <div class="flex">
-                    <div>
-                        <p class="text-sm">
-                            {{ $page.props.flash.message }}
-                        </p>
-                    </div>
-                </div>
-            </div> -->
         <form>
+            <!-- Resource Requirements -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-11 mb-10">
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
@@ -28,8 +17,8 @@
                     </select>
                     <!-- Button -->
                     <div class="flex items-center">
-                        <!-- Input Box -->
-                        <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                         <!-- Input Box -->
+                         <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
                         <button type="button" @click="openModal(true)" 
                         :class="{'cursor-not-allowed': isDisabled}"
@@ -63,7 +52,15 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <template v-if="resources.length == 0">
+                            <template v-if="resources.length == 0 && checker == true">
+                                <tr>
+                                    <td :colspan="res_years + 3"
+                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        Loading data...
+                                    </td>
+                                </tr>
+                            </template>
+                            <template v-else-if="resources.length == 0 && checker == false">
                                 <tr>
                                     <td :colspan="res_years + 3"
                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -203,7 +200,6 @@
                     </table>
                 </div>
             </div>
-
             <!-- ict organizational structure -->
             <div class=" rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white">
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
@@ -278,7 +274,6 @@
                 </button>
             </div>
         </form>
-
         <!-- Add Office Productivity -->
         <Modal :show="isOpen_add_op">
             <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
@@ -677,10 +672,14 @@
                 </div>
             </div>
         </Modal>
-
+        <!-- loading screen -->
+        <div v-if="checker == true || isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
-
 <style>
 @import "vue-select/dist/vue-select.css";
 </style>
@@ -790,7 +789,9 @@ export default {
             searchQuery: null,
             searchExpanded: false,
 
-            initialAgencyID: 0
+            initialAgencyID: 0,
+            isLoading: false,
+            checker: true,
         };
     },
     computed: {
@@ -1208,6 +1209,7 @@ export default {
         // save resource requirements
         async saveResourceRequirements() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
 
                 // Append units data
@@ -1218,7 +1220,8 @@ export default {
                         }
                     }
                 });
-
+                const agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agencyID);
                 formData.append('rr_id', this.frmResReq.rr_id ?? 0);
                 // formData.append('rr_proj_id', this.ict_proj_id);
                 formData.append('rr_proj_cat', this.rr_category);
@@ -1289,12 +1292,14 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Get resource requirements
         async getResourceRequirements(cat_id) {
             
             let start,end;
-
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -1344,16 +1349,18 @@ export default {
                     }
 
                     let diagrams = res.data['diagrams'];
-                    if(diagrams.length > 0){
-                        diagrams.forEach((row) => {
-                            this.ssp_id  = row.sspID;
-                            this.existing_ict_org_struct_upload = row.agn_ict_orgchart;
-                            this.proposed_ict_org_struct_upload = row.ssp_ict_orgchart;
-                            this.placement_ict_org_struct_upload = row.ssp_ict_orgplcmnt;
-                            this.file_existing_ictos = row.agn_ict_orgchart;
-                            this.file_proposed_ictos = row.ssp_ict_orgchart;
-                            this.file_placement_ictos = row.ssp_ict_orgplcmnt;
-                        });
+                    //alert(diagrams.sspID);
+                    if(diagrams.sspID > 0){
+                        this.ssp_id  = diagrams.sspID;
+                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart;
+                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart;
+                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt;
+                        this.file_existing_ictos = diagrams.agn_ict_orgchart;
+                        this.file_proposed_ictos = diagrams.ssp_ict_orgchart;
+                        this.file_placement_ictos = diagrams.ssp_ict_orgplcmnt;
+                        this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
+                        this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
+                        this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }else{
                         this.ssp_id = 0;
                         this.existing_ict_org_struct_upload = null;
@@ -1391,6 +1398,7 @@ export default {
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
                 });
+                this.checker = false;
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -1496,6 +1504,7 @@ export default {
             }).then((result) => {
                 if (result.isConfirmed == true) {
                     try {
+                        this.isLoading = true;
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
                         Swal.fire({
@@ -1509,6 +1518,9 @@ export default {
                         });
                     } catch (error) {
                         console.error('Error deleting item:', error);
+                    }
+                    finally {
+                        this.isLoading = false;
                     }
                 }
             });
@@ -1592,9 +1604,12 @@ export default {
         // save image file/s 
         async saveICTStructure() {
             try {
+                this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 // Create a FormData object
                 const formData = new FormData();
+                const agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agencyID);
                 formData.append('ssp_id', this.ssp_id);
                 // append the 3 image files
                 formData.append('existing_ict_org_struct_upload', this.file_existing_ictos === undefined || this.file_existing_ictos === null || this.file_existing_ictos === '' ? '' : this.file_existing_ictos);
@@ -1635,7 +1650,8 @@ export default {
                         title: 'Successfully Saved ICT Organizational Structure.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        //window.location.reload();
+                        this.getResourceRequirements(this.rr_category);
                     });
                 }
 
@@ -1647,6 +1663,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
 
