@@ -113,7 +113,8 @@ class IsStrategyController extends Controller
             $existingDB = [];
             $nonExistingDB = [];
             $db_req = $request->input('is_db_required');
-            foreach ($db_req as $item) {
+            $db_list = !empty($db_req) ? explode(',', $db_req) : null;
+            foreach ($db_list as $item) {
                 // Check if $item is a string or an array/object with 'db_name' property
                 if (is_string($item)) {
                     // If $item is a string, directly use it as the name

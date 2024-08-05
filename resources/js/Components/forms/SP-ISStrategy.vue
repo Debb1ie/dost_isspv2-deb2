@@ -321,7 +321,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
                             <div class="flex justify-left gap-2">
-                                <v-select :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" :modelValue="frmModalProp.is_db_required" :options="dbreqsArray"
+                                <v-select :disabled="isDisabled" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" :modelValue="frmModalProp.is_db_required" :options="dbreqsArray"
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
@@ -1177,7 +1177,13 @@ export default {
             this.errors_dr = {}
         },
         async checkSelectedValue(value) {
-            let tempValue = [...value];
+             // Ensure `value` is an array and has the expected structure
+            let tempValue = value.map(item => {
+                if (item && typeof item === 'object') {
+                    return item.db_name; // Adjust this based on the actual structure of the item
+                }
+                return item; // Return as-is if not an object
+            });
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                     this.prevdbVals = this.frmModalProp.is_db_required;
                 }
@@ -1202,7 +1208,7 @@ export default {
                 //     this.frmModalProp.is_db_required = [...value]
                 // });
                 this.frmModalProp.is_db_required = [...this.prevdbVals];
-                tempValue = this.prevdbVals;
+                tempValue = this.prevdbVals.map(item => item.db_name);
                 this.prevdbVals = [];
                 } else {
                 Swal.fire({
@@ -1211,15 +1217,15 @@ export default {
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     console.log('Deleted');
-                    this.prevdbVals = tempValue;
+                    this.prevdbVals = this.prevdbVals.map(item => item.db_name);
                     this.frmModalProp.is_db_required = tempValue;
                 });
                 }
             } else {
-                this.prevdbVals = [];
+                this.prevdbVals = [...tempValue];
                 this.frmModalProp.is_db_required = tempValue;
             }
-
+            //console.log('Selected value:', this.frmModalProp.is_db_required);
             if (tempValue.length === 0) {
                 this.errors_prop.is_db_required = ['This field is required.'];
             } else {
