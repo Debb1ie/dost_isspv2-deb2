@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
 use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
 use App\Http\Controllers\UserLogsController;
@@ -82,7 +83,7 @@ class AgencyProfileController extends Controller
                     if ($request->hasFile('file_org_chart')) {
                         $originalFile1 = $request->file('file_org_chart');
                         //$modifiedFilename1 = $originalFile1->getClientOriginalName();
-                        $modifiedFilename1 = time(). 'OC-'. $originalFile1->getClientOriginalName();
+                        $modifiedFilename1 = $originalFile1->getClientOriginalName();
                         $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
                         $data['file_org_chart'] = $modifiedFilename1;
                     } else {
@@ -153,7 +154,7 @@ class AgencyProfileController extends Controller
                     if ($request->hasFile('file_func_chart')) {
                         $originalFile2 = $request->file('file_func_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
-                        $modifiedFilename2 = time(). 'FIC-'. $originalFile2->getClientOriginalName();
+                        $modifiedFilename2 = $originalFile2->getClientOriginalName();
                         $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
                         $data['file_func_chart'] = $modifiedFilename2;
                     } else {
@@ -203,10 +204,13 @@ class AgencyProfileController extends Controller
 
     public function getAgencyProfile($agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        //get agency details
         $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
             ->where('agn.agn_id', $agencyID)
             ->first();
-        return response()->json($get_data);
+        //get agency focal persons
+        $get_focals = User::orderBy('usr_fname', 'ASC')->where('usr_agn_id', $agencyID)->where('usr_level', 3)->get();
+        return response()->json(['agency_data' => $get_data, 'agency_focal_persons' => $get_focals]);
     }
 
     public function getVisionMission($agencyID){

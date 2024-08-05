@@ -38,9 +38,9 @@ use Inertia\Inertia;
 */
 
 
-Route::get('/csrf-token', function () {
-    return response()->json(['csrfToken' => csrf_token()]);
-});
+// Route::get('/csrf-token', function () {
+//     return response()->json(['csrfToken' => csrf_token()]);
+// });
 
 Route::get('/', function () {
     return redirect('login');
@@ -92,7 +92,7 @@ Route::middleware([
         Route::get('/get-strat-concerns/{id}', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('/get-ict-budget/{id}', [OrgStructureController::class, 'getICTBudget']);
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
-        Route::get('/get-mfos', [OrgStructureController::class, 'getMFOs']);
+        Route::get('/get-mfos/{ssp_id}', [OrgStructureController::class, 'getMFOs']);
         Route::get('/get-fund-sources', [OrgStructureController::class, 'getFundSources']);
 
         Route::middleware(['validateEditableSPAP'])->group(function () {

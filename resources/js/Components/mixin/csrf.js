@@ -5,8 +5,8 @@ export const csrfTokenMixin = {
     this.updateCsrfToken();
   },
   methods: {
-    updateCsrfToken() {
-      axios.get('/csrf-token') // Make sure this URL matches your Laravel route
+    async updateCsrfToken() {
+      await axios.get('/csrf-token') // Make sure this URL matches your Laravel route
         .then(response => {
           const csrfToken = response.data.csrfToken;
           axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;

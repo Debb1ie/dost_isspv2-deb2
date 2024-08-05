@@ -177,13 +177,13 @@
                                     {{ errors[`budget.${index}.budget_amount`][0] }} </p>
                             </div>
                             <!-- Button add and minus -->
-                            <div class="mt-4" v-if="index === 0">
+                            <div class="mt-4" v-if="index === budget.length - 1">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" 
                                     :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                     @click="!isDisabled && addRowBudget(index)" />
                             </div>
-                            <div class="mt-4" v-if="index > 0">
+                            <div class="mt-4" v-if="index < budget.length - 1">
                                 <font-awesome-icon icon="fa-solid fa-circle-minus" 
                                 :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -223,8 +223,8 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="mfoTable.search(searchInput)" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
-                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
+                        <!-- <input @input="mfoTable.search(searchInput)" v-if="showSearchInput" type="text" v-model="searchInput" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/> -->
                         <button type="button" @click="openModal(true)" :disabled="isDisabled"
                         :class="{'cursor-not-allowed': isDisabled}"  class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
@@ -237,23 +237,23 @@
                         <thead class="border bg-container">
                             <!-- columns (head) -->
                             <tr class="border mx-5 p-3 text-white">
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                    <div class="flex items-center">
+                                <td class="mx-5 py-2 pl-5 border-r-2 border-white thead-title text-left">
+                                    <div class="flex items-center justify-left">
                                         <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="mfoTable.sortColumn('mfo_desc')">
                                             <!-- Render both up and down arrows -->
                                             <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
                                             <span class="hover:text-gray-500">▼</span>
                                         </div>
-                                        <div class="text-center">MAJOR FINAL OUTPUT (MFO)</div>
+                                        <div class="text-left">MAJOR FINAL OUTPUT (MFO)</div>
                                     </div>
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     PROBLEMS
                                 </td>
-                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
                                     INTENDED USE OF ICT
                                 </td>
                             </tr>
@@ -262,26 +262,33 @@
                             <tbody class="text-sm">
                                 <tr v-for="row in mfoTable.data.value" :key="row.mfo_id" @click="edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc)"
                                     class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
-                                    <td class="border px-4 py-2">
+                                    <td class="border px-4 py-2 align-text-top">
                                         {{ row.mfo_desc }}
                                     </td>
-                                    <td class="border px-4 py-2">
+                                    <td class="border px-4 py-2 align-text-top">
                                         {{ row.ops_desc }}
                                     </td>
-                                    <td class="border px-4 py-2">
+                                    <td class="border px-4 py-2 align-text-top">
                                         <ul>
                                             <li class="li-blt" v-for="item1 in row.con_desc.split('|')">{{ item1 }}</li>
                                         </ul>
                                     </td>
-                                    <td class="border px-4 py-2">
+                                    <td class="border px-4 py-2 align-text-top">
                                         <ul>
-                                            <li class="li-blt" v-for="item2 in row.use_desc.split('|')">{{ item2 }}</li>
+                                            <li class="li-blt" v-for="item2 in row.use_desc.split('|')"><label v-html="formatText(item2)"></label></li>
                                         </ul>
                                     </td>
                                 </tr>
                             </tbody>
                         </template>
-                        <template v-else>
+                        <template v-else-if="mfoTable.checker.value == true">
+                            <tr>
+                                <td colspan="4"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template v-else-if="mfoTable.checker.value == false">
                             <tr>
                                 <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -374,13 +381,13 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-left h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === ict_use.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && addICT_Use(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < ict_use.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -411,6 +418,12 @@
                 </div>  
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 <style>
@@ -490,6 +503,7 @@ export default {
             sortDir: 'asc',
             MFOsArray: [],
             fundSourcesArray: [],
+            isLoading: true,
 
             //selected calendar year
             startCY: null,
@@ -709,9 +723,8 @@ export default {
             return rows.filter((row) => row.strat_concern_type === type);
         },
         //Get Oranizational Structure data
-        getOrgStructureData: function () {
+        async getOrgStructureData() {
             let start,end;
-
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -726,7 +739,7 @@ export default {
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
 
-            axios
+            await axios
                 .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     //this.tableData = res.data;
@@ -759,7 +772,9 @@ export default {
                     //load Strategic Concerns for ICT Use records (MFOs)
                     this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
                     this.fetchBudgetData();
+                    this.loadMFOs();
                     this.errors = {};
+                    this.isLoading = false;
                 })
                 .catch();
         },
@@ -769,6 +784,10 @@ export default {
             }else{
                 return '';
             }
+        },
+        formatText(val){
+            const formattedUseDesc = val.replace(/\r\n/g, '<br>').replace(/\n/g, '<br>');
+            return formattedUseDesc;
         },
         //Get ICT Budget
         fetchBudgetData: function () {
@@ -800,6 +819,7 @@ export default {
         },
         async saveOrgStructure() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 for (const key in this.formOrgStructure) {
                     formData.append(key, this.formOrgStructure[key]);  
@@ -865,9 +885,13 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         async saveStratConcerns() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 // Append ict use data
                 this.ict_use.forEach((ictItem, index) => {
@@ -896,7 +920,7 @@ export default {
                 const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
                 formData.append('ssp_startYear', startYear);
                 formData.append('ssp_endYear', endYear);
-
+                formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -953,12 +977,15 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
 
             }
+            finally {
+                this.isLoading = false;
+            }
 
         },
         //load database required list
          async loadMFOs() {
             try {
-                const response = await fetch("/get-mfos");
+                const response = await fetch("/get-mfos/" + this.ssp_id);
                 const mfos = await response.json();
                 // Map sysList to array of objects with label and value properties
                 const uniqueMFOs = [...new Set(mfos.map(item => item.mfo_desc))];
@@ -967,8 +994,11 @@ export default {
                 this.MFOsArray = uniqueMFOs.map(mfo => ({
                     mfo_desc: mfo
                 }));
+                this.errors.present_ict_situation = [''];
             } catch (error) {
                 console.error(error);
+            } finally {
+                this.isLoading = false;
             }
         },
         //load fund sources list
@@ -1243,27 +1273,24 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Strategic Concern for ICT Use deleted successfully.',
+                            title: 'Strategic Concerns for ICT Use deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.mfoTable.resetTable();
+                            this.loadMFOs();
                             this.closeModal();  
                         });
                     }
                 });  
         },
         checkYears() {
-            if (this.startYear && this.endYear) {
-                this.getOrgStructureData();
-                this.errors.present_ict_situation = null;
-            }
+            this.getOrgStructureData();
+            this.errors.present_ict_situation = [''];
         },
         //function to be call if agency changes
         checkAgency() {
-            if (this.agencyID) {
-                this.getOrgStructureData();
-                this.errors.present_ict_situation = null;
-            }
+            this.getOrgStructureData();
+            this.errors.present_ict_situation = [''];
         },
         getSelCY() {
             const globalState = inject('globalState');
@@ -1280,7 +1307,6 @@ export default {
         this.getSelCY();
         this.getSelAgency();
         this.getOrgStructureData();
-        this.loadMFOs();
         this.loadFundSources();
     },
     watch: {

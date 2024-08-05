@@ -113,6 +113,7 @@ export function useTableData(route, defaultOrderBy = null) {
     const hasMoreData = ref(true);
     let routConst = route;
     let debounceTimeout;
+    let checker = ref(true);
 
     // if you want to add more params
     const additionalParams = ref({});
@@ -152,6 +153,7 @@ export function useTableData(route, defaultOrderBy = null) {
     async function loadMore(isReset = false) {
         if(loading.value || !hasMoreData.value) return; // Check if already loading or no more data
             loading.value = true;
+            checker.value = true;
         try {
             const response = await axios.get(routConst, {
                 params: {
@@ -175,7 +177,9 @@ export function useTableData(route, defaultOrderBy = null) {
             // Adjust the hasMoreData check based on the actual data structure
             hasMoreData.value = Array.isArray(responseData) && responseData.length === pageSize.value;
             //console.log(data.value);
-            
+            if (loading.value && data.value.length === 0) {
+                checker.value = false;
+            }
             // const newRecords = response.data.data || response.data;
             // // If searchValue is empty, reset data.value to newRecords
             // if (searchValue.value === '') {
@@ -198,6 +202,7 @@ export function useTableData(route, defaultOrderBy = null) {
             error.value = err;
         } finally {
             loading.value = false;
+            checker.value = false;
         } 
     }
 
@@ -208,6 +213,7 @@ export function useTableData(route, defaultOrderBy = null) {
     // Params are { key: value}
     function customParameters(params) {
         additionalParams.value = params;
+        checker.value = false;
         resetTable();
     }
 
@@ -225,6 +231,7 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable,
         loadMore,
         changeRoute,
-        customParameters
+        customParameters,
+        checker
     }
 }

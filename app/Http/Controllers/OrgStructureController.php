@@ -218,13 +218,23 @@ class OrgStructureController extends Controller
                             ]);
                         }
                     }
+                    if($ssp_id == 0){
+                        //Set status ID
+                        $sts_stat = 1;
+                    }else{
+                        //Set status ID
+                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                        $sts_stat = $lastStatus->sts_stage;
+                    }
+                    
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
-                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  '1',
+                            'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
+                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
                     return response()->json(['status' => 'success', 'data' => null]);
@@ -267,7 +277,8 @@ class OrgStructureController extends Controller
             }
             // Proceed if the user is authenticated
             if (auth()->user()->usr_id) {
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     //Access request data
                     $data = $request->all();
                     $sspYear = $data['ssp_id'] > 0 ? $data['ssp_endYear'] : $data['ssp_startYear'];
@@ -276,7 +287,7 @@ class OrgStructureController extends Controller
                         $ssp_id = $data['ssp_id']; 
                     }else{
                         $humanResource = HumanResourceModel::create([
-                            'ssp_agn_id' => auth()->user()->usr_agn_id,
+                            'ssp_agn_id' => $agencyID,
                             'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
@@ -339,13 +350,22 @@ class OrgStructureController extends Controller
                                 'use_desc' => $ict_item['intended']
                             ]); 
                     }
+                    if($ssp_id == 0){
+                        //Set status ID
+                        $sts_stat = 1;
+                    }else{
+                        //Set status ID
+                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                        $sts_stat = $lastStatus->sts_stage;
+                    }
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
-                            'sts_agn_id' => auth()->user()->usr_agn_id,
+                            'sts_agn_id' => $agencyID,
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  '1',
+                            'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
+                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
                     return response()->json(['status' => 'success', 'data' => null]);
@@ -362,11 +382,11 @@ class OrgStructureController extends Controller
     }
 
     //Get list of MFOs
-    public function getMFOs()
+    public function getMFOs($ssp_id)
     {
-        $mfos = DB::table('tblagency_mfos AS mfo')->select('mfo.mfo_desc')->join('tblissps AS isp','isp.ssp_id', '=', 'mfo.mfo_ssp_id')->join('tbldost_agencies AS agn','agn.agn_id', '=', 'isp.ssp_agn_id')
-                ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
-                ->orderBy('mfo.mfo_desc', 'ASC')
+        $mfos = DB::table('tblagency_mfos')->select('mfo_desc')
+                ->where('mfo_ssp_id', $ssp_id)
+                ->orderBy('mfo_desc', 'ASC')
                 ->get();
         return response()->json($mfos);
     }

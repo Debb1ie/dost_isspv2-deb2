@@ -108,7 +108,7 @@ export default {
   },
   methods: {
     onEditorReady(editor) {
-      //console.log(Array.from( editor.ui.componentFactory.names() )); run to check available plugins
+      console.log(Array.from( editor.ui.componentFactory.names() )); //run to check available plugins
       this.editorInstance = editor;
       this.toggleReadOnlyMode(this.readonly);
     },
@@ -154,7 +154,7 @@ export default {
 					'specialCharacters',
 					'horizontalLine',
 					'link',
-					'insertImageViaUrl',
+					'uploadImage',
 					'insertTable',
 					'highlight',
 					'blockQuote',

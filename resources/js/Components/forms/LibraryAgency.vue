@@ -189,13 +189,26 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else>
+                    <template v-else-if="agencyTable.checker.value == true">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                Loading data...</td>
+                        </tr>
+                    </template>
+                    <template v-else-if="agencyTable.checker.value == false">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                 No data to display</td>
                         </tr>
                     </template>
+                    <!-- loading screen -->
+                    <div v-if="isLoading == true" class = "loading-screen">
+                        <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                            <div></div><div></div><div></div><div></div><div></div>
+                        </div></div>
+                    </div>
                 </table>
             </div>
         </div>
@@ -217,6 +230,7 @@ export default {
     // for composable components
     setup(){
         const agencyTable  = useTableData('/get-agencies-with-pagination', 'agn_code');
+        //console.log(agencyTable.searchValue.value);
         return {agencyTable};
     },
     directives: {
@@ -264,6 +278,7 @@ export default {
             },
             sortableColumns: ['AGENCY CODE', 'AGENCY / INSTITUTION'],
             tableRowID: 'agn_id',
+            isLoading: true,
         };
     },
 
@@ -368,6 +383,7 @@ export default {
                 .get("/get-agency-list")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },
@@ -393,6 +409,7 @@ export default {
         //Save Agency record
         async saveAgency() {
             try {
+                this.isLoading = true;
                 const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-agency', this.frmModal, {
                     headers: {
@@ -434,6 +451,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Delete agency record
