@@ -219,7 +219,7 @@
                         @if ($resourceRequirements->isNotEmpty())
                             <tr>
                                 <td><ul><li><i>{{ $resourceRequirements->first()->res_name ?? 'N/A' }}</i></li></ul></td>
-                                <td><i>OSEC</i></td>
+                                <td><i></i></td>
                                 <td><i>
                                     @if ($groupedByYear->has($year1))
                                         @foreach ($groupedByYear[$year1] as $requirement)
@@ -236,7 +236,7 @@
                             </tr>
                             <tr>
                                 <td></td>
-                                <td><i>Regional Office I</i></td>
+                                <td><i></i></td>
                                 <td><i>
                                     @if ($groupedByYear->has($year1))
                                         @foreach ($groupedByYear[$year1] as $requirement)
@@ -262,7 +262,7 @@
                             @endforeach
                             <tr>
                                 <td><ul><li><i>{{ $resourceRequirements->first()->res_name ?? 'N/A' }}</i></li></ul></td>
-                                <td><i>Monitoring Office</i></td>
+                                <td><i></i></td>
                                 <td><i>
                                     @if ($groupedByYear->has($year1))
                                         @foreach ($groupedByYear[$year1] as $requirement)
