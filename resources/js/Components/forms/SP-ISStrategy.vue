@@ -31,7 +31,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch('is')" v-if="showSearchInput_is" type="text" v-model="searchInput_prop" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @input="proposedISTable.search(searchInput_prop)" v-if="showSearchInput_is" type="text" v-model="searchInput_prop" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
                         <button type="button" @click="openModal_prop(true)" :class="{'cursor-not-allowed': isDisabled}" 
                         class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
@@ -40,54 +40,57 @@
                     </div>
                 </div>
                 <hr class="title-hr ml-5" style="margin-top:-6px" />
-                <table class="w-full border-2 border-collapse border-gray-300 mt-6">
-                    <thead class="border bg-container">
-                        <!-- columns (head) -->
-                        <tr class="border mx-5 p-3 text-white">
-                            <td class="d-none"></td>
-                            <td class="sys_id"></td>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 thead-title">
-                                <div class="flex items-center">
-                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('is','sys_name')">
-                                        <!-- Render both up and down arrows -->
-                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                        <span class="hover:text-gray-500">▼</span>
+                <div class = "max-h-[500px] overflow-y-auto m-6 " v-infinite-scroll="proposedISTable.loadMore">
+                    <table class="w-full border-2 border-collapse border-gray-300">
+                        <thead class="border bg-container  z-10 sticky top-[-1px]">
+                            <!-- columns (head) -->
+                            <tr class="border mx-5 p-3 text-white">
+                                <td class="d-none"></td>
+                                <td class="sys_id"></td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 thead-title">
+                                    <div class="flex items-center">
+                                        <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="proposedISTable.sortColumn('sys_name')">
+                                            <!-- Render both up and down arrows -->
+                                            <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                            <span class="hover:text-gray-500">▼</span>
+                                        </div>
+                                        <div class="text-center">NAME OF IS / SUB-SYSTEM</div>
                                     </div>
-                                    <div class="text-center">NAME OF IS / SUB-SYSTEM</div>
-                                </div>
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                STATUS
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                DEV. STRATEGY
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                SYSTEM OWNER
-                            </td>
-                        </tr>
-                    </thead>
-                    <draggable v-model="filteredDataIS" tag="tbody" item-key="sys_id" ghost-class="ghost-class" @end="updatePropISRank">
-                        <template #item="{ element, index }">
-                            <tr class="border mx-5 text-sm text-left odd:white even:bg-gray-100 hover:bg-gray-200" @click="edit_data(element.sys_id, 'is')">
-                                <td class="d-none">{{ element.sys_id }}</td>
-                                <td scope="row" class="text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
-                                <!-- <td class="border text-center">{{ index + 1 }}</td> -->
-                                <td class="border px-4 py-2">
-                                    {{ element.sys_name }}
                                 </td>
-                                <td class="border px-4 py-2">
-                                    {{ check_status(element.sys_status) }}
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    STATUS
                                 </td>
-                                <td class="border px-4 py-2">{{ check_strat(element.sys_strategy) }}</td>
-                                <td class="border px-4 py-2">{{ element.sys_owner }}</td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    DEV. STRATEGY
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    SYSTEM OWNER
+                                </td>
                             </tr>
-                        </template>
-                    </draggable>
-                </table>
+                        </thead>
+                        <draggable v-model="proposedISTable.data.value" tag="tbody" item-key="sys_id" ghost-class="ghost-class" @end="updatePropISRank">
+                            <template #item="{ element, index }">
+                                <tr class="border mx-5 text-sm text-left odd:white even:bg-gray-100 hover:bg-gray-200" @click="edit_data(element.sys_id, 'is')">
+                                    <td class="d-none">{{ element.sys_id }}</td>
+                                    <td scope="row" class="text-center drag-cursor"><font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-xl drag-cursor" color="#9ca3af" /></td>
+                                    <!-- <td class="border text-center">{{ index + 1 }}</td> -->
+                                    <td class="border px-4 py-2">
+                                        {{ element.sys_name }}
+                                    </td>
+                                    <td class="border px-4 py-2">
+                                        {{ check_status(element.sys_status) }}
+                                    </td>
+                                    <td class="border px-4 py-2">{{ check_strat(element.sys_strategy) }}</td>
+                                    <td class="border px-4 py-2">{{ element.sys_owner }}</td>
+                                </tr>
+                            </template>
+                        </draggable>
+                    </table>
+                </div>
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
                 <p class="text-center text-sm" v-if="showNoRecord_is">***No record/s found***</p>
-                <div class="mt-4 flex justify-between p-5">
+                <!-- pagination below, not needed anymore -->
+                <!-- <div class="mt-4 flex justify-between p-5">
                     <p class="text-center ml-4">
                         Showing
                         {{
@@ -119,7 +122,7 @@
                             </div>
                         </ul>
                     </nav>
-                </div>
+                </div> -->
             </div>
             <!-- Database Required -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
@@ -131,7 +134,7 @@
                     <!-- Button -->
                     <div class="flex items-center">
                         <!-- Input Box -->
-                        <input @input="triggerSearch('db')" v-if="showSearchInput_db" type="text" v-model="searchInput_db" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                        <input @input="databaseTable.search(searchInput_db)" v-if="showSearchInput_db" type="text" v-model="searchInput_db" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('db')"/>
                         <button type="button" @click="openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}"  
                         class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
@@ -140,49 +143,52 @@
                     </div>
                 </div>
                 <hr class="title-hr ml-5" style="margin-top:-6px" />
-                <table class="w-full border-2 border-collapse border-gray-300 mt-6">
-                    <thead class="border bg-container">
-                        <!-- columns (head) -->
-                        <tr class="border mx-5 p-3 text-white">
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                <div class="flex items-center">
-                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('db', 'db_name')">
-                                        <!-- Render both up and down arrows -->
-                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                        <span class="hover:text-gray-500">▼</span>
+                <div class = "max-h-[500px] overflow-y-auto m-6 " v-infinite-scroll="databaseTable.loadMore">
+                    <table class="w-full border-2 border-collapse border-gray-300">
+                        <thead class="border bg-container  z-10 sticky top-[-1px]">
+                            <!-- columns (head) -->
+                            <tr class="border mx-5 p-3 text-white">
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    <div class="flex items-center">
+                                        <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="databaseTable.sortColumn('db_name')">
+                                            <!-- Render both up and down arrows -->
+                                            <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                            <span class="hover:text-gray-500">▼</span>
+                                        </div>
+                                        <div class="text-center">NAME OF DATABASE</div>
                                     </div>
-                                    <div class="text-center">NAME OF DATABASE</div>
-                                </div>
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                IS SERVED
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                STATUS
-                            </td>
-                            <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
-                                OWNER
-                            </td>
-                        </tr>
-                    </thead>
-                    <tbody class="text-sm">
-                        <tr v-for="row in filteredAndPaginatedData2" :key="row.db_id" @click="edit_data(row.db_id, 'db')"
-                            class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200">
-                            <td class="border px-4 py-2">
-                                {{ row.db_name }}
-                            </td>
-                            <td class="border px-4 py-2">
-                                <ul>
-                                    <li class="li-blt" v-for="item in row.db_infosys.split(',')">{{ item }}</li>
-                                </ul>
-                            </td>
-                            <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
-                            <td class="border px-4 py-2">{{ row.db_owner }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    IS SERVED
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    STATUS
+                                </td>
+                                <td class="mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title">
+                                    OWNER
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr v-for="row in databaseTable.data.value" :key="row.db_id" @click="edit_data(row.db_id, 'db')"
+                                class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200">
+                                <td class="border px-4 py-2">
+                                    {{ row.db_name }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    <ul>
+                                        <li class="li-blt" v-for="item in row.db_infosys.split(',')">{{ item }}</li>
+                                    </ul>
+                                </td>
+                                <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
+                                <td class="border px-4 py-2">{{ row.db_owner }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
                 <p class="text-center text-sm" v-if="showNoRecord_db">***No record/s found***</p>
-                <div class="mt-4 flex justify-between p-5">
+                <!-- for pagination, unused below -->
+                <!-- <div class="mt-4 flex justify-between p-5">
                     <p class="text-center ml-4">
                         Showing
                         {{
@@ -214,7 +220,7 @@
                             </div>
                         </ul>
                     </nav>
-                </div>
+                </div> -->
             </div>
             <!-- Network Layout -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
@@ -271,7 +277,7 @@
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModalProp.sys_id"/>
                             <span class="flex flex-row label-text">Parent Information System</span>
-                                <v-select :selectable="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
+                                <v-select :disabled="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
                                     label="sys_name" :reduce="sys_name => sys_name.sys_id" placeholder="Select Parent IS"></v-select>
                                 <!-- <select v-model="frmModalProp.is_parent_name" class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" placeholder="Select IS" required></select> -->
                         </div>
@@ -491,7 +497,7 @@
                             <div class="flex flex-wrap items-center mt-2">
                                 <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
                                     {{ tag }}
-                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
+                                    <span class="cursor-pointer ml-1" @click="!isDisabled && removeTag(index)">
                                         &#x2715;
                                     </span>
                                 </span>
@@ -634,7 +640,7 @@
 </style>
 <script>
 import disableMixin from "../mixin/disableFormMixin.js"; 
-import { inject } from 'vue';
+import { inject, computed, watch, ref  } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -649,9 +655,48 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
-import { mapGetters } from 'vuex';
+import { mapGetters, useStore} from 'vuex';
+
+import { vInfiniteScroll } from '@vueuse/components';
+import { useTableData } from "../composables/tables.js";
+
 
 export default {
+    setup(){
+        const store = useStore(); 
+
+        const startYear = computed(() => store.getters['year/startYear']);
+        const endYear = computed(() => store.getters['year/endYear']);
+        let agencyID = store.getters['agency/agencyID'];
+
+        const start = ref(null);
+        const end = ref(null);
+        const globalState = inject('globalState');
+        const startCY = globalState.globalStartCY;
+        const endCY = globalState.globalEndCY;
+
+        if(startYear > 0 && endYear > 0){ //dynamic year value
+            start.value = startYear;
+            end.value = endYear;
+        }else if(startCY > 0 && endCY > 0){ // initial year value if any
+            start.value = startCY;
+            end.value = endCY;
+        }else{
+            start.value = new Date().getFullYear();
+            end.value = new Date().getFullYear();
+        }
+        const globalStateAgency = inject('globalStateAgency');
+        const initialAgencyID = globalStateAgency.globalAgencyID;
+
+        agencyID = (agencyID > 0) ? agencyID : initialAgencyID;
+
+        const proposedISTable  = useTableData(`/get-is-list/${start.value}/${end.value}/${agencyID}`, null);
+        const databaseTable  = useTableData(`/get-dbreq-list/${start.value}/${end.value}/${agencyID}`, 'db_name');
+        return {proposedISTable, databaseTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -1013,6 +1058,9 @@ export default {
             this.errors_dr = {}
         },
         async checkSelectedValue(value) {
+            if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
+                this.prevdbVals = this.frmModalProp.is_db_required;
+            }
             if(value.length < this.prevdbVals.length) {
                 const result = await Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1027,72 +1075,35 @@ export default {
                 });
                 
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                    const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                    missingDbs.forEach(db => {
-                        value.push(db);
-                        this.frmModalProp.is_db_required = [...value]
+                    // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+                    // missingDbs.forEach(db => {
+                    //     value.push(db);
+                    //     this.frmModalProp.is_db_required = [...value]
+                    // });
+                    this.frmModalProp.is_db_required = [...this.prevdbVals];
+                    // Update value to match previous values
+                    value = [...this.prevdbVals];
+                }else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevdbVals = value;
                     });
-                }
-                else {
-                    console.log('Deleted');
-                    this.prevdbVals = value;
                 }
             }
             else {
                 this.prevdbVals = value;
             }
+
             if (value.length === 0) {
                 this.errors_prop.is_db_required  = ['This field is required.'];
             } else {
                 this.errors_prop.is_db_required  = [''];
             }
         },
-        validateDelete(event){
-            // const deselectedOption = event.detail.data;
-
-            Swal.fire({
-                title: "Are you sure you want to delete this item?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#ea0606",
-                cancelButtonColor: "#8392ab",
-                confirmButtonText: "Delete",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                focusCancel: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // If confirmed, prevent default deselect action
-                    this.deselect(event);
-                }
-            }); 
-        },
-        // handleDeselectClick(event) {
-        //     // Prevent default action of the button
-        //     event.preventDefault();
-        //     Swal.fire({
-        //         title: "Are you sure you want to delete this item?",
-        //         icon: "warning",
-        //         showCancelButton: true,
-        //         confirmButtonColor: "#ea0606",
-        //         cancelButtonColor: "#8392ab",
-        //         confirmButtonText: "Delete",
-        //         cancelButtonText: "Cancel",
-        //         reverseButtons: true,
-        //         focusCancel: true,
-        //     }).then((result) => {
-        //         if (result.isConfirmed) {
-        //             const optionLabel = event.target.getAttribute('aria-label');
-        //             const selectedOptionIndex = this.frmModalProp.is_db_required.findIndex(option => option.label === optionLabel);
-        //             if (selectedOptionIndex !== -1) {
-        //                 this.frmModalProp.is_db_required.splice(selectedOptionIndex, 1);
-        //             }
-        //         }else {
-        //             // User canceled deletion
-        //             console.log('Deletion canceled');
-        //         }
-        //     });
-        // },
         //check Proposed IS Status
         check_status(value){
             return this.is_status = (value == '1') ? 'For Development' : 'For Enhancement';
@@ -1162,6 +1173,7 @@ export default {
                     }).then(() => {
                         //Display to table proposed IS
                         this.loadISList();
+                        this.proposedISTable.resetTable();
                         this.getPropISList();
                         this.closeModal_prop();
                     });  
@@ -1201,6 +1213,7 @@ export default {
                     }).then(() => {
                         //Display to table database required
                         this.loadDbReqs();
+                        this.databaseTable.resetTable();
                         this.getDBReqList();
                         this.closeModal_dr();
                     });
@@ -1260,7 +1273,7 @@ export default {
             axios
                 .get("/get-is-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
-                    this.tableData_prop = res.data;
+                    this.tableData_prop = res.data.data;
                     // console.log(res.data);
                 })
                 .catch();
@@ -1285,7 +1298,7 @@ export default {
             axios
                 .get("/get-dbreq-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
-                    this.tableData_db = res.data;
+                    this.tableData_db = res.data.data;
                     // console.log(res.data);
                 })
                 .catch();
@@ -1316,8 +1329,12 @@ export default {
                 // Create a FormData object
                 const formData = new FormData();
                 const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+                const agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('ssp_id', this.ssp_id);
                 formData.append('ssp_year', startYear);
+                formData.append('ssp_endYear', endYear);
+                formData.append('ssp_agency', agency);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
                 formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
                 console.log(formData.toString());
@@ -1345,7 +1362,7 @@ export default {
                         title: 'IS Strategy added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        window.location.reload();
+                        this.getISStratData();
                     });
                 }
             } catch (error) {
@@ -1537,10 +1554,12 @@ export default {
                                     }).then(() => {
                                         if(type == 'is'){
                                             this.loadISList();
+                                            this.proposedISTable.resetTable();
                                             this.getPropISList();
                                             this.closeModal_prop();
                                         }else{
                                             this.loadDbReqs();
+                                            this.databaseTable.resetTable();
                                             this.getDBReqList();
                                             this.closeModal_dr();
                                         }
@@ -1592,7 +1611,7 @@ export default {
         async updatePropISRank() {
             try {
                 //get table rows from ICT Projects
-                const tableRowValues = this.filteredDataIS.map((row, index) => ({
+                const tableRowValues = this.proposedISTable.data.value.map((row, index) => ({
                     ranking: index + 1,
                     sys_id: row.sys_id,
                 }));
@@ -1610,6 +1629,7 @@ export default {
                     const currentDateTime = this.getCurrentDateTime();
                     msg.innerText = `***Successfully updated Ranking as of: ${currentDateTime}***`;
                     msg.style.display = 'block'; // Ensure the message is visible
+                    this.proposedISTable.resetTable();
                     this.getPropISList();
                     this.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
                 }
@@ -1618,18 +1638,6 @@ export default {
             }
         },
         handleNewTag() {
-            // // console.log(this.frmModalDR.is_db_served);
-            // // Assuming frmModalDR.is_db_served contains sys_id values of selected items
-            // const tags = Object.values(this.frmModalDR.is_db_served); // Assuming this contains the tags as an object
-            // // Check if any tag matches any sys_name in tableData_prop
-            // const isMatch = tags.some(tag => 
-            //     this.tableData_prop.some(item => item.sys_name === tag)
-            // );
-            // console.log(isMatch);
-            // if (!isMatch) {
-            //     this.closeModal_dr();
-            //     this.openModal_prop();
-            // }
             // Split tagInput by commas and trim whitespace
             const newTags = this.frmModalDR.is_db_served.split(',').map(tag => tag.trim());
             
@@ -1647,19 +1655,45 @@ export default {
             this.tagsISServed.splice(index, 1);
         },
         checkYears() {
-            if (this.startYear && this.endYear) {
-                this.getISStratData();
-                this.getPropISList();
-                this.getDBReqList();
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
+
+            this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
+            this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
+            this.getISStratData();
+            this.getPropISList();
+            this.getDBReqList();
         },
          //function to be call if agency changes
          checkAgency() {
             if (this.agencyID) {
-                this.getISStratData();
-                this.getPropISList();
-                this.getDBReqList();
+                let start,end;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    start = this.startYear;
+                    end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    start = this.startCY;
+                    end = this.endCY;
+                }else{
+                    start = new Date().getFullYear();
+                    end = new Date().getFullYear();
+                }
+
+                this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
+                this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
             }
+            this.getISStratData();
+            this.getPropISList();
+            this.getDBReqList();
         },
         getSelCY() {
             const globalState = inject('globalState');

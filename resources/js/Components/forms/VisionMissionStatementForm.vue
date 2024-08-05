@@ -93,7 +93,7 @@
 </template>
 
 <script>
-import { reactive } from "vue";
+import { inject } from "vue";
 import disableMixin from "../mixin/disableFormMixin.js"; 
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -102,6 +102,7 @@ import TextAreaInput from "../TextAreaInput.vue";
 import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { mapGetters } from 'vuex';
 export default {
     components: {
         InputLabel,
@@ -119,9 +120,14 @@ export default {
             file_fic: null,
             file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
             errors: {},
+            //selected agency
+            initialAgencyID: 0
         };
     },
-
+    computed: {
+        //listen to year changes from the side menu
+        ...mapGetters('agency', ['agencyID'])
+    },
     methods: {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -138,6 +144,8 @@ export default {
                 for (const key in this.form) {
                     formData.append(key, this.form[key]);  
                 }
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                formData.append('agencyID', agency);
                 formData.append('file_func_chart', this.file_fic === undefined || this.file_fic === null || this.file_fic === '' ? '' : this.file_fic);
                 const response = await axios.post('/store-vision-mission', formData, {
                     headers: {
@@ -215,7 +223,8 @@ export default {
 
         async getVisionMission() {
             try {
-                const response = await axios.get('/get-vision-mission');
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await axios.get('/get-vision-mission/' + agency);
                 this.$page.props.agency_profile2 = response.data;
                 this.updateForm(); // Update the form with the fetched data
             } catch (error) {
@@ -227,22 +236,36 @@ export default {
             return {
                 agn_legal_basis: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_legal ? this.$page.props.agency_profile2.agn_mndt_legal : '',
                 agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
-                agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
-                agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : '',
+                agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
+                agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : '',
             };
         },
         updateForm() {
             // Update form and file_func_chart with the new data
             this.form = this.initializeForm();
             this.file_func_chart = this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_func_chart ? this.$page.props.agency_profile2.agn_func_chart : '';
-        }
+        },
+        getSelAgency() {
+            const globalStateAgency = inject('globalStateAgency');
+            this.initialAgencyID = globalStateAgency.globalAgencyID;
+        },
+         //function to be call if agency changes
+        checkAgency() {
+            if (this.agencyID) {
+                this.getVisionMission();
+            }
+        },
     },
     mounted() {
+        this.getSelAgency();
         this.getVisionMission();
         // If there's an initial value, set it to the file property
         if (this.file_func_chart) {
             this.file_fic = this.file_func_chart;
         }
-    }
+    },
+    watch: {
+        agencyID: 'checkAgency',
+    },
 };
 </script>

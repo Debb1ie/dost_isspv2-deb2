@@ -1,3 +1,7 @@
+// this is just for FRONT END VALIDATION of disabling forms in SP and AP pages 
+// you have to manipulate the middleware/backend to perfectly fix the disable/enable forms
+// middleware name is app\Http\Middleware\ValidateEditableSPAP.php
+
 import axios from 'axios';
 
 export default {
@@ -15,7 +19,8 @@ export default {
 
         const stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
         // Will be disabled
-        const isDisabledCondition = stsStage == 2;
+        //(5) - Submitted
+        const isDisabledCondition = stsStage == 2 || stsStage >= 4;
         return isDisabledCondition; // Corrected to return the condition directly
         
     }

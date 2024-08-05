@@ -15,21 +15,29 @@ class ItemCategoryController extends Controller
     //Get List of Item Categories
     public function getCategoryList(Request $request)
     {
-        $searchString = $request->input('searchString', '');
-        $orderByColumn = $request->input('orderByColumn', 'cat_name'); // Default order by 'cat_name'
-        $orderDirection = $request->input('orderDirection', 'ASC'); // Default order direction
-        $perPage = 50; // Items per page for pagination
-        $page = $request->input('page', 1); // Current page for infinite scrolling
+        try{
 
-        $query = LibraryICTCategory::query();
-        if (!empty($searchString)) {
-            $query->where('cat_name', 'LIKE', "%{$searchString}%");
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 100); 
+            $orderByColumn = $request->input('column', 'cat_name'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+            
+            $query = LibraryICTCategory::query();
+            if (!empty($searchString)) {
+                $query->where('cat_name', 'LIKE', "%{$searchString}%");
+            }
+            $query->orderBy($orderByColumn, $orderDirection);
+            $query->distinct();
+            
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
-        $query->orderBy($orderByColumn, $orderDirection);
-
-        // Use paginate method for infinite scrolling
-        return $query->paginate($perPage, ['*'], 'page', $page);
     }
+
+
 
     //Save ICT Item category record
     public function saveCategory(Request $request, UserLogsController $log) {

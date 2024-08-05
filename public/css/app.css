@@ -1,5 +1,5 @@
 /*
-! tailwindcss v3.4.4 | MIT License | https://tailwindcss.com
+! tailwindcss v3.4.7 | MIT License | https://tailwindcss.com
 *//*
 1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
 2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
@@ -1216,6 +1216,9 @@ select {
 .right-0 {
   right: 0px;
 }
+.right-3 {
+  right: 0.75rem;
+}
 .top-0 {
   top: 0px;
 }
@@ -1249,6 +1252,9 @@ select {
 .float-right {
   float: right;
 }
+.m-0 {
+  margin: 0px;
+}
 .m-1 {
   margin: 0.25rem;
 }
@@ -1258,8 +1264,14 @@ select {
 .m-3 {
   margin: 0.75rem;
 }
+.m-4 {
+  margin: 1rem;
+}
 .m-5 {
   margin: 1.25rem;
+}
+.m-6 {
+  margin: 1.5rem;
 }
 .m-8 {
   margin: 2rem;
@@ -1324,9 +1336,6 @@ select {
 }
 .-ml-px {
   margin-left: -1px;
-}
-.-mr-0 {
-  margin-right: -0px;
 }
 .-mr-0\.5 {
   margin-right: -0.125rem;
@@ -1399,9 +1408,6 @@ select {
 }
 .ml-auto {
   margin-left: auto;
-}
-.mr-0 {
-  margin-right: 0px;
 }
 .mr-0\.5 {
   margin-right: 0.125rem;
@@ -1568,8 +1574,14 @@ select {
 .h-screen {
   height: 100vh;
 }
+.max-h-64 {
+  max-height: 16rem;
+}
 .max-h-96 {
   max-height: 24rem;
+}
+.max-h-\[500px\] {
+  max-height: 500px;
 }
 .min-h-screen {
   min-height: 100vh;
@@ -1857,6 +1869,9 @@ select {
   --tw-divide-y-reverse: 0;
   border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
   border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+}
+.overflow-auto {
+  overflow: auto;
 }
 .overflow-hidden {
   overflow: hidden;
@@ -2167,6 +2182,9 @@ select {
   -o-object-fit: cover;
      object-fit: cover;
 }
+.p-0 {
+  padding: 0px;
+}
 .p-1 {
   padding: 0.25rem;
 }
@@ -2400,9 +2418,6 @@ select {
 .text-end {
   text-align: end;
 }
-.indent-3 {
-  text-indent: 0.75rem;
-}
 .indent-3\.5 {
   text-indent: 0.875rem;
 }
@@ -2493,6 +2508,10 @@ select {
 .text-black {
   --tw-text-opacity: 1;
   color: rgb(0 0 0 / var(--tw-text-opacity));
+}
+.text-blue-500 {
+  --tw-text-opacity: 1;
+  color: rgb(59 130 246 / var(--tw-text-opacity));
 }
 .text-blue-600 {
   --tw-text-opacity: 1;
@@ -2794,17 +2813,9 @@ select {
   --tw-bg-opacity: 1;
   background-color: rgb(30 58 138 / var(--tw-bg-opacity));
 }
-.file\:px-3::file-selector-button {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem;
-}
 .file\:px-3\.5::file-selector-button {
   padding-left: 0.875rem;
   padding-right: 0.875rem;
-}
-.file\:py-1::file-selector-button {
-  padding-top: 0.25rem;
-  padding-bottom: 0.25rem;
 }
 .file\:py-1\.5::file-selector-button {
   padding-top: 0.375rem;
@@ -2917,6 +2928,10 @@ select {
 .hover\:text-gray-900:hover {
   --tw-text-opacity: 1;
   color: rgb(17 24 39 / var(--tw-text-opacity));
+}
+.hover\:text-red-500:hover {
+  --tw-text-opacity: 1;
+  color: rgb(239 68 68 / var(--tw-text-opacity));
 }
 .hover\:text-white:hover {
   --tw-text-opacity: 1;

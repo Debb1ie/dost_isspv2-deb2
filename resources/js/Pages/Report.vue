@@ -5,7 +5,7 @@
         <b><p class="mt-5 page-title">Report</p></b>
       </div>
       <div class="mx-5 mt-3">
-        <div class="mt-4 bg-content rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+        <div class="mt-4 mx-5 bg-content rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
           <div class="mt-16 mx-5 p-10 px-24">
             <input
               id="rpt_type"
@@ -23,7 +23,7 @@
                     class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                     :disabled="!rpt_cy_end"
                     v-model="selectedSection">
-              <option value="null" selected disabled>Select Section</option>
+              <option value="null" selected>Select Section</option>
               <option value="Part I. A.">Part I. A. Department/Agency Vision/Mission Statement</option>
               <option value="Part I. B.">Part I. B. Department/Agency Profile</option>
               <option value="Part I. C.">Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)</option>
@@ -95,6 +95,14 @@ export default {
       initialAgencyID: 0,
       pdfUrl: ''
     };
+    
+  },
+  computed: {
+        ...mapGetters('agency', ['agencyID'])
+  },
+  mounted(){
+    this.getSelAgency();
+    this.loadValues();
   },
   computed: {
         ...mapGetters('agency', ['agencyID'])
@@ -136,7 +144,7 @@ export default {
       // window.location.href = '/report/pdf/' + pdfNumber;
 
        // Post data to the route
-       axios.post('/report/pdf', {
+       axios.post('/report/store-pdf', {
         rpt_type: this.rpt_type,
         rpt_cy_start: this.rpt_cy_start,
         rpt_cy_end: this.rpt_cy_end,
@@ -145,7 +153,7 @@ export default {
         pdfNumber: pdfNumber
       })
       .then(response => {
-        const routeData = '/report/pdf/' + pdfNumber;
+        const routeData = '/report/generate-pdf/' + pdfNumber;
         axios.get(routeData)
         .then(response => {
             this.isModalVisible = true;
@@ -153,11 +161,10 @@ export default {
         })
         .catch(error => {
           console.error('Error fetching PDF:', error);
-          // Handle error case
           Swal.fire({
-            title: 'No data for this on Database',
-            icon: 'error',
-            confirmButtonText: 'OK'
+              title: error.response.data.message || 'An unexpected error occurred',
+              icon: 'error',
+              confirmButtonText: 'OK'
           });
         });
       })
@@ -186,6 +193,7 @@ export default {
         agencyID: 'checkAgency',
     },
 };
+
 </script>
 
 <style scoped>

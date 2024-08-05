@@ -372,10 +372,16 @@ class IsStrategyController extends Controller
                         }
                     }
                     //Update IS Strat additional information
-                    //$cnt_rec = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)->count();
-                    $ssp_id = $data['ssp_id'];
-                    if($ssp_id > 0){
-                        ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
+                    $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
+                    if($sspID > 0){
+                        $sspYear = $data['ssp_endYear'];
+                        $agencyID = $data['ssp_agency'];
+                    }else{
+                        $sspYear = $data['ssp_startYear'];
+                        $agencyID = auth()->user()->usr_agn_id;
+                    }
+                    if($sspID > 0){
+                        ResourceOrganizationalStructure::where('ssp_id', $sspID)
                             ->update([
                                 'ssp_isdiagram' => $data['file_is_interface_chart'],
                                 'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
@@ -383,8 +389,8 @@ class IsStrategyController extends Controller
                     }else{
                         //Save initial value to ISSP table
                         $ssp = HumanResourceModel::create([
-                            'ssp_agn_id' => auth()->user()->usr_agn_id,
-                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $data['ssp_year'] ? date('Y-m-d') : $data['ssp_year'].'-01-01',
+                            'ssp_agn_id' => $agencyID,
+                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
                             'ssp_cos_male' => 0,
@@ -414,7 +420,7 @@ class IsStrategyController extends Controller
                         ]
                     );
                     //Save Logs
-                    $log->save_logs('Updated IS Strategy Record with ID number:');
+                    $log->save_logs('Updated IS Strategy Record of Agency number:'.$agencyID);
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
@@ -428,41 +434,73 @@ class IsStrategyController extends Controller
         }
     }
     //Get Proposed IS records to be displayed in table
-    public function getPropISList($start, $end, $agencyID){
-        try {
-            $query = ProposedISModel::orderBy('sys_rank', 'ASC')->orderBy('sys_id', 'ASC');
+    public function getPropISList(Request $request, $start, $end, $agencyID){
+        try{
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 100); 
+            $orderByColumn = $request->input('column', 'sys_rank'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+        
+            $query = ProposedISModel::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('sys_name', 'LIKE', "%{$searchString}%")
+                      ->orWhere('sys_status', 'LIKE', "%{$searchString}%")
+                      ->orWhere('sys_strategy', 'LIKE', "%{$searchString}%")
+                      ->orWhere('sys_owner', 'LIKE', "%{$searchString}%");
+                });
+            }
+
             if(auth()->user()->usr_level != 1){
                 $query->where('sys_agn_id', auth()->user()->usr_agn_id)
-                ->where('sys_yr_start', '<=', $end)
-                ->where('sys_yr_end', '>=', $start);
+                      ->where('sys_yr_start', '<=', $end)
+                      ->where('sys_yr_end', '>=', $start);
             }
+            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_id', 'ASC');;
             if($agencyID > 0){
                 $query = $query->where('sys_agn_id', $agencyID);
             }
-            
-            return $query->get();
-        } catch (\Exception $e) {
-            // Display the error message
-            return $e->getMessage();
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        }
+        catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
     //Get Database Required records to be displayed in table
-    public function getDBReqList($start, $end, $agencyID)
+    public function getDBReqList(Request $request, $start, $end, $agencyID)
     {
-        try {
-            $query = DatabaseRequiredModel::orderBy('db_name', 'ASC');
+        try{
+            $page = $request->input('page', 1);
+            $perPage = $request->input('per_page', 100);
+            $orderByColumn = $request->input('column', 'db_name'); // Default order by 'db_name'
+            $orderDirection = $request->input('direction', 'ASC');
+            $searchString = $request->input('search', '');
+    
+            $query = DatabaseRequiredModel::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('db_name', 'LIKE', "%{$searchString}%")
+                    ->orWhere('db_status', 'LIKE', "%{$searchString}%")
+                    ->orWhere('db_owner', 'LIKE', "%{$searchString}%")
+                    ->orWhere('db_infosys', 'LIKE', "%{$searchString}%");
+                });
+            }
             if(auth()->user()->usr_level != 1){
                 $query->where('db_agn_id', auth()->user()->usr_agn_id)
-                ->where('db_yr_start', '<=', $end)
-                ->where('db_yr_end', '>=', $start);
+                    ->where('db_yr_start', '<=', $end)
+                    ->where('db_yr_end', '>=', $start);
             }
+            $query->orderBy($orderByColumn, $orderDirection);
+            
             if($agencyID > 0){
                 $query = $query->where('db_agn_id', $agencyID);
             }
-            return $query->get();
-        } catch (\Exception $e) {
-            // Display the error message
-            return $e->getMessage();
+
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        }
+        catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
 

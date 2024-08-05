@@ -7,7 +7,14 @@
                         <p class="page-title">Dashboard</p>
                     </b>
                 </label>
-                <div class="text-right w-full mt-6">
+                <div class="mt-6 relative inline-flex items-center justify-center">
+                    <div v-if="this.$page.props.check_status !== null && this.$page.props.check_status.sts_remarks !== null && this.$page.props.auth.user.usr_level !== 1" 
+                            class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
+                            @click="setDropdown(!isDropDown)" 
+                            :class="dropdownClassHover()"
+                        >
+                            <span class="text-xs" style="font-weight: bold;">{{ this.notifications.length }}</span>
+                        </div>
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
                     <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
                         <span>For Approval</span>
@@ -15,9 +22,9 @@
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         For Review/Approval
                     </h1>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
-                        Submitted
-                    </h1>
+                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                            <span>Submitted</span>
+                    </div>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
                     <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 2 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
                         <span>Submit</span>
@@ -25,47 +32,53 @@
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>Submitted</span>
                     </h1>
+                    <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
+                        <div class="overflow-auto max-h-64" style="max-height: 16rem; padding-right: 10px;">
+                            <h2 class="border-b border-gray-400" style="color: #0C6787; font-weight: bolder;">Notifications</h2>
+                            <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="display: flex; flex-wrap:wrap">
+                                <li class="block px-4 py-2 text-sm text-gray-700 border-b border-gray-300" role="menuitem">
+                                    <font-awesome-icon icon="fa-circle-user"/>
+                                    <span class="text-black" style="font-weight:bolder; font-size: 16px;">{{ ' ' + this.admin }}</span> <br>
+                                    <span :title="isShowMore(notif.sts_remarks)"
+                                        :style="getStyle(notif.sts_remarks)" 
+                                        style="padding-left: 20px; display: inline-block; max-width: 100%; word-break: break-word;"
+                                        @click="expand"
+                                    >{{ ellipse(notif.sts_remarks) }}</span><br>
+                                    <font-awesome-icon icon="fa-calendar-days"/>
+                                    <span class="text-blue-500">{{ ' ' + notif.formatted_date }}</span><br>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="mx-10 mt-2 grid grid-cols-4 gap-5">
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center px-7 py-7">Budget</h1>
-                        <Chart :chartData="totalBudgetChartData">
-                            <div>
-                                <p>&#8369 {{ budgetTotal }}</p>
-                            </div>
-                        </Chart>
+                        <Highchart ref="highchartsRef1" :chartData="totalBudgetChartData" @point-click="fetchDrilldownDataBudget">
+                        </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
-                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="chart-title text-center px-7 py-7" style="color:white !important">Human Resources</h1>
-                        <Chart :chartData="totalHumanResourcesChartData">
-                            <div>
-                                <p class="text-white text-center">{{ totalHR }}</p>
-                            </div>
-                        </Chart>
+                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden" style="position: relative;">
+                        <h1 class="chart-title text-center px-7 py-7" style="color:white">Human Resources</h1>
+                        <Highchart ref="highchartsRef2" :chartData="totalHumanResourcesChartData" @point-click="fetchDrilldownData">
+                        </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center px-7 py-7">Information Systems</h1>
-                        <Chart :chartData="totalInformationSystemsChartData">
-                            <div>
-                                <p>{{ totalIS }}</p>
-                            </div>
-                        </Chart>
+                        <Highchart ref="highchartsRef3" :chartData="totalInformationSystemsChartData">
+                        </Highchart>
                     </div>
                 </div>
                 <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center text-white px-7 py-7" style="color:white !important">ICT Projects</h1>
-                        <Chart :chartData="totalICTProjectsChartData">'
-                            <div>
-                                <p class="text-white text-center">{{ totalICTProjects }}</p>
-                            </div>
-                        </Chart>
+                        <Highchart ref="highchartsRef4" :chartData="totalICTProjectsChartData">
+                        </Highchart>
                     </div>
                 </div>
             </div>
@@ -75,11 +88,12 @@
                         <div class="flex justify-content items-center">
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
-                            <button v-if="checkSts() === true" class="sel-rmrk mr-6" @click="reviseAll">
-                                <b>Revise All</b>
+                            <button class="sel-rmrk mr-6" @click="notifyAll">
+                                <b>Notification</b>
                             </button>
                         </div>
                         <!-- table -->
+                        <div v-infinite-scroll="loadMore" infinite-scroll-disabled="loading" class = "scroll-table">
                         <table class="mx-2 w-full border-0 border-collapse">
                             <thead class="border-0 mx-5 text-white bg-sidebar">
                                 <!-- columns (head) -->
@@ -115,34 +129,40 @@
                                     </td>
                                 </tr>
                             </thead>
-                            <tbody class="text-gray-300 bg-sidebar">
-                                <tr v-for="agency in agencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700">
+                                <tbody class="text-gray-300 bg-sidebar">
+                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgncy(agency.agn_id, agency.agn_name)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
-                                        {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
+                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
-                                        <span class="inline-block">
-                                            {{ agency.sts_stage_desc }}
-                                        </span>
-                                        <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
-                                            <input
-                                                class="input"
-                                                type="checkbox"
-                                                :value = "agency.agn_id"
-                                                v-model="checked[agency.agn_id]"
-                                                @change="toggleSwitch(agency.sts_agn_id)"
-                                            />
-                                            <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
-                                        </label>
-                                        <label v-else></label>
+                                    <span class="inline-block">
+                                        {{ agency.sts_stage_desc }}
+                                    </span>
+                                    <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
+                                        <input
+                                        class="input"
+                                        type="checkbox"
+                                        :value = "agency.agn_id"
+                                        v-model="checked[agency.agn_id]"
+                                        @change="toggleSwitch(agency.sts_agn_id)"
+                                        />
+                                        <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
+                                    </label>
+                                    <label v-else></label>
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
                                 </tr>
-                            </tbody>
+                                </tbody>
                         </table>
+                    </div>
                         <RemarksModal :show="isRemarks" @close="closeModal" @confirm = "submitRemarks">
+                            <template #title>
+                                Remarks
+                            </template>
+                        </RemarksModal>
+                        <RemarksModal :show="isNotify" @close="closeModalNotify" @confirm = "submitNotif">
                             <template #title>
                                 Remarks
                             </template>
@@ -163,69 +183,80 @@ import axios from 'axios';
 import Swal from "sweetalert2";
 import { mapGetters } from 'vuex';
 import RemarksModal from "../Components/RemarksModal.vue";
+import Dropdown from "../Components/Dropdown.vue";
+import { mapActions } from 'vuex';
+import Highchart from '../Components/Highchart.vue';
+import { vInfiniteScroll } from '@vueuse/components';
 
 export default {
+    directives: {
+        infiniteScroll: vInfiniteScroll,
+    },
     components: {
         SystemLayout,
         Chart,
         Swal,
-        RemarksModal
+        RemarksModal,
+        Dropdown,
+        Highchart
     },
     props: ["data", "errors"],
     data() {
         return {
             totalBudgetChartData: {
-                labels: ['CO', 'MOOE', 'PS'],
-                //labels: ['GIA', 'GAA'],
-                datasets: [{
-                    label: 'Budget',
-                    data: [],
-                    backgroundColor: [
+                prefix: '₱ ',
+                title: 'Budget',
+                legend: ['CO', 'MOOE', 'PS'],
+                mainData: [],
+                drilldownData: [],
+                backgroundColor: [
                         '#1FF3E2',
                         '#A9F8A3',
                         '#9AE8FA'
                     ],
-                    hoverOffset: 4
-                }]
+                total: 0,
+                isDrilldown: 0 // change to 0 when drilldown is applicable
             },
             totalHumanResourcesChartData: {
-                labels: ['Plantilla', 'COS', 'Non-Permanent'],
-
-                datasets: [{
-                    label: 'Human Resources',
-                    data: [],
-                    backgroundColor: [
+                prefix: '',
+                title: 'Human Resources',
+                legend: ['Plantilla', 'Non-Permanent', 'COS'],
+                mainData: [],
+                drilldownData: [],
+                backgroundColor: [
                         '#38817B',
                         '#F68988',
                         '#249BE8'
                     ],
-                    hoverOffset: 4
-                }]
+                total: 0,
+                isDrilldown: 0
             },
             totalInformationSystemsChartData: {
-                labels: ['For Development', 'For Enhancement'],
-                datasets: [{
-                    label: 'Information Systems',
-                    data: [],
-                    backgroundColor: [
+                prefix: '',
+                title: 'Information System',
+                legend: ['For Development', 'For Enhancement'],
+                mainData: [],
+                drilldownData: [],
+                backgroundColor: [
                         '#9AE8FA',
                         '#A9F8A3'
                     ],
-                    hoverOffset: 4
-                }]
+                total: 0,
+                isDrilldown: 1
             },
             totalICTProjectsChartData: {
-                labels: ['GAA', 'GIA', 'CA'],
-                datasets: [{
-                    label: 'ICT Projects',
-                    data: [],
-                    backgroundColor: [
+                prefix: '',
+                title: 'ICT Projects',
+                legend: ['GAA', 'GIA', 'CA'],
+                mainData: [],
+                drilldownData: [],
+                backgroundColor: [
                         'rgba(198,134,141,255)',
                         'rgba(56,129,123,255)',
                         'rgba(36,155,232,255)'
                     ],
-                    hoverOffset: 4
-                }]
+                total: 0,
+                isDrilldown: 1
             },
             budgetTotal: 0,
             totalHR: 0,
@@ -236,8 +267,13 @@ export default {
             startCY: null,
             endCY: null,
             isRemarks: false,
+            isNotify: false,
+            isDropDown: false,
             selectedStatus: null,
             remarks: '',
+            notifications: [],
+            isExpand: false,
+            admin: '',
             id: 0,
             status: 0,
             checked: {},
@@ -248,22 +284,27 @@ export default {
             agency: '',
             //selected agency for admin account
             initialAgencyID: 0,
+            displayedCount: 5, // change the amount to adjust the number of rows shown in the IISP Table
+            loading: false,
         };
     },
     computed: {
         //listen to year changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
-    },
-    created() {
-        this.loadValues();
+        ...mapGetters('agency', ['agencyID']),
+        displayedAgencies() {
+            return this.agencies.slice(0, this.displayedCount);
+        }
     },
     mounted(){
         this.getSelAgency();
         this.getSelCY();
+        this.loadValues();
+        document.body.style.overflowY = 'hidden';
     },
     // created: function () {},
     methods: {
+        ...mapActions('agency', ['updateAgency']),
         loadValues(){
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                 this.start = this.startYear;
@@ -282,6 +323,8 @@ export default {
             this.fetchInfoSystemsData(this.start, this.end, this.agency);
             this.fetchICTProjectsData(this.start, this.end, this.agency);
             this.fetchAgencyProfiles(this.start, this.end, this.agency);
+            this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
+            this.getAdminName('1');
         },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -299,11 +342,30 @@ export default {
             axios.get("/api/total-budget-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const totalBudgetData = response.data;
-                    this.totalBudgetChartData.datasets[0].data = [
-                        totalBudgetData.co,
-                        totalBudgetData.mooe,
-                        totalBudgetData.ps,
+                    this.totalBudgetChartData.mainData = [
+                        {
+                            name: 'CO',
+                            y: Number(totalBudgetData.co)/totalBudgetData.totalAmount*100,
+                            value: '₱ ' + totalBudgetData.co.toLocaleString(),
+                            drilldown: 'CO',
+                            subtotal: Number(totalBudgetData.co)
+                        },
+                        {
+                            name: 'MOOE',
+                            y: Number(totalBudgetData.mooe)/totalBudgetData.totalAmount*100,
+                            value: '₱ ' + totalBudgetData.mooe.toLocaleString(),
+                            drilldown: 'MOOE',
+                            subtotal: Number(totalBudgetData.mooe)
+                        },
+                        {
+                            name: 'PS',
+                            y: Number(totalBudgetData.ps)/totalBudgetData.totalAmount*100,
+                            value: '₱ ' + totalBudgetData.ps.toLocaleString(),
+                            drilldown: 'PS',
+                            subtotal: Number(totalBudgetData.ps)
+                        }
                     ];
+                    this.totalBudgetChartData.total = totalBudgetData.totalAmount;
                     this.budgetTotal = totalBudgetData.totalAmount;
                 })
                 .catch(error => {
@@ -312,27 +374,125 @@ export default {
         },
         fetchHRChartData(start, end, agency) {
             axios.get("/api/hr-data/" + start + "/" + end + "/" + agency)
+            .then(response => {
+                const hrData = response.data;
+                this.totalHumanResourcesChartData.mainData = [
+                    {
+                        name: 'Plantilla',
+                        y: parseFloat(this.validateValue(hrData.plantilla, hrData.totalHR)),
+                        value: hrData.plantilla.toLocaleString(),
+                        drilldown: 'Plantilla',
+                        subtotal: Number(hrData.plantilla)
+                    },
+                    {
+                        name: 'COS',
+                        y: parseFloat(this.validateValue(hrData.contractOfService, hrData.totalHR)),
+                        value: hrData.contractOfService.toLocaleString(),
+                        drilldown: 'COS',
+                        subtotal: Number(hrData.contractOfService)
+                    },
+                    {
+                        name: 'Non-Permanent',
+                        y: parseFloat(this.validateValue(hrData.nonPermanent, hrData.totalHR)),
+                        value: hrData.nonPermanent.toLocaleString(),
+                        drilldown: 'Non-Permanent',
+                        subtotal: Number(hrData.nonPermanent)
+                    }
+                ];
+                this.totalHumanResourcesChartData.total = hrData.totalHR;
+                this.totalHR = hrData.totalHR;
+            })
+                .catch(error => {
+                console.error('Error fetching HR chart data:', error);
+            });
+        },
+        validateValue(number, total){
+            const percentage = Number(number / total) * 100;
+            return Math.round(percentage).toString(); // Round to 2 decimal places
+        },
+        fetchDrilldownData(category) {
+            axios.get("/api/hr-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
                 .then(response => {
-                    const hrData = response.data;
-                    this.totalHumanResourcesChartData.datasets[0].data = [
-                        hrData.plantilla,
-                        hrData.contractOfService,
-                        hrData.nonPermanent
-                    ];
-                    this.totalHR = hrData.totalHR;
+                    const drilldownData = response.data.map(item => ({
+                        name: item[0], // Assuming item[0] is the name
+                        y: Number(item[1]), // Assuming item[1] is the percentage
+                        value: Number(item[2]).toLocaleString(), // Assuming item[2] is the value
+                    }));
+                    
+                    const totalVal = drilldownData.reduce((acc, item) => acc + item.y, 0); // Calculate total percentage
+                    
+                    this.totalHumanResourcesChartData.drilldownData = [
+                        {
+                        name: category,
+                        id: category,
+                        data: drilldownData,
+                        total: totalVal,
+                        tooltip: {
+                            headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+                            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
+                            '<b>{point.value}</b> of total<br/>'
+                        }
+                        }
+                    ];  
+
+                if (this.$refs.highchartsRef2) {
+                    this.$refs.highchartsRef2.updateChartData();
+                }
                 })
                 .catch(error => {
-                    console.error('Error fetching HR chart data:', error);
-                });
+                console.error('Error fetching drilldown data:', error);
+            });
+        },
+        fetchDrilldownDataBudget(category) {
+            axios.get("/api/budget-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
+                .then(response => {
+                    const drilldownData = response.data.map(item => ({
+                        name: item[0], // Assuming item[0] is the name
+                        y: Number(item[1]), // Assuming item[1] is the percentage
+                        value: '₱ ' + Number(item[2]).toLocaleString(), // Assuming item[2] is the value
+                    }));
+                    
+                    const totalVal = drilldownData.reduce((acc, item) => acc + item.y, 0); // Calculate total percentage
+                    
+                    this.totalBudgetChartData.drilldownData = [
+                        {
+                        name: category,
+                        id: category,
+                        data: drilldownData,
+                        total: totalVal,
+                        tooltip: {
+                            headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+                            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
+                            '<b>{point.value}</b> of total<br/>'
+                        }
+                        }
+                    ];  
+
+                if (this.$refs.highchartsRef1) {
+                    this.$refs.highchartsRef1.updateChartData();
+                }
+                })
+                .catch(error => {
+                console.error('Error fetching drilldown data:', error);
+            });
         },
         fetchInfoSystemsData(start, end, agency) {
             axios.get("/api/info-systems-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const infoSystemsData = response.data;
-                    this.totalInformationSystemsChartData.datasets[0].data = [
-                        infoSystemsData.forDevelopment,
-                        infoSystemsData.forEnhancement
+                    this.totalInformationSystemsChartData.mainData = [
+                        {
+                            name: 'For Development',
+                            y: Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS*100,
+                            value: infoSystemsData.forDevelopment,
+                        },
+                        {
+                            name: 'For Enhancement',
+                            y: Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS*100,
+                            value: infoSystemsData.forEnhancement,
+                        }
                     ];
+                    this.totalInformationSystemsChartData.total = infoSystemsData.totalIS;
                     this.totalIS = infoSystemsData.totalIS;
                 })
                 .catch(error => {
@@ -343,15 +503,37 @@ export default {
             axios.get("/api/ict-projects-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const ICTProjectsData = response.data;
-                    this.totalICTProjectsChartData.datasets[0].data = [
-                        ICTProjectsData.gaa,
-                        ICTProjectsData.gia,
-                        ICTProjectsData.ca
+                    this.totalICTProjectsChartData.mainData = [
+                        {
+                            name: 'GAA',
+                            y: Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects*100,
+                            value: ICTProjectsData.gaa,
+                        },
+                        {
+                            name: 'GIA',
+                            y: Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects*100,
+                            value: ICTProjectsData.gia,
+                        },
+                        {
+                            name: 'CA',
+                            y: Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects*100,
+                            value: ICTProjectsData.ca,
+                        }
                     ];
+                    this.totalICTProjectsChartData.total = ICTProjectsData.totalICTProjects;
                     this.totalICTProjects = ICTProjectsData.totalICTProjects;
                 })
                 .catch(error => {
                     console.error('Error fetching ICT Projects chart data:', error);
+                });
+        },
+        fetchStatus(id) {
+            axios.get("/get-status/" + id)
+                .then(response => {
+                    this.notifications = response.data;
+                })
+                .catch(error => {
+                    console.error('Error fetching agency profiles:', error);
                 });
         },
         async updateRecord(status){
@@ -381,11 +563,15 @@ export default {
         checkYears() {
             if (this.startYear && this.endYear) {
                 this.loadValues();
+                this.$refs.highchartsRef1.renderChart();
+                this.$refs.highchartsRef2.renderChart();
             }
         },
         checkAgency() {
             if (this.agencyID) {
                 this.loadValues();
+                this.$refs.highchartsRef1.renderChart();
+                this.$refs.highchartsRef2.renderChart();
             }
         },
         //get initial global value of agency id
@@ -413,11 +599,37 @@ export default {
         },
         closeModal() {
             this.isRemarks = false;
+            this.remarks = null;
             this.checked = {};
+        },
+        async submitNotif(updatedRemarks) {
+            this.remarks = updatedRemarks;
+            
+            const promises = this.agencies.map(agn => {
+                if(agn.sts_stage < 9 && agn.sts_stage > 0) {
+                    return this.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, this.remarks);
+                }
+            })
+            try {
+                await Promise.all(promises);
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Notification Remarks added successfully.',
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    this.fetchAgencyProfiles(this.start, this.end);
+                });
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                });
+            }
+            this.isNotify = false;
         },
         async submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
-            console.log(updatedRemarks);
             
             const promises = Object.keys(this.checked).map(check => {
                 return this.updateRecordFromAdmin('3', check, this.remarks);
@@ -443,6 +655,12 @@ export default {
         openModal() {
             this.isRemarks = true;
         },
+        openModalNotify() {
+            this.isNotify = true;
+        },
+        closeModalNotify() {
+            this.isNotify = false;
+        },
         toggleSwitch(agn_id) {
             this.checked[agn_id] = true;
 
@@ -450,12 +668,8 @@ export default {
                 this.openModal();
             }
         },
-        async reviseAll() {
-            const submittedAgencies = this.agencies.filter(agency => agency.sts_stage === '5');
-            this.openModal();
-            submittedAgencies.forEach(agency => {
-                this.checked[agency.agn_id] = true;
-            })
+        notifyAll() {
+            this.openModalNotify();
         },
         checkSts(){
             let submitted = false;
@@ -483,8 +697,68 @@ export default {
                 const bValue = b[column] || '';
                 return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
             });
+        },
+        async chooseAgncy(agncyId, agnName) {
+            try {
+            await axios.get('/get-agency-id-admin/' + agncyId, {
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                },
+            })
+            localStorage.setItem("agencyID", agncyId);
+            localStorage.setItem("agencyName", agnName);
+            this.updateAgency(agncyId);
+                // Handle success
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }
+        },
+        setDropdown: function (value) {
+            this.isDropDown = value;
+        },
+        dropdownClassHover() {
+            if (this.isDropDown === true) {
+                return "px-3 py-1 bg-white rounded text-red-500 cursor-pointer duration-200";
+            }
+            return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
+        },
+        expand(){
+            this.isExpand = !this.isExpand;
+        },
+        getStyle(remarks) {
+        if (remarks.length > 126) {
+            return this.isExpand
+            ? ''
+            : ' max-height: 100px; overflow: hidden; text-overflow: ellipsis;';
+        }
+            return 'display: inline-block; max-width: 150px;';
+        },
+        ellipse(remarks) {
+        if (remarks.length > 126 && !this.isExpand) {
+            return remarks.substring(0, 126) + '...';
+        }
+            return remarks;
+        },
+        isShowMore(remarks) {
+            return remarks.length > 126 ? 'Click to show more...' : ''
+        },
+        getAdminName(usr_lvl) {
+            axios.get("/get-admin/" + usr_lvl)
+                .then(response => {
+                    this.admin = response.data[0].usr_fname + ' ' + response.data[0].usr_mname + ' ' + response.data[0].usr_lname;
+                })
+                .catch(error => {
+                    console.error('Error fetching agency profiles:', error);
+                });
+        },
+        loadMore() {
+            if (this.displayedCount < this.agencies.length) {
+                this.displayedCount += 5; // change the amount to adjust the number of rows added whenever scroll reached the bottom
+            }
         }
     },
+
     watch: {
         startYear: 'checkYears',
         endYear: 'checkYears',
