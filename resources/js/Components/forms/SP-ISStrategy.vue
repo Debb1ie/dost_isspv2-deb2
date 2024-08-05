@@ -348,8 +348,23 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <VueDatePicker :startDate = "startDate" text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                        <!-- <VueDatePicker :startDate = "startDate" text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                         ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" placeholder="From" postion="left">
+                                        </VueDatePicker> -->
+                                        <VueDatePicker 
+                                            :startDate = "startDate"
+                                            :config="datepickerConfig" 
+                                            text-input 
+                                            year-picker 
+                                            hide-input-icon
+                                            auto-apply
+                                            v-model="frmModalProp.is_sched_from"
+                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                            ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')">
+                                            <template #clear-icon="">
+                                                <font-awesome-icon icon="fa-solid fa-calendar-days"
+                                                    class="input-slot-image mt-1" />
+                                            </template>
                                         </VueDatePicker>
                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
                                         @click="triggerDatePicker" />
@@ -363,7 +378,7 @@
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
-                                        <VueDatePicker text-input
+                                        <!-- <VueDatePicker text-input
                                             :startDate = "startDate"
                                             v-model="frmModalProp.is_sched_to" 
                                             year-picker 
@@ -373,6 +388,21 @@
                                             @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')"
                                             placeholder="To"
                                         >
+                                        </VueDatePicker> -->
+                                        <VueDatePicker 
+                                            :startDate = "startDate"
+                                            :config="datepickerConfig" 
+                                            text-input 
+                                            year-picker 
+                                            hide-input-icon
+                                            auto-apply
+                                            v-model="frmModalProp.is_sched_to"
+                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                            ref="datepicker" @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')" :disabled="isDisabled">
+                                            <template #clear-icon="">
+                                                <font-awesome-icon icon="fa-solid fa-calendar-days"
+                                                    class="input-slot-image mt-1" />
+                                            </template>
                                         </VueDatePicker>
                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
                                         @click="triggerDatePicker" />
@@ -550,8 +580,23 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <VueDatePicker :startDate = "startDate" text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
+                                        <!-- <VueDatePicker :startDate = "startDate" text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
                                         ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" placeholder="From">
+                                        </VueDatePicker> -->
+                                        <VueDatePicker 
+                                            :startDate = "startDate"
+                                            :config="datepickerConfig" 
+                                            text-input 
+                                            year-picker 
+                                            hide-input-icon
+                                            auto-apply
+                                            v-model="frmModalDR.db_sched_from"
+                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                            ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled">
+                                            <template #clear-icon="">
+                                                <font-awesome-icon icon="fa-solid fa-calendar-days"
+                                                    class="input-slot-image mt-1" />
+                                            </template>
                                         </VueDatePicker>
                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
                                         @click="triggerDatePicker" />
@@ -565,7 +610,7 @@
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
-                                        <VueDatePicker text-input
+                                        <!-- <VueDatePicker text-input
                                             :startDate = "startDate"
                                             v-model="frmModalDR.db_sched_to" 
                                             year-picker 
@@ -575,6 +620,21 @@
                                             @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')"
                                             placeholder="To"
                                         >
+                                        </VueDatePicker> -->
+                                        <VueDatePicker 
+                                            :startDate = "startDate"
+                                            :config="datepickerConfig" 
+                                            text-input 
+                                            year-picker 
+                                            hide-input-icon
+                                            auto-apply
+                                            v-model="frmModalDR.db_sched_to"
+                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                            ref="datepicker" @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled">
+                                            <template #clear-icon="">
+                                                <font-awesome-icon icon="fa-solid fa-calendar-days"
+                                                    class="input-slot-image mt-1" />
+                                            </template>
                                         </VueDatePicker>
                                         <font-awesome-icon icon="fa-solid fa-calendar-days" class="input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer"
                                         @click="triggerDatePicker" />
@@ -749,6 +809,22 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+            datepickerConfig: {
+                allowStopPropagation: true,
+                closeOnScroll: false,
+                modeHeight: 255,
+                allowPreventDefault: false,
+                closeOnClearValue: true,
+                closeOnAutoApply: true,
+                noSwipe: false,
+                keepActionRow: false,
+                onClickOutside: undefined,
+                tabOutClosesMenu: true,
+                arrowLeft: undefined,
+                keepViewOnOffsetClick: false,
+                timeArrowHoldThreshold: 0,
+                shadowDom: false,
+            },
             frmModalProp: {
                 sys_id: 0,
                 is_parent_name: "",
@@ -1101,54 +1177,54 @@ export default {
             this.errors_dr = {}
         },
         async checkSelectedValue(value) {
-        let tempValue = [...value];
-        if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
-                this.prevdbVals = this.frmModalProp.is_db_required;
-            }
+            let tempValue = [...value];
+            if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
+                    this.prevdbVals = this.frmModalProp.is_db_required;
+                }
 
-        if(tempValue.length < this.frmModalProp.is_db_required.length) {
-            const result = await Swal.fire({
-            title: "Are you sure you want to delete this item?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#ea0606",
-            cancelButtonColor: "#8392ab",
-            confirmButtonText: "Delete",
-            cancelButtonText: "Cancel",
-            reverseButtons: true,
-            focusCancel: true,
-            });
+            if(tempValue.length < this.frmModalProp.is_db_required.length) {
+                const result = await Swal.fire({
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+                });
 
-            if (result.dismiss === Swal.DismissReason.cancel) {
-            // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-            // missingDbs.forEach(db => {
-            //     value.push(db);
-            //     this.frmModalProp.is_db_required = [...value]
-            // });
-            this.frmModalProp.is_db_required = [...this.prevdbVals];
-            tempValue = this.prevdbVals;
-            this.prevdbVals = [];
+                if (result.dismiss === Swal.DismissReason.cancel) {
+                // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
+                // missingDbs.forEach(db => {
+                //     value.push(db);
+                //     this.frmModalProp.is_db_required = [...value]
+                // });
+                this.frmModalProp.is_db_required = [...this.prevdbVals];
+                tempValue = this.prevdbVals;
+                this.prevdbVals = [];
+                } else {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Successfully Deleted.',
+                    confirmButtonColor: '#0c6bcb',
+                }).then(() => {
+                    console.log('Deleted');
+                    this.prevdbVals = tempValue;
+                    this.frmModalProp.is_db_required = tempValue;
+                });
+                }
             } else {
-            Swal.fire({
-                icon: 'success',
-                title: 'Successfully Deleted.',
-                confirmButtonColor: '#0c6bcb',
-            }).then(() => {
-                console.log('Deleted');
-                this.prevdbVals = tempValue;
+                this.prevdbVals = [];
                 this.frmModalProp.is_db_required = tempValue;
-            });
             }
-        } else {
-            this.prevdbVals = [];
-            this.frmModalProp.is_db_required = tempValue;
-        }
 
-        if (tempValue.length === 0) {
-            this.errors_prop.is_db_required = ['This field is required.'];
-        } else {
-            this.errors_prop.is_db_required = [''];
-        }
+            if (tempValue.length === 0) {
+                this.errors_prop.is_db_required = ['This field is required.'];
+            } else {
+                this.errors_prop.is_db_required = [''];
+            }
         },
         //check Proposed IS Status
         check_status(value){

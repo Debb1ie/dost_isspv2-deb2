@@ -134,7 +134,7 @@
                                 <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgncy(agency.agn_id, agency.agn_name)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
-                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }}
+                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">

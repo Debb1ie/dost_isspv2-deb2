@@ -382,11 +382,11 @@ class OrgStructureController extends Controller
     }
 
     //Get list of MFOs
-    public function getMFOs()
+    public function getMFOs($ssp_id)
     {
-        $mfos = DB::table('tblagency_mfos AS mfo')->select('mfo.mfo_desc')->join('tblissps AS isp','isp.ssp_id', '=', 'mfo.mfo_ssp_id')->join('tbldost_agencies AS agn','agn.agn_id', '=', 'isp.ssp_agn_id')
-                ->where('isp.ssp_agn_id', auth()->user()->usr_agn_id)
-                ->orderBy('mfo.mfo_desc', 'ASC')
+        $mfos = DB::table('tblagency_mfos')->select('mfo_desc')
+                ->where('mfo_ssp_id', $ssp_id)
+                ->orderBy('mfo_desc', 'ASC')
                 ->get();
         return response()->json($mfos);
     }

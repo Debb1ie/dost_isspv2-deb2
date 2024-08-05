@@ -130,13 +130,15 @@ class UserAccountController extends Controller
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
 
-            //Check if there's already an existing User in a particular agency
-            $existingUser = User::where('usr_agn_id', $request->usr_agency)
-                    ->where('usr_level', 2)
-                    ->where('usr_id', '!=', $request->usr_id)
-                    ->first();
-            if($existingUser){
-                return response()->json(['status' => 'isExisting', 'errors' => "There's already an existing IS Planner under this Agency. Please try again."]);
+            //Check if there's already an existing IS Planner in a particular agency
+            if($request->usr_level == 2){
+                $existingUser = User::where('usr_agn_id', $request->usr_agency)
+                        ->where('usr_level', 2)
+                        ->where('usr_id', '!=', $request->usr_id)
+                        ->first();
+                if($existingUser){
+                    return response()->json(['status' => 'isExisting', 'errors' => "There's already an existing IS Planner under this Agency. Please try again."]);
+                }
             }
 
             // Access request data
