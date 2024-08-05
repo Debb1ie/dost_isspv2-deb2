@@ -994,6 +994,7 @@ export default {
                 this.MFOsArray = uniqueMFOs.map(mfo => ({
                     mfo_desc: mfo
                 }));
+                this.errors.present_ict_situation = [''];
             } catch (error) {
                 console.error(error);
             } finally {
@@ -1284,12 +1285,12 @@ export default {
         },
         checkYears() {
             this.getOrgStructureData();
-            this.errors.present_ict_situation = null;
+            this.errors.present_ict_situation = [''];
         },
         //function to be call if agency changes
         checkAgency() {
             this.getOrgStructureData();
-            this.errors.present_ict_situation = null;
+            this.errors.present_ict_situation = [''];
         },
         getSelCY() {
             const globalState = inject('globalState');

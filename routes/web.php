@@ -38,9 +38,9 @@ use Inertia\Inertia;
 */
 
 
-Route::get('/csrf-token', function () {
-    return response()->json(['csrfToken' => csrf_token()]);
-});
+// Route::get('/csrf-token', function () {
+//     return response()->json(['csrfToken' => csrf_token()]);
+// });
 
 Route::get('/', function () {
     return redirect('login');
