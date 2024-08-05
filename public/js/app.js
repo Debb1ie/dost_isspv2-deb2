@@ -21156,7 +21156,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   methods: {
     onEditorReady: function onEditorReady(editor) {
-      //console.log(Array.from( editor.ui.componentFactory.names() )); run to check available plugins
+      console.log(Array.from(editor.ui.componentFactory.names())); //run to check available plugins
       this.editorInstance = editor;
       this.toggleReadOnlyMode(this.readonly);
     },
@@ -21174,7 +21174,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.config = _defineProperty(_defineProperty(_defineProperty({
       placeholder: null,
       toolbar: {
-        items: ['undo', 'redo', '|', 'findAndReplace', 'selectAll', 'textPartLanguage', '|', 'heading', 'style', '|', 'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', '|', 'bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'code', 'removeFormat', '|', 'specialCharacters', 'horizontalLine', 'link', 'insertImageViaUrl', 'insertTable', 'highlight', 'blockQuote', 'codeBlock', '|', 'alignment', '|', 'outdent', 'indent', '|', 'numberedList', 'bulletedList', '|', 'accessibilityHelp'],
+        items: ['undo', 'redo', '|', 'findAndReplace', 'selectAll', 'textPartLanguage', '|', 'heading', 'style', '|', 'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', '|', 'bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'code', 'removeFormat', '|', 'specialCharacters', 'horizontalLine', 'link', 'uploadImage', 'insertTable', 'highlight', 'blockQuote', 'codeBlock', '|', 'alignment', '|', 'outdent', 'indent', '|', 'numberedList', 'bulletedList', '|', 'accessibilityHelp'],
         shouldNotGroupWhenFull: false
       },
       plugins: [ckeditor5__WEBPACK_IMPORTED_MODULE_0__.AccessibilityHelp, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Alignment, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Autoformat, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.AutoImage, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.AutoLink, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Autosave, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.BlockQuote, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Bold, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Code, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.CodeBlock, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Essentials, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.FindAndReplace, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.FontBackgroundColor, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.FontColor, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.FontFamily, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.FontSize, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.GeneralHtmlSupport, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Heading, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Highlight, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.HorizontalLine, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.ImageBlock, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.ImageInsertViaUrl, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.ImageToolbar, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.ImageUpload, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Indent, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.IndentBlock, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Italic, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Link, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Paragraph, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.RemoveFormat, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.SelectAll, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.SpecialCharacters, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.SpecialCharactersArrows, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.SpecialCharactersCurrency, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.SpecialCharactersEssentials, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.SpecialCharactersLatin, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.SpecialCharactersMathematical, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.SpecialCharactersText, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Strikethrough, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Style, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Subscript, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Superscript, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Table, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.TableCaption, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.TableCellProperties, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.TableColumnResize, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.TableProperties, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.TableToolbar, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.TextPartLanguage, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.TextTransformation, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Underline, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.Undo, ckeditor5__WEBPACK_IMPORTED_MODULE_0__.List],
@@ -28217,7 +28217,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this15.minDate = item.prj_yr_start;
                   _this15.maxDate = new Date(item.prj_yr_end, 11, 31);
                 });
-                _this15.isLoading = false;
                 _this15.units.splice(0); // Clear existing data
                 _this15.units = (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
                   rr_prop_year: _this15.ict_start_year,
@@ -28236,10 +28235,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context7.t0 = _context7["catch"](0);
               console.error('Error fetching data:', _context7.t0);
             case 9:
+              _context7.prev = 9;
+              _this15.isLoading = false;
+              return _context7.finish(9);
+            case 12:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[0, 6]]);
+        }, _callee7, null, [[0, 6, 9, 12]]);
       }))();
     },
     //Save resource requirements
@@ -28404,18 +28407,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   label: item.itm_name
                 };
               });
-              _this18.isLoading = false;
-              _context10.next = 12;
+              _context10.next = 11;
               break;
-            case 9:
-              _context10.prev = 9;
+            case 8:
+              _context10.prev = 8;
               _context10.t0 = _context10["catch"](0);
               console.error('Error fetching data:', _context10.t0);
-            case 12:
+            case 11:
+              _context10.prev = 11;
+              _this18.isLoading = false;
+              return _context10.finish(11);
+            case 14:
             case "end":
               return _context10.stop();
           }
-        }, _callee10, null, [[0, 9]]);
+        }, _callee10, null, [[0, 8, 11, 14]]);
       }))();
     },
     fetchOfficeOptions: function fetchOfficeOptions() {
@@ -30635,6 +30641,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 _this2.fetchBudgetData();
                 _this2.loadMFOs();
                 _this2.errors = {};
+                _this2.isLoading = false;
               })["catch"]();
             case 5:
             case "end":
@@ -30912,18 +30919,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   mfo_desc: mfo
                 };
               });
-              _this6.isLoading = false;
-              _context5.next = 15;
+              _context5.next = 14;
               break;
-            case 12:
-              _context5.prev = 12;
+            case 11:
+              _context5.prev = 11;
               _context5.t0 = _context5["catch"](0);
               console.error(_context5.t0);
-            case 15:
+            case 14:
+              _context5.prev = 14;
+              _this6.isLoading = false;
+              return _context5.finish(14);
+            case 17:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[0, 12]]);
+        }, _callee5, null, [[0, 11, 14, 17]]);
       }))();
     },
     //load fund sources list
@@ -48635,7 +48645,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, 8 /* PROPS */, ["onClick", "disabled"])])])])])), [[_directive_disable_all, _ctx.isDisabled]])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_266, [].concat(_hoisted_268))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])), [[_directive_disable_all, _ctx.isDisabled]]);
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true || $setup.ictTable.checker.value == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_266, [].concat(_hoisted_268))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])), [[_directive_disable_all, _ctx.isDisabled]]);
 }
 
 /***/ }),
@@ -56566,6 +56576,7 @@ function useTableData(route) {
   // Params are { key: value}
   function customParameters(params) {
     additionalParams.value = params;
+    checker.value = false;
     resetTable();
   }
   (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)( /*#__PURE__*/_asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
