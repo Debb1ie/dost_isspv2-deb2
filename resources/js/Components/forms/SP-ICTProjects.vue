@@ -1676,18 +1676,24 @@ export default {
                     console.log('Deleted');
                     this.prevAgnVals = tempValue;
                     this.frmModICT.ict_imp_agencies = tempValue;
+
+                    if (tempValue.length === 0) {
+                        this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                    } else {
+                        this.errors_ict.ict_imp_agencies = [''];
+                    }
                 });
                 }
             } else {
                 this.prevAgnVals = [];
                 this.frmModICT.ict_imp_agencies = tempValue;
-            }
-
-            if (tempValue.length === 0) {
-                this.errors_ict.ict_imp_agencies = ['This field is required.'];
-            } else {
-                this.errors_ict.ict_imp_agencies = [''];
-            }
+                
+                if (tempValue.length === 0) {
+                    this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                } else {
+                    this.errors_ict.ict_imp_agencies = [''];
+                }
+            }  
         },
         //Validate if Website is a valid URL
         isValidUrl() {
