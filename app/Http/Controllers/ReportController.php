@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
@@ -69,7 +70,27 @@ class ReportController extends Controller
                         'message' => 'No data found',
                     ], 404);
                 }
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part1a'))->setPaper('a4', 'landscape');
+                /* Get the total page */
+                $buffer = 0;
+                foreach ($part1a['agency_profile'] as $key => $value) {
+                    $charCount = Str::length($value);
+                    $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
+                    $buffer += $lineCount;
+                }
+                foreach ($part1a['mfo'] as $item) {
+                    $charCount = Str::length($item->mfo);
+                    $lineCount = $charCount == 0 ? 1 : ceil($charCount / 75);
+                    $buffer += $lineCount;
+                }
+                $pages = 1;
+                if ($buffer > 21) {
+                    $buffer -= 21;
+                    while($buffer > 0) {
+                        $pages++;
+                        $buffer -= 26; 
+                    }
+                } 
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1a', 'pages'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -557,7 +578,7 @@ class ReportController extends Controller
             ->pluck('ssp_id');
         // Get all the MFO associated to the agency using ssp_id
         $mfo = DB::table('tblissps AS isp')
-            ->leftJoin('tblagency_mfos AS mfo', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
+            ->join('tblagency_mfos AS mfo', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
             ->select(
                 'mfo.mfo_desc AS mfo',
             )

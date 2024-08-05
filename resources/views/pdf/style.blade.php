@@ -182,7 +182,9 @@
     .t-j {
         text-align: justify;
     }
-
+    .indent-25 {
+        margin-left: 0.25in;
+    }
     .indent-50 {
         margin-left: 0.5in;
     }
@@ -394,8 +396,12 @@
         margin: 0;
     }
 
+    .table-3c tr td:last-child {
+        width: 580px;
+    }
+
     .table-3c td {
-        line-height: .8;
+        line-height: 1;
         padding-right: 15px;
     }
 
