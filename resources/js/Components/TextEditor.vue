@@ -67,10 +67,12 @@ import {
 	TextTransformation,
 	Underline,
 	Undo,
-  	List
+  	List,
+	Base64UploadAdapter
 } from 'ckeditor5';
 import CKEditor from '@ckeditor/ckeditor5-vue';
 import 'ckeditor5/ckeditor5.css';
+//import Base64UploadAdapter from '@ckeditor/ckeditor5-upload/src/adapters/base64uploadadapter';
 
 export default {
   components: {
@@ -226,7 +228,8 @@ export default {
 				TextTransformation,
 				Underline,
 				Undo,
-        		List
+        		List,
+				Base64UploadAdapter
 			],
 			fontFamily: {
 				supportAllValues: true
