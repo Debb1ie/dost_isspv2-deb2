@@ -29355,8 +29355,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
-              console.log('Selected value:', value);
-              //let tempValue = value.map(db => db.db_name);
               // Ensure `value` is an array and has the expected structure
               tempValue = value.map(function (item) {
                 if (item && _typeof(item) === 'object') {
@@ -29364,15 +29362,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 }
                 return item; // Return as-is if not an object
               });
-              console.log('Temp value:', tempValue);
               if (_this5.prevdbVals.length === 0 && _this5.frmModalProp.is_db_required !== null) {
                 _this5.prevdbVals = _this5.frmModalProp.is_db_required;
               }
               if (!(tempValue.length < _this5.frmModalProp.is_db_required.length)) {
-                _context.next = 11;
+                _context.next = 9;
                 break;
               }
-              _context.next = 7;
+              _context.next = 5;
               return sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
                 title: "Are you sure you want to delete this item?",
                 icon: "warning",
@@ -29384,7 +29381,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 reverseButtons: true,
                 focusCancel: true
               });
-            case 7:
+            case 5:
               result = _context.sent;
               if (result.dismiss === (sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().DismissReason).cancel) {
                 // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
@@ -29410,19 +29407,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this5.frmModalProp.is_db_required = tempValue;
                 });
               }
-              _context.next = 13;
+              _context.next = 11;
               break;
-            case 11:
+            case 9:
               _this5.prevdbVals = _toConsumableArray(tempValue);
               _this5.frmModalProp.is_db_required = tempValue;
-            case 13:
-              console.log('Selected value:', _this5.frmModalProp.is_db_required);
+            case 11:
+              //console.log('Selected value:', this.frmModalProp.is_db_required);
               if (tempValue.length === 0) {
                 _this5.errors_prop.is_db_required = ['This field is required.'];
               } else {
                 _this5.errors_prop.is_db_required = [''];
               }
-            case 15:
+            case 12:
             case "end":
               return _context.stop();
           }
