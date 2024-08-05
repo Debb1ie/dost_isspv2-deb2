@@ -981,7 +981,7 @@
             </div>
         </Modal>
         <!-- loading screen -->
-        <div v-if="isLoading == true" class = "loading-screen">
+        <div v-if="isLoading == true || ictTable.checker.value == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -2099,7 +2099,6 @@ export default {
                             this.minDate = item.prj_yr_start;
                             this.maxDate = new Date(item.prj_yr_end, 11, 31);
                         });
-                        this.isLoading = false;
                         this.units.splice(0); // Clear existing data
                         this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
                     })
@@ -2108,6 +2107,8 @@ export default {
                     });
             } catch (error) {
                 console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
             }
         },
         //Save resource requirements
@@ -2241,9 +2242,10 @@ export default {
                     value: item.itm_id,
                     label: item.itm_name,
                 }));
-                this.isLoading = false;
             } catch (error) {
                 console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
             }
         },
         async fetchOfficeOptions() {

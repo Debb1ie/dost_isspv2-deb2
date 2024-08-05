@@ -213,6 +213,7 @@ export function useTableData(route, defaultOrderBy = null) {
     // Params are { key: value}
     function customParameters(params) {
         additionalParams.value = params;
+        checker.value = false;
         resetTable();
     }
 

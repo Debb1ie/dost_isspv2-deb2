@@ -773,6 +773,7 @@ export default {
                     this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
                     this.fetchBudgetData();
                     this.errors = {};
+                    this.isLoading = false;
                 })
                 .catch();
         },
@@ -988,9 +989,10 @@ export default {
                 this.MFOsArray = uniqueMFOs.map(mfo => ({
                     mfo_desc: mfo
                 }));
-                this.isLoading = false;
             } catch (error) {
                 console.error(error);
+            } finally {
+                this.isLoading = false;
             }
         },
         //load fund sources list
