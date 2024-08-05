@@ -1186,7 +1186,7 @@ export default {
             });
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                     this.prevdbVals = this.frmModalProp.is_db_required;
-                }
+            }
 
             if(tempValue.length < this.frmModalProp.is_db_required.length) {
                 const result = await Swal.fire({
@@ -1217,19 +1217,31 @@ export default {
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     console.log('Deleted');
-                    this.prevdbVals = this.prevdbVals.map(item => item.db_name);
+                    this.prevdbVals = value.map(item => {
+                    if (item && typeof item === 'object' && item.db_name) {
+                        return { db_name: item.db_name };
+                    }
+                        return { db_name: item }; // Fallback if item is not an object
+                    });
                     this.frmModalProp.is_db_required = tempValue;
+                     // Run the validation check after the user clicks "OK" on the success alert
+                    if (tempValue.length === 0) {
+                        this.errors_prop.is_db_required = ['This field is required.'];
+                    } else {
+                        this.errors_prop.is_db_required = [''];
+                    }
                 });
                 }
             } else {
-                this.prevdbVals = [...tempValue];
+                this.prevdbVals = [...tempValue.map(name => ({ db_name: name }))];
                 this.frmModalProp.is_db_required = tempValue;
-            }
-            //console.log('Selected value:', this.frmModalProp.is_db_required);
-            if (tempValue.length === 0) {
-                this.errors_prop.is_db_required = ['This field is required.'];
-            } else {
-                this.errors_prop.is_db_required = [''];
+
+                 // Run the validation check after the user clicks "OK" on the success alert
+                if (tempValue.length === 0) {
+                    this.errors_prop.is_db_required = ['This field is required.'];
+                } else {
+                    this.errors_prop.is_db_required = [''];
+                }
             }
         },
         //check Proposed IS Status
