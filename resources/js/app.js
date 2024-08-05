@@ -17,7 +17,7 @@ import disableAll from './Directives/disabledAllInputsDirectives.js';
 
 import store from './store.js'; //store dynamically selected year from the side menu
 
-import { csrfTokenMixin } from './Components/mixin/csrf.js';
+// import { csrfTokenMixin } from './Components/mixin/csrf.js';
 
 
 import {
@@ -198,7 +198,7 @@ createInertiaApp({
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue, Ziggy)
-            .mixin(csrfTokenMixin) 
+            // .mixin(csrfTokenMixin) 
             .use(store)
             .component("font-awesome-icon", FontAwesomeIcon)
             .provide('globalState', globalState)
