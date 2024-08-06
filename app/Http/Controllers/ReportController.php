@@ -110,7 +110,55 @@ class ReportController extends Controller
                 }
                 $pages = 1;
                 if ($user_level == 1) {
-                    $pages = (int) (count($part1b['agencies']) / 25) + 2;
+                    $agencies= $part1b['agencies'];
+                    $buffer = 0;
+                    foreach ($agencies as $agency) {
+                        $lineCount = 1;
+                        $ignore = [
+                            'head_mi',
+                            'head_lname',
+                            'head_sfx',
+                            'isp_mi',
+                            'isp_lname',
+                            'isp_sfx',
+                            'total_employee'
+                        ];
+                        $headName = $agency->head_fname . ' ' . $agency->head_mi . ' ' . $agency->head_lname . ($agency->head_sfx ? ' ' . $agency->head_sfx : '' );
+                        $ispName = $agency->isp_fname . ' ' . $agency->isp_mi . ' ' . $agency->isp_lname . ($agency->isp_sfx ? ' ' . $agency->isp_sfx : '' ); 
+                        foreach ($agency as $key => $value) {
+                            if (in_array($key, $ignore)) {
+                                continue;
+                            }
+                            if ($key == 'head_fname') {
+                                $charCount = Str::length($headName);
+                            } else if ($key == 'isp_fname') {
+                                $charCount = Str::length($ispName);
+                            } else {
+                                $charCount = Str::length($value);
+                            }
+
+                            if ($key == 'agn_name') {
+                                $lineCount = ceil($charCount / 21) > $lineCount ? ceil($charCount / 21) : $lineCount;
+                            }
+                            if ($key == 'head_fname') {
+                                $lineCount = ceil($charCount / 24) > $lineCount ? ceil($charCount / 24) : $lineCount;
+                            }
+                            if ($key == 'isp_fname') {
+                                $lineCount = ceil($charCount / 24) > $lineCount ? ceil($charCount / 24) : $lineCount;
+                            }
+                            if ($key == 'isp_position') {
+                                $lineCount = ceil($charCount / 11) > $lineCount ? ceil($charCount / 11) : $lineCount;
+                            }
+                            if ($key == 'isp_email') {
+                                $lineCount = ceil($charCount / 25) > $lineCount ? ceil($charCount / 25) : $lineCount;
+                            }
+                            if ($key == 'isp_contact') {
+                                $lineCount = ceil($charCount / 12) > $lineCount ? ceil($charCount / 12) : $lineCount;
+                            }
+                        }
+                        $buffer += $lineCount;
+                    }
+                    $pages += ceil($buffer / 24);
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
@@ -655,6 +703,7 @@ class ReportController extends Controller
                 'agn.agn_other_offices AS other_offices',
                 DB::raw('(isp.ssp_prmnt_male + isp.ssp_prmnt_female + isp.ssp_cos_male + isp.ssp_cos_female + isp.ssp_nprmnt_male + isp.ssp_nprmnt_female) AS total_employee')
             )
+            ->orderBy('agn.agn_group', 'asc')
             ->distinct()
             ->get();
 

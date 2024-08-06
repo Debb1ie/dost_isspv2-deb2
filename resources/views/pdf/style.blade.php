@@ -425,7 +425,8 @@
         vertical-align: middle;
         border: 1px solid #707070;
         margin: 0;
-        padding: 0 10px;
+        padding: 2px 5px;
+        overflow-wrap: anywhere;
     }
     .part1b-table td {
         font-size: 8;
