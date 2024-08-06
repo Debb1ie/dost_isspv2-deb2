@@ -1184,6 +1184,9 @@ export default {
                 }
                 return item; // Return as-is if not an object
             });
+            // Remove duplicates from tempValue
+            tempValue = [...new Set(tempValue)];
+
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                     this.prevdbVals = this.frmModalProp.is_db_required;
             }
@@ -1202,47 +1205,38 @@ export default {
                 });
 
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                // missingDbs.forEach(db => {
-                //     value.push(db);
-                //     this.frmModalProp.is_db_required = [...value]
-                // });
-                this.frmModalProp.is_db_required = [...this.prevdbVals];
-                tempValue = this.prevdbVals.map(item => item.db_name);
-                this.prevdbVals = [];
+                    this.frmModalProp.is_db_required = [...this.prevdbVals];
+                    tempValue = this.prevdbVals.map(item => item.db_name);
+                    this.prevdbVals = [];
                 } else {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Successfully Deleted.',
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    console.log('Deleted');
-                    this.prevdbVals = value.map(item => {
-                    if (item && typeof item === 'object' && item.db_name) {
-                        return { db_name: item.db_name };
-                    }
-                        return { db_name: item }; // Fallback if item is not an object
-                    });
-                    this.frmModalProp.is_db_required = tempValue;
-                     // Run the validation check after the user clicks "OK" on the success alert
-                    if (tempValue.length === 0) {
-                        this.errors_prop.is_db_required = ['This field is required.'];
-                    } else {
-                        this.errors_prop.is_db_required = [''];
-                    }
-                });
-                }
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevdbVals = value.map(item => {
+                            if (item && typeof item === 'object' && item.db_name) {
+                                return { db_name: item.db_name };
+                            }
+                                return { db_name: item }; // Fallback if item is not an object
+                        });
+                        this.frmModalProp.is_db_required = tempValue;
+                        // Run the validation check after the user clicks "OK" on the success alert
+                        this.errors_prop.is_db_required = tempValue.length === 0
+                            ? ['This field is required.']
+                            : [''];
+                                });
+                            }
             } else {
-                this.prevdbVals = [...tempValue.map(name => ({ db_name: name }))];
+                this.prevdbVals =  tempValue.map(name => ({ db_name: name }));
                 this.frmModalProp.is_db_required = tempValue;
 
                  // Run the validation check after the user clicks "OK" on the success alert
-                if (tempValue.length === 0) {
-                    this.errors_prop.is_db_required = ['This field is required.'];
-                } else {
-                    this.errors_prop.is_db_required = [''];
-                }
-            }
+                 this.errors_prop.is_db_required = tempValue.length === 0
+                    ? ['This field is required.']
+                    : [''];
+                    }
         },
         //check Proposed IS Status
         check_status(value){
