@@ -511,129 +511,21 @@ export default {
 
             //selected agency for admin account
             initialAgencyID: 0,
+
+            //MFO Modal form
+            errors: {},
+            errors_mod: {},
+            //Current Annual ICT Budget
+            budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
+            //Strategic Concerns for ICT Use
+            ict_use: reactive([{ con_id: 0, int_time: "", problem: "", intended: "" }])
         };
     },
 
     setup() {
-        const getCSRFToken = (function() {
-            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
-        });
-
         const mfo_ssp_id = ref(0);
         const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}`, 'mfo_desc');
-        const errors = ref({});
-        const errors_mod = ref({});
-        //Current Annual ICT Budget
-        const budget = reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]);
-    
-        const removeRow = (index, use_time, type) => {
-            if (budget.length > 1) {
-                Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        //Delete from the database if entry is from existing
-                        if(use_time){
-                            delStratConcern(use_time, type);
-                        }
-                        errors.value[`budget.${index}.budget_src_fund`] = [];
-                        errors.value[`budget.${index}.budget_amount`] = [];
-                        // Success case
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Current Annual ICT Budget deleted successfully.',
-                            confirmButtonColor: '#0c6bcb',
-                        }).then(() => {
-                            budget.splice(index, 1);
-                        });
-                    }
-                });  
-            }
-        };
-        //Strategic Concerns for ICT Use
-        const ict_use = reactive([{ con_id: 0, int_time: "", problem: "", intended: "" }]);
-
-        const removeICT_Use = (index, id, type) => {
-            if (ict_use.length > 1) {
-                Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        //Delete from the database if entry is from existing
-                        if(id){
-                            delStratConcern(id, type);
-                        }
-                         // Clear error messages
-                         errors_mod.value[`ict_use.${index}.problem`] = [];
-                         errors_mod.value[`ict_use.${index}.intended`] = [];
-                        // Success case
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'ICT Use Item deleted successfully.',
-                            confirmButtonColor: '#0c6bcb',
-                        }).then(() => {
-                            ict_use.splice(index, 1);
-                        });
-                    }
-                });  
-            }
-        };
-
-        const delStratConcern = async (id, type) => {
-            try {
-                fetch('/del-strat_concern/' + id + '/' + type, {
-                    method: "DELETE",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRF-TOKEN": getCSRFToken(),
-                    },
-                })
-                .then((response) => {
-                    if (!response.ok) {
-                        throw new Error("Network response was not ok");
-                    }
-                    // return response.json();
-                })
-                .catch((error) => {
-                    // Handle error
-                    console.error("Failed to delete data:", error.message);
-                });
-            } catch (error) {
-            // Handle network errors or other unexpected errors
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.',
-            });
-            console.error('There was a problem with the fetch operation:', error);
-            }
-        };
-
         return {
-            budget,
-            ict_use,
-            errors,
-            errors_mod,
-            removeRow,
-            removeICT_Use,
-            delStratConcern,
-            getCSRFToken,
             mfoTable
         };
     },
@@ -1166,6 +1058,77 @@ export default {
             }
             this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
         },
+        removeRow: function (index, fnd_time, type) {
+            if (this.budget.length > 1) {
+                Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Current Annual ICT Budget deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            if(fnd_time != null){
+                                this.delStratConcern(fnd_time, type);
+                            }
+                            this.errors[`budget.${index}.budget_src_fund`] = [''];
+                            this.errors[`budget.${index}.budget_amount`] = [''];
+                            this.budget.splice(index, 1);
+                        });
+                    }
+                });
+            }
+        },
+        removeICT_Use: function (index, id, type) {
+            if (this.ict_use.length > 1) {
+                Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Problem and Intended Use of ICT deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            if(id > 0){
+                                this.delStratConcern(id, type);
+                            }
+                            this.errors_mod[`ict_use.${index}.problem`] = [''];
+                            this.errors_mod[`ict_use.${index}.intended`] = [''];
+                            this.ict_use.splice(index, 1);
+                        });
+                    }
+                });
+            }
+        },
+        //Delete Strategic Concern for ICT Use record/ item
+        delStratConcern(id, type) {
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = axios.delete('/del-strat_concern/' + id + '/' + type);
+                //success deletion
+                console.log('Item deleted:', id);
+            } catch (error) {
+                console.error('Error deleting item:', error);
+            }
+        },
         validateNumber: function(event, field) {
             this.calculateTotals();
             if (!this.formOrgStructure[field]) {
@@ -1273,7 +1236,7 @@ export default {
                         // Success case
                         Swal.fire({
                             icon: 'success',
-                            title: 'Strategic Concerns for ICT Use deleted successfully.',
+                            title: 'Strategic Concern for ICT Use deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.mfoTable.resetTable();
