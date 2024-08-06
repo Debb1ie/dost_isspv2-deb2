@@ -353,7 +353,7 @@
                                         </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
-                                            :config="datepickerConfig"
+                                            :config="datepickerConfig" 
                                             text-input 
                                             year-picker 
                                             hide-input-icon
@@ -554,19 +554,16 @@
                              <div v-show="editMode" class="mt-2">
                                 <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
                             </div>
-                            <div class="flex flex-wrap items-center mt-2">
-                            <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
-                                {{ tag }}
-                                <span class="cursor-pointer ml-1" @click="removeTag(index)">
-                                    &#x2715;
-                                </span>
-                            </span>
-                            <v-select :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags @update:modelValue="handleNewTag" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_served" :modelValue="frmModalDR.is_db_served" :options="tagsISServed"
-                                    label="db_name" required></v-select>
+                                <v-select
+                                    :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags
+                                    id="is_db_served"
+                                    class="my-1 block border-gray-400 w-full rounded-md"                                  
+                                    :modelValue="frmModalDR.is_db_served" 
+                                    :noDrop = "true"
+                                    @update:modelValue="handleNewTag"
+                                > </v-select>
                             <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
                                 hide-details="true"></v-select> -->
-                            <p v-if="errors_prop.is_db_served" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_served[0] }}</p>
-                            </div>
                         </div>
                         <div class="mt-5 mx-5">
                             <div class="flex justify-between gap-6 pb-4">
@@ -821,8 +818,6 @@ export default {
                 keepViewOnOffsetClick: false,
                 timeArrowHoldThreshold: 0,
                 shadowDom: false,
-                yearsPerRow: 5,
-
             },
             frmModalProp: {
                 sys_id: 0,
@@ -845,7 +840,7 @@ export default {
                 is_db_description: "",
                 db_sched_from: null,
                 db_sched_to: null,
-                is_db_served:"",
+                is_db_served:[],
                 is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
@@ -1133,6 +1128,8 @@ export default {
         },
         closeModal_dr: function () {
             this.isOpen_dr = false;
+            this.tagsISServed = [];
+            this.frmModalDR.is_db_served = [];
             this.resetDR();
             this.editMode = false;
         },
@@ -1186,7 +1183,6 @@ export default {
             });
             // Remove duplicates from tempValue
             tempValue = [...new Set(tempValue)];
-
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                     this.prevdbVals = this.frmModalProp.is_db_required;
             }
@@ -1661,9 +1657,9 @@ export default {
                             is_db_owner: item.db_owner,
                             is_db_int_users: item.db_int_user,
                             is_db_ext_users: item.db_ext_user,
-                            is_db_served: item.db_infosys
+                            is_db_served: item.db_infosys ? item.db_infosys.split(',').map(tag => tag.trim()) : []
                         };
-                        this.handleNewTag();
+                        //this.handleNewTag();
                         // const is_names = item.db_infosys.split(',');
                         // this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
                     });
@@ -1804,12 +1800,14 @@ export default {
             }
         },
         async handleNewTag(value) {
-            // Split tagInput by commas and trim whitespace
-            let tempValue = [...value];
-            const newTags = this.frmModalDR.is_db_served.split(',').map(tag => tag.trim());
-            this.previsVals = this.tagsISServed;
-            
-            if(tempValue.length < this.tagsISServed.length) {
+            let tempValue = value;
+            let newTags = this.frmModalDR.is_db_served;
+
+            if (this.previsVals.length === 0) {
+                    this.previsVals = newTags;
+            }
+
+            if(tempValue.length < newTags.length) {
                 const result = await Swal.fire({
                 title: "Are you sure you want to delete this item?",
                 icon: "warning",
@@ -1823,41 +1821,23 @@ export default {
                 });
 
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                    this.tagsISServed = [...this.previsVals];
-                    this.frmModalDR.is_db_served = [...this.previsVals];
-                    tempValue = this.previsVals;
+                    //this.frmModalDR.is_db_served = [...newTags];
                     this.previsVals = [];
                 } else {
                     Swal.fire({
                         icon: 'success',
                         title: 'Successfully Deleted.',
                         confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        console.log('Deleted');
-                        this.previsVals = tempValue;
-                        this.frmModalProp.is_db_served = tempValue;
-                        this.tagsISServed = tempValue;
-                    });
+                    })
+                    this.frmModalDR.is_db_served = tempValue;
                 }
             } else {
-                this.previsVals = [];
-                this.tagsISServed = tempValue;
+                this.previsVals = this.frmModalDR.is_db_served;
+                this.frmModalDR.is_db_served = tempValue;
             }
 
-            if (this.tagsISServed.length === 0) {
-                this.errors_prop.is_db_served = ['This field is required.'];
-            } else {
-                this.errors_prop.is_db_served = [''];
-            }
-
-            // Add newTags to tags array if not already present
-            newTags.forEach(tag => {
-                if (tag && !this.tagsISServed.includes(tag)) {
-                    this.tagsISServed.push(tag);
-                }
-            });
-            // Clear tagInput
-            this.frmModalDR.is_db_served = '';
+            this.tagsISServed = this.frmModalDR.is_db_served;
+            //this.frmModalDR.is_db_served = '';
         },
         removeTag(index) {
             // Remove tag from tags array
