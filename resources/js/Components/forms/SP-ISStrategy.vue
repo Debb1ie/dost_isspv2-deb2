@@ -353,7 +353,7 @@
                                         </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
-                                            :config="datepickerConfig" 
+                                            :config="datepickerConfig"
                                             text-input 
                                             year-picker 
                                             hide-input-icon
@@ -555,21 +555,18 @@
                                 <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
                             </div>
                             <div class="flex flex-wrap items-center mt-2">
-                                <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
-                                    {{ tag }}
-                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
-                                        &#x2715;
-                                    </span>
+                            <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
+                                {{ tag }}
+                                <span class="cursor-pointer ml-1" @click="removeTag(index)">
+                                    &#x2715;
                                 </span>
-                                <input type="text"
-                                    id="is_db_served"
-                                    class="block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                    v-model="frmModalDR.is_db_served"
-                                    @keydown.enter="handleNewTag"
-                                >
-                            </div>
+                            </span>
+                            <v-select :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags @update:modelValue="handleNewTag" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_served" :modelValue="frmModalDR.is_db_served" :options="tagsISServed"
+                                    label="db_name" required></v-select>
                             <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
                                 hide-details="true"></v-select> -->
+                            <p v-if="errors_prop.is_db_served" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_served[0] }}</p>
+                            </div>
                         </div>
                         <div class="mt-5 mx-5">
                             <div class="flex justify-between gap-6 pb-4">
@@ -824,6 +821,8 @@ export default {
                 keepViewOnOffsetClick: false,
                 timeArrowHoldThreshold: 0,
                 shadowDom: false,
+                yearsPerRow: 5,
+
             },
             frmModalProp: {
                 sys_id: 0,
@@ -846,7 +845,7 @@ export default {
                 is_db_description: "",
                 db_sched_from: null,
                 db_sched_to: null,
-                is_db_served:'',
+                is_db_served:"",
                 is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
@@ -889,6 +888,7 @@ export default {
             showNoRecord_is: false,
             showNoRecord_db: false,
             prevdbVals: [],
+            previsVals: [],
             startDate: new Date().getFullYear().toString(),
             new_added_db: 0,
             isLoading: true,
@@ -1791,10 +1791,53 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
-        handleNewTag() {
+        async handleNewTag(value) {
             // Split tagInput by commas and trim whitespace
+            let tempValue = [...value];
             const newTags = this.frmModalDR.is_db_served.split(',').map(tag => tag.trim());
+            this.previsVals = this.tagsISServed;
             
+            if(tempValue.length < this.tagsISServed.length) {
+                const result = await Swal.fire({
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+                });
+
+                if (result.dismiss === Swal.DismissReason.cancel) {
+                    this.tagsISServed = [...this.previsVals];
+                    this.frmModalDR.is_db_served = [...this.previsVals];
+                    tempValue = this.previsVals;
+                    this.previsVals = [];
+                } else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Deleted.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.previsVals = tempValue;
+                        this.frmModalProp.is_db_served = tempValue;
+                        this.tagsISServed = tempValue;
+                    });
+                }
+            } else {
+                this.previsVals = [];
+                this.tagsISServed = tempValue;
+            }
+
+            if (this.tagsISServed.length === 0) {
+                this.errors_prop.is_db_served = ['This field is required.'];
+            } else {
+                this.errors_prop.is_db_served = [''];
+            }
+
             // Add newTags to tags array if not already present
             newTags.forEach(tag => {
                 if (tag && !this.tagsISServed.includes(tag)) {
