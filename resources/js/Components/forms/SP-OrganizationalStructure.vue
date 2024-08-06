@@ -1136,7 +1136,7 @@ export default {
             } else {
                 this.errors[field] = isNaN(this.formOrgStructure[field]) ? ['This field only accepts numeric values.'] : [''];
             }
-            this.formOrgStructure[field] = event.target.value.replace(/[^0-9.]/g, '');
+            this.formOrgStructure[field] = event.target.value.replace(/[^\d]/g, '');
         },
 
         // call method before submitting the form
