@@ -113,7 +113,8 @@ class IsStrategyController extends Controller
             $existingDB = [];
             $nonExistingDB = [];
             $db_req = $request->input('is_db_required');
-            foreach ($db_req as $item) {
+            $db_list = !empty($db_req) ? explode(',', $db_req) : null;
+            foreach ($db_list as $item) {
                 // Check if $item is a string or an array/object with 'db_name' property
                 if (is_string($item)) {
                     // If $item is a string, directly use it as the name
@@ -533,8 +534,33 @@ class IsStrategyController extends Controller
     public function deleteISStrat($id, $type){
         try{
             if($type == 'is'){
+                //Delete Proposed IS
                 ProposedISModel::where('sys_id', $id)->delete();
             }else{
+                //Delete any related database entry at Proposed IS
+                $targetValue = $id; // The value to remove
+                $delimiter = '|';  // The delimiter used in sys_dbid
+
+                // Retrieve all records where sys_dbid contains the target value
+                $is_records = ProposedISModel::where('sys_dbid', 'LIKE', "%$targetValue%")->get();
+
+                foreach ($is_records as $record) {
+                    // Split the sys_dbid value into an array
+                    $sysDbIds = explode($delimiter, $record->sys_dbid);
+                    
+                    // Remove the target value from the array
+                    $filteredIds = array_filter($sysDbIds, function ($dbid) use ($targetValue) {
+                        return $dbid !== $targetValue;
+                    });
+                    
+                    // Rejoin the array back into a string
+                    $updatedSysDbIds = implode($delimiter, $filteredIds);
+                    
+                    // Update the record with the new sys_dbid value
+                    $record->sys_dbid = $updatedSysDbIds;
+                    $record->save();
+                }
+                //Delete Database required
                 DatabaseRequiredModel::where('db_id', $id)->delete();
             }
     
