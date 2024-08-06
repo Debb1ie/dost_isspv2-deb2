@@ -22556,17 +22556,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 };
                 _this2.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
               });
-              _context2.next = 14;
+              _this2.errors.oc_no_actual_plntlla_pos = [''];
+              if (_this2.file_org_chart) {
+                _this2.file_oc = _this2.file_org_chart;
+              }
+              _context2.next = 16;
               break;
-            case 11:
-              _context2.prev = 11;
+            case 13:
+              _context2.prev = 13;
               _context2.t0 = _context2["catch"](0);
               console.error('There was a problem with the fetch operation:', _context2.t0);
-            case 14:
+            case 16:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 11]]);
+        }, _callee2, null, [[0, 13]]);
       }))();
     },
     initializeForm: function initializeForm() {
@@ -29337,15 +29341,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   return item.db_name; // Adjust this based on the actual structure of the item
                 }
                 return item; // Return as-is if not an object
-              });
+              }); // Remove duplicates from tempValue
+
+              tempValue = _toConsumableArray(new Set(tempValue));
               if (_this5.prevdbVals.length === 0 && _this5.frmModalProp.is_db_required !== null) {
                 _this5.prevdbVals = _this5.frmModalProp.is_db_required;
               }
               if (!(tempValue.length < _this5.frmModalProp.is_db_required.length)) {
-                _context.next = 9;
+                _context.next = 10;
                 break;
               }
-              _context.next = 5;
+              _context.next = 6;
               return sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
                 title: "Are you sure you want to delete this item?",
                 icon: "warning",
@@ -29357,14 +29363,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 reverseButtons: true,
                 focusCancel: true
               });
-            case 5:
+            case 6:
               result = _context.sent;
               if (result.dismiss === (sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().DismissReason).cancel) {
-                // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                // missingDbs.forEach(db => {
-                //     value.push(db);
-                //     this.frmModalProp.is_db_required = [...value]
-                // });
                 _this5.frmModalProp.is_db_required = _toConsumableArray(_this5.prevdbVals);
                 tempValue = _this5.prevdbVals.map(function (item) {
                   return item.db_name;
@@ -29389,30 +29390,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   });
                   _this5.frmModalProp.is_db_required = tempValue;
                   // Run the validation check after the user clicks "OK" on the success alert
-                  if (tempValue.length === 0) {
-                    _this5.errors_prop.is_db_required = ['This field is required.'];
-                  } else {
-                    _this5.errors_prop.is_db_required = [''];
-                  }
+                  _this5.errors_prop.is_db_required = tempValue.length === 0 ? ['This field is required.'] : [''];
                 });
               }
-              _context.next = 12;
+              _context.next = 13;
               break;
-            case 9:
-              _this5.prevdbVals = _toConsumableArray(tempValue.map(function (name) {
+            case 10:
+              _this5.prevdbVals = tempValue.map(function (name) {
                 return {
                   db_name: name
                 };
-              }));
+              });
               _this5.frmModalProp.is_db_required = tempValue;
 
               // Run the validation check after the user clicks "OK" on the success alert
-              if (tempValue.length === 0) {
-                _this5.errors_prop.is_db_required = ['This field is required.'];
-              } else {
-                _this5.errors_prop.is_db_required = [''];
-              }
-            case 12:
+              _this5.errors_prop.is_db_required = tempValue.length === 0 ? ['This field is required.'] : [''];
+            case 13:
             case "end":
               return _context.stop();
           }

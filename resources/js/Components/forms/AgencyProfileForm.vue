@@ -411,6 +411,10 @@ export default {
                     };
                     this.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
                 });
+                this.errors.oc_no_actual_plntlla_pos = [''];
+                if (this.file_org_chart) {
+                    this.file_oc = this.file_org_chart;
+                }
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
             }
