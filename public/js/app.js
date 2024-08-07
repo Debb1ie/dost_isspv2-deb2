@@ -29579,6 +29579,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               msg = _this9.editMode === false ? 'added' : 'updated';
               _context5.prev = 1;
               _this9.isLoading = true;
+              _this9.tagsISServed = _this9.frmModalDR.is_db_served.filter(function (tag) {
+                return !_this9.db_is_served.map(function (item) {
+                  return item.sys_name;
+                }).includes(tag);
+              });
               _this9.frmModalDR.is_db_served = _this9.tagsISServed;
               _this9.frmModalDR.db_sched_from = parseInt(_this9.frmModalDR.db_sched_from);
               _this9.frmModalDR.db_sched_to = parseInt(_this9.frmModalDR.db_sched_to);
@@ -29589,14 +29594,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 }
               }
               formData.append('agencyID', _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
-              _context5.next = 11;
+              _context5.next = 12;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-db-req', _this9.frmModalDR, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               });
-            case 11:
+            case 12:
               response = _context5.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -29620,10 +29625,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this9.closeModal_dr();
                 });
               }
-              _context5.next = 20;
+              _context5.next = 21;
               break;
-            case 16:
-              _context5.prev = 16;
+            case 17:
+              _context5.prev = 17;
               _context5.t0 = _context5["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -29632,15 +29637,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context5.t0);
-            case 20:
-              _context5.prev = 20;
+            case 21:
+              _context5.prev = 21;
               _this9.isLoading = false;
-              return _context5.finish(20);
-            case 23:
+              return _context5.finish(21);
+            case 24:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[1, 16, 20, 23]]);
+        }, _callee5, null, [[1, 17, 21, 24]]);
       }))();
     },
     //Get Oranizational Structure data
@@ -30121,7 +30126,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     handleNewTag: function handleNewTag(value) {
       var _this19 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
-        var tempValue, newTags, result;
+        var tempValue, newTags, tagsToDelete, nonDeletableTags, result;
         return _regeneratorRuntime().wrap(function _callee9$(_context9) {
           while (1) switch (_context9.prev = _context9.next) {
             case 0:
@@ -30130,11 +30135,34 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               if (_this19.previsVals.length === 0) {
                 _this19.previsVals = newTags;
               }
-              if (!(tempValue.length < newTags.length)) {
-                _context9.next = 10;
+              tagsToDelete = _this19.previsVals.filter(function (tag) {
+                return !tempValue.includes(tag);
+              });
+              nonDeletableTags = tagsToDelete.filter(function (tag) {
+                return _this19.db_is_served.map(function (item) {
+                  return item.sys_name;
+                }).includes(tag);
+              });
+              if (!(nonDeletableTags.length > 0)) {
+                _context9.next = 11;
                 break;
               }
-              _context9.next = 6;
+              sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
+                title: "This item is not deletable:",
+                text: nonDeletableTags.join(', '),
+                icon: "info",
+                confirmButtonColor: "#0c6bcb"
+              });
+              _this19.frmModalDR.is_db_served = _toConsumableArray(newTags);
+              _this19.previsVals = [];
+              _context9.next = 21;
+              break;
+            case 11:
+              if (!(tempValue.length < newTags.length)) {
+                _context9.next = 18;
+                break;
+              }
+              _context9.next = 14;
               return sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
                 title: "Are you sure you want to delete this item?",
                 icon: "warning",
@@ -30146,10 +30174,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 reverseButtons: true,
                 focusCancel: true
               });
-            case 6:
+            case 14:
               result = _context9.sent;
               if (result.dismiss === (sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().DismissReason).cancel) {
-                //this.frmModalDR.is_db_served = [...newTags];
+                _this19.frmModalDR.is_db_served = _toConsumableArray(newTags);
                 _this19.previsVals = [];
               } else {
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -30159,19 +30187,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 });
                 _this19.frmModalDR.is_db_served = tempValue;
               }
-              _context9.next = 12;
+              _context9.next = 20;
               break;
-            case 10:
+            case 18:
               _this19.previsVals = _this19.frmModalDR.is_db_served;
               _this19.frmModalDR.is_db_served = tempValue;
-            case 12:
+            case 20:
               _this19.tagsISServed = _this19.frmModalDR.is_db_served.filter(function (tag) {
                 return !_this19.db_is_served.map(function (item) {
                   return item.sys_name;
                 }).includes(tag);
               });
-              //this.frmModalDR.is_db_served = '';
-            case 13:
+            case 21:
             case "end":
               return _context9.stop();
           }
@@ -49180,7 +49207,7 @@ var _hoisted_158 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElemen
   "class": "note-lbl mt-2"
 }, " Identify the IS that will make use of the database identified. Press \"Enter\" to add record. ", -1 /* HOISTED */);
 var _hoisted_159 = {
-  "class": "mt-2"
+  "class": "mt-2 item-container"
 };
 var _hoisted_160 = {
   "class": "mt-5 mx-5"
@@ -49754,7 +49781,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_description ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_155, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_description[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_156, [_hoisted_157, _hoisted_158, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Display list of IS under this Database when in Edit Mode  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_159, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.db_is_served, function (item, index) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
           key: index,
-          "class": "span-is-served text-sm"
+          "class": "span-is-served text-sm item-pos"
         }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item.sys_name), 1 /* TEXT */);
       }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
         disabled: _ctx.isDisabled
@@ -49763,7 +49790,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         taggable: "",
         "push-tags": "",
         id: "is_db_served",
-        "class": "my-1 block border-gray-400 w-full rounded-md no-remove-button",
+        "class": "my-1 block border-gray-400 w-full rounded-md",
         modelValue: $data.frmModalDR.is_db_served,
         noDrop: true,
         "onUpdate:modelValue": $options.handleNewTag

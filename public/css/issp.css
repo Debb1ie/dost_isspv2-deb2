@@ -968,7 +968,21 @@
   width: 100% !important;
 }
 
- 
+ .item-pos {
+  padding-bottom: 2px;
+  padding-top: 2px;
+  padding-right: 17.9px;
+  font-size:medium;
+  margin-right: 4.6px;
+  text-align: center;
+ }
+
+ .item-container {
+  z-index: 1000;
+  position: absolute;
+  top: 36.5%;
+  margin-left: 5.1px;
+ }
 
 
 

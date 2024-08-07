@@ -551,13 +551,13 @@
                                 Identify the IS that will make use of the database identified. Press "Enter" to add record.
                             </p>
                              <!-- Display list of IS under this Database when in Edit Mode  -->
-                            <div v-show="editMode" class="mt-2">
-                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
+                            <div v-show="editMode" class="mt-2 item-container">
+                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm item-pos">{{ item.sys_name }}</span>
                             </div>
                                 <v-select
                                     :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags
                                     id="is_db_served"
-                                    class="my-1 block border-gray-400 w-full rounded-md no-remove-button"                                  
+                                    class="my-1 block border-gray-400 w-full rounded-md"                                  
                                     :modelValue="frmModalDR.is_db_served" 
                                     :noDrop = "true"
                                     @update:modelValue="handleNewTag"
@@ -1334,6 +1334,7 @@ export default {
             const msg = this.editMode === false ? 'added' : 'updated';
             try {
                 this.isLoading = true;
+                this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
                 this.frmModalDR.is_db_served = this.tagsISServed;
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
@@ -1805,42 +1806,56 @@ export default {
         async handleNewTag(value) {
             let tempValue = value;
             let newTags = this.frmModalDR.is_db_served;
-
+            
             if (this.previsVals.length === 0) {
-                    this.previsVals = newTags;
+                this.previsVals = newTags;
             }
 
-            if(tempValue.length < newTags.length) {
-                const result = await Swal.fire({
-                title: "Are you sure you want to delete this item?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#ea0606",
-                cancelButtonColor: "#8392ab",
-                confirmButtonText: "Delete",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                focusCancel: true,
+            const tagsToDelete = this.previsVals.filter(tag => !tempValue.includes(tag));
+            const nonDeletableTags = tagsToDelete.filter(tag => this.db_is_served.map(item => item.sys_name).includes(tag));
+            
+            if (nonDeletableTags.length > 0) {
+                Swal.fire({
+                    title: "This item is not deletable:",
+                    text: nonDeletableTags.join(', '),
+                    icon: "info",
+                    confirmButtonColor: "#0c6bcb",
                 });
 
-                if (result.dismiss === Swal.DismissReason.cancel) {
-                    //this.frmModalDR.is_db_served = [...newTags];
-                    this.previsVals = [];
+                this.frmModalDR.is_db_served = [...newTags];
+                this.previsVals = [];
+            } else {
+                if (tempValue.length < newTags.length) {
+                    const result = await Swal.fire({
+                        title: "Are you sure you want to delete this item?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#ea0606",
+                        cancelButtonColor: "#8392ab",
+                        confirmButtonText: "Delete",
+                        cancelButtonText: "Cancel",
+                        reverseButtons: true,
+                        focusCancel: true,
+                    });
+
+                    if (result.dismiss === Swal.DismissReason.cancel) {
+                        this.frmModalDR.is_db_served = [...newTags];
+                        this.previsVals = [];
+                    } else {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully Deleted.',
+                            confirmButtonColor: '#0c6bcb',
+                        });
+                        this.frmModalDR.is_db_served = tempValue;
+                    }
                 } else {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Successfully Deleted.',
-                        confirmButtonColor: '#0c6bcb',
-                    })
+                    this.previsVals = this.frmModalDR.is_db_served;
                     this.frmModalDR.is_db_served = tempValue;
                 }
-            } else {
-                this.previsVals = this.frmModalDR.is_db_served;
-                this.frmModalDR.is_db_served = tempValue;
-            }
 
-            this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
-            //this.frmModalDR.is_db_served = '';
+                this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
+            }
         },
         removeTag(index) {
             // Remove tag from tags array
