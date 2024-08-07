@@ -834,7 +834,7 @@ class ReportController extends Controller
     public function pdfPart2A($agency_id)
     {
         $part2a = DB::table('tblissps AS isp')
-            ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+            ->join('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
             ->select(
                 'diagrams.ssp_isdiagram AS isdiagram'
             )
@@ -845,16 +845,23 @@ class ReportController extends Controller
     
     public function pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level)
     {
-        $part2b = DB::table('tblinfo_systems')
+        $part2b = DB::table('tblinfo_systems AS sys')
             // ->where('sys_agn_id', '=', $agency_id)
+            ->join('tbldost_agencies AS agn', 'sys.sys_agn_id', '=', 'agn.agn_id')
             ->whereNot('sys_yr_start', '>', $cyEnd)
             ->whereNot('sys_yr_end', '<', $cyStart)
-            ->orderBy('sys_rank', 'asc');
+            ->select('sys.*');
             // ->get();
         if($user_level == 1) {
-            $part2b = $part2b->get();
+            $part2b = $part2b
+                ->orderBy('agn.agn_group', 'asc')
+                ->orderBy('sys_rank', 'asc')
+                ->get();
         } else {
-            $part2b = $part2b->where('sys_agn_id', '=', $agency_id)->get();
+            $part2b = $part2b
+                ->orderBy('sys_rank', 'asc')
+                ->where('sys_agn_id', '=', $agency_id)
+                ->get();
         }
         return $part2b;
     }
