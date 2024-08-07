@@ -446,6 +446,26 @@
         padding: 0 10px;
     }
 
+    .part1e td {
+        padding: 5px 10px;
+    }
+
+    .part1e td ul{
+        margin: 0;
+        padding: 0;
+        padding-left: 10px;
+    }
+
+    .part1e ul li {
+        margin: 0;
+        margin-top: 5px;
+    }
+
+    .part1e ul li:first-of-type {
+        margin: 0;
+    }
+
+
     .part2 th {
         text-align: left;
         width: 89px;

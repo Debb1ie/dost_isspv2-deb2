@@ -234,7 +234,37 @@ class ReportController extends Controller
                         'message' => 'No data found',
                     ], 404);
                 }
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part1e'))->setPaper('a4', 'landscape');
+                $MARGIN = 10; 
+                $NEW_ITEM = 6;
+                $EXTRA_LINE = 13;
+                $buffer = 0;
+                
+                foreach ($part1e as $index => $mfo) {
+                    $usedSpaceTemp = 0;
+                    $usedSpace = 23;
+                    foreach ($mfo as $key => $value) {
+                        if (is_countable($value)) {
+                            foreach ($value as $index => $concern) {
+                                $charCount = Str::length($concern);
+                                $lineCount = $charCount < 27 ? 1 : ceil($charCount / 27);
+                                $usedSpaceTemp += ($lineCount * $EXTRA_LINE);
+
+                                if ($index != 0) {
+                                    $usedSpaceTemp += $NEW_ITEM;
+                                }
+                            }
+                            $usedSpace = $usedSpace > $usedSpaceTemp ? $usedSpace : $usedSpaceTemp;
+                            $usedSpaceTemp = 0;                            
+                        }
+                        $charCount = Str::length($value);
+                        $lineCount = $charCount < 27 ? 1 : ceil($charCount / 27);
+                        $usedSpace = $usedSpace > ($lineCount * $EXTRA_LINE) ? $usedSpace : ($lineCount * $EXTRA_LINE);
+                        $usedSpace = $usedSpace == 23 ? $usedSpace : $usedSpace + $MARGIN;
+                    } 
+                    $buffer += $usedSpace;                   
+                }
+                $pages = ceil($buffer / 391);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1e', 'pages'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
