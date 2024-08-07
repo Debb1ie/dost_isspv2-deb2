@@ -86,8 +86,8 @@ export default {
             return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
         },
         // Events
-        logout: () => {
-            router.post(route("logout"));
+        logout() {
+            router.post(route('logout'));
         },
         setDropdown: function (value) {
             this.isOpen = value;

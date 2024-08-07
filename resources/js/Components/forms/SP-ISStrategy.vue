@@ -551,23 +551,17 @@
                                 Identify the IS that will make use of the database identified. Press "Enter" to add record.
                             </p>
                              <!-- Display list of IS under this Database when in Edit Mode  -->
-                             <div v-show="editMode" class="mt-2">
-                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
+                            <div v-show="editMode" class="mt-2 item-container">
+                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm item-pos">{{ item.sys_name }}</span>
                             </div>
-                            <div class="flex flex-wrap items-center mt-2">
-                                <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
-                                    {{ tag }}
-                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
-                                        &#x2715;
-                                    </span>
-                                </span>
-                                <input type="text"
+                                <v-select
+                                    :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags
                                     id="is_db_served"
-                                    class="block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                    v-model="frmModalDR.is_db_served"
-                                    @keydown.enter="handleNewTag"
-                                >
-                            </div>
+                                    class="my-1 block border-gray-400 w-full rounded-md"                                  
+                                    :modelValue="frmModalDR.is_db_served" 
+                                    :noDrop = "true"
+                                    @update:modelValue="handleNewTag"
+                                ></v-select>
                             <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
                                 hide-details="true"></v-select> -->
                         </div>
@@ -846,7 +840,7 @@ export default {
                 is_db_description: "",
                 db_sched_from: null,
                 db_sched_to: null,
-                is_db_served:'',
+                is_db_served:[],
                 is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
@@ -889,6 +883,7 @@ export default {
             showNoRecord_is: false,
             showNoRecord_db: false,
             prevdbVals: [],
+            previsVals: [],
             startDate: new Date().getFullYear().toString(),
             new_added_db: 0,
             isLoading: true,
@@ -1133,6 +1128,8 @@ export default {
         },
         closeModal_dr: function () {
             this.isOpen_dr = false;
+            this.tagsISServed = [];
+            this.frmModalDR.is_db_served = [];
             this.resetDR();
             this.editMode = false;
         },
@@ -1186,7 +1183,6 @@ export default {
             });
             // Remove duplicates from tempValue
             tempValue = [...new Set(tempValue)];
-
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                     this.prevdbVals = this.frmModalProp.is_db_required;
             }
@@ -1338,6 +1334,7 @@ export default {
             const msg = this.editMode === false ? 'added' : 'updated';
             try {
                 this.isLoading = true;
+                this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
                 this.frmModalDR.is_db_served = this.tagsISServed;
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
@@ -1661,9 +1658,12 @@ export default {
                             is_db_owner: item.db_owner,
                             is_db_int_users: item.db_int_user,
                             is_db_ext_users: item.db_ext_user,
-                            is_db_served: item.db_infosys
+                            is_db_served: res.data.proposed_is_served.map(item => item.sys_name)
+                            .concat(item.db_infosys ? item.db_infosys.split(',').map(tag => tag.trim()) : [])
                         };
-                        this.handleNewTag();
+                        console.log(this.frmModalDR.is_db_served);
+                        console.log(res.data.proposed_is_served);
+                        //this.handleNewTag();
                         // const is_names = item.db_infosys.split(',');
                         // this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
                     });
@@ -1803,18 +1803,59 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
-        handleNewTag() {
-            // Split tagInput by commas and trim whitespace
-            const newTags = this.frmModalDR.is_db_served.split(',').map(tag => tag.trim());
+        async handleNewTag(value) {
+            let tempValue = value;
+            let newTags = this.frmModalDR.is_db_served;
             
-            // Add newTags to tags array if not already present
-            newTags.forEach(tag => {
-                if (tag && !this.tagsISServed.includes(tag)) {
-                    this.tagsISServed.push(tag);
+            if (this.previsVals.length === 0) {
+                this.previsVals = newTags;
+            }
+
+            const tagsToDelete = this.previsVals.filter(tag => !tempValue.includes(tag));
+            const nonDeletableTags = tagsToDelete.filter(tag => this.db_is_served.map(item => item.sys_name).includes(tag));
+            
+            if (nonDeletableTags.length > 0) {
+                Swal.fire({
+                    title: "This item is not deletable:",
+                    text: nonDeletableTags.join(', '),
+                    icon: "info",
+                    confirmButtonColor: "#0c6bcb",
+                });
+
+                this.frmModalDR.is_db_served = [...newTags];
+                this.previsVals = [];
+            } else {
+                if (tempValue.length < newTags.length) {
+                    const result = await Swal.fire({
+                        title: "Are you sure you want to delete this item?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#ea0606",
+                        cancelButtonColor: "#8392ab",
+                        confirmButtonText: "Delete",
+                        cancelButtonText: "Cancel",
+                        reverseButtons: true,
+                        focusCancel: true,
+                    });
+
+                    if (result.dismiss === Swal.DismissReason.cancel) {
+                        this.frmModalDR.is_db_served = [...newTags];
+                        this.previsVals = [];
+                    } else {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Successfully Deleted.',
+                            confirmButtonColor: '#0c6bcb',
+                        });
+                        this.frmModalDR.is_db_served = tempValue;
+                    }
+                } else {
+                    this.previsVals = this.frmModalDR.is_db_served;
+                    this.frmModalDR.is_db_served = tempValue;
                 }
-            });
-            // Clear tagInput
-            this.frmModalDR.is_db_served = '';
+
+                this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
+            }
         },
         removeTag(index) {
             // Remove tag from tags array
@@ -1883,3 +1924,10 @@ export default {
     },
 };
 </script>
+
+<style>
+/* Hide the "x" button for the tags */
+/*.vs__deselect {
+  display: none;
+}*/
+</style>
