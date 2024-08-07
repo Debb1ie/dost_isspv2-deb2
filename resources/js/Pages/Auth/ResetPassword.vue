@@ -44,16 +44,15 @@ const submitForm = async () => {
     if (!isValidPassword) {
         return;
     }
-    await form.post(route('password.update'), {
+    form.post(route('password.update'), {
         onSuccess: async (response) => {
             await Swal.fire({
                 title: 'Your password has been succesfully reset.',
                 icon: 'success',
                 confirmButtonText: 'OK'
-            }); 
-            await form.transform((data) => ({
-                ...data
-            })).post(route("login"));
+            }).then(() => {
+                form.get(route("login"));
+            });
         },
         onError: async (error) => {
             Swal.fire({

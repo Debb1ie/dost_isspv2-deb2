@@ -37,6 +37,8 @@ const submitForm = () => {
                     title: 'Password has been successfully updated.',
                     icon: 'success',
                     confirmButtonText: 'OK'
+                }).then(() => {
+                    form.get(route("login"));
                 });
             },
             onError: (error) => {
@@ -51,6 +53,7 @@ const submitForm = () => {
         });
     }else{
         check_val('current_password');
+        check_val('password');
         check_val('password_confirmation');
         validatePassword('password');
     }
@@ -82,10 +85,7 @@ const validatePassword = (field) => {
 
     // Provide feedback to the user
     // This is a simple example, you might want to update the UI or show messages
-    if(!field){
-        document.getElementById('error_pwd1').innerText = "This field is required.";
-        return false;
-    }else if (!isValidPassword) {
+    if (!isValidPassword) {
         document.getElementById('error_pwd1').innerText = "Password must be strong.";
         return false;
     } else {
@@ -136,7 +136,7 @@ const validatePassword = (field) => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
-                                     @input="check_val('current_password')"
+                                    @input="check_val('current_password')"
 
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
@@ -174,7 +174,8 @@ const validatePassword = (field) => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
-                                    @input="validatePassword('password')"
+                                    @input="check_val('password')"
+                                    @blur="validatePassword('password')"
                                     name = password
                                     />
                                 </tippy>
