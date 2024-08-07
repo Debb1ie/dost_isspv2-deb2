@@ -769,22 +769,26 @@ class ReportController extends Controller
     public function pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $part1d = DB::table('tblissps AS isp')
-            ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
-            ->leftJoin('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
+            ->join('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+            ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
             ->select(
                 'diagrams.ssp_ict_situation AS ict_situation',
                 'agn.agn_name AS agency'
             )
             // ->where('isp.ssp_agn_id', '=', $agency_id)
             ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
-            ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
-            ->orderBy('ssp_date', 'desc');
+            ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd);
             // ->first();
 
         if($user_level == 1) {
-            $part1d = $part1d->get();
+            $part1d = $part1d
+                ->orderBy('agn.agn_group', 'asc')
+                ->get();
         } else {
-            $part1d = $part1d->where('isp.ssp_agn_id', '=', $agency_id)->first();
+            $part1d = $part1d
+                ->orderBy('ssp_date', 'desc')
+                ->where('isp.ssp_agn_id', '=', $agency_id)
+                ->first();
         }
         return $part1d;
     }
