@@ -982,7 +982,11 @@
   position: absolute;
   top: 36.5%;
   margin-left: 5.1px;
- }
+  max-width: 90%; /* Limit the width to 90% of the parent container */
+  white-space: nowrap; /* Prevents the text from wrapping to the next line */
+  overflow: hidden; /* Hides any part of the element that extends beyond its parent */
+}
+
 
 
 
