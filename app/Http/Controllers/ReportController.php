@@ -874,14 +874,17 @@ class ReportController extends Controller
             ->whereNot('sys_yr_end', '<', $cyStart)
             ->orderBy('sys_rank', 'asc');
             // ->get();
-        $database = DB::table('tblinfo_system_databases')
-            // ->where('db_agn_id', '=', $agency_id)
+        $database = DB::table('tblinfo_system_databases AS db')
+            ->join('tbldost_agencies AS agn', 'db.db_agn_id', '=', 'agn.agn_id')
             ->whereNot('db_yr_start', '<', $cyStart)
-            ->whereNot('db_yr_end', '>', $cyEnd);
+            ->whereNot('db_yr_end', '>', $cyEnd)
+            ->select('db.*');
             // ->get();
         if($user_level == 1) {
             $system = $system->get();
-            $database = $database->get();
+            $database = $database
+                ->orderBy('agn.agn_group', 'asc')
+                ->get();
         } else {
             $system = $system->where('sys_agn_id', '=', $agency_id)->get();
             $database = $database->where('db_agn_id', '=', $agency_id)->get();

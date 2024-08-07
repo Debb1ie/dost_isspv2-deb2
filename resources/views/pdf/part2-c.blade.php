@@ -2,6 +2,7 @@
     if(!isset($pages)){
         $pages = 1;
     }
+    $agencyName = '';
 @endphp
 @if (count($part2c) == 0)
         {{-- Page Number --}}
@@ -101,8 +102,11 @@
                             <b>DATABASES REQUIRED</b>
                         </li>
                     </ol>
-                    @if ($agencyNames != null)
+                    @if ($agencyNames != null && $agencyName != $agencyNames[$item['agency_id']])
                         <h4 class="m-0 indent-75" style="margin-bottom: 8px;">{{ $agencyNames[$item['agency_id']] }}</h4>
+                        @php
+                            $agencyName = $agencyNames[$item['agency_id']];
+                        @endphp
                     @endif
                     <table class="table-plain part2">
                         <tr>
