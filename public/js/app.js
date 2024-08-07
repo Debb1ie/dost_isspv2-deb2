@@ -29429,18 +29429,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     loadDbReqs: function loadDbReqs() {
       var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var response, dbList;
+        var agency, response, dbList;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               _context2.prev = 0;
-              _context2.next = 3;
-              return fetch("/get-sel-dbreq");
-            case 3:
+              agency = _this6.agencyID > 0 ? _this6.agencyID : _this6.initialAgencyID;
+              _context2.next = 4;
+              return fetch("/get-sel-dbreq/" + agency);
+            case 4:
               response = _context2.sent;
-              _context2.next = 6;
+              _context2.next = 7;
               return response.json();
-            case 6:
+            case 7:
               dbList = _context2.sent;
               // Map sysList to array of objects with label and value properties
               _this6.dbreqsArray = dbList.map(function (db) {
@@ -29449,35 +29450,36 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 };
               });
               _this6.isLoading = false;
-              _context2.next = 14;
+              _context2.next = 15;
               break;
-            case 11:
-              _context2.prev = 11;
+            case 12:
+              _context2.prev = 12;
               _context2.t0 = _context2["catch"](0);
               console.error(_context2.t0);
-            case 14:
+            case 15:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 11]]);
+        }, _callee2, null, [[0, 12]]);
       }))();
     },
     //load proposed IS list
     loadISList: function loadISList() {
       var _this7 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var response, sysList;
+        var agency, response, sysList;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
-              _context3.next = 3;
-              return fetch("/get-sel-is");
-            case 3:
+              agency = _this7.agencyID > 0 ? _this7.agencyID : _this7.initialAgencyID;
+              _context3.next = 4;
+              return fetch("/get-sel-is/" + agency);
+            case 4:
               response = _context3.sent;
-              _context3.next = 6;
+              _context3.next = 7;
               return response.json();
-            case 6:
+            case 7:
               sysList = _context3.sent;
               // Map sysList to array of objects with label and value properties
               _this7.islistArray = sysList.map(function (sys) {
@@ -29487,17 +29489,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 };
               });
               console.log(_this7.islistArray);
-              _context3.next = 14;
+              _context3.next = 15;
               break;
-            case 11:
-              _context3.prev = 11;
+            case 12:
+              _context3.prev = 12;
               _context3.t0 = _context3["catch"](0);
               console.error(_context3.t0);
-            case 14:
+            case 15:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 11]]);
+        }, _callee3, null, [[0, 12]]);
       }))();
     },
     //Save Modal Proposed IS

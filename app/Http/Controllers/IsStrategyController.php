@@ -17,9 +17,10 @@ use Illuminate\Support\Facades\DB;
 class IsStrategyController extends Controller
 {
     //Get list of Databases Required
-    public function getDBReqs()
+    public function getDBReqs($agencyID)
     {
-        $db_reqs = DatabaseRequiredModel::where('db_agn_id', auth()->user()->usr_agn_id)
+        $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $db_reqs = DatabaseRequiredModel::where('db_agn_id', $agencyID)
                 ->orderBy('db_name', 'ASC')
                 ->get();
 
@@ -27,9 +28,10 @@ class IsStrategyController extends Controller
     }
 
     //Get list of proposed IS
-    public function getPropIS()
+    public function getPropIS($agencyID)
     {
-        $is_list = ProposedISModel::where('sys_agn_id', auth()->user()->usr_agn_id)
+        $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $is_list = ProposedISModel::where('sys_agn_id', $agencyID)
                 ->orderBy('sys_name', 'ASC')
                 ->get();
 

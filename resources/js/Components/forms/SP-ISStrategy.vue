@@ -1252,7 +1252,8 @@ export default {
         //load database required list
         async loadDbReqs() {
             try {
-                const response = await fetch("/get-sel-dbreq");
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await fetch("/get-sel-dbreq/" + agency);
                 const dbList = await response.json();
                 // Map sysList to array of objects with label and value properties
                 this.dbreqsArray = dbList.map(db => ({
@@ -1266,7 +1267,8 @@ export default {
         //load proposed IS list
         async loadISList() {
             try {
-                const response = await fetch("/get-sel-is");
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await fetch("/get-sel-is/" + agency);
                 const sysList = await response.json();
                 // Map sysList to array of objects with label and value properties
                 this.islistArray = sysList.map(sys => ({
