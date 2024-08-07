@@ -551,17 +551,17 @@
                                 Identify the IS that will make use of the database identified. Press "Enter" to add record.
                             </p>
                              <!-- Display list of IS under this Database when in Edit Mode  -->
-                             <div v-show="editMode" class="mt-2">
+                            <div v-show="editMode" class="mt-2">
                                 <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
                             </div>
                                 <v-select
                                     :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags
                                     id="is_db_served"
-                                    class="my-1 block border-gray-400 w-full rounded-md"                                  
+                                    class="my-1 block border-gray-400 w-full rounded-md no-remove-button"                                  
                                     :modelValue="frmModalDR.is_db_served" 
                                     :noDrop = "true"
                                     @update:modelValue="handleNewTag"
-                                > </v-select>
+                                ></v-select>
                             <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
                                 hide-details="true"></v-select> -->
                         </div>
@@ -1657,8 +1657,11 @@ export default {
                             is_db_owner: item.db_owner,
                             is_db_int_users: item.db_int_user,
                             is_db_ext_users: item.db_ext_user,
-                            is_db_served: item.db_infosys ? item.db_infosys.split(',').map(tag => tag.trim()) : []
+                            is_db_served: res.data.proposed_is_served.map(item => item.sys_name)
+                            .concat(item.db_infosys ? item.db_infosys.split(',').map(tag => tag.trim()) : [])
                         };
+                        console.log(this.frmModalDR.is_db_served);
+                        console.log(res.data.proposed_is_served);
                         //this.handleNewTag();
                         // const is_names = item.db_infosys.split(',');
                         // this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
@@ -1836,7 +1839,7 @@ export default {
                 this.frmModalDR.is_db_served = tempValue;
             }
 
-            this.tagsISServed = this.frmModalDR.is_db_served;
+            this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
             //this.frmModalDR.is_db_served = '';
         },
         removeTag(index) {
@@ -1906,3 +1909,10 @@ export default {
     },
 };
 </script>
+
+<style>
+/* Hide the "x" button for the tags */
+/*.vs__deselect {
+  display: none;
+}*/
+</style>
