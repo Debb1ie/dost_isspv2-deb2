@@ -217,7 +217,7 @@
         </form>
          <!-- modal for proposed IS -->
         <Modal :show="isOpen_prop" >
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -430,7 +430,7 @@
         </Modal>
          <!-- modal for database required -->
          <Modal :show="isOpen_dr">
-            <div class="rounded-pnl sm\:max-w-4xl"  v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto"  v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">

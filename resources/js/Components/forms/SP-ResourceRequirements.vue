@@ -276,7 +276,7 @@
         </form>
         <!-- Add Office Productivity -->
         <Modal :show="isOpen_add_op">
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -462,7 +462,7 @@
 
         <!-- Add Continuin Costs -->
         <Modal :show="isOpen_add_cc">
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -1222,7 +1222,8 @@ export default {
         async fetchInfoSysOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-sel-is');
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await axios.get('/get-sel-is/' + agency);
                 this.infoSysOptions = response.data.map(item => ({
                     value: item.sys_id,
                     label: item.sys_name,
@@ -1234,7 +1235,8 @@ export default {
         async fetchDatabaseOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-sel-dbreq');
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await axios.get('/get-sel-dbreq/' + agency);
                 this.infoDbaseOptions = response.data.map(item => ({
                     value: item.db_id,
                     label: item.db_name,
