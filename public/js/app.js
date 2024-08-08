@@ -33795,14 +33795,12 @@ __webpack_require__.r(__webpack_exports__);
         document.getElementById('error_email').innerText = "This field is required.";
       } else {
         // Clear previous error message
-        check_email();
+        document.getElementById('error_email').innerText = "";
       }
     };
     var check_email = function check_email() {
       if (form.email && !isValidEmail(form.email)) {
         document.getElementById('error_email').innerText = "Please input a valid email address.";
-      } else {
-        document.getElementById('error_email').innerText = "";
       }
     };
     var isValidEmail = function isValidEmail(email) {
@@ -33832,6 +33830,7 @@ __webpack_require__.r(__webpack_exports__);
         });
       } else {
         validateEmail();
+        check_email();
       }
     };
     var __returned__ = {

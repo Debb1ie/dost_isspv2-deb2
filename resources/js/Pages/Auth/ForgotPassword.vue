@@ -16,14 +16,12 @@ const validateEmail = () => {
         document.getElementById('error_email').innerText = "This field is required.";
     } else {
         // Clear previous error message
-        check_email();
+        document.getElementById('error_email').innerText = "";
     }
 };
 const check_email = () => {
     if (form.email && !isValidEmail(form.email)) {
         document.getElementById('error_email').innerText = "Please input a valid email address.";
-    }else{
-         document.getElementById('error_email').innerText = "";
     }
 };
 const isValidEmail = (email) => {
@@ -54,6 +52,7 @@ const submitForm = () => {
         });
     }else{
        validateEmail();
+       check_email();
     }
     
 };
