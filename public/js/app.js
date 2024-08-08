@@ -29375,7 +29375,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               } else {
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
                   icon: 'success',
-                  title: 'Successfully Deleted.',
+                  title: 'Database Required deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   console.log('Deleted');
@@ -29391,10 +29391,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   });
                   _this5.frmModalProp.is_db_required = tempValue;
                   // Run the validation check after the user clicks "OK" on the success alert
-                  _this5.errors_prop.is_db_required = tempValue.length === 0 ? ['This field is required.'] : [''];
+                  // this.errors_prop.is_db_required = tempValue.length === 0
+                  //     ? ['This field is required.']
+                  //     : [''];
                 });
               }
-              _context.next = 13;
+              _context.next = 12;
               break;
             case 10:
               _this5.prevdbVals = tempValue.map(function (name) {
@@ -29405,8 +29407,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this5.frmModalProp.is_db_required = tempValue;
 
               // Run the validation check after the user clicks "OK" on the success alert
-              _this5.errors_prop.is_db_required = tempValue.length === 0 ? ['This field is required.'] : [''];
-            case 13:
+              //  this.errors_prop.is_db_required = tempValue.length === 0
+              //     ? ['This field is required.']
+              //     : [''];
+            case 12:
             case "end":
               return _context.stop();
           }
@@ -29626,6 +29630,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   //push the nwely added entry to Proposed IS databaswe required field, if any
                   if (_this9.new_added_db > 0) {
                     _this9.frmModalProp.is_db_required.push(_this9.frmModalDR.is_db_name);
+                    _this9.errors_prop.is_db_required = [''];
                   }
                   _this9.closeModal_dr();
                 });
