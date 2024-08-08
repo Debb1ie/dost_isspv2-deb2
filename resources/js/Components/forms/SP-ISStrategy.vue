@@ -551,17 +551,19 @@
                                 Identify the IS that will make use of the database identified. Press "Enter" to add record.
                             </p>
                              <!-- Display list of IS under this Database when in Edit Mode  -->
-                            <div v-show="editMode" class="mt-2 item-container">
-                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm item-pos">{{ item.sys_name }}</span>
+                            <div class="relative">
+                                <div v-show="editMode" class="item-container">
+                                    <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm item-pos">{{ item.sys_name }}</span>
+                                </div>
+                                    <v-select
+                                        :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags
+                                        id="is_db_served"
+                                        class="my-1 block border-gray-400 w-full rounded-md select-overlay"                                  
+                                        :modelValue="frmModalDR.is_db_served" 
+                                        :noDrop = "true"
+                                        @update:modelValue="handleNewTag"
+                                    ></v-select>
                             </div>
-                                <v-select
-                                    :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags
-                                    id="is_db_served"
-                                    class="my-1 block border-gray-400 w-full rounded-md"                                  
-                                    :modelValue="frmModalDR.is_db_served" 
-                                    :noDrop = "true"
-                                    @update:modelValue="handleNewTag"
-                                ></v-select>
                             <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
                                 hide-details="true"></v-select> -->
                         </div>
@@ -1337,18 +1339,21 @@ export default {
             try {
                 this.isLoading = true;
                 this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
-                this.frmModalDR.is_db_served = this.tagsISServed;
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
 
                 const formData = new FormData();
                 for (const key in this.frmModalDR) {
                     if(this.frmModalDR[key]){
-                        formData.append(key, this.frmModalDR[key]);  
+                        if(key == 'is_db_served'){
+                            formData.append(key, this.tagsISServed);
+                        }else{
+                            formData.append(key, this.frmModalDR[key]);  
+                        } 
                     } 
                 }
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
-                const response = await axios.post('/store-db-req', this.frmModalDR, {
+                const response = await axios.post('/store-db-req', formData, {
                     headers: {
                         'Content-Type': 'application/json',
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -1663,19 +1668,12 @@ export default {
                             is_db_served: res.data.proposed_is_served.map(item => item.sys_name)
                             .concat(item.db_infosys ? item.db_infosys.split(',').map(tag => tag.trim()) : [])
                         };
-                        console.log(this.frmModalDR.is_db_served);
-                        console.log(res.data.proposed_is_served);
-                        //this.handleNewTag();
-                        // const is_names = item.db_infosys.split(',');
-                        // this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
+                        //console.log(this.frmModalDR.is_db_served);
+                        //console.log(res.data.proposed_is_served);
                     });
                     this.isLoading = false;
                     //Fetch Proposed IS Served
                     this.db_is_served = res.data.proposed_is_served;
-                    // res.data.proposed_is_served.forEach((item) => {
-                    //     //console.log(item.sys_name);
-                    //     this.db_is_served = item.sys_name;
-                    // });
                 })
                 .catch((error) => {
                     console.error('Error fetching DB Required data:', error);
@@ -1818,8 +1816,8 @@ export default {
             
             if (nonDeletableTags.length > 0) {
                 Swal.fire({
-                    title: "This item is not deletable:",
-                    text: nonDeletableTags.join(', '),
+                    title: "This item can't be deleted as it is connected to the Proposed IS table.",
+                    //text: nonDeletableTags.join(', '),
                     icon: "info",
                     confirmButtonColor: "#0c6bcb",
                 });
@@ -1848,8 +1846,9 @@ export default {
                             icon: 'success',
                             title: 'Successfully Deleted.',
                             confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.frmModalDR.is_db_served = tempValue;
                         });
-                        this.frmModalDR.is_db_served = tempValue;
                     }
                 } else {
                     this.previsVals = this.frmModalDR.is_db_served;
