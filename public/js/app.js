@@ -29526,8 +29526,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
+              _this8.isLoading = true;
               msg = _this8.editMode === false ? 'added' : 'updated'; //validate values and heck for any empty or invalid inputs
-              _context4.prev = 1;
+              _context4.prev = 2;
               _this8.frmModalProp.is_sched_from = parseInt(_this8.frmModalProp.is_sched_from);
               _this8.frmModalProp.is_sched_to = parseInt(_this8.frmModalProp.is_sched_to);
               formData = new FormData();
@@ -29537,14 +29538,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 }
               }
               formData.append('agencyID', _this8.agencyID > 0 ? _this8.agencyID : _this8.initialAgencyID);
-              _context4.next = 9;
+              _context4.next = 10;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-proposed-is', formData, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this8.getCSRFToken()
                 }
               });
-            case 9:
+            case 10:
               response = _context4.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -29564,11 +29565,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this8.closeModal_prop();
                 });
               }
-              _context4.next = 18;
+              _context4.next = 19;
               break;
-            case 14:
-              _context4.prev = 14;
-              _context4.t0 = _context4["catch"](1);
+            case 15:
+              _context4.prev = 15;
+              _context4.t0 = _context4["catch"](2);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
                 icon: 'error',
@@ -29576,15 +29577,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context4.t0);
-            case 18:
-              _context4.prev = 18;
+            case 19:
+              _context4.prev = 19;
               _this8.isLoading = false;
-              return _context4.finish(18);
-            case 21:
+              return _context4.finish(19);
+            case 22:
             case "end":
               return _context4.stop();
           }
-        }, _callee4, null, [[1, 14, 18, 21]]);
+        }, _callee4, null, [[2, 15, 19, 22]]);
       }))();
     },
     saveModDR: function saveModDR() {
@@ -30006,6 +30007,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }).then(function (result) {
         if (result.isConfirmed == true) {
           //Delete from the database if entry is from existing
+          _this17.isLoading = true;
+          console.log("loading");
+          console.log(_this17.isLoading);
           if (val_id) {
             try {
               fetch('/del-is_strat/' + val_id + '/' + type, {
@@ -30050,6 +30054,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', error);
+            } finally {
+              _this17.isLoading = false;
+              console.log("loading1");
+              console.log(_this17.isLoading);
             }
           }
         }
@@ -49213,11 +49221,7 @@ var _hoisted_155 = {
   "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_156 = {
-  "class": "mt-5 mx-5",
-  style: {
-    "overflow": "auto",
-    "width": "100%"
-  }
+  "class": "mt-5 mx-5"
 };
 var _hoisted_157 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
