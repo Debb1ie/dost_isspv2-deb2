@@ -545,7 +545,7 @@
                             required v-model="frmModalDR.is_db_description" @input="clearError('is_db_description','db')"/>
                             <p v-if="errors_dr.is_db_description" class="text-red-500 text-sm text-error">{{ errors_dr.is_db_description[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5" style="overflow: auto; width: 100%; ">
+                        <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Information System/s Served</span>
                             <p class="note-lbl mt-2">
                                 Identify the IS that will make use of the database identified. Press "Enter" to add record.
@@ -1284,6 +1284,7 @@ export default {
         },
         //Save Modal Proposed IS
         async saveModProp(){
+            this.isLoading = true;
             const msg = this.editMode === false ? 'added' : 'updated';
             //validate values and heck for any empty or invalid inputs
             try {
@@ -1696,6 +1697,9 @@ export default {
                 }).then((result) => {
                     if (result.isConfirmed == true) {
                         //Delete from the database if entry is from existing
+                        this.isLoading = true;
+                        console.log("loading");
+                        console.log(this.isLoading);
                         if(val_id){
                             try {
                                 fetch('/del-is_strat/' + val_id + '/' + type, {
@@ -1743,6 +1747,10 @@ export default {
                                     text: 'There was a problem with the form submission.',
                                     });
                                 console.error('There was a problem with the fetch operation:', error);
+                            } finally {
+                                this.isLoading = false;
+                                console.log("loading1");
+                                console.log(this.isLoading);
                             }
                         }
                     }
