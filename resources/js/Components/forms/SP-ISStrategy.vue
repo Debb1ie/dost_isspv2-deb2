@@ -1188,6 +1188,7 @@ export default {
         },
         //Save Modal Proposed IS
         async saveModProp(){
+            this.isLoading = true;
             const msg = this.editMode === false ? 'added' : 'updated';
             //validate values and heck for any empty or invalid inputs
             try {
@@ -1601,6 +1602,9 @@ export default {
                 }).then((result) => {
                     if (result.isConfirmed == true) {
                         //Delete from the database if entry is from existing
+                        this.isLoading = true;
+                        console.log("loading");
+                        console.log(this.isLoading);
                         if(val_id){
                             try {
                                 fetch('/del-is_strat/' + val_id + '/' + type, {
@@ -1648,6 +1652,10 @@ export default {
                                     text: 'There was a problem with the form submission.',
                                     });
                                 console.error('There was a problem with the fetch operation:', error);
+                            } finally {
+                                this.isLoading = false;
+                                console.log("loading1");
+                                console.log(this.isLoading);
                             }
                         }
                     }
