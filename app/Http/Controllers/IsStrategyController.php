@@ -211,8 +211,15 @@ class IsStrategyController extends Controller
         try{
             Validator::extend('withinRange', function ($attribute, $value, $parameters, $validator) use ($request) {
                 $sys_serve = $request->input('is_db_served');
-                $starts = IsStrategyController::getValidISDate($sys_serve, true); 
-                $ends = IsStrategyController::getValidISDate($sys_serve, false); 
+                if(!empty($sys_serve)) {
+                    $sys_serve_array = explode(',', $sys_serve);
+                    // Optional: Trim spaces around each value
+                    $sys_serve_array = array_map('trim', $sys_serve_array);
+                }else {
+                    $sys_serve_array = [];
+                }
+                $starts = IsStrategyController::getValidISDate($sys_serve_array, true); 
+                $ends = IsStrategyController::getValidISDate($sys_serve_array, false); 
 
                 $value = strtotime($value); 
 
@@ -267,9 +274,18 @@ class IsStrategyController extends Controller
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
             //Save Database required
-            $infosys = $request->input('is_db_served');
+            //$infosys = $request->input('is_db_served');
             // Convert the array to a string with "|" delimiter
-            $infosys_val = implode(',', $infosys);
+            $sys_serve = $request->input('is_db_served');
+            if(!empty($sys_serve)) {
+                $sys_serve_array = explode(',', $sys_serve);
+                // Optional: Trim spaces around each value
+                $sys_serve_array = array_map('trim', $sys_serve_array);
+            }else {
+                $sys_serve_array = [];
+            }   
+            $infosys_val = implode(',', $sys_serve_array);
+            //$infosys_val = !empty($infosys) ? explode(',', $infosys) : null;
             if (auth()->user()->usr_id) {
                 $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
