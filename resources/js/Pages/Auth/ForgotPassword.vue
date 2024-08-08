@@ -16,11 +16,13 @@ const validateEmail = () => {
         document.getElementById('error_email').innerText = "This field is required.";
     } else {
         // Clear previous error message
+        check_email();
         document.getElementById('error_email').innerText = "";
-        // Validate email format
-        if (!isValidEmail(form.email)) {
-            document.getElementById('error_email').innerText = "Please input a valid email address.";
-        }
+    }
+};
+const check_email = () => {
+    if (form.email && !isValidEmail(form.email)) {
+        document.getElementById('error_email').innerText = "Please input a valid email address.";
     }
 };
 const isValidEmail = (email) => {
@@ -96,6 +98,7 @@ const submitForm = () => {
                                     autofocus
                                     autocomplete="username"
                                     @input="validateEmail()"
+                                    @blur="check_email"
                                 />
                             </div>
                             <p id="error_email" class="mt-1 text-red-500 text-sm text-error"></p>

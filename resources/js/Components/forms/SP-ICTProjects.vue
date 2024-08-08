@@ -1482,6 +1482,12 @@ export default {
             try {
                 this.isLoading = true;
                 const msg = this.editMode === false ? 'added' : 'updated';
+                this.frmModICT.ict_imp_agencies.map(item => {
+                    if (item && typeof item === 'object') {
+                        return item.agn_id; // Adjust this based on the actual structure of the item
+                    }
+                    return item; // Return as-is if not an object
+                });
                 const formData = new FormData();
                 for (const key in this.frmModICT) {
                     if(this.frmModICT[key]){
@@ -1641,7 +1647,14 @@ export default {
             }
         },
         async checkSelectedValue(value) {
-            let tempValue = [...value];
+            // Ensure `value` is an array and has the expected structure
+            let tempValue = value.map(item => {
+                if (item && typeof item === 'object') {
+                    return item.agn_id; // Adjust this based on the actual structure of the item
+                }
+                return item; // Return as-is if not an object
+            });
+            tempValue = [...new Set(tempValue)];
             if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
                 this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
             }
@@ -1659,41 +1672,36 @@ export default {
                 });
 
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                // missingDbs.forEach(db => {
-                //     value.push(db);
-                //     this.frmModalProp.is_db_required = [...value]
-                // });
-                this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
-                tempValue = this.prevAgnVals;
-                this.prevAgnVals = [];
+                    this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
+                    tempValue = this.prevAgnVals.map(item => item.agn_id);
+                    this.prevAgnVals = [];
                 } else {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Successfully Deleted.',
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    console.log('Deleted');
-                    this.prevAgnVals = tempValue;
-                    this.frmModICT.ict_imp_agencies = tempValue;
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Implementing Agency deleted successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevAgnVals = value.map(item => {
+                            if (item && typeof item === 'object' && item.agn_id) {
+                                return { agn_id: item.agn_id };
+                            }
+                                return { agn_id: item }; // Fallback if item is not an object
+                        });
+                        this.frmModICT.ict_imp_agencies = tempValue;
 
-                    if (tempValue.length === 0) {
-                        this.errors_ict.ict_imp_agencies = ['This field is required.'];
-                    } else {
-                        this.errors_ict.ict_imp_agencies = [''];
-                    }
-                });
+                        // if (tempValue.length === 0) {
+                        //     this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                        // } else {
+                        //     this.errors_ict.ict_imp_agencies = [''];
+                        // }
+                    });
                 }
             } else {
-                this.prevAgnVals = [];
+                this.prevAgnVals =  tempValue.map(name => ({ agn_id: name }));
                 this.frmModICT.ict_imp_agencies = tempValue;
-                
-                if (tempValue.length === 0) {
-                    this.errors_ict.ict_imp_agencies = ['This field is required.'];
-                } else {
-                    this.errors_ict.ict_imp_agencies = [''];
-                }
             }  
+            console.log(this.frmModICT.ict_imp_agencies);
         },
         //Validate if Website is a valid URL
         isValidUrl() {
@@ -2618,6 +2626,17 @@ export default {
                     }).then(() => {
                         this.loadAgencies();
                         this.closeModal_agn();
+                        this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
+                        // const imp_agns_with_names = imp_agns.map(agn_id => {
+                        //     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
+                        //     //console.log("Agency Object:", agency);
+                        //     return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
+                        // });
+                        // // Setting the selected agencies in the v-model
+                        // this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean);
+                        //this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
+                        this.errors_ict.ict_imp_agencies = [''];
+                        console.log(this.frmModICT.ict_imp_agencies);
                     });
                 }
             } catch (error) {

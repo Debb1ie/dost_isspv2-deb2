@@ -37,16 +37,14 @@ const submitForm = () => {
                     title: 'Password has been successfully updated.',
                     icon: 'success',
                     confirmButtonText: 'OK'
-                }).then(() => {
-                    form.get(route("login"));
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Navigate to the login page
+                        form.get(route("login"));
+                    }
                 });
             },
             onError: (error) => {
-                // Swal.fire({
-                //     title: "The password you've entered is incorrect. Please try again.",
-                //     icon: 'error',
-                //     confirmButtonText: 'OK'
-                // });
                 document.getElementById('error_cur_pwd').innerText = "The password you've entered is incorrect. Please try again.";
                 console.error('Password update failed:', error);
             },
@@ -55,7 +53,6 @@ const submitForm = () => {
         check_val('current_password');
         check_val('password');
         check_val('password_confirmation');
-        validatePassword('password');
     }
 };
 
@@ -66,6 +63,8 @@ const check_val = (field) => {
     }else{
         if(field == 'password_confirmation' && form[field] && form[field] != form.password){
             document.getElementById(err).innerText = "Confirm Password does not match.";
+        }else if(field == 'password' && form[field]){
+            validatePassword(field);
         }else{
             document.getElementById(err).innerText = "";
         }
