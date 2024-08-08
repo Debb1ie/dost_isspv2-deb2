@@ -644,12 +644,14 @@
   }
   
   .span-is-served{
-  background-color: beige;
-  border-radius: 3px;
-  padding: 4px;
-  margin-right: 5px;
-  border-color: #959595;
-  border-width: thin;
+    display: inline-block;
+    margin: 4.3px 4px 0px 3px;
+    padding: 4px 4px 4px 4.3px;
+    background-color: beige; /* Customize background color */
+    border-radius: 3px;
+    margin-right: 5px;
+    border-color: #959595;
+    border-width: thin;
   }
   
   .cust-bg{
@@ -972,20 +974,23 @@
   padding-bottom: 2px;
   padding-top: 2px;
   padding-right: 17.9px;
-  font-size:medium;
+  font-size: medium;
   margin-right: 4.6px;
   text-align: center;
  }
 
  .item-container {
-  z-index: 1000;
-  position: absolute;
-  top: 36.5%;
-  margin-left: 5.1px;
-  max-width: 90%; /* Limit the width to 90% of the parent container */
-  white-space: nowrap; /* Prevents the text from wrapping to the next line */
-  overflow: hidden; /* Hides any part of the element that extends beyond its parent */
-}
+  position: absolute; /* Position absolutely within the container */
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none; /* Allow clicks to pass through the static tags */
+  z-index: 1; /* Ensure the static tags are above the v-select field */
+ }
+
+ .select-overlay {
+  position: relative;
+} 
 
 
 

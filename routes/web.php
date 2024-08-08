@@ -102,9 +102,9 @@ Route::middleware([
         });
 
         // Manage Strategic Plan > IS Strategy
-        Route::get('/get-sel-dbreq', [IsStrategyController::class, 'getDBReqs']);
+        Route::get('/get-sel-dbreq/{id}', [IsStrategyController::class, 'getDBReqs']);
         Route::get('/get-dbreq-list/{start}/{end}/{agencyID}', [IsStrategyController::class, 'getDBReqList']);
-        Route::get('/get-sel-is', [IsStrategyController::class, 'getPropIS']);
+        Route::get('/get-sel-is/{id}', [IsStrategyController::class, 'getPropIS']);
         Route::get('/get-is-list/{start}/{end}/{agencyID}', [IsStrategyController::class, 'getPropISList']);
         Route::get('/get-info-sys/{id}', [IsStrategyController::class, 'getInfoSys']);
         Route::get('/get-db-req/{id}', [IsStrategyController::class, 'getDBReq']);
