@@ -1,5 +1,4 @@
 <template >
-    <!-- flash message -->
     <div class="mx-5 p-5 text-gray-700 bg-content border-content" v-disable-all="isDisabled">
         <form @submit.prevent="submit">
             <!-- IS Interface -->
@@ -103,40 +102,6 @@
                 </div>
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
                 <p class="text-center text-sm" v-if="showNoRecord_is">***No record/s found***</p>
-                <!-- pagination below, not needed anymore -->
-                <!-- <div class="mt-4 flex justify-between p-5">
-                    <p class="text-center ml-4">
-                        Showing
-                        {{
-                        Math.min(
-                            paginatedData_prop.length,
-                            pageSize * (currentPage - 1) + 1
-                        )
-                    }}
-                        to
-                        {{ Math.min(pageSize * currentPage, paginatedData_prop.length) }} of
-                        {{ paginatedData_prop.length }} entries
-                    </p>
-                    <nav>
-                        <ul class="pagination">
-                            <div class="flex justify-end px-6">
-                                <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="prevPage">Previous</a>
-                                </li>
-                                <li class="page-item" v-for="pageNumber in totalPages_prop" :key="pageNumber"
-                                    :class="{ active: pageNumber === currentPage }">
-                                    <a class="page-link bg-container text-black  p-2 border-black border cursor-pointer"
-                                        @click="changePage(pageNumber)">{{ pageNumber }}</a>
-                                </li>
-                                <li class="page-item" :class="{ disabled: currentPage === totalPages_prop }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="nextPage('totalPages_prop')">Next</a>
-                                </li>
-                            </div>
-                        </ul>
-                    </nav>
-                </div> -->
             </div>
             <!-- Database Required -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
@@ -217,40 +182,6 @@
                     </table>
                 </div>
                 <p class="text-center text-sm" v-if="showNoRecord_db">***No record/s found***</p>
-                <!-- for pagination, unused below -->
-                <!-- <div class="mt-4 flex justify-between p-5">
-                    <p class="text-center ml-4">
-                        Showing
-                        {{
-                        Math.min(
-                            paginatedData_dr.length,
-                            pageSize * (currentPage - 1) + 1
-                        )
-                    }}
-                        to
-                        {{ Math.min(pageSize * currentPage, paginatedData_dr.length) }} of
-                        {{ paginatedData_dr.length }} entries
-                    </p>
-                    <nav>
-                        <ul class="pagination">
-                            <div class="flex justify-end px-6">
-                                <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="prevPage">Previous</a>
-                                </li>
-                                <li class="page-item" v-for="pageNumber in totalPages_dr" :key="pageNumber"
-                                    :class="{ active: pageNumber === currentPage }">
-                                    <a class="page-link bg-container text-black  p-2 border-black border cursor-pointer"
-                                        @click="changePage(pageNumber)">{{ pageNumber }}</a>
-                                </li>
-                                <li class="page-item" :class="{ disabled: currentPage === totalPages_dr }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="nextPage('totalPages_dr')">Next</a>
-                                </li>
-                            </div>
-                        </ul>
-                    </nav>
-                </div> -->
             </div>
             <!-- Network Layout -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
@@ -321,7 +252,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
                             <div class="flex justify-left gap-2">
-                                <v-select :disabled="isDisabled" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" :modelValue="frmModalProp.is_db_required" :options="dbreqsArray"
+                                <v-select :disabled="isDisabled" multiple @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" :modelValue="frmModalProp.is_db_required" :options="dbreqsArray"
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
@@ -378,17 +309,6 @@
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
-                                        <!-- <VueDatePicker text-input
-                                            :startDate = "startDate"
-                                            v-model="frmModalProp.is_sched_to" 
-                                            year-picker 
-                                            hide-input-icon 
-                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                            ref="datepicker" 
-                                            @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')"
-                                            placeholder="To"
-                                        >
-                                        </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
                                             :config="datepickerConfig" 
@@ -564,8 +484,6 @@
                                         @update:modelValue="handleNewTag"
                                     ></v-select>
                             </div>
-                            <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                hide-details="true"></v-select> -->
                         </div>
                         <div class="mt-5 mx-5">
                             <div class="flex justify-between gap-6 pb-4">
@@ -576,9 +494,6 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <!-- <VueDatePicker :startDate = "startDate" text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" placeholder="From">
-                                        </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
                                             :config="datepickerConfig" 
@@ -606,17 +521,6 @@
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
-                                        <!-- <VueDatePicker text-input
-                                            :startDate = "startDate"
-                                            v-model="frmModalDR.db_sched_to" 
-                                            year-picker 
-                                            hide-input-icon 
-                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                            ref="datepicker" 
-                                            @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')"
-                                            placeholder="To"
-                                        >
-                                        </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
                                             :config="datepickerConfig" 
@@ -1284,6 +1188,7 @@ export default {
         },
         //Save Modal Proposed IS
         async saveModProp(){
+            this.isLoading = true;
             const msg = this.editMode === false ? 'added' : 'updated';
             //validate values and heck for any empty or invalid inputs
             try {
@@ -1697,6 +1602,9 @@ export default {
                 }).then((result) => {
                     if (result.isConfirmed == true) {
                         //Delete from the database if entry is from existing
+                        this.isLoading = true;
+                        console.log("loading");
+                        console.log(this.isLoading);
                         if(val_id){
                             try {
                                 fetch('/del-is_strat/' + val_id + '/' + type, {
@@ -1744,6 +1652,10 @@ export default {
                                     text: 'There was a problem with the form submission.',
                                     });
                                 console.error('There was a problem with the fetch operation:', error);
+                            } finally {
+                                this.isLoading = false;
+                                console.log("loading1");
+                                console.log(this.isLoading);
                             }
                         }
                     }
@@ -1845,7 +1757,7 @@ export default {
                     } else {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: 'Served IS deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.frmModalDR.is_db_served = tempValue;
