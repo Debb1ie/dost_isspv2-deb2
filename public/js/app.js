@@ -32003,15 +32003,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     fetchInfoSysOptions: function fetchInfoSysOptions() {
       var _this7 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
-        var response;
+        var agency, response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
               _context5.prev = 0;
               axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this7.getCSRFToken();
-              _context5.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get('/get-sel-is');
-            case 4:
+              agency = _this7.agencyID > 0 ? _this7.agencyID : _this7.initialAgencyID;
+              _context5.next = 5;
+              return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get('/get-sel-is/' + agency);
+            case 5:
               response = _context5.sent;
               _this7.infoSysOptions = response.data.map(function (item) {
                 return {
@@ -32019,31 +32020,32 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   label: item.sys_name
                 };
               });
-              _context5.next = 11;
+              _context5.next = 12;
               break;
-            case 8:
-              _context5.prev = 8;
+            case 9:
+              _context5.prev = 9;
               _context5.t0 = _context5["catch"](0);
               console.error('Error fetching data:', _context5.t0);
-            case 11:
+            case 12:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[0, 8]]);
+        }, _callee5, null, [[0, 9]]);
       }))();
     },
     fetchDatabaseOptions: function fetchDatabaseOptions() {
       var _this8 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
-        var response;
+        var agency, response;
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
               _context6.prev = 0;
               axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this8.getCSRFToken();
-              _context6.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get('/get-sel-dbreq');
-            case 4:
+              agency = _this8.agencyID > 0 ? _this8.agencyID : _this8.initialAgencyID;
+              _context6.next = 5;
+              return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get('/get-sel-dbreq/' + agency);
+            case 5:
               response = _context6.sent;
               _this8.infoDbaseOptions = response.data.map(function (item) {
                 return {
@@ -32051,17 +32053,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   label: item.db_name
                 };
               });
-              _context6.next = 11;
+              _context6.next = 12;
               break;
-            case 8:
-              _context6.prev = 8;
+            case 9:
+              _context6.prev = 9;
               _context6.t0 = _context6["catch"](0);
               console.error('Error fetching data:', _context6.t0);
-            case 11:
+            case 12:
             case "end":
               return _context6.stop();
           }
-        }, _callee6, null, [[0, 8]]);
+        }, _callee6, null, [[0, 9]]);
       }))();
     },
     // save resource requirements
@@ -47082,7 +47084,7 @@ var _hoisted_40 = {
   "class": "text-center text-sm"
 };
 var _hoisted_41 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_42 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
@@ -49015,7 +49017,7 @@ var _hoisted_82 = {
   "class": "flex flex-row gap-3"
 };
 var _hoisted_83 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_84 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
@@ -49209,7 +49211,7 @@ var _hoisted_144 = {
   "class": "flex flex-row gap-1"
 };
 var _hoisted_145 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_146 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
@@ -50947,7 +50949,7 @@ var _hoisted_62 = {
   "class": "flex flex-row justify-end mt-12"
 };
 var _hoisted_63 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_64 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
@@ -51099,7 +51101,7 @@ var _hoisted_104 = {
   "class": "flex flex-row gap-1"
 };
 var _hoisted_105 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_106 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
