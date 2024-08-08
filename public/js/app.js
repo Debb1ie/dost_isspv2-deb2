@@ -30225,7 +30225,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               } else {
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
                   icon: 'success',
-                  title: 'Served IS deleted successfully.',
+                  title: 'Information System/s Served deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this19.frmModalDR.is_db_served = tempValue;
@@ -33796,12 +33796,13 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         // Clear previous error message
         check_email();
-        document.getElementById('error_email').innerText = "";
       }
     };
     var check_email = function check_email() {
       if (form.email && !isValidEmail(form.email)) {
         document.getElementById('error_email').innerText = "Please input a valid email address.";
+      } else {
+        document.getElementById('error_email').innerText = "";
       }
     };
     var isValidEmail = function isValidEmail(email) {
@@ -33817,8 +33818,11 @@ __webpack_require__.r(__webpack_exports__);
               title: "Reset password link sent successfully.",
               text: "Please see your email for further instructions.",
               icon: "success"
-            }).then(function () {
-              form.post(route('login'));
+            }).then(function (result) {
+              if (result.isConfirmed) {
+                // Navigate to the login page
+                form.get(route("login"));
+              }
             });
           },
           onError: function onError(error) {
@@ -34144,8 +34148,11 @@ var __default__ = {
                             title: 'Your password has been succesfully reset.',
                             icon: 'success',
                             confirmButtonText: 'OK'
-                          }).then(function () {
-                            form.get(route("login"));
+                          }).then(function (result) {
+                            if (result.isConfirmed) {
+                              // Navigate to the login page
+                              form.get(route("login"));
+                            }
                           });
                         case 2:
                         case "end":
@@ -34206,6 +34213,9 @@ var __default__ = {
         }
       }
     };
+    var validatePassword1 = function validatePassword1() {
+      validatePassword(form.password);
+    };
     var validatePassword = function validatePassword(field) {
       var password = field;
       var hasUpperCase = /[A-Z]/.test(password);
@@ -34235,6 +34245,7 @@ var __default__ = {
       toggleVisibility: toggleVisibility,
       submitForm: submitForm,
       check_val: check_val,
+      validatePassword1: validatePassword1,
       validatePassword: validatePassword,
       get Tippy() {
         return vue_tippy__WEBPACK_IMPORTED_MODULE_6__.Tippy;
@@ -53731,6 +53742,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onInput: _cache[1] || (_cache[1] = function ($event) {
           return $setup.check_val('password');
         }),
+        onBlur: $setup.validatePassword1,
         name: "password"
       }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_14), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]])];
     }),

@@ -1757,7 +1757,7 @@ export default {
                     } else {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Served IS deleted successfully.',
+                            title: 'Information System/s Served deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.frmModalDR.is_db_served = tempValue;
