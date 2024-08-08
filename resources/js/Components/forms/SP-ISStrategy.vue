@@ -1209,7 +1209,7 @@ export default {
                 } else {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Deleted.',
+                        title: 'Database Required deleted successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         console.log('Deleted');
@@ -1221,20 +1221,20 @@ export default {
                         });
                         this.frmModalProp.is_db_required = tempValue;
                         // Run the validation check after the user clicks "OK" on the success alert
-                        this.errors_prop.is_db_required = tempValue.length === 0
-                            ? ['This field is required.']
-                            : [''];
-                                });
-                            }
+                        // this.errors_prop.is_db_required = tempValue.length === 0
+                        //     ? ['This field is required.']
+                        //     : [''];
+                    });
+                }
             } else {
                 this.prevdbVals =  tempValue.map(name => ({ db_name: name }));
                 this.frmModalProp.is_db_required = tempValue;
 
                  // Run the validation check after the user clicks "OK" on the success alert
-                 this.errors_prop.is_db_required = tempValue.length === 0
-                    ? ['This field is required.']
-                    : [''];
-                    }
+                //  this.errors_prop.is_db_required = tempValue.length === 0
+                //     ? ['This field is required.']
+                //     : [''];
+            }
         },
         //check Proposed IS Status
         check_status(value){
@@ -1378,6 +1378,7 @@ export default {
                         //push the nwely added entry to Proposed IS databaswe required field, if any
                         if(this.new_added_db > 0){
                             this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
+                            this.errors_prop.is_db_required = [''];
                         }
                         this.closeModal_dr();
                     });
