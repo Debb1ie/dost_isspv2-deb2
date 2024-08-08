@@ -17,12 +17,13 @@ const validateEmail = () => {
     } else {
         // Clear previous error message
         check_email();
-        document.getElementById('error_email').innerText = "";
     }
 };
 const check_email = () => {
     if (form.email && !isValidEmail(form.email)) {
         document.getElementById('error_email').innerText = "Please input a valid email address.";
+    }else{
+         document.getElementById('error_email').innerText = "";
     }
 };
 const isValidEmail = (email) => {
@@ -39,8 +40,11 @@ const submitForm = () => {
                     title: "Reset password link sent successfully.",
                     text: "Please see your email for further instructions.",
                     icon: "success"
-                }).then(() => {
-                    form.post(route('login'));  
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Navigate to the login page
+                        form.get(route("login"));
+                    }
                 });
             },
             onError: (error) => {
