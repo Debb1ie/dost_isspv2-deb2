@@ -637,13 +637,13 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && addRowUnit(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -1087,6 +1087,7 @@ export default {
             if (type === 'frm') {
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors[err] = item[field] ? null : ['This field is required.'];
+                    this.getItemCost(this.frmResReq.rr_ict_item.value);
                 } else {
                     this.errors[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
@@ -1337,16 +1338,17 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(cat_id) {
-            
             let start,end;
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
             }else{ // initial year value if any
                start = this.startCY;
                end = this.endCY;
             }
-
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             
@@ -1411,7 +1413,7 @@ export default {
                     }
 
                     axios
-                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
+                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency)
                         .then((res) => {
 
                             this.res_co_total = res.data['co'];

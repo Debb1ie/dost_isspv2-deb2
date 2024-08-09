@@ -165,7 +165,7 @@ Route::middleware([
         //Office Productivity, Continuing Costs
         Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
         Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
-        Route::get('/get-res-req-total/{id}/{search?}', [ResourceRequirementsController::class, 'getResourceTotal']);
+        Route::get('/get-res-req-total/{id}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::middleware(['validateEditableSPAP'])->group(function () {
             Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
