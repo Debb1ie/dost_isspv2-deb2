@@ -1886,12 +1886,6 @@ export default {
         openModal_add_rr: function () {
             this.isOpen_add_rr = true;
             this.frmResReq.rr_id = 0;
-            let total = 0;
-            for (let i = 0; i < this.units.length; i++) {
-                let val = this.units[i].rr_prop_cost;
-                total += parseFloat(val.replace(/[₱,]/g, ''));
-            }
-            this.totalCost = total;
             this.getICTProjectData();
         },
         addRowUnit: function (index) {
@@ -2417,6 +2411,12 @@ export default {
                     this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
 
                     this.isOpen_add_rr = true;
+                    let total = 0;
+                    for (let i = 0; i < this.units.length; i++) {
+                        let val = this.units[i].rr_prop_cost;
+                        total += parseFloat(val.replace(/[₱,]/g, ''));
+                    }
+                    this.totalCost = total;
                     this.editMode = true;
                 })
                 .catch((error) => {

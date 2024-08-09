@@ -27921,12 +27921,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     openModal_add_rr: function openModal_add_rr() {
       this.isOpen_add_rr = true;
       this.frmResReq.rr_id = 0;
-      var total = 0;
-      for (var i = 0; i < this.units.length; i++) {
-        var val = this.units[i].rr_prop_cost;
-        total += parseFloat(val.replace(/[₱,]/g, ''));
-      }
-      this.totalCost = total;
       this.getICTProjectData();
     },
     addRowUnit: function addRowUnit(index) {
@@ -28561,6 +28555,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 });
                 _this20.ict_item_cost = _this20.units[_this20.units.length - 1].rr_prop_unit_cost;
                 _this20.isOpen_add_rr = true;
+                var total = 0;
+                for (var i = 0; i < _this20.units.length; i++) {
+                  var val = _this20.units[i].rr_prop_cost;
+                  total += parseFloat(val.replace(/[₱,]/g, ''));
+                }
+                _this20.totalCost = total;
                 _this20.editMode = true;
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
