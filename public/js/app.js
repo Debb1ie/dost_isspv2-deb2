@@ -27980,7 +27980,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (result.isConfirmed == true) {
             sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
               icon: 'success',
-              title: 'OVI, Baseline Date and Targets deleted successfully.',
+              title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               var removePesoComma = _this12.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -28156,7 +28156,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             var response = axios["delete"]('/delete-ict-resource/' + _this13.frmResReq.rr_id);
             sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
               icon: 'success',
-              title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
+              title: 'Resource Requirements deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               _this13.closeModal_add_rr();
@@ -28641,7 +28641,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (result.isConfirmed == true) {
             sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
               icon: 'success',
-              title: 'Successfully Deleted.',
+              title: 'OVI, Baseline Date and Targets deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               _this21.ovis.splice(index, 1);
