@@ -448,8 +448,17 @@ class ReportController extends Controller
                 $agencyNames = null;
                 if($user_level == 1) {
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
-                } 
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part5a', 'agencyNames'))->setPaper('a4', 'landscape');
+                }
+                $MARGIN = 32;
+                $CELL = 17;
+                $agencies = $part5a->pluck('prj_agn_id')->unique()->values();
+                $buffer = 0;
+                foreach ($agencies as $agency) {
+                    $projectCount = $part5a->where('prj_agn_id', $agency)->count();
+                    $buffer += ($projectCount * $CELL) + $MARGIN + $CELL;
+                }
+                $pages = $buffer == 0 ? 1 : ceil($buffer / 390);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5a', 'agencyNames', 'pages'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -775,10 +784,8 @@ class ReportController extends Controller
                 'diagrams.ssp_ict_situation AS ict_situation',
                 'agn.agn_name AS agency'
             )
-            // ->where('isp.ssp_agn_id', '=', $agency_id)
             ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
             ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd);
-            // ->first();
 
         if($user_level == 1) {
             $part1d = $part1d
@@ -846,12 +853,10 @@ class ReportController extends Controller
     public function pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $part2b = DB::table('tblinfo_systems AS sys')
-            // ->where('sys_agn_id', '=', $agency_id)
             ->join('tbldost_agencies AS agn', 'sys.sys_agn_id', '=', 'agn.agn_id')
             ->whereNot('sys_yr_start', '>', $cyEnd)
             ->whereNot('sys_yr_end', '<', $cyStart)
             ->select('sys.*');
-            // ->get();
         if($user_level == 1) {
             $part2b = $part2b
                 ->orderBy('agn.agn_group', 'asc')
@@ -869,17 +874,14 @@ class ReportController extends Controller
     public function pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $system = DB::table('tblinfo_systems')
-            // ->where('sys_agn_id', '=', $agency_id)
             ->whereNot('sys_yr_start', '>', $cyEnd)
             ->whereNot('sys_yr_end', '<', $cyStart)
             ->orderBy('sys_rank', 'asc');
-            // ->get();
         $database = DB::table('tblinfo_system_databases AS db')
             ->join('tbldost_agencies AS agn', 'db.db_agn_id', '=', 'agn.agn_id')
             ->whereNot('db_yr_start', '<', $cyStart)
             ->whereNot('db_yr_end', '>', $cyEnd)
             ->select('db.*');
-            // ->get();
         if($user_level == 1) {
             $system = $system->get();
             $database = $database
@@ -1047,15 +1049,19 @@ class ReportController extends Controller
 
     public function pdfPart5A ($agency_id, $cyStart, $cyEnd, $user_level)
     {
-        $part5a = DB::table('tblict_projects')
-            // ->where('prj_agn_id', '=', $agency_id)
+        $part5a = DB::table('tblict_projects AS prj')
+            ->join('tbldost_agencies AS agn', 'prj.prj_agn_id', '=', 'agn.agn_id')
             ->whereNot('prj_yr_start', '>', $cyEnd)
-            ->whereNot('prj_yr_end', '<', $cyStart);
-            // ->get();
+            ->whereNot('prj_yr_end', '<', $cyStart)
+            ->select('prj.*');
         if($user_level == 1) {
-            $part5a = $part5a->get();
+            $part5a = $part5a
+                ->orderBy('agn.agn_group', 'asc')
+                ->get();
         } else {
-            $part5a = $part5a->where('prj_agn_id', '=', $agency_id)->get();
+            $part5a = $part5a
+                ->where('prj_agn_id', '=', $agency_id)
+                ->get();
         }
         return $part5a;
     }
@@ -1063,10 +1069,8 @@ class ReportController extends Controller
     public function pdfPart5B ($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $part5b = DB::table('tblinfo_systems')
-            // ->where('sys_agn_id', '=', $agency_id)
             ->whereNot('sys_yr_start', '>', $cyEnd)
             ->whereNot('sys_yr_end', '<', $cyStart);
-            // ->get();
         if($user_level == 1) {
             $part5b = $part5b->get();
         } else {
