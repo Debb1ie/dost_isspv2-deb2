@@ -162,7 +162,6 @@
                                             :year-range="yearRange"
                                             auto-apply
                                             :min-date="minDate" 
-                                            :max-date="maxDate" 
                                             v-model="frmModICT.ict_yr_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                             ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
@@ -189,7 +188,6 @@
                                             :year-range="yearRange"
                                             auto-apply
                                             :min-date="minDate" 
-                                            :max-date="maxDate"
                                             v-model="frmModICT.ict_yr_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                             ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
@@ -1560,6 +1558,9 @@ export default {
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
             }else{ // initial year value if any
                start = this.startCY;
                end = this.endCY;
@@ -1870,6 +1871,12 @@ export default {
         openModal_add_rr: function () {
             this.isOpen_add_rr = true;
             this.frmResReq.rr_id = 0;
+            let total = 0;
+            for (let i = 0; i < this.units.length; i++) {
+                let val = this.units[i].rr_prop_cost;
+                total += parseFloat(val.replace(/[₱,]/g, ''));
+            }
+            this.totalCost = total;
             this.getICTProjectData();
         },
         addRowUnit: function (index) {
@@ -2035,6 +2042,14 @@ export default {
             if (type === 'frm') {
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors_rr[err] = item[field] ? null : ['This field is required.'];
+                    this.getItemCost(this.frmResReq.rr_ict_item.value);
+                    // this.units[index].rr_prop_cost =this.formatCurrency(0);
+                    // let total = 0;
+                    // for (let i = 0; i < this.units.length; i++) {
+                    //     let val = this.units[i].rr_prop_cost;
+                    //     total += parseFloat(val.replace(/[₱,]/g, ''));
+                    // }
+                    // this.totalCost = total;
                 } else {
                     this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');

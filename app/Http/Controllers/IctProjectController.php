@@ -347,7 +347,7 @@ class IctProjectController extends Controller
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
         ->where('ict_prj_id', $id)
-        ->where('ict_agn_id', auth()->user()->usr_agn_id)
+        //->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->orderBy('ict_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
@@ -445,11 +445,11 @@ class IctProjectController extends Controller
 
         $years = range($startYear, $endYear);
   
-        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 1)
-        ->where('ict_agn_id', auth()->user()->usr_agn_id)
+        //->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
@@ -464,11 +464,11 @@ class IctProjectController extends Controller
             ];
         });
         
-        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 2)
-        ->where('ict_agn_id', auth()->user()->usr_agn_id)
+        //->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
@@ -483,10 +483,10 @@ class IctProjectController extends Controller
             ];
         });
 
-        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
-        ->where('ict_agn_id', auth()->user()->usr_agn_id)
+        //->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
