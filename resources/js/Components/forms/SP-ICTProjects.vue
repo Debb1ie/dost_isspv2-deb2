@@ -1943,7 +1943,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'OVI, Baseline Date and Targets deleted successfully.',
+                            title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -2120,7 +2120,7 @@ export default {
                         const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
                         Swal.fire({
                             icon: 'success',
-                            title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
+                            title: 'Resource Requirements deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal_add_rr();
@@ -2483,7 +2483,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: 'OVI, Baseline Date and Targets deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.ovis.splice(index, 1);
