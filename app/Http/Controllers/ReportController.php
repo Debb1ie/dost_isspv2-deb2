@@ -238,7 +238,6 @@ class ReportController extends Controller
                 $NEW_ITEM = 6;
                 $EXTRA_LINE = 13;
                 $buffer = 0;
-                
                 foreach ($part1e as $index => $mfo) {
                     $usedSpaceTemp = 0;
                     $usedSpace = 23;
@@ -528,9 +527,38 @@ class ReportController extends Controller
                     'years' => $cyEnd - $cyStart
                 ];
                 $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
-                $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd);
+                if($user_level == 1){
+                    $part1a = $this->pdfPart1A($selectedAgency, $cyStart, $cyEnd, $user_level);
+                } else {
+                    $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
+                }
+                if($part1a['agency_profile'] == null) {
+                    return response()->json([
+                        'message' => 'No data found',
+                    ], 404);
+                }
+                /* Get the total page */
+                $buffer = 0;
+                foreach ($part1a['agency_profile'] as $key => $value) {
+                    $charCount = Str::length($value);
+                    $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
+                    $buffer += $lineCount;
+                }
+                foreach ($part1a['mfo'] as $item) {
+                    $charCount = Str::length($item->mfo);
+                    $lineCount = $charCount == 0 ? 1 : ceil($charCount / 75);
+                    $buffer += $lineCount;
+                }
                 $pages = 1;
-                $content_pages += ['part1a' => $pages];
+                $content_pages += ['part1a-start' => $pages];
+                if ($buffer > 21) {
+                    $buffer -= 21;
+                    while($buffer > 0) {
+                        $pages++;
+                        $buffer -= 26; 
+                    }
+                }
+                $content_pages += ['part1a-end' => $pages];
 
                 /* COVER */
                 $agency = DB::table('tbldost_agencies')
@@ -551,7 +579,57 @@ class ReportController extends Controller
                 /* Part 1-B */
                 $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
                 $content_pages += ['part1b-start' => $pages + 1];
-                $pages += (((int) (count($part1b['agencies']) / 25) + 2) == 1 )? 1 : (int) (count($part1b['agencies']) / 25) + 2;
+                if ($user_level == 1) {
+                    $agencies= $part1b['agencies'];
+                    $buffer = 0;
+                    foreach ($agencies as $agency) {
+                        $lineCount = 1;
+                        $ignore = [
+                            'head_mi',
+                            'head_lname',
+                            'head_sfx',
+                            'isp_mi',
+                            'isp_lname',
+                            'isp_sfx',
+                            'total_employee'
+                        ];
+                        $headName = $agency->head_fname . ' ' . $agency->head_mi . ' ' . $agency->head_lname . ($agency->head_sfx ? ' ' . $agency->head_sfx : '' );
+                        $ispName = $agency->isp_fname . ' ' . $agency->isp_mi . ' ' . $agency->isp_lname . ($agency->isp_sfx ? ' ' . $agency->isp_sfx : '' ); 
+                        foreach ($agency as $key => $value) {
+                            if (in_array($key, $ignore)) {
+                                continue;
+                            }
+                            if ($key == 'head_fname') {
+                                $charCount = Str::length($headName);
+                            } else if ($key == 'isp_fname') {
+                                $charCount = Str::length($ispName);
+                            } else {
+                                $charCount = Str::length($value);
+                            }
+
+                            if ($key == 'agn_name') {
+                                $lineCount = ceil($charCount / 21) > $lineCount ? ceil($charCount / 21) : $lineCount;
+                            }
+                            if ($key == 'head_fname') {
+                                $lineCount = ceil($charCount / 24) > $lineCount ? ceil($charCount / 24) : $lineCount;
+                            }
+                            if ($key == 'isp_fname') {
+                                $lineCount = ceil($charCount / 24) > $lineCount ? ceil($charCount / 24) : $lineCount;
+                            }
+                            if ($key == 'isp_position') {
+                                $lineCount = ceil($charCount / 11) > $lineCount ? ceil($charCount / 11) : $lineCount;
+                            }
+                            if ($key == 'isp_email') {
+                                $lineCount = ceil($charCount / 25) > $lineCount ? ceil($charCount / 25) : $lineCount;
+                            }
+                            if ($key == 'isp_contact') {
+                                $lineCount = ceil($charCount / 12) > $lineCount ? ceil($charCount / 12) : $lineCount;
+                            }
+                        }
+                        $buffer += $lineCount;
+                    }
+                    $pages += ceil($buffer / 24) + 1;
+                }
                 $content_pages += ['part1b-end' => $pages];
 
 
@@ -568,7 +646,37 @@ class ReportController extends Controller
                 
                 /* PART 1-E */
                 $part1e = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
-                $content_pages += ['part1e' => ++$pages];
+                $content_pages += ['part1e-start' => $pages + 1];
+                $MARGIN = 10; 
+                $NEW_ITEM = 6;
+                $EXTRA_LINE = 13;
+                $buffer = 0;
+                foreach ($part1e as $index => $mfo) {
+                    $usedSpaceTemp = 0;
+                    $usedSpace = 23;
+                    foreach ($mfo as $key => $value) {
+                        if (is_countable($value)) {
+                            foreach ($value as $index => $concern) {
+                                $charCount = Str::length($concern);
+                                $lineCount = $charCount < 27 ? 1 : ceil($charCount / 27);
+                                $usedSpaceTemp += ($lineCount * $EXTRA_LINE);
+
+                                if ($index != 0) {
+                                    $usedSpaceTemp += $NEW_ITEM;
+                                }
+                            }
+                            $usedSpace = $usedSpace > $usedSpaceTemp ? $usedSpace : $usedSpaceTemp;
+                            $usedSpaceTemp = 0;                            
+                        }
+                        $charCount = Str::length($value);
+                        $lineCount = $charCount < 27 ? 1 : ceil($charCount / 27);
+                        $usedSpace = $usedSpace > ($lineCount * $EXTRA_LINE) ? $usedSpace : ($lineCount * $EXTRA_LINE);
+                        $usedSpace = $usedSpace == 23 ? $usedSpace : $usedSpace + $MARGIN;
+                    } 
+                    $buffer += $usedSpace;                   
+                }
+                $pages += ceil($buffer / 391);
+                $content_pages += ['part1e-end' => $pages];
 
 
                 /* PART 2-A */
@@ -616,12 +724,32 @@ class ReportController extends Controller
 
                 /* PART 5-A */
                 $part5a = $this->pdfPart5A($agency_id, $cyStart, $cyEnd, $user_level);
-                $content_pages += ['part5a' => ++$pages];
+                $content_pages += ['part5a-start' => $pages + 1];
+                $MARGIN = 32;
+                $CELL = 17;
+                $agencies = $part5a->pluck('prj_agn_id')->unique()->values();
+                $buffer = 0;
+                foreach ($agencies as $agency) {
+                    $projectCount = $part5a->where('prj_agn_id', $agency)->count();
+                    $buffer += ($projectCount * $CELL) + $MARGIN + $CELL;
+                }
+                $pages += $buffer == 0 ? 1 : ceil($buffer / 390);
+                $content_pages += ['part5a-end' => $pages];
 
                 
                 /* Part 5-B */
                 $part5b = $this->pdfPart5B($agency_id, $cyStart, $cyEnd, $user_level);
-                $content_pages += ['part5b' => ++$pages];
+                $content_pages += ['part5b-start' => $pages + 1];
+                $MARGIN = 32;
+                $CELL = 17;
+                $agencies = $part5b->pluck('sys_agn_id')->unique()->values();
+                $buffer = 0;
+                foreach ($agencies as $agency) {
+                    $sysCount = $part5b->where('sys_agn_id', $agency)->count();
+                    $buffer += ($sysCount * $CELL) + $MARGIN + $CELL;
+                }
+                $pages += $buffer == 0 ? 1 : ceil($buffer / 390);
+                $content_pages += ['part5b-end' => $pages];
 
                 $pdf = Pdf::loadView('pdf.all', compact(
                     'header',
