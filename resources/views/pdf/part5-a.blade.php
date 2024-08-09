@@ -85,7 +85,7 @@
                                         <td @class([
                                             'greyed' => ($header['yearStart'] + $year - 1 >= $project->prj_yr_start) && ($header['yearStart'] + $year - 1 <= $project->prj_yr_end)
                                         ])>
-                                            {{$buffer}}
+                                            &nbsp;
                                         </td>
                                     @endfor
                                 </tr>

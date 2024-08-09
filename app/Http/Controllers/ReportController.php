@@ -477,7 +477,16 @@ class ReportController extends Controller
                 if($user_level == 1) {
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 } 
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part5b', 'agencyNames'))->setPaper('a4', 'landscape');
+                $MARGIN = 32;
+                $CELL = 17;
+                $agencies = $part5b->pluck('sys_agn_id')->unique()->values();
+                $buffer = 0;
+                foreach ($agencies as $agency) {
+                    $sysCount = $part5b->where('sys_agn_id', $agency)->count();
+                    $buffer += ($sysCount * $CELL) + $MARGIN + $CELL;
+                }
+                $pages = $buffer == 0 ? 1 : ceil($buffer / 390);
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5b', 'agencyNames', 'pages'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
