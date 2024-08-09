@@ -102,9 +102,9 @@ Route::middleware([
         });
 
         // Manage Strategic Plan > IS Strategy
-        Route::get('/get-sel-dbreq', [IsStrategyController::class, 'getDBReqs']);
+        Route::get('/get-sel-dbreq/{id}', [IsStrategyController::class, 'getDBReqs']);
         Route::get('/get-dbreq-list/{start}/{end}/{agencyID}', [IsStrategyController::class, 'getDBReqList']);
-        Route::get('/get-sel-is', [IsStrategyController::class, 'getPropIS']);
+        Route::get('/get-sel-is/{id}', [IsStrategyController::class, 'getPropIS']);
         Route::get('/get-is-list/{start}/{end}/{agencyID}', [IsStrategyController::class, 'getPropISList']);
         Route::get('/get-info-sys/{id}', [IsStrategyController::class, 'getInfoSys']);
         Route::get('/get-db-req/{id}', [IsStrategyController::class, 'getDBReq']);
@@ -165,7 +165,7 @@ Route::middleware([
         //Office Productivity, Continuing Costs
         Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
         Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
-        Route::get('/get-res-req-total/{id}/{search?}', [ResourceRequirementsController::class, 'getResourceTotal']);
+        Route::get('/get-res-req-total/{id}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::middleware(['validateEditableSPAP'])->group(function () {
             Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);

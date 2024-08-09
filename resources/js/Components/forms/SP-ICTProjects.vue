@@ -122,7 +122,7 @@
         </form>
         <!-- modal -->
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -162,7 +162,6 @@
                                             :year-range="yearRange"
                                             auto-apply
                                             :min-date="minDate" 
-                                            :max-date="maxDate" 
                                             v-model="frmModICT.ict_yr_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                             ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
@@ -189,7 +188,6 @@
                                             :year-range="yearRange"
                                             auto-apply
                                             :min-date="minDate" 
-                                            :max-date="maxDate"
                                             v-model="frmModICT.ict_yr_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                             ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
@@ -1482,6 +1480,12 @@ export default {
             try {
                 this.isLoading = true;
                 const msg = this.editMode === false ? 'added' : 'updated';
+                this.frmModICT.ict_imp_agencies.map(item => {
+                    if (item && typeof item === 'object') {
+                        return item.agn_id; // Adjust this based on the actual structure of the item
+                    }
+                    return item; // Return as-is if not an object
+                });
                 const formData = new FormData();
                 for (const key in this.frmModICT) {
                     if(this.frmModICT[key]){
@@ -1554,6 +1558,9 @@ export default {
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
             }else{ // initial year value if any
                start = this.startCY;
                end = this.endCY;
@@ -1641,7 +1648,14 @@ export default {
             }
         },
         async checkSelectedValue(value) {
-            let tempValue = [...value];
+            // Ensure `value` is an array and has the expected structure
+            let tempValue = value.map(item => {
+                if (item && typeof item === 'object') {
+                    return item.agn_id; // Adjust this based on the actual structure of the item
+                }
+                return item; // Return as-is if not an object
+            });
+            tempValue = [...new Set(tempValue)];
             if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
                 this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
             }
@@ -1659,35 +1673,36 @@ export default {
                 });
 
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                // missingDbs.forEach(db => {
-                //     value.push(db);
-                //     this.frmModalProp.is_db_required = [...value]
-                // });
-                this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
-                tempValue = this.prevAgnVals;
-                this.prevAgnVals = [];
+                    this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
+                    tempValue = this.prevAgnVals.map(item => item.agn_id);
+                    this.prevAgnVals = [];
                 } else {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Successfully Deleted.',
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    console.log('Deleted');
-                    this.prevAgnVals = tempValue;
-                    this.frmModICT.ict_imp_agencies = tempValue;
-                });
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Implementing Agency deleted successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevAgnVals = value.map(item => {
+                            if (item && typeof item === 'object' && item.agn_id) {
+                                return { agn_id: item.agn_id };
+                            }
+                                return { agn_id: item }; // Fallback if item is not an object
+                        });
+                        this.frmModICT.ict_imp_agencies = tempValue;
+
+                        // if (tempValue.length === 0) {
+                        //     this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                        // } else {
+                        //     this.errors_ict.ict_imp_agencies = [''];
+                        // }
+                    });
                 }
             } else {
-                this.prevAgnVals = [];
+                this.prevAgnVals =  tempValue.map(name => ({ agn_id: name }));
                 this.frmModICT.ict_imp_agencies = tempValue;
-            }
-
-            if (tempValue.length === 0) {
-                this.errors_ict.ict_imp_agencies = ['This field is required.'];
-            } else {
-                this.errors_ict.ict_imp_agencies = [''];
-            }
+            }  
+            console.log(this.frmModICT.ict_imp_agencies);
         },
         //Validate if Website is a valid URL
         isValidUrl() {
@@ -1856,6 +1871,12 @@ export default {
         openModal_add_rr: function () {
             this.isOpen_add_rr = true;
             this.frmResReq.rr_id = 0;
+            let total = 0;
+            for (let i = 0; i < this.units.length; i++) {
+                let val = this.units[i].rr_prop_cost;
+                total += parseFloat(val.replace(/[₱,]/g, ''));
+            }
+            this.totalCost = total;
             this.getICTProjectData();
         },
         addRowUnit: function (index) {
@@ -2021,6 +2042,14 @@ export default {
             if (type === 'frm') {
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors_rr[err] = item[field] ? null : ['This field is required.'];
+                    this.getItemCost(this.frmResReq.rr_ict_item.value);
+                    // this.units[index].rr_prop_cost =this.formatCurrency(0);
+                    // let total = 0;
+                    // for (let i = 0; i < this.units.length; i++) {
+                    //     let val = this.units[i].rr_prop_cost;
+                    //     total += parseFloat(val.replace(/[₱,]/g, ''));
+                    // }
+                    // this.totalCost = total;
                 } else {
                     this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
@@ -2612,6 +2641,17 @@ export default {
                     }).then(() => {
                         this.loadAgencies();
                         this.closeModal_agn();
+                        this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
+                        // const imp_agns_with_names = imp_agns.map(agn_id => {
+                        //     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
+                        //     //console.log("Agency Object:", agency);
+                        //     return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
+                        // });
+                        // // Setting the selected agencies in the v-model
+                        // this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean);
+                        //this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
+                        this.errors_ict.ict_imp_agencies = [''];
+                        console.log(this.frmModICT.ict_imp_agencies);
                     });
                 }
             } catch (error) {

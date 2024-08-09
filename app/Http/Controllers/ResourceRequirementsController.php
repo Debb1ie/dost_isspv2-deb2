@@ -591,7 +591,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resource requirements total
-    public function getResourceTotal(int $catID, string $search = null){
+    public function getResourceTotal(int $catID, string $search = null, $agencyID){
 
         //get project duration
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
@@ -603,8 +603,8 @@ class ResourceRequirementsController extends Controller
         $endYear = $duration->end;
 
         $years = range($startYear, $endYear);
-
-        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblresource_requirements', 'dst_res_id','=','res_id')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
@@ -612,7 +612,7 @@ class ResourceRequirementsController extends Controller
         ->where('res_category', $catID)
         ->where('res_aclass', 1)
         ->whereBetween('dst_year', [$startYear, $endYear])
-        ->where('res_agn_id', auth()->user()->usr_agn_id);
+        ->where('res_agn_id', $agencyID);
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
@@ -639,7 +639,7 @@ class ResourceRequirementsController extends Controller
             ];
         });
         
-        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblresource_requirements', 'dst_res_id','=','res_id')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
@@ -647,9 +647,7 @@ class ResourceRequirementsController extends Controller
         ->where('res_category', $catID)
         ->where('res_aclass', 2)
         ->whereBetween('dst_year', [$startYear, $endYear])
-        ->where('res_agn_id', auth()->user()->usr_agn_id);
-
-        
+        ->where('res_agn_id', $agencyID);
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
@@ -676,14 +674,14 @@ class ResourceRequirementsController extends Controller
             ];
         });
 
-        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->leftJoin('tblresource_requirements', 'dst_res_id','=','res_id')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
         ->whereBetween('dst_year', [$startYear, $endYear])
-        ->where('res_agn_id', auth()->user()->usr_agn_id);
+        ->where('res_agn_id', $agencyID);
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;

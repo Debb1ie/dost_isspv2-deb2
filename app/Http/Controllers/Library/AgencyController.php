@@ -102,7 +102,7 @@ class AgencyController extends Controller
                 //Save or update agency record
                 if($data['agn_id'] > 0){
                     $action = "Updated Existing Agency/Institution Entry: " . $data['agn_name'];
-                    AgencyProfileModel::where('agn_id', $data['agn_id'])
+                    $agency_rec = AgencyProfileModel::where('agn_id', $data['agn_id'])
                     ->update([
                         'agn_code' => strtoupper($data['agn_code']),
                         'agn_name' => $data['agn_name'],
@@ -116,7 +116,7 @@ class AgencyController extends Controller
                     ]);
                 }else{
                     $action = "Added New Agency/Institution Entry: " . $data['agn_name'];
-                    AgencyProfileModel::create([
+                    $agency_rec = AgencyProfileModel::create([
                         'agn_code' => strtoupper($data['agn_code']),
                         'agn_name' => $data['agn_name'],
                         'agn_head_fname' => $data['agn_head_fname'],
@@ -150,7 +150,7 @@ class AgencyController extends Controller
                 //Save Logs
                 $log->save_logs($action);
 
-                return response()->json(['status' => 'success', 'data' => null]);
+                return response()->json(['status' => 'success', 'agencyID' => $agency_rec->agn_id, 'agencyName' => $agency_rec->agn_name]);
             }
         }catch (Exception $e) {
             // Rollback database changes

@@ -1,5 +1,4 @@
 <template >
-    <!-- flash message -->
     <div class="mx-5 p-5 text-gray-700 bg-content border-content" v-disable-all="isDisabled">
         <form @submit.prevent="submit">
             <!-- IS Interface -->
@@ -103,40 +102,6 @@
                 </div>
                 <p class="text-left text-sm italic d-none" id="msg-rank"></p>
                 <p class="text-center text-sm" v-if="showNoRecord_is">***No record/s found***</p>
-                <!-- pagination below, not needed anymore -->
-                <!-- <div class="mt-4 flex justify-between p-5">
-                    <p class="text-center ml-4">
-                        Showing
-                        {{
-                        Math.min(
-                            paginatedData_prop.length,
-                            pageSize * (currentPage - 1) + 1
-                        )
-                    }}
-                        to
-                        {{ Math.min(pageSize * currentPage, paginatedData_prop.length) }} of
-                        {{ paginatedData_prop.length }} entries
-                    </p>
-                    <nav>
-                        <ul class="pagination">
-                            <div class="flex justify-end px-6">
-                                <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="prevPage">Previous</a>
-                                </li>
-                                <li class="page-item" v-for="pageNumber in totalPages_prop" :key="pageNumber"
-                                    :class="{ active: pageNumber === currentPage }">
-                                    <a class="page-link bg-container text-black  p-2 border-black border cursor-pointer"
-                                        @click="changePage(pageNumber)">{{ pageNumber }}</a>
-                                </li>
-                                <li class="page-item" :class="{ disabled: currentPage === totalPages_prop }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="nextPage('totalPages_prop')">Next</a>
-                                </li>
-                            </div>
-                        </ul>
-                    </nav>
-                </div> -->
             </div>
             <!-- Database Required -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
@@ -217,40 +182,6 @@
                     </table>
                 </div>
                 <p class="text-center text-sm" v-if="showNoRecord_db">***No record/s found***</p>
-                <!-- for pagination, unused below -->
-                <!-- <div class="mt-4 flex justify-between p-5">
-                    <p class="text-center ml-4">
-                        Showing
-                        {{
-                        Math.min(
-                            paginatedData_dr.length,
-                            pageSize * (currentPage - 1) + 1
-                        )
-                    }}
-                        to
-                        {{ Math.min(pageSize * currentPage, paginatedData_dr.length) }} of
-                        {{ paginatedData_dr.length }} entries
-                    </p>
-                    <nav>
-                        <ul class="pagination">
-                            <div class="flex justify-end px-6">
-                                <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="prevPage">Previous</a>
-                                </li>
-                                <li class="page-item" v-for="pageNumber in totalPages_dr" :key="pageNumber"
-                                    :class="{ active: pageNumber === currentPage }">
-                                    <a class="page-link bg-container text-black  p-2 border-black border cursor-pointer"
-                                        @click="changePage(pageNumber)">{{ pageNumber }}</a>
-                                </li>
-                                <li class="page-item" :class="{ disabled: currentPage === totalPages_dr }">
-                                    <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                        @click="nextPage('totalPages_dr')">Next</a>
-                                </li>
-                            </div>
-                        </ul>
-                    </nav>
-                </div> -->
             </div>
             <!-- Network Layout -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
@@ -286,7 +217,7 @@
         </form>
          <!-- modal for proposed IS -->
         <Modal :show="isOpen_prop" >
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -321,7 +252,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
                             <div class="flex justify-left gap-2">
-                                <v-select :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" :modelValue="frmModalProp.is_db_required" :options="dbreqsArray"
+                                <v-select :disabled="isDisabled" multiple @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" id="is_db_required" :modelValue="frmModalProp.is_db_required" :options="dbreqsArray"
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
@@ -378,17 +309,6 @@
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
-                                        <!-- <VueDatePicker text-input
-                                            :startDate = "startDate"
-                                            v-model="frmModalProp.is_sched_to" 
-                                            year-picker 
-                                            hide-input-icon 
-                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                            ref="datepicker" 
-                                            @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')"
-                                            placeholder="To"
-                                        >
-                                        </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
                                             :config="datepickerConfig" 
@@ -510,7 +430,7 @@
         </Modal>
          <!-- modal for database required -->
          <Modal :show="isOpen_dr">
-            <div class="rounded-pnl sm\:max-w-4xl"  v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto"  v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -551,25 +471,19 @@
                                 Identify the IS that will make use of the database identified. Press "Enter" to add record.
                             </p>
                              <!-- Display list of IS under this Database when in Edit Mode  -->
-                             <div v-show="editMode" class="mt-2">
-                                <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm">{{ item.sys_name }}</span>
+                            <div class="relative">
+                                <div v-show="editMode" class="item-container">
+                                    <span v-for="(item, index) in db_is_served" :key="index" class="span-is-served text-sm item-pos">{{ item.sys_name }}</span>
+                                </div>
+                                    <v-select
+                                        :disabled="isDisabled" v-bind="$attrs" multiple taggable push-tags
+                                        id="is_db_served"
+                                        class="my-1 block border-gray-400 w-full rounded-md select-overlay"                                  
+                                        :modelValue="frmModalDR.is_db_served" 
+                                        :noDrop = "true"
+                                        @update:modelValue="handleNewTag"
+                                    ></v-select>
                             </div>
-                            <div class="flex flex-wrap items-center mt-2">
-                                <span v-for="(tag, index) in tagsISServed" :key="index" class="bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2">
-                                    {{ tag }}
-                                    <span class="cursor-pointer ml-1" @click="removeTag(index)">
-                                        &#x2715;
-                                    </span>
-                                </span>
-                                <input type="text"
-                                    id="is_db_served"
-                                    class="block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                    v-model="frmModalDR.is_db_served"
-                                    @keydown.enter="handleNewTag"
-                                >
-                            </div>
-                            <!-- <v-select multiple taggable push-tags class="mt-2 my-1 block border-gray-400 w-full rounded-md" id="is_db_served" v-model="frmModalDR.is_db_served" 
-                                hide-details="true"></v-select> -->
                         </div>
                         <div class="mt-5 mx-5">
                             <div class="flex justify-between gap-6 pb-4">
@@ -580,9 +494,6 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <!-- <VueDatePicker :startDate = "startDate" text-input v-model="frmModalDR.db_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" placeholder="From">
-                                        </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
                                             :config="datepickerConfig" 
@@ -610,17 +521,6 @@
                                     </span>
                                     <p class="note-lbl mt-2 text-white">-</p>
                                     <div class="relative date-picker-group">
-                                        <!-- <VueDatePicker text-input
-                                            :startDate = "startDate"
-                                            v-model="frmModalDR.db_sched_to" 
-                                            year-picker 
-                                            hide-input-icon 
-                                            class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                            ref="datepicker" 
-                                            @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')"
-                                            placeholder="To"
-                                        >
-                                        </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
                                             :config="datepickerConfig" 
@@ -846,7 +746,7 @@ export default {
                 is_db_description: "",
                 db_sched_from: null,
                 db_sched_to: null,
-                is_db_served:'',
+                is_db_served:[],
                 is_db_status: 0,
                 is_db_data_archiving: "",
                 is_db_owner: "",
@@ -889,6 +789,7 @@ export default {
             showNoRecord_is: false,
             showNoRecord_db: false,
             prevdbVals: [],
+            previsVals: [],
             startDate: new Date().getFullYear().toString(),
             new_added_db: 0,
             isLoading: true,
@@ -1133,6 +1034,8 @@ export default {
         },
         closeModal_dr: function () {
             this.isOpen_dr = false;
+            this.tagsISServed = [];
+            this.frmModalDR.is_db_served = [];
             this.resetDR();
             this.editMode = false;
         },
@@ -1177,10 +1080,18 @@ export default {
             this.errors_dr = {}
         },
         async checkSelectedValue(value) {
-            let tempValue = [...value];
+             // Ensure `value` is an array and has the expected structure
+            let tempValue = value.map(item => {
+                if (item && typeof item === 'object') {
+                    return item.db_name; // Adjust this based on the actual structure of the item
+                }
+                return item; // Return as-is if not an object
+            });
+            // Remove duplicates from tempValue
+            tempValue = [...new Set(tempValue)];
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                     this.prevdbVals = this.frmModalProp.is_db_required;
-                }
+            }
 
             if(tempValue.length < this.frmModalProp.is_db_required.length) {
                 const result = await Swal.fire({
@@ -1196,34 +1107,37 @@ export default {
                 });
 
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                // const missingDbs = this.prevdbVals.filter(db => !value.includes(db));
-                // missingDbs.forEach(db => {
-                //     value.push(db);
-                //     this.frmModalProp.is_db_required = [...value]
-                // });
-                this.frmModalProp.is_db_required = [...this.prevdbVals];
-                tempValue = this.prevdbVals;
-                this.prevdbVals = [];
+                    this.frmModalProp.is_db_required = [...this.prevdbVals];
+                    tempValue = this.prevdbVals.map(item => item.db_name);
+                    this.prevdbVals = [];
                 } else {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Successfully Deleted.',
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    console.log('Deleted');
-                    this.prevdbVals = tempValue;
-                    this.frmModalProp.is_db_required = tempValue;
-                });
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Database Required deleted successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        console.log('Deleted');
+                        this.prevdbVals = value.map(item => {
+                            if (item && typeof item === 'object' && item.db_name) {
+                                return { db_name: item.db_name };
+                            }
+                                return { db_name: item }; // Fallback if item is not an object
+                        });
+                        this.frmModalProp.is_db_required = tempValue;
+                        // Run the validation check after the user clicks "OK" on the success alert
+                        // this.errors_prop.is_db_required = tempValue.length === 0
+                        //     ? ['This field is required.']
+                        //     : [''];
+                    });
                 }
             } else {
-                this.prevdbVals = [];
+                this.prevdbVals =  tempValue.map(name => ({ db_name: name }));
                 this.frmModalProp.is_db_required = tempValue;
-            }
 
-            if (tempValue.length === 0) {
-                this.errors_prop.is_db_required = ['This field is required.'];
-            } else {
-                this.errors_prop.is_db_required = [''];
+                 // Run the validation check after the user clicks "OK" on the success alert
+                //  this.errors_prop.is_db_required = tempValue.length === 0
+                //     ? ['This field is required.']
+                //     : [''];
             }
         },
         //check Proposed IS Status
@@ -1244,7 +1158,8 @@ export default {
         //load database required list
         async loadDbReqs() {
             try {
-                const response = await fetch("/get-sel-dbreq");
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await fetch("/get-sel-dbreq/" + agency);
                 const dbList = await response.json();
                 // Map sysList to array of objects with label and value properties
                 this.dbreqsArray = dbList.map(db => ({
@@ -1258,7 +1173,8 @@ export default {
         //load proposed IS list
         async loadISList() {
             try {
-                const response = await fetch("/get-sel-is");
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await fetch("/get-sel-is/" + agency);
                 const sysList = await response.json();
                 // Map sysList to array of objects with label and value properties
                 this.islistArray = sysList.map(sys => ({
@@ -1272,6 +1188,7 @@ export default {
         },
         //Save Modal Proposed IS
         async saveModProp(){
+            this.isLoading = true;
             const msg = this.editMode === false ? 'added' : 'updated';
             //validate values and heck for any empty or invalid inputs
             try {
@@ -1326,18 +1243,22 @@ export default {
             const msg = this.editMode === false ? 'added' : 'updated';
             try {
                 this.isLoading = true;
-                this.frmModalDR.is_db_served = this.tagsISServed;
+                this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
                 this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
                 this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
 
                 const formData = new FormData();
                 for (const key in this.frmModalDR) {
                     if(this.frmModalDR[key]){
-                        formData.append(key, this.frmModalDR[key]);  
+                        if(key == 'is_db_served'){
+                            formData.append(key, this.tagsISServed);
+                        }else{
+                            formData.append(key, this.frmModalDR[key]);  
+                        } 
                     } 
                 }
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
-                const response = await axios.post('/store-db-req', this.frmModalDR, {
+                const response = await axios.post('/store-db-req', formData, {
                     headers: {
                         'Content-Type': 'application/json',
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -1361,6 +1282,7 @@ export default {
                         //push the nwely added entry to Proposed IS databaswe required field, if any
                         if(this.new_added_db > 0){
                             this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
+                            this.errors_prop.is_db_required = [''];
                         }
                         this.closeModal_dr();
                     });
@@ -1649,19 +1571,15 @@ export default {
                             is_db_owner: item.db_owner,
                             is_db_int_users: item.db_int_user,
                             is_db_ext_users: item.db_ext_user,
-                            is_db_served: item.db_infosys
+                            is_db_served: res.data.proposed_is_served.map(item => item.sys_name)
+                            .concat(item.db_infosys ? item.db_infosys.split(',').map(tag => tag.trim()) : [])
                         };
-                        this.handleNewTag();
-                        // const is_names = item.db_infosys.split(',');
-                        // this.frmModalDR.is_db_served = is_names.map(is_name => is_name);
+                        //console.log(this.frmModalDR.is_db_served);
+                        //console.log(res.data.proposed_is_served);
                     });
                     this.isLoading = false;
                     //Fetch Proposed IS Served
                     this.db_is_served = res.data.proposed_is_served;
-                    // res.data.proposed_is_served.forEach((item) => {
-                    //     //console.log(item.sys_name);
-                    //     this.db_is_served = item.sys_name;
-                    // });
                 })
                 .catch((error) => {
                     console.error('Error fetching DB Required data:', error);
@@ -1684,6 +1602,9 @@ export default {
                 }).then((result) => {
                     if (result.isConfirmed == true) {
                         //Delete from the database if entry is from existing
+                        this.isLoading = true;
+                        console.log("loading");
+                        console.log(this.isLoading);
                         if(val_id){
                             try {
                                 fetch('/del-is_strat/' + val_id + '/' + type, {
@@ -1731,6 +1652,10 @@ export default {
                                     text: 'There was a problem with the form submission.',
                                     });
                                 console.error('There was a problem with the fetch operation:', error);
+                            } finally {
+                                this.isLoading = false;
+                                console.log("loading1");
+                                console.log(this.isLoading);
                             }
                         }
                     }
@@ -1791,18 +1716,60 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             }
         },
-        handleNewTag() {
-            // Split tagInput by commas and trim whitespace
-            const newTags = this.frmModalDR.is_db_served.split(',').map(tag => tag.trim());
+        async handleNewTag(value) {
+            let tempValue = value;
+            let newTags = this.frmModalDR.is_db_served;
             
-            // Add newTags to tags array if not already present
-            newTags.forEach(tag => {
-                if (tag && !this.tagsISServed.includes(tag)) {
-                    this.tagsISServed.push(tag);
+            if (this.previsVals.length === 0) {
+                this.previsVals = newTags;
+            }
+
+            const tagsToDelete = this.previsVals.filter(tag => !tempValue.includes(tag));
+            const nonDeletableTags = tagsToDelete.filter(tag => this.db_is_served.map(item => item.sys_name).includes(tag));
+            
+            if (nonDeletableTags.length > 0) {
+                Swal.fire({
+                    title: "This item can't be deleted as it is connected to the Proposed IS table.",
+                    //text: nonDeletableTags.join(', '),
+                    icon: "info",
+                    confirmButtonColor: "#0c6bcb",
+                });
+
+                this.frmModalDR.is_db_served = [...newTags];
+                this.previsVals = [];
+            } else {
+                if (tempValue.length < newTags.length) {
+                    const result = await Swal.fire({
+                        title: "Are you sure you want to delete this item?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#ea0606",
+                        cancelButtonColor: "#8392ab",
+                        confirmButtonText: "Delete",
+                        cancelButtonText: "Cancel",
+                        reverseButtons: true,
+                        focusCancel: true,
+                    });
+
+                    if (result.dismiss === Swal.DismissReason.cancel) {
+                        this.frmModalDR.is_db_served = [...newTags];
+                        this.previsVals = [];
+                    } else {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Information System/s Served deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.frmModalDR.is_db_served = tempValue;
+                        });
+                    }
+                } else {
+                    this.previsVals = this.frmModalDR.is_db_served;
+                    this.frmModalDR.is_db_served = tempValue;
                 }
-            });
-            // Clear tagInput
-            this.frmModalDR.is_db_served = '';
+
+                this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
+            }
         },
         removeTag(index) {
             // Remove tag from tags array
@@ -1871,3 +1838,10 @@ export default {
     },
 };
 </script>
+
+<style>
+/* Hide the "x" button for the tags */
+/*.vs__deselect {
+  display: none;
+}*/
+</style>

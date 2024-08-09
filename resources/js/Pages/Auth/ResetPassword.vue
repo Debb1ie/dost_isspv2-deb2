@@ -44,16 +44,18 @@ const submitForm = async () => {
     if (!isValidPassword) {
         return;
     }
-    await form.post(route('password.update'), {
+    form.post(route('password.update'), {
         onSuccess: async (response) => {
             await Swal.fire({
                 title: 'Your password has been succesfully reset.',
                 icon: 'success',
                 confirmButtonText: 'OK'
-            }); 
-            await form.transform((data) => ({
-                ...data
-            })).post(route("login"));
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Navigate to the login page
+                    form.get(route("login"));
+                }
+            });
         },
         onError: async (error) => {
             Swal.fire({
@@ -81,6 +83,9 @@ const check_val = (field) => {
         }
     }
 };
+const validatePassword1 = () => {
+    validatePassword(form.password);
+};
 
 const validatePassword = (field) => {
     const password = field;
@@ -95,12 +100,10 @@ const validatePassword = (field) => {
 
     // Provide feedback to the user
     // This is a simple example, you might want to update the UI or show messages
-    if (!isValidPassword) {
-        
+    if (!isValidPassword) {     
         document.getElementById('error_pwd1').innerText = "Password must be strong.";
         return false;
     } else {
-        
         document.getElementById('error_pwd1').innerText = "";
         return true;
     }
@@ -161,6 +164,7 @@ const validatePassword = (field) => {
                                     required
                                     autocomplete="new-password"
                                     @input="check_val('password')"
+                                    @blur="validatePassword1"
                                     name = password
                                     />
                                 </tippy>

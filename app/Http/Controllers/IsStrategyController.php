@@ -17,9 +17,10 @@ use Illuminate\Support\Facades\DB;
 class IsStrategyController extends Controller
 {
     //Get list of Databases Required
-    public function getDBReqs()
+    public function getDBReqs($agencyID)
     {
-        $db_reqs = DatabaseRequiredModel::where('db_agn_id', auth()->user()->usr_agn_id)
+        $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $db_reqs = DatabaseRequiredModel::where('db_agn_id', $agencyID)
                 ->orderBy('db_name', 'ASC')
                 ->get();
 
@@ -27,9 +28,10 @@ class IsStrategyController extends Controller
     }
 
     //Get list of proposed IS
-    public function getPropIS()
+    public function getPropIS($agencyID)
     {
-        $is_list = ProposedISModel::where('sys_agn_id', auth()->user()->usr_agn_id)
+        $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $is_list = ProposedISModel::where('sys_agn_id', $agencyID)
                 ->orderBy('sys_name', 'ASC')
                 ->get();
 
@@ -113,7 +115,8 @@ class IsStrategyController extends Controller
             $existingDB = [];
             $nonExistingDB = [];
             $db_req = $request->input('is_db_required');
-            foreach ($db_req as $item) {
+            $db_list = !empty($db_req) ? explode(',', $db_req) : null;
+            foreach ($db_list as $item) {
                 // Check if $item is a string or an array/object with 'db_name' property
                 if (is_string($item)) {
                     // If $item is a string, directly use it as the name
@@ -208,8 +211,15 @@ class IsStrategyController extends Controller
         try{
             Validator::extend('withinRange', function ($attribute, $value, $parameters, $validator) use ($request) {
                 $sys_serve = $request->input('is_db_served');
-                $starts = IsStrategyController::getValidISDate($sys_serve, true); 
-                $ends = IsStrategyController::getValidISDate($sys_serve, false); 
+                if(!empty($sys_serve)) {
+                    $sys_serve_array = explode(',', $sys_serve);
+                    // Optional: Trim spaces around each value
+                    $sys_serve_array = array_map('trim', $sys_serve_array);
+                }else {
+                    $sys_serve_array = [];
+                }
+                $starts = IsStrategyController::getValidISDate($sys_serve_array, true); 
+                $ends = IsStrategyController::getValidISDate($sys_serve_array, false); 
 
                 $value = strtotime($value); 
 
@@ -264,9 +274,18 @@ class IsStrategyController extends Controller
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
             //Save Database required
-            $infosys = $request->input('is_db_served');
+            //$infosys = $request->input('is_db_served');
             // Convert the array to a string with "|" delimiter
-            $infosys_val = implode(',', $infosys);
+            $sys_serve = $request->input('is_db_served');
+            if(!empty($sys_serve)) {
+                $sys_serve_array = explode(',', $sys_serve);
+                // Optional: Trim spaces around each value
+                $sys_serve_array = array_map('trim', $sys_serve_array);
+            }else {
+                $sys_serve_array = [];
+            }   
+            $infosys_val = implode(',', $sys_serve_array);
+            //$infosys_val = !empty($infosys) ? explode(',', $infosys) : null;
             if (auth()->user()->usr_id) {
                 $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
@@ -533,8 +552,33 @@ class IsStrategyController extends Controller
     public function deleteISStrat($id, $type){
         try{
             if($type == 'is'){
+                //Delete Proposed IS
                 ProposedISModel::where('sys_id', $id)->delete();
             }else{
+                //Delete any related database entry at Proposed IS
+                $targetValue = $id; // The value to remove
+                $delimiter = '|';  // The delimiter used in sys_dbid
+
+                // Retrieve all records where sys_dbid contains the target value
+                $is_records = ProposedISModel::where('sys_dbid', 'LIKE', "%$targetValue%")->get();
+
+                foreach ($is_records as $record) {
+                    // Split the sys_dbid value into an array
+                    $sysDbIds = explode($delimiter, $record->sys_dbid);
+                    
+                    // Remove the target value from the array
+                    $filteredIds = array_filter($sysDbIds, function ($dbid) use ($targetValue) {
+                        return $dbid !== $targetValue;
+                    });
+                    
+                    // Rejoin the array back into a string
+                    $updatedSysDbIds = implode($delimiter, $filteredIds);
+                    
+                    // Update the record with the new sys_dbid value
+                    $record->sys_dbid = $updatedSysDbIds;
+                    $record->save();
+                }
+                //Delete Database required
                 DatabaseRequiredModel::where('db_id', $id)->delete();
             }
     
