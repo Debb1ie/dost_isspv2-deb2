@@ -100,9 +100,16 @@
                                 </template>
                             </draggable>
                         </template>
-                        <template v-else>
+                        <template v-else-if="ictTable.checker.value == true">
                             <tr>
-                                <td colspan="5"
+                                <td colspan="6"
+                                    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                    Loading data...</td>
+                            </tr>
+                        </template>
+                        <template v-else-if="ictTable.checker.value == false">
+                            <tr>
+                                <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                     No data to display</td>
                             </tr>
@@ -115,7 +122,7 @@
         </form>
         <!-- modal -->
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -147,8 +154,15 @@
                                 <div class="flex-grow md:w-3\/8 relative">
                                     <span class="flex flex-row label-text">Duration</span>
                                     <div class="relative">
-                                        <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker
+                                        <VueDatePicker 
+                                            :config="datepickerConfig" 
+                                            text-input 
+                                            year-picker 
                                             hide-input-icon
+                                            :year-range="yearRange"
+                                            auto-apply
+                                            :min-date="minDate" 
+                                            v-model="frmModICT.ict_yr_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                             ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
                                             <template #clear-icon="">
@@ -166,8 +180,15 @@
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
                                     <div class="relative">
-                                        <VueDatePicker text-input v-model="frmModICT.ict_yr_to" year-picker
+                                        <VueDatePicker 
+                                            :config="datepickerConfig" 
+                                            text-input 
+                                            year-picker 
                                             hide-input-icon
+                                            :year-range="yearRange"
+                                            auto-apply
+                                            :min-date="minDate" 
+                                            v-model="frmModICT.ict_yr_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                             ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
                                             <template #clear-icon="">
@@ -220,7 +241,7 @@
                             <div class="mt-6 mx-5">
                                 <span class="flex flex-row label-text">Implementing Agencies</span>
                                 <v-select v-bind="$attrs" multiple class="my-1 block border-gray-400 w-full rounded-md"
-                                    id="ict_imp_agencies" v-model="frmModICT.ict_imp_agencies" :options="agenciesArray"
+                                    id="ict_imp_agencies" :modelValue="frmModICT.ict_imp_agencies" :options="agenciesArray"
                                     label="agn_name" :reduce="agn_name => agn_name.agn_id"
                                     placeholder="Select Implementing Agency"
                                     @update:modelValue="checkSelectedValue" @keyup.enter="openModal_agn" :disabled="isDisabled"></v-select>
@@ -412,7 +433,7 @@
 
         <!-- Add Resource Requirements Modal -->
         <Modal :show="isOpen_add_rr">
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -496,12 +517,17 @@
                                 <div class="flex space-x-4">
                                     <div class="flex-1">
                                         <div class="relative">
-                                            <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                            <VueDatePicker text-input year-picker hide-input-icon
-                                                class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                                ref="datepicker" :min-date="minDate" :max-date="maxDate"
-                                                v-model="item.rr_prop_year" @closed="handleDatePicker(index)" :disabled="isDisabled">
-                                                <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
+                                            <VueDatePicker 
+                                                :config="datepickerConfig" 
+                                                text-input 
+                                                year-picker 
+                                                hide-input-icon
+                                                :year-range="yearRange"
+                                                auto-apply
+                                                :min-date="minDate" 
+                                                :max-date="maxDate" 
+                                                v-model="item.rr_prop_year" 
+                                                class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                         class="input-slot-image mt-1" />
@@ -973,6 +999,12 @@
                 </div>
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="isLoading == true || ictTable.checker.value == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 
@@ -1003,6 +1035,23 @@ import { useTableData } from "../composables/tables.js";
 
 export default {
     setup(){
+
+        const config = {
+            allowStopPropagation: true,
+            closeOnScroll: false,
+            modeHeight: 255,
+            allowPreventDefault: false,
+            closeOnClearValue: true,
+            closeOnAutoApply: true,
+            noSwipe: false,
+            keepActionRow: false,
+            onClickOutside: undefined,
+            tabOutClosesMenu: true,
+            arrowLeft: undefined,
+            keepViewOnOffsetClick: false,
+            timeArrowHoldThreshold: 0,
+            shadowDom: false,
+        }
         const store = useStore(); 
 
         const startYear = computed(() => store.getters['year/startYear']);
@@ -1056,6 +1105,25 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+
+            datepickerConfig: {
+                allowStopPropagation: true,
+                closeOnScroll: false,
+                modeHeight: 255,
+                allowPreventDefault: false,
+                closeOnClearValue: true,
+                closeOnAutoApply: true,
+                noSwipe: false,
+                keepActionRow: false,
+                onClickOutside: undefined,
+                tabOutClosesMenu: true,
+                arrowLeft: undefined,
+                keepViewOnOffsetClick: false,
+                timeArrowHoldThreshold: 0,
+                shadowDom: false,
+            },
+            yearRange: [1990, new Date().getFullYear() + 10],
+
             ict_project: 1,
             ict_project_name: "Internal ICT Projects",
             ict_proj_name_rr: "",
@@ -1161,6 +1229,7 @@ export default {
             sortDir: 'asc',
             showNoRecord: false,
             prevAgnVals: [],
+            isLoading: true,
             //initial selected calendar year
             startCY: null,
             endCY: null,
@@ -1212,7 +1281,6 @@ export default {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-
         //function to be call if year changes
         checkYears() {
             let start,end;
@@ -1361,6 +1429,7 @@ export default {
             this.isOpen = false;
             this.resetModalFields();
             this.editMode = false;
+            this.prevAgnVals = [];
         },
         resetModalFields() {
             this.frmModICT = {
@@ -1409,7 +1478,14 @@ export default {
         },
         async saveICTProject() {
             try {
+                this.isLoading = true;
                 const msg = this.editMode === false ? 'added' : 'updated';
+                this.frmModICT.ict_imp_agencies.map(item => {
+                    if (item && typeof item === 'object') {
+                        return item.agn_id; // Adjust this based on the actual structure of the item
+                    }
+                    return item; // Return as-is if not an object
+                });
                 const formData = new FormData();
                 for (const key in this.frmModICT) {
                     if(this.frmModICT[key]){
@@ -1469,6 +1545,9 @@ export default {
                     });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Get ICT PRojects List
         async getICTProjects() {
@@ -1479,6 +1558,9 @@ export default {
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
             }else{ // initial year value if any
                start = this.startCY;
                end = this.endCY;
@@ -1566,52 +1648,61 @@ export default {
             }
         },
         async checkSelectedValue(value) {
+            // Ensure `value` is an array and has the expected structure
+            let tempValue = value.map(item => {
+                if (item && typeof item === 'object') {
+                    return item.agn_id; // Adjust this based on the actual structure of the item
+                }
+                return item; // Return as-is if not an object
+            });
+            tempValue = [...new Set(tempValue)];
             if (this.prevAgnVals.length === 0 && this.frmModICT.ict_imp_agencies !== null) {
                 this.prevAgnVals = [...this.frmModICT.ict_imp_agencies];
             }
-            if(value.length < this.prevAgnVals.length) {
+            if(tempValue.length < this.frmModICT.ict_imp_agencies.length) {
                 const result = await Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
                 });
-                
+
                 if (result.dismiss === Swal.DismissReason.cancel) {
-                    // const missingAgns = this.prevAgnVals.filter(agn => !value.includes(agn));
-                    // missingAgns.forEach(agn => {
-                    //     value.push(agn);
-                    //     this.frmModICT.ict_imp_agencies = [...value]
-                    // });
-                    // User clicked Cancel, restore previous values
                     this.frmModICT.ict_imp_agencies = [...this.prevAgnVals];
-                    // Update value to match previous values
-                    value = [...this.prevAgnVals];
-                }else {
+                    tempValue = this.prevAgnVals.map(item => item.agn_id);
+                    this.prevAgnVals = [];
+                } else {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Deleted.',
+                        title: 'Implementing Agency deleted successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         console.log('Deleted');
-                        this.prevAgnVals = value;
+                        this.prevAgnVals = value.map(item => {
+                            if (item && typeof item === 'object' && item.agn_id) {
+                                return { agn_id: item.agn_id };
+                            }
+                                return { agn_id: item }; // Fallback if item is not an object
+                        });
+                        this.frmModICT.ict_imp_agencies = tempValue;
+
+                        // if (tempValue.length === 0) {
+                        //     this.errors_ict.ict_imp_agencies = ['This field is required.'];
+                        // } else {
+                        //     this.errors_ict.ict_imp_agencies = [''];
+                        // }
                     });
                 }
-            }
-            else {
-                this.prevAgnVals = value;
-            }
-
-            if (value.length === 0) {
-                this.errors_ict.ict_imp_agencies  = ['This field is required.'];
             } else {
-                this.errors_ict.ict_imp_agencies  = [''];
-            }
+                this.prevAgnVals =  tempValue.map(name => ({ agn_id: name }));
+                this.frmModICT.ict_imp_agencies = tempValue;
+            }  
+            console.log(this.frmModICT.ict_imp_agencies);
         },
         //Validate if Website is a valid URL
         isValidUrl() {
@@ -1780,6 +1871,12 @@ export default {
         openModal_add_rr: function () {
             this.isOpen_add_rr = true;
             this.frmResReq.rr_id = 0;
+            let total = 0;
+            for (let i = 0; i < this.units.length; i++) {
+                let val = this.units[i].rr_prop_cost;
+                total += parseFloat(val.replace(/[₱,]/g, ''));
+            }
+            this.totalCost = total;
             this.getICTProjectData();
         },
         addRowUnit: function (index) {
@@ -1945,6 +2042,14 @@ export default {
             if (type === 'frm') {
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors_rr[err] = item[field] ? null : ['This field is required.'];
+                    this.getItemCost(this.frmResReq.rr_ict_item.value);
+                    // this.units[index].rr_prop_cost =this.formatCurrency(0);
+                    // let total = 0;
+                    // for (let i = 0; i < this.units.length; i++) {
+                    //     let val = this.units[i].rr_prop_cost;
+                    //     total += parseFloat(val.replace(/[₱,]/g, ''));
+                    // }
+                    // this.totalCost = total;
                 } else {
                     this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
@@ -2089,11 +2194,14 @@ export default {
                     });
             } catch (error) {
                 console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
             }
         },
         //Save resource requirements
         async saveResourceRequirements() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
 
                 // Append units data
@@ -2153,6 +2261,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get resource requirements
@@ -2220,6 +2331,8 @@ export default {
                 }));
             } catch (error) {
                 console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
             }
         },
         async fetchOfficeOptions() {
@@ -2358,6 +2471,7 @@ export default {
         //Save PMF
         async savePMF() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
                 // Append ovi, baseline data, targets
                 this.ovis.forEach((ovisItem, index) => {
@@ -2413,6 +2527,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
         //Get PMF        
@@ -2499,6 +2616,7 @@ export default {
         //Save new Agency record
         async saveAgency() {
             try {
+                this.isLoading = true;
                 const response = await axios.post('/store-agency', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -2523,6 +2641,17 @@ export default {
                     }).then(() => {
                         this.loadAgencies();
                         this.closeModal_agn();
+                        this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
+                        // const imp_agns_with_names = imp_agns.map(agn_id => {
+                        //     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
+                        //     //console.log("Agency Object:", agency);
+                        //     return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
+                        // });
+                        // // Setting the selected agencies in the v-model
+                        // this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean);
+                        //this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
+                        this.errors_ict.ict_imp_agencies = [''];
+                        console.log(this.frmModICT.ict_imp_agencies);
                     });
                 }
             } catch (error) {
@@ -2533,6 +2662,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
     },

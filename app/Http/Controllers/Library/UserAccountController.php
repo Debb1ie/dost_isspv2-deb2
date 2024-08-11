@@ -104,6 +104,7 @@ class UserAccountController extends Controller
                 'usr_lname' => 'required',
                 'usr_email' => 'required|email',
                 'usr_contact' => 'required',
+                'usr_position' => 'required',
                 'usr_level' => 'required',
                 'usr_agency' => 'required',
                 'usr_mname' => 'max:5',
@@ -129,13 +130,15 @@ class UserAccountController extends Controller
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
 
-            //Check if there's already an existing User in a particular agency
-            $existingUser = User::where('usr_agn_id', $request->usr_agency)
-                    ->where('usr_level', $request->usr_level)
-                    ->where('usr_id', '!=', $request->usr_id)
-                    ->first();
-            if($existingUser){
-                return response()->json(['status' => 'isExisting', 'errors' => "There's already an existing User under this Agency. Please try again."]);
+            //Check if there's already an existing IS Planner in a particular agency
+            if($request->usr_level == 2){
+                $existingUser = User::where('usr_agn_id', $request->usr_agency)
+                        ->where('usr_level', 2)
+                        ->where('usr_id', '!=', $request->usr_id)
+                        ->first();
+                if($existingUser){
+                    return response()->json(['status' => 'isExisting', 'errors' => "There's already an existing IS Planner under this Agency. Please try again."]);
+                }
             }
 
             // Access request data
@@ -162,6 +165,7 @@ class UserAccountController extends Controller
                         'usr_active' => 1,
                     ]
                 );
+                $check_previous_account = AgencyProfileModel::where('agn_id',$data['usr_agency']);
                 // Conditionally set the password only if usr_id is 0
                 if ($data['usr_id'] == 0) {
                     $systemGeneratedPassword = "Dost@" . rand(1000, 9999);
@@ -189,6 +193,19 @@ class UserAccountController extends Controller
                             'agn_isp_email' => $data['usr_email'],
                         ]
                     );
+                    //Update details if user was previously assigned as Agency Focal person
+                    AgencyProfileModel::where('agn_id', $data['usr_agency'])
+                    ->where('agn_cntct_email', $data['usr_email'])
+                    ->update(
+                        [
+                            'agn_cntct_fname' => "",
+                            'agn_cntct_mi' => "",
+                            'agn_cntct_lname' =>  "",
+                            'agn_cntct_sfx' => "",
+                            'agn_cntct_num' => "",
+                            'agn_cntct_email' => "",
+                        ]
+                    );
                 }else if($data['usr_level'] == 3){
                     AgencyProfileModel::where('agn_id', $data['usr_agency'])
                     ->update(
@@ -199,6 +216,51 @@ class UserAccountController extends Controller
                             'agn_cntct_sfx' => $data['usr_sfx'],
                             'agn_cntct_num' => $data['usr_contact'],
                             'agn_cntct_email' => $data['usr_email'],
+                        ]
+                    );
+
+                    //Update details if user was previously assigned as IS Planner
+                    AgencyProfileModel::where('agn_id', $data['usr_agency'])
+                    ->where('agn_isp_email', $data['usr_email'])
+                    ->update(
+                        [
+                            'agn_isp_fname' => "",
+                            'agn_isp_mi' => "",
+                            'agn_isp_lname' =>  "",
+                            'agn_isp_sfx' => "",
+                            'agn_isp_office' => "",
+                            'agn_isp_position' => "",
+                            'agn_isp_contact' => "",
+                            'agn_isp_email' => "",
+                        ]
+                    );
+                }else if($data['usr_level'] == 4){
+                    //Update details if user was previously assigned as Agency Focal person
+                    AgencyProfileModel::where('agn_id', $data['usr_agency'])
+                    ->where('agn_cntct_email', $data['usr_email'])
+                    ->update(
+                        [
+                            'agn_cntct_fname' => "",
+                            'agn_cntct_mi' => "",
+                            'agn_cntct_lname' =>  "",
+                            'agn_cntct_sfx' => "",
+                            'agn_cntct_num' => "",
+                            'agn_cntct_email' => "",
+                        ]
+                    );
+                    //Update details if user was previously assigned as IS Planner
+                    AgencyProfileModel::where('agn_id', $data['usr_agency'])
+                    ->where('agn_isp_email', $data['usr_email'])
+                    ->update(
+                        [
+                            'agn_isp_fname' => "",
+                            'agn_isp_mi' => "",
+                            'agn_isp_lname' =>  "",
+                            'agn_isp_sfx' => "",
+                            'agn_isp_office' => "",
+                            'agn_isp_position' => "",
+                            'agn_isp_contact' => "",
+                            'agn_isp_email' => "",
                         ]
                     );
                 }

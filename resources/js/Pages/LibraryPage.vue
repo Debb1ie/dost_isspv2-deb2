@@ -18,8 +18,8 @@
                         <!-- Office Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
                             <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
-                                <font-awesome-icon icon="fa-solid fa-briefcase" class="text-xl" />
-                                Office
+                                <font-awesome-icon icon="fa-solid fa-briefcase" class="text-xl ml-6" />
+                                <label class="mr-6">&nbsp;Office</label>
                             </p>
                         </li>
                         <!-- Funding Source Tab -->
@@ -39,8 +39,8 @@
                         <!-- ICT Items Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
-                                <font-awesome-icon icon="fa-solid fa-tv" class="text-xl" />
-                                ICT Items
+                                <font-awesome-icon icon="fa-solid fa-tv" class="text-xl ml-4" />
+                                <label class="mr-4">&nbsp;ICT Items</label>
                             </p>
                         </li>
                         <!-- User Accounts Tab -->
@@ -54,23 +54,30 @@
                 </div>
             </div>
 
+            <!-- loading screen -->
+            <div v-if="isLoading == true" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
+
             <!-- Content for each tab -->
-            <div class="ml-5 mr-2" v-if="tabPage === 0">
+            <div v-if="!isLoading && tabPage === 0" class="ml-5 mr-2">
                 <LibraryAgency />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 1">
+            <div v-if="!isLoading && tabPage === 1" class="ml-5 mr-2">
                 <LibraryOffice />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 2">
+            <div v-if="!isLoading && tabPage === 2" class="ml-5 mr-2" >
                 <LibraryFundingSource />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 3">
+            <div v-if="!isLoading && tabPage === 3" class="ml-5 mr-2" >
                 <LibraryICTCategories />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 4">
+            <div v-if="!isLoading && tabPage === 4" class="ml-5 mr-2" >
                 <LibraryICTItems />
             </div>
-            <div class="ml-5 mr-2" v-if="tabPage === 5">
+            <div v-if="!isLoading && tabPage === 5" class="ml-5 mr-2" >
                 <LibraryUsers />
             </div>
         </div>
@@ -124,6 +131,7 @@ export default {
                 },
             ],
             tabPage: this.$page.props.auth.user.usr_level === 1  ? 0 : 1, // 
+            isLoading: false
         };
     },
     // created: function () {
@@ -136,9 +144,21 @@ export default {
             }
             return "inline-block p-4 border-transparent rounded-t-lg hover:text-blue-800 hover:border-gray-300 cursor-pointer";
         },
-        setPageOnClick: function (page = 0) {
+        async setPageOnClick(page = 0) {
+            this.isLoading = true;
             this.tabPage = page;
+            
+            await this.fetchTabData();
+            
+            this.isLoading = false;
         },
+        async fetchTabData() {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve();
+                }, 500);
+            });
+        }
     },
 };
 </script>

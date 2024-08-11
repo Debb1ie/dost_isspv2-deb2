@@ -67,7 +67,8 @@ import {
 	TextTransformation,
 	Underline,
 	Undo,
-  	List
+  	List,
+	Base64UploadAdapter
 } from 'ckeditor5';
 import CKEditor from '@ckeditor/ckeditor5-vue';
 import 'ckeditor5/ckeditor5.css';
@@ -109,7 +110,7 @@ export default {
   },
   methods: {
     onEditorReady(editor) {
-      //console.log(Array.from( editor.ui.componentFactory.names() )); run to check available plugins
+      console.log(Array.from( editor.ui.componentFactory.names() )); //run to check available plugins
       this.editorInstance = editor;
       this.toggleReadOnlyMode(this.readonly);
     },
@@ -155,7 +156,7 @@ export default {
 					'specialCharacters',
 					'horizontalLine',
 					'link',
-					'insertImageViaUrl',
+					'uploadImage',
 					'insertTable',
 					'highlight',
 					'blockQuote',
@@ -227,7 +228,8 @@ export default {
 				TextTransformation,
 				Underline,
 				Undo,
-        		List
+        		List,
+				Base64UploadAdapter
 			],
 			fontFamily: {
 				supportAllValues: true

@@ -17,6 +17,7 @@ use App\Models\ResourceRequirementsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\VisionMissionStatement;
 use App\Models\HumanResourceModel;
+use App\Models\ISPStatusModel;
 
 use Carbon\Carbon;
 class ResourceRequirementsController extends Controller
@@ -48,7 +49,7 @@ class ResourceRequirementsController extends Controller
         //Existing ICT Org Struct
         if ($request->hasFile('existing_ict_org_struct_upload')) {
             $originalFile1 = $request->file('existing_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['existing_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
@@ -70,7 +71,7 @@ class ResourceRequirementsController extends Controller
         //Proposed ICT Org Struct
         if ($request->hasFile('proposed_ict_org_struct_upload')) {
             $originalFile1 = $request->file('proposed_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['proposed_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
@@ -83,7 +84,7 @@ class ResourceRequirementsController extends Controller
         //Placement ICT Org Struct
         if ($request->hasFile('placement_ict_org_struct_upload')) {
             $originalFile1 = $request->file('placement_ict_org_struct_upload');
-            $modifiedFilename1 = time(). 'ISI-'. $originalFile1->getClientOriginalName();
+            $modifiedFilename1 = $originalFile1->getClientOriginalName();
             $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
             $data['placement_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
@@ -168,7 +169,8 @@ class ResourceRequirementsController extends Controller
                     ]);
                 }
             }
-
+            //Set status ID
+            $sts_stat = 1;
         }else{
             
             $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
@@ -194,7 +196,20 @@ class ResourceRequirementsController extends Controller
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
             ]);
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
 
     public function getResourceICTStruct()
@@ -290,8 +305,13 @@ class ResourceRequirementsController extends Controller
             $unit->delete();
 
             $log->save_logs('Updated Resource Requirements Record with ID number: ' . $request->rr_id);
+             //Set status ID
+             $sts_stat = 1;
         }else{
             $log->save_logs('Added new Resource Requirements entry');
+            //Set status ID
+            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+            $sts_stat = $lastStatus->sts_stage;
         }
 
         $lastInsertedId = $post->res_id;
@@ -304,7 +324,16 @@ class ResourceRequirementsController extends Controller
             $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
             $unit->save();
         }
-
+        //Save or update status of submission
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat,
+                'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
     }
     
     // Function to get duplicate indices
@@ -562,7 +591,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resource requirements total
-    public function getResourceTotal(int $catID, string $search = null){
+    public function getResourceTotal(int $catID, string $search = null, $agencyID){
 
         //get project duration
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
@@ -574,8 +603,8 @@ class ResourceRequirementsController extends Controller
         $endYear = $duration->end;
 
         $years = range($startYear, $endYear);
-
-        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblresource_requirements', 'dst_res_id','=','res_id')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
@@ -583,7 +612,7 @@ class ResourceRequirementsController extends Controller
         ->where('res_category', $catID)
         ->where('res_aclass', 1)
         ->whereBetween('dst_year', [$startYear, $endYear])
-        ->where('res_agn_id', auth()->user()->usr_agn_id);
+        ->where('res_agn_id', $agencyID);
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
@@ -610,7 +639,7 @@ class ResourceRequirementsController extends Controller
             ];
         });
         
-        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblresource_requirements', 'dst_res_id','=','res_id')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
@@ -618,9 +647,7 @@ class ResourceRequirementsController extends Controller
         ->where('res_category', $catID)
         ->where('res_aclass', 2)
         ->whereBetween('dst_year', [$startYear, $endYear])
-        ->where('res_agn_id', auth()->user()->usr_agn_id);
-
-        
+        ->where('res_agn_id', $agencyID);
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
@@ -647,14 +674,14 @@ class ResourceRequirementsController extends Controller
             ];
         });
 
-        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_qty * dst_cost) as total')
+        $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->leftJoin('tblresource_requirements', 'dst_res_id','=','res_id')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
         ->whereBetween('dst_year', [$startYear, $endYear])
-        ->where('res_agn_id', auth()->user()->usr_agn_id);
+        ->where('res_agn_id', $agencyID);
 
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;

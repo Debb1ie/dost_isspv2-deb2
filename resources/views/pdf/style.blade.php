@@ -182,7 +182,9 @@
     .t-j {
         text-align: justify;
     }
-
+    .indent-25 {
+        margin-left: 0.25in;
+    }
     .indent-50 {
         margin-left: 0.5in;
     }
@@ -394,8 +396,12 @@
         margin: 0;
     }
 
+    .table-3c tr td:last-child {
+        width: 580px;
+    }
+
     .table-3c td {
-        line-height: .8;
+        line-height: 1;
         padding-right: 15px;
     }
 
@@ -419,7 +425,8 @@
         vertical-align: middle;
         border: 1px solid #707070;
         margin: 0;
-        padding: 0 10px;
+        padding: 2px 5px;
+        overflow-wrap: anywhere;
     }
     .part1b-table td {
         font-size: 8;
@@ -438,6 +445,26 @@
         margin: 0;
         padding: 0 10px;
     }
+
+    .part1e td {
+        padding: 5px 10px;
+    }
+
+    .part1e td ul{
+        margin: 0;
+        padding: 0;
+        padding-left: 10px;
+    }
+
+    .part1e ul li {
+        margin: 0;
+        margin-top: 5px;
+    }
+
+    .part1e ul li:first-of-type {
+        margin: 0;
+    }
+
 
     .part2 th {
         text-align: left;

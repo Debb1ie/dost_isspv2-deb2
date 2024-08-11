@@ -37,22 +37,22 @@ const submitForm = () => {
                     title: 'Password has been successfully updated.',
                     icon: 'success',
                     confirmButtonText: 'OK'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Navigate to the login page
+                        form.get(route("login"));
+                    }
                 });
             },
             onError: (error) => {
-                // Swal.fire({
-                //     title: "The password you've entered is incorrect. Please try again.",
-                //     icon: 'error',
-                //     confirmButtonText: 'OK'
-                // });
                 document.getElementById('error_cur_pwd').innerText = "The password you've entered is incorrect. Please try again.";
                 console.error('Password update failed:', error);
             },
         });
     }else{
         check_val('current_password');
+        check_val('password');
         check_val('password_confirmation');
-        validatePassword('password');
     }
 };
 
@@ -61,8 +61,10 @@ const check_val = (field) => {
     if(!form[field]){
         document.getElementById(err).innerText = "This field is required.";
     }else{
-        if(field == 'password_confirmation' && form[field] != form.password){
-            document.getElementById(err).innerText = "The Password Confirmation does not match.";
+        if(field == 'password_confirmation' && form[field] && form[field] != form.password){
+            document.getElementById(err).innerText = "Confirm Password does not match.";
+        }else if(field == 'password' && form[field]){
+            validatePassword(field);
         }else{
             document.getElementById(err).innerText = "";
         }
@@ -82,10 +84,7 @@ const validatePassword = (field) => {
 
     // Provide feedback to the user
     // This is a simple example, you might want to update the UI or show messages
-    if(!field){
-        document.getElementById('error_pwd1').innerText = "This field is required.";
-        return false;
-    }else if (!isValidPassword) {
+    if (!isValidPassword) {
         document.getElementById('error_pwd1').innerText = "Password must be strong.";
         return false;
     } else {
@@ -136,7 +135,7 @@ const validatePassword = (field) => {
                                     class="mt-2 block w-full rounded-lg pl-10"
                                     required
                                     autocomplete="new-password"
-                                     @input="check_val('current_password')"
+                                    @input="check_val('current_password')"
 
                                 />
                                 <!-- Font Awesome icon with absolute positioning -->
@@ -175,6 +174,7 @@ const validatePassword = (field) => {
                                     required
                                     autocomplete="new-password"
                                     @input="check_val('password')"
+                                    @blur="validatePassword('password')"
                                     name = password
                                     />
                                 </tippy>

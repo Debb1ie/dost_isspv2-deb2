@@ -45,11 +45,14 @@ const check_val = (field) => {
     if(!form[field]){
         document.getElementById(err).innerText = "This field is required.";
     }else{
+        check_email();
         document.getElementById(err).innerText = "";
-        // Validate email format
-        if (field == 'email' && !isValidEmail(form.email)) {
-            document.getElementById('error_email').innerText = "Please input a valid email address.";
-        }
+    }
+};
+
+const check_email = () => {
+    if (form.email && !isValidEmail(form.email)) {
+        document.getElementById('error_email').innerText = "Please input a valid email address.";
     }
 };
 
@@ -96,6 +99,7 @@ const togglePasswordVisibility = () => {
                                     <font-awesome-icon icon="fa-solid fa-envelope" color="#d1d5db" />
                                 </span>
                                 <input
+                                    ref="emailInput"
                                     id="email"
                                     v-model="form.email"
                                     type="email"
@@ -105,6 +109,7 @@ const togglePasswordVisibility = () => {
                                     autofocus
                                     autocomplete="username"
                                     @input="check_val('email')"
+                                    @blur="check_email"
                                 />
                             </div>
                             <p id="error_email" class="mt-1 text-red-500 text-sm text-error"></p>

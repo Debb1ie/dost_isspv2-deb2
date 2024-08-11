@@ -383,15 +383,19 @@ class DashboardController extends Controller
                     $join->on('status.sts_agn_id', '=', 'agencies.agn_id')
                         ->on('status.sts_time', '=', 'latest_status.latest_sts_time');
                 })
+                ->leftJoin('tblusers AS user', function ($join) {
+                    $join->on('user.usr_id', '=', 'status.sts_usr_id');
+                })
                 ->select(
                     'agencies.agn_id',
                     'agencies.agn_code',
                     'agencies.agn_name',
-                    'agencies.agn_cntct_email',
-                    'agencies.agn_cntct_num',
-                    'agencies.agn_cntct_fname',
-                    'agencies.agn_cntct_mi',
-                    'agencies.agn_cntct_lname',
+                    'user.usr_fname AS agn_cntct_fname',
+                    'user.usr_lname AS agn_cntct_lname',
+                    'user.usr_mname AS agn_cntct_mi',
+                    'user.usr_sfx AS agn_cntct_sfx',
+                    'user.email AS agn_cntct_email',
+                    'user.usr_contact AS agn_cntct_num',
                     'latest_status.latest_sts_time AS latest_sts_time',
                     'status.sts_agn_id',
                     'status.sts_remarks',
@@ -425,18 +429,18 @@ class DashboardController extends Controller
                     'agencies.agn_id',
                     'agencies.agn_code',
                     'agencies.agn_name',
-                    'agencies.agn_cntct_email',
-                    'agencies.agn_cntct_num',
-                    'agencies.agn_cntct_fname',
-                    'agencies.agn_cntct_mi',
-                    'agencies.agn_cntct_lname',
+                    'user.usr_fname',
+                    'user.usr_lname',
+                    'user.usr_mname',
+                    'user.usr_sfx',
+                    'user.email',
+                    'user.usr_contact',
                     'latest_status.latest_sts_time',
                     'status.sts_stage',
                     'status.sts_agn_id',
                     'status.sts_remarks'
                 )
-                ->where('isp.ssp_date', '>=', $start.'-01-01')
-                ->where('isp.ssp_date', '<=', $end. '-12-31')
+                 ->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
                 ->get();
 
             return response()->json($result);

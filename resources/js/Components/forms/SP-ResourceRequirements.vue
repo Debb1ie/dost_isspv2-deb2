@@ -52,7 +52,15 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <template v-if="resources.length == 0">
+                            <template v-if="resources.length == 0 && checker == true">
+                                <tr>
+                                    <td :colspan="res_years + 3"
+                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        Loading data...
+                                    </td>
+                                </tr>
+                            </template>
+                            <template v-else-if="resources.length == 0 && checker == false">
                                 <tr>
                                     <td :colspan="res_years + 3"
                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -268,7 +276,7 @@
         </form>
         <!-- Add Office Productivity -->
         <Modal :show="isOpen_add_op">
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -353,9 +361,17 @@
                                     <div class="flex-1">
                                         <div class="relative">
                                             <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                            <VueDatePicker text-input year-picker hide-input-icon
+                                            <VueDatePicker 
+                                                :config="datepickerConfig" 
+                                                text-input 
+                                                year-picker 
+                                                hide-input-icon
+                                                :year-range="yearRange"
+                                                auto-apply
+                                                :min-date="minDate" 
+                                                :max-date="maxDate"
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                                ref="datepicker" :min-date="minDate" :max-date="maxDate"
+                                                ref="datepicker"
                                                 v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
@@ -446,7 +462,7 @@
 
         <!-- Add Continuin Costs -->
         <Modal :show="isOpen_add_cc">
-            <div class="rounded-pnl sm\:max-w-4xl" v-disable-all="isDisabled">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -574,9 +590,17 @@
                                     <div class="flex-1">
                                         <div class="relative">
                                             <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                            <VueDatePicker text-input year-picker hide-input-icon
+                                            <VueDatePicker 
+                                                :config="datepickerConfig" 
+                                                text-input 
+                                                year-picker 
+                                                hide-input-icon
+                                                :year-range="yearRange"
+                                                auto-apply
+                                                :min-date="minDate" 
+                                                :max-date="maxDate"
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                                ref="datepicker" :min-date="minDate" :max-date="maxDate"
+                                                ref="datepicker"
                                                 v-model="item.rr_prop_year" @closed="handleDatePicker(index)" >
                                                 <!-- ref="datepicker" @closed="checkDateFrom('ict_yr_from','ict_yr_to')"> -->
                                                 <template #clear-icon="">
@@ -613,13 +637,13 @@
                                     </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
-                                        <div v-if="index === 0">
+                                        <div v-if="index === units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
                                                 @click="!isDisabled && addRowUnit(index)" />
                                         </div>
-                                        <div v-if="index > 0">
+                                        <div v-if="index < units.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                style="color: #0B6687"
@@ -664,6 +688,12 @@
                 </div>
             </div>
         </Modal>
+        <!-- loading screen -->
+        <div v-if="checker == true || isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 <style>
@@ -703,6 +733,27 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+
+            
+
+            datepickerConfig: {
+                allowStopPropagation: true,
+                closeOnScroll: false,
+                modeHeight: 255,
+                allowPreventDefault: false,
+                closeOnClearValue: true,
+                closeOnAutoApply: true,
+                noSwipe: false,
+                keepActionRow: false,
+                onClickOutside: undefined,
+                tabOutClosesMenu: true,
+                arrowLeft: undefined,
+                keepViewOnOffsetClick: false,
+                timeArrowHoldThreshold: 0,
+                shadowDom: false,
+            },
+            yearRange: [1990, new Date().getFullYear() + 10],
+            
             rr_category: 1,
 
             frmResReq: {
@@ -775,7 +826,9 @@ export default {
             searchQuery: null,
             searchExpanded: false,
 
-            initialAgencyID: 0
+            initialAgencyID: 0,
+            isLoading: false,
+            checker: true,
         };
     },
     computed: {
@@ -1034,6 +1087,7 @@ export default {
             if (type === 'frm') {
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors[err] = item[field] ? null : ['This field is required.'];
+                    this.getItemCost(this.frmResReq.rr_ict_item.value);
                 } else {
                     this.errors[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
@@ -1169,7 +1223,8 @@ export default {
         async fetchInfoSysOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-sel-is');
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await axios.get('/get-sel-is/' + agency);
                 this.infoSysOptions = response.data.map(item => ({
                     value: item.sys_id,
                     label: item.sys_name,
@@ -1181,7 +1236,8 @@ export default {
         async fetchDatabaseOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-sel-dbreq');
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                const response = await axios.get('/get-sel-dbreq/' + agency);
                 this.infoDbaseOptions = response.data.map(item => ({
                     value: item.db_id,
                     label: item.db_name,
@@ -1193,6 +1249,7 @@ export default {
         // save resource requirements
         async saveResourceRequirements() {
             try {
+                this.isLoading = true;
                 const formData = new FormData();
 
                 // Append units data
@@ -1275,20 +1332,23 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Get resource requirements
         async getResourceRequirements(cat_id) {
-            
             let start,end;
-
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
             }else{ // initial year value if any
                start = this.startCY;
                end = this.endCY;
             }
-
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             
@@ -1353,7 +1413,7 @@ export default {
                     }
 
                     axios
-                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery)
+                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency)
                         .then((res) => {
 
                             this.res_co_total = res.data['co'];
@@ -1379,6 +1439,7 @@ export default {
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
                 });
+                this.checker = false;
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -1484,6 +1545,7 @@ export default {
             }).then((result) => {
                 if (result.isConfirmed == true) {
                     try {
+                        this.isLoading = true;
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
                         Swal.fire({
@@ -1497,6 +1559,9 @@ export default {
                         });
                     } catch (error) {
                         console.error('Error deleting item:', error);
+                    }
+                    finally {
+                        this.isLoading = false;
                     }
                 }
             });
@@ -1580,6 +1645,7 @@ export default {
         // save image file/s 
         async saveICTStructure() {
             try {
+                this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 // Create a FormData object
                 const formData = new FormData();
@@ -1638,6 +1704,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
 
