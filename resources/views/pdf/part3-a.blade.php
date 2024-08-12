@@ -1,61 +1,70 @@
-{{-- Page Number --}}
-@php
-    if(!isset($pages)) {
-        $pages = 1;
-    }
-@endphp
-<div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
-{{-- Header --}}
-<div class="header">
-    <div class="logo">
-        @include('pdf.logo')
+    {{-- Page Number --}}
+    @php
+        if(!isset($pages)) {
+            $pages = 1;
+        }
+    @endphp
+    <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+    {{-- Header --}}
+    <div class="header">
+        <div class="logo">
+            @include('pdf.logo')
+        </div>
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
+        </div>
     </div>
-    <div class="title">
-        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-        <h3> {{ $header['cy'] }} </h3>
-    </div>
-</div>
-<hr>
+    <hr>
 
-{{-- Body --}}
-<div class="container">
-    {{-- Subtitle --}}
-    <div class="subtitle-container">
-        <h4>PART III. DETAILED DESCRIPTION OF ICT PROJECTS</h4>
+    {{-- Body --}}
+    <div class="container">
+        {{-- Subtitle --}}
+        <div class="subtitle-container">
+            <h4>PART III. DETAILED DESCRIPTION OF ICT PROJECTS</h4>
+        </div>
+        {{-- Content --}}
+        <div class="message-body">
+            <ol class="A">
+                <li><b>INTERNAL ICT PROJECTS</b>
+                    @if($part3a->isEmpty())
+                        <p>No projects found.</p>
+                    @else
+                        @php
+                            $agencyName = null; 
+                        @endphp
+                        @foreach($part3a as $project)
+                            @if ($agencyNames != null && $agencyName != $agencyNames[$project->prj_agn_id])
+                                <h4 class="m-0" style="margin-bottom: 8px; margin-left: 10px; margin-top: 12px;">{{ $agencyNames[$project->prj_agn_id] }}</h4>
+                                @php
+                                    $agencyName = $agencyNames[$project->prj_agn_id];
+                                @endphp
+                            @endif
+                            <table class="part3a">
+                                <colgroup>
+                                    <col>
+                                    <col>
+                                </colgroup>
+                                <tr>
+                                    <th>1 {{ $project->prj_name }}</th>
+                                    <th>RANK: {{ $project->prj_rank }}</th>
+                                </tr>
+                                <tr>
+                                    <th>2 OBJECTIVES</th>
+                                    <td>{{ $project->prj_objectives }}</td>
+                                </tr>
+                                <tr>
+                                    <th>3 DURATION</th>
+                                    <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td> 
+                                </tr>
+                                <tr>
+                                    <th>4 DELIVERABLES</th>
+                                    <td>{{ $project->prj_deliverables }}</td>
+                                </tr>
+                            </table>
+                        @endforeach
+                    @endif
+                </li>
+            </ol>
+        </div>
     </div>
-    {{-- Content --}}
-    <div class="message-body">
-        <ol class="A">
-            <li><b>INTERNAL ICT PROJECTS</b>
-                @if($part3a->isEmpty())
-                    <p>No projects found.</p>
-                @else
-                    @foreach($part3a as $project)
-                        <table class="part3a">
-                            <colgroup>
-                                <col>
-                                <col>
-                            </colgroup>
-                            <tr>
-                                <th>1 {{ $project->prj_name }}</th>
-                                <th>RANK: {{ $project->prj_rank }}</th>
-                            </tr>
-                            <tr>
-                                <th>2 OBJECTIVES</th>
-                                <td>{{ $project->prj_objectives }}</td>
-                            </tr>
-                            <tr>
-                                <th>3 DURATION</th>
-                                <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td> 
-                            </tr>
-                            <tr>
-                                <th>4 DELIVERABLES</th>
-                                <td>{{ $project->prj_deliverables }}</td>
-                            </tr>
-                        </table>
-                    @endforeach
-                @endif
-            </li>
-        </ol>
-    </div>
-</div>

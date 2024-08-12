@@ -363,7 +363,12 @@ class ReportController extends Controller
                 ];
                 $part3a = $this->pdfPart3A($agency_id, $user_level);
 
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3a'))->setPaper('a4', 'landscape');
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
+
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3a','agencyNames'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -378,7 +383,12 @@ class ReportController extends Controller
 
                 $part3b = $this->pdfPart3B($agency_id, $user_level);
 
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3b'))->setPaper('a4', 'landscape');
+                $agencyNames = null;
+                if($user_level == 1) {
+                    $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
+                } 
+
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3b','agencyNames'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -415,8 +425,8 @@ class ReportController extends Controller
                 // Fetch data from pdfPart4A
                 $part4a = $this->pdfPart4A($agency_id, $cyStart, $cyEnd, $user_level);
 
-                // Ensure you're merging the data correctly
-                $pdf = Pdf::loadView('pdf.part4-a', array_merge(compact('header'), $part4a))->setPaper('a4', 'landscape');
+                
+                $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part4a')))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -1119,11 +1129,12 @@ class ReportController extends Controller
         // Fetch Office Productivity
         $officeProductivityQuery = DB::table('tblresource_requirements as rr')
             ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
-            ->select('rr.res_id', 'rr.res_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
+            ->select('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass', // Include res_aclass here
+                    'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
             ->where('rr.res_category', 1) // Office Productivity
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
-            ->groupBy('rr.res_id', 'ed.dst_year', 'rr.res_name');
-    
+            ->groupBy('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass', 'ed.dst_year');
+
         // Fetch Internal ICT Projects
         $internalICTProjectsQuery = DB::table('tblict_equipment_services as es')
             ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
@@ -1147,7 +1158,7 @@ class ReportController extends Controller
         // Fetch Continuing Costs
         $continuingCostsQuery = DB::table('tblresource_requirements as rr')
             ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
-            ->select('rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
+            ->select('rr.res_id','rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
                 'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
                 'rr.res_classif_rel_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
             ->where('rr.res_category', 2) // Continuing Costs
@@ -1177,7 +1188,7 @@ class ReportController extends Controller
             ],
             'equipmentServices' => [
                 'internalICTProjects' => $internalICTProjects,
-                'crossAgencyICTProjects' => $crossAgencyICTProjects,
+                'crossAgencyProjects' => $crossAgencyICTProjects,
             ],
         ];
     

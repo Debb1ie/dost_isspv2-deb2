@@ -1,3 +1,26 @@
+<style>
+    table {
+        width: 90%;
+        border-collapse: collapse;
+        margin-left: 20px;
+    }
+    th, td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: left;
+    }
+    th {
+        background-color: #ffffff;
+    }
+    th:first-child, td:first-child {
+        width: 35%; 
+    }
+    th:last-child, td:last-child {
+        width: 65%; 
+    }
+</style>
+
+
 {{-- Page Number --}}
 @php
     if(!isset($pages)) {
@@ -30,7 +53,16 @@
                 @if($part3b->isEmpty())
                 <p>No projects found.</p>
                 @else
+                    @php
+                        $agencyName = null; 
+                    @endphp
                     @foreach($part3b as $project)
+                        @if ($agencyNames != null && $agencyName != $agencyNames[$project->prj_agn_id])
+                            <h4 class="m-0" style="margin-bottom: 8px; margin-left: 20px; margin-top: 12px;">{{ $agencyNames[$project->prj_agn_id] }}</h4>
+                            @php
+                                $agencyName = $agencyNames[$project->prj_agn_id];
+                            @endphp
+                        @endif
                         <table>
                             <colgroup>
                                 <col>
