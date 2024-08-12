@@ -1126,48 +1126,43 @@ class ReportController extends Controller
 
     public function pdfPart4A($agency_id, $cyStart, $cyEnd, $user_level)
     {
-        // Fetch Office Productivity
         $officeProductivityQuery = DB::table('tblresource_requirements as rr')
             ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
-            ->select('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass', // Include res_aclass here
+            ->select('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass',
                     'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
-            ->where('rr.res_category', 1) // Office Productivity
+            ->where('rr.res_category', 1) 
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
             ->groupBy('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass', 'ed.dst_year');
 
-        // Fetch Internal ICT Projects
         $internalICTProjectsQuery = DB::table('tblict_equipment_services as es')
             ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
             ->select('es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
                 'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
-            ->where('es.ict_category', 1) // Internal ICT Projects
+            ->where('es.ict_category', 1) 
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
             ->groupBy('es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
                 'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year');
     
-        // Fetch Cross-Agency ICT Projects
         $crossAgencyICTProjectsQuery = DB::table('tblict_equipment_services as es')
             ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
             ->select('es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
                 'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
-            ->where('es.ict_category', 3) // Cross-Agency ICT Projects
+            ->where('es.ict_category', 3) 
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
             ->groupBy('es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
                 'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year');
     
-        // Fetch Continuing Costs
         $continuingCostsQuery = DB::table('tblresource_requirements as rr')
             ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
             ->select('rr.res_id','rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
                 'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
                 'rr.res_classif_rel_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
-            ->where('rr.res_category', 2) // Continuing Costs
+            ->where('rr.res_category', 2) 
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
             ->groupBy('rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 
                 'rr.res_classif', 'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 
                 'rr.res_name', 'rr.res_classif_rel_name', 'ed.dst_year');
     
-        // Conditionally apply agency_id filtering
         if ($user_level == 1) {
             $officeProductivity = $officeProductivityQuery->get();
             $internalICTProjects = $internalICTProjectsQuery->get();
@@ -1179,8 +1174,7 @@ class ReportController extends Controller
             $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
             $continuingCosts = $continuingCostsQuery->where('rr.res_agn_id', $agency_id)->get();
         }
-    
-        // Get results in the format expected by the Blade template
+
         $part4a = [
             'resourceRequirements' => [
                 'officeProductivity' => $officeProductivity,
@@ -1198,11 +1192,10 @@ class ReportController extends Controller
 
     public function pdfPart4B($agency_id, $cyStart, $cyEnd, $user_level, $selectedAgency)
     {
-        // Fetch existing ICT organizational structure from tbldost_agency_profiles
+
         $agencyProfileQuery = DB::table('tbldost_agency_profiles')
             ->select('agn_ict_orgchart');
 
-        // Fetch proposed ICT organizational structure and placement from tblissp_diagrams
         $diagramsQuery = DB::table('tblissp_diagrams AS diagrams')
             ->leftJoin('tblissps AS isps', 'diagrams.ssp_id', '=', 'isps.ssp_id')
             ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
