@@ -1243,13 +1243,18 @@ class ReportController extends Controller
 
     public function pdfPart5B ($agency_id, $cyStart, $cyEnd, $user_level)
     {
-        $part5b = DB::table('tblinfo_systems')
+        $part5b = DB::table('tblinfo_systems as sys')
+            ->join('tbldost_agencies AS agn', 'sys.sys_agn_id', '=', 'agn.agn_id')
             ->whereNot('sys_yr_start', '>', $cyEnd)
             ->whereNot('sys_yr_end', '<', $cyStart);
         if($user_level == 1) {
-            $part5b = $part5b->get();
+            $part5b = $part5b
+                ->orderBy('agn.agn_group', 'asc')
+                ->get();
         } else {
-            $part5b = $part5b->where('sys_agn_id', '=', $agency_id)->get();
+            $part5b = $part5b
+                ->where('sys_agn_id', '=', $agency_id)
+                ->get();
         }
         return $part5b;
     }

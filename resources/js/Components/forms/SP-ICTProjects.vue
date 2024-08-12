@@ -305,7 +305,7 @@
                                 </div>
                             </div>
                             <div class="bg-white text-sm mt-5">
-                                <div class="flex justify-center px-5 max-h-96 overflow-y-auto">
+                                <div class="flex justify-center px-5 max-h-98 overflow-y-auto">
                                     <!-- table -->
                                     <table class="min-w-full divide-y w-full border-2 border-collapse border-gray-300">
                                         <thead class="border mx-5 text-white bg-sidebar">
@@ -319,25 +319,33 @@
                                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                                 </td>
-                                                <td :colspan="res_years" scope="colgroup"
+                                                <td :colspan="res_years*2" scope="colgroup"
                                                     class="mx-5 p-3 text-center text-white">
                                                     <b>PROPOSED NUMBER OF UNITS</b>
                                                 </td>
                                             </tr>
                                             <tr class="border mx-5 p-3 text-black text-center bg-sky-100">
+                                                <template v-for="n in res_years" :key="n">
+                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
+                                                        Year {{ n }}
+                                                    </td>
+                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
+                                                        Cost
+                                                    </td>
+                                                </template>
                                                 <!-- bg-container -->
-                                                <td v-for="n in res_years" :key="n" scope="col"
+                                                <!-- <td v-for="n in res_years" :key="n" scope="col"
                                                     class="mx-5 border-white text-black text-center border-r-2 border-b-2">
                                                     Year {{ n }}
-                                                </td>
+                                                </td> -->
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <template v-if="resources.length == 0">
                                                 <tr>
-                                                    <td :colspan="res_years + 3"
+                                                    <td :colspan="(res_years*2) + 3"
                                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        No data to display.
+                                                        {{  data_status }}
                                                     </td>
                                                 </tr>
                                             </template>
@@ -372,12 +380,16 @@
                                                                     <td
                                                                         class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                                         {{ row.office }}</td>
-                                                                    <td v-for="(unit, unitIndex) in row.years"
-                                                                        :key="unitIndex"
-                                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                                        {{ unit.value }}
-                                                                    </td>
-
+                                                                        <!-- Dynamic cells for each year with Cost and Value columns -->
+                                                                        <template v-for="(unit, unitIndex) in row.years"  :key="unitIndex" >
+                                                                            <td class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                                {{ unit.value }}
+                                                                            </td>
+                                                                            <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                                {{ formatCurrency(unit.cost) }}
+                                                                            </td>
+                                                                        </template>
+                                                                        
                                                                 </tr>
                                                             </template>
                                                         </template>
@@ -389,8 +401,8 @@
                                                         <td colspan="2"
                                                             class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                                             Total CO</td>
-                                                        <td v-for="(row, index) in res_co_total" :key="index"
-                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <td v-for="(row, index) in res_co_total" :key="index" colspan="2" 
+                                                            class="font-extrabold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                                             {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
@@ -398,11 +410,11 @@
                                                 <!-- Display MOOE total     -->
                                                 <template v-if="mooeTotal > 0">
                                                     <tr class="bg-sky-100">
-                                                        <td colspan="2"
+                                                        <td colspan="2" 
                                                             class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                                             Total MOOE</td>
-                                                        <td v-for="(row, index) in res_mooe_total" :key="index"
-                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <td v-for="(row, index) in res_mooe_total" :key="index" colspan="2" 
+                                                            class="font-extrabold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                                             {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
@@ -413,8 +425,8 @@
                                                         <td colspan="2"
                                                             class="font-extrabold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
                                                             Total</td>
-                                                        <td v-for="(row, index) in res_grand_total" :key="index"
-                                                            class="font-extrabold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <td v-for="(row, index) in res_grand_total" :key="index" colspan="2" 
+                                                            class="font-extrabold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                                             {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
                                                         </td>
                                                     </tr>
@@ -650,7 +662,7 @@
                                 </div>
                             </div>
                             <div class="bg-white text-sm mt-5">
-                                <div class="flex justify-center px-5 max-h-96 overflow-y-auto">
+                                <div class="flex justify-center px-5 max-h-98 overflow-y-auto">
                                     <!-- table -->
                                     <table class="min-w-full divide-y w-full border-2 border-collapse border-gray-300">
                                         <thead class="border mx-5 text-white bg-sidebar">
@@ -687,7 +699,8 @@
                                                 <tr>
                                                     <td colspan="6"
                                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        No data to display.</td>
+                                                        {{ data_status_pmf }}
+                                                    </td>
                                                 </tr>
                                             </template>
                                             <template v-else>
@@ -1229,6 +1242,8 @@ export default {
             sortDir: 'asc',
             showNoRecord: false,
             prevAgnVals: [],
+            data_status: '',
+            data_status_pmf: '',
             isLoading: true,
             //initial selected calendar year
             startCY: null,
@@ -1871,12 +1886,6 @@ export default {
         openModal_add_rr: function () {
             this.isOpen_add_rr = true;
             this.frmResReq.rr_id = 0;
-            let total = 0;
-            for (let i = 0; i < this.units.length; i++) {
-                let val = this.units[i].rr_prop_cost;
-                total += parseFloat(val.replace(/[₱,]/g, ''));
-            }
-            this.totalCost = total;
             this.getICTProjectData();
         },
         addRowUnit: function (index) {
@@ -1928,7 +1937,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'OVI, Baseline Date and Targets deleted successfully.',
+                            title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -1950,8 +1959,8 @@ export default {
             this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_rr = true;
-            this.getResourceRequirements(proj_id);
             this.getICTProjectData();
+            this.getResourceRequirements(proj_id);
         },
         closeModal_rr() {
             this.isOpen_rr = false;
@@ -2105,7 +2114,7 @@ export default {
                         const response = axios.delete('/delete-ict-resource/' + this.frmResReq.rr_id);
                         Swal.fire({
                             icon: 'success',
-                            title: 'Resource Requirement deleted successfully.',
+                            title: 'Resource Requirements deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal_add_rr();
@@ -2268,7 +2277,9 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(proj_id) {
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            try {
+                this.isLoading = true;
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
                 .get("/get-project-resources/" + proj_id)
                 .then((res) => {
@@ -2279,7 +2290,9 @@ export default {
 
                     if (res.data.length == 0) {
                         // this.res_years = 0;
+                        this.data_status = 'No data to display.';
                     } else {
+                        this.data_status = 'Loading data...';
                         Object.entries(res.data).forEach(([category, subCategories]) => {
                             Object.entries(subCategories).forEach(([subCategory, items]) => {
                                 Object.entries(items).forEach(([item, office]) => {
@@ -2320,6 +2333,11 @@ export default {
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
                 });
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            }
         },
         async fetchIctOptions() {
             try {
@@ -2393,6 +2411,12 @@ export default {
                     this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
 
                     this.isOpen_add_rr = true;
+                    let total = 0;
+                    for (let i = 0; i < this.units.length; i++) {
+                        let val = this.units[i].rr_prop_cost;
+                        total += parseFloat(val.replace(/[₱,]/g, ''));
+                    }
+                    this.totalCost = total;
                     this.editMode = true;
                 })
                 .catch((error) => {
@@ -2459,7 +2483,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: 'OVI, Baseline Date and Targets deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.ovis.splice(index, 1);
@@ -2534,15 +2558,27 @@ export default {
         },
         //Get PMF        
         async getPMF(proj_id) {
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
-                .get("/get-pmf/" + proj_id)
-                .then((res) => {
-                    this.pmfs = res.data;
-                })
-                .catch((error) => {
-                    console.error('Error fetching IS data:', error);
-                });
+            try {
+                this.isLoading = true;
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                await axios
+                    .get("/get-pmf/" + proj_id)
+                    .then((res) => {
+                        if (res.data.length == 0) {
+                            this.data_status_pmf = 'No data to display.';
+                        } else {
+                            this.data_status_pmf = 'Loading data...';
+                            this.pmfs = res.data;
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Error fetching IS data:', error);
+                    });
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            }
         },
         //Edit PMF
         async editPMF(id) {

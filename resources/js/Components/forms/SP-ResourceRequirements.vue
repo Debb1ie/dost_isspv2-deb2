@@ -40,21 +40,25 @@
                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                 </td>
-                                <td :colspan="res_years" scope="colgroup" class="mx-5 p-3 text-center text-white">
+                                <td :colspan="res_years*2" scope="colgroup" class="mx-5 p-3 text-center text-white">
                                     <b>PROPOSED NUMBER OF UNITS</b>
                                 </td>
                             </tr>
                             <tr class="border mx-5 p-3 text-black text-center bg-sky-100">
-                                <td v-for="n in res_years" :key="n" scope="col"
-                                    class="mx-5border-white text-black text-center border-r-2 border-b-2">
-                                    Year {{ n }}
-                                </td>
+                                <template v-for="n in res_years" :key="n">
+                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
+                                        Year {{ n }}
+                                    </td>
+                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
+                                        Cost
+                                    </td>
+                                </template>
                             </tr>
                         </thead>
                         <tbody>
                             <template v-if="resources.length == 0 && checker == true">
                                 <tr>
-                                    <td :colspan="res_years + 3"
+                                    <td :colspan="(res_years*2) + 3"
                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                         Loading data...
                                     </td>
@@ -62,7 +66,7 @@
                             </template>
                             <template v-else-if="resources.length == 0 && checker == false">
                                 <tr>
-                                    <td :colspan="res_years + 3"
+                                    <td :colspan="(res_years*2) + 3"
                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
                                         No data to display.
                                     </td>
@@ -97,14 +101,16 @@
                                                             </ul>
                                                         </span>
                                                     </td>
-                                                    <td
-                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                         {{ row.office }}</td>
-                                                    <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
-                                                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        {{ unit.value }}
-                                                    </td>
-
+                                                    <template v-for="(unit, unitIndex) in row.years"  :key="unitIndex" >
+                                                        <td class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ unit.value }}
+                                                        </td>
+                                                        <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
+                                                            {{ formatCurrency(unit.cost) }}
+                                                        </td>
+                                                    </template>
                                                 </tr>
                                             </template>
                                         </template>
@@ -164,8 +170,8 @@
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                             Total CO</td>
-                                        <td v-for="(row, index) in res_co_total" :key="index"
-                                            class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        <td v-for="(row, index) in res_co_total" :key="index" colspan="2" 
+                                            class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                             {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
                                         </td>
                                     </tr>
@@ -176,8 +182,8 @@
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                             Total MOOE</td>
-                                        <td v-for="(row, index) in res_mooe_total" :key="index"
-                                            class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        <td v-for="(row, index) in res_mooe_total" :key="index" colspan="2" 
+                                            class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                             {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
                                         </td>
                                     </tr>
@@ -188,8 +194,8 @@
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
                                             Total</td>
-                                        <td v-for="(row, index) in res_grand_total" :key="index"
-                                            class="font-bold py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                        <td v-for="(row, index) in res_grand_total" :key="index" colspan="2" 
+                                            class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                             {{ row.total === "0.00" ? '-' : formatCurrency(row.total) }}
                                         </td>
                                     </tr>

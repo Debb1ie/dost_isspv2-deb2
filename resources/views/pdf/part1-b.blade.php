@@ -3,6 +3,8 @@
     if(!isset($pages)) {
         $pages = 1;
     }
+    $CELL = 13;
+    $MARGIN = 4;
 @endphp
 <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
 {{-- Header --}}
@@ -148,7 +150,7 @@ No Designated IS Planner
     @endphp
     @while ($counter < $agencyCount)
         @php
-            $buffer = 24;
+            $buffer = 408;
         @endphp
         <div class="page-break"></div>
         {{-- Page Number --}}
@@ -233,7 +235,7 @@ No Designated IS Planner
                                     $lineCount = ceil($charCount / 12) > $lineCount ? ceil($charCount / 12) : $lineCount;
                                 }
                             }
-                            $buffer -= $lineCount;
+                            $buffer -= ($lineCount * $CELL) + $MARGIN;
                         @endphp
                         @if ($buffer < 0)
                             @break
@@ -264,7 +266,7 @@ No Designated IS Planner
                             <td></td>
                         </tr>
                         @php
-                            $buffer--;
+                            $buffer -= $CELL + $MARGIN;
                         @endphp
                     @endwhile
                 </table>
