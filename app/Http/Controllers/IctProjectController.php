@@ -398,17 +398,22 @@ class IctProjectController extends Controller
     public function getYears(int $projID, int $resourceID){
 
         //get project duration
-        $data = ICTProjectsModel::where('prj_id',$projID)->first();
-        $startYear = $data->prj_yr_start;
-        $endYear = $data->prj_yr_end;
+        $duration = ICTProjectsModel::where('prj_id',$projID)->first();
+        $startYear = $duration->prj_yr_start;
+        $endYear = $duration->prj_yr_end;
 
         // Fetch data from database for the specified range of years
         $data = EquipmentDistributionModel::where('dst_ict_id', $resourceID)->whereBetween('dst_year', [$startYear, $endYear])
         ->orderBy('dst_year')
         ->get();
 
-        // Extract years and values from the fetched data
-        $yearsWithValues = $data->pluck('dst_qty', 'dst_year', )->toArray();
+        $yearsWithValues = $data->keyBy('dst_year')->map(function ($item) {
+            return [
+                'year' => $item->dst_year,   // Assuming dst_qty represents the value
+                'value' => $item->dst_qty,   // Assuming dst_qty represents the value
+                'cost' => $item->dst_cost    // Assuming dst_cost represents the cost
+            ];
+        })->toArray();
         // Create an array containing all years within the range
         $allYears = range($startYear, $endYear);
 
@@ -421,13 +426,15 @@ class IctProjectController extends Controller
             if (isset($yearsWithValues[$year])) {
                 $result[] = [
                     'year' => $year,
-                    'value' => $yearsWithValues[$year],
+                    'value' => $yearsWithValues[$year]['value'],
+                    'cost' => $yearsWithValues[$year]['cost'],
                 ];
             } else {
                 // If no corresponding value found, add a default or null value
                 $result[] = [
                     'year' => $year,
                     'value' => '-',  // or any default value you want to set
+                    'cost' => '-',  // or any default value you want to set
                 ];
             }
         }
@@ -624,6 +631,7 @@ class IctProjectController extends Controller
                 'sts_usr_id' => auth()->user()->usr_id,
             ]
         );
+        return response()->json(['success' => true]);
     }
 
     //Get project pmf

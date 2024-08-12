@@ -563,7 +563,13 @@ class ResourceRequirementsController extends Controller
         ->get();
 
         // Extract years and values from the fetched data
-        $yearsWithValues = $data->pluck('dst_qty', 'dst_year', )->toArray();
+        $yearsWithValues = $data->keyBy('dst_year')->map(function ($item) {
+            return [
+                'year' => $item->dst_year,   // Assuming dst_qty represents the value
+                'value' => $item->dst_qty,   // Assuming dst_qty represents the value
+                'cost' => $item->dst_cost    // Assuming dst_cost represents the cost
+            ];
+        })->toArray();
         // Create an array containing all years within the range
         $allYears = range($startYear, $endYear);
 
@@ -576,13 +582,15 @@ class ResourceRequirementsController extends Controller
             if (isset($yearsWithValues[$year])) {
                 $result[] = [
                     'year' => $year,
-                    'value' => $yearsWithValues[$year],
+                    'value' => $yearsWithValues[$year]['value'],
+                    'cost' => $yearsWithValues[$year]['cost'],
                 ];
             } else {
                 // If no corresponding value found, add a default or null value
                 $result[] = [
                     'year' => $year,
                     'value' => '-',  // or any default value you want to set
+                    'cost' => '-',  // or any default value you want to set
                 ];
             }
         }
