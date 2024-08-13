@@ -153,11 +153,14 @@
                                                         <td
                                                             class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                             {{ row.office }}</td>
-                                                        <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
-                                                            class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                            {{ unit.value }}
-                                                        </td>
-
+                                                        <template v-for="(unit, unitIndex) in row.years"  :key="unitIndex" >
+                                                            <td class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                {{ unit.value }}
+                                                            </td>
+                                                            <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                {{ formatCurrency(unit.cost) }}
+                                                            </td>
+                                                        </template>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -286,7 +289,7 @@
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
-                            <label>Office Productivity</label>
+                            <label>Resource Requirements</label>
                             <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
@@ -486,7 +489,7 @@
                     <form>
                         <input type="hidden" v-model="frmResReq.rr_id" />
                         <div class="border-b border-gray-400"></div>
-                        <div class="mt-6 mx-5">
+                        <!-- <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Classification</span>
                             <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_classif" label="label"
@@ -495,8 +498,8 @@
                             </v-select>
                             <p v-if="errors.rr_classif" class="text-red-500 text-sm text-error">{{ errors.rr_classif[0]
                                 }}</p>
-                        </div>
-                        <div v-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 1"
+                        </div> -->
+                        <!-- <div v-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 1"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Ongoing ICT Project</span>
                             <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj" :disabled="isDisabled"
@@ -528,6 +531,14 @@
                             </v-select>
                             <p v-if="errors.rr_database" class="text-red-500 text-sm text-error">{{
                                 errors.rr_database[0] }}</p>
+                        </div> -->
+                        <div class="mt-6 mx-5">
+                            <span class="flex flex-row label-text mb-1">Name of IS/Database/ICT Project</span>
+                            <TextInput id="res_ict_ongoing" type="text"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
+                                v-model="frmResReq.res_ict_ongoing" @input="clearError('res_ict_ongoing')" :disabled="isDisabled"/>
+                            <p v-if="errors.res_ict_ongoing" class="text-red-500 text-sm text-error">{{
+                                errors.res_ict_ongoing[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
@@ -767,11 +778,11 @@ export default {
                 rr_ict_item: null,
                 rr_allot_class: null,
                 rr_office: null,
-                rr_classification: null,
-                rr_ongoing_proj: null,
-                rr_system: null,
-                rr_database: null,
-                rr_system: null,
+                res_ict_ongoing: null,
+                // rr_classification: null,
+                // rr_ongoing_proj: null,
+                // rr_system: null,
+                // rr_database: null,
             },
 
             currentYear: new Date().getFullYear(),
@@ -943,12 +954,12 @@ export default {
                 this.isOpen_add_op = true;
             } else {
                 this.isOpen_add_cc = true;
-                const option4 = this.classificationOptions.find(option => option.value === 1);
-                        if (option4) {
-                            this.frmResReq.rr_classification = option4;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
+                // const option4 = this.classificationOptions.find(option => option.value === 1);
+                //         if (option4) {
+                //             this.frmResReq.rr_classification = option4;
+                //         } else {
+                //             console.warn(`Option not found`);
+                //         }
             }
         },
         addRowUnit: function (index) {
@@ -1022,10 +1033,11 @@ export default {
             this.frmResReq.rr_ict_item = null;
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
-            this.frmResReq.rr_classification = null;
-            this.frmResReq.rr_ongoing_proj = null;
-            this.frmResReq.rr_system = null;
-            this.frmResReq.rr_database = null;
+            this.frmResReq.res_ict_ongoing = null;
+            // this.frmResReq.rr_classification = null;
+            // this.frmResReq.rr_ongoing_proj = null;
+            // this.frmResReq.rr_system = null;
+            // this.frmResReq.rr_database = null;
             this.frmResReq.rr_id = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
@@ -1272,6 +1284,7 @@ export default {
                 // formData.append('rr_proj_id', this.ict_proj_id);
                 formData.append('rr_proj_cat', this.rr_category);
                 formData.append('rr_item_name', this.ict_item_name);
+                formData.append('res_ict_ongoing', this.frmResReq.res_ict_ongoing != null ? this.frmResReq.res_ict_ongoing : '');
 
                 if (this.frmResReq.rr_ict_item) {
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
@@ -1283,28 +1296,26 @@ export default {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
             
+                // if (this.frmResReq.rr_classification) {
+                //     let classificationValue = this.frmResReq.rr_classification.value;
+                //     formData.append('rr_classif', this.frmResReq.rr_classification.value);
 
-                if (this.frmResReq.rr_classification) {
-                    let classificationValue = this.frmResReq.rr_classification.value;
-                    formData.append('rr_classif', this.frmResReq.rr_classification.value);
-
-                    if (this.frmResReq.rr_ongoing_proj) {
-                        formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-                        formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-                        formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
-                    }
-                    if (this.frmResReq.rr_system) {
-                        formData.append('rr_system', this.frmResReq.rr_system.value);
-                        formData.append('rr_system', this.frmResReq.rr_system.value);
-                        formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
-                    }
-                    if (this.frmResReq.rr_database) {
-                        formData.append('rr_database', this.frmResReq.rr_database.value);
-                        formData.append('rr_database', this.frmResReq.rr_database.value);
-                        formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
-                    }
-
-                }
+                //     if (this.frmResReq.rr_ongoing_proj) {
+                //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
+                //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
+                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
+                //     }
+                //     if (this.frmResReq.rr_system) {
+                //         formData.append('rr_system', this.frmResReq.rr_system.value);
+                //         formData.append('rr_system', this.frmResReq.rr_system.value);
+                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
+                //     }
+                //     if (this.frmResReq.rr_database) {
+                //         formData.append('rr_database', this.frmResReq.rr_database.value);
+                //         formData.append('rr_database', this.frmResReq.rr_database.value);
+                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
+                //     }
+                // }
 
                 const response = await axios.post('/store-resource-req', formData);
                 // console.log(response);
@@ -1320,10 +1331,11 @@ export default {
                         text: response.data.error,
                     });
                 } else {
+                    const msg = (this.editMode == true) ? 'updated' : 'added';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Resource Requirements successfully saved .',
+                        title: 'Resource Requirements ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal();
@@ -1459,6 +1471,7 @@ export default {
                         this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.res_id;
                         this.ict_item_name = row.res_name;
+                        this.frmResReq.res_ict_ongoing = row.res_ict_ongoing;
                         const option = this.ictOptions.find(option => option.value === row.res_itm_id);
                         if (option) {
                             this.frmResReq.rr_ict_item = option;
@@ -1480,37 +1493,36 @@ export default {
                             console.warn(`Option not found`);
                         }
 
-                        //cotinuing costs
-                        const option4 = this.classificationOptions.find(option => option.value === row.res_classif);
-                        if (option4) {
-                            this.frmResReq.rr_classification = option4;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
+                        // //cotinuing costs
+                        // const option4 = this.classificationOptions.find(option => option.value === row.res_classif);
+                        // if (option4) {
+                        //     this.frmResReq.rr_classification = option4;
+                        // } else {
+                        //     console.warn(`Option not found`);
+                        // }
 
-                        if (row.res_classif == 1) {
-                            const option5 = this.ongoingProjOptions.find(option => option.value === row.res_classif_related);
-                            if (option5) {
-                                this.frmResReq.rr_ongoing_proj = option5;
-                            } else {
-                                console.warn(`Option not found`);
-                            }
-                        } else if (row.res_classif == 2) {
-                            const option5 = this.infoSysOptions.find(option => option.value === row.res_classif_related);
-                            if (option5) {
-                                this.frmResReq.rr_system = option5;
-                            } else {
-                                console.warn(`Option not found`);
-                            }
-                        } else {
-                            const option5 = this.infoDbaseOptions.find(option => option.value === row.res_classif_related);
-                            if (option5) {
-                                this.frmResReq.rr_database = option5;
-                            } else {
-                                console.warn(`Option not found`);
-                            }
-                        }
-
+                        // if (row.res_classif == 1) {
+                        //     const option5 = this.ongoingProjOptions.find(option => option.value === row.res_classif_related);
+                        //     if (option5) {
+                        //         this.frmResReq.rr_ongoing_proj = option5;
+                        //     } else {
+                        //         console.warn(`Option not found`);
+                        //     }
+                        // } else if (row.res_classif == 2) {
+                        //     const option5 = this.infoSysOptions.find(option => option.value === row.res_classif_related);
+                        //     if (option5) {
+                        //         this.frmResReq.rr_system = option5;
+                        //     } else {
+                        //         console.warn(`Option not found`);
+                        //     }
+                        // } else {
+                        //     const option5 = this.infoDbaseOptions.find(option => option.value === row.res_classif_related);
+                        //     if (option5) {
+                        //         this.frmResReq.rr_database = option5;
+                        //     } else {
+                        //         console.warn(`Option not found`);
+                        //     }
+                        // }
                     });
 
                     //display list of proposed units per year
@@ -1572,9 +1584,6 @@ export default {
                 }
             });
         },
-        handleChangeClassification() {
-            alert(this.frmResReq.rr_classification.value);
-        },
 
         //functions to upload files
         handleFileSelected_existing(file) {
@@ -1598,7 +1607,13 @@ export default {
             }
         },
         clearError(field){
-            if (field === 'existing_ictos') {
+            if(field === 'res_ict_ongoing'){
+                if(!this.frmResReq[field]) {
+                    this.errors[field] = ['This field is required.'];
+                }else{
+                    this.errors[field] = [''];
+                } 
+            }else if (field === 'existing_ictos') {
                 if (this.file_existing_ictos instanceof File && this.file_existing_ictos.type.startsWith('image/')) {
                     // Valid image file
                     this.errors.existing_ict_org_struct_upload = [''];
@@ -1694,7 +1709,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved ICT Organizational Structure.',
+                        title: 'ICT Organizational Structure added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //window.location.reload();

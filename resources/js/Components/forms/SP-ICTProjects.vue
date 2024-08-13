@@ -695,7 +695,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-if="pmfs.length === 0">
+                                            <template v-if="pmfs.length == 0">
                                                 <tr>
                                                     <td colspan="6"
                                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -2532,11 +2532,11 @@ export default {
                         text: response.data.error,
                     });
                 } else {
-                    const title = (this.editMode == true) ? 'Performance Measurement Framework updated.' : 'Performance Measurement Framework saved.';
+                    const msg = (this.editMode == true) ? 'updated' : 'added';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: title,
+                        title: 'Performance Measurement Framework ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal_add_pmf();
@@ -2564,11 +2564,11 @@ export default {
                 await axios
                     .get("/get-pmf/" + proj_id)
                     .then((res) => {
+                        this.pmfs = res.data;
                         if (res.data.length == 0) {
                             this.data_status_pmf = 'No data to display.';
                         } else {
                             this.data_status_pmf = 'Loading data...';
-                            this.pmfs = res.data;
                         }
                     })
                     .catch((error) => {
