@@ -32245,8 +32245,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               //check if initial or dynamic agency id variables has value
               agency = _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID;
+              _context8.prev = 2;
+              _this10.isLoading = true;
               axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
-              _context8.next = 5;
+              _context8.next = 7;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery + "/" + agency).then(function (res) {
                 // console.log(res);
                 _this10.resources = res.data['resources'];
@@ -32338,13 +32340,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
-            case 5:
+            case 7:
               _this10.checker = false;
-            case 6:
+              _context8.next = 13;
+              break;
+            case 10:
+              _context8.prev = 10;
+              _context8.t0 = _context8["catch"](2);
+              console.error('Error fetching data:', _context8.t0);
+            case 13:
+              _context8.prev = 13;
+              _this10.isLoading = false;
+              return _context8.finish(13);
+            case 16:
             case "end":
               return _context8.stop();
           }
-        }, _callee8);
+        }, _callee8, null, [[2, 10, 13, 16]]);
       }))();
     },
     editResReq: function editResReq(id) {
@@ -50867,7 +50879,7 @@ var _hoisted_7 = {
   "class": "flex items-center"
 };
 var _hoisted_8 = {
-  "class": "p-4 max-h-96 overflow-y-auto"
+  "class": "p-4 max-h-98 overflow-y-auto"
 };
 var _hoisted_9 = {
   "class": "min-w-full divide-y w-full border-2 border-collapse border-gray-300"

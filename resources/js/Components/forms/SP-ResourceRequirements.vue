@@ -27,7 +27,7 @@
                         </button>
                     </div>
                 </div>
-                <div class="p-4 max-h-96 overflow-y-auto">
+                <div class="p-4 max-h-98 overflow-y-auto">
                     <table class="min-w-full divide-y w-full border-2 border-collapse border-gray-300">
                         <thead class="border mx-5 text-white bg-sidebar">
                             <!-- columns (head) -->
@@ -1370,16 +1370,17 @@ export default {
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             
-            
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
-                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
-                .then((res) => {
-                    // console.log(res);
-                    this.resources = res.data['resources'];
-                    this.coTotal = 0;
-                    this.mooeTotal = 0;
-                    this.grandTotal = 0;
+            try {
+                this.isLoading = true;
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                await axios
+                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
+                    .then((res) => {
+                        // console.log(res);
+                        this.resources = res.data['resources'];
+                        this.coTotal = 0;
+                        this.mooeTotal = 0;
+                        this.grandTotal = 0;
                     
 
                     
@@ -1458,6 +1459,11 @@ export default {
                     console.error('Error fetching IS data:', error);
                 });
                 this.checker = false;
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            }    
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();

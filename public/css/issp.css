@@ -994,6 +994,10 @@
   position: relative;
 } 
 
+.max-h-98 {
+  max-height: 35rem;
+}
+
 
 
 
