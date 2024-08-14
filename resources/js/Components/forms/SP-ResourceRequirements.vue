@@ -40,16 +40,25 @@
                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                 </td>
-                                <td :colspan="res_years*2" scope="colgroup" class="mx-5 p-3 text-center text-white">
-                                    <b>PROPOSED NUMBER OF UNITS</b>
-                                </td>
+                                <template v-if="res_years_val.length > 0">
+                                    <td v-for="yrVal in res_years_val" :key="yrVal" colspan="2" class="mx-5 p-3 text-center text-white border-r-2 border-white">
+                                        <b>{{ yrVal }}</b>
+                                    </td>
+                                </template>
+                                <template v-else>
+                                    <template v-for="year_n in res_years" :key="year_n">
+                                        <td colspan="2" class="mx-5 p-3 text-center text-white border-r-2 border-white">
+                                            Year <b>{{ year_n }}</b>
+                                        </td>
+                                    </template>
+                                </template>
                             </tr>
                             <tr class="border mx-5 p-3 text-black text-center bg-sky-100">
                                 <template v-for="n in res_years" :key="n">
-                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                        Year {{ n }}
+                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2 text-sm px-1 font-bold">
+                                        Physical<br>Targets
                                     </td>
-                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
+                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2 text-sm font-bold">
                                         Cost
                                     </td>
                                 </template>
@@ -788,6 +797,7 @@ export default {
             currentYear: new Date().getFullYear(),
             resources: [],
             res_years: 3,
+            res_years_val: [],
             resources_units: [],
             res_co_total: [],
             res_mooe_total: [],
@@ -927,13 +937,13 @@ export default {
 
             // Handle invalid numbers
             if (isNaN(numberValue)) {
-                return '₱ 0.00';
+                return '₱0.00';
             }
 
             if (value === 0) {
-                return '₱ 0.00';
+                return '₱0.00';
             }
-            return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return '₱' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
         handleSelectChange: function (value, id) {
             if (typeof value === 'object' && value !== null) {
@@ -1369,7 +1379,6 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-            
             try {
                 this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -1381,15 +1390,16 @@ export default {
                         this.coTotal = 0;
                         this.mooeTotal = 0;
                         this.grandTotal = 0;
-                    
+                        this.res_years_val = [];
 
-                    
                     if (this.rr_category == 1) {
                             Object.entries(res.data['resources']).forEach(([category, subCategories]) => {
                                 Object.entries(subCategories).forEach(([subCategory, items]) => {
                                     Object.entries(items).forEach(([item, office]) => {
                                         office.forEach((row, index) => {
                                             this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                            const years1 = row.years.map(yearObj => yearObj.year);
+                                            this.res_years_val = [...new Set([...this.res_years_val, ...years1])];
                                         });
                                     });
                                 });
@@ -1401,12 +1411,15 @@ export default {
                                     Object.entries(items).forEach(([item, office]) => {
                                         office.forEach((row, index) => {
                                             this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                            const years2 = row.years.map(yearObj => yearObj.year);
+                                            this.res_years_val = [...new Set([...this.res_years_val, ...years2])];
                                         });
                                     });
                                 });
                             });
                         });
                     }
+                    //console.log('Years:', JSON.stringify(this.res_years_val, null, 2));
 
                     let diagrams = res.data['diagrams'];
                     //alert(diagrams.sspID);

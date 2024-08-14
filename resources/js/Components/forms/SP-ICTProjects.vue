@@ -319,25 +319,28 @@
                                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                                 </td>
-                                                <td :colspan="res_years*2" scope="colgroup"
-                                                    class="mx-5 p-3 text-center text-white">
-                                                    <b>PROPOSED NUMBER OF UNITS</b>
-                                                </td>
+                                                <template v-if="res_years_val.length > 0">
+                                                    <td v-for="yrVal in res_years_val" :key="yrVal" colspan="2" class="mx-5 p-3 text-center text-white border-r-2 border-white text-base">
+                                                        <b>{{ yrVal }}</b>
+                                                    </td>
+                                                </template>
+                                                <template v-else>
+                                                    <template v-for="year_n in res_years" :key="year_n">
+                                                        <td colspan="2" class="mx-5 p-3 text-center text-white border-r-2 border-white text-base">
+                                                            Year <b>{{ year_n }}</b>
+                                                        </td>
+                                                    </template>
+                                                </template>
                                             </tr>
                                             <tr class="border mx-5 p-3 text-black text-center bg-sky-100">
                                                 <template v-for="n in res_years" :key="n">
-                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                                        Year {{ n }}
+                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2 text-sm px-1 font-bold">
+                                                        Physical<br>Targets
                                                     </td>
-                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
+                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2 text-sm font-bold">
                                                         Cost
                                                     </td>
                                                 </template>
-                                                <!-- bg-container -->
-                                                <!-- <td v-for="n in res_years" :key="n" scope="col"
-                                                    class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                                    Year {{ n }}
-                                                </td> -->
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -1175,6 +1178,7 @@ export default {
             },
             resources: [],
             res_years: 3,
+            res_years_val: [],
             resources_units: [],
             res_co_total: [],
             res_mooe_total: [],
@@ -1208,7 +1212,6 @@ export default {
             },
 
             pmfs: [],
-            res_years: 3,
             pmf_ovi: [],
             hTypeOptions: [
                 { value: 1, label: 'Intermediate Outcome' },
@@ -1345,14 +1348,14 @@ export default {
 
             // Handle invalid numbers
             if (isNaN(numberValue)) {
-                return '₱ 0.00';
+                return '₱0.00';
             }
 
             if (value === 0) {
-                return '₱ 0.00';
+                return '₱0.00';
             }
 
-            return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return '₱' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
 
         //ICT Projects functions
@@ -2287,6 +2290,7 @@ export default {
                     this.coTotal = 0;
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
+                    this.res_years_val = [];
 
                     if (res.data.length == 0) {
                         // this.res_years = 0;
@@ -2298,6 +2302,8 @@ export default {
                                 Object.entries(items).forEach(([item, office]) => {
                                     office.forEach((row, index) => {
                                         this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                        const years = row.years.map(yearObj => yearObj.year);
+                                        this.res_years_val = [...new Set([...this.res_years_val, ...years])];
                                     });
                                 });
                             });

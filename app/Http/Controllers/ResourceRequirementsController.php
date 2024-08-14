@@ -234,7 +234,7 @@ class ResourceRequirementsController extends Controller
             'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
-            'res_ict_ongoing' => 'required',
+            'res_ict_ongoing' => 'required_if:rr_proj_cat, 2',
             // 'rr_ongoing_proj' => 'required_if:rr_classif, 1',
             // 'rr_system' => 'required_if:rr_classif, 2',
             // 'rr_database' => 'required_if:rr_classif, 3',
