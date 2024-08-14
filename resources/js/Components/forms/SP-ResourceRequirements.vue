@@ -478,7 +478,7 @@
             </div>
         </Modal>
 
-        <!-- Add Continuin Costs -->
+        <!-- Add Continuing Costs -->
         <Modal :show="isOpen_add_cc">
             <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
@@ -1586,9 +1586,10 @@ export default {
                         this.isLoading = true;
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
+                        const type = (this.rr_category == 1) ? 'Resource Requirements ' : 'Continuing Costs ';
                         Swal.fire({
                             icon: 'success',
-                            title: 'Resource Requirement deleted successfully.',
+                            title: type + 'deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal();
