@@ -165,9 +165,9 @@
                                 </template>
                                 <template  v-else-if="checker == true && displayedAgencies.length == 0">
                                     <tr>
-                                        <td colspan="4"
+                                        <td colspan="5"
                                             class="py-3 px-5 text-center align-text-top border-gray-300">
-                                            No data to display</td>
+                                            No data to display.</td>
                                     </tr>
                                 </template>
                                 </tbody>

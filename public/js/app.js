@@ -54624,9 +54624,9 @@ var _hoisted_82 = {
   key: 2
 };
 var _hoisted_83 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-  colspan: "4",
+  colspan: "5",
   "class": "py-3 px-5 text-center align-text-top border-gray-300"
-}, " No data to display", -1 /* HOISTED */);
+}, " No data to display.", -1 /* HOISTED */);
 var _hoisted_84 = [_hoisted_83];
 var _hoisted_85 = {
   key: 0,
