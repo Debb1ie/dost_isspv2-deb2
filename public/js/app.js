@@ -32167,7 +32167,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveResourceRequirements: function saveResourceRequirements() {
       var _this9 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        var _this9$frmResReq$rr_i, formData, agencyID, response, msg;
+        var _this9$frmResReq$rr_i, formData, agencyID, response, type, msg;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
@@ -32235,10 +32235,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   text: response.data.error
                 });
               } else {
+                type = _this9.rr_category == 1 ? 'Resource Requirements ' : 'Continuing Costs ';
                 msg = _this9.editMode == true ? 'updated' : 'added'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
                   icon: 'success',
-                  title: 'Resource Requirements ' + msg + ' successfully.',
+                  title: type + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this9.closeModal();

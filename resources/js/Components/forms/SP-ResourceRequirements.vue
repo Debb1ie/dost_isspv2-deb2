@@ -1341,11 +1341,12 @@ export default {
                         text: response.data.error,
                     });
                 } else {
+                    const type = (this.rr_category == 1) ? 'Resource Requirements ' : 'Continuing Costs ';
                     const msg = (this.editMode == true) ? 'updated' : 'added';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Resource Requirements ' + msg + ' successfully.',
+                        title: type + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal();
