@@ -331,7 +331,7 @@ export default {
                 // Clean the value to allow only numeric characters and dots
                 //this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid input!'] : [''];
                 // Validate the cleaned value to ensure it's a valid number format
-                const isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && /^(\d*\.?\d*)$/.test(value);
+                const isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && (value.replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(value));
 
                 if (isValidNumber) {
                     // Clear error for a specific field if valid

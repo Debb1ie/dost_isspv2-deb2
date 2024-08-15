@@ -1004,8 +1004,8 @@ export default {
                     this.errors[err] = item[field] ? null : ['This field is required.'];
                 } else {
                     // Validate the cleaned value to ensure it's a valid number format
-                    let value = event.target.value;
-                    const isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && /^(\d+(\.\d*)?)?$/.test(value);
+                    //let value = event.target.value;
+                    const isValidNumber = !isNaN(item[field]) && !isNaN(parseFloat(item[field])) && (item[field].replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(item[field]));
                     if (isValidNumber) {
                         // Clear error for a specific field if valid
                         this.errors[err] = [''];
@@ -1013,9 +1013,8 @@ export default {
                         // Set an error if the value is not a valid number format
                         this.errors[err] = ['This field only accepts numeric values.'];
                     }
-                    item[field] = value.replace(/[^0-9.]/g, '');
+                    item[field] = item[field].replace(/[^0-9.]/g, '');
                 } 
-                item[field] = item[field];
             } else {
                 this.errors_mod[err] = item[field] ? null : ['This field is required.'];
             }

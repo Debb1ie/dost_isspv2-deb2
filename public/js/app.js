@@ -24063,7 +24063,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         // Clean the value to allow only numeric characters and dots
         //this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid input!'] : [''];
         // Validate the cleaned value to ensure it's a valid number format
-        var isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && /^(\d*\.?\d*)$/.test(value);
+        var isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && (value.replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(value));
         if (isValidNumber) {
           // Clear error for a specific field if valid
           this.errors[field] = [];
@@ -31199,8 +31199,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           this.errors[err] = item[field] ? null : ['This field is required.'];
         } else {
           // Validate the cleaned value to ensure it's a valid number format
-          var value = event.target.value;
-          var isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && /^(\d+(\.\d*)?)?$/.test(value);
+          //let value = event.target.value;
+          var isValidNumber = !isNaN(item[field]) && !isNaN(parseFloat(item[field])) && (item[field].replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(item[field]));
           if (isValidNumber) {
             // Clear error for a specific field if valid
             this.errors[err] = [''];
@@ -31208,9 +31208,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             // Set an error if the value is not a valid number format
             this.errors[err] = ['This field only accepts numeric values.'];
           }
-          item[field] = value.replace(/[^0-9.]/g, '');
+          item[field] = item[field].replace(/[^0-9.]/g, '');
         }
-        item[field] = item[field];
       } else {
         this.errors_mod[err] = item[field] ? null : ['This field is required.'];
       }
@@ -55023,7 +55022,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-building-columns",
         "class": "text-xl"
-      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Agency / Institution ")], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Office Tab "), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Agency / Institution ")], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Office Tab "), _this.$page.props.auth.user.usr_level === 5 || _this.$page.props.auth.user.usr_level === 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)($options.activeClassTab(1)),
         onClick: _cache[1] || (_cache[1] = function ($event) {
           return $options.setPageOnClick(1);
