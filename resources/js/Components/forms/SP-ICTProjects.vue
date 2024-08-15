@@ -100,7 +100,7 @@
                                 </template>
                             </draggable>
                         </template>
-                        <template v-else-if="ictTable.checker.value == true">
+                        <template v-else-if="ictTable.checker.value == true && ictTable.loading_stat.value != ''">
                             <tr>
                                 <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -111,7 +111,7 @@
                             <tr>
                                 <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    No data to display</td>
+                                    No data to display.</td>
                             </tr>
                         </template>
                     </table>
@@ -1016,7 +1016,7 @@
             </div>
         </Modal>
         <!-- loading screen -->
-        <div v-if="isLoading == true || ictTable.checker.value == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>

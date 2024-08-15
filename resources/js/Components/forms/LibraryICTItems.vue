@@ -145,7 +145,7 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else-if="ICTItemsTable.checker.value == true">
+                    <template v-else-if="ICTItemsTable.checker.value == true && ICTItemsTable.loading_stat.value != ''">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -156,7 +156,7 @@
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                No data to display</td>
+                                No data to display.</td>
                         </tr>
                     </template>
                 </table>
@@ -326,14 +326,28 @@ export default {
             }
         },
         handleInput(event, field) {
-            if (this.frmModal.itm_cost) {
-                // Clear error for a specific field
-                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid input!'] : [''];
+            let value = event.target.value;
+            if (value) {
+                // Clean the value to allow only numeric characters and dots
+                //this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid input!'] : [''];
+                // Validate the cleaned value to ensure it's a valid number format
+                const isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && /^(\d*\.?\d*)$/.test(value);
+
+                if (isValidNumber) {
+                    // Clear error for a specific field if valid
+                    this.errors[field] = [];
+                } else {
+                    // Set an error if the value is not a valid number format
+                    this.errors[field] = ['Invalid input!'];
+                }
+                value = value.replace(/[^0-9.]/g, '');
             } else {
-                // If the field is empty, show the error message again
+                // Show error if the field is empty
                 this.errors[field] = ['This field is required.'];
             }
-            this.frmModal.itm_cost = event.target.value.replace(/[^0-9.]/g, '');
+
+            // Update the model value
+            this.frmModal.itm_cost = value;
         },
         formatAmount(field) {
             if (!this.frmModal[field]) {

@@ -189,18 +189,18 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else-if="agencyTable.checker.value == true">
+                    <template v-else-if="agencyTable.checker.value == true && agencyTable.loading_stat.value != ''">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                Loading data...</td>
+                            Loading data...</td>
                         </tr>
                     </template>
                     <template v-else-if="agencyTable.checker.value == false">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                No data to display</td>
+                                No data to display.</td>
                         </tr>
                     </template>
                     <!-- loading screen -->
@@ -215,6 +215,7 @@
     </div>
 </template>
 <script>
+import { ref } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -230,7 +231,7 @@ export default {
     // for composable components
     setup(){
         const agencyTable  = useTableData('/get-agencies-with-pagination', 'agn_code');
-        //console.log(agencyTable.searchValue.value);
+        //alert(agencyTable.loading_stat.value);
         return {agencyTable};
     },
     directives: {
