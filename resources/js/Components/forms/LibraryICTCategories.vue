@@ -97,7 +97,7 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else-if="ICTCategTable.checker.value == true">
+                    <template v-else-if="ICTCategTable.checker.value == true && ICTCategTable.loading_stat.value != ''">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -108,7 +108,7 @@
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                No data to display</td>
+                                No data to display.</td>
                         </tr>
                     </template>
                 </table>

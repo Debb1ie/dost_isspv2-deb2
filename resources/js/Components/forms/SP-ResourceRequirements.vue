@@ -715,7 +715,7 @@
             </div>
         </Modal>
         <!-- loading screen -->
-        <div v-if="checker == true || isLoading == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>

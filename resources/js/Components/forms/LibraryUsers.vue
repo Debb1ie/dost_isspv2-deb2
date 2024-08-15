@@ -90,13 +90,16 @@
                             <span class="flex flex-row label-text">Access Level</span>
                                 <select name="usr_level" id="usr_level" @change="clearError('usr_level')"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.usr_level">
-                                        <option value="2" v-if="this.$page.props.auth.user.usr_level === 1">
+                                        <option value="1" v-if="this.$page.props.auth.user.usr_level === 5">
+                                            ISP Secretariat
+                                        </option>
+                                        <option value="2" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 5">
                                             IS Planner
                                         </option>
-                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1">
+                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 5">
                                             Agency Focal Person
                                         </option>
-                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
+                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 5 || this.$page.props.auth.user.usr_level === 3">
                                             Office Focal Person
                                         </option>
                                 </select>
@@ -226,7 +229,7 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else-if="userTable.checker.value == true">
+                    <template v-else-if="userTable.checker.value == true && userTable.loading_stat.value != ''">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -237,14 +240,14 @@
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                No data to display</td>
+                                No data to display.</td>
                         </tr>
                     </template>
                 </table>
             </div>
         </div>
         <!-- loading screen -->
-        <div v-if="isLoading == true|| userTable.checker.value == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -555,7 +558,8 @@ export default {
         async saveUserAccount() {
             try {
                 this.isLoading = true;
-                const msg = this.editMode === false ? 'Invitation Link sent succesfully.' : 'User Account updated successfully.';
+                const msg = this.editMode === false ? 'User Account added successfully.' : 'User Account updated successfully.';
+                const invited = this.editMode === false ? 'Note: The invitation link has been successfully sent to the provided email address.' : '';
                 const response = await axios.post('/store-user', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -583,6 +587,7 @@ export default {
                     Swal.fire({
                         icon: 'success',
                         title: msg,
+                        text: invited,
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         if (this.frmModal.usr_id == 0) {

@@ -172,7 +172,7 @@
                                  &nbsp;<span class="text-red-500">*</span></span>
                                 <TextInput v-model="item.budget_amount"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                    id="budget_amount"  placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `budget.${index}.budget_amount`, 'budget_amount','frm')" @blur="formatAmount(item, 'budget_amount')"/>
+                                    id="budget_amount"  placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `budget.${index}.budget_amount`, 'budget_amount','frm')" @blur="formatAmount(item, 'budget_amount', index)"/>
                                 <p v-if="errors[`budget.${index}.budget_amount`]" class="text-red-500 text-sm mt-1 text-error">
                                     {{ errors[`budget.${index}.budget_amount`][0] }} </p>
                             </div>
@@ -281,7 +281,7 @@
                                 </tr>
                             </tbody>
                         </template>
-                        <template v-else-if="mfoTable.checker.value == true">
+                        <template v-else-if="mfoTable.checker.value == true && mfoTable.loading_stat.value != ''">
                             <tr>
                                 <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -292,7 +292,7 @@
                             <tr>
                                 <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    No data to display</td>
+                                    No data to display.</td>
                             </tr>
                         </template>
                     </table>
@@ -602,11 +602,12 @@ export default {
             this.filteredData();
             this.showNoRecord = this.filteredData().length === 0;
         },
-        formatAmount(item, field) {
+        formatAmount(item, field, index) {
             const value = parseFloat(item[field].replace(/,/g, ''));
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             item[field] =  isNaN(value) ? '' : formattedValue;
+            this.errors[`budget.${index}.budget_amount`] = isNaN(value) ?  ['This field is required.'] : [''];
         },
         hasStratConcernType(rows, type) {
             return rows.some((row) => row.strat_concern_type === type);
@@ -998,14 +999,22 @@ export default {
         //Validations
         handleInput(event, item, err, field, type) {
             item[field] = event.target.value; // Ensure v-model binding
-
             if (type === 'frm') {
                 if (field === 'budget_src_fund' || !item[field]) {
                     this.errors[err] = item[field] ? null : ['This field is required.'];
                 } else {
-                    this.errors[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
-                    item[field] = event.target.value.replace(/[^0-9.]/g, '');
-                }   
+                    // Validate the cleaned value to ensure it's a valid number format
+                    //let value = event.target.value;
+                    const isValidNumber = !isNaN(item[field]) && !isNaN(parseFloat(item[field])) && (item[field].replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(item[field]));
+                    if (isValidNumber) {
+                        // Clear error for a specific field if valid
+                        this.errors[err] = [''];
+                    } else {
+                        // Set an error if the value is not a valid number format
+                        this.errors[err] = ['This field only accepts numeric values.'];
+                    }
+                    item[field] = item[field].replace(/[^0-9.]/g, '');
+                } 
             } else {
                 this.errors_mod[err] = item[field] ? null : ['This field is required.'];
             }

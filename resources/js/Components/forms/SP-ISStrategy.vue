@@ -84,7 +84,7 @@
                                 </tr>
                             </template>
                         </draggable>
-                        <template v-else-if="proposedISTable.checker.value == true">
+                        <template v-else-if="proposedISTable.checker.value == true && proposedISTable.loading_stat.value != ''">
                             <tr>
                                 <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -95,7 +95,7 @@
                             <tr>
                                 <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    No data to display</td>
+                                    No data to display.</td>
                             </tr>
                         </template>
                     </table>
@@ -164,7 +164,7 @@
                                 <td class="border px-4 py-2">{{ row.db_owner }}</td>
                             </tr>
                             </template>
-                            <template v-else-if="databaseTable.checker.value == true">
+                            <template v-else-if="databaseTable.checker.value == true && databaseTable.loading_stat.value != ''">
                             <tr>
                                 <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -175,7 +175,7 @@
                                 <tr>
                                     <td colspan="4"
                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                        No data to display</td>
+                                        No data to display.</td>
                                 </tr>
                             </template>
                         </tbody>
