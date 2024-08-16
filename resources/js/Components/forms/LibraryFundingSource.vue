@@ -316,13 +316,12 @@ export default {
                         title: 'Funding Source '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
                         //Display to table ict projects
                         this.getFundingSources();
-
                         this.fundingSourceTable.resetTable();
-
                         this.filterTable();
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -374,12 +373,11 @@ export default {
                                     title: 'Funding Source deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.getFundingSources();
-
-                                    this.fundingSourceTable.resetTable();
-
-                                    this.filterTable();
                                     this.closeModal();
+                                    this.isLoading = true;
+                                    this.getFundingSources();
+                                    this.fundingSourceTable.resetTable();
+                                    this.filterTable();
                                 });
                             })
                             .catch((error) => {

@@ -1,7 +1,7 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -327,27 +327,25 @@ export default {
         },
         handleInput(event, field) {
             let value = event.target.value;
-            if (value) {
-                // Clean the value to allow only numeric characters and dots
-                //this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid input!'] : [''];
-                // Validate the cleaned value to ensure it's a valid number format
-                const isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && (value.replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(value));
-
-                if (isValidNumber) {
-                    // Clear error for a specific field if valid
-                    this.errors[field] = [];
-                } else {
-                    // Set an error if the value is not a valid number format
-                    this.errors[field] = ['Invalid input!'];
-                }
-                value = value.replace(/[^0-9.]/g, '');
-            } else {
+            let cleanedValue = value.replace(/[^0-9.]/g, '');
+            // Validate the cleaned value to ensure it's a valid number format
+            const isValidNumber = cleanedValue === '' || /^[0-9]*\.?[0-9]*$/.test(cleanedValue);
+            const isValidNumber2 = !isNaN(value) || !isNaN(parseFloat(value)) || /^(\d*\.?\d*)$/.test(value);
+            if (value === '') {
                 // Show error if the field is empty
                 this.errors[field] = ['This field is required.'];
+            }else if (isValidNumber && isValidNumber2) {
+                this.errors[field] = [];
+                if(!isValidNumber2){
+                    this.errors[field] = ['Invalid input!'];  
+                }
+            } else {
+                // Set an error if the cleaned value is not a valid number format
+                this.errors[field] = ['Invalid input!'];
             }
-
+            //alert(isValidNumber + '-' + isValidNumber2);
             // Update the model value
-            this.frmModal.itm_cost = value;
+            this.frmModal[field] = cleanedValue;
         },
         formatAmount(field) {
             if (!this.frmModal[field]) {
@@ -460,10 +458,11 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
+                        this.closeModal();
+                        this.isLoading = true;
                         this.ICTItemsTable.resetTable();
                         this.loadItems();
                         this.filterTable();
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -516,10 +515,11 @@ export default {
                                     title: 'ICT Item deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+                                    this.closeModal();
+                                    this.isLoading = true;
                                     this.ICTItemsTable.resetTable();
                                     this.loadItems();
                                     this.filterTable();
-                                    this.closeModal();
                                 });
                             })
                             .catch((error) => {

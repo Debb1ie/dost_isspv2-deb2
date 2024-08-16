@@ -339,7 +339,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Agency Profile added successfully.',
+                        title: 'Agency Profile saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.getAgencyProfile();

@@ -22469,7 +22469,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
                   icon: 'success',
-                  title: 'Agency Profile added successfully.',
+                  title: 'Agency Profile saved successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this.getAgencyProfile();
@@ -23486,11 +23486,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Funding Source ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this3.closeModal();
+                  _this3.isLoading = true;
                   //Display to table ict projects
                   _this3.getFundingSources();
                   _this3.fundingSourceTable.resetTable();
                   _this3.filterTable();
-                  _this3.closeModal();
                 });
               }
               _context2.next = 13;
@@ -23551,10 +23552,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Funding Source deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this4.closeModal();
+                  _this4.isLoading = true;
                   _this4.getFundingSources();
                   _this4.fundingSourceTable.resetTable();
                   _this4.filterTable();
-                  _this4.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -23786,11 +23788,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'ICT Item Category ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this3.closeModal();
+                  _this3.isLoading = true;
                   //Display to table Item Category
                   _this3.ICTCategTable.resetTable();
                   _this3.getItemCategories();
                   _this3.filterTable();
-                  _this3.closeModal();
                 });
               }
               _context2.next = 13;
@@ -23851,10 +23854,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'ICT Item Category deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this4.closeModal();
+                  _this4.isLoading = true;
                   _this4.ICTCategTable.resetTable();
                   _this4.getItemCategories();
                   _this4.filterTable();
-                  _this4.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -24059,26 +24063,25 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     handleInput: function handleInput(event, field) {
       var value = event.target.value;
-      if (value) {
-        // Clean the value to allow only numeric characters and dots
-        //this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['Invalid input!'] : [''];
-        // Validate the cleaned value to ensure it's a valid number format
-        var isValidNumber = !isNaN(value) && !isNaN(parseFloat(value)) && (value.replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(value));
-        if (isValidNumber) {
-          // Clear error for a specific field if valid
-          this.errors[field] = [];
-        } else {
-          // Set an error if the value is not a valid number format
-          this.errors[field] = ['Invalid input!'];
-        }
-        value = value.replace(/[^0-9.]/g, '');
-      } else {
+      var cleanedValue = value.replace(/[^0-9.]/g, '');
+      // Validate the cleaned value to ensure it's a valid number format
+      var isValidNumber = cleanedValue === '' || /^[0-9]*\.?[0-9]*$/.test(cleanedValue);
+      var isValidNumber2 = !isNaN(value) || !isNaN(parseFloat(value)) || /^(\d*\.?\d*)$/.test(value);
+      if (value === '') {
         // Show error if the field is empty
         this.errors[field] = ['This field is required.'];
+      } else if (isValidNumber && isValidNumber2) {
+        this.errors[field] = [];
+        if (!isValidNumber2) {
+          this.errors[field] = ['Invalid input!'];
+        }
+      } else {
+        // Set an error if the cleaned value is not a valid number format
+        this.errors[field] = ['Invalid input!'];
       }
-
+      //alert(isValidNumber + '-' + isValidNumber2);
       // Update the model value
-      this.frmModal.itm_cost = value;
+      this.frmModal[field] = cleanedValue;
     },
     formatAmount: function formatAmount(field) {
       if (!this.frmModal[field]) {
@@ -24206,10 +24209,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //Display to table ict projects
+                  _this2.closeModal();
+                  _this2.isLoading = true;
                   _this2.ICTItemsTable.resetTable();
                   _this2.loadItems();
                   _this2.filterTable();
-                  _this2.closeModal();
                 });
               }
               _context.next = 16;
@@ -24271,10 +24275,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'ICT Item deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this3.closeModal();
+                  _this3.isLoading = true;
                   _this3.ICTItemsTable.resetTable();
                   _this3.loadItems();
                   _this3.filterTable();
-                  _this3.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -24611,10 +24616,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Office ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this2.closeModal();
+                  _this2.isLoading = true;
                   _this2.officeTable.resetTable();
                   _this2.loadOffices();
                   _this2.filterTable();
-                  _this2.closeModal();
                 });
               }
               _context.next = 13;
@@ -24676,10 +24682,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Office deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this3.closeModal();
+                  _this3.isLoading = true;
                   _this3.officeTable.resetTable();
                   _this3.loadOffices();
                   _this3.filterTable();
-                  _this3.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -24857,11 +24864,24 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         usr_contact: "",
         usr_email: ""
       },
+      frmModal_ofc: {
+        ofc_id: 0,
+        ofc_parent: "",
+        ofc_code: "",
+        ofc_name: "",
+        ofc_head_fname: "",
+        ofc_head_mi: "",
+        ofc_head_lname: "",
+        ofc_head_sfx: ""
+      },
       agencyList: [],
       officeList: [],
+      officeList_pd: [],
       errors: {},
+      errors_ofc: {},
       editMode: false,
       isOpen: false,
+      isOpen_ofc: false,
       tableData: [],
       sortBy: 'usr_id',
       sortDir: 'asc',
@@ -24923,6 +24943,26 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       this.reset();
       this.editMode = false;
     },
+    openModal_ofc: function openModal_ofc() {
+      this.isOpen_ofc = true;
+    },
+    closeModal_ofc: function closeModal_ofc() {
+      this.isOpen_ofc = false;
+      this.reset_ofc();
+    },
+    reset_ofc: function reset_ofc() {
+      this.frmModal_ofc = {
+        ofc_id: 0,
+        ofc_parent: "",
+        ofc_code: "",
+        ofc_name: "",
+        ofc_head_fname: "",
+        ofc_head_mi: "",
+        ofc_head_lname: "",
+        ofc_head_sfx: ""
+      };
+      this.errors_ofc = {};
+    },
     reset: function reset() {
       this.frmModal = {
         usr_id: 0,
@@ -24977,6 +25017,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         } else {
           this.errors[field] = ['This field is required.'];
         }
+      }
+    },
+    clearError_ofc: function clearError_ofc(field) {
+      // Check if the field is not empty
+      if (this.frmModal_ofc[field]) {
+        // Clear error for a specific field
+        this.errors_ofc[field] = null;
+      } else {
+        // If the field is empty, show the error message again
+        this.errors_ofc[field] = ['This field is required.'];
       }
     },
     validateEmail: function validateEmail(field) {
@@ -25126,35 +25176,80 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               _context2.t0 = _context2["catch"](0);
               console.error(_context2.t0);
             case 13:
+              _context2.prev = 13;
+              _this3.isLoading = false;
+              return _context2.finish(13);
+            case 16:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 10]]);
+        }, _callee2, null, [[0, 10, 13, 16]]);
       }))();
     },
-    //Save User Account record
-    saveUserAccount: function saveUserAccount() {
+    //Load items list
+    loadOfficeList: function loadOfficeList() {
       var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var msg, invited, response;
+        var response, officeList_pd;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
-              _this4.isLoading = true;
-              msg = _this4.editMode === false ? 'User Account added successfully.' : 'User Account updated successfully.';
-              invited = _this4.editMode === false ? 'Note: The invitation link has been successfully sent to the provided email address.' : '';
+              _context3.next = 3;
+              return fetch("/get-officeList");
+            case 3:
+              response = _context3.sent;
               _context3.next = 6;
-              return axios.post('/store-user', _this4.frmModal, {
+              return response.json();
+            case 6:
+              officeList_pd = _context3.sent;
+              // Map sysList to array of objects with label and value properties
+              _this4.officeList_pd = officeList_pd.map(function (item) {
+                return {
+                  ofc_id: item.ofc_id,
+                  ofc_name: item.ofc_name
+                };
+              });
+              _context3.next = 13;
+              break;
+            case 10:
+              _context3.prev = 10;
+              _context3.t0 = _context3["catch"](0);
+              console.error(_context3.t0);
+            case 13:
+              _context3.prev = 13;
+              _this4.isLoading = false;
+              return _context3.finish(13);
+            case 16:
+            case "end":
+              return _context3.stop();
+          }
+        }, _callee3, null, [[0, 10, 13, 16]]);
+      }))();
+    },
+    //Save User Account record
+    saveUserAccount: function saveUserAccount() {
+      var _this5 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+        var msg, invited, response;
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
+          while (1) switch (_context4.prev = _context4.next) {
+            case 0:
+              _context4.prev = 0;
+              _this5.isLoading = true;
+              msg = _this5.editMode === false ? 'User Account added successfully.' : 'User Account updated successfully.';
+              invited = _this5.editMode === false ? 'The invitation link has been successfully sent to the provided email address.' : '';
+              _context4.next = 6;
+              return axios.post('/store-user', _this5.frmModal, {
                 headers: {
-                  "X-CSRF-TOKEN": _this4.getCSRFToken()
+                  "X-CSRF-TOKEN": _this5.getCSRFToken()
                 }
               });
             case 6:
-              response = _context3.sent;
+              response = _context4.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this4.errors = response.data.errors;
+                _this5.errors = response.data.errors;
               } else if (response.data.status === 'isExisting') {
                 // Update errors object with validation errors
                 //this.errors = response.data.errors;
@@ -25177,73 +25272,78 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   text: invited,
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  if (_this4.frmModal.usr_id == 0) {
+                  _this5.closeModal();
+                  if (_this5.frmModal.usr_id == 0) {
                     // Send invitation email
-                    _this4.sendInvite();
+                    _this5.sendInvite();
                   }
+                  _this5.isLoading = true;
                   //Display to table User Accounts
-                  _this4.userTable.resetTable();
-                  _this4.filterTable();
-                  _this4.closeModal();
+                  _this5.userTable.resetTable();
+                  _this5.filterTable();
                 });
               }
-              _context3.next = 14;
+              _context4.next = 14;
               break;
             case 10:
-              _context3.prev = 10;
-              _context3.t0 = _context3["catch"](0);
+              _context4.prev = 10;
+              _context4.t0 = _context4["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
-              console.error('There was a problem with the fetch operation:', _context3.t0);
+              console.error('There was a problem with the fetch operation:', _context4.t0);
             case 14:
-              _context3.prev = 14;
-              _this4.isLoading = false;
-              return _context3.finish(14);
+              _context4.prev = 14;
+              _this5.isLoading = false;
+              return _context4.finish(14);
             case 17:
             case "end":
-              return _context3.stop();
+              return _context4.stop();
           }
-        }, _callee3, null, [[0, 10, 14, 17]]);
+        }, _callee4, null, [[0, 10, 14, 17]]);
       }))();
     },
     //Send invite confirmation email
     sendInvite: function sendInvite() {
-      var _this5 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+      var _this6 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var response;
-        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
-          while (1) switch (_context4.prev = _context4.next) {
+        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
+          while (1) switch (_context5.prev = _context5.next) {
             case 0:
-              _context4.prev = 0;
-              _context4.next = 3;
+              _context5.prev = 0;
+              _context5.next = 3;
               return axios.post('/send-invite-confirmation', {
-                email: _this5.frmModal.usr_email,
-                form: _this5.frmModal,
+                email: _this6.frmModal.usr_email,
+                form: _this6.frmModal,
                 url: route('login')
               });
             case 3:
-              response = _context4.sent;
-              _this5.message = response.data.message;
-              _context4.next = 10;
+              response = _context5.sent;
+              _this6.message = response.data.message;
+              _context5.next = 10;
               break;
             case 7:
-              _context4.prev = 7;
-              _context4.t0 = _context4["catch"](0);
-              _this5.message = _context4.t0.response ? _context4.t0.response.data.message : 'An error occurred';
+              _context5.prev = 7;
+              _context5.t0 = _context5["catch"](0);
+              _this6.message = _context5.t0.response ? _context5.t0.response.data.message : 'An error occurred';
             case 10:
+              _context5.prev = 10;
+              _this6.isLoading = false;
+              return _context5.finish(10);
+            case 13:
             case "end":
-              return _context4.stop();
+              return _context5.stop();
           }
-        }, _callee4, null, [[0, 7]]);
+        }, _callee5, null, [[0, 7, 10, 13]]);
       }))();
     },
     //Delete record for User Account
     delRecord: function delRecord() {
-      var _this6 = this;
+      var _this7 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
         title: "Are you sure you want to delete this item?",
         icon: "warning",
@@ -25257,13 +25357,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }).then(function (result) {
         if (result.isConfirmed == true) {
           //Delete from the database if entry is from existing
-          if (_this6.frmModal.usr_id) {
+          if (_this7.frmModal.usr_id) {
             try {
-              fetch('/del-user/' + _this6.frmModal.usr_id, {
+              fetch('/del-user/' + _this7.frmModal.usr_id, {
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this6.getCSRFToken()
+                  "X-CSRF-TOKEN": _this7.getCSRFToken()
                 }
               }).then(function (response) {
                 if (!response.ok) {
@@ -25276,9 +25376,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'User Account deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this6.userTable.resetTable();
-                  _this6.filterTable();
-                  _this6.closeModal();
+                  _this7.closeModal();
+                  _this7.isLoading = true;
+                  _this7.userTable.resetTable();
+                  _this7.filterTable();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -25296,10 +25397,85 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           }
         }
       });
+    },
+    //Save Office record
+    saveOffice: function saveOffice() {
+      var _this8 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+        var response;
+        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
+          while (1) switch (_context6.prev = _context6.next) {
+            case 0:
+              _context6.prev = 0;
+              _this8.isLoading = true;
+              _context6.next = 4;
+              return axios.post('/store-office', _this8.frmModal_ofc, {
+                headers: {
+                  "X-CSRF-TOKEN": _this8.getCSRFToken()
+                }
+              });
+            case 4:
+              response = _context6.sent;
+              if (response.data.status === 'validation') {
+                // Update errors object with validation errrs
+                _this8.errors_ofc = response.data.errors;
+                console.log(_this8.errors);
+              } else if (response.data.status === 'failed') {
+                // Handle other failure cases, if any
+                sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+                  icon: 'error',
+                  title: 'Oops...',
+                  text: response.data.error
+                });
+              } else if (response.data.status === 'invalid') {
+                // Handle other failure cases, if any
+                sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+                  icon: 'error',
+                  title: 'Non-existing affiliated Agency!',
+                  text: response.data.error
+                }).then(function () {
+                  _this8.closeModal_ofc();
+                });
+              } else {
+                // Success case
+                sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+                  icon: 'success',
+                  title: 'Office added successfully.',
+                  confirmButtonColor: '#0c6bcb'
+                }).then(function () {
+                  _this8.closeModal_ofc();
+                  _this8.isLoading = true;
+                  _this8.loadOffices(_this8.$page.props.auth.user.usr_agn_id);
+                  _this8.frmModal.usr_office = response.data.officeID;
+                });
+              }
+              _context6.next = 12;
+              break;
+            case 8:
+              _context6.prev = 8;
+              _context6.t0 = _context6["catch"](0);
+              // Handle network errors or other unexpected errors
+              sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'There was a problem with the form submission.'
+              });
+              console.error('There was a problem with the fetch operation:', _context6.t0);
+            case 12:
+              _context6.prev = 12;
+              _this8.isLoading = false;
+              return _context6.finish(12);
+            case 15:
+            case "end":
+              return _context6.stop();
+          }
+        }, _callee6, null, [[0, 8, 12, 15]]);
+      }))();
     }
   },
   mounted: function mounted() {
     this.loadAgencies();
+    this.loadOfficeList();
   }
 });
 
@@ -27139,7 +27315,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         rr_office: ""
       },
       resources: [],
-      res_years: 3,
+      res_years: 1,
       res_years_val: [],
       resources_units: [],
       res_co_total: [],
@@ -27534,11 +27710,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: proj_type + ' ICT Project ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this4.closeModal();
+                  _this4.isLoading = true;
                   //Display to table ict projects
                   _this4.ictTable.resetTable();
                   _this4.getICTProjects();
                   _this4.filteredDataProj = _this4.filterbyType;
-                  _this4.closeModal();
                 });
               }
               _context.next = 19;
@@ -27841,9 +28018,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: proj_type + ' ICT Project deleted successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this9.closeModal();
+                  _this9.isLoading = true;
                   _this9.ictTable.resetTable();
                   _this9.getICTProjects();
-                  _this9.closeModal();
                 });
               })["catch"](function (error) {
                 // Handle error
@@ -28206,6 +28384,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               _this13.closeModal_add_rr();
+              _this13.isLoading = true;
               _this13.getResourceRequirements(_this13.ict_proj_id);
               console.log('Item deleted:', response.data);
             });
@@ -28381,6 +28560,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this16.closeModal_add_rr();
+                  _this16.isLoading = true;
                   _this16.getResourceRequirements(_this16.ict_proj_id);
                 });
               }
@@ -28757,6 +28937,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this22.closeModal_add_pmf();
+                  _this22.isLoading = true;
                   _this22.getPMF(_this22.ict_proj_id);
                 });
               }
@@ -28937,8 +29118,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Agency / Institution added successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this26.loadAgencies();
                   _this26.closeModal_agn();
+                  _this26.isLoading = true;
+                  _this26.loadAgencies();
                   _this26.frmModICT.ict_imp_agencies.push(response.data.agencyID);
                   // const imp_agns_with_names = imp_agns.map(agn_id => {
                   //     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
@@ -29686,11 +29868,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Proposed IS ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this8.closeModal_prop();
+                  _this8.isLoading = true;
                   //Display to table proposed IS
                   _this8.loadISList();
                   _this8.proposedISTable.resetTable();
                   _this8.getPropISList();
-                  _this8.closeModal_prop();
                 });
               }
               _context4.next = 19;
@@ -29764,6 +29947,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Database Required ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this9.closeModal_dr();
+                  _this9.isLoading = true;
                   //Display to table database required
                   _this9.loadDbReqs();
                   _this9.databaseTable.resetTable();
@@ -29773,7 +29958,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     _this9.frmModalProp.is_db_required.push(_this9.frmModalDR.is_db_name);
                     _this9.errors_prop.is_db_required = [''];
                   }
-                  _this9.closeModal_dr();
                 });
               }
               _context5.next = 20;
@@ -29954,7 +30138,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
                   icon: 'success',
-                  title: 'IS Strategy added successfully.',
+                  title: 'IS Strategy saved successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this14.getISStratData();
@@ -30160,15 +30344,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   if (type == 'is') {
+                    _this17.closeModal_prop();
+                    _this17.isLoading = true;
                     _this17.loadISList();
                     _this17.proposedISTable.resetTable();
                     _this17.getPropISList();
-                    _this17.closeModal_prop();
                   } else {
+                    _this17.closeModal_dr();
+                    _this17.isLoading = true;
                     _this17.loadDbReqs();
                     _this17.databaseTable.resetTable();
                     _this17.getDBReqList();
-                    _this17.closeModal_dr();
                   }
                 });
               })["catch"](function (error) {
@@ -30887,7 +31073,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
                   icon: 'success',
-                  title: 'Organizational Structure added successfully.',
+                  title: 'Organizational Structure saved successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this4.getOrgStructureData();
@@ -30989,15 +31175,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Strategic Concern for ICT Use ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this5.closeModal();
+                  _this5.isLoading = true;
                   if (_this5.ssp_id > 0) {
                     _this5.loadMFOs();
                     _this5.mfoTable.resetTable();
-                    _this5.closeModal();
                   } else {
                     _this5.getOrgStructureData();
                     _this5.loadMFOs();
                     _this5.mfoTable.resetTable();
-                    _this5.closeModal();
                   }
                 });
               }
@@ -31198,17 +31384,25 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         if (field === 'budget_src_fund' || !item[field]) {
           this.errors[err] = item[field] ? null : ['This field is required.'];
         } else {
-          // Validate the cleaned value to ensure it's a valid number format
           //let value = event.target.value;
-          var isValidNumber = !isNaN(item[field]) && !isNaN(parseFloat(item[field])) && (item[field].replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(item[field]));
-          if (isValidNumber) {
-            // Clear error for a specific field if valid
-            this.errors[err] = [''];
+          var cleanedValue = item[field].replace(/[^0-9.]/g, '');
+          // Validate the cleaned value to ensure it's a valid number format
+          var isValidNumber1 = cleanedValue === '' || /^[0-9]*\.?[0-9]*$/.test(cleanedValue);
+          var isValidNumber2 = !isNaN(item[field]) || !isNaN(parseFloat(item[field])) || /^(\d*\.?\d*)$/.test(item[field]);
+          if (item[field] === '') {
+            // Show error if the field is empty
+            this.errors[err] = ['This field is required.'];
+          } else if (isValidNumber1 && isValidNumber2) {
+            this.errors[err] = [];
+            if (!isValidNumber2) {
+              this.errors[err] = ['This field only accepts numeric values.'];
+            }
           } else {
-            // Set an error if the value is not a valid number format
+            // Set an error if the cleaned value is not a valid number format
             this.errors[err] = ['This field only accepts numeric values.'];
           }
-          item[field] = item[field].replace(/[^0-9.]/g, '');
+          // Update the model value
+          item[field] = cleanedValue;
         }
       } else {
         this.errors_mod[err] = item[field] ? null : ['This field is required.'];
@@ -31457,9 +31651,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             title: 'Strategic Concern for ICT Use deleted successfully.',
             confirmButtonColor: '#0c6bcb'
           }).then(function () {
+            _this11.closeModal();
+            _this11.isLoading = true;
             _this11.mfoTable.resetTable();
             _this11.loadMFOs();
-            _this11.closeModal();
           });
         }
       });
@@ -31611,7 +31806,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       },
       currentYear: new Date().getFullYear(),
       resources: [],
-      res_years: 3,
+      res_years: 1,
       res_years_val: [],
       resources_units: [],
       res_co_total: [],
@@ -32269,6 +32464,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this9.closeModal();
+                  _this9.getResourceRequirements(_this9.rr_category);
                 });
               }
               _context7.next = 23;
@@ -32571,6 +32767,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               _this12.closeModal();
+              _this12.isLoading = true;
               _this12.getResourceRequirements(_this12.rr_category);
               console.log('Item deleted:', response.data);
             });
@@ -33149,7 +33346,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     return {
       form: this.initializeForm(),
       file_fic: null,
-      file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
+      file_func_chart: '',
       errors: {},
       //selected agency
       initialAgencyID: 0,
@@ -33211,7 +33408,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                   icon: 'success',
-                  title: 'Mandate saved successfully.',
+                  title: 'Agency Mandate saved successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this.getVisionMission();
@@ -33252,9 +33449,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     error_msg: function error_msg(value) {
       if (value == true) {
-        this.errors.file_org_chart = ['This field is required.'];
+        this.errors.file_func_chart = ['This field is required.'];
       } else {
-        this.errors.file_org_chart = [''];
+        this.errors.file_func_chart = [''];
       }
     },
     clearErrorChart: function clearErrorChart() {
@@ -41098,7 +41295,7 @@ var _hoisted_1 = {
   "class": "mx-5 p-5 text-gray-700 bg-content border-content"
 };
 var _hoisted_2 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_3 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
@@ -41472,7 +41669,7 @@ var _hoisted_1 = {
   "class": "mx-5 p-5 text-gray-700 bg-content border-content"
 };
 var _hoisted_2 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_3 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
@@ -41898,7 +42095,7 @@ var _hoisted_1 = {
   "class": "mx-5 p-5 text-gray-700 bg-content border-content"
 };
 var _hoisted_2 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_3 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
@@ -42013,6 +42210,7 @@ var _hoisted_37 = {
   "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_38 = {
+  key: 0,
   "class": "mt-5 mx-5"
 };
 var _hoisted_39 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -42039,7 +42237,7 @@ var _hoisted_44 = {
   "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_45 = {
-  key: 0,
+  key: 1,
   "class": "mt-5 mx-5"
 };
 var _hoisted_46 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -42050,144 +42248,258 @@ var _hoisted_47 = {
   "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_48 = {
+  key: 2,
   "class": "mt-5 mx-5"
 };
 var _hoisted_49 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "flex flex-row label-text"
 }, "Office", -1 /* HOISTED */);
 var _hoisted_50 = {
+  "class": "flex justify-left gap-2"
+};
+var _hoisted_51 = {
+  type: "button",
+  title: "Add New Office"
+};
+var _hoisted_52 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_51 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_53 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "border-b border-gray-400 mt-8"
 }, null, -1 /* HOISTED */);
-var _hoisted_52 = {
+var _hoisted_54 = {
   "class": "mt-8 flex flex-row justify-end"
 };
-var _hoisted_53 = {
-  "class": "flex flex-row gap-1"
-};
-var _hoisted_54 = {
-  "class": "flex flex-row gap-1"
-};
 var _hoisted_55 = {
-  "class": "mt-6 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-4 mr-4 ml-4"
+  "class": "flex flex-row gap-1"
 };
 var _hoisted_56 = {
-  "class": ""
+  "class": "flex flex-row gap-1"
 };
 var _hoisted_57 = {
-  "class": "flex flex-row justify-between p-5"
+  "class": "mt-6 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mb-4 mr-4 ml-4"
 };
 var _hoisted_58 = {
-  "class": "relative"
+  "class": ""
 };
 var _hoisted_59 = {
+  "class": "flex flex-row justify-between p-5"
+};
+var _hoisted_60 = {
+  "class": "relative"
+};
+var _hoisted_61 = {
   type: "submit",
   "class": "absolute left-0 top-0 mt-2 ml-3 text-white"
 };
-var _hoisted_60 = {
+var _hoisted_62 = {
   "class": "flex flex-row justify-center items-center gap-2"
 };
-var _hoisted_61 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Add New", -1 /* HOISTED */);
-var _hoisted_62 = {
+var _hoisted_63 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Add New", -1 /* HOISTED */);
+var _hoisted_64 = {
   "class": "max-h-[500px] overflow-y-auto mb-6 mr-6"
 };
-var _hoisted_63 = {
+var _hoisted_65 = {
   "class": "w-full table-auto border border-collapse"
 };
-var _hoisted_64 = {
+var _hoisted_66 = {
   "class": "border bg-container z-10 sticky top-[-1px]"
 };
-var _hoisted_65 = {
+var _hoisted_67 = {
   "class": "border mx-5 text-left"
 };
-var _hoisted_66 = {
+var _hoisted_68 = {
   "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
 };
-var _hoisted_67 = {
+var _hoisted_69 = {
   "class": "flex items-center"
 };
-var _hoisted_68 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_70 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   style: {
     "margin-bottom": "-8px"
   },
   "class": "hover:text-gray-500"
 }, "▲", -1 /* HOISTED */);
-var _hoisted_69 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_71 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "hover:text-gray-500"
 }, "▼", -1 /* HOISTED */);
-var _hoisted_70 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_72 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "text-left"
 }, "NAME", -1 /* HOISTED */);
-var _hoisted_71 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+var _hoisted_73 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
 }, " AGENCY / OFFICE ", -1 /* HOISTED */);
-var _hoisted_72 = {
+var _hoisted_74 = {
   "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
 };
-var _hoisted_73 = {
+var _hoisted_75 = {
   "class": "flex items-center"
 };
-var _hoisted_74 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_76 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   style: {
     "margin-bottom": "-8px"
   },
   "class": "hover:text-gray-500"
 }, "▲", -1 /* HOISTED */);
-var _hoisted_75 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+var _hoisted_77 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
   "class": "hover:text-gray-500"
 }, "▼", -1 /* HOISTED */);
-var _hoisted_76 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_78 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "text-left"
 }, "ACCESS LEVEL", -1 /* HOISTED */);
-var _hoisted_77 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+var _hoisted_79 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   "class": "mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title"
 }, " EMAIL ", -1 /* HOISTED */);
-var _hoisted_78 = {
+var _hoisted_80 = {
   key: 0
 };
-var _hoisted_79 = ["onClick"];
-var _hoisted_80 = {
+var _hoisted_81 = ["onClick"];
+var _hoisted_82 = {
   "class": "border px-4 py-2"
 };
-var _hoisted_81 = {
-  "class": "border px-4 py-2"
-};
-var _hoisted_82 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */);
 var _hoisted_83 = {
   "class": "border px-4 py-2"
 };
-var _hoisted_84 = {
+var _hoisted_84 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */);
+var _hoisted_85 = {
   "class": "border px-4 py-2"
 };
-var _hoisted_85 = {
+var _hoisted_86 = {
+  "class": "border px-4 py-2"
+};
+var _hoisted_87 = {
   key: 1
 };
-var _hoisted_86 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+var _hoisted_88 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "4",
   "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
 }, " Loading data...", -1 /* HOISTED */);
-var _hoisted_87 = [_hoisted_86];
-var _hoisted_88 = {
+var _hoisted_89 = [_hoisted_88];
+var _hoisted_90 = {
   key: 2
 };
-var _hoisted_89 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+var _hoisted_91 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
   colspan: "4",
   "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
 }, " No data to display.", -1 /* HOISTED */);
-var _hoisted_90 = [_hoisted_89];
-var _hoisted_91 = {
+var _hoisted_92 = [_hoisted_91];
+var _hoisted_93 = {
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
+};
+var _hoisted_94 = {
+  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
+};
+var _hoisted_95 = {
+  "class": "m-3 text-gray-700"
+};
+var _hoisted_96 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "border-b border-gray-400"
+}, null, -1 /* HOISTED */);
+var _hoisted_97 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_98 = {
+  "class": "mt-5 mx-5"
+};
+var _hoisted_99 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text"
+}, "Parent Office", -1 /* HOISTED */);
+var _hoisted_100 = {
+  "class": "mt-5 mx-5"
+};
+var _hoisted_101 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text"
+}, "Name of Office", -1 /* HOISTED */);
+var _hoisted_102 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_103 = {
+  "class": "mt-5 mx-5"
+};
+var _hoisted_104 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text"
+}, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Alias "), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", null, "(short name)")], -1 /* HOISTED */);
+var _hoisted_105 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_106 = {
+  "class": "flex justify-between mt-10 mx-5"
+};
+var _hoisted_107 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_108 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row label-text"
+}, "Name of Office Head", -1 /* HOISTED */);
+var _hoisted_109 = {
+  "class": "mt-0 flex justify-between"
+};
+var _hoisted_110 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_111 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "w-16"
+}, null, -1 /* HOISTED */);
+var _hoisted_112 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_113 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row text-white label-text"
+}, "-", -1 /* HOISTED */);
+var _hoisted_114 = {
+  "class": "mt-0 flex justify-between"
+};
+var _hoisted_115 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "w-16"
+}, null, -1 /* HOISTED */);
+var _hoisted_116 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_117 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row text-white label-text"
+}, "-", -1 /* HOISTED */);
+var _hoisted_118 = {
+  "class": "mt-0 flex justify-between"
+};
+var _hoisted_119 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_120 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "w-16"
+}, null, -1 /* HOISTED */);
+var _hoisted_121 = {
+  "class": "w-full md:w-3\\/6"
+};
+var _hoisted_122 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  "class": "flex flex-row text-white label-text"
+}, "-", -1 /* HOISTED */);
+var _hoisted_123 = {
+  "class": "mt-0 flex justify-between"
+};
+var _hoisted_124 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  "class": "border-b border-gray-400 mt-8"
+}, null, -1 /* HOISTED */);
+var _hoisted_125 = {
+  "class": "mt-8 flex flex-row justify-end"
+};
+var _hoisted_126 = {
+  "class": "flex flex-row gap-1"
+};
+var _hoisted_127 = {
   key: 0,
   "class": "loading-screen"
 };
-var _hoisted_92 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+var _hoisted_128 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "loadingio-spinner-ellipsis-2by998twmg8"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
   "class": "ldio-yzaezf3dcmj"
 }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div")])], -1 /* HOISTED */);
-var _hoisted_93 = [_hoisted_92];
+var _hoisted_129 = [_hoisted_128];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _this = this;
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
@@ -42299,7 +42611,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onInput: _cache[13] || (_cache[13] = function ($event) {
           return $options.clearError('usr_position');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors.usr_position ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_37, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_position[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [_hoisted_39, (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors.usr_position ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_37, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_position[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _this.$page.props.auth.user.usr_level != 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_38, [_hoisted_39, (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
         name: "usr_level",
         id: "usr_level",
         onChange: _cache[14] || (_cache[14] = function ($event) {
@@ -42309,7 +42621,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:modelValue": _cache[15] || (_cache[15] = function ($event) {
           return $data.frmModal.usr_level = $event;
         })
-      }, [_this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_40, " ISP Secretariat ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_41, " IS Planner ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_42, " Agency Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 5 || _this.$page.props.auth.user.usr_level === 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_43, " Office Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModal.usr_level]]), $data.errors.usr_level ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_44, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_level[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _this.$page.props.auth.user.usr_level === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_45, [_hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      }, [_this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_40, " ISP Secretariat ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_41, " IS Planner ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_42, " Agency Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_43, " Office Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModal.usr_level]]), $data.errors.usr_level ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_44, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_level[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_45, [_hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "usr_agency",
         modelValue: $data.frmModal.usr_agency,
@@ -42322,7 +42634,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return agn_name.agn_id;
         },
         placeholder: "Select Agency"
-      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce", "onUpdate:modelValue"]), $data.errors.usr_agency ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_47, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_agency[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [_hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce", "onUpdate:modelValue"]), $data.errors.usr_agency ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_47, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_agency[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_48, [_hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "usr_office",
         modelValue: $data.frmModal.usr_office,
@@ -42337,9 +42649,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return ofc_name.ofc_id;
         },
         placeholder: "Select Office"
-      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce"]), $data.errors.usr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_51, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
-        "class": "border-btn text-base",
+      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        icon: "fa-solid fa-circle-plus",
+        "class": "mt-1",
+        style: {
+          "color": "#0B6687"
+        },
         onClick: _cache[19] || (_cache[19] = function ($event) {
+          return $options.openModal_ofc();
+        })
+      })])]), $data.errors.usr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_52, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _hoisted_53, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+        "class": "border-btn text-base",
+        onClick: _cache[20] || (_cache[20] = function ($event) {
           return $options.closeModal();
         })
       }, {
@@ -42356,7 +42677,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Invite ")];
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["onClick"])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, 8 /* PROPS */, ["onClick"])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing",
         onClick: $options.delRecord
       }, {
@@ -42376,57 +42697,181 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, 8 /* PROPS */, ["onClick"])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]])])])])])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @input=\"filterTable\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    onInput: _cache[20] || (_cache[20] = function ($event) {
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @input=\"filterTable\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    onInput: _cache[21] || (_cache[21] = function ($event) {
       return $setup.userTable.search($data.searchQuery);
     }),
-    "onUpdate:modelValue": _cache[21] || (_cache[21] = function ($event) {
+    "onUpdate:modelValue": _cache[22] || (_cache[22] = function ($event) {
       return $data.searchQuery = $event;
     }),
     type: "text",
     placeholder: "Search...",
     "class": "btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width"
-  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.searchQuery]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.searchQuery]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-magnifying-glass",
     color: "white"
   })])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "submit",
     "class": "btn-circular square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
-    onClick: _cache[22] || (_cache[22] = function ($event) {
+    onClick: _cache[23] || (_cache[23] = function ($event) {
       return $options.openModal(true);
     })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus",
     "class": "text-xl"
-  }), _hoisted_61])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "flex flex-col gap-0 mr-1",
-    style: {
-      "cursor": "default"
-    },
-    onClick: _cache[23] || (_cache[23] = function ($event) {
-      return $setup.userTable.sortColumn('usr_lname');
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_68, _hoisted_69]), _hoisted_70])]), _hoisted_71, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), _hoisted_63])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "flex flex-col gap-0 mr-1",
     style: {
       "cursor": "default"
     },
     onClick: _cache[24] || (_cache[24] = function ($event) {
+      return $setup.userTable.sortColumn('usr_lname');
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_70, _hoisted_71]), _hoisted_72])]), _hoisted_73, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "flex flex-col gap-0 mr-1",
+    style: {
+      "cursor": "default"
+    },
+    onClick: _cache[25] || (_cache[25] = function ($event) {
       return $setup.userTable.sortColumn('role_name');
     })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_74, _hoisted_75]), _hoisted_76])]), _hoisted_77, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                                STATUS\n                            </td> ")])]), $setup.userTable.data.value.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tbody", _hoisted_78, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($setup.userTable.data.value, function (row, index) {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _hoisted_76, _hoisted_77]), _hoisted_78])]), _hoisted_79, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <td class=\"mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title\">\n                                STATUS\n                            </td> ")])]), $setup.userTable.data.value.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tbody", _hoisted_80, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($setup.userTable.data.value, function (row, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
       key: row.usr_id,
       "class": "border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm",
       onClick: function onClick($event) {
         return $options.edit_data(row.usr_id);
       }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_80, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_lname) + ", " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_mname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_sfx), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_81, [row.agn_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_82, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_lname) + ", " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_mname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.usr_sfx), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_83, [row.agn_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: 0
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.agn_name) + " (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.agn_code) + ")", 1 /* TEXT */), _hoisted_82], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), row.ofc_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.agn_name) + " (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.agn_code) + ")", 1 /* TEXT */), _hoisted_84], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), row.ofc_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: 1
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_name) + " (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_code) + ") ", 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_83, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.role_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_84, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.email), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <td class=\"border px-4 py-2\">\n                                    {{ row.usr_active }}\n                                </td> ")], 8 /* PROPS */, _hoisted_79);
-  }), 128 /* KEYED_FRAGMENT */))])) : $setup.userTable.checker.value == true && $setup.userTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_85, [].concat(_hoisted_87))) : $setup.userTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_88, [].concat(_hoisted_90))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])), [[_directive_infinite_scroll, $setup.userTable.loadMore]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_91, [].concat(_hoisted_93))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_name) + " (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ofc_code) + ") ", 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_85, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.role_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_86, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.email), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <td class=\"border px-4 py-2\">\n                                    {{ row.usr_active }}\n                                </td> ")], 8 /* PROPS */, _hoisted_81);
+  }), 128 /* KEYED_FRAGMENT */))])) : $setup.userTable.checker.value == true && $setup.userTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_87, [].concat(_hoisted_89))) : $setup.userTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_90, [].concat(_hoisted_92))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])), [[_directive_infinite_scroll, $setup.userTable.loadMore]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add Office Modal "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
+    show: $data.isOpen_ofc
+  }, {
+    "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Office "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        onClick: _cache[26] || (_cache[26] = function ($event) {
+          return $options.closeModal_ofc();
+        })
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        icon: "fa-solid fa-xmark",
+        "class": "text-xl rounded-full",
+        style: {
+          "color": "#000"
+        }
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_hoisted_96, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_97, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+        type: "hidden",
+        "onUpdate:modelValue": _cache[27] || (_cache[27] = function ($event) {
+          return $data.frmModal_ofc.ofc_id = $event;
+        })
+      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmModal_ofc.ofc_id]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_98, [_hoisted_99, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+        "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md",
+        id: "ofc_parent",
+        modelValue: $data.frmModal_ofc.ofc_parent,
+        "onUpdate:modelValue": [_cache[28] || (_cache[28] = function ($event) {
+          return $data.frmModal_ofc.ofc_parent = $event;
+        }), _cache[29] || (_cache[29] = function ($event) {
+          return $options.clearError_ofc('ofc_parent');
+        })],
+        options: $data.officeList_pd,
+        label: "ofc_name",
+        reduce: function reduce(ofc_name) {
+          return ofc_name.ofc_id;
+        },
+        placeholder: "Select Parent Office"
+      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_100, [_hoisted_101, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        id: "ofc_name",
+        type: "text",
+        "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
+        required: "",
+        modelValue: $data.frmModal_ofc.ofc_name,
+        "onUpdate:modelValue": _cache[30] || (_cache[30] = function ($event) {
+          return $data.frmModal_ofc.ofc_name = $event;
+        }),
+        onInput: _cache[31] || (_cache[31] = function ($event) {
+          return $options.clearError_ofc('ofc_name');
+        })
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_ofc.ofc_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_102, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ofc.ofc_name[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_103, [_hoisted_104, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        id: "ofc_code",
+        type: "text",
+        "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase",
+        required: "",
+        modelValue: $data.frmModal_ofc.ofc_code,
+        "onUpdate:modelValue": _cache[32] || (_cache[32] = function ($event) {
+          return $data.frmModal_ofc.ofc_code = $event;
+        }),
+        onInput: _cache[33] || (_cache[33] = function ($event) {
+          return $options.clearError_ofc('ofc_code');
+        })
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_ofc.ofc_code ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_105, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ofc.ofc_code[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_106, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_107, [_hoisted_108, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_109, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        id: "ofc_head_fname",
+        type: "text",
+        "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
+        required: "",
+        modelValue: $data.frmModal_ofc.ofc_head_fname,
+        "onUpdate:modelValue": _cache[34] || (_cache[34] = function ($event) {
+          return $data.frmModal_ofc.ofc_head_fname = $event;
+        }),
+        onInput: _cache[35] || (_cache[35] = function ($event) {
+          return $options.clearError_ofc('ofc_head_fname');
+        }),
+        placeholder: "First Name"
+      }, null, 8 /* PROPS */, ["modelValue"])]), $data.errors_ofc.ofc_head_fname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_110, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ofc.ofc_head_fname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_111, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_112, [_hoisted_113, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_114, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        id: "ofc_head_mi",
+        type: "text",
+        "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase",
+        modelValue: $data.frmModal_ofc.ofc_head_mi,
+        "onUpdate:modelValue": _cache[36] || (_cache[36] = function ($event) {
+          return $data.frmModal_ofc.ofc_head_mi = $event;
+        }),
+        placeholder: "M.I."
+      }, null, 8 /* PROPS */, ["modelValue"])])]), _hoisted_115, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_116, [_hoisted_117, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_118, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        id: "ofc_head_lname",
+        type: "text",
+        "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
+        required: "",
+        modelValue: $data.frmModal_ofc.ofc_head_lname,
+        "onUpdate:modelValue": _cache[37] || (_cache[37] = function ($event) {
+          return $data.frmModal_ofc.ofc_head_lname = $event;
+        }),
+        onInput: _cache[38] || (_cache[38] = function ($event) {
+          return $options.clearError_ofc('ofc_head_lname');
+        }),
+        placeholder: "Surname"
+      }, null, 8 /* PROPS */, ["modelValue"])]), $data.errors_ofc.ofc_head_lname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_119, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ofc.ofc_head_lname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_120, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_121, [_hoisted_122, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_123, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        id: "ofc_head_sfx",
+        type: "text",
+        "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
+        modelValue: $data.frmModal_ofc.ofc_head_sfx,
+        "onUpdate:modelValue": _cache[39] || (_cache[39] = function ($event) {
+          return $data.frmModal_ofc.ofc_head_sfx = $event;
+        }),
+        placeholder: "Suffix"
+      }, null, 8 /* PROPS */, ["modelValue"])])])]), _hoisted_124, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_125, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_126, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+        "class": "border-btn text-base no_spacing",
+        onClick: _cache[40] || (_cache[40] = function ($event) {
+          return $options.closeModal_ofc();
+        })
+      }, {
+        "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")];
+        }),
+        _: 1 /* STABLE */
+      })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
+        type: "button",
+        "class": "bg-sidebar text-base no_spacing",
+        onClick: $options.saveOffice
+      }, {
+        "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")];
+        }),
+        _: 1 /* STABLE */
+      }, 8 /* PROPS */, ["onClick"])])])])])];
+    }),
+    _: 1 /* STABLE */
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_127, [].concat(_hoisted_129))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
 }
 
 /***/ }),
@@ -50516,7 +50961,7 @@ var _hoisted_96 = {
   "class": "flex flex-row gap-3"
 };
 var _hoisted_97 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_98 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"

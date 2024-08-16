@@ -1177,7 +1177,7 @@ export default {
                 rr_office: "",
             },
             resources: [],
-            res_years: 3,
+            res_years: 1,
             res_years_val: [],
             resources_units: [],
             res_co_total: [],
@@ -1547,11 +1547,12 @@ export default {
                         title: proj_type + ' ICT Project '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
                         //Display to table ict projects
                         this.ictTable.resetTable();
                         this.getICTProjects();
                         this.filteredDataProj = this.filterbyType;
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -1780,9 +1781,10 @@ export default {
                                         title: proj_type + ' ICT Project deleted successfully.',
                                         confirmButtonColor: '#0c6bcb',
                                     }).then(() => {
+                                        this.closeModal();
+                                        this.isLoading = true;
                                         this.ictTable.resetTable();
                                         this.getICTProjects();
-                                        this.closeModal();
                                     });
                                 })
                                 .catch((error) => {
@@ -2121,6 +2123,7 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal_add_rr();
+                            this.isLoading = true;
                             this.getResourceRequirements(this.ict_proj_id);
                             console.log('Item deleted:', response.data);
                         });
@@ -2262,6 +2265,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal_add_rr();
+                        this.isLoading = true;
                         this.getResourceRequirements(this.ict_proj_id);
                     });
                 }
@@ -2546,6 +2550,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal_add_pmf();
+                        this.isLoading = true;
                         this.getPMF(this.ict_proj_id);
                     });
                 }
@@ -2681,8 +2686,9 @@ export default {
                         title: 'Agency / Institution added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        this.loadAgencies();
                         this.closeModal_agn();
+                        this.isLoading = true;
+                        this.loadAgencies();
                         this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
                         // const imp_agns_with_names = imp_agns.map(agn_id => {
                         //     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));

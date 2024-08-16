@@ -290,11 +290,12 @@ export default {
                         title: 'ICT Item Category '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        //Display to table Item Category
+                        this.closeModal();
+                        this.isLoading = true;
+                         //Display to table Item Category
                         this.ICTCategTable.resetTable();
                         this.getItemCategories();
                         this.filterTable();
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -346,10 +347,11 @@ export default {
                                     title: 'ICT Item Category deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.ICTCategTable.resetTable();
+                                    this.closeModal();
+                                    this.isLoading = true;
+                                     this.ICTCategTable.resetTable();
                                     this.getItemCategories();
                                     this.filterTable();
-                                    this.closeModal();
                                 });
                             })
                             .catch((error) => {

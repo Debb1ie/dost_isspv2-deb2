@@ -105,7 +105,6 @@ class UserAccountController extends Controller
                 'usr_email' => 'required|email',
                 'usr_contact' => 'required',
                 'usr_position' => 'required',
-                'usr_level' => 'required',
                 'usr_agency' => 'required',
                 'usr_mname' => 'max:5',
                 'usr_sfx' => 'max:10',
@@ -118,9 +117,12 @@ class UserAccountController extends Controller
             }
 
             // Additional rules for ict_project == 2
-            $additionalRules = $request->usr_level == 4 ? [
+            $additionalRules = $request->usr_level == 4 || auth()->user()->usr_level == 3  ? [
                 'usr_office' => 'required',
             ] : [];
+            if (auth()->user()->usr_level != 3) {
+                $additionalRules['usr_level'] .= 'required';
+            }
             // Merge common rules and additional rules
             $rules = array_merge($commonRules, $additionalRules);
             // Create validator instance
@@ -145,6 +147,7 @@ class UserAccountController extends Controller
             $data = $request->all();
             if (auth()->user()->usr_id) {
                 //Save or update agency record
+                $user_level = auth()->user()->usr_level === 3 ? 4 : $data['usr_level'];
                 $action = ($data['usr_id'] > 0) ? 'Updated Existing User Account: ' : 'Added New User Account: ';
                 $middle_initial = empty($data['usr_mname']) ? '' : (Str::endsWith($data['usr_mname'], '.') ? $data['usr_mname'] : $data['usr_mname'].'.');
                 //Save or update agency record
@@ -155,7 +158,7 @@ class UserAccountController extends Controller
                         'usr_mname' => $middle_initial,
                         'usr_lname' =>  $data['usr_lname'],
                         'usr_sfx' => $data['usr_sfx'],
-                        'usr_level' => $data['usr_level'],
+                        'usr_level' => $user_level,
                         'usr_agn_id' => $data['usr_agency'],
                         'usr_ofc_id' => $data['usr_office'],
                         'usr_position' => $data['usr_position'],
@@ -177,7 +180,7 @@ class UserAccountController extends Controller
                     $user->usr_firstLogin = 0;
                     $user->save();
                 }
-                //Update Agency Profile for ISP Planner or Agency Focal person
+                //Update Agency Profile for ISP Planner
                 $agency = new AgencyProfileModel;
                 if($data['usr_level'] == 2){
                     AgencyProfileModel::where('agn_id', $data['usr_agency'])
@@ -206,6 +209,7 @@ class UserAccountController extends Controller
                             'agn_cntct_email' => "",
                         ]
                     );
+                //Update Agency Profile for Agency Focal person
                 }else if($data['usr_level'] == 3){
                     AgencyProfileModel::where('agn_id', $data['usr_agency'])
                     ->update(
@@ -234,6 +238,7 @@ class UserAccountController extends Controller
                             'agn_isp_email' => "",
                         ]
                     );
+                //Update Agency Profile for Agency Focal person
                 }else if($data['usr_level'] == 4){
                     //Update details if user was previously assigned as Agency Focal person
                     AgencyProfileModel::where('agn_id', $data['usr_agency'])
