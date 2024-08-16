@@ -1,7 +1,7 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">

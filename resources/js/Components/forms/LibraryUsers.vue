@@ -1,7 +1,7 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -86,7 +86,7 @@
                                     required v-model="frmModal.usr_position" @input="clearError('usr_position')"/>
                                 <p v-if="errors.usr_position" class="text-red-500 text-sm text-error">{{ errors.usr_position[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5">
+                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level != 3">
                             <span class="flex flex-row label-text">Access Level</span>
                                 <select name="usr_level" id="usr_level" @change="clearError('usr_level')"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.usr_level">
@@ -99,7 +99,7 @@
                                         <option value="3" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 5">
                                             Agency Focal Person
                                         </option>
-                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 5 || this.$page.props.auth.user.usr_level === 3">
+                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 5">
                                             Office Focal Person
                                         </option>
                                 </select>
@@ -143,7 +143,6 @@
                                     Save
                                 </PrimaryButton>
                             </div>
-
                         </div>
                     </form> 
                 </div>
@@ -254,7 +253,7 @@
         </div>
         <!-- Add Office Modal -->
         <Modal :show="isOpen_ofc">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -278,21 +277,21 @@
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Parent Office</span>
                                 <v-select class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" id="ofc_parent" v-model="frmModal_ofc.ofc_parent" :options="officeList_pd"
-                                    label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Parent Office" @update:modelValue="clearError('ofc_parent')"></v-select>   
+                                    label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Parent Office" @update:modelValue="clearError_ofc('ofc_parent')"></v-select>   
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Name of Office</span>
                             <TextInput id="ofc_name" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal_ofc.ofc_name" @input="clearError('ofc_name')"/>
-                                <p v-if="errors.ofc_name" class="text-red-500 text-sm text-error">{{ errors.ofc_name[0] }}</p>
+                                    required v-model="frmModal_ofc.ofc_name" @input="clearError_ofc('ofc_name')"/>
+                                <p v-if="errors_ofc.ofc_name" class="text-red-500 text-sm text-error">{{ errors_ofc.ofc_name[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Alias <i>(short name)</i></span>
                             <TextInput id="ofc_code" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
-                                    required v-model="frmModal_ofc.ofc_code" @input="clearError('ofc_code')"/>
-                                <p v-if="errors.ofc_code" class="text-red-500 text-sm text-error">{{ errors.ofc_code[0] }}</p>
+                                    required v-model="frmModal_ofc.ofc_code" @input="clearError_ofc('ofc_code')"/>
+                                <p v-if="errors_ofc.ofc_code" class="text-red-500 text-sm text-error">{{ errors_ofc.ofc_code[0] }}</p>
                         </div>
                         <div class="flex justify-between mt-10 mx-5">
                             <div class="w-full md:w-3\/6">
@@ -300,9 +299,9 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_fname" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal_ofc.ofc_head_fname" @input="clearError('ofc_head_fname')" placeholder="First Name"/>
+                                        v-model="frmModal_ofc.ofc_head_fname" @input="clearError_ofc('ofc_head_fname')" placeholder="First Name"/>
                                 </div>
-                                <p v-if="errors.ofc_head_fname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_fname[0] }}</p>
+                                <p v-if="errors_ofc.ofc_head_fname" class="text-red-500 text-sm text-error">{{ errors_ofc.ofc_head_fname[0] }}</p>
                             </div>
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6">
@@ -319,9 +318,9 @@
                                 <div class="mt-0 flex justify-between">
                                     <TextInput id="ofc_head_lname" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
-                                    required v-model="frmModal_ofc.ofc_head_lname" @input="clearError('ofc_head_lname')" placeholder="Surname"/>
+                                    required v-model="frmModal_ofc.ofc_head_lname" @input="clearError_ofc('ofc_head_lname')" placeholder="Surname"/>
                                 </div>
-                                <p v-if="errors.ofc_head_lname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_lname[0] }}</p>
+                                <p v-if="errors_ofc.ofc_head_lname" class="text-red-500 text-sm text-error">{{ errors_ofc.ofc_head_lname[0] }}</p>
                             </div>
                             <div class="w-16"></div>
                             <div class="w-full md:w-3\/6">
@@ -426,6 +425,7 @@ export default {
             errors_ofc: {},
             editMode: false,
             isOpen: false,
+            isOpen_ofc: false,
             tableData: [],
             sortBy: 'usr_id', 
             sortDir: 'asc', 
@@ -529,7 +529,6 @@ export default {
                 ofc_head_sfx: "",
             };
             this.errors_ofc = {};
-            this.editMode = false;
         },
         reset(){
             this.frmModal = {
@@ -585,6 +584,16 @@ export default {
                 }else{
                     this.errors[field] = ['This field is required.'];
                 } 
+            }
+        },
+        clearError_ofc(field) {
+            // Check if the field is not empty
+            if (this.frmModal_ofc[field]) {
+                // Clear error for a specific field
+                this.errors_ofc[field] = null;
+            } else {
+                // If the field is empty, show the error message again
+                this.errors_ofc[field] = ['This field is required.'];
             }
         },
         validateEmail(field) {
@@ -688,6 +697,9 @@ export default {
             } catch (error) {
                 console.error(error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Load items list
         async loadOfficeList() {
@@ -742,11 +754,11 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal();
-                        this.isLoading = true;
                         if (this.frmModal.usr_id == 0) {
                             // Send invitation email
                             this.sendInvite();
                         }
+                        this.isLoading = true;
                         //Display to table User Accounts
                         this.userTable.resetTable();
                         this.filterTable();
@@ -777,6 +789,8 @@ export default {
                 this.message = response.data.message;
             } catch (error) {
                 this.message = error.response ? error.response.data.message : 'An error occurred';
+            }finally {
+                this.isLoading = false;
             }
         },
         //Delete record for User Account
@@ -842,7 +856,7 @@ export default {
         async saveOffice() {
             try {
                 this.isLoading = true;
-                const response = await axios.post('/store-office', this.frmModal, {
+                const response = await axios.post('/store-office', this.frmModal_ofc, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
@@ -865,7 +879,7 @@ export default {
                         title: 'Non-existing affiliated Agency!',
                         text: response.data.error,
                     }).then(() => {
-                        this.closeModal();
+                        this.closeModal_ofc();
                     });
                 }else {
                     // Success case
@@ -876,8 +890,8 @@ export default {
                     }).then(() => {
                         this.closeModal_ofc();
                         this.isLoading = true;
-                        this.loadOffices(this.frmModal.usr_agency.value);
-                        this.frmModal.ofc_id = response.data.officeID;
+                        this.loadOffices(this.$page.props.auth.user.usr_agn_id);
+                        this.frmModal.usr_office = response.data.officeID;
                     });
                 }
             } catch (error) {
