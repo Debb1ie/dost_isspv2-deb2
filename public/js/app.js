@@ -23120,11 +23120,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   title: 'Agency / Institution ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this3.closeModal();
+                  _this3.isLoading = true;
                   //Display to table ict projects
                   _this3.getAgencyList();
                   _this3.agencyTable.resetTable();
                   _this3.filterTable();
-                  _this3.closeModal();
                 });
               }
               _context2.next = 13;
@@ -23159,7 +23160,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
-              _context3.next = 3;
+              _this4.isLoading = true;
+              _context3.next = 4;
               return sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                 title: "Are you sure you want to delete this item?",
                 icon: "warning",
@@ -23171,25 +23173,25 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 reverseButtons: true,
                 focusCancel: true
               });
-            case 3:
+            case 4:
               result = _context3.sent;
               if (!(result.isConfirmed && _this4.frmModal.agn_id)) {
-                _context3.next = 32;
+                _context3.next = 35;
                 break;
               }
-              _context3.next = 7;
+              _context3.next = 8;
               return axios.get('/check-existing-agency/' + _this4.frmModal.agn_id, {
                 headers: {
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 7:
+            case 8:
               response = _context3.sent;
               if (!(response.data.status === 'hasExistingRecord')) {
-                _context3.next = 26;
+                _context3.next = 28;
                 break;
               }
-              _context3.next = 11;
+              _context3.next = 12;
               return sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                 title: "This field is being referenced to another table/s and has existing record in the database.",
                 text: "Are you sure you want to deactivate this record?",
@@ -23202,13 +23204,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 reverseButtons: true,
                 focusCancel: true
               });
-            case 11:
+            case 12:
               confirmDeactivation = _context3.sent;
               if (!confirmDeactivation.isConfirmed) {
-                _context3.next = 24;
+                _context3.next = 26;
                 break;
               }
-              _context3.next = 15;
+              _context3.next = 16;
               return fetch('/del-agency/' + _this4.frmModal.agn_id, {
                 method: "DELETE",
                 headers: {
@@ -23216,45 +23218,47 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 15:
+            case 16:
               _response = _context3.sent;
               if (_response.ok) {
-                _context3.next = 18;
+                _context3.next = 19;
                 break;
               }
               throw new Error("Network response was not ok");
-            case 18:
-              _context3.next = 20;
+            case 19:
+              _context3.next = 21;
               return sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                 icon: 'success',
                 title: 'Agency / Institution deactivated successfully.',
                 confirmButtonColor: '#0c6bcb'
               });
-            case 20:
+            case 21:
+              _this4.closeModal();
+              _this4.isLoading = false;
               _this4.getAgencyList();
               _this4.agencyTable.resetTable();
               _this4.filterTable();
-              _this4.closeModal();
-            case 24:
-              _context3.next = 32;
-              break;
             case 26:
-              _context3.next = 28;
+              _context3.next = 35;
+              break;
+            case 28:
+              _context3.next = 30;
               return sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                 icon: 'success',
                 title: 'Agency / Institution deleted successfully.',
                 confirmButtonColor: '#0c6bcb'
               });
-            case 28:
+            case 30:
+              _this4.closeModal();
+              _this4.isLoading = true;
               _this4.getAgencyList();
               _this4.agencyTable.resetTable();
               _this4.filterTable();
-              _this4.closeModal();
-            case 32:
-              _context3.next = 38;
+            case 35:
+              _context3.next = 41;
               break;
-            case 34:
-              _context3.prev = 34;
+            case 37:
+              _context3.prev = 37;
               _context3.t0 = _context3["catch"](0);
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                 icon: 'error',
@@ -23262,11 +23266,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context3.t0);
-            case 38:
+            case 41:
+              _context3.prev = 41;
+              _this4.isLoading = false;
+              return _context3.finish(41);
+            case 44:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 34]]);
+        }, _callee3, null, [[0, 37, 41, 44]]);
       }))();
     }
   },
@@ -28594,8 +28602,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee9$(_context9) {
           while (1) switch (_context9.prev = _context9.next) {
             case 0:
-              _context9.prev = 0;
               _this17.isLoading = true;
+              _context9.prev = 1;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this17.getCSRFToken();
               _context9.next = 5;
               return axios.get("/get-project-resources/" + proj_id).then(function (res) {
@@ -28604,6 +28612,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this17.mooeTotal = 0;
                 _this17.grandTotal = 0;
                 _this17.res_years_val = [];
+                _this17.res_years = 1;
                 if (res.data.length == 0) {
                   // this.res_years = 0;
                   _this17.data_status = 'No data to display.';
@@ -28656,7 +28665,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               break;
             case 7:
               _context9.prev = 7;
-              _context9.t0 = _context9["catch"](0);
+              _context9.t0 = _context9["catch"](1);
               console.error('Error fetching data:', _context9.t0);
             case 10:
               _context9.prev = 10;
@@ -28666,7 +28675,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case "end":
               return _context9.stop();
           }
-        }, _callee9, null, [[0, 7, 10, 13]]);
+        }, _callee9, null, [[1, 7, 10, 13]]);
       }))();
     },
     fetchIctOptions: function fetchIctOptions() {
@@ -32513,8 +32522,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               //check if initial or dynamic agency id variables has value
               agency = _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID;
-              _context8.prev = 2;
               _this10.isLoading = true;
+              _context8.prev = 3;
               axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
               _context8.next = 7;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery + "/" + agency).then(function (res) {
@@ -32524,6 +32533,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this10.mooeTotal = 0;
                 _this10.grandTotal = 0;
                 _this10.res_years_val = [];
+                _this10.res_years = 1;
                 if (_this10.rr_category == 1) {
                   Object.entries(res.data['resources']).forEach(function (_ref2) {
                     var _ref3 = _slicedToArray(_ref2, 2),
@@ -32625,7 +32635,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               break;
             case 10:
               _context8.prev = 10;
-              _context8.t0 = _context8["catch"](2);
+              _context8.t0 = _context8["catch"](3);
               console.error('Error fetching data:', _context8.t0);
             case 13:
               _context8.prev = 13;
@@ -32635,7 +32645,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case "end":
               return _context8.stop();
           }
-        }, _callee8, null, [[2, 10, 13, 16]]);
+        }, _callee8, null, [[3, 10, 13, 16]]);
       }))();
     },
     editResReq: function editResReq(id) {
@@ -40282,7 +40292,7 @@ var _hoisted_1 = {
   "class": "mx-5 p-5 text-gray-700 bg-content border-content"
 };
 var _hoisted_2 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_3 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"

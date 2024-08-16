@@ -2284,10 +2284,10 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(proj_id) {
+            this.isLoading = true;
             try {
-                this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
+                await axios
                 .get("/get-project-resources/" + proj_id)
                 .then((res) => {
                     this.resources = res.data;
@@ -2295,6 +2295,7 @@ export default {
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
                     this.res_years_val = [];
+                    this.res_years = 1;
 
                     if (res.data.length == 0) {
                         // this.res_years = 0;

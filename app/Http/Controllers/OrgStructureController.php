@@ -160,18 +160,29 @@ class OrgStructureController extends Controller
             }
             // Proceed if the user is authenticated
             if (auth()->user()->usr_id) {
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                $data = $request->all();
+                $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     // Access request data
-                    $data = $request->all();
                     $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
                     $sspYear = $sspID > 0 ? $data['ssp_endYear'] : $data['ssp_startYear'];
-                    $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
-                    // Save/Update human resource data
-                    $humanResource = HumanResourceModel::updateOrCreate(
-                        ['ssp_id' => $sspID, 'ssp_agn_id' => $agencyID, [DB::raw('YEAR(ssp_date)'), '=', $sspYear]],
-                        [
-                            'ssp_agn_id' => $agencyID,
-                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
+                    // Prepare the query to find the record
+                    $query = HumanResourceModel::where('ssp_id', $sspID)
+                    ->where('ssp_agn_id', $agencyID)
+                    ->whereRaw('YEAR(ssp_date) = ?', [$sspYear]);
+
+                    // Find the record
+                    $existingRecord = $query->first();
+
+                    // Determine the date value
+                    $sspDate = $existingRecord && DB::raw('YEAR(ssp_date)') == $sspYear 
+                    ? date('Y-m-d') 
+                    : $sspYear . '-01-01';
+
+                    // Update or create the record
+                    if ($existingRecord) {
+                        $existingRecord->update([
+                            'ssp_date' => $sspDate,
                             'ssp_prmnt_male' => $data['male_filled_up'] ?? 0,
                             'ssp_prmnt_female' => $data['female_filled_up'] ?? 0,
                             'ssp_cos_male' => $data['male_contractual'] ?? 0,
@@ -179,8 +190,21 @@ class OrgStructureController extends Controller
                             'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
                             'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
                             'ssp_ict_situation' => $data['present_ict_situation'] ?? 0,
-                        ]
-                    );
+                        ]);
+                        $humanResource = $existingRecord;
+                    } else {
+                        $humanResource = HumanResourceModel::create([
+                            'ssp_agn_id' => $agencyID,
+                            'ssp_date' => $sspDate,
+                            'ssp_prmnt_male' => $data['male_filled_up'] ?? 0,
+                            'ssp_prmnt_female' => $data['female_filled_up'] ?? 0,
+                            'ssp_cos_male' => $data['male_contractual'] ?? 0,
+                            'ssp_cos_female' => $data['female_contractual'] ?? 0,
+                            'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
+                            'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
+                            'ssp_ict_situation' => $data['present_ict_situation'] ?? 0,
+                        ]);
+                    }
                     $ssp_id = $humanResource->ssp_id; 
                     //Save/update ISSP present ICT situation
                     if($this->cnt_record('tblissp_diagrams', 'ssp_id', $ssp_id) > 0){
@@ -218,15 +242,13 @@ class OrgStructureController extends Controller
                             ]);
                         }
                     }
-                    if($ssp_id == 0){
-                        //Set status ID
-                        $sts_stat = 1;
-                    }else{
+                    if($ssp_id > 0){
                         //Set status ID
                         $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-                        $sts_stat = $lastStatus->sts_stage;
+                        $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
+                    }else{
+                        $sts_stat = 1;
                     }
-                    
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
@@ -356,7 +378,7 @@ class OrgStructureController extends Controller
                     }else{
                         //Set status ID
                         $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-                        $sts_stat = $lastStatus->sts_stage;
+                        $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
                     }
                     //Save or update status of submission
                     ISPStatusModel::create(

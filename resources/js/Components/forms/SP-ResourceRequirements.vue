@@ -1380,8 +1380,8 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            this.isLoading = true;
             try {
-                this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
                     .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
@@ -1392,6 +1392,7 @@ export default {
                         this.mooeTotal = 0;
                         this.grandTotal = 0;
                         this.res_years_val = [];
+                        this.res_years = 1;
 
                     if (this.rr_category == 1) {
                             Object.entries(res.data['resources']).forEach(([category, subCategories]) => {
