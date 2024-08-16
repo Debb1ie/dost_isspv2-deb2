@@ -149,8 +149,8 @@ class AgencyController extends Controller
 
                 //Save Logs
                 $log->save_logs($action);
-
-                return response()->json(['status' => 'success', 'agencyID' => $agency_rec->agn_id, 'agencyName' => $agency_rec->agn_name]);
+                $agencyId = $data['agn_id'] > 0 ? $data['agn_id'] : $agency_rec->agn_id;
+                return response()->json(['status' => 'success', 'agencyID' => $agencyId, 'agencyName' => $data['agn_name']]);
             }
         }catch (Exception $e) {
             // Rollback database changes

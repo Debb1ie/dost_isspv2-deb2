@@ -198,7 +198,7 @@ class ResourceRequirementsController extends Controller
             ]);
             //Set status ID
             $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus->sts_stage;
+            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         }
         //Save or update status of submission
         ISPStatusModel::create(
@@ -313,7 +313,7 @@ class ResourceRequirementsController extends Controller
             $log->save_logs('Added new Resource Requirements entry');
             //Set status ID
             $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus->sts_stage;
+            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         }
 
         $lastInsertedId = $post->res_id;

@@ -121,7 +121,7 @@ class UserAccountController extends Controller
                 'usr_office' => 'required',
             ] : [];
             if (auth()->user()->usr_level != 3) {
-                $additionalRules['usr_level'] .= 'required';
+                $additionalRules['usr_level'] = 'required';
             }
             // Merge common rules and additional rules
             $rules = array_merge($commonRules, $additionalRules);
@@ -147,7 +147,7 @@ class UserAccountController extends Controller
             $data = $request->all();
             if (auth()->user()->usr_id) {
                 //Save or update agency record
-                $user_level = auth()->user()->usr_level === 3 ? 4 : $data['usr_level'];
+                $user_level = auth()->user()->usr_level == 3 ? 4 : $data['usr_level'];
                 $action = ($data['usr_id'] > 0) ? 'Updated Existing User Account: ' : 'Added New User Account: ';
                 $middle_initial = empty($data['usr_mname']) ? '' : (Str::endsWith($data['usr_mname'], '.') ? $data['usr_mname'] : $data['usr_mname'].'.');
                 //Save or update agency record

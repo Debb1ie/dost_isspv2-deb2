@@ -93,7 +93,7 @@ class IctProjectController extends Controller
                     $sts_stat = 1;
                 }else{
                     $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-                    $sts_stat = $lastStatus->sts_stage;
+                    $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
                 }
                 //Update Lead agencies for Cross agency ICT Project
                 if($data['ict_project'] == 3){
@@ -273,7 +273,7 @@ class IctProjectController extends Controller
             $log->save_logs('Added new ICT Project Resource Requirements entry');
             //Set status ID
             $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus->sts_stage;
+            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         }
 
         $lastInsertedId = $post->ict_id;
@@ -607,7 +607,7 @@ class IctProjectController extends Controller
             $log->save_logs('Added new Performance Measurement Framework entry');
             //Set status ID
             $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus->sts_stage;
+            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         }
 
         $lastInsertedId = $post->msm_id;
