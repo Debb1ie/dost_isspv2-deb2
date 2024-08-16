@@ -1006,7 +1006,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');

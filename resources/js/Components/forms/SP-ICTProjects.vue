@@ -1570,9 +1570,7 @@ export default {
         },
         //Get ICT PRojects List
         async getICTProjects() {
-
             let start,end;
-
             //check if initial or dynamic year variables has value
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
@@ -1584,17 +1582,21 @@ export default {
                start = this.startCY;
                end = this.endCY;
             }
-
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            await axios
+            try{
+                await axios
                 .get("/get-ict-projects/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     // console.log(res);
                     this.tableData = res.data;
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
 
         //Load agencies

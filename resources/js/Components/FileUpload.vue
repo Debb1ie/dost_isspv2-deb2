@@ -5,7 +5,7 @@
         <div class="drop-zone rounded-lg"
             @dragover.prevent="handleDragOver" @drop="handleDrop">
             <center><div v-if="imageUrl" class="image-preview"> 
-                <span title="Delete uploaded image" class="delete-icon" @click="deleteImage" color="red" :disabled="disabled">&#10006;</span>
+                <span title="Delete uploaded image" class="delete-icon disabled:cursor-not-allowed" @click="deleteImage" color="red" :disabled="disabled">&#10006;</span>
                 <img :src="imageUrl" alt="Uploaded Image" />
                 <span class="ml-2 text-gray-700">{{ fileName }}</span>
                 <hr class="mt-5 img-hr">

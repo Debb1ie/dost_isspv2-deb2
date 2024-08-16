@@ -1165,10 +1165,11 @@ export default {
                 this.dbreqsArray = dbList.map(db => ({
                     db_name: db.db_name
                 }));
-                this.isLoading = false;
             } catch (error) {
                 console.error(error);
-            }
+            }finally {
+                this.isLoading = false;
+            }    
         },
         //load proposed IS list
         async loadISList() {
@@ -1184,7 +1185,9 @@ export default {
                 console.log(this.islistArray);
             } catch (error) {
                 console.error(error);
-            }
+            }finally {
+                this.isLoading = false;
+            }    
         },
         //Save Modal Proposed IS
         async saveModProp(){
@@ -1318,14 +1321,19 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
-            const data = await response.json();
-            this.ssp_id = data.ssp_id ?? 0;
-            this.file_is_interface_chart = data.ssp_isdiagram ?? '';
-            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
-            this.$refs.img_file1.displayImage(this.file_is_interface_chart);
-            this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+            try{
+                const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
+                const data = await response.json();
+                this.ssp_id = data.ssp_id ?? 0;
+                this.file_is_interface_chart = data.ssp_isdiagram ?? '';
+                this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
+                this.$refs.img_file1.displayImage(this.file_is_interface_chart);
+                this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+            }catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
         //get proposed is list
         getPropISList: function () {
@@ -1343,14 +1351,19 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            axios
+            try{
+                axios
                 .get("/get-is-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_prop = res.data.data;
                     // console.log(res.data);
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
         //get database required list
         getDBReqList: function () {
@@ -1368,14 +1381,20 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            axios
+            try{
+                axios
                 .get("/get-dbreq-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_db = res.data.data;
                     // console.log(res.data);
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
+            
         },
         sortColumn(tbl, column) {
             // Toggle sorting direction if sorting the same column
@@ -1437,6 +1456,7 @@ export default {
                         title: 'IS Strategy saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.isLoading = true;
                         this.getISStratData();
                     });
                 }

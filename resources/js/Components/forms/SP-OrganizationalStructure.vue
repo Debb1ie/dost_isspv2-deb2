@@ -766,6 +766,7 @@ export default {
                         title: 'Organizational Structure saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.isLoading = true;
                         this.getOrgStructureData();
                     });
                 }

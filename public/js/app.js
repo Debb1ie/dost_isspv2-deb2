@@ -27797,19 +27797,30 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 start = _this5.startCY;
                 end = _this5.endCY;
               }
-
               //check if initial or dynamic agency id variables has value
               agency = _this5.agencyID > 0 ? _this5.agencyID : _this5.initialAgencyID;
-              _context2.next = 4;
+              _context2.prev = 2;
+              _context2.next = 5;
               return axios.get("/get-ict-projects/" + start + "/" + end + "/" + agency).then(function (res) {
                 // console.log(res);
                 _this5.tableData = res.data;
               })["catch"]();
-            case 4:
+            case 5:
+              _context2.next = 10;
+              break;
+            case 7:
+              _context2.prev = 7;
+              _context2.t0 = _context2["catch"](2);
+              console.error('Error fetching data:', _context2.t0);
+            case 10:
+              _context2.prev = 10;
+              _this5.isLoading = false;
+              return _context2.finish(10);
+            case 13:
             case "end":
               return _context2.stop();
           }
-        }, _callee2);
+        }, _callee2, null, [[2, 7, 10, 13]]);
       }))();
     },
     //Load agencies
@@ -29810,18 +29821,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   db_name: db.db_name
                 };
               });
-              _this6.isLoading = false;
-              _context2.next = 15;
+              _context2.next = 14;
               break;
-            case 12:
-              _context2.prev = 12;
+            case 11:
+              _context2.prev = 11;
               _context2.t0 = _context2["catch"](0);
               console.error(_context2.t0);
-            case 15:
+            case 14:
+              _context2.prev = 14;
+              _this6.isLoading = false;
+              return _context2.finish(14);
+            case 17:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 12]]);
+        }, _callee2, null, [[0, 11, 14, 17]]);
       }))();
     },
     //load proposed IS list
@@ -29857,10 +29871,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context3.t0 = _context3["catch"](0);
               console.error(_context3.t0);
             case 15:
+              _context3.prev = 15;
+              _this7.isLoading = false;
+              return _context3.finish(15);
+            case 18:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 12]]);
+        }, _callee3, null, [[0, 12, 15, 18]]);
       }))();
     },
     //Save Modal Proposed IS
@@ -30022,8 +30040,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getISStratData: function getISStratData() {
       var _this10 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
-        var _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout;
-        var start, end, agency, response, data;
+        var start, end, agency, _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout, response, data;
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
@@ -30041,24 +30058,35 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               //check if initial or dynamic agency id variables has value
               agency = _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID;
-              _context6.next = 4;
+              _context6.prev = 2;
+              _context6.next = 5;
               return fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
-            case 4:
+            case 5:
               response = _context6.sent;
-              _context6.next = 7;
+              _context6.next = 8;
               return response.json();
-            case 7:
+            case 8:
               data = _context6.sent;
               _this10.ssp_id = (_data$ssp_id = data.ssp_id) !== null && _data$ssp_id !== void 0 ? _data$ssp_id : 0;
               _this10.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : '';
               _this10.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : '';
               _this10.$refs.img_file1.displayImage(_this10.file_is_interface_chart);
               _this10.$refs.img_file2.displayImage(_this10.proposed_ntwrk_layout_chart);
-            case 13:
+              _context6.next = 19;
+              break;
+            case 16:
+              _context6.prev = 16;
+              _context6.t0 = _context6["catch"](2);
+              console.error('Error fetching data:', _context6.t0);
+            case 19:
+              _context6.prev = 19;
+              _this10.isLoading = false;
+              return _context6.finish(19);
+            case 22:
             case "end":
               return _context6.stop();
           }
-        }, _callee6);
+        }, _callee6, null, [[2, 16, 19, 22]]);
       }))();
     },
     //get proposed is list
@@ -30079,10 +30107,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
       //check if initial or dynamic agency id variables has value
       var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-      axios__WEBPACK_IMPORTED_MODULE_18__["default"].get("/get-is-list/" + start + "/" + end + "/" + agency).then(function (res) {
-        _this11.tableData_prop = res.data.data;
-        // console.log(res.data);
-      })["catch"]();
+      try {
+        axios__WEBPACK_IMPORTED_MODULE_18__["default"].get("/get-is-list/" + start + "/" + end + "/" + agency).then(function (res) {
+          _this11.tableData_prop = res.data.data;
+          // console.log(res.data);
+        })["catch"]();
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        this.isLoading = false;
+      }
     },
     //get database required list
     getDBReqList: function getDBReqList() {
@@ -30102,10 +30136,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
       //check if initial or dynamic agency id variables has value
       var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-      axios__WEBPACK_IMPORTED_MODULE_18__["default"].get("/get-dbreq-list/" + start + "/" + end + "/" + agency).then(function (res) {
-        _this12.tableData_db = res.data.data;
-        // console.log(res.data);
-      })["catch"]();
+      try {
+        axios__WEBPACK_IMPORTED_MODULE_18__["default"].get("/get-dbreq-list/" + start + "/" + end + "/" + agency).then(function (res) {
+          _this12.tableData_db = res.data.data;
+          // console.log(res.data);
+        })["catch"]();
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        this.isLoading = false;
+      }
     },
     sortColumn: function sortColumn(tbl, column) {
       var _this13 = this;
@@ -30176,6 +30216,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'IS Strategy saved successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this14.isLoading = true;
                   _this14.getISStratData();
                 });
               }
@@ -31111,6 +31152,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Organizational Structure saved successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this4.isLoading = true;
                   _this4.getOrgStructureData();
                 });
               }
@@ -32045,7 +32087,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (result.isConfirmed == true) {
             sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
               icon: 'success',
-              title: 'Successfully Deleted.',
+              title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               var removePesoComma = _this2.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -37672,7 +37714,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [$data.imageUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         title: "Delete uploaded image",
-        "class": "delete-icon",
+        "class": "delete-icon disabled:cursor-not-allowed",
         onClick: _cache[1] || (_cache[1] = function () {
           return $options.deleteImage && $options.deleteImage.apply($options, arguments);
         }),
