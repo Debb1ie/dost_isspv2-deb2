@@ -391,10 +391,11 @@ export default {
                         title: 'Office '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        this.officeTable.resetTable();
+                        this.closeModal();
+                        this.isLoading = true;
+                         this.officeTable.resetTable();
                         this.loadOffices();
                         this.filterTable();
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -447,10 +448,11 @@ export default {
                                     title: 'Office deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+                                    this.closeModal();
+                                    this.isLoading = true;
                                     this.officeTable.resetTable();
                                     this.loadOffices();
                                     this.filterTable();
-                                    this.closeModal();
                                 });
                             })
                             .catch((error) => {

@@ -105,16 +105,22 @@
                                 </select>
                                 <p v-if="errors.usr_level" class="text-red-500 text-sm text-error">{{ errors.usr_level[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level === 1">
+                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 5">
                             <span class="flex flex-row label-text">Agency</span>
                             <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_agency" v-model="frmModal.usr_agency" :options="agencyList"
                                 label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="changeAgency"></v-select>
                                 <p v-if="errors.usr_agency" class="text-red-500 text-sm text-error">{{ errors.usr_agency[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5">
+                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level != 1">
                             <span class="flex flex-row label-text">Office</span>
-                            <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_office" v-model="frmModal.usr_office" :options="officeList"
+                            <div class="flex justify-left gap-2">
+                                <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_office" v-model="frmModal.usr_office" :options="officeList"
                                 label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Office" @update:modelValue="clearError('usr_office')"></v-select> 
+                                <button type="button" title="Add New Office">
+                                    <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
+                                        style="color: #0B6687" @click="openModal_ofc()"/>
+                                </button>
+                            </div>
                                 <p v-if="errors.usr_office" class="text-red-500 text-sm text-error">{{ errors.usr_office[0] }}</p>
                         </div>
                         <div class="border-b border-gray-400 mt-8"></div>
@@ -246,6 +252,102 @@
                 </table>
             </div>
         </div>
+        <!-- Add Office Modal -->
+        <Modal :show="isOpen_ofc">
+            <div class="rounded-pnl sm\:max-w-4xl">
+                <div>
+                    <div>
+                        <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
+                             Office
+                            <button @click="closeModal_ofc()">
+                                <div>
+                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
+                                        style="color: #000" />
+                                </div>
+                            </button>
+                        </p>
+                    </div>
+                </div>
+                <!-- form -->
+                <div class="m-3 text-gray-700">
+                    <form>
+                        <div class="border-b border-gray-400"></div>
+                        <div class="mt-6 mx-5">
+                            <input type="hidden" v-model="frmModal_ofc.ofc_id"/>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Parent Office</span>
+                                <v-select class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" id="ofc_parent" v-model="frmModal_ofc.ofc_parent" :options="officeList_pd"
+                                    label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Parent Office" @update:modelValue="clearError('ofc_parent')"></v-select>   
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Name of Office</span>
+                            <TextInput id="ofc_name" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    required v-model="frmModal_ofc.ofc_name" @input="clearError('ofc_name')"/>
+                                <p v-if="errors.ofc_name" class="text-red-500 text-sm text-error">{{ errors.ofc_name[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Alias <i>(short name)</i></span>
+                            <TextInput id="ofc_code" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
+                                    required v-model="frmModal_ofc.ofc_code" @input="clearError('ofc_code')"/>
+                                <p v-if="errors.ofc_code" class="text-red-500 text-sm text-error">{{ errors.ofc_code[0] }}</p>
+                        </div>
+                        <div class="flex justify-between mt-10 mx-5">
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row label-text">Name of Office Head</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="ofc_head_fname" type="text"
+                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
+                                        v-model="frmModal_ofc.ofc_head_fname" @input="clearError('ofc_head_fname')" placeholder="First Name"/>
+                                </div>
+                                <p v-if="errors.ofc_head_fname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_fname[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="ofc_head_mi" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase"
+                                    v-model="frmModal_ofc.ofc_head_mi" placeholder="M.I."/>
+                                </div>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="ofc_head_lname" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    required v-model="frmModal_ofc.ofc_head_lname" @input="clearError('ofc_head_lname')" placeholder="Surname"/>
+                                </div>
+                                <p v-if="errors.ofc_head_lname" class="text-red-500 text-sm text-error">{{ errors.ofc_head_lname[0] }}</p>
+                            </div>
+                            <div class="w-16"></div>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <div class="mt-0 flex justify-between">
+                                    <TextInput id="ofc_head_sfx" type="text"
+                                    class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                    v-model="frmModal_ofc.ofc_head_sfx" placeholder="Suffix"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-b border-gray-400 mt-8"></div>
+                        <!-- save and update button -->
+                        <div class="mt-8 flex flex-row justify-end">
+                            <div class="flex flex-row gap-1">
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal_ofc()">Cancel</SecondaryButton>
+                            </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
+                                @click="saveOffice">
+                                Save
+                            </PrimaryButton>
+                        </div>
+                    </form> 
+                </div>
+            </div>
+        </Modal>
         <!-- loading screen -->
         <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
@@ -307,9 +409,21 @@ export default {
                 usr_contact: "",
                 usr_email: "",
             },
+            frmModal_ofc: {
+                ofc_id: 0,
+                ofc_parent: "",
+                ofc_code: "",
+                ofc_name: "",
+                ofc_head_fname: "",
+                ofc_head_mi: "",
+                ofc_head_lname: "",
+                ofc_head_sfx: "",
+            },
             agencyList: [],
             officeList: [],
+            officeList_pd: [],
             errors: {},
+            errors_ofc: {},
             editMode: false,
             isOpen: false,
             tableData: [],
@@ -394,6 +508,27 @@ export default {
         closeModal: function () {
             this.isOpen = false;
             this.reset();
+            this.editMode = false;
+        },
+        openModal_ofc: function () {
+            this.isOpen_ofc = true;
+        },
+        closeModal_ofc: function () {
+            this.isOpen_ofc = false;
+            this.reset_ofc();
+        },
+        reset_ofc(){
+            this.frmModal_ofc = {
+                ofc_id: 0,
+                ofc_parent: "",
+                ofc_code: "",
+                ofc_name: "",
+                ofc_head_fname: "",
+                ofc_head_mi: "",
+                ofc_head_lname: "",
+                ofc_head_sfx: "",
+            };
+            this.errors_ofc = {};
             this.editMode = false;
         },
         reset(){
@@ -554,12 +689,28 @@ export default {
                 console.error(error);
             }
         },
+        //Load items list
+        async loadOfficeList() {
+            try {
+                const response = await fetch("/get-officeList");
+                const officeList_pd = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.officeList_pd = officeList_pd.map(item => ({
+                    ofc_id: item.ofc_id,
+                    ofc_name: item.ofc_name
+                }));
+            } catch (error) {
+                console.error(error);
+            } finally {
+                this.isLoading = false;
+            }
+        },
         //Save User Account record
         async saveUserAccount() {
             try {
                 this.isLoading = true;
                 const msg = this.editMode === false ? 'User Account added successfully.' : 'User Account updated successfully.';
-                const invited = this.editMode === false ? 'Note: The invitation link has been successfully sent to the provided email address.' : '';
+                const invited = this.editMode === false ? 'The invitation link has been successfully sent to the provided email address.' : '';
                 const response = await axios.post('/store-user', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -590,6 +741,8 @@ export default {
                         text: invited,
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
                         if (this.frmModal.usr_id == 0) {
                             // Send invitation email
                             this.sendInvite();
@@ -597,7 +750,6 @@ export default {
                         //Display to table User Accounts
                         this.userTable.resetTable();
                         this.filterTable();
-                        this.closeModal();
                     });
                     
                 }
@@ -663,9 +815,10 @@ export default {
                                     title: 'User Account deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+                                    this.closeModal();
+                                    this.isLoading = true;
                                     this.userTable.resetTable();
                                     this.filterTable();
-                                    this.closeModal();
                                 });
                             })
                             .catch((error) => {
@@ -685,9 +838,65 @@ export default {
                 }
             });  
         },
+        //Save Office record
+        async saveOffice() {
+            try {
+                this.isLoading = true;
+                const response = await axios.post('/store-office', this.frmModal, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+                if (response.data.status === 'validation') {
+                    // Update errors object with validation errrs
+                    this.errors_ofc = response.data.errors;
+                    console.log(this.errors);
+                }else if (response.data.status === 'failed') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: response.data.error,
+                    });
+                }else if (response.data.status === 'invalid') {
+                    // Handle other failure cases, if any
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Non-existing affiliated Agency!',
+                        text: response.data.error,
+                    }).then(() => {
+                        this.closeModal();
+                    });
+                }else {
+                    // Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Office added successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        this.closeModal_ofc();
+                        this.isLoading = true;
+                        this.loadOffices(this.frmModal.usr_agency.value);
+                        this.frmModal.ofc_id = response.data.officeID;
+                    });
+                }
+            } catch (error) {
+                // Handle network errors or other unexpected errors
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'There was a problem with the form submission.',
+                    });
+                console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
+            }
+        },
     },
     mounted(){
         this.loadAgencies();
+        this.loadOfficeList();
     }
 };
 </script>

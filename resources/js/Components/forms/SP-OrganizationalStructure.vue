@@ -763,7 +763,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Organizational Structure added successfully.',
+                        title: 'Organizational Structure saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.getOrgStructureData();
@@ -848,15 +848,15 @@ export default {
                         title: 'Strategic Concern for ICT Use ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
                         if(this.ssp_id > 0){
                             this.loadMFOs();
                             this.mfoTable.resetTable();
-                            this.closeModal();
                         }else{
                             this.getOrgStructureData();
                             this.loadMFOs();
                             this.mfoTable.resetTable();
-                            this.closeModal();
                         }
                     });
                 }
@@ -1003,17 +1003,25 @@ export default {
                 if (field === 'budget_src_fund' || !item[field]) {
                     this.errors[err] = item[field] ? null : ['This field is required.'];
                 } else {
-                    // Validate the cleaned value to ensure it's a valid number format
                     //let value = event.target.value;
-                    const isValidNumber = !isNaN(item[field]) && !isNaN(parseFloat(item[field])) && (item[field].replace(/[^0-9.]/g, '') || /^(\d*\.?\d*)$/.test(item[field]));
-                    if (isValidNumber) {
-                        // Clear error for a specific field if valid
-                        this.errors[err] = [''];
+                    let cleanedValue = item[field].replace(/[^0-9.]/g, '');
+                    // Validate the cleaned value to ensure it's a valid number format
+                    const isValidNumber1 = cleanedValue === '' || /^[0-9]*\.?[0-9]*$/.test(cleanedValue);
+                    const isValidNumber2 = !isNaN(item[field]) || !isNaN(parseFloat(item[field])) || /^(\d*\.?\d*)$/.test(item[field]);
+                    if (item[field] === '') {
+                        // Show error if the field is empty
+                        this.errors[err] = ['This field is required.'];
+                    }else if (isValidNumber1 && isValidNumber2) {
+                        this.errors[err] = [];
+                        if(!isValidNumber2){
+                            this.errors[err] = ['This field only accepts numeric values.'];  
+                        }
                     } else {
-                        // Set an error if the value is not a valid number format
+                        // Set an error if the cleaned value is not a valid number format
                         this.errors[err] = ['This field only accepts numeric values.'];
                     }
-                    item[field] = item[field].replace(/[^0-9.]/g, '');
+                    // Update the model value
+                    item[field] = cleanedValue;
                 } 
             } else {
                 this.errors_mod[err] = item[field] ? null : ['This field is required.'];
@@ -1248,9 +1256,10 @@ export default {
                             title: 'Strategic Concern for ICT Use deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
-                            this.mfoTable.resetTable();
-                            this.loadMFOs();
                             this.closeModal();  
+                            this.isLoading = true;
+                             this.mfoTable.resetTable();
+                            this.loadMFOs();
                         });
                     }
                 });  

@@ -643,7 +643,6 @@
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
                                             @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
-                                            
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -796,7 +795,7 @@ export default {
 
             currentYear: new Date().getFullYear(),
             resources: [],
-            res_years: 3,
+            res_years: 1,
             res_years_val: [],
             resources_units: [],
             res_co_total: [],
@@ -1350,6 +1349,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal();
+                        this.getResourceRequirements(this.rr_category);
                     });
                 }
             } catch (error) {
@@ -1593,6 +1593,7 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal();
+                            this.isLoading = true;
                             this.getResourceRequirements(this.rr_category);
                             console.log('Item deleted:', response.data);
                         });

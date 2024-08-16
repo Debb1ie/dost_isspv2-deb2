@@ -1219,11 +1219,12 @@ export default {
                         title: 'Proposed IS '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal_prop();
+                        this.isLoading = true;
                         //Display to table proposed IS
                         this.loadISList();
                         this.proposedISTable.resetTable();
                         this.getPropISList();
-                        this.closeModal_prop();
                     });  
                 }
             } catch (error) {
@@ -1275,6 +1276,8 @@ export default {
                         title: 'Database Required '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal_dr();
+                        this.isLoading = true;
                         //Display to table database required
                         this.loadDbReqs();
                         this.databaseTable.resetTable();
@@ -1284,7 +1287,6 @@ export default {
                             this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
                             this.errors_prop.is_db_required = [''];
                         }
-                        this.closeModal_dr();
                     });
                 }
             } catch (error) {
@@ -1432,7 +1434,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'IS Strategy added successfully.',
+                        title: 'IS Strategy saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.getISStratData();
@@ -1628,15 +1630,17 @@ export default {
                                         confirmButtonColor: '#0c6bcb',
                                     }).then(() => {
                                         if(type == 'is'){
+                                            this.closeModal_prop();
+                                            this.isLoading = true;
                                             this.loadISList();
                                             this.proposedISTable.resetTable();
                                             this.getPropISList();
-                                            this.closeModal_prop();
                                         }else{
+                                            this.closeModal_dr();
+                                            this.isLoading = true;
                                             this.loadDbReqs();
                                             this.databaseTable.resetTable();
                                             this.getDBReqList();
-                                            this.closeModal_dr();
                                         }
                                     });
                                 })
