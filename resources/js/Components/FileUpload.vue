@@ -5,6 +5,7 @@
         <div class="drop-zone rounded-lg"
             @dragover.prevent="handleDragOver" @drop="handleDrop">
             <center><div v-if="imageUrl" class="image-preview"> 
+                <span title="Delete uploaded image" class="delete-icon" @click="deleteImage" color="red" :disabled="disabled">&#10006;</span>
                 <img :src="imageUrl" alt="Uploaded Image" />
                 <span class="ml-2 text-gray-700">{{ fileName }}</span>
                 <hr class="mt-5 img-hr">
@@ -25,6 +26,7 @@
 </template>
 
 <script>
+import Swal from "sweetalert2";
 export default {
     props: {
         modelName: {
@@ -127,12 +129,35 @@ export default {
         },
         //Delete Image file/s
         deleteImage() {
-            this.imageUrl = null;
-            this.fileName = "";
-            this.$refs.fileInput.value = '';
-            this.$emit('error-message', true);
-            //this.errorMessage = 'This field is required.';
-            this.$emit('file-selected', '', this.modelName);
+            if(this.disabled)
+                return;
+            event.preventDefault();
+            Swal.fire({
+                    title: "Are you sure you want to delete this image?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Uploaded image deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.imageUrl = null;
+                            this.fileName = "";
+                            this.$refs.fileInput.value = '';
+                            this.$emit('error-message', true);
+                            //this.errorMessage = 'This field is required.';
+                            this.$emit('file-selected', '', this.modelName);
+                        });
+                    }
+                });  
         },
     },
     watch: {

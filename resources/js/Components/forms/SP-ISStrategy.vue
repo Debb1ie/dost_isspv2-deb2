@@ -15,7 +15,7 @@
                     cross-agency ICT projects.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
+                    <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
                     <p v-if="errors.file_is_interface_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_is_interface_chart[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -197,7 +197,7 @@
                         be availed from iGovPhil Program and other cross-agency ICT projects.
                     </p>
                     <div class="mt-2 mx-5">
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
                         <p v-if="errors.proposed_ntwrk_layout_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ntwrk_layout_chart[0] }}</p>
                     </div>
                     <div class="mb-8"></div>

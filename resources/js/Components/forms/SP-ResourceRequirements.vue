@@ -238,15 +238,11 @@
                             outsourced, or project-based manpower by position.
                         </p>
 
-                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
                         <p v-if="errors.existing_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.existing_ict_org_struct_upload[0] }}</p>
-
-
                     </div>
-
                     <!-- proposed ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4">
-
                         <strong class="py-3 text-base mt-4">Proposed ICT Organizational Structure </strong>
                         <span class="text-red-700">*</span>
 
@@ -257,11 +253,9 @@
                             by position.
                         </p>
 
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
                         <p v-if="errors.proposed_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ict_org_struct_upload[0] }}</p>
-
                     </div>
-
                     <!-- placement of the proposed ict organizational structure in the agency organizational chart -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4 mb-8">
 
@@ -276,7 +270,7 @@
                             supervision and control over it.
                         </p>
 
-                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
                     </div>
                 </div>
