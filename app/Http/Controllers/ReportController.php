@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserProfileModel;
-use App\Models\VisionMissionStatement;
+use App\Models\VisionMissionStatement;  
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Session;
@@ -426,7 +426,7 @@ class ReportController extends Controller
                 $part4a = $this->pdfPart4A($agency_id, $cyStart, $cyEnd, $user_level);
 
                 
-                $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part4a')))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part4a', 'user_level')))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -1128,40 +1128,68 @@ class ReportController extends Controller
     {
         $officeProductivityQuery = DB::table('tblresource_requirements as rr')
             ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
-            ->select('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass',
+            ->select('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass', 'rr.res_agn_id',
                     'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
-            ->where('rr.res_category', 1) 
+            ->where('rr.res_category', 1)
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
-            ->groupBy('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass', 'ed.dst_year');
-
+            ->groupBy('rr.res_id', 'rr.res_name', 'rr.res_ofc_id', 'rr.res_aclass', 'rr.res_agn_id', 'ed.dst_year');
+    
         $internalICTProjectsQuery = DB::table('tblict_equipment_services as es')
             ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
-            ->select('es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
-                'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
-            ->where('es.ict_category', 1) 
+            ->join('tblict_projects as p', 'es.ict_prj_id', '=', 'p.prj_id')
+            ->select(
+                'es.ict_id',
+                'es.ict_agn_id',
+                'es.ict_ofc_id',
+                'es.ict_category',
+                'es.ict_prj_id',
+                'es.ict_aclass',
+                'es.ict_itm_id',
+                'es.ict_name',
+                'ed.dst_year',
+                DB::raw('SUM(ed.dst_qty) as total_qty'),
+                'p.prj_name',
+                'p.prj_category'
+            )
+            ->where('es.ict_category', 2) 
+            ->where('p.prj_category', 1)
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
-            ->groupBy('es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
-                'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year');
-    
+            ->groupBy(
+                'es.ict_id',
+                'es.ict_agn_id',
+                'es.ict_ofc_id',
+                'es.ict_category',
+                'es.ict_prj_id',
+                'es.ict_aclass',
+                'es.ict_itm_id',
+                'es.ict_name',
+                'ed.dst_year',
+                'p.prj_name',
+                'p.prj_category'
+            );
+        
         $crossAgencyICTProjectsQuery = DB::table('tblict_equipment_services as es')
             ->join('tblict_equipment_distributions as ed', 'es.ict_id', '=', 'ed.dst_ict_id')
+            ->join('tblict_projects as p', 'es.ict_prj_id', '=', 'p.prj_id')
             ->select('es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
-                'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
+                'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'), 'p.prj_name',
+                'p.prj_category')
             ->where('es.ict_category', 3) 
+            ->where('p.prj_category', 2)
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
             ->groupBy('es.ict_id', 'es.ict_agn_id', 'es.ict_ofc_id', 'es.ict_category', 'es.ict_prj_id',
-                'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year');
+                'es.ict_aclass', 'es.ict_itm_id', 'es.ict_name', 'ed.dst_year', 'p.prj_name',
+                'p.prj_category');
+        
     
         $continuingCostsQuery = DB::table('tblresource_requirements as rr')
             ->join('tblict_equipment_distributions as ed', 'rr.res_id', '=', 'ed.dst_res_id')
-            ->select('rr.res_id','rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_classif',
-                'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 'rr.res_name', 
-                'rr.res_classif_rel_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
+            ->select('rr.res_id','rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 'rr.res_aclass',
+                'rr.res_name', 'ed.dst_year', DB::raw('SUM(ed.dst_qty) as total_qty'))
             ->where('rr.res_category', 2) 
             ->whereIn('ed.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
             ->groupBy('rr.res_id', 'rr.res_agn_id', 'rr.res_ofc_id', 'rr.res_category', 
-                'rr.res_classif', 'rr.res_classif_related', 'rr.res_aclass', 'rr.res_itm_id', 
-                'rr.res_name', 'rr.res_classif_rel_name', 'ed.dst_year');
+                'rr.res_aclass', 'rr.res_name', 'ed.dst_year');
     
         if ($user_level == 1) {
             $officeProductivity = $officeProductivityQuery->get();
@@ -1175,6 +1203,7 @@ class ReportController extends Controller
             $continuingCosts = $continuingCostsQuery->where('rr.res_agn_id', $agency_id)->get();
         }
 
+    
         $part4a = [
             'resourceRequirements' => [
                 'officeProductivity' => $officeProductivity,
@@ -1182,12 +1211,13 @@ class ReportController extends Controller
             ],
             'equipmentServices' => [
                 'internalICTProjects' => $internalICTProjects,
-                'crossAgencyProjects' => $crossAgencyICTProjects,
+                'crossAgencyICTProjects' => $crossAgencyICTProjects,
             ],
         ];
-    
+        
         return $part4a;
     }
+    
     
 
     public function pdfPart4B($agency_id, $cyStart, $cyEnd, $user_level, $selectedAgency)
