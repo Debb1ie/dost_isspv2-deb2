@@ -233,12 +233,15 @@ export default {
 
         async getVisionMission() {
             try {
+                this.isLoading = true;
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 const response = await axios.get('/get-vision-mission/' + agency);
                 this.$page.props.agency_profile2 = response.data;
                 this.updateForm(); // Update the form with the fetched data
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
+            }finally {
+                this.isLoading = false;
             }
         },
         initializeForm() {

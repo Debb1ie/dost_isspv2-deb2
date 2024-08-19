@@ -238,15 +238,11 @@
                             outsourced, or project-based manpower by position.
                         </p>
 
-                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
                         <p v-if="errors.existing_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.existing_ict_org_struct_upload[0] }}</p>
-
-
                     </div>
-
                     <!-- proposed ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4">
-
                         <strong class="py-3 text-base mt-4">Proposed ICT Organizational Structure </strong>
                         <span class="text-red-700">*</span>
 
@@ -257,11 +253,9 @@
                             by position.
                         </p>
 
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
                         <p v-if="errors.proposed_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ict_org_struct_upload[0] }}</p>
-
                     </div>
-
                     <!-- placement of the proposed ict organizational structure in the agency organizational chart -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4 mb-8">
 
@@ -276,7 +270,7 @@
                             supervision and control over it.
                         </p>
 
-                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
                     </div>
                 </div>
@@ -905,16 +899,11 @@ export default {
         },
         //function to be call if year changes
         checkYears() {
-            if (this.startYear && this.endYear) {
-                // console.log(this.startYear,this.endYear);
-                this.getResourceRequirements(this.rr_category);
-            }
+             this.getResourceRequirements(this.rr_category);
         },
         //function to be call if agency changes
         checkAgency() {
-            if (this.agencyID) {
-                this.getResourceRequirements(this.rr_category);
-            }
+            this.getResourceRequirements(this.rr_category);
         },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
@@ -1012,7 +1001,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -1425,14 +1414,16 @@ export default {
 
                     let diagrams = res.data['diagrams'];
                     //alert(diagrams.sspID);
-                    if(diagrams.sspID > 0){
-                        this.ssp_id  = diagrams.sspID;
-                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart;
-                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart;
-                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt;
-                        this.file_existing_ictos = diagrams.agn_ict_orgchart;
-                        this.file_proposed_ictos = diagrams.ssp_ict_orgchart;
-                        this.file_placement_ictos = diagrams.ssp_ict_orgplcmnt;
+                    if (diagrams && Object.keys(diagrams).length > 0) {
+                        this.ssp_id  = diagrams.sspID ?? 0;
+                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart ?? '';
+                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart ?? '';
+                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt ?? '';
+                        this.file_existing_ictos = this.existing_ict_org_struct_upload; // Assign only after validation
+                        this.file_proposed_ictos = this.proposed_ict_org_struct_upload; // Assign only after validation
+                        this.file_placement_ictos = this.placement_ict_org_struct_upload; // Assign only after validation
+
+                        // Display images only if the upload paths are not empty
                         this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
                         this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
                         this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
@@ -1444,10 +1435,13 @@ export default {
                         this.file_existing_ictos = null;
                         this.file_proposed_ictos = null;
                         this.file_placement_ictos = null;
+                        this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
+                        this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
+                        this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }
 
                     axios
-                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency)
+                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency + "/" + start + "/" + end)
                         .then((res) => {
 
                             this.res_co_total = res.data['co'];

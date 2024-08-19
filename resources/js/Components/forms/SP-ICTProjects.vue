@@ -1312,7 +1312,42 @@ export default {
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
             }
-             this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
+            this.loadData(start, end, this.agencyID);
+        },
+        async loadData(start, end, agencyID) {
+            this.isLoading = true;
+            this.ictTable.data.value = [];
+            this.ictTable.checker.value = true;
+            // Define the minimum loading time
+            const minLoadingTime = 1500; // 1.5 seconds
+
+            // Start the timer
+            const startTime = Date.now();
+
+            // Function to handle hiding the loading indicator
+            const hideLoading = () => {
+                const elapsedTime = Date.now() - startTime;
+                const delay = Math.max(0, minLoadingTime - elapsedTime);
+                
+                // Ensure that `this.isLoading` is set to false after the minimum time
+                setTimeout(() => {
+                    this.isLoading = false;
+                }, delay);
+            };
+
+            try {
+                // Introduce a delay for minimum loading time
+                await new Promise(resolve => setTimeout(resolve, minLoadingTime));
+
+                // Execute the data fetching
+                await this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + agencyID);
+                
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            } finally {
+                // Ensure the loading indicator is hidden after the minimum display time
+                hideLoading();
+            }
         },
         //function to be call if agency changes
         checkAgency() {
@@ -1328,7 +1363,7 @@ export default {
                     start = new Date().getFullYear();
                     end = new Date().getFullYear();
                 }
-                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
+                this.loadData(start, end, this.agencyID);
             }
         },
         //get initial global value of start and end year
@@ -1570,9 +1605,7 @@ export default {
         },
         //Get ICT PRojects List
         async getICTProjects() {
-
             let start,end;
-
             //check if initial or dynamic year variables has value
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
@@ -1584,17 +1617,21 @@ export default {
                start = this.startCY;
                end = this.endCY;
             }
-
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            await axios
+            try{
+                await axios
                 .get("/get-ict-projects/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     // console.log(res);
                     this.tableData = res.data;
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
 
         //Load agencies

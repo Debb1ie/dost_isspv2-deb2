@@ -15,7 +15,7 @@
                     cross-agency ICT projects.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
+                    <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
                     <p v-if="errors.file_is_interface_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_is_interface_chart[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -197,7 +197,7 @@
                         be availed from iGovPhil Program and other cross-agency ICT projects.
                     </p>
                     <div class="mt-2 mx-5">
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
                         <p v-if="errors.proposed_ntwrk_layout_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ntwrk_layout_chart[0] }}</p>
                     </div>
                     <div class="mb-8"></div>
@@ -1165,10 +1165,11 @@ export default {
                 this.dbreqsArray = dbList.map(db => ({
                     db_name: db.db_name
                 }));
-                this.isLoading = false;
             } catch (error) {
                 console.error(error);
-            }
+            }finally {
+                this.isLoading = false;
+            }    
         },
         //load proposed IS list
         async loadISList() {
@@ -1184,7 +1185,9 @@ export default {
                 console.log(this.islistArray);
             } catch (error) {
                 console.error(error);
-            }
+            }finally {
+                this.isLoading = false;
+            }    
         },
         //Save Modal Proposed IS
         async saveModProp(){
@@ -1318,14 +1321,19 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
-            const data = await response.json();
-            this.ssp_id = data.ssp_id ?? 0;
-            this.file_is_interface_chart = data.ssp_isdiagram ?? '';
-            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
-            this.$refs.img_file1.displayImage(this.file_is_interface_chart);
-            this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+            try{
+                const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
+                const data = await response.json();
+                this.ssp_id = data.ssp_id ?? 0;
+                this.file_is_interface_chart = data.ssp_isdiagram ?? '';
+                this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
+                this.$refs.img_file1.displayImage(this.file_is_interface_chart);
+                this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+            }catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
         //get proposed is list
         getPropISList: function () {
@@ -1343,14 +1351,19 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            axios
+            try{
+                axios
                 .get("/get-is-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_prop = res.data.data;
                     // console.log(res.data);
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
         //get database required list
         getDBReqList: function () {
@@ -1368,14 +1381,20 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            axios
+            try{
+                axios
                 .get("/get-dbreq-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_db = res.data.data;
                     // console.log(res.data);
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
+            
         },
         sortColumn(tbl, column) {
             // Toggle sorting direction if sorting the same column
@@ -1437,6 +1456,7 @@ export default {
                         title: 'IS Strategy saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.isLoading = true;
                         this.getISStratData();
                     });
                 }
@@ -1792,11 +1812,7 @@ export default {
                 end = new Date().getFullYear();
             }
 
-            this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
-            this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
-            this.getISStratData();
-            this.getPropISList();
-            this.getDBReqList();
+            this.loadData(start, end, this.agencyID);
         },
          //function to be call if agency changes
          checkAgency() {
@@ -1812,13 +1828,47 @@ export default {
                     start = new Date().getFullYear();
                     end = new Date().getFullYear();
                 }
-
-                this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
-                this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
+                this.loadData(start, end, this.agencyID);
             }
-            this.getISStratData();
-            this.getPropISList();
-            this.getDBReqList();
+        },
+        async loadData(start, end, agencyID) {
+            this.isLoading = true;
+            this.proposedISTable.data.value = [];
+            this.proposedISTable.checker.value = true;
+             this.databaseTable.data.value = [];
+            this.databaseTable.checker.value = true;
+            // Define the minimum loading time
+            const minLoadingTime = 1500; // 1.5 seconds
+
+            // Start the timer
+            const startTime = Date.now();
+
+            // Function to handle hiding the loading indicator
+            const hideLoading = () => {
+                const elapsedTime = Date.now() - startTime;
+                const delay = Math.max(0, minLoadingTime - elapsedTime);
+                
+                // Ensure that `this.isLoading` is set to false after the minimum time
+                setTimeout(() => {
+                    this.isLoading = false;
+                }, delay);
+            };
+
+            try {
+                // Introduce a delay for minimum loading time
+                await new Promise(resolve => setTimeout(resolve, minLoadingTime));
+
+                // Execute the data fetching
+                await this.getISStratData();
+                await this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
+                await this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
+                
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            } finally {
+                // Ensure the loading indicator is hidden after the minimum display time
+                hideLoading();
+            }
         },
         getSelCY() {
             const globalState = inject('globalState');
@@ -1842,10 +1892,3 @@ export default {
     },
 };
 </script>
-
-<style>
-/* Hide the "x" button for the tags */
-/*.vs__deselect {
-  display: none;
-}*/
-</style>

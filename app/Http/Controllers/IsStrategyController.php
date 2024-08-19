@@ -482,7 +482,7 @@ class IsStrategyController extends Controller
         try{
             $page = $request->input('page', 1); 
             $perPage = $request->input('per_page', 100); 
-            $orderByColumn = $request->input('column', 'sys_rank'); 
+            $orderByColumn = $request->input('column', 'sys_name'); 
             $orderDirection = $request->input('direction', 'ASC'); 
             $searchString = $request->input('search', ''); 
         
@@ -496,15 +496,21 @@ class IsStrategyController extends Controller
                 });
             }
 
-            if(auth()->user()->usr_level != 1){
-                $query->where('sys_agn_id', auth()->user()->usr_agn_id)
-                      ->where('sys_yr_start', '<=', $end)
-                      ->where('sys_yr_end', '>=', $start);
-            }
-            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_rank', 'ASC');;
+            $query = $query->where('sys_yr_start', '<=', $end)->where('sys_yr_end', '>=', $start);
+
             if($agencyID > 0){
                 $query = $query->where('sys_agn_id', $agencyID);
+            }else{
+                $query = $query->where('sys_agn_id', auth()->user()->usr_agn_id);
             }
+            $query =  $query->orderByRaw(
+                'CASE 
+                    WHEN sys_rank IS NOT NULL AND sys_rank != 0 THEN 0 
+                    ELSE 1 
+                END'
+            )
+            ->orderBy('sys_rank', 'ASC');
+            $query->orderBy($orderByColumn, $orderDirection);
             return $query->paginate($perPage, ['*'], 'page', $page);
         }
         catch (Exception $e) {
@@ -530,17 +536,14 @@ class IsStrategyController extends Controller
                     ->orWhere('db_infosys', 'LIKE', "%{$searchString}%");
                 });
             }
-            if(auth()->user()->usr_level != 1){
-                $query->where('db_agn_id', auth()->user()->usr_agn_id)
-                    ->where('db_yr_start', '<=', $end)
-                    ->where('db_yr_end', '>=', $start);
-            }
-            $query->orderBy($orderByColumn, $orderDirection);
+            $query->where('db_yr_start', '<=', $end)->where('db_yr_end', '>=', $start);
             
             if($agencyID > 0){
                 $query = $query->where('db_agn_id', $agencyID);
+            }else{
+                $query = $query->where('db_agn_id', auth()->user()->usr_agn_id);
             }
-
+            $query->orderBy($orderByColumn, $orderDirection);
             return $query->paginate($perPage, ['*'], 'page', $page);
         }
         catch (Exception $e) {

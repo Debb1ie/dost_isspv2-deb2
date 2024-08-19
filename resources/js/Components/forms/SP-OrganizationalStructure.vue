@@ -617,59 +617,66 @@ export default {
         },
         //Get Oranizational Structure data
         async getOrgStructureData() {
-            let start,end;
-            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-               start = this.startYear;
-               end = this.endYear;
-            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-               start = this.startCY;
-               end = this.endCY;
-            }else{
-               start = new Date().getFullYear();
-               end = new Date().getFullYear();
-            }
-            console.log(start + '-' + end)
-            //check if initial or dynamic agency id variables has value
-            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            try {
+                this.isLoading = true;	
+                let start,end;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+                }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
+                }
+                console.log(start + '-' + end)
+                //check if initial or dynamic agency id variables has value
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
 
-            await axios
-                .get("/get-org-structure/" + start + "/" + end + "/" + agency)
-                .then((res) => {
-                    //this.tableData = res.data;
-                    this.agn_name = res.data.agn_name,
-                    this.ssp_id = res.data.ssp_id ?? 0,
-                    this.formOrgStructure = {
-                        male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
-                        female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
-                        male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
-                        female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
-                        male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
-                        female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
-                        present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
-                    };
-                    //Get total numbers of Employees
-                    const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
-                    const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
-                    const totalNonPmnt = this.formOrgStructure.male_non_permanent + this.formOrgStructure.female_non_permanent;
-                    const totalMale = this.formOrgStructure.male_filled_up + this.formOrgStructure.male_contractual + this.formOrgStructure.male_non_permanent;
-                    const totalFemale = this.formOrgStructure.female_filled_up + this.formOrgStructure.female_contractual + this.formOrgStructure.female_non_permanent;
-                    const totalEmployees = totalMale + totalFemale;
-                    this.totalEmp = {
-                        totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
-                        totalContractualElement:  totalCOS >= 0 ? totalCOS : '',
-                        totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
-                        totalMaleElement: totalMale >= 0 ? totalMale : '',
-                        totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
-                        totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
-                    };
-                    //load Strategic Concerns for ICT Use records (MFOs)
-                    this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
-                    this.fetchBudgetData();
-                    this.loadMFOs();
-                    this.errors = {};
-                    this.isLoading = false;
-                })
-                .catch();
+                await axios
+                    .get("/get-org-structure/" + start + "/" + end + "/" + agency)
+                    .then((res) => {
+                        //this.tableData = res.data;
+                        this.agn_name = res.data.agn_name,
+                        this.ssp_id = res.data.ssp_id ?? 0,
+                        this.formOrgStructure = {
+                            male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
+                            female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
+                            male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
+                            female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
+                            male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
+                            female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
+                            present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
+                        };
+                        //Get total numbers of Employees
+                        const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
+                        const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
+                        const totalNonPmnt = this.formOrgStructure.male_non_permanent + this.formOrgStructure.female_non_permanent;
+                        const totalMale = this.formOrgStructure.male_filled_up + this.formOrgStructure.male_contractual + this.formOrgStructure.male_non_permanent;
+                        const totalFemale = this.formOrgStructure.female_filled_up + this.formOrgStructure.female_contractual + this.formOrgStructure.female_non_permanent;
+                        const totalEmployees = totalMale + totalFemale;
+                        this.totalEmp = {
+                            totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
+                            totalContractualElement:  totalCOS >= 0 ? totalCOS : '',
+                            totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
+                            totalMaleElement: totalMale >= 0 ? totalMale : '',
+                            totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
+                            totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
+                        };
+                        //load Strategic Concerns for ICT Use records (MFOs)
+                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
+                        this.fetchBudgetData();
+                        this.loadMFOs();
+                        this.errors = {};
+                        this.isLoading = false;
+                    })
+                    .catch();
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }finally {
+                this.isLoading = false;
+            }
         },
         validateValue(value){
             if(value !== null || value !== 'undefined'){
@@ -766,6 +773,7 @@ export default {
                         title: 'Organizational Structure saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.isLoading = true;
                         this.getOrgStructureData();
                     });
                 }
