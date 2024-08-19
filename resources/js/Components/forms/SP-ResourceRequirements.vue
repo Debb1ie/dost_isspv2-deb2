@@ -899,16 +899,11 @@ export default {
         },
         //function to be call if year changes
         checkYears() {
-            if (this.startYear && this.endYear) {
-                // console.log(this.startYear,this.endYear);
-                this.getResourceRequirements(this.rr_category);
-            }
+             this.getResourceRequirements(this.rr_category);
         },
         //function to be call if agency changes
         checkAgency() {
-            if (this.agencyID) {
-                this.getResourceRequirements(this.rr_category);
-            }
+            this.getResourceRequirements(this.rr_category);
         },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
@@ -1419,14 +1414,16 @@ export default {
 
                     let diagrams = res.data['diagrams'];
                     //alert(diagrams.sspID);
-                    if(diagrams.sspID > 0){
-                        this.ssp_id  = diagrams.sspID;
-                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart;
-                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart;
-                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt;
-                        this.file_existing_ictos = diagrams.agn_ict_orgchart;
-                        this.file_proposed_ictos = diagrams.ssp_ict_orgchart;
-                        this.file_placement_ictos = diagrams.ssp_ict_orgplcmnt;
+                    if (diagrams && Object.keys(diagrams).length > 0) {
+                        this.ssp_id  = diagrams.sspID ?? 0;
+                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart ?? '';
+                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart ?? '';
+                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt ?? '';
+                        this.file_existing_ictos = this.existing_ict_org_struct_upload; // Assign only after validation
+                        this.file_proposed_ictos = this.proposed_ict_org_struct_upload; // Assign only after validation
+                        this.file_placement_ictos = this.placement_ict_org_struct_upload; // Assign only after validation
+
+                        // Display images only if the upload paths are not empty
                         this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
                         this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
                         this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
@@ -1438,10 +1435,13 @@ export default {
                         this.file_existing_ictos = null;
                         this.file_proposed_ictos = null;
                         this.file_placement_ictos = null;
+                        this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
+                        this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
+                        this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }
 
                     axios
-                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency)
+                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency + "/" + start + "/" + end)
                         .then((res) => {
 
                             this.res_co_total = res.data['co'];

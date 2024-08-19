@@ -86,6 +86,8 @@ class IctProjectController extends Controller
                         'prj_implmnt_agncy' => '',
                     ]
                 );
+                //Set ranking
+                //$get_rank = ICTProjectsModel::where()->first;
                 if($data['ict_proj_id'] == 0){
                     $ict_project->prj_rank = 0;
                     $ict_project->save;
@@ -129,7 +131,15 @@ class IctProjectController extends Controller
     public function getICTProjects($start, $end, $agencyID)
     {
         try {
-            $query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
+            //$query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
+            $query = ICTProjectsModel::orderByRaw(
+                'CASE 
+                    WHEN prj_rank IS NOT NULL THEN 0 
+                    ELSE 1 
+                END'
+            )
+            ->orderBy('prj_rank', 'ASC')
+            ->orderBy('prj_id', 'ASC');
 
             if(auth()->user()->usr_level == 3){
                 $query = $query->where('prj_agn_id', auth()->user()->usr_agn_id);

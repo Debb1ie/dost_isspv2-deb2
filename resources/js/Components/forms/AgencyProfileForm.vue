@@ -391,6 +391,7 @@ export default {
         },
         async getAgencyProfile() {
             try {
+                this.isLoading = true;
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 const response = await axios.get('/get-agency-profile/' + agency);
                 this.$page.props.agency_profile1 = response.data.agency_data;
@@ -417,6 +418,8 @@ export default {
                 }
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
+            } finally {
+                this.isLoading = false;
             }
         },
         initializeForm() {

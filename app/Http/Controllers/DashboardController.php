@@ -53,6 +53,7 @@ class DashboardController extends Controller
                 'sts_time' => date('Y-m-d H:i:s'),
                 'sts_stage' =>  $status,
                 'sts_remarks' => '',
+                'sts_usr_id' => auth()->user()->usr_id,
             ]
         );
 
@@ -70,7 +71,8 @@ class DashboardController extends Controller
                     'sts_agn_id' => $id,
                     'sts_time' => date('Y-m-d H:i:s'),
                     'sts_stage' =>  $status,
-                    'sts_remarks' => ''
+                    'sts_remarks' => '',
+                    'sts_usr_id' => auth()->user()->usr_id,
                 ]
             );
         }
@@ -80,7 +82,8 @@ class DashboardController extends Controller
                     'sts_agn_id' => $id,
                     'sts_time' => date('Y-m-d H:i:s'),
                     'sts_stage' =>  $status,
-                    'sts_remarks' => $remarks
+                    'sts_remarks' => $remarks,
+                    'sts_usr_id' => auth()->user()->usr_id,
                 ]
             );
         }

@@ -501,7 +501,15 @@ class IsStrategyController extends Controller
                       ->where('sys_yr_start', '<=', $end)
                       ->where('sys_yr_end', '>=', $start);
             }
-            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_rank', 'ASC');;
+            $query->orderBy($orderByColumn, $orderDirection);
+            $query = ProposedISModel::orderByRaw(
+                'CASE 
+                    WHEN sys_rank IS NOT NULL THEN 0 
+                    ELSE 1 
+                END'
+            )
+            ->orderBy('sys_rank', 'ASC')
+            ->orderBy('sys_id', 'ASC');
             if($agencyID > 0){
                 $query = $query->where('sys_agn_id', $agencyID);
             }
