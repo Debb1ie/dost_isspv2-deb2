@@ -1,7 +1,7 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -169,7 +169,7 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else-if="officeTable.checker.value == true">
+                    <template v-else-if="officeTable.checker.value == true && officeTable.loading_stat.value != ''">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -180,7 +180,7 @@
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                No data to display</td>
+                                No data to display.</td>
                         </tr>
                     </template>
                 </table>
@@ -391,10 +391,11 @@ export default {
                         title: 'Office '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        this.officeTable.resetTable();
+                        this.closeModal();
+                        this.isLoading = true;
+                         this.officeTable.resetTable();
                         this.loadOffices();
                         this.filterTable();
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -447,10 +448,11 @@ export default {
                                     title: 'Office deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
+                                    this.closeModal();
+                                    this.isLoading = true;
                                     this.officeTable.resetTable();
                                     this.loadOffices();
                                     this.filterTable();
-                                    this.closeModal();
                                 });
                             })
                             .catch((error) => {

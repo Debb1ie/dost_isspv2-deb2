@@ -198,7 +198,7 @@ class ResourceRequirementsController extends Controller
             ]);
             //Set status ID
             $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus->sts_stage;
+            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         }
         //Save or update status of submission
         ISPStatusModel::create(
@@ -225,18 +225,19 @@ class ResourceRequirementsController extends Controller
         $messages = [
             'required' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
-            'rr_ongoing_proj.required_if' => 'This field is required.',
-            'rr_system.required_if' => 'This field is required.',
-            'rr_database.required_if' => 'This field is required.',
+            // 'rr_ongoing_proj.required_if' => 'This field is required.',
+            // 'rr_system.required_if' => 'This field is required.',
+            // 'rr_database.required_if' => 'This field is required.',
         ];
         
         $validator = Validator::make($request->all(), [
             'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
-            'rr_ongoing_proj' => 'required_if:rr_classif, 1',
-            'rr_system' => 'required_if:rr_classif, 2',
-            'rr_database' => 'required_if:rr_classif, 3',
+            'res_ict_ongoing' => 'required_if:rr_proj_cat, 2',
+            // 'rr_ongoing_proj' => 'required_if:rr_classif, 1',
+            // 'rr_system' => 'required_if:rr_classif, 2',
+            // 'rr_database' => 'required_if:rr_classif, 3',
             'units.*.rr_prop_unit' => 'required|gt:0',
             'units.*.rr_prop_cost' => 'required',
             'units.*.rr_prop_year' => 'required',
@@ -253,9 +254,9 @@ class ResourceRequirementsController extends Controller
             }
         });
 
-        
-        $classif_rel = ($request->rr_ongoing_proj > 0) ? $request->rr_ongoing_proj :
-            (($request->rr_system > 0) ? $request->rr_system : $request->rr_database); 
+        //No longer needed
+        // $classif_rel = ($request->rr_ongoing_proj > 0) ? $request->rr_ongoing_proj :
+        //     (($request->rr_system > 0) ? $request->rr_system : $request->rr_database); 
             
         $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
@@ -265,10 +266,10 @@ class ResourceRequirementsController extends Controller
         ->where('res_ofc_id',$request->rr_office)
         ->where('res_agn_id',$agencyID);
 
-        if($request->rr_proj_cat == 2){
-            $check_if_existing =  $check_if_existing->where('res_classif', $request->rr_classif)
-            ->where('res_classif_related', $classif_rel);
-        }
+        // if($request->rr_proj_cat == 2){
+        //     $check_if_existing =  $check_if_existing->where('res_classif', $request->rr_classif)
+        //     ->where('res_classif_related', $classif_rel);
+        // }
         
         if($request->rr_id > 0){
             $check_if_existing =  $check_if_existing->where('res_id', '!=', $request->rr_id);
@@ -294,9 +295,10 @@ class ResourceRequirementsController extends Controller
                 'res_category' => $request->rr_proj_cat,
                 'res_agn_id' => $agencyID,
                 'res_name' => $request->rr_item_name,
-                'res_classif' => $request->rr_classif,
-                'res_classif_related' => $classif_rel,
-                'res_classif_rel_name' => $request->rr_classif_rel_name,
+                'res_ict_ongoing' => $request->res_ict_ongoing,
+                // 'res_classif' => 0,
+                // 'res_classif_related' => ,
+                // 'res_classif_rel_name' => '',
             ]
         );
         // Find the record by its ID
@@ -311,7 +313,7 @@ class ResourceRequirementsController extends Controller
             $log->save_logs('Added new Resource Requirements entry');
             //Set status ID
             $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus->sts_stage;
+            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         }
 
         $lastInsertedId = $post->res_id;
@@ -368,7 +370,7 @@ class ResourceRequirementsController extends Controller
 
         $nestedArray = [];
         
-        $resources = ResourceRequirementsModel::select('res_id', 'res_classif', 'res_classif_related', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
+        $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
@@ -412,12 +414,12 @@ class ResourceRequirementsController extends Controller
                       ->orWhere('res_name', 'LIKE', '%' . $search . '%')
                       ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
                       ->orWhere('res_aclass', 'LIKE', $allot)
-                      ->orWhere('res_classif_rel_name', 'LIKE', '%' . $search . '%');
+                      ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
             });
         }
 
         $resources = $resources->where('res_category', $id)
-        ->orderBy('res_classif', 'asc')
+        ->orderBy('res_ict_ongoing', 'asc')
         ->orderBy('res_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
@@ -462,10 +464,10 @@ class ResourceRequirementsController extends Controller
             }
         }else{ //continuing costs
             foreach ($resources as $row) {
-                $classif_rel_id = $row['res_classif_related'];
-                $main = ($row['res_classif']  == 1) ? ICTProjectsModel::where('prj_id', $classif_rel_id)->value('prj_name') :
-                    (($row['res_classif'] == 2) ? ProposedISModel::where('sys_id', $classif_rel_id)->value('sys_name') : DatabaseRequiredModel::where('db_id', $classif_rel_id)->value('db_name'));
-           
+                // $classif_rel_id = $row['res_classif_related'];
+                // $main = ($row['res_classif']  == 1) ? ICTProjectsModel::where('prj_id', $classif_rel_id)->value('prj_name') :
+                //     (($row['res_classif'] == 2) ? ProposedISModel::where('sys_id', $classif_rel_id)->value('sys_name') : DatabaseRequiredModel::where('db_id', $classif_rel_id)->value('db_name'));
+                $main = $row['res_ict_ongoing'];
                 $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
                 $subCategory = $row['ict_group'];
                 $item = $row['ict_item'];
@@ -630,7 +632,7 @@ class ResourceRequirementsController extends Controller
                 $query->where('ofc_code', 'LIKE', '%' . $search . '%')
                     ->orWhere('res_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
-                    ->orWhere('res_classif_rel_name', 'LIKE', '%' . $search . '%');
+                    ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
             });
         }
 
@@ -665,7 +667,7 @@ class ResourceRequirementsController extends Controller
                 $query->where('ofc_code', 'LIKE', '%' . $search . '%')
                     ->orWhere('res_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
-                    ->orWhere('res_classif_rel_name', 'LIKE', '%' . $search . '%');
+                    ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
             });
         }
 
@@ -717,7 +719,7 @@ class ResourceRequirementsController extends Controller
                     ->orWhere('res_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('res_aclass', 'LIKE', $allot)
-                    ->orWhere('res_classif_rel_name', 'LIKE', '%' . $search . '%');
+                    ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
             });
         }
 

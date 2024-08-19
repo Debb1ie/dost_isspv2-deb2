@@ -111,6 +111,7 @@ export function useTableData(route, defaultOrderBy = null) {
     const searchValue = ref('');
     const loading = ref(false);
     const hasMoreData = ref(true);
+    const loading_stat = ref('');
     let routConst = route;
     let debounceTimeout;
     let checker = ref(true);
@@ -131,6 +132,12 @@ export function useTableData(route, defaultOrderBy = null) {
 
     function search(value){
         searchValue.value = value;
+        if (value === '') {
+            loading_stat.value = '';
+        }else{
+            loading_stat.value = 'Loading data...';
+        }
+        //console.log(loading_stat.value);
         resetTable();
     }
 
@@ -165,7 +172,6 @@ export function useTableData(route, defaultOrderBy = null) {
                     ...additionalParams.value
                 }
             });
-
             const responseData = response.data.data || response.data;
             if (isReset) {
                 data.value = responseData;
@@ -232,6 +238,7 @@ export function useTableData(route, defaultOrderBy = null) {
         loadMore,
         changeRoute,
         customParameters,
-        checker
+        checker,
+        loading_stat
     }
 }

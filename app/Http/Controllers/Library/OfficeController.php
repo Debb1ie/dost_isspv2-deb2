@@ -103,7 +103,7 @@ class OfficeController extends Controller
                     $data['ofc_agency'] = auth()->user()->usr_agn_id;
 
                     //Save or update agency record
-                    LibraryOffices::updateOrCreate(
+                    $office_rec = LibraryOffices::updateOrCreate(
                         ['ofc_id' => $data['ofc_id']],
                         [
                             'ofc_agn_id' => $data['ofc_agency'],
@@ -120,7 +120,7 @@ class OfficeController extends Controller
                     //Save Logs
                     $log->save_logs($action . $data['ofc_name']);
 
-                    return response()->json(['status' => 'success', 'data' => null]);
+                    return response()->json(['status' => 'success', 'data' => null, 'officeID' => $office_rec->ofc_id]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
                 }

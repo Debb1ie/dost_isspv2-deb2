@@ -20,6 +20,7 @@ class ResourceRequirementsModel extends Model
         'res_aclass',
         'res_itm_id',
         'res_name',
+        'res_ict_ongoing'
     ];
     public $timestamps = false;
 }

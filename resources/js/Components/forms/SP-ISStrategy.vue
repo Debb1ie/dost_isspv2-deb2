@@ -15,7 +15,7 @@
                     cross-agency ICT projects.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
+                    <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
                     <p v-if="errors.file_is_interface_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_is_interface_chart[0] }}</p>
                 </div>
                 <div class="mb-8"></div>
@@ -84,7 +84,7 @@
                                 </tr>
                             </template>
                         </draggable>
-                        <template v-else-if="proposedISTable.checker.value == true">
+                        <template v-else-if="proposedISTable.checker.value == true && proposedISTable.loading_stat.value != ''">
                             <tr>
                                 <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -95,7 +95,7 @@
                             <tr>
                                 <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    No data to display</td>
+                                    No data to display.</td>
                             </tr>
                         </template>
                     </table>
@@ -164,7 +164,7 @@
                                 <td class="border px-4 py-2">{{ row.db_owner }}</td>
                             </tr>
                             </template>
-                            <template v-else-if="databaseTable.checker.value == true">
+                            <template v-else-if="databaseTable.checker.value == true && databaseTable.loading_stat.value != ''">
                             <tr>
                                 <td colspan="4"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -175,7 +175,7 @@
                                 <tr>
                                     <td colspan="4"
                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                        No data to display</td>
+                                        No data to display.</td>
                                 </tr>
                             </template>
                         </tbody>
@@ -197,7 +197,7 @@
                         be availed from iGovPhil Program and other cross-agency ICT projects.
                     </p>
                     <div class="mt-2 mx-5">
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
                         <p v-if="errors.proposed_ntwrk_layout_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ntwrk_layout_chart[0] }}</p>
                     </div>
                     <div class="mb-8"></div>
@@ -1165,10 +1165,11 @@ export default {
                 this.dbreqsArray = dbList.map(db => ({
                     db_name: db.db_name
                 }));
-                this.isLoading = false;
             } catch (error) {
                 console.error(error);
-            }
+            }finally {
+                this.isLoading = false;
+            }    
         },
         //load proposed IS list
         async loadISList() {
@@ -1184,7 +1185,9 @@ export default {
                 console.log(this.islistArray);
             } catch (error) {
                 console.error(error);
-            }
+            }finally {
+                this.isLoading = false;
+            }    
         },
         //Save Modal Proposed IS
         async saveModProp(){
@@ -1219,11 +1222,12 @@ export default {
                         title: 'Proposed IS '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal_prop();
+                        this.isLoading = true;
                         //Display to table proposed IS
                         this.loadISList();
                         this.proposedISTable.resetTable();
                         this.getPropISList();
-                        this.closeModal_prop();
                     });  
                 }
             } catch (error) {
@@ -1275,6 +1279,8 @@ export default {
                         title: 'Database Required '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal_dr();
+                        this.isLoading = true;
                         //Display to table database required
                         this.loadDbReqs();
                         this.databaseTable.resetTable();
@@ -1284,7 +1290,6 @@ export default {
                             this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
                             this.errors_prop.is_db_required = [''];
                         }
-                        this.closeModal_dr();
                     });
                 }
             } catch (error) {
@@ -1316,14 +1321,19 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
-            const data = await response.json();
-            this.ssp_id = data.ssp_id ?? 0;
-            this.file_is_interface_chart = data.ssp_isdiagram ?? '';
-            this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
-            this.$refs.img_file1.displayImage(this.file_is_interface_chart);
-            this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+            try{
+                const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
+                const data = await response.json();
+                this.ssp_id = data.ssp_id ?? 0;
+                this.file_is_interface_chart = data.ssp_isdiagram ?? '';
+                this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
+                this.$refs.img_file1.displayImage(this.file_is_interface_chart);
+                this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+            }catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
         //get proposed is list
         getPropISList: function () {
@@ -1341,14 +1351,19 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            axios
+            try{
+                axios
                 .get("/get-is-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_prop = res.data.data;
                     // console.log(res.data);
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
         //get database required list
         getDBReqList: function () {
@@ -1366,14 +1381,20 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            axios
+            try{
+                axios
                 .get("/get-dbreq-list/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     this.tableData_db = res.data.data;
                     // console.log(res.data);
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
+            
         },
         sortColumn(tbl, column) {
             // Toggle sorting direction if sorting the same column
@@ -1432,9 +1453,10 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'IS Strategy added successfully.',
+                        title: 'IS Strategy saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.isLoading = true;
                         this.getISStratData();
                     });
                 }
@@ -1628,15 +1650,17 @@ export default {
                                         confirmButtonColor: '#0c6bcb',
                                     }).then(() => {
                                         if(type == 'is'){
+                                            this.closeModal_prop();
+                                            this.isLoading = true;
                                             this.loadISList();
                                             this.proposedISTable.resetTable();
                                             this.getPropISList();
-                                            this.closeModal_prop();
                                         }else{
+                                            this.closeModal_dr();
+                                            this.isLoading = true;
                                             this.loadDbReqs();
                                             this.databaseTable.resetTable();
                                             this.getDBReqList();
-                                            this.closeModal_dr();
                                         }
                                     });
                                 })

@@ -19,7 +19,7 @@ class AgencyController extends Controller
     //Get List of Agencies / Institutions
     public function getAgency()
     {
-        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->where('agn_code', '!=', 'DOST-CO')->get();
+        $query = AgencyProfileModel::orderBy('agn_code', 'ASC')->get();
         return $query;
     }
 
@@ -44,7 +44,7 @@ class AgencyController extends Controller
                     ->orWhere('agn_website', 'LIKE', "%{$searchString}%");
                 });
             }
-            $query->where('agn_code', '!=', 'DOST-CO');
+            //$query->where('agn_code', '!=', 'DOST-CO');
             $query->where('agn_isActive', 1);
             $query->orderBy($orderByColumn, $orderDirection);
             $query->distinct();
@@ -149,8 +149,8 @@ class AgencyController extends Controller
 
                 //Save Logs
                 $log->save_logs($action);
-
-                return response()->json(['status' => 'success', 'agencyID' => $agency_rec->agn_id, 'agencyName' => $agency_rec->agn_name]);
+                $agencyId = $data['agn_id'] > 0 ? $data['agn_id'] : $agency_rec->agn_id;
+                return response()->json(['status' => 'success', 'agencyID' => $agencyId, 'agencyName' => $data['agn_name']]);
             }
         }catch (Exception $e) {
             // Rollback database changes

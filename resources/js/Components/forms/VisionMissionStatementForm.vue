@@ -123,7 +123,7 @@ export default {
         return {
             form: this.initializeForm(),
             file_fic: null,
-            file_func_chart: this.$page.props.agency_profile2 !== null && this.$page.props.agency_profile2.agn_func_chart !== null ? this.$page.props.agency_profile2.agn_func_chart : '',
+            file_func_chart: '',
             errors: {},
             //selected agency
             initialAgencyID: 0,
@@ -181,7 +181,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Mandate saved successfully.',
+                        title: 'Agency Mandate saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.getVisionMission();
@@ -212,9 +212,9 @@ export default {
         },
         error_msg(value) {
             if(value == true){
-                this.errors.file_org_chart = ['This field is required.'];
+                this.errors.file_func_chart = ['This field is required.'];
             }else{
-                this.errors.file_org_chart = [''];
+                this.errors.file_func_chart = [''];
             }
         },
         clearErrorChart(){

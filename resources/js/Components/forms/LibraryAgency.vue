@@ -1,7 +1,7 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -189,18 +189,18 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else-if="agencyTable.checker.value == true">
+                    <template v-else-if="agencyTable.checker.value == true && agencyTable.loading_stat.value != ''">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                Loading data...</td>
+                            Loading data...</td>
                         </tr>
                     </template>
                     <template v-else-if="agencyTable.checker.value == false">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                No data to display</td>
+                                No data to display.</td>
                         </tr>
                     </template>
                     <!-- loading screen -->
@@ -215,6 +215,7 @@
     </div>
 </template>
 <script>
+import { ref } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -230,7 +231,7 @@ export default {
     // for composable components
     setup(){
         const agencyTable  = useTableData('/get-agencies-with-pagination', 'agn_code');
-        //console.log(agencyTable.searchValue.value);
+        //alert(agencyTable.loading_stat.value);
         return {agencyTable};
     },
     directives: {
@@ -433,14 +434,12 @@ export default {
                         title: 'Agency / Institution ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
                         //Display to table ict projects
                         this.getAgencyList();
-
                         this.agencyTable.resetTable();
-
                         this.filterTable();
-
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -459,6 +458,7 @@ export default {
         //Delete agency record
         async delRecord(){
             try{
+                this.isLoading = true;
                 const result = await Swal.fire({
                     title: "Are you sure you want to delete this item?",
                     icon: "warning",
@@ -511,11 +511,11 @@ export default {
                                 title: 'Agency / Institution deactivated successfully.',
                                 confirmButtonColor: '#0c6bcb',
                             });
-                            
+                            this.closeModal();
+                            this.isLoading = false;
                             this.getAgencyList();
                             this.agencyTable.resetTable();
                             this.filterTable();
-                            this.closeModal();
                         }
                     } else {
                         await Swal.fire({
@@ -523,11 +523,11 @@ export default {
                             title: 'Agency / Institution deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         });
-                        
+                        this.closeModal();
+                        this.isLoading = true;
                         this.getAgencyList();
                         this.agencyTable.resetTable();
                         this.filterTable();
-                        this.closeModal();
                     }
                 }
             } catch (error) {
@@ -537,6 +537,9 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }
+            finally {
+                this.isLoading = false;
             }
         },
     },

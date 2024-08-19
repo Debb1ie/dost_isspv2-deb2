@@ -100,7 +100,7 @@
                                 </template>
                             </draggable>
                         </template>
-                        <template v-else-if="ictTable.checker.value == true">
+                        <template v-else-if="ictTable.checker.value == true && ictTable.loading_stat.value != ''">
                             <tr>
                                 <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -111,7 +111,7 @@
                             <tr>
                                 <td colspan="6"
                                     class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                    No data to display</td>
+                                    No data to display.</td>
                             </tr>
                         </template>
                     </table>
@@ -319,25 +319,28 @@
                                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                                 </td>
-                                                <td :colspan="res_years*2" scope="colgroup"
-                                                    class="mx-5 p-3 text-center text-white">
-                                                    <b>PROPOSED NUMBER OF UNITS</b>
-                                                </td>
+                                                <template v-if="res_years_val.length > 0">
+                                                    <td v-for="yrVal in res_years_val" :key="yrVal" colspan="2" class="mx-5 p-3 text-center text-white border-r-2 border-white text-base">
+                                                        <b>{{ yrVal }}</b>
+                                                    </td>
+                                                </template>
+                                                <template v-else>
+                                                    <template v-for="year_n in res_years" :key="year_n">
+                                                        <td colspan="2" class="mx-5 p-3 text-center text-white border-r-2 border-white text-base">
+                                                            Year <b>{{ year_n }}</b>
+                                                        </td>
+                                                    </template>
+                                                </template>
                                             </tr>
                                             <tr class="border mx-5 p-3 text-black text-center bg-sky-100">
                                                 <template v-for="n in res_years" :key="n">
-                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                                        Year {{ n }}
+                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2 text-sm px-1 font-bold">
+                                                        Physical<br>Targets
                                                     </td>
-                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
+                                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2 text-sm font-bold">
                                                         Cost
                                                     </td>
                                                 </template>
-                                                <!-- bg-container -->
-                                                <!-- <td v-for="n in res_years" :key="n" scope="col"
-                                                    class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                                    Year {{ n }}
-                                                </td> -->
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -695,7 +698,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-if="pmfs.length === 0">
+                                            <template v-if="pmfs.length == 0">
                                                 <tr>
                                                     <td colspan="6"
                                                         class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -1013,7 +1016,7 @@
             </div>
         </Modal>
         <!-- loading screen -->
-        <div v-if="isLoading == true || ictTable.checker.value == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -1174,7 +1177,8 @@ export default {
                 rr_office: "",
             },
             resources: [],
-            res_years: 3,
+            res_years: 1,
+            res_years_val: [],
             resources_units: [],
             res_co_total: [],
             res_mooe_total: [],
@@ -1208,7 +1212,6 @@ export default {
             },
 
             pmfs: [],
-            res_years: 3,
             pmf_ovi: [],
             hTypeOptions: [
                 { value: 1, label: 'Intermediate Outcome' },
@@ -1345,14 +1348,14 @@ export default {
 
             // Handle invalid numbers
             if (isNaN(numberValue)) {
-                return '₱ 0.00';
+                return '₱0.00';
             }
 
             if (value === 0) {
-                return '₱ 0.00';
+                return '₱0.00';
             }
 
-            return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return '₱' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
 
         //ICT Projects functions
@@ -1544,11 +1547,12 @@ export default {
                         title: proj_type + ' ICT Project '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
                         //Display to table ict projects
                         this.ictTable.resetTable();
                         this.getICTProjects();
                         this.filteredDataProj = this.filterbyType;
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -1566,9 +1570,7 @@ export default {
         },
         //Get ICT PRojects List
         async getICTProjects() {
-
             let start,end;
-
             //check if initial or dynamic year variables has value
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
@@ -1580,17 +1582,21 @@ export default {
                start = this.startCY;
                end = this.endCY;
             }
-
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            await axios
+            try{
+                await axios
                 .get("/get-ict-projects/" + start + "/" + end + "/" + agency)
                 .then((res) => {
                     // console.log(res);
                     this.tableData = res.data;
                 })
                 .catch();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
 
         //Load agencies
@@ -1777,9 +1783,10 @@ export default {
                                         title: proj_type + ' ICT Project deleted successfully.',
                                         confirmButtonColor: '#0c6bcb',
                                     }).then(() => {
+                                        this.closeModal();
+                                        this.isLoading = true;
                                         this.ictTable.resetTable();
                                         this.getICTProjects();
-                                        this.closeModal();
                                     });
                                 })
                                 .catch((error) => {
@@ -2118,6 +2125,7 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal_add_rr();
+                            this.isLoading = true;
                             this.getResourceRequirements(this.ict_proj_id);
                             console.log('Item deleted:', response.data);
                         });
@@ -2259,6 +2267,7 @@ export default {
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal_add_rr();
+                        this.isLoading = true;
                         this.getResourceRequirements(this.ict_proj_id);
                     });
                 }
@@ -2277,16 +2286,18 @@ export default {
         },
         //Get resource requirements
         async getResourceRequirements(proj_id) {
+            this.isLoading = true;
             try {
-                this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
+                await axios
                 .get("/get-project-resources/" + proj_id)
                 .then((res) => {
                     this.resources = res.data;
                     this.coTotal = 0;
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
+                    this.res_years_val = [];
+                    this.res_years = 1;
 
                     if (res.data.length == 0) {
                         // this.res_years = 0;
@@ -2298,6 +2309,8 @@ export default {
                                 Object.entries(items).forEach(([item, office]) => {
                                     office.forEach((row, index) => {
                                         this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                        const years = row.years.map(yearObj => yearObj.year);
+                                        this.res_years_val = [...new Set([...this.res_years_val, ...years])];
                                     });
                                 });
                             });
@@ -2532,14 +2545,15 @@ export default {
                         text: response.data.error,
                     });
                 } else {
-                    const title = (this.editMode == true) ? 'Performance Measurement Framework updated.' : 'Performance Measurement Framework saved.';
+                    const msg = (this.editMode == true) ? 'updated' : 'added';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: title,
+                        title: 'Performance Measurement Framework ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal_add_pmf();
+                        this.isLoading = true;
                         this.getPMF(this.ict_proj_id);
                     });
                 }
@@ -2564,11 +2578,11 @@ export default {
                 await axios
                     .get("/get-pmf/" + proj_id)
                     .then((res) => {
+                        this.pmfs = res.data;
                         if (res.data.length == 0) {
                             this.data_status_pmf = 'No data to display.';
                         } else {
                             this.data_status_pmf = 'Loading data...';
-                            this.pmfs = res.data;
                         }
                     })
                     .catch((error) => {
@@ -2675,8 +2689,9 @@ export default {
                         title: 'Agency / Institution added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        this.loadAgencies();
                         this.closeModal_agn();
+                        this.isLoading = true;
+                        this.loadAgencies();
                         this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
                         // const imp_agns_with_names = imp_agns.map(agn_id => {
                         //     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));

@@ -117,7 +117,7 @@
                             </tr>
                         </tbody>
                     </template>
-                    <template v-else-if="fundingSourceTable.checker.value == true">
+                    <template v-else-if="fundingSourceTable.checker.value == true && fundingSourceTable.loading_stat.value != ''">
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
@@ -128,7 +128,7 @@
                         <tr>
                             <td colspan="4"
                                 class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                No data to display</td>
+                                No data to display.</td>
                         </tr>
                     </template>
                 </table>
@@ -316,13 +316,12 @@ export default {
                         title: 'Funding Source '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
                         //Display to table ict projects
                         this.getFundingSources();
-
                         this.fundingSourceTable.resetTable();
-
                         this.filterTable();
-                        this.closeModal();
                     });
                 }
             } catch (error) {
@@ -374,12 +373,11 @@ export default {
                                     title: 'Funding Source deleted successfully.',
                                     confirmButtonColor: '#0c6bcb',
                                 }).then(() => {
-                                    this.getFundingSources();
-
-                                    this.fundingSourceTable.resetTable();
-
-                                    this.filterTable();
                                     this.closeModal();
+                                    this.isLoading = true;
+                                    this.getFundingSources();
+                                    this.fundingSourceTable.resetTable();
+                                    this.filterTable();
                                 });
                             })
                             .catch((error) => {

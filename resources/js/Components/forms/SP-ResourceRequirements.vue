@@ -27,7 +27,7 @@
                         </button>
                     </div>
                 </div>
-                <div class="p-4 max-h-96 overflow-y-auto">
+                <div class="p-4 max-h-98 overflow-y-auto">
                     <table class="min-w-full divide-y w-full border-2 border-collapse border-gray-300">
                         <thead class="border mx-5 text-white bg-sidebar">
                             <!-- columns (head) -->
@@ -40,16 +40,25 @@
                                     class="mx-5 pl-5 text-left text-white border-r-2 border-white">
                                     <b>NAME OF OFFICE / ORGANIZATIONAL UNITS</b>
                                 </td>
-                                <td :colspan="res_years*2" scope="colgroup" class="mx-5 p-3 text-center text-white">
-                                    <b>PROPOSED NUMBER OF UNITS</b>
-                                </td>
+                                <template v-if="res_years_val.length > 0">
+                                    <td v-for="yrVal in res_years_val" :key="yrVal" colspan="2" class="mx-5 p-3 text-center text-white border-r-2 border-white">
+                                        <b>{{ yrVal }}</b>
+                                    </td>
+                                </template>
+                                <template v-else>
+                                    <template v-for="year_n in res_years" :key="year_n">
+                                        <td colspan="2" class="mx-5 p-3 text-center text-white border-r-2 border-white">
+                                            Year <b>{{ year_n }}</b>
+                                        </td>
+                                    </template>
+                                </template>
                             </tr>
                             <tr class="border mx-5 p-3 text-black text-center bg-sky-100">
                                 <template v-for="n in res_years" :key="n">
-                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
-                                        Year {{ n }}
+                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2 text-sm px-1 font-bold">
+                                        Physical<br>Targets
                                     </td>
-                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2">
+                                    <td class="mx-5 border-white text-black text-center border-r-2 border-b-2 text-sm font-bold">
                                         Cost
                                     </td>
                                 </template>
@@ -153,11 +162,14 @@
                                                         <td
                                                             class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
                                                             {{ row.office }}</td>
-                                                        <td v-for="(unit, unitIndex) in row.years" :key="unitIndex"
-                                                            class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
-                                                            {{ unit.value }}
-                                                        </td>
-
+                                                        <template v-for="(unit, unitIndex) in row.years"  :key="unitIndex" >
+                                                            <td class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                {{ unit.value }}
+                                                            </td>
+                                                            <td class="py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
+                                                                {{ formatCurrency(unit.cost) }}
+                                                            </td>
+                                                        </template>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -226,15 +238,11 @@
                             outsourced, or project-based manpower by position.
                         </p>
 
-                        <FileUpload ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
                         <p v-if="errors.existing_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.existing_ict_org_struct_upload[0] }}</p>
-
-
                     </div>
-
                     <!-- proposed ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4">
-
                         <strong class="py-3 text-base mt-4">Proposed ICT Organizational Structure </strong>
                         <span class="text-red-700">*</span>
 
@@ -245,11 +253,9 @@
                             by position.
                         </p>
 
-                        <FileUpload ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
                         <p v-if="errors.proposed_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ict_org_struct_upload[0] }}</p>
-
                     </div>
-
                     <!-- placement of the proposed ict organizational structure in the agency organizational chart -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4 mb-8">
 
@@ -264,7 +270,7 @@
                             supervision and control over it.
                         </p>
 
-                        <FileUpload ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
                     </div>
                 </div>
@@ -286,7 +292,7 @@
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
-                            <label>Office Productivity</label>
+                            <label>Resource Requirements</label>
                             <button @click="closeModal()" class="never-disable">
                                 <div>
                                     <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
@@ -466,7 +472,7 @@
             </div>
         </Modal>
 
-        <!-- Add Continuin Costs -->
+        <!-- Add Continuing Costs -->
         <Modal :show="isOpen_add_cc">
             <div class="rounded-pnl sm\:max-w-4xl overflow-auto" v-disable-all="isDisabled">
                 <div>
@@ -486,7 +492,7 @@
                     <form>
                         <input type="hidden" v-model="frmResReq.rr_id" />
                         <div class="border-b border-gray-400"></div>
-                        <div class="mt-6 mx-5">
+                        <!-- <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Classification</span>
                             <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_classif" label="label"
@@ -495,8 +501,8 @@
                             </v-select>
                             <p v-if="errors.rr_classif" class="text-red-500 text-sm text-error">{{ errors.rr_classif[0]
                                 }}</p>
-                        </div>
-                        <div v-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 1"
+                        </div> -->
+                        <!-- <div v-if="frmResReq.rr_classification && frmResReq.rr_classification.value == 1"
                             class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Name of Ongoing ICT Project</span>
                             <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj" :disabled="isDisabled"
@@ -528,6 +534,14 @@
                             </v-select>
                             <p v-if="errors.rr_database" class="text-red-500 text-sm text-error">{{
                                 errors.rr_database[0] }}</p>
+                        </div> -->
+                        <div class="mt-6 mx-5">
+                            <span class="flex flex-row label-text mb-1">Name of IS/Database/ICT Project</span>
+                            <TextInput id="res_ict_ongoing" type="text"
+                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
+                                v-model="frmResReq.res_ict_ongoing" @input="clearError('res_ict_ongoing')" :disabled="isDisabled"/>
+                            <p v-if="errors.res_ict_ongoing" class="text-red-500 text-sm text-error">{{
+                                errors.res_ict_ongoing[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">ICT Item</span>
@@ -623,7 +637,6 @@
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
                                             @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
-                                            
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -695,7 +708,7 @@
             </div>
         </Modal>
         <!-- loading screen -->
-        <div v-if="checker == true || isLoading == true" class = "loading-screen">
+        <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -767,16 +780,17 @@ export default {
                 rr_ict_item: null,
                 rr_allot_class: null,
                 rr_office: null,
-                rr_classification: null,
-                rr_ongoing_proj: null,
-                rr_system: null,
-                rr_database: null,
-                rr_system: null,
+                res_ict_ongoing: null,
+                // rr_classification: null,
+                // rr_ongoing_proj: null,
+                // rr_system: null,
+                // rr_database: null,
             },
 
             currentYear: new Date().getFullYear(),
             resources: [],
-            res_years: 3,
+            res_years: 1,
+            res_years_val: [],
             resources_units: [],
             res_co_total: [],
             res_mooe_total: [],
@@ -916,13 +930,13 @@ export default {
 
             // Handle invalid numbers
             if (isNaN(numberValue)) {
-                return '₱ 0.00';
+                return '₱0.00';
             }
 
             if (value === 0) {
-                return '₱ 0.00';
+                return '₱0.00';
             }
-            return '₱ ' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return '₱' + numberValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
         handleSelectChange: function (value, id) {
             if (typeof value === 'object' && value !== null) {
@@ -943,12 +957,12 @@ export default {
                 this.isOpen_add_op = true;
             } else {
                 this.isOpen_add_cc = true;
-                const option4 = this.classificationOptions.find(option => option.value === 1);
-                        if (option4) {
-                            this.frmResReq.rr_classification = option4;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
+                // const option4 = this.classificationOptions.find(option => option.value === 1);
+                //         if (option4) {
+                //             this.frmResReq.rr_classification = option4;
+                //         } else {
+                //             console.warn(`Option not found`);
+                //         }
             }
         },
         addRowUnit: function (index) {
@@ -992,7 +1006,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Successfully Deleted.',
+                            title: 'Proposed Number of Units to be Deployed per Year deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             const removePesoComma = this.units[index].rr_prop_cost.replace(/[₱,]/g, '');
@@ -1022,10 +1036,11 @@ export default {
             this.frmResReq.rr_ict_item = null;
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
-            this.frmResReq.rr_classification = null;
-            this.frmResReq.rr_ongoing_proj = null;
-            this.frmResReq.rr_system = null;
-            this.frmResReq.rr_database = null;
+            this.frmResReq.res_ict_ongoing = null;
+            // this.frmResReq.rr_classification = null;
+            // this.frmResReq.rr_ongoing_proj = null;
+            // this.frmResReq.rr_system = null;
+            // this.frmResReq.rr_database = null;
             this.frmResReq.rr_id = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
@@ -1272,6 +1287,7 @@ export default {
                 // formData.append('rr_proj_id', this.ict_proj_id);
                 formData.append('rr_proj_cat', this.rr_category);
                 formData.append('rr_item_name', this.ict_item_name);
+                formData.append('res_ict_ongoing', this.frmResReq.res_ict_ongoing != null ? this.frmResReq.res_ict_ongoing : '');
 
                 if (this.frmResReq.rr_ict_item) {
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
@@ -1283,28 +1299,26 @@ export default {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
             
+                // if (this.frmResReq.rr_classification) {
+                //     let classificationValue = this.frmResReq.rr_classification.value;
+                //     formData.append('rr_classif', this.frmResReq.rr_classification.value);
 
-                if (this.frmResReq.rr_classification) {
-                    let classificationValue = this.frmResReq.rr_classification.value;
-                    formData.append('rr_classif', this.frmResReq.rr_classification.value);
-
-                    if (this.frmResReq.rr_ongoing_proj) {
-                        formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-                        formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-                        formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
-                    }
-                    if (this.frmResReq.rr_system) {
-                        formData.append('rr_system', this.frmResReq.rr_system.value);
-                        formData.append('rr_system', this.frmResReq.rr_system.value);
-                        formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
-                    }
-                    if (this.frmResReq.rr_database) {
-                        formData.append('rr_database', this.frmResReq.rr_database.value);
-                        formData.append('rr_database', this.frmResReq.rr_database.value);
-                        formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
-                    }
-
-                }
+                //     if (this.frmResReq.rr_ongoing_proj) {
+                //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
+                //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
+                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
+                //     }
+                //     if (this.frmResReq.rr_system) {
+                //         formData.append('rr_system', this.frmResReq.rr_system.value);
+                //         formData.append('rr_system', this.frmResReq.rr_system.value);
+                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
+                //     }
+                //     if (this.frmResReq.rr_database) {
+                //         formData.append('rr_database', this.frmResReq.rr_database.value);
+                //         formData.append('rr_database', this.frmResReq.rr_database.value);
+                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
+                //     }
+                // }
 
                 const response = await axios.post('/store-resource-req', formData);
                 // console.log(response);
@@ -1320,13 +1334,16 @@ export default {
                         text: response.data.error,
                     });
                 } else {
+                    const type = (this.rr_category == 1) ? 'Resource Requirements ' : 'Continuing Costs ';
+                    const msg = (this.editMode == true) ? 'updated' : 'added';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Resource Requirements successfully saved .',
+                        title: type + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal();
+                        this.getResourceRequirements(this.rr_category);
                     });
                 }
             } catch (error) {
@@ -1357,26 +1374,28 @@ export default {
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-            
-            
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            await axios
-                .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
-                .then((res) => {
-                    // console.log(res);
-                    this.resources = res.data['resources'];
-                    this.coTotal = 0;
-                    this.mooeTotal = 0;
-                    this.grandTotal = 0;
-                    
+            this.isLoading = true;
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                await axios
+                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
+                    .then((res) => {
+                        // console.log(res);
+                        this.resources = res.data['resources'];
+                        this.coTotal = 0;
+                        this.mooeTotal = 0;
+                        this.grandTotal = 0;
+                        this.res_years_val = [];
+                        this.res_years = 1;
 
-                    
                     if (this.rr_category == 1) {
                             Object.entries(res.data['resources']).forEach(([category, subCategories]) => {
                                 Object.entries(subCategories).forEach(([subCategory, items]) => {
                                     Object.entries(items).forEach(([item, office]) => {
                                         office.forEach((row, index) => {
                                             this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                            const years1 = row.years.map(yearObj => yearObj.year);
+                                            this.res_years_val = [...new Set([...this.res_years_val, ...years1])];
                                         });
                                     });
                                 });
@@ -1388,12 +1407,15 @@ export default {
                                     Object.entries(items).forEach(([item, office]) => {
                                         office.forEach((row, index) => {
                                             this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                            const years2 = row.years.map(yearObj => yearObj.year);
+                                            this.res_years_val = [...new Set([...this.res_years_val, ...years2])];
                                         });
                                     });
                                 });
                             });
                         });
                     }
+                    //console.log('Years:', JSON.stringify(this.res_years_val, null, 2));
 
                     let diagrams = res.data['diagrams'];
                     //alert(diagrams.sspID);
@@ -1446,6 +1468,11 @@ export default {
                     console.error('Error fetching IS data:', error);
                 });
                 this.checker = false;
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            }    
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -1459,6 +1486,7 @@ export default {
                         this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.res_id;
                         this.ict_item_name = row.res_name;
+                        this.frmResReq.res_ict_ongoing = row.res_ict_ongoing;
                         const option = this.ictOptions.find(option => option.value === row.res_itm_id);
                         if (option) {
                             this.frmResReq.rr_ict_item = option;
@@ -1480,37 +1508,36 @@ export default {
                             console.warn(`Option not found`);
                         }
 
-                        //cotinuing costs
-                        const option4 = this.classificationOptions.find(option => option.value === row.res_classif);
-                        if (option4) {
-                            this.frmResReq.rr_classification = option4;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
+                        // //cotinuing costs
+                        // const option4 = this.classificationOptions.find(option => option.value === row.res_classif);
+                        // if (option4) {
+                        //     this.frmResReq.rr_classification = option4;
+                        // } else {
+                        //     console.warn(`Option not found`);
+                        // }
 
-                        if (row.res_classif == 1) {
-                            const option5 = this.ongoingProjOptions.find(option => option.value === row.res_classif_related);
-                            if (option5) {
-                                this.frmResReq.rr_ongoing_proj = option5;
-                            } else {
-                                console.warn(`Option not found`);
-                            }
-                        } else if (row.res_classif == 2) {
-                            const option5 = this.infoSysOptions.find(option => option.value === row.res_classif_related);
-                            if (option5) {
-                                this.frmResReq.rr_system = option5;
-                            } else {
-                                console.warn(`Option not found`);
-                            }
-                        } else {
-                            const option5 = this.infoDbaseOptions.find(option => option.value === row.res_classif_related);
-                            if (option5) {
-                                this.frmResReq.rr_database = option5;
-                            } else {
-                                console.warn(`Option not found`);
-                            }
-                        }
-
+                        // if (row.res_classif == 1) {
+                        //     const option5 = this.ongoingProjOptions.find(option => option.value === row.res_classif_related);
+                        //     if (option5) {
+                        //         this.frmResReq.rr_ongoing_proj = option5;
+                        //     } else {
+                        //         console.warn(`Option not found`);
+                        //     }
+                        // } else if (row.res_classif == 2) {
+                        //     const option5 = this.infoSysOptions.find(option => option.value === row.res_classif_related);
+                        //     if (option5) {
+                        //         this.frmResReq.rr_system = option5;
+                        //     } else {
+                        //         console.warn(`Option not found`);
+                        //     }
+                        // } else {
+                        //     const option5 = this.infoDbaseOptions.find(option => option.value === row.res_classif_related);
+                        //     if (option5) {
+                        //         this.frmResReq.rr_database = option5;
+                        //     } else {
+                        //         console.warn(`Option not found`);
+                        //     }
+                        // }
                     });
 
                     //display list of proposed units per year
@@ -1554,12 +1581,14 @@ export default {
                         this.isLoading = true;
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
+                        const type = (this.rr_category == 1) ? 'Resource Requirements ' : 'Continuing Costs ';
                         Swal.fire({
                             icon: 'success',
-                            title: 'Resource Requirement deleted successfully.',
+                            title: type + 'deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal();
+                            this.isLoading = true;
                             this.getResourceRequirements(this.rr_category);
                             console.log('Item deleted:', response.data);
                         });
@@ -1571,9 +1600,6 @@ export default {
                     }
                 }
             });
-        },
-        handleChangeClassification() {
-            alert(this.frmResReq.rr_classification.value);
         },
 
         //functions to upload files
@@ -1598,7 +1624,13 @@ export default {
             }
         },
         clearError(field){
-            if (field === 'existing_ictos') {
+            if(field === 'res_ict_ongoing'){
+                if(!this.frmResReq[field]) {
+                    this.errors[field] = ['This field is required.'];
+                }else{
+                    this.errors[field] = [''];
+                } 
+            }else if (field === 'existing_ictos') {
                 if (this.file_existing_ictos instanceof File && this.file_existing_ictos.type.startsWith('image/')) {
                     // Valid image file
                     this.errors.existing_ict_org_struct_upload = [''];
@@ -1694,7 +1726,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Successfully Saved ICT Organizational Structure.',
+                        title: 'ICT Organizational Structure added successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //window.location.reload();
