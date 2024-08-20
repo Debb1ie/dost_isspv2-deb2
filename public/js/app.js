@@ -36847,7 +36847,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       isModalVisible: false,
       agency: '',
       initialAgencyID: 0,
-      pdfUrl: ''
+      pdfUrl: '',
+      isLoading: false
     };
   },
   computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapGetters)('agency', ['agencyID'])),
@@ -36864,53 +36865,62 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   previewSpecificPage: function previewSpecificPage() {
     var _this = this;
-    var sectionPageMap = {
-      'Part I. A.': 1,
-      'Part I. B.': 2,
-      'Part I. C.': 3,
-      'Part I. D.': 4,
-      'Part I. E.': 5,
-      'Part II. A.': 6,
-      'Part II. B.': 7,
-      'Part II. C.': 8,
-      'Part II. D.': 9,
-      'Part III. A.': 10,
-      'Part III. B.': 11,
-      'Part III. C.': 12,
-      'Part IV. A.': 13,
-      'Part IV. B.': 14,
-      'Part V. A.': 15,
-      'Part V. B.': 16,
-      'Part V. C.': 17,
-      'Part V. D. Year 1': 18,
-      'Part V. D. Year 2': 19,
-      'Part V. D. Year 3': 20
-    };
-    var pdfNumber = sectionPageMap[this.selectedSection] || null;
-    // window.location.href = '/report/pdf/' + pdfNumber;
-
-    // Post data to the route
-    axios__WEBPACK_IMPORTED_MODULE_5__["default"].post('/report/store-pdf', {
-      rpt_type: this.rpt_type,
-      rpt_cy_start: this.rpt_cy_start,
-      rpt_cy_end: this.rpt_cy_end,
-      selectedSection: pdfNumber,
-      selectedAgency: this.agency,
-      pdfNumber: pdfNumber
-    }).then(function (response) {
-      var routeData = '/report/generate-pdf/' + pdfNumber;
-      axios__WEBPACK_IMPORTED_MODULE_5__["default"].get(routeData).then(function (response) {
-        _this.isModalVisible = true;
-        _this.pdfUrl = routeData;
-      })["catch"](function (error) {
-        console.error('Error fetching PDF:', error);
-        sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
-          title: error.response.data.message || 'An unexpected error occurred',
-          icon: 'error',
-          confirmButtonText: 'OK'
+    try {
+      var sectionPageMap = {
+        'Part I. A.': 1,
+        'Part I. B.': 2,
+        'Part I. C.': 3,
+        'Part I. D.': 4,
+        'Part I. E.': 5,
+        'Part II. A.': 6,
+        'Part II. B.': 7,
+        'Part II. C.': 8,
+        'Part II. D.': 9,
+        'Part III. A.': 10,
+        'Part III. B.': 11,
+        'Part III. C.': 12,
+        'Part IV. A.': 13,
+        'Part IV. B.': 14,
+        'Part V. A.': 15,
+        'Part V. B.': 16,
+        'Part V. C.': 17,
+        'Part V. D. Year 1': 18,
+        'Part V. D. Year 2': 19,
+        'Part V. D. Year 3': 20
+      };
+      var pdfNumber = sectionPageMap[this.selectedSection] || null;
+      // window.location.href = '/report/pdf/' + pdfNumber;
+      // Post data to the route
+      axios__WEBPACK_IMPORTED_MODULE_5__["default"].post('/report/store-pdf', {
+        rpt_type: this.rpt_type,
+        rpt_cy_start: this.rpt_cy_start,
+        rpt_cy_end: this.rpt_cy_end,
+        selectedSection: pdfNumber,
+        selectedAgency: this.agency,
+        pdfNumber: pdfNumber
+      }).then(function (response) {
+        _this.isLoading = true;
+        var routeData = '/report/generate-pdf/' + pdfNumber;
+        axios__WEBPACK_IMPORTED_MODULE_5__["default"].get(routeData).then(function (response) {
+          _this.isModalVisible = true;
+          _this.pdfUrl = routeData;
+          _this.isLoading = false;
+        })["catch"](function (error) {
+          console.error('Error fetching PDF:', error);
+          sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
+            title: error.response.data.message || 'An unexpected error occurred',
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
         });
+      })["catch"](function (error) {
+        console.error('There was a problem with the fetch operation:', error);
       });
-    })["catch"](function (error) {});
+    } catch (error) {
+      console.error('There was a problem with the fetch operation:', error);
+    } finally {
+      this.isLoading = false;
+    }
   },
   closeModal: function closeModal() {
     this.isModalVisible = false;
@@ -56870,12 +56880,24 @@ var _hoisted_31 = {
 };
 var _hoisted_32 = {
   key: 0,
+  "class": "loading-screen"
+};
+var _hoisted_33 = /*#__PURE__*/_withScopeId(function () {
+  return /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "loadingio-spinner-ellipsis-2by998twmg8"
+  }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "ldio-yzaezf3dcmj"
+  }, [/*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div")])], -1 /* HOISTED */);
+});
+var _hoisted_34 = [_hoisted_33];
+var _hoisted_35 = {
+  key: 0,
   "class": "fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50"
 };
-var _hoisted_33 = {
+var _hoisted_36 = {
   "class": "bg-white w-3/4 h-3/4 p-5 rounded shadow-lg"
 };
-var _hoisted_34 = ["src"];
+var _hoisted_37 = ["src"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_YearPicker = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("YearPicker");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
@@ -56915,7 +56937,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         icon: "fa-solid fa-print",
         color: "#0C6787",
         "class": "text-xl mr-2"
-      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Preview ")])])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal "), $data.isModalVisible ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Preview ")])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_32, [].concat(_hoisted_34))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal "), $data.isModalVisible ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         onClick: _cache[3] || (_cache[3] = function () {
           return $options.closeModal && $options.closeModal.apply($options, arguments);
         }),
@@ -56925,7 +56947,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         width: "100%",
         height: "90%",
         "class": "border-0"
-      }, null, 8 /* PROPS */, _hoisted_34)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)];
+      }, null, 8 /* PROPS */, _hoisted_37)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)];
     }),
     _: 1 /* STABLE */
   });

@@ -752,9 +752,6 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-
-            
-
             datepickerConfig: {
                 allowStopPropagation: true,
                 closeOnScroll: false,

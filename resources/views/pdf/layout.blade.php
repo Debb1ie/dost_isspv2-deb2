@@ -40,19 +40,19 @@
             @include('pdf.part2-d')
             @break
         @case(10)
-            
+            @include('pdf.part3-a')
             @break
         @case(11)
-            
+            @include('pdf.part3-b')
             @break
         @case(12)
-            
+            @include('pdf.part3-c')            
             @break
         @case(13)
-            
+            @include('pdf.part4-a')    
             @break
         @case(14)
-            
+            @include('pdf.part4-b')  
             @break
         @case(15)
             @include('pdf.part5-a')
