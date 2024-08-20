@@ -1364,8 +1364,8 @@ export default {
                 start = this.startCY;
                 end = this.endCY;
             }else{ // initial year value if any
-               start = this.startCY;
-               end = this.endCY;
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;

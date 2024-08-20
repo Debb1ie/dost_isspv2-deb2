@@ -45,24 +45,160 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function updateStatus($status, UserLogsController $log){
+    public function updateStatus($status, $year, UserLogsController $log){
         //Save or update status of submission
         $user_agn_id = auth()->user()->usr_agn_id;
-        
-        ISPStatusModel::create(
-            [
-                'sts_agn_id' => $user_agn_id,
-                'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $status,
-                'sts_remarks' => '',
-                'sts_usr_id' => auth()->user()->usr_id,
-            ]
-        );
+        //Check for any empty entries/required fields
+        // Define tables and required fields
+        $tables = [
+            'tbldost_agencies' => [
+                'table_name' => 'Agency Profile', 
+                'id_field' => 'agn_id', // Dynamic ID field for this table
+                'fields' => ['agn_plantilla']
+            ],
+            'tbldost_agency_profiles' => [
+                'table_name' => 'Agency Mandate', 
+                'id_field' => 'agn_id', // Dynamic ID field for this table
+                'fields' => ['agn_mndt_legal', 'agn_mndt_func', 'agn_vision', 'agn_mission', 'agn_func_chart', 'agn_org_chart', 'agn_ict_orgchart']
+            ],
+            //With ssp_id and year
+            'tblissps' => [
+                'table_name' => 'Human Resources', 
+                'id_field' => 'ssp_agn_id', // Dynamic ID field for this table
+                'fields' => ['ssp_prmnt_male', 'ssp_prmnt_female', 'ssp_cos_male' . 'ssp_cos_female' . 'ssp_nprmnt_male' . 'ssp_nprmnt_female']
+            ],
+            'tblagency_mfos' => [
+                'table_name' => 'MFOs', 
+                'id_field' => 'mfo_ssp_id', // Dynamic ID field for this table
+                'fields' => ['mfo_desc']
+            ],
+            'tblissp_diagrams' => [
+                'table_name' => 'ISSP Diagrams', 
+                'id_field' => 'ssp_id', // Dynamic ID field for this table
+                'fields' => ['ssp_ict_situation', 'ssp_isdiagram', 'ssp_ntwrklayout' . 'ssp_ict_orgchart' . 'ssp_ict_orgplcmnt']
+            ],
+            'tblinfo_systems' => [
+                'table_name' => 'Proposed IS', 
+                'id_field' => 'sys_agn_id', // Dynamic ID field for this table
+                'fields' => ['sys_name', 'sys_desc', 'sys_yr_start', 'sys_yr_end', 'sys_status', 'sys_strategy', 'sys_scheme', 'sysowner']
+            ],
+            'tblinfo_system_databases' => [
+                'table_name' => 'Database Required', 
+                'id_field' => 'db_agn_id', // Dynamic ID field for this table
+                'fields' => ['db_name', 'db_desc', 'db_status', 'db_storage', 'db_owner', 'db_yr_start', 'db_yr_end']
+            ],
+            'tblict_projects' => [
+                'table_name' => 'ICT Projects', 
+                'id_field' => 'prj_agn_id', // Dynamic ID field for this table
+                'fields' => ['prj_name', 'prj_objectives', 'prj_yr_start', 'prj_yr_end', 'prj_deliverables']
+            ],
+            'tblict_equipment_services' => [
+                'table_name' => 'ICT Resource Requirements', 
+                'id_field' => 'ict_agn_id', // Dynamic ID field for this table
+                'fields' => ['ict_ofc_id', 'ict_category', 'ict_aclass', 'ict_itm_id']
+            ],
+            'tblresource_requirements' => [
+                'table_name' => 'Resource Requirements', 
+                'id_field' => 'res_agn_id', // Dynamic ID field for this table
+                'fields' => ['res_ofc_id', 'res_category', 'res_aclass', 'res_itm_id','res_ict_ongoing']
+            ],
+            'tblict_project_measurements' => [
+                'table_name' => 'PMF', 
+                'id_field' => 'msm_prj_id', // Dynamic ID field for this table
+                'fields' => ['msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble']
+            ],
+        ];
 
-        //Save Logs
-        $log->save_logs('Updated ISSP record Status to: ' . $status);
+        $errors = [];
 
-        return response()->json(['status' => 'success', 'data' => null]);
+        foreach ($tables as $table => $info) {
+            $idField = $info['id_field']; // Get the dynamic ID field name
+            $fields = $info['fields']; // Get the required fields
+            $tbl_name = $info['table_name']; // Get the required fields
+            // Check if entry exists
+            if($tbl_name == 'Human Resources'){
+                $entry = DB::table('tblissps')
+                ->join('tblagency_mfos', 'tblissps.ssp_id', '=', 'tblagency_mfos.mfo_ssp_id')
+                ->join('tblissp_diagrams', 'tblissps.ssp_id', '=', 'tblissp_diagrams.ssp_id')
+                ->where('tblissps.ssp_date', 'LIKE', '%'.$year.'%')
+                ->where('tblissps.ssp_agn_id', $user_agn_id)
+                ->first();
+            }if($tbl_name == 'Proposed IS'){
+                $entry = DB::table($table)->where($idField, $user_agn_id)->where('sys_yr_start', '>=', $year)->where('sys_yr_end', '<=', $year)->first();
+            }if($tbl_name == 'Database Required'){
+                $entry = DB::table($table)->where($idField, $user_agn_id)->where('db_yr_start', '>=', $year)->where('db_yr_end', '<=', $year)->first();
+            }if($tbl_name == 'ICT Projects'){
+                $entry = DB::table('tblict_projects')
+                ->join('tblict_equipment_services', 'tblict_projects.prj_id', '=', 'tblict_equipment_services.ict_prj_id')
+                ->join('tblict_project_measurements', 'tblict_projects.prj_id', '=', 'tblict_project_measurements.msm_prj_id')
+                ->where('tblict_projects.prj_yr_start', '>=', $year)
+                ->where('tblict_projects.prj_yr_end', '<=', $year)
+                ->where('tblict_projects.prj_agn_id', $user_agn_id)
+                ->first();
+            }else if($tbl_name == 'Resource Requirements'){
+                $entry = DB::table('tblresource_requirements')
+                ->join('tblict_equipment_distributions', 'tblresource_requirements.res_id', '=', 'tblict_equipment_distributions.dst_res_id')
+                ->where('tblict_equipment_distributions.dst_year', '=', $year)
+                ->where('tblresource_requirements.res_agn_id', $user_agn_id)
+                ->first();
+            }else{
+                $entry = DB::table($table)->where($idField, $user_agn_id)->first();
+            }
+
+            if (!$entry) {
+                $errors[] = "No entry found in <b>$tbl_name</b>.";
+                continue;
+            }
+            //$emptyFields = [];
+            // Check if required fields are not empty
+            foreach ($fields as $field) {
+                if (empty($entry->$field)) {
+                    $errors[] = "Required field/s: <b>'$field'</b> is empty in <b>$tbl_name</b>.";
+                }
+            }
+             // Collect empty fields
+            // foreach ($fields as $field) {
+            //     if (empty($entry->$field)) {
+            //         $emptyFields[] = $field;
+            //     }
+            // }
+
+            // // Create error message if there are empty fields
+            // if (!empty($emptyFields)) {
+            //     $formattedFields = implode(', ', $emptyFields);
+            //     dd($formattedFields);
+            //     $errors[] = "Required field/s: <b>'$formattedFields'</b> is/are empty in <b>$tbl_name</b>.";
+            // }
+        }
+
+        // Return result
+        if (empty($errors)) {
+            //dd('success');
+            // return response()->json([
+            //     'status' => 'success',
+            //     'message' => 'All required fields are filled.'
+            // ]);
+            ISPStatusModel::create(
+                [
+                    'sts_agn_id' => $user_agn_id,
+                    'sts_time' => date('Y-m-d H:i:s'),
+                    'sts_stage' =>  $status,
+                    'sts_remarks' => '',
+                    'sts_usr_id' => auth()->user()->usr_id,
+                ]
+            );
+    
+            //Save Logs
+            $log->save_logs('Updated ISSP record Status to: ' . $status);
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        } else {
+            //dd($errors);
+            return response()->json([
+                'status' => 'error',
+                'errors' => $errors
+            ]);
+        }
     }
 
     public function updateStatusFromAdmin($status, $id, $remarks, UserLogsController $log){
@@ -445,7 +581,7 @@ class DashboardController extends Controller
                     'status.sts_agn_id',
                     'status.sts_remarks'
                 )
-                 ->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
+                ->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
                 ->get();
 
             return response()->json($result);

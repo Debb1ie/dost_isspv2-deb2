@@ -1414,15 +1414,22 @@ export default {
             }
         },
         changeICTProject(e) {
-            this.ictTable.customParameters({
-                category: e.target.options[e.target.options.selectedIndex].value
-            });
+            this.isLoading = true;
+            try{
+                this.ictTable.customParameters({
+                    category: e.target.options[e.target.options.selectedIndex].value
+                });
 
-            var name = e.target.options[e.target.options.selectedIndex].text;
-            var value = e.target.options[e.target.options.selectedIndex].value;
-            this.ict_project_name = name;
-            this.filteredDataProj = this.filterbyType;
-            this.showNoRecord = false;
+                var name = e.target.options[e.target.options.selectedIndex].text;
+                var value = e.target.options[e.target.options.selectedIndex].value;
+                this.ict_project_name = name;
+                this.filteredDataProj = this.filterbyType;
+                this.showNoRecord = false;
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
         triggerSelectChange() {
             const selectElement = this.$refs.ictProjectSelect;

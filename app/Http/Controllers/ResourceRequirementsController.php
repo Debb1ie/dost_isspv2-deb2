@@ -224,6 +224,7 @@ class ResourceRequirementsController extends Controller
         // return $request->all();
         $messages = [
             'required' => 'This field is required.',
+            'res_ict_ongoing.required_if' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
             // 'rr_ongoing_proj.required_if' => 'This field is required.',
             // 'rr_system.required_if' => 'This field is required.',
@@ -435,13 +436,17 @@ class ResourceRequirementsController extends Controller
                 $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
                 $subCategory = $row['ict_group'];
                 $item = $row['ict_item'];
+                $resId = $row['res_id'];
+                // Create a unique identifier for the office entry
+                $officeId = md5($resId . $row['office'] . $row['ict_item']); // Unique ID based on res_id, office, and item
+                
                 $office = [
                     'item' => $row['ict_item'], 
                     'office' => $row['office'], 
-                    'res_id' => $row['res_id'],
+                    'res_id' => $resId,
                     'start' => $startCY,
                     'end' => $endCY,
-                    'years' => $this->getYears($id, $row['res_id'],$startCY, $endCY),
+                    'years' => $this->getYears($id, $resId, $startCY, $endCY),
                 ];
     
                 // Ensure the main category exists
@@ -461,7 +466,19 @@ class ResourceRequirementsController extends Controller
                 }
     
                 // // Add the department to the item
-                $nestedArray[$category][$subCategory][$item][] = $office;
+                //$nestedArray[$category][$subCategory][$item][] = $office;
+                // Add the department to the item only if it doesn't already exist
+                $exists = false;
+                foreach ($nestedArray[$main][$category][$subCategory][$item] as $existingOffice) {
+                    if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
+                        $exists = true;
+                        break;
+                    }
+                }
+                
+                if (!$exists) {
+                    $nestedArray[$category][$subCategory][$item][] = $office;
+                }
             }
         }else{ //continuing costs
             foreach ($resources as $row) {
@@ -472,13 +489,17 @@ class ResourceRequirementsController extends Controller
                 $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
                 $subCategory = $row['ict_group'];
                 $item = $row['ict_item'];
+                $resId = $row['res_id'];
+                // Create a unique identifier for the office entry
+                $officeId = md5($resId . $row['office'] . $row['ict_item']); // Unique ID based on res_id, office, and item
+                
                 $office = [
                     'item' => $row['ict_item'], 
                     'office' => $row['office'], 
-                    'res_id' => $row['res_id'],
+                    'res_id' => $resId,
                     'start' => $startCY,
                     'end' => $endCY,
-                    'years' => $this->getYears($id, $row['res_id'],$startCY, $endCY),
+                    'years' => $this->getYears($id, $resId, $startCY, $endCY),
                 ];
     
                 // Ensure the main category exists
@@ -502,8 +523,18 @@ class ResourceRequirementsController extends Controller
                     $nestedArray[$main][$category][$subCategory][$item] = [];
                 }
     
-                // // Add the department to the item
-                $nestedArray[$main][$category][$subCategory][$item][] = $office;
+                // Add the department to the item only if it doesn't already exist
+                $exists = false;
+                foreach ($nestedArray[$main][$category][$subCategory][$item] as $existingOffice) {
+                    if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
+                        $exists = true;
+                        break;
+                    }
+                }
+                
+                if (!$exists) {
+                    $nestedArray[$main][$category][$subCategory][$item][] = $office;
+                }
             }
         }
         //Get diagrams
