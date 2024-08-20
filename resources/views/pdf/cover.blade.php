@@ -123,7 +123,13 @@
             <td>&nbsp;</td>
             <td class="section-a">A.</td>
             <td colspan="2" class="dotted">Department/Agency Vision/Mission Statement</td>
-            <td>{{ $content_pages['part1a'] }}</td>
+            <td>
+                @if ($content_pages['part1a-start'] == $content_pages['part1a-end'])
+                    {{ $content_pages['part1a-start'] }}
+                @else
+                    {{ $content_pages['part1a-start'] }} - {{ $content_pages['part1a-end'] }}
+                @endif
+            </td>
         </tr>
         <tr>
             <td>&nbsp;</td>
@@ -158,7 +164,7 @@
             <td>&nbsp;</td>
             <td class="section-a">B.</td>
             <td colspan="2" class="dotted">Department/Agency Profile</td>
-            <<td>
+            <td>
                 @if ($content_pages['part1b-start'] == $content_pages['part1b-end'])
                     {{ $content_pages['part1b-start'] }}
                 @else
@@ -212,7 +218,13 @@
             <td>&nbsp;</td>
             <td class="section-a">E.</td>
             <td colspan="2" class="dotted">Strategic Concerns for ICT Use</td>
-            <td>{{ $content_pages['part1e'] }}</td>
+            <td>
+                @if ($content_pages['part1e-start'] == $content_pages['part1e-end'])
+                    {{ $content_pages['part1e-start'] }}
+                @else
+                    {{ $content_pages['part1e-start'] }} - {{ $content_pages['part1e-end'] }}
+                @endif
+            </td>
         </tr>
         {{-- PART II. INFORMATION SYSTEMS STRATEGY --}}
         <tr class="section-a">
@@ -342,13 +354,25 @@
             <td>&nbsp;</td>
             <td class="section-a">A.</td>
             <td colspan="2" class="dotted">ICT Projects Implementation Schedule</td>
-            <td>{{ $content_pages['part5a'] }}</td>
+            <td>
+                @if ($content_pages['part5a-start'] == $content_pages['part5a-end'])
+                {{ $content_pages['part5a-start'] }}
+                @else
+                    {{ $content_pages['part5a-start'] }} - {{ $content_pages['part5a-end'] }}
+                @endif
+            </td>
         </tr>
         <tr>
             <td>&nbsp;</td>
             <td class="section-a">B.</td>
             <td colspan="2" class="dotted">IS Implementation Schedule</td>
-            <td>{{ $content_pages['part5b'] }}</td>
+            <td>
+                @if ($content_pages['part5b-start'] == $content_pages['part5b-end'])
+                {{ $content_pages['part5b-start'] }}
+                @else
+                    {{ $content_pages['part5b-start'] }} - {{ $content_pages['part5b-end'] }}
+                @endif
+            </td>
         </tr>
             <tr>
             <td>&nbsp;</td>

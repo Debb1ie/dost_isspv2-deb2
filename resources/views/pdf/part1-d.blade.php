@@ -3,6 +3,7 @@
     if(!isset($pages)){
         $pages = 1;
     }
+    $agencyName = '';
 @endphp
 @if (is_countable($part1d))
     @foreach ($part1d as $item)
@@ -37,7 +38,12 @@
                     </li>
                 </ol>
                 <div class="indent-100" style="margin-bottom: 50px; padding-right: 40px; text-align: justify;">
-                    <p class="m-0" style="font-style: bold"> {{ $item->agency }} </p>
+                    @if ($agencyName != $item->agency)
+                        <p class="m-0" style="font-style: bold"> {{ $item->agency }} </p>
+                        @php 
+                            $agencyName = $item->agency; 
+                        @endphp    
+                    @endif
                     @php echo $item->ict_situation ?? '' @endphp
                 </div>
                 <div></div>

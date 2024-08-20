@@ -3,6 +3,8 @@
     if(!isset($pages)) {
         $pages = 1;
     }
+    $CELL = 13;
+    $MARGIN = 4;
 @endphp
 <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
 {{-- Header --}}
@@ -141,14 +143,14 @@ No Designated IS Planner
 {{-- PART 1-B-1 --}}
 @if ($part1b['agencies'] != '')
     @php
-        $agency_count = count($part1b['agencies']);
-        $current_agency = 0;
-        $iteration = 0;
+        $agencyCount = count($part1b['agencies']);
+        $counter = 0;
         $agency = $part1b['agencies'];
+        
     @endphp
-    @while ($iteration++ != (int) ($agency_count / 25) + 1)
+    @while ($counter < $agencyCount)
         @php
-            $counter = 0;
+            $buffer = 408;
         @endphp
         <div class="page-break"></div>
         {{-- Page Number --}}
@@ -166,79 +168,107 @@ No Designated IS Planner
         <hr>
 
         {{-- Body --}}
-        <div class="container">
+        <div class="container" style="width: 900px">
             {{-- Subtitle --}}
-            <div class="subtitle-container">
+            <div class="subtitle-container" style="width: 860px">
                 <h4>PART I. ORGANIZATIONAL PROFILE</h4>
             </div>
             {{-- Content --}}
             <div class="message-body">
                 <p style="margin-left: 10px;"><b>TABLE B-1 (FOR DEPARTMENT-WIDE ORGANIZATIONS ONLY)</b></p>
-                <table class="part1b-table" style="margin-bottom: 50px;">
+                <table class="part1b-table" style="margin-bottom: 20px;">
                     <tr>
                         <th rowspan="2" style="width: 121px;">ORGANIZATIONAL UNIT</th>
-                        <th rowspan="2" style="width: 85px;">NAME OF AGENCY HEAD</th>
+                        <th rowspan="2" style="width: 130px;">NAME OF AGENCY HEAD</th>
                         <th colspan="4">DESIGNATED IS PLANNER</th>
-                        <th rowspan="2" style="width: 68px;">NUMBER OF EMPLOYEES</th>
-                        <th rowspan="2" style="width: 79px;">CURRENT ANNUAL ICT BUDGET</th>
+                        <th rowspan="2" style="width: 63px; font-size: 7.5">NUMBER OF EMPLOYEES</th>
+                        <th rowspan="2" style="width: 90px;">CURRENT ANNUAL ICT BUDGET</th>
                     </tr>
                     <tr>
-                        <th style="width: 91px;">NAME</th>
-                        <th style="width: 57px;">PLANTILLA POSITION</th>
-                        <th style="width: 57px;">EMAIL ADDRESS</th>
-                        <th style="width: 57px;">CONTACT NUMBER</th>
+                        <th style="width: 120px;">NAME</th>
+                        <th style="width: 70px;">PLANTILLA POSITION</th>
+                        <th style="width: 120px;">EMAIL ADDRESS</th>
+                        <th style="width: 65px;">CONTACT NUMBER</th>
                     </tr>
-                    @if (($agency_count - $current_agency) >= 25)
-                        @for ($i = 0; $i < 25; $i++) {
-                            <tr>
-                                <td>{{ $agency[$current_agency + $i]->agn_name }}</td>
-                                <td>{{ $agency[$current_agency + $i]->head_fname . ' ' . $agency[$current_agency + $i]->head_mi . ' ' . $agency[$current_agency + $i]->head_lname . ($agency[$current_agency + $i]->head_sfx ? $agency[$current_agency + $i]->head_sfx : '' ) }}</td>
-                                <td>{{ $agency[$current_agency + $i]->isp_fname . ' ' . $agency[$current_agency + $i]->isp_mi . ' ' . $agency[$current_agency + $i]->isp_lname . ($agency[$current_agency + $i]->isp_sfx ? $agency[$current_agency + $i]->isp_sfx : '' ) }}</td>
-                                <td>{{ $agency[$current_agency + $i]->isp_position }}</td>
-                                <td>{{ $agency[$current_agency + $i]->isp_email }}</td>
-                                <td>{{ $agency[$current_agency + $i]->isp_contact }}</td>
-                                <td>{{ $agency[$current_agency + $i]->total_employee ?? 0 }}</td>
-                                <td></td>
-                            </tr>
-                            @php
-                                $current_agency++;
-                            @endphp
-                        }
-                        @endfor 
-                    @else
-                        @for ($i = 0; $i < $agency_count - $current_agency; $i++) {
-                            <tr>
-                                <td>{{ $agency[$current_agency + $i]->agn_name }}</td>
-                                <td>{{ $agency[$current_agency + $i]->head_fname . ' ' . $agency[$current_agency + $i]->head_mi . ' ' . $agency[$current_agency + $i]->head_lname . ($agency[$current_agency + $i]->head_sfx ? $agency[$current_agency + $i]->head_sfx : '' ) }}</td>
-                                <td>{{ $agency[$current_agency + $i]->isp_fname . ' ' . $agency[$current_agency + $i]->isp_mi . ' ' . $agency[$current_agency + $i]->isp_lname . ($agency[$current_agency + $i]->isp_sfx ? $agency[$current_agency + $i]->isp_sfx : '' ) }}</td>
-                                <td>{{ $agency[$current_agency + $i]->isp_position }}</td>
-                                <td>{{ $agency[$current_agency + $i]->isp_email }}</td>
-                                <td>{{ $agency[$current_agency + $i]->isp_contact }}</td>
-                                <td>{{ $agency[$current_agency + $i]->total_employee ?? 0 }}</td>
-                                <td></td>
-                            </tr>
-                            @php
-                                $counter = $i;
-                            @endphp
-                        }
-                        @endfor 
+                    @while ($buffer > 0 && $counter < $agencyCount)
                         @php
-                            $current_agency += $counter;
+                            $lineCount = 1;
+                            $ignore = [
+                                'head_mi',
+                                'head_lname',
+                                'head_sfx',
+                                'isp_mi',
+                                'isp_lname',
+                                'isp_sfx',
+                                'total_employee'
+                            ];
+                            $headName = $agency[$counter]->head_fname . ' ' . $agency[$counter]->head_mi . ' ' . $agency[$counter]->head_lname . ($agency[$counter]->head_sfx ? ' ' . $agency[$counter]->head_sfx : '' );
+                            $ispName = $agency[$counter]->isp_fname . ' ' . $agency[$counter]->isp_mi . ' ' . $agency[$counter]->isp_lname . ($agency[$counter]->isp_sfx ? ' ' . $agency[$counter]->isp_sfx : '' ); 
+                            foreach ($agency[$counter] as $key => $value) {
+                                if (in_array($key, $ignore)) {
+                                    continue;
+                                }
+                                if ($key == 'head_fname') {
+                                    $charCount = Str::length($headName);
+                                } else if ($key == 'isp_fname') {
+                                    $charCount = Str::length($ispName);
+                                } else {
+                                    $charCount = Str::length($value);
+                                }
+
+                                if ($key == 'agn_name') {
+                                    $lineCount = ceil($charCount / 21) > $lineCount ? ceil($charCount / 21) : $lineCount;
+                                }
+                                if ($key == 'head_fname') {
+                                    $lineCount = ceil($charCount / 24) > $lineCount ? ceil($charCount / 24) : $lineCount;
+                                }
+                                if ($key == 'isp_fname') {
+                                    $lineCount = ceil($charCount / 24) > $lineCount ? ceil($charCount / 24) : $lineCount;
+                                }
+                                if ($key == 'isp_position') {
+                                    $lineCount = ceil($charCount / 11) > $lineCount ? ceil($charCount / 11) : $lineCount;
+                                }
+                                if ($key == 'isp_email') {
+                                    $lineCount = ceil($charCount / 25) > $lineCount ? ceil($charCount / 25) : $lineCount;
+                                }
+                                if ($key == 'isp_contact') {
+                                    $lineCount = ceil($charCount / 12) > $lineCount ? ceil($charCount / 12) : $lineCount;
+                                }
+                            }
+                            $buffer -= ($lineCount * $CELL) + $MARGIN;
                         @endphp
-                        @while(($current_agency % 25) != 24)
-                            @php $current_agency++ @endphp
-                            <tr>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                            </tr>
-                        @endwhile
-                    @endif
+                        @if ($buffer < 0)
+                            @break
+                        @endif
+                        <tr>
+                            <td>{{ $agency[$counter]->agn_name }}</td>
+                            <td>{{ $headName }}</td>
+                            <td>{{ $ispName }}</td>
+                            <td>{{ $agency[$counter]->isp_position }}</td>
+                            <td style="font-size: 7">{{ $agency[$counter]->isp_email }}</td>
+                            <td style="font-size: 7">{{ $agency[$counter]->isp_contact }}</td>
+                            <td style="text-align: center">{{ $agency[$counter]->total_employee ?? 0 }}</td>
+                            <td style="font-size: 7; text-align: center"></td>
+                        </tr>
+                        @php
+                            $counter++;
+                        @endphp
+                    @endwhile
+                    @while ($buffer > 0)
+                        <tr>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td></td>
+                        </tr>
+                        @php
+                            $buffer -= $CELL + $MARGIN;
+                        @endphp
+                    @endwhile
                 </table>
             </div>
         </div>
