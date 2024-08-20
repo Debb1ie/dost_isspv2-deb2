@@ -149,13 +149,26 @@ class DashboardController extends Controller
                 $errors[] = "No entry found in <b>$tbl_name</b>.";
                 continue;
             }
-
+            //$emptyFields = [];
             // Check if required fields are not empty
             foreach ($fields as $field) {
                 if (empty($entry->$field)) {
-                    $errors[] = "Required field: <b>'$field'</b> is empty in <b>$tbl_name</b>.";
+                    $errors[] = "Required field/s: <b>'$field'</b> is empty in <b>$tbl_name</b>.";
                 }
             }
+             // Collect empty fields
+            // foreach ($fields as $field) {
+            //     if (empty($entry->$field)) {
+            //         $emptyFields[] = $field;
+            //     }
+            // }
+
+            // // Create error message if there are empty fields
+            // if (!empty($emptyFields)) {
+            //     $formattedFields = implode(', ', $emptyFields);
+            //     dd($formattedFields);
+            //     $errors[] = "Required field/s: <b>'$formattedFields'</b> is/are empty in <b>$tbl_name</b>.";
+            // }
         }
 
         // Return result

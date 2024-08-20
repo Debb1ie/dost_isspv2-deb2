@@ -339,7 +339,6 @@ export default {
     methods: {
         ...mapActions('agency', ['updateAgency']),
         loadValues(){
-            this.isLoading = true;
             try{
                 if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                     this.start = this.startYear;
@@ -614,6 +613,7 @@ export default {
                         title: "ISSP record's status updated successfully.",
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.isLoading = true;
                         this.loadValues();
                     });
                 }

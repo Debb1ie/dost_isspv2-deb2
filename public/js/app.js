@@ -35310,7 +35310,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   // created: function () {},
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapActions)('agency', ['updateAgency'])), {}, {
     loadValues: function loadValues() {
-      this.isLoading = true;
       try {
         if (this.startYear > 0 && this.endYear > 0) {
           //dynamic year value
@@ -35574,6 +35573,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: "ISSP record's status updated successfully.",
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  _this9.isLoading = true;
                   _this9.loadValues();
                 });
               }
