@@ -27626,14 +27626,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     },
     changeICTProject: function changeICTProject(e) {
-      this.ictTable.customParameters({
-        category: e.target.options[e.target.options.selectedIndex].value
-      });
-      var name = e.target.options[e.target.options.selectedIndex].text;
-      var value = e.target.options[e.target.options.selectedIndex].value;
-      this.ict_project_name = name;
-      this.filteredDataProj = this.filterbyType;
-      this.showNoRecord = false;
+      this.isLoading = true;
+      try {
+        this.ictTable.customParameters({
+          category: e.target.options[e.target.options.selectedIndex].value
+        });
+        var name = e.target.options[e.target.options.selectedIndex].text;
+        var value = e.target.options[e.target.options.selectedIndex].value;
+        this.ict_project_name = name;
+        this.filteredDataProj = this.filterbyType;
+        this.showNoRecord = false;
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        this.isLoading = false;
+      }
     },
     triggerSelectChange: function triggerSelectChange() {
       var selectElement = this.$refs.ictProjectSelect;
@@ -32703,8 +32710,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 end = _this10.endCY;
               } else {
                 // initial year value if any
-                start = _this10.startCY;
-                end = _this10.endCY;
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
               }
               //check if initial or dynamic agency id variables has value
               agency = _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID;
@@ -35303,32 +35310,39 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   // created: function () {},
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapActions)('agency', ['updateAgency'])), {}, {
     loadValues: function loadValues() {
-      if (this.startYear > 0 && this.endYear > 0) {
-        //dynamic year value
-        this.start = this.startYear;
-        this.end = this.endYear;
-      } else if (this.startCY > 0 && this.endCY > 0) {
-        // initial year value if any
-        this.start = this.startCY;
-        this.end = this.endCY;
-      } else {
-        this.start = new Date().getFullYear();
-        this.end = new Date().getFullYear();
+      this.isLoading = true;
+      try {
+        if (this.startYear > 0 && this.endYear > 0) {
+          //dynamic year value
+          this.start = this.startYear;
+          this.end = this.endYear;
+        } else if (this.startCY > 0 && this.endCY > 0) {
+          // initial year value if any
+          this.start = this.startCY;
+          this.end = this.endCY;
+        } else {
+          this.start = new Date().getFullYear();
+          this.end = new Date().getFullYear();
+        }
+        //check if initial or dynamic agency id variables has value
+        if (this.$page.props.auth.user.usr_level !== 1) {
+          this.agency = this.$page.props.auth.user.usr_agn_id;
+        } else {
+          this.agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+        }
+        this.fetchTotalBudgetData(this.start, this.end, this.agency);
+        this.fetchHRChartData(this.start, this.end, this.agency);
+        this.fetchInfoSystemsData(this.start, this.end, this.agency);
+        this.fetchICTProjectsData(this.start, this.end, this.agency);
+        this.fetchAgencyProfiles(this.start, this.end, this.agency);
+        this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
+        this.getAdminName('1');
+        console.log(this.agencies);
+      } catch (error) {
+        console.error('There was a problem with the fetch operation:', error);
+      } finally {
+        this.isLoading = false;
       }
-      //check if initial or dynamic agency id variables has value
-      if (this.$page.props.auth.user.usr_level !== 1) {
-        this.agency = this.$page.props.auth.user.usr_agn_id;
-      } else {
-        this.agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-      }
-      this.fetchTotalBudgetData(this.start, this.end, this.agency);
-      this.fetchHRChartData(this.start, this.end, this.agency);
-      this.fetchInfoSystemsData(this.start, this.end, this.agency);
-      this.fetchICTProjectsData(this.start, this.end, this.agency);
-      this.fetchAgencyProfiles(this.start, this.end, this.agency);
-      this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
-      this.getAdminName('1');
-      console.log(this.agencies);
     },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -35529,29 +35543,45 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     updateRecord: function updateRecord(status) {
       var _this9 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        var response;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
-              _context.prev = 0;
-              _context.next = 3;
-              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/update-status/' + status, {
+              _this9.isLoading = true;
+              _context.prev = 1;
+              _context.next = 4;
+              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/update-status/' + status + "/" + _this9.start, {
                 headers: {
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               });
-            case 3:
-              sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
-                icon: 'success',
-                title: "ISSP record's status updated successfully.",
-                confirmButtonColor: '#0c6bcb'
-              }).then(function () {
-                window.location.reload();
-              });
-              _context.next = 10;
+            case 4:
+              response = _context.sent;
+              // console.log(response);
+              if (response.data.status === 'error') {
+                // Update errors object with validation errors
+                //this.errors = response.data.errors;
+                sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
+                  icon: 'error',
+                  title: 'Submission failed. Incomplete ISSP Data.',
+                  html: response.data.errors.map(function (error) {
+                    return "<div class=\"mb-1\">".concat(error, "</div>");
+                  }).join('') // Format errors with line breaks
+                });
+              } else {
+                sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
+                  icon: 'success',
+                  title: "ISSP record's status updated successfully.",
+                  confirmButtonColor: '#0c6bcb'
+                }).then(function () {
+                  _this9.loadValues();
+                });
+              }
+              _context.next = 12;
               break;
-            case 6:
-              _context.prev = 6;
-              _context.t0 = _context["catch"](0);
+            case 8:
+              _context.prev = 8;
+              _context.t0 = _context["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
                 icon: 'error',
@@ -35559,15 +35589,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context.t0);
-            case 10:
+            case 12:
+              _context.prev = 12;
+              _this9.isLoading = false;
+              return _context.finish(12);
+            case 15:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[0, 6]]);
+        }, _callee, null, [[1, 8, 12, 15]]);
       }))();
     },
     checkYears: function checkYears() {
-      if (this.startYear && this.endYear) {
+      if (this.start && this.end) {
         this.loadValues();
         this.$refs.highchartsRef1.renderChart();
         this.$refs.highchartsRef2.renderChart();
@@ -55326,7 +55360,7 @@ var _hoisted_83 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElement
 }, " No data to display.", -1 /* HOISTED */);
 var _hoisted_84 = [_hoisted_83];
 var _hoisted_85 = {
-  key: 0,
+  key: 1,
   "class": "loading-screen"
 };
 var _hoisted_86 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
@@ -55457,7 +55491,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Remarks ")];
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["show", "onClose", "onConfirm"]), $data.isLoading == true || $data.checker == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_85, [].concat(_hoisted_87))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])];
+      }, 8 /* PROPS */, ["show", "onClose", "onConfirm"])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isLoading == true || $data.checker == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_85, [].concat(_hoisted_87))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])];
     }),
     _: 1 /* STABLE */
   });

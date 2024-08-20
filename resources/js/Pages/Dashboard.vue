@@ -183,15 +183,14 @@
                                 Remarks
                             </template>
                         </RemarksModal>
-                        <div v-if="isLoading == true || checker == false" class = "loading-screen">
-                            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
-                                <div></div><div></div><div></div><div></div><div></div>
-                            </div></div>
-                        </div>
                     </div>
                 </div>
             </div>
-            
+            <div v-if="isLoading == true || checker == false" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
         </div>
     </SystemLayout>
 </template>
@@ -340,31 +339,39 @@ export default {
     methods: {
         ...mapActions('agency', ['updateAgency']),
         loadValues(){
-            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                this.start = this.startYear;
-                this.end = this.endYear;
-            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-                this.start = this.startCY;
-                this.end = this.endCY;
-            }else{
-                this.start = new Date().getFullYear();
-                this.end = new Date().getFullYear();
+            this.isLoading = true;
+            try{
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    this.start = this.startYear;
+                    this.end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    this.start = this.startCY;
+                    this.end = this.endCY;
+                }else{
+                    this.start = new Date().getFullYear();
+                    this.end = new Date().getFullYear();
+                }
+                //check if initial or dynamic agency id variables has value
+                if(this.$page.props.auth.user.usr_level !== 1) {
+                    this.agency = this.$page.props.auth.user.usr_agn_id;
+                }
+                else {
+                    this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                }
+                this.fetchTotalBudgetData(this.start, this.end, this.agency);
+                this.fetchHRChartData(this.start, this.end, this.agency);
+                this.fetchInfoSystemsData(this.start, this.end, this.agency);
+                this.fetchICTProjectsData(this.start, this.end, this.agency);
+                this.fetchAgencyProfiles(this.start, this.end, this.agency);
+                this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
+                this.getAdminName('1');
+                console.log(this.agencies);
+            }catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
             }
-            //check if initial or dynamic agency id variables has value
-            if(this.$page.props.auth.user.usr_level !== 1) {
-                this.agency = this.$page.props.auth.user.usr_agn_id;
+            finally {
+                this.isLoading = false;
             }
-            else {
-                this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-            }
-            this.fetchTotalBudgetData(this.start, this.end, this.agency);
-            this.fetchHRChartData(this.start, this.end, this.agency);
-            this.fetchInfoSystemsData(this.start, this.end, this.agency);
-            this.fetchICTProjectsData(this.start, this.end, this.agency);
-            this.fetchAgencyProfiles(this.start, this.end, this.agency);
-            this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
-            this.getAdminName('1');
-            console.log(this.agencies);
         },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -585,19 +592,31 @@ export default {
                 });
         },
         async updateRecord(status){
+            this.isLoading = true;
             try {
-                await axios.post('/update-status/' + status, {
+                const response  = await axios.post('/update-status/' + status + "/" + this.start, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
-                Swal.fire({
-                    icon: 'success',
-                    title: "ISSP record's status updated successfully.",
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    window.location.reload();
-                });
+                // console.log(response);
+                if (response.data.status === 'error') {
+                    // Update errors object with validation errors
+                    //this.errors = response.data.errors;
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Submission failed. Incomplete ISSP Data.',
+                        html: response.data.errors.map(error => `<div class="mb-1">${error}</div>`).join(''), // Format errors with line breaks
+                    });
+                } else{
+                    Swal.fire({
+                        icon: 'success',
+                        title: "ISSP record's status updated successfully.",
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        this.loadValues();
+                    });
+                }
             } catch (error) {
                 // Handle network errors or other unexpected errors
                 Swal.fire({
@@ -607,9 +626,12 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         checkYears() {
-            if (this.startYear && this.endYear) {
+            if (this.start && this.end) {
                 this.loadValues();
                 this.$refs.highchartsRef1.renderChart();
                 this.$refs.highchartsRef2.renderChart();
