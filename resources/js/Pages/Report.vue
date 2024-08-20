@@ -57,6 +57,12 @@
           </div>
         </div>
       </div>
+        <!-- loading screen -->
+      <div v-if="isLoading == true" class = "loading-screen">
+          <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+              <div></div><div></div><div></div><div></div><div></div>
+          </div></div>
+      </div>
     </div>
 
     <!-- Modal -->
@@ -93,7 +99,8 @@ export default {
       isModalVisible: false,
       agency: '',
       initialAgencyID: 0,
-      pdfUrl: ''
+      pdfUrl: '',
+      isLoading: false,
     };
     
   },
@@ -117,6 +124,7 @@ export default {
         this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
     },
     previewSpecificPage() {
+      try {
       const sectionPageMap = {
         'Part I. A.': 1,
         'Part I. B.': 2,
@@ -142,35 +150,41 @@ export default {
 
       const pdfNumber = sectionPageMap[this.selectedSection] || null;
       // window.location.href = '/report/pdf/' + pdfNumber;
-
-       // Post data to the route
-       axios.post('/report/store-pdf', {
-        rpt_type: this.rpt_type,
-        rpt_cy_start: this.rpt_cy_start,
-        rpt_cy_end: this.rpt_cy_end,
-        selectedSection: pdfNumber,
-        selectedAgency:  this.agency,
-        pdfNumber: pdfNumber
-      })
-      .then(response => {
-        const routeData = '/report/generate-pdf/' + pdfNumber;
-        axios.get(routeData)
+        // Post data to the route
+        axios.post('/report/store-pdf', {
+          rpt_type: this.rpt_type,
+          rpt_cy_start: this.rpt_cy_start,
+          rpt_cy_end: this.rpt_cy_end,
+          selectedSection: pdfNumber,
+          selectedAgency:  this.agency,
+          pdfNumber: pdfNumber
+        })
         .then(response => {
-            this.isModalVisible = true;
-            this.pdfUrl = routeData;
+          this.isLoading = true;
+          const routeData = '/report/generate-pdf/' + pdfNumber;
+          axios.get(routeData)
+          .then(response => {
+              this.isModalVisible = true;
+              this.pdfUrl = routeData;
+              this.isLoading = false;
+          })
+          .catch(error => {
+            console.error('Error fetching PDF:', error);
+            Swal.fire({
+                title: error.response.data.message || 'An unexpected error occurred',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+          });
         })
         .catch(error => {
-          console.error('Error fetching PDF:', error);
-          Swal.fire({
-              title: error.response.data.message || 'An unexpected error occurred',
-              icon: 'error',
-              confirmButtonText: 'OK'
-          });
+            console.error('There was a problem with the fetch operation:', error);
         });
-      })
-      .catch(error => {
-        
-      });
+      }catch (error) {
+        console.error('There was a problem with the fetch operation:', error);
+      } finally {
+        this.isLoading = false;
+      }
     },
     closeModal() {
       this.isModalVisible = false;
