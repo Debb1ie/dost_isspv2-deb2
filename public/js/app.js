@@ -32388,7 +32388,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     var match = unitCosts.value.find(function (item2) {
                       return item2.year === parseInt(item1.rr_prop_year);
                     });
-
                     // this.units[index].rr_prop_cost = this.formatCurrency(cost);
                     //     this.totalCost = this.totalCost + cost;
                     //     this.ict_item_cost = cost;
@@ -34441,6 +34440,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 /* harmony import */ var _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/Components/InputError.vue */ "./resources/js/Components/InputError.vue");
 /* harmony import */ var _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/Components/InputLabel.vue */ "./resources/js/Components/InputLabel.vue");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -34451,7 +34451,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
+
+var __default__ = {
+  methods: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('year', ['updateYears'])),
+  mounted: function mounted() {
+    this.updateYears({
+      startYear: new Date().getFullYear(),
+      endYear: new Date().getFullYear()
+    });
+    //store in local storage
+    localStorage.setItem("startYear", new Date().getFullYear());
+    localStorage.setItem("endYear", new Date().getFullYear());
+    //localStorage.clear();
+  }
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/Object.assign(__default__, {
   __name: 'Login',
   props: {
     canResetPassword: Boolean,
@@ -34477,7 +34491,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           return _objectSpread({}, data);
         }).post(route("login"), {
           onFinish: function onFinish(response) {
-            if (response.onError) {
+            if (response.status === 419) {
+              // Redirect to login page or handle as needed
+              document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+              // Optionally redirect to login page
+              window.location.href = '/login';
+            } else if (response.onError) {
               document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
             } else {
               form.reset("password");
@@ -34518,6 +34537,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       check_email: check_email,
       isValidEmail: isValidEmail,
       togglePasswordVisibility: togglePasswordVisibility,
+      get mapActions() {
+        return vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions;
+      },
       get Head() {
         return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head;
       },
@@ -34537,7 +34559,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     });
     return __returned__;
   }
-});
+}));
 
 /***/ }),
 
@@ -35559,18 +35581,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               // console.log(response);
               if (response.data.status === 'error') {
                 // Update errors object with validation errors
-                //this.errors = response.data.errors;
                 sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
-                  icon: 'error',
-                  title: 'Submission failed. Incomplete ISSP Data.',
-                  html: response.data.errors.map(function (error) {
-                    return "<div class=\"mb-1\">".concat(error, "</div>");
-                  }).join('') // Format errors with line breaks
+                  icon: 'warning',
+                  title: 'Report is incomplete.',
+                  html: 'Please review the form/s and ensure that all required fields are provided before submitting.'
+                  //html: 'Please review the form and ensure that all required fields are provided before submitting.<br><hr><br>The following fields are required: ' + response.data.errors.map(error => `<div class="mb-1">${error}</div>`).join(''), // Format errors with line breaks
                 });
               } else {
                 sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
                   icon: 'success',
-                  title: "ISSP record's status updated successfully.",
+                  title: "ISSP record submitted successfully.",
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   _this9.isLoading = true;
@@ -35600,18 +35620,64 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }, _callee, null, [[1, 8, 12, 15]]);
       }))();
     },
+    loadData: function loadData() {
+      var _this10 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var minLoadingTime, startTime, hideLoading;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
+            case 0:
+              _this10.isLoading = true;
+              // Define the minimum loading time
+              minLoadingTime = 1500; // 1.5 seconds
+              // Start the timer
+              startTime = Date.now(); // Function to handle hiding the loading indicator
+              hideLoading = function hideLoading() {
+                var elapsedTime = Date.now() - startTime;
+                var delay = Math.max(0, minLoadingTime - elapsedTime);
+
+                // Ensure that `this.isLoading` is set to false after the minimum time
+                setTimeout(function () {
+                  _this10.isLoading = false;
+                }, delay);
+              };
+              _context2.prev = 4;
+              _context2.next = 7;
+              return new Promise(function (resolve) {
+                return setTimeout(resolve, minLoadingTime);
+              });
+            case 7:
+              _context2.next = 9;
+              return _this10.loadValues();
+            case 9:
+              _this10.$refs.highchartsRef1.renderChart();
+              _this10.$refs.highchartsRef2.renderChart();
+              _context2.next = 16;
+              break;
+            case 13:
+              _context2.prev = 13;
+              _context2.t0 = _context2["catch"](4);
+              console.error('There was a problem with the fetch operation:', _context2.t0);
+            case 16:
+              _context2.prev = 16;
+              // Ensure the loading indicator is hidden after the minimum display time
+              hideLoading();
+              return _context2.finish(16);
+            case 19:
+            case "end":
+              return _context2.stop();
+          }
+        }, _callee2, null, [[4, 13, 16, 19]]);
+      }))();
+    },
     checkYears: function checkYears() {
       if (this.start && this.end) {
-        this.loadValues();
-        this.$refs.highchartsRef1.renderChart();
-        this.$refs.highchartsRef2.renderChart();
+        this.loadData();
       }
     },
     checkAgency: function checkAgency() {
       if (this.agencyID) {
-        this.loadValues();
-        this.$refs.highchartsRef1.renderChart();
-        this.$refs.highchartsRef2.renderChart();
+        this.loadData();
       }
     },
     //get initial global value of agency id
@@ -35625,31 +35691,31 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.endCY = globalState.globalEndCY;
     },
     updateRecordFromAdmin: function updateRecordFromAdmin(status, id, remarks) {
-      var _this10 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-          while (1) switch (_context2.prev = _context2.next) {
+      var _this11 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+          while (1) switch (_context3.prev = _context3.next) {
             case 0:
-              _context2.prev = 0;
-              _context2.next = 3;
+              _context3.prev = 0;
+              _context3.next = 3;
               return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/update-status-admin/' + status + '/' + id + '/' + remarks, {
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this10.getCSRFToken()
+                  "X-CSRF-TOKEN": _this11.getCSRFToken()
                 }
               });
             case 3:
-              _context2.next = 8;
+              _context3.next = 8;
               break;
             case 5:
-              _context2.prev = 5;
-              _context2.t0 = _context2["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context2.t0);
+              _context3.prev = 5;
+              _context3.t0 = _context3["catch"](0);
+              console.error('There was a problem with the fetch operation:', _context3.t0);
             case 8:
             case "end":
-              return _context2.stop();
+              return _context3.stop();
           }
-        }, _callee2, null, [[0, 5]]);
+        }, _callee3, null, [[0, 5]]);
       }))();
     },
     closeModal: function closeModal() {
@@ -35658,54 +35724,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.checked = {};
     },
     submitNotif: function submitNotif(updatedRemarks) {
-      var _this11 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var promises;
-        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
-          while (1) switch (_context3.prev = _context3.next) {
-            case 0:
-              _this11.remarks = updatedRemarks;
-              _this11.isLoading = true;
-              promises = _this11.agencies.map(function (agn) {
-                if (agn.sts_stage < 9 && agn.sts_stage > 0) {
-                  return _this11.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, _this11.remarks);
-                }
-              });
-              _context3.prev = 3;
-              _context3.next = 6;
-              return Promise.all(promises);
-            case 6:
-              sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
-                icon: 'success',
-                title: 'Notification Remarks added successfully.',
-                confirmButtonColor: '#0c6bcb'
-              }).then(function () {
-                _this11.fetchAgencyProfiles(_this11.start, _this11.end);
-              });
-              _context3.next = 12;
-              break;
-            case 9:
-              _context3.prev = 9;
-              _context3.t0 = _context3["catch"](3);
-              sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
-              });
-            case 12:
-              _context3.prev = 12;
-              _this11.isLoading = false;
-              return _context3.finish(12);
-            case 15:
-              _this11.isNotify = false;
-            case 16:
-            case "end":
-              return _context3.stop();
-          }
-        }, _callee3, null, [[3, 9, 12, 15]]);
-      }))();
-    },
-    submitRemarks: function submitRemarks(updatedRemarks) {
       var _this12 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         var promises;
@@ -35714,8 +35732,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               _this12.remarks = updatedRemarks;
               _this12.isLoading = true;
-              promises = Object.keys(_this12.checked).map(function (check) {
-                return _this12.updateRecordFromAdmin('3', check, _this12.remarks);
+              promises = _this12.agencies.map(function (agn) {
+                if (agn.sts_stage < 9 && agn.sts_stage > 0) {
+                  return _this12.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, _this12.remarks);
+                }
               });
               _context4.prev = 3;
               _context4.next = 6;
@@ -35723,7 +35743,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 6:
               sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
                 icon: 'success',
-                title: 'Successfully updated status.',
+                title: 'Notification Remarks added successfully.',
                 confirmButtonColor: '#0c6bcb'
               }).then(function () {
                 _this12.fetchAgencyProfiles(_this12.start, _this12.end);
@@ -35743,12 +35763,58 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this12.isLoading = false;
               return _context4.finish(12);
             case 15:
-              _this12.isRemarks = false;
+              _this12.isNotify = false;
             case 16:
             case "end":
               return _context4.stop();
           }
         }, _callee4, null, [[3, 9, 12, 15]]);
+      }))();
+    },
+    submitRemarks: function submitRemarks(updatedRemarks) {
+      var _this13 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
+        var promises;
+        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
+          while (1) switch (_context5.prev = _context5.next) {
+            case 0:
+              _this13.remarks = updatedRemarks;
+              _this13.isLoading = true;
+              promises = Object.keys(_this13.checked).map(function (check) {
+                return _this13.updateRecordFromAdmin('3', check, _this13.remarks);
+              });
+              _context5.prev = 3;
+              _context5.next = 6;
+              return Promise.all(promises);
+            case 6:
+              sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
+                icon: 'success',
+                title: 'Submission status updated successfully.',
+                confirmButtonColor: '#0c6bcb'
+              }).then(function () {
+                _this13.fetchAgencyProfiles(_this13.start, _this13.end);
+              });
+              _context5.next = 12;
+              break;
+            case 9:
+              _context5.prev = 9;
+              _context5.t0 = _context5["catch"](3);
+              sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'There was a problem with the form submission.'
+              });
+            case 12:
+              _context5.prev = 12;
+              _this13.isLoading = false;
+              return _context5.finish(12);
+            case 15:
+              _this13.isRemarks = false;
+            case 16:
+            case "end":
+              return _context5.stop();
+          }
+        }, _callee5, null, [[3, 9, 12, 15]]);
       }))();
     },
     openModal: function openModal() {
@@ -35780,7 +35846,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       return submitted;
     },
     sortColumn: function sortColumn(column) {
-      var _this13 = this;
+      var _this14 = this;
       // Toggle sorting direction if sorting the same column
 
       this.sortBy = column;
@@ -35793,39 +35859,44 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.agencies.sort(function (a, b) {
         var aValue = a[column] || '';
         var bValue = b[column] || '';
-        return _this13.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+        return _this14.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
       });
     },
-    chooseAgncy: function chooseAgncy(agncyId, agnName) {
-      var _this14 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
-        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
-          while (1) switch (_context5.prev = _context5.next) {
+    chooseAgency: function chooseAgency(agncyId, agnName) {
+      var _this15 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+        return _regeneratorRuntime().wrap(function _callee6$(_context6) {
+          while (1) switch (_context6.prev = _context6.next) {
             case 0:
-              _context5.prev = 0;
-              _context5.next = 3;
+              _this15.isLoading = true;
+              _context6.prev = 1;
+              _context6.next = 4;
               return axios__WEBPACK_IMPORTED_MODULE_9__["default"].get('/get-agency-id-admin/' + agncyId, {
                 headers: {
                   "Content-Type": "application/json",
-                  "X-CSRF-TOKEN": _this14.getCSRFToken()
+                  "X-CSRF-TOKEN": _this15.getCSRFToken()
                 }
               });
-            case 3:
+            case 4:
               localStorage.setItem("agencyID", agncyId);
               localStorage.setItem("agencyName", agnName);
-              _this14.updateAgency(agncyId);
+              _this15.updateAgency(agncyId);
               // Handle success
-              _context5.next = 11;
+              _context6.next = 12;
               break;
-            case 8:
-              _context5.prev = 8;
-              _context5.t0 = _context5["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context5.t0);
-            case 11:
+            case 9:
+              _context6.prev = 9;
+              _context6.t0 = _context6["catch"](1);
+              console.error('There was a problem with the fetch operation:', _context6.t0);
+            case 12:
+              _context6.prev = 12;
+              _this15.isLoading = false;
+              return _context6.finish(12);
+            case 15:
             case "end":
-              return _context5.stop();
+              return _context6.stop();
           }
-        }, _callee5, null, [[0, 8]]);
+        }, _callee6, null, [[1, 9, 12, 15]]);
       }))();
     },
     setDropdown: function setDropdown(value) {
@@ -35856,9 +35927,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       return remarks.length > 126 ? 'Click to show more...' : '';
     },
     getAdminName: function getAdminName(usr_lvl) {
-      var _this15 = this;
+      var _this16 = this;
       axios__WEBPACK_IMPORTED_MODULE_9__["default"].get("/get-admin/" + usr_lvl).then(function (response) {
-        _this15.admin = response.data[0].usr_fname + ' ' + response.data[0].usr_mname + ' ' + response.data[0].usr_lname;
+        _this16.admin = response.data[0].usr_fname + ' ' + response.data[0].usr_mname + ' ' + response.data[0].usr_lname;
       })["catch"](function (error) {
         console.error('Error fetching agency profiles:', error);
       });
@@ -55470,7 +55541,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           key: agency.agn_id,
           "class": "hover:bg-gray-300 hover:text-gray-700",
           onClick: function onClick($event) {
-            return $options.chooseAgncy(agency.agn_id, agency.agn_name);
+            return $options.chooseAgency(agency.agn_id, agency.agn_name);
           }
         }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_68, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_mi) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_lname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_sfx), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_email), 1 /* TEXT */), _hoisted_71, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_num), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_73, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.sts_stage_desc), 1 /* TEXT */), agency.sts_stage === '5' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           "class": "input",

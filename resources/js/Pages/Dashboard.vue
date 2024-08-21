@@ -131,7 +131,7 @@
                             </thead>
                                 <tbody class="text-gray-300 bg-sidebar">
                                 <template v-if="displayedAgencies.length > 0">
-                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgncy(agency.agn_id, agency.agn_name)">
+                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
                                     {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
@@ -601,16 +601,16 @@ export default {
                 // console.log(response);
                 if (response.data.status === 'error') {
                     // Update errors object with validation errors
-                    //this.errors = response.data.errors;
                     Swal.fire({
-                        icon: 'error',
-                        title: 'Submission failed. Incomplete ISSP Data.',
-                        html: response.data.errors.map(error => `<div class="mb-1">${error}</div>`).join(''), // Format errors with line breaks
+                        icon: 'warning',
+                        title: 'Report is incomplete.',
+                        html: 'Please review the form/s and ensure that all required fields are provided before submitting.'
+                        //html: 'Please review the form and ensure that all required fields are provided before submitting.<br><hr><br>The following fields are required: ' + response.data.errors.map(error => `<div class="mb-1">${error}</div>`).join(''), // Format errors with line breaks
                     });
                 } else{
                     Swal.fire({
                         icon: 'success',
-                        title: "ISSP record's status updated successfully.",
+                        title: "ISSP record submitted successfully.",
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.isLoading = true;
@@ -630,18 +630,46 @@ export default {
                 this.isLoading = false;
             }
         },
-        checkYears() {
-            if (this.start && this.end) {
-                this.loadValues();
+        async loadData(){
+            this.isLoading = true;
+            // Define the minimum loading time
+            const minLoadingTime = 1500; // 1.5 seconds
+
+            // Start the timer
+            const startTime = Date.now();
+
+            // Function to handle hiding the loading indicator
+            const hideLoading = () => {
+                const elapsedTime = Date.now() - startTime;
+                const delay = Math.max(0, minLoadingTime - elapsedTime);
+                
+                // Ensure that `this.isLoading` is set to false after the minimum time
+                setTimeout(() => {
+                    this.isLoading = false;
+                }, delay);
+            };
+            try {
+                // Introduce a delay for minimum loading time
+                await new Promise(resolve => setTimeout(resolve, minLoadingTime));
+         
+                await this.loadValues();
                 this.$refs.highchartsRef1.renderChart();
                 this.$refs.highchartsRef2.renderChart();
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            } finally {
+                // Ensure the loading indicator is hidden after the minimum display time
+                hideLoading();
+            }
+        },
+        checkYears() {
+            if (this.start && this.end) {
+                this.loadData();
             }
         },
         checkAgency() {
             if (this.agencyID) {
-                this.loadValues();
-                this.$refs.highchartsRef1.renderChart();
-                this.$refs.highchartsRef2.renderChart();
+                this.loadData();
             }
         },
         //get initial global value of agency id
@@ -712,7 +740,7 @@ export default {
                 await Promise.all(promises);
                 Swal.fire({
                     icon: 'success',
-                    title: 'Successfully updated status.',
+                    title: 'Submission status updated successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     this.fetchAgencyProfiles(this.start, this.end);
@@ -775,20 +803,23 @@ export default {
                 return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
             });
         },
-        async chooseAgncy(agncyId, agnName) {
+        async chooseAgency(agncyId, agnName) {
+            this.isLoading = true;
             try {
-            await axios.get('/get-agency-id-admin/' + agncyId, {
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": this.getCSRFToken(),
-                },
-            })
-            localStorage.setItem("agencyID", agncyId);
-            localStorage.setItem("agencyName", agnName);
-            this.updateAgency(agncyId);
+                await axios.get('/get-agency-id-admin/' + agncyId, {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    },
+                })
+                localStorage.setItem("agencyID", agncyId);
+                localStorage.setItem("agencyName", agnName);
+                this.updateAgency(agncyId);
                 // Handle success
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
+            }finally {
+                this.isLoading = false;
             }
         },
         setDropdown: function (value) {
