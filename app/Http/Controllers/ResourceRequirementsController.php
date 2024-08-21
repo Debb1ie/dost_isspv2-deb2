@@ -469,7 +469,7 @@ class ResourceRequirementsController extends Controller
                 //$nestedArray[$category][$subCategory][$item][] = $office;
                 // Add the department to the item only if it doesn't already exist
                 $exists = false;
-                foreach ($nestedArray[$main][$category][$subCategory][$item] as $existingOffice) {
+                foreach ($nestedArray[$category][$subCategory][$item] as $existingOffice) {
                     if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
                         $exists = true;
                         break;
