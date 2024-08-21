@@ -18,7 +18,7 @@ const form = useForm({
 });
 const showPassword = ref(false);
 const submitForm = () => {
-     if (form.email && form.password && isValidEmail(form.email)) {
+    if (form.email && form.password && isValidEmail(form.email)) {
          // Include the remember me functionality
         //  const remember = form.remember ? "on" : "";
         // If both fields are filled out, proceed with form submission
@@ -27,7 +27,12 @@ const submitForm = () => {
             // remember: remember,
         })).post(route("login"), {
             onFinish: (response) => {
-                if (response.onError) {
+                if (response.status === 419) {
+                    // Redirect to login page or handle as needed
+                    document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+                    // Optionally redirect to login page
+                    window.location.href = '/login';
+                }else if(response.onError) {
                     document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
                 } else {
                     form.reset("password");
@@ -64,6 +69,22 @@ const isValidEmail = (email) => {
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value;
 };
+</script>
+<script>
+import { mapActions } from 'vuex';
+
+export default {
+    methods: {
+        ...mapActions('year', ['updateYears']), 
+    },
+    mounted() {
+        this.updateYears({ startYear: new Date().getFullYear(), endYear: new Date().getFullYear() });
+        //store in local storage
+        localStorage.setItem("startYear", new Date().getFullYear());
+        localStorage.setItem("endYear", new Date().getFullYear());
+        //localStorage.clear();
+    }
+}
 </script>
 <template>
     <Head title="Log in" />

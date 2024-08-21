@@ -1164,8 +1164,6 @@ export default {
                         //display cost if input year matched in complete list
                         this.units.forEach((item1, index) => {
                             const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
-
-
                             // this.units[index].rr_prop_cost = this.formatCurrency(cost);
                             //     this.totalCost = this.totalCost + cost;
                             //     this.ict_item_cost = cost;
