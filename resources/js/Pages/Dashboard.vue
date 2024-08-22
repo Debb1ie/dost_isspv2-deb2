@@ -613,8 +613,9 @@ export default {
                         title: "ISSP record submitted successfully.",
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        this.isLoading = true;
-                        this.loadValues();
+                        // this.isLoading = true;
+                        // this.loadValues();
+                        window.location.reload();
                     });
                 }
             } catch (error) {

@@ -35593,8 +35593,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: "ISSP record submitted successfully.",
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this9.isLoading = true;
-                  _this9.loadValues();
+                  // this.isLoading = true;
+                  // this.loadValues();
+                  window.location.reload();
                 });
               }
               _context.next = 12;

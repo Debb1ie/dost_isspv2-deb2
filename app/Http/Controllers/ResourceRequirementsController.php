@@ -480,7 +480,8 @@ class ResourceRequirementsController extends Controller
                     $nestedArray[$category][$subCategory][$item][] = $office;
                 }
             }
-        }else{ //continuing costs
+        }else{ 
+            //continuing costs
             foreach ($resources as $row) {
                 // $classif_rel_id = $row['res_classif_related'];
                 // $main = ($row['res_classif']  == 1) ? ICTProjectsModel::where('prj_id', $classif_rel_id)->value('prj_name') :
