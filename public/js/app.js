@@ -30401,8 +30401,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             is_ext_users: item.sys_ext_user,
             is_sys_owner: item.sys_owner
           };
-          var db_names = item.sys_dbname.split('|');
-          _this15.frmModalProp.is_db_required = db_names.map(function (db) {
+          //const db_names = item.sys_dbid.split('|');
+          _this15.frmModalProp.is_db_required = item.sys_dbid.map(function (db) {
             return db;
           });
         });
