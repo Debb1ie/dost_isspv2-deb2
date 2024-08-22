@@ -1568,8 +1568,6 @@ export default {
                         if(item.sys_dbname){
                             const db_names = item.sys_dbname.split('|');
                             this.frmModalProp.is_db_required = db_names.map(db => db);
-                        }else{
-                            this.frmModalProp.is_db_required = null;
                         }
                     });
                 })

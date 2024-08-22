@@ -30406,8 +30406,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             _this15.frmModalProp.is_db_required = db_names.map(function (db) {
               return db;
             });
-          } else {
-            _this15.frmModalProp.is_db_required = null;
           }
         });
       })["catch"](function (error) {
