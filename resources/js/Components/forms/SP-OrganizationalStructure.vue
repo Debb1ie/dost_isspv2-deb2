@@ -1216,6 +1216,7 @@ export default {
             if (unitIndex !== -1) {
                 this.major_final_output = this.MFOsArray[unitIndex];
             }
+            this.isLoading = true;
             this.openModal();
             this.getICTUses(ops_id);
         },
@@ -1235,6 +1236,7 @@ export default {
                         };
                         this.ict_use.push(newItem); // Assign each mapped item to budget using the index
                     });
+                    this.isLoading = false;
                 })
                 .catch((error) => {
                     console.error('Error fetching budget data:', error);

@@ -1091,6 +1091,8 @@ export default {
             tempValue = [...new Set(tempValue)];
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                     this.prevdbVals = this.frmModalProp.is_db_required;
+            }else{
+                this.frmModalProp.is_db_required = [];
             }
 
             if(tempValue.length < this.frmModalProp.is_db_required.length) {
@@ -1536,11 +1538,13 @@ export default {
         edit_data: function (val_id, type) {
             this.editMode = true;
             if(type == 'is'){
-                this.getInfoSys(val_id);
+                this.isLoading = true;
                 this.openModal_prop();
+                this.getInfoSys(val_id);
             }else{
-                this.getDBReqs(val_id);
+                this.isLoading = true;
                 this.openModal_dr();
+                this.getDBReqs(val_id);
             }  
         },
         //Fetch details information system to be updated
@@ -1565,11 +1569,15 @@ export default {
                             is_ext_users: item.sys_ext_user,
                             is_sys_owner: item.sys_owner,
                         };
-                        if(item.sys_dbname){
+                        //console.log(item.sys_dbname);
+                        if(item.sys_dbname && item.sys_dbname != '|'){
                             const db_names = item.sys_dbname.split('|');
                             this.frmModalProp.is_db_required = db_names.map(db => db);
+                        }else{
+                            this.frmModalProp.is_db_required = null;
                         }
                     });
+                    this.isLoading = false;
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
@@ -1626,10 +1634,10 @@ export default {
                 }).then((result) => {
                     if (result.isConfirmed == true) {
                         //Delete from the database if entry is from existing
-                        this.isLoading = true;
                         console.log("loading");
                         console.log(this.isLoading);
                         if(val_id){
+                            this.isLoading = true;
                             try {
                                 fetch('/del-is_strat/' + val_id + '/' + type, {
                                     method: "DELETE",
