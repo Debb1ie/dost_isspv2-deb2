@@ -1565,8 +1565,8 @@ export default {
                             is_ext_users: item.sys_ext_user,
                             is_sys_owner: item.sys_owner,
                         };
-                        const db_names = item.sys_dbname.split('|');
-                        this.frmModalProp.is_db_required = db_names.map(db => db);
+                        //const db_names = item.sys_dbid.split('|');
+                        this.frmModalProp.is_db_required = item.sys_dbid.map(db => db);
                     });
                 })
                 .catch((error) => {
