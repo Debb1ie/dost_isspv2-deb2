@@ -55,9 +55,13 @@ class IsStrategyController extends Controller
                         $existingDB[] = $db_req->db_name;
                     }
                 }
-                $db_names = implode('|', $existingDB);
-                // Update the sys_dbid property of the current item
-                $item->sys_dbname = $db_names;
+                if($existingDB){
+                    $db_names = implode('|', $existingDB);
+                    // Update the sys_dbid property of the current item
+                    $item->sys_dbname = $db_names;
+                }else{
+                    $item->sys_dbname = null;
+                }
             });
         }  
         return response()->json($get_is);
