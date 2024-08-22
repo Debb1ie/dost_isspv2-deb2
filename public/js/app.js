@@ -29782,6 +29782,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               tempValue = _toConsumableArray(new Set(tempValue));
               if (_this5.prevdbVals.length === 0 && _this5.frmModalProp.is_db_required !== null) {
                 _this5.prevdbVals = _this5.frmModalProp.is_db_required;
+              } else {
+                _this5.frmModalProp.is_db_required = [];
               }
               if (!(tempValue.length < _this5.frmModalProp.is_db_required.length)) {
                 _context.next = 10;
@@ -30373,11 +30375,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     edit_data: function edit_data(val_id, type) {
       this.editMode = true;
       if (type == 'is') {
-        this.getInfoSys(val_id);
+        this.isLoading = true;
         this.openModal_prop();
+        this.getInfoSys(val_id);
       } else {
-        this.getDBReqs(val_id);
+        this.isLoading = true;
         this.openModal_dr();
+        this.getDBReqs(val_id);
       }
     },
     //Fetch details information system to be updated
@@ -30401,13 +30405,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             is_ext_users: item.sys_ext_user,
             is_sys_owner: item.sys_owner
           };
-          if (item.sys_dbname) {
+          //console.log(item.sys_dbname);
+          if (item.sys_dbname && item.sys_dbname != '|') {
             var db_names = item.sys_dbname.split('|');
             _this15.frmModalProp.is_db_required = db_names.map(function (db) {
               return db;
             });
+          } else {
+            _this15.frmModalProp.is_db_required = null;
           }
         });
+        _this15.isLoading = false;
       })["catch"](function (error) {
         console.error('Error fetching IS data:', error);
       });
@@ -30465,10 +30473,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }).then(function (result) {
         if (result.isConfirmed == true) {
           //Delete from the database if entry is from existing
-          _this17.isLoading = true;
           console.log("loading");
           console.log(_this17.isLoading);
           if (val_id) {
+            _this17.isLoading = true;
             try {
               fetch('/del-is_strat/' + val_id + '/' + type, {
                 method: "DELETE",
@@ -31813,6 +31821,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       if (unitIndex !== -1) {
         this.major_final_output = this.MFOsArray[unitIndex];
       }
+      this.isLoading = true;
       this.openModal();
       this.getICTUses(ops_id);
     },
@@ -31831,6 +31840,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           };
           _this10.ict_use.push(newItem); // Assign each mapped item to budget using the index
         });
+        _this10.isLoading = false;
       })["catch"](function (error) {
         console.error('Error fetching budget data:', error);
       });
