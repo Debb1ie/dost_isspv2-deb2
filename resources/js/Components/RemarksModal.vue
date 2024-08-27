@@ -3,6 +3,7 @@
         :show="show"
         :max-width="maxWidth"
         :closeable="closeable"
+        @open="openRevise"
         @close="close"
     >
         <div>
@@ -51,7 +52,7 @@ import PrimaryButton from "./PrimaryButton.vue";
 import SecondaryButton from "./SecondaryButton.vue";
 import InputLabel from './InputLabel.vue';
 
-const emit = defineEmits(['close', 'confirm']);
+const emit = defineEmits(['close', 'confirm', 'open']);
 const remarks = ref('');
 const errors = ref({});
 
@@ -78,6 +79,12 @@ const close = () => {
     errors.value.remarks = null;
     remarks.value = null;
     emit('close');
+};
+
+const openRevise = () => {
+    errors.value.remarks = null;
+    remarks.value = 'Your ISSP is now open for Revision.';
+    emit('open');
 };
 
 const confirm = () => {

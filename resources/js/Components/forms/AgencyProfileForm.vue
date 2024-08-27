@@ -60,48 +60,41 @@
                     Focal Person/s
                     <hr class="title-hr" />
                 </p>
-                <template v-if="get_focal_persons.length > 0">
-                    <div class="flex justify-between mt-8 mx-5" v-for="(item, index) in get_focal_persons" :key="index">
-                        <div class="w-full md:w-3\/6">
-                            <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
-                            <span class="ml-4 profile-label">Name</span>
-                            <div class="mt-0 flex justify-between">
-                                <hr class="ml-1 vertical-hr" />
-                                <TextInput id="agn_head_fname" 
-                                class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full" readonly v-model="item.agn_contact_name"/>
-                            </div>
+                <div class="flex justify-between mt-8 mx-5" v-for="(item, index) in get_focal_persons" :key="index">
+                    <div class="w-full md:w-3\/6">
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Name</span>
+                        <div class="mt-0 flex justify-between">
+                            <hr class="ml-1 vertical-hr" />
+                            <TextInput id="agn_head_fname" 
+                            class="my-3 mx-6 block w-72 h-10 border-gray-400 w-full rounded-full" readonly v-model="item.agn_contact_name"/>
                         </div>
-                        <div class="w-14"></div>
-                        <div class="w-full md:w-3\/6">
-                            <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
-                            <span class="ml-4 profile-label">Email Address</span>
-                            <div class="mt-0 flex justify-left">
-                                <hr class="ml-1 vertical-hr" />
-                                <div class="my-3 mx-6 w-full relative">
-                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
-                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" readonly v-model="item.agn_contact_email" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="w-14"></div>
-                        <div class="w-full md:w-3\/6">
-                            <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
-                            <span class="ml-4 profile-label">Contact Number</span>
-                            <div class="mt-0 flex justify-left">
-                                <hr class="ml-1 vertical-hr" />
-                                <div class="my-3 mx-6 w-full relative">
-                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
-                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" readonly v-model="item.agn_contact_number" />
-                                </div>
+                    </div>
+                    <div class="w-14"></div>
+                    <div class="w-full md:w-3\/6">
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Email Address</span>
+                        <div class="mt-0 flex justify-left">
+                            <hr class="ml-1 vertical-hr" />
+                            <div class="my-3 mx-6 w-full relative">
+                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" readonly v-model="item.agn_contact_email" />
                             </div>
                         </div>
                     </div>
-                </template>
-                <template v-else>
-                    <p class="profile-label text-black mt-5 ml-5 italic">
-                    ***No assigned person/s yet***
-                    </p>
-                </template>
+                    <div class="w-14"></div>
+                    <div class="w-full md:w-3\/6">
+                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
+                        <span class="ml-4 profile-label">Contact Number</span>
+                        <div class="mt-0 flex justify-left">
+                            <hr class="ml-1 vertical-hr" />
+                            <div class="my-3 mx-6 w-full relative">
+                                <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
+                                <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" readonly v-model="item.agn_contact_number" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="mb-6"></div>
             </div>
             <!-- B. IS Planner -->
@@ -397,21 +390,23 @@ export default {
                 this.$page.props.agency_profile1 = response.data.agency_data;
                 this.updateForm(); // Update the form with the fetched data
                 //Display all focal person/s
-                this.get_focal_persons.splice(0);
-                response.data.agency_focal_persons.forEach((item, index) => {
-                    // Map each item to a new object with desired property names
-                    const newItem = {
-                        agn_contact_name: item.usr_fname !== null && item.usr_fname !== 'undefined' ? 
-                            (item.usr_fname + ' ' + 
-                            (item.usr_mname ? item.usr_mname + ' ' : '') + 
-                            item.usr_lname + ' ' + 
-                            (item.usr_sfx ? item.usr_sfx : '')) 
-                            : '',
-                        agn_contact_email: item.email,
-                        agn_contact_number: this.trimValues(item.usr_contact)
-                    };
-                    this.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
-                });
+                if(response.data.agency_focal_persons.length > 0){
+                    this.get_focal_persons.splice(0);
+                    response.data.agency_focal_persons.forEach((item, index) => {
+                        // Map each item to a new object with desired property names
+                        const newItem = {
+                            agn_contact_name: item.usr_fname !== null && item.usr_fname !== 'undefined' ? 
+                                (item.usr_fname + ' ' + 
+                                (item.usr_mname ? item.usr_mname + ' ' : '') + 
+                                item.usr_lname + ' ' + 
+                                (item.usr_sfx ? item.usr_sfx : '')) 
+                                : '',
+                            agn_contact_email: item.email,
+                            agn_contact_number: this.trimValues(item.usr_contact)
+                        };
+                        this.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
+                    });
+                }
                 this.errors.oc_no_actual_plntlla_pos = [''];
                 if (this.file_org_chart) {
                     this.file_oc = this.file_org_chart;
