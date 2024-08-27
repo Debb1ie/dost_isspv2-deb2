@@ -746,24 +746,29 @@ export default {
                         text: response.data.error,
                     });
                 }else {
-                    // Success case
-                    Swal.fire({
-                        icon: 'success',
-                        title: msg,
-                        text: invited,
-                        confirmButtonColor: '#0c6bcb',
-                    }).then(() => {
-                        this.closeModal();
-                        if (this.frmModal.usr_id == 0) {
+                    try {
+                        if (this.frmModal.usr_id === 0) {
                             // Send invitation email
-                            this.sendInvite();
+                            await this.sendInvite();
                         }
-                        this.isLoading = true;
-                        //Display to table User Accounts
-                        this.userTable.resetTable();
-                        this.filterTable();
-                    });
-                    
+                        // Success case
+                        Swal.fire({
+                            icon: 'success',
+                            title: msg,
+                            text: invited,
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            this.closeModal();
+                            this.isLoading = true;
+                            this.userTable.resetTable();
+                            this.filterTable();
+                            this.getUsers();
+                        });
+                    } catch (error) {
+                        console.error('Error handling success:', error);
+                    } finally {
+                        this.isLoading = false;
+                    }
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors
@@ -774,12 +779,20 @@ export default {
                     });
                 console.error('There was a problem with the fetch operation:', error);
             }
-            finally {
-                this.isLoading = false;
-            }
+        },
+        //Get Item Category List
+        async getUsers() {
+            await axios
+                .get("/get-users")
+                .then((res) => {
+                    this.tableData = res.data;
+                    this.isLoading = false;
+                })
+                .catch();
         },
         //Send invite confirmation email
         async sendInvite() {
+            this.isLoading = true;
             try {
                 const response = await axios.post('/send-invite-confirmation', {
                     email: this.frmModal.usr_email,
@@ -809,6 +822,7 @@ export default {
                 if (result.isConfirmed == true) {
                     //Delete from the database if entry is from existing
                     if(this.frmModal.usr_id){
+                        this.isLoading = true;
                         try {
                             fetch('/del-user/' + this.frmModal.usr_id, {
                                 method: "DELETE",
@@ -833,6 +847,7 @@ export default {
                                     this.isLoading = true;
                                     this.userTable.resetTable();
                                     this.filterTable();
+                                    this.getUsers();
                                 });
                             })
                             .catch((error) => {
