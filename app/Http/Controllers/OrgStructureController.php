@@ -308,26 +308,38 @@ class OrgStructureController extends Controller
                     if($data['ssp_id'] > 0){
                         $ssp_id = $data['ssp_id']; 
                     }else{
+                        //Save Human Resources
                         $humanResource = HumanResourceModel::create([
                             'ssp_agn_id' => $agencyID,
                             'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
-                            'ssp_prmnt_male' => 0,
-                            'ssp_prmnt_female' => 0,
-                            'ssp_cos_male' => 0,
-                            'ssp_cos_female' => 0,
-                            'ssp_nprmnt_male' => 0,
-                            'ssp_nprmnt_female' => 0,
+                            'ssp_prmnt_male' => $data['male_filled_up'] ?? 0,
+                            'ssp_prmnt_female' => $data['female_filled_up'] ?? 0,
+                            'ssp_cos_male' => $data['male_contractual'] ?? 0,
+                            'ssp_cos_female' => $data['female_contractual'] ?? 0,
+                            'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
+                            'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
                         ]);
                         $ssp_id = $humanResource->ssp_id; 
 
                         ResourceOrganizationalStructure::create([
                             'ssp_id' => $ssp_id,
-                            'ssp_ict_situation' => '',
+                            'ssp_ict_situation' => $data['present_ict_situation'] ?? '',
                             'ssp_isdiagram' => '',
                             'ssp_ntwrklayout' => '',
                             'ssp_ict_orgchart' => '',
                             'ssp_ict_orgplcmnt' => '',
                         ]);
+
+                        // Save/update budget data
+                        foreach ($request->budget as $ict_budget) {
+                            //print_r($ict_budget['budget_amount']);
+                            CurrentAnnualIctBudgetModel::create([
+                                'fnd_ssp_id' => $ssp_id,
+                                'fnd_time' => date('Y-m-d H:i:s'),
+                                'fnd_source' => $ict_budget['budget_src_fund'],
+                                'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                            ]);
+                        }
                     }
                     //Save / update MFO
                     $mfo_id = $data['mfo_id'];//must be actual ID
