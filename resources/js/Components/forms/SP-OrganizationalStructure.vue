@@ -875,7 +875,6 @@ export default {
                             this.mfoTable.resetTable();
                         }else{
                             this.getOrgStructureData();
-                            this.loadMFOs();
                             this.mfoTable.resetTable();
                         }
                     });

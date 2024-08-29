@@ -31468,7 +31468,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     _this5.mfoTable.resetTable();
                   } else {
                     _this5.getOrgStructureData();
-                    _this5.loadMFOs();
                     _this5.mfoTable.resetTable();
                   }
                 });
