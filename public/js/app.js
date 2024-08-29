@@ -29787,6 +29787,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     addNewDR_field: function addNewDR_field() {
       this.new_added_db = 1;
+      this.frmModalDR.db_id = 0;
       this.openModal_dr(true);
     },
     resetProp: function resetProp() {
@@ -30097,14 +30098,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this9.frmModalDR.db_sched_to = parseInt(_this9.frmModalDR.db_sched_to);
               formData = new FormData();
               for (key in _this9.frmModalDR) {
-                if (_this9.frmModalDR[key]) {
-                  if (key == 'is_db_served') {
-                    formData.append(key, _this9.tagsISServed);
-                  } else {
-                    formData.append(key, _this9.frmModalDR[key]);
-                  }
+                if (key == 'is_db_served') {
+                  formData.append(key, _this9.tagsISServed);
+                } else {
+                  formData.append(key, _this9.frmModalDR[key]);
                 }
               }
+              //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
               formData.append('agencyID', _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
               _context5.next = 11;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-db-req', formData, {
@@ -30126,17 +30126,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   title: 'Database Required ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
+                  //push the nwely added entry to Proposed IS databaswe required field, if any
+                  if (_this9.new_added_db > 0) {
+                    _this9.frmModalProp.is_db_required.push(_this9.frmModalDR.is_db_name);
+                    alert(_this9.frmModalProp.is_db_required);
+                    _this9.errors_prop.is_db_required = [''];
+                  }
                   _this9.closeModal_dr();
                   _this9.isLoading = true;
                   //Display to table database required
                   _this9.loadDbReqs();
                   _this9.databaseTable.resetTable();
                   _this9.getDBReqList();
-                  //push the nwely added entry to Proposed IS databaswe required field, if any
-                  if (_this9.new_added_db > 0) {
-                    _this9.frmModalProp.is_db_required.push(_this9.frmModalDR.is_db_name);
-                    _this9.errors_prop.is_db_required = [''];
-                  }
                 });
               }
               _context5.next = 20;

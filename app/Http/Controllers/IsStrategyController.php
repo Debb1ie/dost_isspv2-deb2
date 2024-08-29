@@ -149,7 +149,7 @@ class IsStrategyController extends Controller
             if (auth()->user()->usr_id) {
                 $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     //Update Agency Profile additional information
                     $action = ($id > 0) ? 'Updated Existing Proposed IS Entry: ' : 'Addew New Proposed Proposed IS Entry: ';
                     $prop_is = ProposedISModel::updateOrCreate(
@@ -292,7 +292,7 @@ class IsStrategyController extends Controller
             if (auth()->user()->usr_id) {
                 $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     //Update Agency Profile additional information
                     $action = ($id > 0) ? 'Updated Existing Database Required Entry: ' : 'Addew New Proposed Database Required Entry: ';
                     $db_is = DatabaseRequiredModel::updateOrCreate(
@@ -381,8 +381,17 @@ class IsStrategyController extends Controller
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
+                //Update IS Strat additional information
+                $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
+                if($sspID > 0){
+                    $sspYear = $data['ssp_endYear'];
+                    $agencyID = $data['ssp_agency'];
+                }else{
+                    $sspYear = $data['ssp_startYear'];
+                    $agencyID = auth()->user()->usr_agn_id;
+                }
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     //IS Interface chart
                     if ($request->hasFile('file_is_interface_chart')) {
                         $originalFile1 = $request->file('file_is_interface_chart');
@@ -410,15 +419,6 @@ class IsStrategyController extends Controller
                         }else{
                             $data['proposed_ntwrk_layout_chart'] = "";
                         }
-                    }
-                    //Update IS Strat additional information
-                    $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
-                    if($sspID > 0){
-                        $sspYear = $data['ssp_endYear'];
-                        $agencyID = $data['ssp_agency'];
-                    }else{
-                        $sspYear = $data['ssp_startYear'];
-                        $agencyID = auth()->user()->usr_agn_id;
                     }
                     if($sspID > 0){
                         ResourceOrganizationalStructure::where('ssp_id', $sspID)
