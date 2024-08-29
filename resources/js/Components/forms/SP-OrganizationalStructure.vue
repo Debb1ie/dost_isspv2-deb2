@@ -794,6 +794,18 @@ export default {
             try {
                 this.isLoading = true;
                 const formData = new FormData();
+                //Append Org. Structure data
+                for (const key in this.formOrgStructure) {
+                    formData.append(key, this.formOrgStructure[key]);  
+                }
+                // Append budget data
+                this.budget.forEach((budgetItem, index) => {
+                    for (const key in budgetItem) {
+                        if (budgetItem.hasOwnProperty(key)) {
+                            formData.append(`budget[${index}][${key}]`, budgetItem[key]);
+                        }
+                    }
+                });
                 // Append ict use data
                 this.ict_use.forEach((ictItem, index) => {
                     for (const key in ictItem) {

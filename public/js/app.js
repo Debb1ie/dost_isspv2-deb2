@@ -31379,17 +31379,29 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveStratConcerns: function saveStratConcerns() {
       var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var _this5$ssp_id, formData, startYear, endYear, response, msg;
+        var _this5$ssp_id, formData, key, startYear, endYear, response, msg;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
               _this5.isLoading = true;
-              formData = new FormData(); // Append ict use data
+              formData = new FormData(); //Append Org. Structure data
+              for (key in _this5.formOrgStructure) {
+                formData.append(key, _this5.formOrgStructure[key]);
+              }
+              // Append budget data
+              _this5.budget.forEach(function (budgetItem, index) {
+                for (var _key2 in budgetItem) {
+                  if (budgetItem.hasOwnProperty(_key2)) {
+                    formData.append("budget[".concat(index, "][").concat(_key2, "]"), budgetItem[_key2]);
+                  }
+                }
+              });
+              // Append ict use data
               _this5.ict_use.forEach(function (ictItem, index) {
-                for (var key in ictItem) {
-                  if (ictItem.hasOwnProperty(key)) {
-                    formData.append("ict_use[".concat(index, "][").concat(key, "]"), ictItem[key]);
+                for (var _key3 in ictItem) {
+                  if (ictItem.hasOwnProperty(_key3)) {
+                    formData.append("ict_use[".concat(index, "][").concat(_key3, "]"), ictItem[_key3]);
                   }
                 }
               });
@@ -31413,14 +31425,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData.append('ssp_startYear', startYear);
               formData.append('ssp_endYear', endYear);
               formData.append('agencyID', _this5.agencyID > 0 ? _this5.agencyID : _this5.initialAgencyID);
-              _context3.next = 17;
+              _context3.next = 19;
               return axios__WEBPACK_IMPORTED_MODULE_14__["default"].post('/store-stratConcern', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                   "X-CSRF-TOKEN": _this5.getCSRFToken()
                 }
               });
-            case 17:
+            case 19:
               response = _context3.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -31461,10 +31473,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   }
                 });
               }
-              _context3.next = 26;
+              _context3.next = 28;
               break;
-            case 22:
-              _context3.prev = 22;
+            case 24:
+              _context3.prev = 24;
               _context3.t0 = _context3["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -31473,15 +31485,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context3.t0);
-            case 26:
-              _context3.prev = 26;
+            case 28:
+              _context3.prev = 28;
               _this5.isLoading = false;
-              return _context3.finish(26);
-            case 29:
+              return _context3.finish(28);
+            case 31:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 22, 26, 29]]);
+        }, _callee3, null, [[0, 24, 28, 31]]);
       }))();
     },
     //load database required list
