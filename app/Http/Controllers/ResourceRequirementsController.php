@@ -112,98 +112,107 @@ class ResourceRequirementsController extends Controller
             }
         }
         if($request->ssp_id > 0){  
-            //check if exsit in tblissp_diagrams
-            if($request->start_year > 0){
-                $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
-                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
+            //check if exsit in tblissp_diagrams and update
+            ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            ->update([
+                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            ]);
 
-                if($ssp_id){
-                    //update
-                    ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
-                    ->update([
-                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-                    ]);
-                }else{
-                    $newRecord = HumanResourceModel::create([
-                        'ssp_agn_id' => $agencyID,
-                        'ssp_date' => $request->start_year.'-01-01',
-                        'ssp_prmnt_male' => 0,
-                        'ssp_prmnt_female' => 0,
-                        'ssp_cos_male' => 0,
-                        'ssp_cos_female' => 0,
-                        'ssp_nprmnt_male' => 0,
-                        'ssp_nprmnt_female' => 0,
-                    ]);
+            // if($request->start_year > 0){
+            //     $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
+            //     ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
+
+            //     if($ssp_id){
+            //         //update
+            //         ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            //         ->update([
+            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            //         ]);
+            //     }else{
+            //         $newRecord = HumanResourceModel::create([
+            //             'ssp_agn_id' => $agencyID,
+            //             'ssp_date' => $request->start_year.'-01-01',
+            //             'ssp_prmnt_male' => 0,
+            //             'ssp_prmnt_female' => 0,
+            //             'ssp_cos_male' => 0,
+            //             'ssp_cos_female' => 0,
+            //             'ssp_nprmnt_male' => 0,
+            //             'ssp_nprmnt_female' => 0,
+            //         ]);
         
-                    $sspID = $newRecord->ssp_id;
+            //         $sspID = $newRecord->ssp_id;
         
-                    ResourceOrganizationalStructure::create([
-                        'ssp_id' => $sspID,
-                        'ssp_ict_situation' => '',
-                        'ssp_isdiagram' => '',
-                        'ssp_ntwrklayout' => '',
-                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-                    ]);
-                }
-
-
-                $ssp_id = optional(ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)->first())->ssp_id;
-            }else{
+            //         ResourceOrganizationalStructure::create([
+            //             'ssp_id' => $sspID,
+            //             'ssp_ict_situation' => '',
+            //             'ssp_isdiagram' => '',
+            //             'ssp_ntwrklayout' => '',
+            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            //         ]);
+            //     }
+            //     $ssp_id = optional(ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)->first())->ssp_id;
+            // }else{
                 
-                $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
-                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. date('Y') . '%')->first())->ssp_id;
+            //     $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
+            //     ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. date('Y') . '%')->first())->ssp_id;
 
-                if($ssp_id){
-                    //update
-                    ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
-                    ->update([
-                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-                    ]);
-                }else{
-                    $newRecord = HumanResourceModel::create([
-                        'ssp_agn_id' => $agencyID,
-                        'ssp_date' => date('Y-m-d'),
-                        'ssp_prmnt_male' => 0,
-                        'ssp_prmnt_female' => 0,
-                        'ssp_cos_male' => 0,
-                        'ssp_cos_female' => 0,
-                        'ssp_nprmnt_male' => 0,
-                        'ssp_nprmnt_female' => 0,
-                    ]);
+            //     if($ssp_id){
+            //         //update
+            //         ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            //         ->update([
+            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            //         ]);
+            //     }else{
+            //         $newRecord = HumanResourceModel::create([
+            //             'ssp_agn_id' => $agencyID,
+            //             'ssp_date' => date('Y-m-d'),
+            //             'ssp_prmnt_male' => 0,
+            //             'ssp_prmnt_female' => 0,
+            //             'ssp_cos_male' => 0,
+            //             'ssp_cos_female' => 0,
+            //             'ssp_nprmnt_male' => 0,
+            //             'ssp_nprmnt_female' => 0,
+            //         ]);
         
-                    $sspID = $newRecord->ssp_id;
+            //         $sspID = $newRecord->ssp_id;
         
-                    ResourceOrganizationalStructure::create([
-                        'ssp_id' => $sspID,
-                        'ssp_ict_situation' => '',
-                        'ssp_isdiagram' => '',
-                        'ssp_ntwrklayout' => '',
-                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-                    ]);
-                }
-            }
+            //         ResourceOrganizationalStructure::create([
+            //             'ssp_id' => $sspID,
+            //             'ssp_ict_situation' => '',
+            //             'ssp_isdiagram' => '',
+            //             'ssp_ntwrklayout' => '',
+            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            //         ]);
+            //     }
+            // }
             //Set status ID
             $sts_stat = 1;
         }else{
-            
             $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
+            $ssp_id = optional(HumanResourceModel::where('ssp_agn_id', $agencyID)
+                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
 
-            $newRecord = HumanResourceModel::create([
-                'ssp_agn_id' => $agencyID,
-                'ssp_date' => $year,
-                'ssp_prmnt_male' => 0,
-                'ssp_prmnt_female' => 0,
-                'ssp_cos_male' => 0,
-                'ssp_cos_female' => 0,
-                'ssp_nprmnt_male' => 0,
-                'ssp_nprmnt_female' => 0,
-            ]);
-
-            $sspID = $newRecord->ssp_id;
+            if(!$ssp_id){
+                //update
+                $newRecord = HumanResourceModel::create([
+                    'ssp_agn_id' => $agencyID,
+                    'ssp_date' => $year,
+                    'ssp_prmnt_male' => 0,
+                    'ssp_prmnt_female' => 0,
+                    'ssp_cos_male' => 0,
+                    'ssp_cos_female' => 0,
+                    'ssp_nprmnt_male' => 0,
+                    'ssp_nprmnt_female' => 0,
+                ]);
+                $sspID = $newRecord->ssp_id;   
+            }else{
+                $sspID = $ssp_id;
+            }
 
             ResourceOrganizationalStructure::create([
                 'ssp_id' => $sspID,
