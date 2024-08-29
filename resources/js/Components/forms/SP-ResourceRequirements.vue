@@ -827,18 +827,16 @@ export default {
             //uploaded files
             ssp_id: 0,
             file_existing_ictos: null,
-            existing_ict_org_struct_upload: null,
+            existing_ict_org_struct_upload: '',
             file_proposed_ictos: null,
             // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
-            proposed_ict_org_struct_upload: null,
+            proposed_ict_org_struct_upload: '',
             file_placement_ictos: null,
             // placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
-            placement_ict_org_struct_upload: null,
-
+            placement_ict_org_struct_upload: '',
             //selected calendar year
             startCY: null,
             endCY: null,
-
             //search
             searchQuery: null,
             searchExpanded: false,
@@ -869,9 +867,9 @@ export default {
 
 
         // If there's an initial value, set it to the file property
-        if (this.existing_ict_org_struct_upload) {
-            this.file_existing_ictos = this.existing_ict_org_struct_upload;
-        }
+        // if (this.existing_ict_org_struct_upload) {
+        //     this.file_existing_ictos = this.existing_ict_org_struct_upload;
+        // }
         // if (this.proposed_ict_org_struct_upload) {
         //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
         // }
@@ -1409,7 +1407,7 @@ export default {
 
                     let diagrams = res.data['diagrams'];
                     //alert(diagrams.sspID);
-                    if (diagrams && Object.keys(diagrams).length > 0) {
+                    if (diagrams.sspID > 0) {
                         this.ssp_id  = diagrams.sspID ?? 0;
                         this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart ?? '';
                         this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart ?? '';
@@ -1424,9 +1422,9 @@ export default {
                         this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }else{
                         this.ssp_id = 0;
-                        this.existing_ict_org_struct_upload = null;
-                        this.proposed_ict_org_struct_upload = null;
-                        this.placement_ict_org_struct_upload = null;
+                        this.existing_ict_org_struct_upload = '';
+                        this.proposed_ict_org_struct_upload = '';
+                        this.placement_ict_org_struct_upload = '';
                         this.file_existing_ictos = null;
                         this.file_proposed_ictos = null;
                         this.file_placement_ictos = null;
@@ -1704,8 +1702,6 @@ export default {
                         }
                     }
                 );
-
-
                 // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
@@ -1721,7 +1717,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'ICT Organizational Structure added successfully.',
+                        title: 'Resource Requirements saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //window.location.reload();

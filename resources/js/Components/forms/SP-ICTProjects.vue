@@ -84,7 +84,7 @@
                                         </td>
                                         <td class="border px-4 py-2 text-center">
                                             <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
-                                                @click="openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, true)">
+                                                @click="openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, element.prj_yr_start, element.prj_yr_end, true)">
                                                 <font-awesome-icon icon="fa-solid fa-code-branch"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
@@ -2002,14 +2002,14 @@ export default {
                 });
             }
         },
-        openModal_rr: function (index, proj_id, proj_cty, prj_name) {
+        openModal_rr: function (index, proj_id, proj_cty, prj_name, prj_start, prj_end) {
             //const record = this.tableData[index];
             const prj_category = this.check_type(proj_cty);
             this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_rr = true;
             this.getICTProjectData();
-            this.getResourceRequirements(proj_id);
+            this.getResourceRequirements(proj_id, prj_start, prj_end);
         },
         closeModal_rr() {
             this.isOpen_rr = false;
@@ -2168,7 +2168,7 @@ export default {
                         }).then(() => {
                             this.closeModal_add_rr();
                             this.isLoading = true;
-                            this.getResourceRequirements(this.ict_proj_id);
+                            this.getResourceRequirements(this.ict_proj_id, 0, 0);
                             console.log('Item deleted:', response.data);
                         });
                     } catch (error) {
@@ -2310,7 +2310,7 @@ export default {
                     }).then(() => {
                         this.closeModal_add_rr();
                         this.isLoading = true;
-                        this.getResourceRequirements(this.ict_proj_id);
+                        this.getResourceRequirements(this.ict_proj_id,0,0);
                     });
                 }
             } catch (error) {
@@ -2327,7 +2327,7 @@ export default {
             }
         },
         //Get resource requirements
-        async getResourceRequirements(proj_id) {
+        async getResourceRequirements(proj_id, start, end) {
             this.isLoading = true;
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -2339,11 +2339,11 @@ export default {
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
                     this.res_years_val = [];
-                    this.res_years = 1;
 
                     if (res.data.length == 0) {
                         // this.res_years = 0;
                         this.data_status = 'No data to display.';
+                        this.res_years = (parseInt(end) - parseInt(start)) + 1;
                     } else {
                         this.data_status = 'Loading data...';
                         Object.entries(res.data).forEach(([category, subCategories]) => {

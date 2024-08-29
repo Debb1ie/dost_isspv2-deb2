@@ -28389,14 +28389,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         });
       }
     },
-    openModal_rr: function openModal_rr(index, proj_id, proj_cty, prj_name) {
+    openModal_rr: function openModal_rr(index, proj_id, proj_cty, prj_name, prj_start, prj_end) {
       //const record = this.tableData[index];
       var prj_category = this.check_type(proj_cty);
       this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
       this.ict_proj_id = proj_id;
       this.isOpen_rr = true;
       this.getICTProjectData();
-      this.getResourceRequirements(proj_id);
+      this.getResourceRequirements(proj_id, prj_start, prj_end);
     },
     closeModal_rr: function closeModal_rr() {
       this.isOpen_rr = false;
@@ -28554,7 +28554,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             }).then(function () {
               _this14.closeModal_add_rr();
               _this14.isLoading = true;
-              _this14.getResourceRequirements(_this14.ict_proj_id);
+              _this14.getResourceRequirements(_this14.ict_proj_id, 0, 0);
               console.log('Item deleted:', response.data);
             });
           } catch (error) {
@@ -28730,7 +28730,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 }).then(function () {
                   _this17.closeModal_add_rr();
                   _this17.isLoading = true;
-                  _this17.getResourceRequirements(_this17.ict_proj_id);
+                  _this17.getResourceRequirements(_this17.ict_proj_id, 0, 0);
                 });
               }
               _context9.next = 23;
@@ -28757,7 +28757,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     //Get resource requirements
-    getResourceRequirements: function getResourceRequirements(proj_id) {
+    getResourceRequirements: function getResourceRequirements(proj_id, start, end) {
       var _this18 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
@@ -28773,10 +28773,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this18.mooeTotal = 0;
                 _this18.grandTotal = 0;
                 _this18.res_years_val = [];
-                _this18.res_years = 1;
                 if (res.data.length == 0) {
                   // this.res_years = 0;
                   _this18.data_status = 'No data to display.';
+                  _this18.res_years = parseInt(end) - parseInt(start) + 1;
                 } else {
                   _this18.data_status = 'Loading data...';
                   Object.entries(res.data).forEach(function (_ref) {
@@ -32137,7 +32137,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       totalCost: 0,
       mooeTotal: 0,
       coTotal: 0
-    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", null), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", null), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", null), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "initialAgencyID", 0), "isLoading", false), "checker", true);
+    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", ''), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", ''), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "initialAgencyID", 0), "isLoading", false), "checker", true);
   },
   computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('agency', ['agencyID'])),
   mounted: function mounted() {
@@ -32155,9 +32155,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.fetchDatabaseOptions();
 
     // If there's an initial value, set it to the file property
-    if (this.existing_ict_org_struct_upload) {
-      this.file_existing_ictos = this.existing_ict_org_struct_upload;
-    }
+    // if (this.existing_ict_org_struct_upload) {
+    //     this.file_existing_ictos = this.existing_ict_org_struct_upload;
+    // }
     // if (this.proposed_ict_org_struct_upload) {
     //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
     // }
@@ -32862,7 +32862,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
                 var diagrams = res.data['diagrams'];
                 //alert(diagrams.sspID);
-                if (diagrams && Object.keys(diagrams).length > 0) {
+                if (diagrams.sspID > 0) {
                   var _diagrams$sspID, _diagrams$agn_ict_org, _diagrams$ssp_ict_org, _diagrams$ssp_ict_org2;
                   _this10.ssp_id = (_diagrams$sspID = diagrams.sspID) !== null && _diagrams$sspID !== void 0 ? _diagrams$sspID : 0;
                   _this10.existing_ict_org_struct_upload = (_diagrams$agn_ict_org = diagrams.agn_ict_orgchart) !== null && _diagrams$agn_ict_org !== void 0 ? _diagrams$agn_ict_org : '';
@@ -32878,9 +32878,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this10.$refs.img_file3.displayImage(_this10.placement_ict_org_struct_upload);
                 } else {
                   _this10.ssp_id = 0;
-                  _this10.existing_ict_org_struct_upload = null;
-                  _this10.proposed_ict_org_struct_upload = null;
-                  _this10.placement_ict_org_struct_upload = null;
+                  _this10.existing_ict_org_struct_upload = '';
+                  _this10.proposed_ict_org_struct_upload = '';
+                  _this10.placement_ict_org_struct_upload = '';
                   _this10.file_existing_ictos = null;
                   _this10.file_proposed_ictos = null;
                   _this10.file_placement_ictos = null;
@@ -33191,7 +33191,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
                   icon: 'success',
-                  title: 'ICT Organizational Structure added successfully.',
+                  title: 'Resource Requirements saved successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //window.location.reload();
@@ -48957,7 +48957,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         type: "button",
         "class": "bg-sidebar rounded-full px-3 mx-2 never-disable",
         onClick: function onClick($event) {
-          return $options.openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, true);
+          return $options.openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, element.prj_yr_start, element.prj_yr_end, true);
         }
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-code-branch",
