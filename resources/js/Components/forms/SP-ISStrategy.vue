@@ -1042,6 +1042,7 @@ export default {
 
         addNewDR_field(){
             this.new_added_db = 1;
+            this.frmModalDR.db_id = 0;
             this.openModal_dr(true);
         },
 
@@ -1255,14 +1256,13 @@ export default {
 
                 const formData = new FormData();
                 for (const key in this.frmModalDR) {
-                    if(this.frmModalDR[key]){
-                        if(key == 'is_db_served'){
-                            formData.append(key, this.tagsISServed);
-                        }else{
-                            formData.append(key, this.frmModalDR[key]);  
-                        } 
+                    if(key == 'is_db_served'){
+                        formData.append(key, this.tagsISServed);
+                    }else{
+                        formData.append(key, this.frmModalDR[key]);  
                     } 
                 }
+                //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 const response = await axios.post('/store-db-req', formData, {
                     headers: {
@@ -1281,17 +1281,18 @@ export default {
                         title: 'Database Required '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        //push the nwely added entry to Proposed IS databaswe required field, if any
+                        if(this.new_added_db > 0){
+                            this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
+                            alert(this.frmModalProp.is_db_required);
+                            this.errors_prop.is_db_required = [''];
+                        }
                         this.closeModal_dr();
                         this.isLoading = true;
                         //Display to table database required
                         this.loadDbReqs();
                         this.databaseTable.resetTable();
                         this.getDBReqList();
-                        //push the nwely added entry to Proposed IS databaswe required field, if any
-                        if(this.new_added_db > 0){
-                            this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
-                            this.errors_prop.is_db_required = [''];
-                        }
                     });
                 }
             } catch (error) {
