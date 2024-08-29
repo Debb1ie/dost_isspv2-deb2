@@ -60,13 +60,30 @@ class ResourceRequirementsController extends Controller
             }
         }
 
-        VisionMissionStatement::updateOrCreate(
-            ['agn_id' => $agencyID],
-            [
-                'agn_id' => $agencyID,
-                'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
-            ]
-        );
+        //Save to Existing ICT Org. Chart
+        $cnt_rec = VisionMissionStatement::where('agn_id', $agencyID)->count();
+        if($cnt_rec > 0){
+            VisionMissionStatement::where('agn_id', $agencyID)
+                ->update(
+                    [
+                        'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
+                    ]
+                );
+        }else{
+            VisionMissionStatement::where('agn_id', $agencyID)
+                ->create(
+                    [
+                        'agn_id' => $agencyID,
+                        'agn_mndt_legal' => '',
+                        'agn_mndt_func' => '',
+                        'agn_vision' => '',
+                        'agn_mission' => '',
+                        'agn_func_chart' => '',
+                        'agn_org_chart' => '',
+                        'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
+                    ]
+                );
+        }
 
         //Proposed ICT Org Struct
         if ($request->hasFile('proposed_ict_org_struct_upload')) {
