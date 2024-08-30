@@ -1826,32 +1826,32 @@ export default {
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
             }
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
 
-            this.loadData(start, end, this.agencyID);
+            this.loadData(start, end, agency);
         },
          //function to be call if agency changes
          checkAgency() {
-            if (this.agencyID) {
-                let start,end;
-                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                    start = this.startYear;
-                    end = this.endYear;
-                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-                    start = this.startCY;
-                    end = this.endCY;
-                }else{
-                    start = new Date().getFullYear();
-                    end = new Date().getFullYear();
-                }
-                this.loadData(start, end, this.agencyID);
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.loadData(start, end, agency);
         },
         async loadData(start, end, agencyID) {
             this.isLoading = true;
             // Execute the data fetching
-            await this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
-            await this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
             await this.getISStratData();
+            this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + agencyID);
+            this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + agencyID); 
         },
         getSelCY() {
             const globalState = inject('globalState');
