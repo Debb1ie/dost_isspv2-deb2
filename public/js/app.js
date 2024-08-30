@@ -30774,26 +30774,26 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         start = new Date().getFullYear();
         end = new Date().getFullYear();
       }
-      this.loadData(start, end, this.agencyID);
+      var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      this.loadData(start, end, agency);
     },
     //function to be call if agency changes
     checkAgency: function checkAgency() {
-      if (this.agencyID) {
-        var start, end;
-        if (this.startYear > 0 && this.endYear > 0) {
-          //dynamic year value
-          start = this.startYear;
-          end = this.endYear;
-        } else if (this.startCY > 0 && this.endCY > 0) {
-          // initial year value if any
-          start = this.startCY;
-          end = this.endCY;
-        } else {
-          start = new Date().getFullYear();
-          end = new Date().getFullYear();
-        }
-        this.loadData(start, end, this.agencyID);
+      var start, end;
+      if (this.startYear > 0 && this.endYear > 0) {
+        //dynamic year value
+        start = this.startYear;
+        end = this.endYear;
+      } else if (this.startCY > 0 && this.endCY > 0) {
+        // initial year value if any
+        start = this.startCY;
+        end = this.endCY;
+      } else {
+        start = new Date().getFullYear();
+        end = new Date().getFullYear();
       }
+      var agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+      this.loadData(start, end, agency);
     },
     loadData: function loadData(start, end, agencyID) {
       var _this20 = this;
@@ -30804,14 +30804,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this20.isLoading = true;
               // Execute the data fetching
               _context10.next = 3;
-              return _this20.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + _this20.agencyID);
-            case 3:
-              _context10.next = 5;
-              return _this20.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + _this20.agencyID);
-            case 5:
-              _context10.next = 7;
               return _this20.getISStratData();
-            case 7:
+            case 3:
+              _this20.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + agencyID);
+              _this20.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + agencyID);
+            case 5:
             case "end":
               return _context10.stop();
           }
