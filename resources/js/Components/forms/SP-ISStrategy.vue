@@ -874,6 +874,9 @@ export default {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
+        getISStrategyData(){
+            
+        },
         //search-filter data
         triggerSearch(field) {
             if (field === 'is') {
@@ -1845,42 +1848,10 @@ export default {
         },
         async loadData(start, end, agencyID) {
             this.isLoading = true;
-            this.proposedISTable.data.value = [];
-            this.proposedISTable.checker.value = true;
-             this.databaseTable.data.value = [];
-            this.databaseTable.checker.value = true;
-            // Define the minimum loading time
-            const minLoadingTime = 1500; // 1.5 seconds
-
-            // Start the timer
-            const startTime = Date.now();
-
-            // Function to handle hiding the loading indicator
-            const hideLoading = () => {
-                const elapsedTime = Date.now() - startTime;
-                const delay = Math.max(0, minLoadingTime - elapsedTime);
-                
-                // Ensure that `this.isLoading` is set to false after the minimum time
-                setTimeout(() => {
-                    this.isLoading = false;
-                }, delay);
-            };
-
-            try {
-                // Introduce a delay for minimum loading time
-                await new Promise(resolve => setTimeout(resolve, minLoadingTime));
-
-                // Execute the data fetching
-                await this.getISStratData();
-                await this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
-                await this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
-                
-            } catch (error) {
-                console.error('There was a problem with the fetch operation:', error);
-            } finally {
-                // Ensure the loading indicator is hidden after the minimum display time
-                hideLoading();
-            }
+            // Execute the data fetching
+            await this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
+            await this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
+            await this.getISStratData();
         },
         getSelCY() {
             const globalState = inject('globalState');

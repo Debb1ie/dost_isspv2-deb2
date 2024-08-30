@@ -29625,6 +29625,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },
+    getISStrategyData: function getISStrategyData() {},
     //search-filter data
     triggerSearch: function triggerSearch(field) {
       if (field === 'is') {
@@ -30797,59 +30798,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     loadData: function loadData(start, end, agencyID) {
       var _this20 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
-        var minLoadingTime, startTime, hideLoading;
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
           while (1) switch (_context10.prev = _context10.next) {
             case 0:
               _this20.isLoading = true;
-              _this20.proposedISTable.data.value = [];
-              _this20.proposedISTable.checker.value = true;
-              _this20.databaseTable.data.value = [];
-              _this20.databaseTable.checker.value = true;
-              // Define the minimum loading time
-              minLoadingTime = 1500; // 1.5 seconds
-              // Start the timer
-              startTime = Date.now(); // Function to handle hiding the loading indicator
-              hideLoading = function hideLoading() {
-                var elapsedTime = Date.now() - startTime;
-                var delay = Math.max(0, minLoadingTime - elapsedTime);
-
-                // Ensure that `this.isLoading` is set to false after the minimum time
-                setTimeout(function () {
-                  _this20.isLoading = false;
-                }, delay);
-              };
-              _context10.prev = 8;
-              _context10.next = 11;
-              return new Promise(function (resolve) {
-                return setTimeout(resolve, minLoadingTime);
-              });
-            case 11:
-              _context10.next = 13;
-              return _this20.getISStratData();
-            case 13:
-              _context10.next = 15;
+              // Execute the data fetching
+              _context10.next = 3;
               return _this20.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + _this20.agencyID);
-            case 15:
-              _context10.next = 17;
+            case 3:
+              _context10.next = 5;
               return _this20.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + _this20.agencyID);
-            case 17:
-              _context10.next = 22;
-              break;
-            case 19:
-              _context10.prev = 19;
-              _context10.t0 = _context10["catch"](8);
-              console.error('There was a problem with the fetch operation:', _context10.t0);
-            case 22:
-              _context10.prev = 22;
-              // Ensure the loading indicator is hidden after the minimum display time
-              hideLoading();
-              return _context10.finish(22);
-            case 25:
+            case 5:
+              _context10.next = 7;
+              return _this20.getISStratData();
+            case 7:
             case "end":
               return _context10.stop();
           }
-        }, _callee10, null, [[8, 19, 22, 25]]);
+        }, _callee10);
       }))();
     },
     getSelCY: function getSelCY() {
