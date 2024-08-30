@@ -860,16 +860,15 @@ export default {
             if (this.proposed_ntwrk_layout_chart) {
                 this.file_nl = this.proposed_ntwrk_layout_chart;
             }
+            // Other synchronous operations
+            this.loadDbReqs();
+            this.loadISList();
+            this.getPropISList();
+            this.getDBReqList();
         }).catch(error => {
             console.error('Error fetching initial data:', error);
             // Handle error if necessary
         });
-
-        // Other synchronous operations
-        this.loadDbReqs();
-        this.loadISList();
-        this.getPropISList();
-        this.getDBReqList();
     },
     methods: {
         getCSRFToken() {
@@ -1229,8 +1228,11 @@ export default {
                         this.isLoading = true;
                         //Display to table proposed IS
                         this.loadISList();
+                        this.loadDbReqs();
                         this.proposedISTable.resetTable();
+                        this.databaseTable.resetTable();
                         this.getPropISList();
+                        this.getDBReqList();
                     });  
                 }
             } catch (error) {

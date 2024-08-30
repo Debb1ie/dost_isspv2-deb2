@@ -383,12 +383,11 @@ class IsStrategyController extends Controller
             if (auth()->user()->usr_id) {
                 //Update IS Strat additional information
                 $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
+                $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
                 if($sspID > 0){
                     $sspYear = $data['ssp_endYear'];
-                    $agencyID = $data['ssp_agency'];
                 }else{
                     $sspYear = $data['ssp_startYear'];
-                    $agencyID = auth()->user()->usr_agn_id;
                 }
                 //Check if affiliated agency of the user is existing or not
                 if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
@@ -530,43 +529,12 @@ class IsStrategyController extends Controller
             $orderDirection = $request->input('direction', 'ASC');
             $searchString = $request->input('search', '');
     
-            $updateInfosysQuery  = DatabaseRequiredModel::query();
-            $updateInfosysQuery->where('db_yr_start', '<=', $end)->where('db_yr_end', '>=', $start);
+            $query  = DatabaseRequiredModel::query();
+            $query->where('db_yr_start', '<=', $end)->where('db_yr_end', '>=', $start);
             
             if($agencyID > 0){
-                $updateInfosysQuery->where('db_agn_id', $agencyID);
-            }else{
-                $updateInfosysQuery->where('db_agn_id', auth()->user()->usr_agn_id);
-            }
-
-            $itemsToUpdate = $updateInfosysQuery->get();
-
-            foreach ($itemsToUpdate as $item) {
-                $isServed = ProposedISModel::select('sys_name')
-                    ->whereRaw("CONCAT('|', sys_dbid, '|') LIKE '%|{$item->db_id}|%'")
-                    ->pluck('sys_name')
-                    ->unique() 
-                    ->toArray();
-                
-                // Combine sys_name values with db_infosys
-                $isServedNames = !empty($isServed) ? implode(',', $isServed) : '';
-                
-                // Ensure unique and concatenated values
-                $existingInfosys = !empty($item->db_infosys) ? explode(',', $item->db_infosys) : [];
-                $combinedInfosys = array_unique(array_merge($existingInfosys, $isServed));
-                $item->db_infosys = implode(',', $combinedInfosys);
-                
-                $item->save();
-            }
-
-            //Apply search filters
-            $query = DatabaseRequiredModel::query();
-            $query->where('db_yr_start', '<=', $end)
-                ->where('db_yr_end', '>=', $start);
-
-            if ($agencyID > 0) {
                 $query->where('db_agn_id', $agencyID);
-            } else {
+            }else{
                 $query->where('db_agn_id', auth()->user()->usr_agn_id);
             }
 
@@ -578,9 +546,27 @@ class IsStrategyController extends Controller
                     ->orWhere('db_infosys', 'LIKE', "%{$searchString}%");
                 });
             }
-
             $query->orderBy($orderByColumn, $orderDirection);
-            return $query->paginate($perPage, ['*'], 'page', $page);
+            $paginatedResults = $query->paginate($perPage, ['*'], 'page', $page);
+
+            //Update db_infosys Field in Memory
+            $paginatedResults->getCollection()->transform(function ($item) {
+                // Fetch all related sys_name values
+                $isServed = ProposedISModel::select('sys_name')
+                    ->whereRaw("CONCAT('|', sys_dbid, '|') LIKE '%|{$item->db_id}|%'")
+                    ->pluck('sys_name')
+                    ->unique() // Remove duplicates
+                    ->toArray();
+                
+                // Combine sys_name values with existing db_infosys
+                $isServedNames = !empty($isServed) ? implode(',', $isServed) : '';
+                
+                // Concatenate with the existing db_infosys field
+                $item->db_infosys = $item->db_infosys ? $item->db_infosys . ',' . $isServedNames : $isServedNames;
+                
+                return $item;
+            });
+            return $paginatedResults;
         }
         catch (Exception $e) {
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
