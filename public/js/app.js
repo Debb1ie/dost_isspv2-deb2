@@ -30051,8 +30051,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this8.isLoading = true;
                   //Display to table proposed IS
                   _this8.loadISList();
+                  _this8.loadDbReqs();
                   _this8.proposedISTable.resetTable();
+                  _this8.databaseTable.resetTable();
                   _this8.getPropISList();
+                  _this8.getDBReqList();
                 });
               }
               _context4.next = 19;
@@ -30135,7 +30138,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   //Display to table database required
                   _this9.loadDbReqs();
                   _this9.databaseTable.resetTable();
-                  _this9.proposedISTable.resetTable();
                   _this9.getDBReqList();
                 });
               }

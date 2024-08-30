@@ -1228,8 +1228,11 @@ export default {
                         this.isLoading = true;
                         //Display to table proposed IS
                         this.loadISList();
+                        this.loadDbReqs();
                         this.proposedISTable.resetTable();
+                        this.databaseTable.resetTable();
                         this.getPropISList();
+                        this.getDBReqList();
                     });  
                 }
             } catch (error) {
@@ -1290,7 +1293,6 @@ export default {
                         //Display to table database required
                         this.loadDbReqs();
                         this.databaseTable.resetTable();
-                        this.proposedISTable.resetTable();
                         this.getDBReqList();
                     });
                 }
