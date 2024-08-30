@@ -587,14 +587,6 @@ class IsStrategyController extends Controller
         }
     }
 
-    //Get proposed IS per database required entry
-    public function getISRecords($sysID){
-        $get_is_served = ProposedISModel::select('sys_name')->whereRaw("CONCAT('|', sys_dbid, '|') LIKE '%|". $sysID ."|%'")->get();
-        // $get_is = ProposedISModel::whereRaw('FIND_IN_SET(?, sys_db_id)', [$sysID])->get();
-        // $get_is_list = !empty($get_is) ? implode('|', $get_is) : '';
-        return response()->json(['get_is_served' => $get_is_served]);
-    }
-
     //Delete Records
     public function deleteISStrat($id, $type){
         try{
