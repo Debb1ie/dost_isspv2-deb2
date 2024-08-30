@@ -29611,16 +29611,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       if (_this2.proposed_ntwrk_layout_chart) {
         _this2.file_nl = _this2.proposed_ntwrk_layout_chart;
       }
+      // Other synchronous operations
+      _this2.loadDbReqs();
+      _this2.loadISList();
+      _this2.getPropISList();
+      _this2.getDBReqList();
     })["catch"](function (error) {
       console.error('Error fetching initial data:', error);
       // Handle error if necessary
     });
-
-    // Other synchronous operations
-    this.loadDbReqs();
-    this.loadISList();
-    this.getPropISList();
-    this.getDBReqList();
   },
   methods: {
     getCSRFToken: function getCSRFToken() {
@@ -30136,6 +30135,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   //Display to table database required
                   _this9.loadDbReqs();
                   _this9.databaseTable.resetTable();
+                  _this9.proposedISTable.resetTable();
                   _this9.getDBReqList();
                 });
               }
