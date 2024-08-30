@@ -108,6 +108,7 @@ Route::middleware([
         Route::get('/get-is-list/{start}/{end}/{agencyID}', [IsStrategyController::class, 'getPropISList']);
         Route::get('/get-info-sys/{id}', [IsStrategyController::class, 'getInfoSys']);
         Route::get('/get-db-req/{id}', [IsStrategyController::class, 'getDBReq']);
+        Route::get('/get-is-records/{id}', [IsStrategyController::class, 'getISRecords']);
 
         Route::middleware(['validateEditableSPAP'])->group(function () {
             Route::post('/store-proposed-is', [IsStrategyController::class, 'saveProposedIS']);

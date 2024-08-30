@@ -530,28 +530,69 @@ class IsStrategyController extends Controller
             $orderDirection = $request->input('direction', 'ASC');
             $searchString = $request->input('search', '');
     
+            $updateInfosysQuery  = DatabaseRequiredModel::query();
+            $updateInfosysQuery->where('db_yr_start', '<=', $end)->where('db_yr_end', '>=', $start);
+            
+            if($agencyID > 0){
+                $updateInfosysQuery->where('db_agn_id', $agencyID);
+            }else{
+                $updateInfosysQuery->where('db_agn_id', auth()->user()->usr_agn_id);
+            }
+
+            $itemsToUpdate = $updateInfosysQuery->get();
+
+            foreach ($itemsToUpdate as $item) {
+                $isServed = ProposedISModel::select('sys_name')
+                    ->whereRaw("CONCAT('|', sys_dbid, '|') LIKE '%|{$item->db_id}|%'")
+                    ->pluck('sys_name')
+                    ->unique() 
+                    ->toArray();
+                
+                // Combine sys_name values with db_infosys
+                $isServedNames = !empty($isServed) ? implode(',', $isServed) : '';
+                
+                // Ensure unique and concatenated values
+                $existingInfosys = !empty($item->db_infosys) ? explode(',', $item->db_infosys) : [];
+                $combinedInfosys = array_unique(array_merge($existingInfosys, $isServed));
+                $item->db_infosys = implode(',', $combinedInfosys);
+                
+                $item->save();
+            }
+
+            //Apply search filters
             $query = DatabaseRequiredModel::query();
+            $query->where('db_yr_start', '<=', $end)
+                ->where('db_yr_end', '>=', $start);
+
+            if ($agencyID > 0) {
+                $query->where('db_agn_id', $agencyID);
+            } else {
+                $query->where('db_agn_id', auth()->user()->usr_agn_id);
+            }
+
             if (!empty($searchString)) {
-                $query->where(function($q) use ($searchString) {
+                $query->where(function ($q) use ($searchString) {
                     $q->where('db_name', 'LIKE', "%{$searchString}%")
                     ->orWhere('db_status', 'LIKE', "%{$searchString}%")
                     ->orWhere('db_owner', 'LIKE', "%{$searchString}%")
                     ->orWhere('db_infosys', 'LIKE', "%{$searchString}%");
                 });
             }
-            $query->where('db_yr_start', '<=', $end)->where('db_yr_end', '>=', $start);
-            
-            if($agencyID > 0){
-                $query = $query->where('db_agn_id', $agencyID);
-            }else{
-                $query = $query->where('db_agn_id', auth()->user()->usr_agn_id);
-            }
+
             $query->orderBy($orderByColumn, $orderDirection);
             return $query->paginate($perPage, ['*'], 'page', $page);
         }
         catch (Exception $e) {
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
+    }
+
+    //Get proposed IS per database required entry
+    public function getISRecords($sysID){
+        $get_is_served = ProposedISModel::select('sys_name')->whereRaw("CONCAT('|', sys_dbid, '|') LIKE '%|". $sysID ."|%'")->get();
+        // $get_is = ProposedISModel::whereRaw('FIND_IN_SET(?, sys_db_id)', [$sysID])->get();
+        // $get_is_list = !empty($get_is) ? implode('|', $get_is) : '';
+        return response()->json(['get_is_served' => $get_is_served]);
     }
 
     //Delete Records

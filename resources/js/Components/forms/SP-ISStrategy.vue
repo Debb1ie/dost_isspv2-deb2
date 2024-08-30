@@ -1284,7 +1284,6 @@ export default {
                         //push the nwely added entry to Proposed IS databaswe required field, if any
                         if(this.new_added_db > 0){
                             this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
-                            alert(this.frmModalProp.is_db_required);
                             this.errors_prop.is_db_required = [''];
                         }
                         this.closeModal_dr();

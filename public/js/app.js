@@ -30129,7 +30129,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   //push the nwely added entry to Proposed IS databaswe required field, if any
                   if (_this9.new_added_db > 0) {
                     _this9.frmModalProp.is_db_required.push(_this9.frmModalDR.is_db_name);
-                    alert(_this9.frmModalProp.is_db_required);
                     _this9.errors_prop.is_db_required = [''];
                   }
                   _this9.closeModal_dr();
