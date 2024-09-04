@@ -107,7 +107,7 @@ class DashboardController extends Controller
             'tblresource_requirements' => [
                 'table_name' => 'Resource Requirements', 
                 'id_field' => 'res_agn_id', // Dynamic ID field for this table
-                'fields' => ['res_ofc_id' => 'Resource requirement office', 'res_category' => 'Resource requirement category', 'res_aclass' => 'Resource requirement class', 'res_itm_id' => 'Resource requirement item', 'res_ict_ongoing' => 'Continuing Costs name of IS/Database/ICT Project']
+                'fields' => ['res_ofc_id' => 'Resource requirement office', 'res_category' => 'Resource requirement category', 'res_aclass' => 'Resource requirement class', 'res_itm_id' => 'Resource requirement item']
             ],
             'tblict_project_measurements' => [
                 'table_name' => 'Performance Measurement Framework', 

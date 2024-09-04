@@ -1225,6 +1225,8 @@ export default {
             isOpen: false,
             isOpen_rr: false,
             isOpen_add_rr: false,
+            rr_startCY: 0,
+            rr_endCY: 0,
             isOpen_pmf: false,
             isOpen_add_pmf: false,
             isOpen_agn: false,
@@ -2008,6 +2010,8 @@ export default {
             this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_rr = true;
+            this.rr_startCY = prj_start;
+            this.rr_endCY = prj_end;
             this.getICTProjectData();
             this.getResourceRequirements(proj_id, prj_start, prj_end);
         },
@@ -2019,6 +2023,8 @@ export default {
             this.res_mooe_total = [];
             this.res_grand_total = [];
             this.ict_item_cost = 0;
+            this.rr_startCY = 0;
+            this.rr_endCY = 0;
             this.errors_rr = [];
         },
         closeModal_add_rr() {
@@ -2168,7 +2174,7 @@ export default {
                         }).then(() => {
                             this.closeModal_add_rr();
                             this.isLoading = true;
-                            this.getResourceRequirements(this.ict_proj_id, 0, 0);
+                            this.getResourceRequirements(this.ict_proj_id, this.rr_startCY, this.rr_endCY);
                             console.log('Item deleted:', response.data);
                         });
                     } catch (error) {
