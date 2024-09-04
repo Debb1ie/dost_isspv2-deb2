@@ -610,7 +610,7 @@ export default {
                 } else{
                     Swal.fire({
                         icon: 'success',
-                        title: "ISSP record submitted successfully.",
+                        title: "ISSP submitted successfully.",
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         // this.isLoading = true;
@@ -714,7 +714,7 @@ export default {
                 await Promise.all(promises);
                 Swal.fire({
                     icon: 'success',
-                    title: 'Notification Remarks added successfully.',
+                    title: 'Notification remarks added successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     this.fetchAgencyProfiles(this.start, this.end);
@@ -741,7 +741,7 @@ export default {
                 await Promise.all(promises);
                 Swal.fire({
                     icon: 'success',
-                    title: 'Submission status updated successfully.',
+                    title: 'Remarks added successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     this.fetchAgencyProfiles(this.start, this.end);

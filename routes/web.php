@@ -223,28 +223,8 @@ Route::middleware([
         Route::get('/get-agency-offices/{agencyID}', [UserAccountController::class, "getOffices"]);
         Route::post('/store-user', [UserAccountController::class, "saveUser"]);
         Route::delete('/del-user/{id}', [UserAccountController::class, "deleteUser"]);
+        Route::get('/auto-suggest-user/{query}', [UserAccountController::class, "getSuggestedNames"]);
         Route::post('/send-invite-confirmation', [UserAccountController::class, 'sendInviteConfirmation']);
-        
-        // Route::get('/store-offices', [LibraryController::class, "storeOffices"])->name('store-offices');
-        // Route::post('/store-offices', [LibraryController::class, "storeOffices"]);
-        // Route::get('get-office', [LibraryController::class, 'getOffice']);
-
-        // Route::get('/store-offices-users', [LibraryController::class, "storeOfficeUsers"])->name('store-offices-users');
-        // Route::post('/store-offices-users', [LibraryController::class, "storeOfficeUsers"]);
-        // Route::get('get-office-user', [LibraryController::class, 'getOfficeUsers']);
-
-        // Route::get('/store-funding', [LibraryController::class, "storeFunding"])->name('store-funding');
-        // Route::post('/store-funding', [LibraryController::class, "storeFunding"]);
-
-        // Route::get('/store-agency', [LibraryController::class, "storeAgency"])->name('store-agency');
-        // Route::post('/store-agency', [LibraryController::class, "storeAgency"]);
-
-        // Route::get('/store-item', [LibraryController::class, "storeItem"])->name('store-item');
-        // Route::post('/store-item', [LibraryController::class, "storeItem"]);
-
-        // Route::get('get-agency', [LibraryController::class, 'getAgency']);
-        // Route::get('get-funding', [LibraryController::class, 'getFundingSource']);
-        // Route::get('get-item', [LibraryController::class, 'getItem']);
     });
     
     Route::get('/first-login', [DashboardController::class, 'firstLoginPage'])->name('first-login');

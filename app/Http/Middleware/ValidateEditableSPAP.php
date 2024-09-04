@@ -22,9 +22,9 @@ class ValidateEditableSPAP
         $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $user->usr_agn_id)->first();
 
         // Check if the user level is 1, then proceed without restriction
-        if ($usr_level == 1) {
-            return $next($request);
-        }
+        // if ($usr_level == 1) {
+        //     return $next($request);
+        // }
 
         // Check the status stage
         $stsStage = $cnt_status ? $cnt_status->sts_stage : null;
