@@ -27477,6 +27477,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       isOpen: false,
       isOpen_rr: false,
       isOpen_add_rr: false,
+      rr_startCY: 0,
+      rr_endCY: 0,
       isOpen_pmf: false,
       isOpen_add_pmf: false,
       isOpen_agn: false,
@@ -28395,6 +28397,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
       this.ict_proj_id = proj_id;
       this.isOpen_rr = true;
+      this.rr_startCY = prj_start;
+      this.rr_endCY = prj_end;
       this.getICTProjectData();
       this.getResourceRequirements(proj_id, prj_start, prj_end);
     },
@@ -28406,6 +28410,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.res_mooe_total = [];
       this.res_grand_total = [];
       this.ict_item_cost = 0;
+      this.rr_startCY = 0;
+      this.rr_endCY = 0;
       this.errors_rr = [];
     },
     closeModal_add_rr: function closeModal_add_rr() {
@@ -28554,7 +28560,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             }).then(function () {
               _this14.closeModal_add_rr();
               _this14.isLoading = true;
-              _this14.getResourceRequirements(_this14.ict_proj_id, 0, 0);
+              _this14.getResourceRequirements(_this14.ict_proj_id, _this14.rr_startCY, _this14.rr_endCY);
               console.log('Item deleted:', response.data);
             });
           } catch (error) {
