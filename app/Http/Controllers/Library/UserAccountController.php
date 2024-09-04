@@ -82,6 +82,21 @@ class UserAccountController extends Controller
         }
     }
 
+    //Get suggested names
+    public function getSuggestedNames($query)
+    {
+        // Validate the query
+        if (empty($query)) {
+            return response()->json([]);
+        }
+
+        // Fetch names from the database (assuming User model)
+        $suggestions = AgencyProfileModel::where('agn_head_fname', 'LIKE', "%$query%")
+            ->get(['agn_head_fname', 'agn_head_mi', 'agn_head_lname', 'agn_head_sfx']);
+
+        return response()->json($suggestions);
+    }
+
     // //Get List of Offices per Agency
     public function getOffices($agencyID)
     {

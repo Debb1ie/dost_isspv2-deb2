@@ -23,10 +23,30 @@
                             <div class="w-full md:w-3\/6">
                                 <input type="hidden" v-model="frmModal.usr_id"/>
                                 <span class="flex flex-row label-text">Employee Name</span>
-                                <div class="mt-0 flex justify-between">
-                                    <TextInput id="usr_fname" type="text"
+                                <div class="mt-0 flex justify-between relative">
+                                    <input
+                                        id="usr_fname"
+                                        type="text"
+                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                        v-model="frmModal.usr_fname"
+                                        @input="fetchSuggestions"
+                                        @focus="showSuggestions = true"
+                                        @blur="hideSuggestions"
+                                        placeholder="First Name"
+                                        />
+                                        <ul v-if="showSuggestions && suggestions.length > 0" class="suggestions-list">
+                                            <li v-for="(suggestion, index) in suggestions" :key="index" @mousedown="selectSuggestion(suggestion.agn_head_fname,suggestion.agn_head_mi,suggestion.agn_head_lname,suggestion.agn_head_sfx)">
+                                                {{ suggestion.agn_head_fname }}
+                                            </li>
+                                        </ul>
+                                    <!-- <input id="usr_fname" type="text"
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal.usr_fname" @input="clearError('usr_fname')" placeholder="First Name"/>
+                                        v-model="frmModal.usr_fname" @input="fetchSuggestions" placeholder="First Name"/>
+                                        <ul v-if="suggestions.length > 0" class="suggestions-list">
+                                            <li v-for="(suggestion, index) in suggestions" :key="index">
+                                                {{ suggestion }}
+                                            </li>
+                                        </ul> -->
                                 </div>
                                 <p v-if="errors.usr_fname" class="text-red-500 text-sm text-error">{{ errors.usr_fname[0] }}</p>
                             </div>
@@ -432,6 +452,8 @@ export default {
             searchQuery: "",
             showAgency: true,
             keyTable: 0,
+            suggestions: [],
+            showSuggestions: false,
             apiRoute: '/get-users',
             columns: {
                 'NAME': (row) => {
@@ -483,20 +505,53 @@ export default {
     },
     methods: {
       
-    doesRowMatchSearch(row, searchLower) {
-      return (
-        row.usr_fname.toLowerCase().includes(searchLower) ||
-        row.usr_lname.toLowerCase().includes(searchLower) ||
-        row.agn_name.toLowerCase().includes(searchLower) ||
-        row.agn_code.toLowerCase().includes(searchLower) ||
-        (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
-        (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
-        row.role_name.toLowerCase().includes(searchLower) ||
-        row.email.toLowerCase().includes(searchLower)
-      );
-    },
+        doesRowMatchSearch(row, searchLower) {
+            return (
+                row.usr_fname.toLowerCase().includes(searchLower) ||
+                row.usr_lname.toLowerCase().includes(searchLower) ||
+                row.agn_name.toLowerCase().includes(searchLower) ||
+                row.agn_code.toLowerCase().includes(searchLower) ||
+                (row.ofc_code && row.ofc_code.toLowerCase().includes(searchLower)) ||
+                (row.ofc_name && row.ofc_name.toLowerCase().includes(searchLower)) ||
+                row.role_name.toLowerCase().includes(searchLower) ||
+                row.email.toLowerCase().includes(searchLower)
+            );
+        },
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
+        async fetchSuggestions() {
+            if (this.frmModal.usr_fname.length < 2) {
+                this.suggestions = [];
+                this.clearError('usr_fname');
+                this.showSuggestions = false;
+                return;
+            }
+
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/auto-suggest-user/' + this.frmModal.usr_fname);
+                this.suggestions = response.data;
+                this.showSuggestions = true;
+            } catch (error) {
+                console.error('Error fetching suggestions:', error);
+            }
+        },
+        selectSuggestion(fname, mi, lname, sfx) {
+            this.frmModal.usr_fname = fname;
+            this.frmModal.usr_mname = mi;
+            this.frmModal.usr_lname = lname;
+            this.frmModal.usr_sfx = sfx;
+            this.errors.usr_fname = null;
+            this.errors.usr_lname = null;
+            this.suggestions = [];
+            this.showSuggestions = false;
+        },
+        hideSuggestions() {
+            // Delay hiding suggestions to allow for click events
+            setTimeout(() => {
+                this.showSuggestions = false;
+            }, 100);
         },
         openModal: function () {
             this.isOpen = true;
@@ -731,6 +786,7 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
+                    this.isLoading = false;
                 }else if (response.data.status === 'isExisting') {
                     // Update errors object with validation errors
                     //this.errors = response.data.errors;
@@ -778,6 +834,8 @@ export default {
                     text: 'There was a problem with the form submission.',
                     });
                 console.error('There was a problem with the fetch operation:', error);
+            }finally {
+                this.isLoading = false;
             }
         },
         //Get Item Category List

@@ -403,12 +403,10 @@ class ResourceRequirementsController extends Controller
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
 
-        if(auth()->user()->usr_level == 3){
-            $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
-        }
-
         if($agencyID > 0){
             $resources = $resources->where('res_agn_id', $agencyID);
+        }else{
+            $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
         }
 
         if($startCY > 0 && $endCY > 0){
@@ -572,14 +570,13 @@ class ResourceRequirementsController extends Controller
                 ->where('isp.ssp_date', '<=', $endCY . '-12-31');
         //Get diagram from agency profile
         $get_existng_org_chart = DB::table('tbldost_agency_profiles')->select('agn_ict_orgchart');
-        if(auth()->user()->usr_level == 3){
-            $get_strat = $get_strat->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
-            $get_existng_org_chart = $get_existng_org_chart->where('agn_id', auth()->user()->usr_agn_id)->first();
-        }
 
         if($agencyID > 0){
             $get_strat = $get_strat->where('isp.ssp_agn_id', $agencyID);
             $get_existng_org_chart = $get_existng_org_chart->where('agn_id', $agencyID)->first();
+        }else{
+             $get_strat = $get_strat->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
+            $get_existng_org_chart = $get_existng_org_chart->where('agn_id', auth()->user()->usr_agn_id)->first();
         }
         $get_strat_result = $get_strat->orderBy('isp.ssp_date', 'DESC')->first();
         //Merged agency org chart

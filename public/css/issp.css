@@ -997,6 +997,31 @@
   max-height: 35rem;
 }
 
+.suggestions-list {
+  border: 1px solid #ddd;
+  max-height: 120px;
+  overflow-y: auto;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: absolute;
+  width: calc(100% - 2px);
+  background-color: white;
+  z-index: 10;
+  top: 100%; /* Position below the input */
+  left: 0;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.suggestions-list li {
+  padding: 8px;
+  cursor: pointer;
+}
+
+.suggestions-list li:hover {
+  background-color: #f0f0f0;
+}
+
 
 
 

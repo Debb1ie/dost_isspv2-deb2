@@ -339,6 +339,7 @@ class DashboardController extends Controller
     //Get drilldown array for CO/MOOE/PS
     public function getDrilldownArrayBudget($category, $start, $end, $agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $totalRecords = 0;
         $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
             ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
@@ -416,6 +417,7 @@ class DashboardController extends Controller
 
     public function fetchHRData($start, $end, $agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $plantilla=0;$contractOfService=0;$nonPermanent=0;
         //Display HR Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
@@ -646,6 +648,7 @@ class DashboardController extends Controller
 
     public function fetchDrilldownData($category, $start, $end, $agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $totalRecords = 0;
         $getHRData = HumanResourceModel::select('*')
             ->where('ssp_agn_id', $agencyID)
