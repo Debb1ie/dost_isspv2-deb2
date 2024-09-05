@@ -27,7 +27,7 @@
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
                             @click="toggleSearch" />
                         <button type="button" @click="openModal(true)" :disabled="isDisabled"
-                        :class="{'cursor-not-allowed': isDisabled}" 
+                            :class="{'cursor-not-allowed': isDisabled}" 
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -1121,7 +1121,6 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-
             datepickerConfig: {
                 allowStopPropagation: true,
                 closeOnScroll: false,
@@ -1316,6 +1315,12 @@ export default {
             }
             this.loadData(start, end, this.agencyID);
         },
+        clearErrors(){
+            this.errors = {};
+            this.errors_ict = {};
+            this.errors_rr = {};
+            this.errors_pmf = {};
+        },
         async loadData(start, end, agencyID) {
             this.isLoading = true;
             this.ictTable.data.value = [];
@@ -1353,20 +1358,22 @@ export default {
         },
         //function to be call if agency changes
         checkAgency() {
-            if (this.agencyID) {
-                let start,end;
-                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                    start = this.startYear;
-                    end = this.endYear;
-                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-                    start = this.startCY;
-                    end = this.endCY;
-                }else{
-                    start = new Date().getFullYear();
-                    end = new Date().getFullYear();
-                }
-                this.loadData(start, end, this.agencyID);
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.loadData(start, end, agency);
+            //validation to check for editable fields
+            this.fetchUserData(agency); 
+            this.clearErrors();  
         },
         //get initial global value of start and end year
         getSelCY() {

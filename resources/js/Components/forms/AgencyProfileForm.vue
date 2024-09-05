@@ -214,7 +214,7 @@
                 <div class="flex flex-row gap-3">
                     <button type="button"
                         class="disabled:cursor-not-allowed inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                        @click="saveAgencyProfile" :disabled="isDisabled">
+                        @click="saveAgencyProfile" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}" >
                         Save
                     </button>
                 </div>
@@ -470,9 +470,11 @@ export default {
         },
          //function to be call if agency changes
         checkAgency() {
-            if (this.agencyID) {
-                this.getAgencyProfile();
-            }
+            this.getAgencyProfile();
+            //validation to check for editable fields
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.fetchUserData(agency);
+            this.errors = {};
         },
     },
     mounted() {

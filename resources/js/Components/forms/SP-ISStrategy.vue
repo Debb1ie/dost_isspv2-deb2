@@ -32,8 +32,8 @@
                         <!-- Input Box -->
                         <input @input="proposedISTable.search(searchInput_prop)" v-if="showSearchInput_is" type="text" v-model="searchInput_prop" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
-                        <button type="button" @click="openModal_prop(true)" :class="{'cursor-not-allowed': isDisabled}" 
-                        class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                        <button type="button" @click="openModal_prop(true)" :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
+                            class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
@@ -115,7 +115,7 @@
                         <!-- Input Box -->
                         <input @input="databaseTable.search(searchInput_db)" v-if="showSearchInput_db" type="text" v-model="searchInput_db" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('db')"/>
-                        <button type="button" @click="openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}"  
+                        <button type="button" @click="openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled" 
                         class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -207,7 +207,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        :class="{'cursor-not-allowed': isDisabled}" 
+                        :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveISStrategy">
                         Save
@@ -256,7 +256,7 @@
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
-                                        style="color: #0B6687" @click="!isDisabled && addNewDR_field()" :class="{'cursor-not-allowed': isDisabled}"/>
+                                        style="color: #0B6687" @click="!isDisabled && addNewDR_field()" :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"/>
                                 </button>
                             </div>
                             <p v-if="errors_prop.is_db_required" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_required[0] }}</p>
@@ -874,8 +874,10 @@ export default {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
-        getISStrategyData(){
-            
+        clearErrors(){
+            this.errors = {};
+            this.errors_prop = {};
+            this.errors_dr = {};
         },
         //search-filter data
         triggerSearch(field) {
@@ -1845,6 +1847,9 @@ export default {
             }
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
             this.loadData(start, end, agency);
+            //validation to check for editable fields
+            this.fetchUserData(agency);
+            this.clearErrors();
         },
         async loadData(start, end, agencyID) {
             this.isLoading = true;
