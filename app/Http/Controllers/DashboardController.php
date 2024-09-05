@@ -33,11 +33,12 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', ['check_status' => $cnt_status]);
     }
 
-    public function getSPAPConditions(){
+    public function getSPAPConditions($agencyID){
         $user = Auth::user();
         
+        $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $usr_level = $user->usr_level;
-        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
+        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
 
         return response()->json([
             'usr_level' => $usr_level,

@@ -21,7 +21,7 @@
                          <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
                         <button type="button" @click="openModal(true)" 
-                        :class="{'cursor-not-allowed': isDisabled}"
+                            :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -278,8 +278,7 @@
             <div class="mb-6"></div>
             <div class="flex flex-row justify-end mt-12">
                 <!-- Save button -->
-                <button type="button"
-                :class="{'cursor-not-allowed': isDisabled}"
+                <button type="button" :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
                     class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                     @click="saveICTStructure" >
                     Save
@@ -778,10 +777,6 @@ export default {
                 rr_allot_class: null,
                 rr_office: null,
                 res_ict_ongoing: null,
-                // rr_classification: null,
-                // rr_ongoing_proj: null,
-                // rr_system: null,
-                // rr_database: null,
             },
 
             currentYear: new Date().getFullYear(),
@@ -899,6 +894,7 @@ export default {
         //function to be call if agency changes
         checkAgency() {
             this.getResourceRequirements(this.rr_category);
+            this.errors = {};
         },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
@@ -1461,6 +1457,8 @@ export default {
                     console.error('Error fetching IS data:', error);
                 });
                 this.checker = false;
+                //validation to check for editable fields
+                this.fetchUserData(agency);
             } catch (error) {
                 console.error('Error fetching data:', error);
             } finally {
@@ -1670,8 +1668,6 @@ export default {
                 this.errors.placement_ict_org_struct_upload = [''];
             } 
         },
-
-
 
         // save image file/s 
         async saveICTStructure() {

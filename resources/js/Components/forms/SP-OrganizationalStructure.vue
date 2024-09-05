@@ -40,7 +40,7 @@
 
                                 <!-- Male Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
-                                    <input @input="validateNumber($event, 'male_filled_up')" v-model="formOrgStructure.male_filled_up"
+                                    <input @input="validateNumber($event, 'male_filled_up')" v-model="formOrgStructure.male_filled_up" :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                         class="male-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.male_filled_up" class="text-red-500 text-xs mt-1 text-error">{{errors.male_filled_up[0] }}</p>
@@ -49,7 +49,7 @@
                                 <!-- Female Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'female_filled_up')"
-                                        v-model="formOrgStructure.female_filled_up"
+                                        v-model="formOrgStructure.female_filled_up" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.female_filled_up" class="text-red-500 text-xs mt-1 text-error">{{errors.female_filled_up[0] }}</p>
@@ -68,7 +68,7 @@
                                 <!-- Male Contractual Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'male_contractual')"
-                                        v-model="formOrgStructure.male_contractual"
+                                        v-model="formOrgStructure.male_contractual" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="male-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.male_contractual" class="text-red-500 text-xs mt-1 text-error">{{errors.male_contractual[0] }}</p>
@@ -77,7 +77,7 @@
                                 <!-- Female Contractual Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'female_contractual')"
-                                        v-model="formOrgStructure.female_contractual"
+                                        v-model="formOrgStructure.female_contractual" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.female_contractual" class="text-red-500 text-xs mt-1 text-error">{{errors.female_contractual[0] }}</p>
@@ -96,7 +96,7 @@
                                 <!-- Male NonPermanent Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'male_non_permanent')"
-                                        v-model="formOrgStructure.male_non_permanent"
+                                        v-model="formOrgStructure.male_non_permanent" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="male-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.male_non_permanent" class="text-red-500 text-xs mt-1 text-error">{{errors.male_non_permanent[0] }}</p>
@@ -105,7 +105,7 @@
                                 <!-- Female Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'female_non_permanent')"
-                                        v-model="formOrgStructure.female_non_permanent"
+                                        v-model="formOrgStructure.female_non_permanent" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.female_non_permanent" class="text-red-500 text-xs mt-1 text-error">{{errors.female_non_permanent[0] }}</p>
@@ -156,7 +156,7 @@
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Source of Funds
                                  &nbsp;<span class="text-red-500">*</span></span>
-                                <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund"
+                                <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                     class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
                                     @change="handleInput($event, item, `budget.${index}.budget_src_fund`, 'budget_src_fund','frm')">
                                     <option v-for="(fund, fundIndex) in fundSourcesArray" :key="fundIndex" :value="fund.fnd_id">
@@ -170,7 +170,7 @@
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Amount
                                  &nbsp;<span class="text-red-500">*</span></span>
-                                <TextInput v-model="item.budget_amount"
+                                <TextInput v-model="item.budget_amount" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
                                     id="budget_amount"  placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `budget.${index}.budget_amount`, 'budget_amount','frm')" @blur="formatAmount(item, 'budget_amount', index)"/>
                                 <p v-if="errors[`budget.${index}.budget_amount`]" class="text-red-500 text-sm mt-1 text-error">
@@ -306,7 +306,7 @@
                     <!-- Save button -->
                     <button type="button"
                         class="disabled:cursor-not-allowed inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                        @click="saveOrgStructure">
+                        @click="saveOrgStructure" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}">
                         Save
                     </button>
                 </div>
@@ -633,7 +633,8 @@ export default {
                 console.log(start + '-' + end)
                 //check if initial or dynamic agency id variables has value
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
+                //validation to check for editable fields
+                this.fetchUserData(agency);
                 await axios
                     .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                     .then((res) => {
@@ -1293,6 +1294,8 @@ export default {
         checkAgency() {
             this.getOrgStructureData();
             this.errors.present_ict_situation = [''];
+            this.errors = {};
+            this.errors_mod = {};
         },
         getSelCY() {
             const globalState = inject('globalState');
