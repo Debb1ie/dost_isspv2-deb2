@@ -30,13 +30,13 @@
                                         class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                         v-model="frmModal.usr_fname"
                                         @input="fetchSuggestions"
-                                        @focus="showSuggestions = true"
+                                        @focus="showSuggestions = false"
                                         @blur="hideSuggestions"
                                         placeholder="First Name"
                                         />
                                         <ul v-if="showSuggestions && suggestions.length > 0" class="suggestions-list">
-                                            <li v-for="(suggestion, index) in suggestions" :key="index" @mousedown="selectSuggestion(suggestion.agn_head_fname,suggestion.agn_head_mi,suggestion.agn_head_lname,suggestion.agn_head_sfx)">
-                                                {{ suggestion.agn_head_fname }}
+                                            <li v-for="(suggestion, index) in suggestions" :key="index" @mousedown="selectSuggestion(suggestion.head_fname,suggestion.head_mi,suggestion.head_lname,suggestion.head_sfx)">
+                                                {{ suggestion.head_fname }}
                                             </li>
                                         </ul>
                                     <!-- <input id="usr_fname" type="text"
@@ -523,7 +523,6 @@ export default {
         async fetchSuggestions() {
             if (this.frmModal.usr_fname.length < 1) {
                 this.suggestions = [];
-                this.clearError('usr_fname');
                 this.showSuggestions = false;
                 return;
             }
@@ -548,6 +547,7 @@ export default {
             this.showSuggestions = false;
         },
         hideSuggestions() {
+            this.clearError('usr_fname');
             // Delay hiding suggestions to allow for click events
             setTimeout(() => {
                 this.showSuggestions = false;
