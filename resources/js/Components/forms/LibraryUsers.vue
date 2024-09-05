@@ -521,7 +521,7 @@ export default {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
         async fetchSuggestions() {
-            if (this.frmModal.usr_fname.length < 2) {
+            if (this.frmModal.usr_fname.length < 1) {
                 this.suggestions = [];
                 this.clearError('usr_fname');
                 this.showSuggestions = false;

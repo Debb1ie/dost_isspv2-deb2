@@ -26,7 +26,10 @@
                             <span>Submitted</span>
                     </div>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 2 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
+                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="cursor-not-allowed mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" disabled>
+                        <span>Submit</span>
+                    </button>
+                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 2)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
                         <span>Submit</span>
                     </button>
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
