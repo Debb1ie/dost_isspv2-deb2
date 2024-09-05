@@ -24993,33 +24993,32 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           while (1) switch (_context.prev = _context.next) {
             case 0:
               if (!(_this.frmModal.usr_fname.length < 1)) {
-                _context.next = 5;
+                _context.next = 4;
                 break;
               }
               _this.suggestions = [];
-              _this.clearError('usr_fname');
               _this.showSuggestions = false;
               return _context.abrupt("return");
-            case 5:
-              _context.prev = 5;
+            case 4:
+              _context.prev = 4;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this.getCSRFToken();
-              _context.next = 9;
+              _context.next = 8;
               return axios.get('/auto-suggest-user/' + _this.frmModal.usr_fname);
-            case 9:
+            case 8:
               response = _context.sent;
               _this.suggestions = response.data;
               _this.showSuggestions = true;
-              _context.next = 17;
+              _context.next = 16;
               break;
-            case 14:
-              _context.prev = 14;
-              _context.t0 = _context["catch"](5);
+            case 13:
+              _context.prev = 13;
+              _context.t0 = _context["catch"](4);
               console.error('Error fetching suggestions:', _context.t0);
-            case 17:
+            case 16:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[5, 14]]);
+        }, _callee, null, [[4, 13]]);
       }))();
     },
     selectSuggestion: function selectSuggestion(fname, mi, lname, sfx) {
@@ -25034,6 +25033,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     hideSuggestions: function hideSuggestions() {
       var _this2 = this;
+      this.clearError('usr_fname');
       // Delay hiding suggestions to allow for click events
       setTimeout(function () {
         _this2.showSuggestions = false;
@@ -42986,7 +42986,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return $options.fetchSuggestions && $options.fetchSuggestions.apply($options, arguments);
         }),
         onFocus: _cache[4] || (_cache[4] = function ($event) {
-          return $data.showSuggestions = true;
+          return $data.showSuggestions = false;
         }),
         onBlur: _cache[5] || (_cache[5] = function () {
           return $options.hideSuggestions && $options.hideSuggestions.apply($options, arguments);
@@ -42996,9 +42996,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
           key: index,
           onMousedown: function onMousedown($event) {
-            return $options.selectSuggestion(suggestion.agn_head_fname, suggestion.agn_head_mi, suggestion.agn_head_lname, suggestion.agn_head_sfx);
+            return $options.selectSuggestion(suggestion.head_fname, suggestion.head_mi, suggestion.head_lname, suggestion.head_sfx);
           }
-        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(suggestion.agn_head_fname), 41 /* TEXT, PROPS, NEED_HYDRATION */, _hoisted_11);
+        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(suggestion.head_fname), 41 /* TEXT, PROPS, NEED_HYDRATION */, _hoisted_11);
       }), 128 /* KEYED_FRAGMENT */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <input id=\"usr_fname\" type=\"text\"\n                                        class=\"my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none\" required\n                                        v-model=\"frmModal.usr_fname\" @input=\"fetchSuggestions\" placeholder=\"First Name\"/>\n                                        <ul v-if=\"suggestions.length > 0\" class=\"suggestions-list\">\n                                            <li v-for=\"(suggestion, index) in suggestions\" :key=\"index\">\n                                                {{ suggestion }}\n                                            </li>\n                                        </ul> ")]), $data.errors.usr_fname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_fname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [_hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "usr_mname",
         type: "text",
