@@ -98,7 +98,7 @@ export default {
                 operator: '>',
                 value: 1
               },
-              format: '{point.y:.1f}%',
+              format: '{point.y}%',
               style: {
                 fontSize: '0.9em',
                 textOutline: 'none',

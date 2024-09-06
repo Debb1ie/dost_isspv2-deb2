@@ -529,12 +529,6 @@ class IctProjectController extends Controller
         return response()->json($units);
     }
 
-    //Get agency offices for adding resource requirements
-    public function getAgencyOffices(){
-        $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
-        return response()->json($offices);
-    }
-
     //Get item cost
     public function getItemCost(int $id){
         $cost = LibraryICTItemsModel::where('itm_id',$id)->first('itm_cost')->itm_cost;

@@ -91,12 +91,12 @@ class UserAccountController extends Controller
         }
 
         // Fetch names from the database (assuming User model)
-        if(auth()->user()->usr_level === 1){
+        if(auth()->user()->usr_level === 0 || auth()->user()->usr_level === 1){
             $suggestions = AgencyProfileModel::where('agn_head_fname', 'LIKE', "%$query%")
-                ->get(['agn_head_fname AS head_fname', 'agn_head_mi AS head_mi', 'agn_head_lname AS head_lname', 'agn_head_sfx AS head_sfx']);
+                ->get(['agn_id AS head_id', 'agn_head_fname AS head_fname', 'agn_head_mi AS head_mi', 'agn_head_lname AS head_lname', 'agn_head_sfx AS head_sfx']);
         }else{
-            $suggestions = LibraryOffices::where('ofc_head_fname', 'LIKE', "%$query%")
-                ->get(['ofc_head_fname AS head_fname', 'ofc_head_mi AS head_mi', 'ofc_head_lname AS head_lname', 'ofc_head_sfx AS head_sfx']);
+            $suggestions = LibraryOffices::where('ofc_head_fname', 'LIKE', "%$query%")->where('ofc_agn_id', auth()->user()->usr_agn_id)
+                ->get(['ofc_id AS head_id', 'ofc_head_fname AS head_fname', 'ofc_head_mi AS head_mi', 'ofc_head_lname AS head_lname', 'ofc_head_sfx AS head_sfx']);
         }
 
         return response()->json($suggestions);
@@ -105,6 +105,7 @@ class UserAccountController extends Controller
     // //Get List of Offices per Agency
     public function getOffices($agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $office_list = LibraryOffices::where('ofc_agn_id', $agencyID)->orderBy('ofc_name', 'ASC')->get();
 
         return response()->json($office_list);

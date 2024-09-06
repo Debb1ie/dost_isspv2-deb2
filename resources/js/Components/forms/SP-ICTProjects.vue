@@ -2423,9 +2423,9 @@ export default {
         },
         async fetchOfficeOptions() {
             try {
-
+                let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-agency-offices');
+                const response = await axios.get('/get-agency-offices/' + agencyID);
                 this.officeOptions = response.data.map(item => ({
                     value: item.ofc_id,
                     label: item.ofc_name,

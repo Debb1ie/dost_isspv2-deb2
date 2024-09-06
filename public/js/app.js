@@ -20523,7 +20523,7 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
                 operator: '>',
                 value: 1
               },
-              format: '{point.y:.1f}%',
+              format: '{point.y}%',
               style: {
                 fontSize: '0.9em',
                 textOutline: 'none',
@@ -22077,7 +22077,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     };
   },
   created: function created() {
-    if (this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
+    if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
       this.sidebarLinks.push({
         label: "Library",
         icon: "fa-solid fa-book",
@@ -25023,11 +25023,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }, _callee, null, [[4, 13]]);
       }))();
     },
-    selectSuggestion: function selectSuggestion(fname, mi, lname, sfx) {
+    selectSuggestion: function selectSuggestion(id, fname, mi, lname, sfx) {
+      //Set the agency/office values
       this.frmModal.usr_fname = fname;
       this.frmModal.usr_mname = mi;
       this.frmModal.usr_lname = lname;
       this.frmModal.usr_sfx = sfx;
+      if (this.$page.props.auth.user.usr_level == 0 || this.$page.props.auth.user.usr_level == 1) {
+        this.frmModal.usr_agency = id;
+      } else {
+        this.frmModal.usr_office = id;
+      }
       this.errors.usr_fname = null;
       this.errors.usr_lname = null;
       this.suggestions = [];
@@ -25043,7 +25049,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     openModal: function openModal() {
       this.isOpen = true;
-      if (this.$page.props.auth.user.usr_level === 3) {
+      if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 3) {
         this.frmModal.usr_agency = this.$page.props.auth.user.usr_agn_id;
         this.loadOffices(this.$page.props.auth.user.usr_agn_id);
       }
@@ -25219,7 +25225,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return response.json();
             case 6:
               agnList = _context2.sent;
-              // Map sysList to array of objects with label and value properties
+              //Map sysList to array of objects with label and value properties
               _this4.agencyList = agnList.map(function (item) {
                 return {
                   agn_id: item.agn_id,
@@ -25260,7 +25266,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 6:
               ofcList = _context3.sent;
               // Check if usr_level is 3 and filter by ofc_agn_id = 1
-              if (_this5.$page.props.auth.user.usr_level === 2) {
+              if (_this5.$page.props.auth.user.usr_level === 0 || _this5.$page.props.auth.user.usr_level === 3) {
                 _this5.officeList = ofcList.filter(function (item) {
                   return item.ofc_agn_id === _this5.$page.props.auth.user.usr_agn_id;
                 }) // Filter offices with ofc_agn_id = 1
@@ -28955,15 +28961,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     fetchOfficeOptions: function fetchOfficeOptions() {
       var _this20 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee12() {
-        var response;
+        var agencyID, response;
         return _regeneratorRuntime().wrap(function _callee12$(_context12) {
           while (1) switch (_context12.prev = _context12.next) {
             case 0:
               _context12.prev = 0;
+              agencyID = _this20.agencyID > 0 ? _this20.agencyID : _this20.initialAgencyID;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this20.getCSRFToken();
-              _context12.next = 4;
-              return axios.get('/get-agency-offices');
-            case 4:
+              _context12.next = 5;
+              return axios.get('/get-agency-offices/' + agencyID);
+            case 5:
               response = _context12.sent;
               _this20.officeOptions = response.data.map(function (item) {
                 return {
@@ -28971,17 +28978,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   label: item.ofc_name
                 };
               });
-              _context12.next = 11;
+              _context12.next = 12;
               break;
-            case 8:
-              _context12.prev = 8;
+            case 9:
+              _context12.prev = 9;
               _context12.t0 = _context12["catch"](0);
               console.error('Error fetching data:', _context12.t0);
-            case 11:
+            case 12:
             case "end":
               return _context12.stop();
           }
-        }, _callee12, null, [[0, 8]]);
+        }, _callee12, null, [[0, 9]]);
       }))();
     },
     editResReq: function editResReq(id) {
@@ -32587,15 +32594,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     fetchOfficeOptions: function fetchOfficeOptions() {
       var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var response;
+        var agencyID, response;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
+              agencyID = _this5.agencyID > 0 ? _this5.agencyID : _this5.initialAgencyID;
               axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this5.getCSRFToken();
-              _context3.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get('/get-agency-offices');
-            case 4:
+              _context3.next = 5;
+              return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get('/get-agency-offices/' + agencyID);
+            case 5:
               response = _context3.sent;
               _this5.officeOptions = response.data.map(function (item) {
                 return {
@@ -32603,17 +32611,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   label: item.ofc_name
                 };
               });
-              _context3.next = 11;
+              _context3.next = 12;
               break;
-            case 8:
-              _context3.prev = 8;
+            case 9:
+              _context3.prev = 9;
               _context3.t0 = _context3["catch"](0);
               console.error('Error fetching data:', _context3.t0);
-            case 11:
+            case 12:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 8]]);
+        }, _callee3, null, [[0, 9]]);
       }))();
     },
     fetchOngoingICTProjOptions: function fetchOngoingICTProjOptions() {
@@ -32656,8 +32664,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
               _context5.prev = 0;
-              axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this7.getCSRFToken();
               agency = _this7.agencyID > 0 ? _this7.agencyID : _this7.initialAgencyID;
+              axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this7.getCSRFToken();
               _context5.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get('/get-sel-is/' + agency);
             case 5:
@@ -32689,8 +32697,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
               _context6.prev = 0;
-              axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this8.getCSRFToken();
               agency = _this8.agencyID > 0 ? _this8.agencyID : _this8.initialAgencyID;
+              axios__WEBPACK_IMPORTED_MODULE_15__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this8.getCSRFToken();
               _context6.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get('/get-sel-dbreq/' + agency);
             case 5:
@@ -35373,10 +35381,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         numColor: '#003548',
         legendColor: '#003446',
         title: 'Budget',
-        legend: ['CO', 'MOOE', 'PS'],
+        legend: ['CO', 'MOOE'],
         mainData: [],
         drilldownData: [],
-        backgroundColor: ['#1FF3E2', '#A9F8A3', '#9AE8FA'],
+        backgroundColor: ['#1FF3E2', '#A9F8A3'],
         total: 0,
         isDrilldown: 0 // change to 0 when drilldown is applicable
       },
@@ -35519,22 +35527,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         var totalBudgetData = response.data;
         _this2.totalBudgetChartData.mainData = [{
           name: 'CO',
-          y: Number(totalBudgetData.co) / totalBudgetData.totalAmount * 100,
+          y: totalBudgetData.totalAmount > 0 ? Math.round(Number(totalBudgetData.co) / totalBudgetData.totalAmount * 100) : 0,
           value: '₱ ' + totalBudgetData.co.toLocaleString(),
           drilldown: 'CO',
           subtotal: Number(totalBudgetData.co)
         }, {
           name: 'MOOE',
-          y: Number(totalBudgetData.mooe) / totalBudgetData.totalAmount * 100,
+          y: totalBudgetData.totalAmount > 0 ? Math.round(Number(totalBudgetData.mooe) / totalBudgetData.totalAmount * 100) : 0,
           value: '₱ ' + totalBudgetData.mooe.toLocaleString(),
           drilldown: 'MOOE',
           subtotal: Number(totalBudgetData.mooe)
-        }, {
-          name: 'PS',
-          y: Number(totalBudgetData.ps) / totalBudgetData.totalAmount * 100,
-          value: '₱ ' + totalBudgetData.ps.toLocaleString(),
-          drilldown: 'PS',
-          subtotal: Number(totalBudgetData.ps)
         }];
         _this2.totalBudgetChartData.total = totalBudgetData.totalAmount;
         _this2.budgetTotal = totalBudgetData.totalAmount;
@@ -35650,11 +35652,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         var infoSystemsData = response.data;
         _this6.totalInformationSystemsChartData.mainData = [{
           name: 'For Development',
-          y: Number(infoSystemsData.forDevelopment) / infoSystemsData.totalIS * 100,
+          y: infoSystemsData.totalIS > 0 ? Math.round(Number(infoSystemsData.forDevelopment) / infoSystemsData.totalIS * 100) : 0,
           value: infoSystemsData.forDevelopment
         }, {
           name: 'For Enhancement',
-          y: Number(infoSystemsData.forEnhancement) / infoSystemsData.totalIS * 100,
+          y: infoSystemsData.totalIS > 0 ? Math.round(Number(infoSystemsData.forEnhancement) / infoSystemsData.totalIS * 100) : 0,
           value: infoSystemsData.forEnhancement
         }];
         _this6.totalInformationSystemsChartData.total = infoSystemsData.totalIS;
@@ -35669,15 +35671,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         var ICTProjectsData = response.data;
         _this7.totalICTProjectsChartData.mainData = [{
           name: 'GAA',
-          y: Number(ICTProjectsData.gaa) / ICTProjectsData.totalICTProjects * 100,
+          y: ICTProjectsData.totalICTProjects > 0 ? Math.round(Number(ICTProjectsData.gaa) / ICTProjectsData.totalICTProjects * 100) : 0,
           value: ICTProjectsData.gaa
         }, {
           name: 'GIA',
-          y: Number(ICTProjectsData.gia) / ICTProjectsData.totalICTProjects * 100,
+          y: ICTProjectsData.totalICTProjects > 0 ? Math.round(Number(ICTProjectsData.gia) / ICTProjectsData.totalICTProjects * 100) : 0,
           value: ICTProjectsData.gia
         }, {
           name: 'CA',
-          y: Number(ICTProjectsData.ca) / ICTProjectsData.totalICTProjects * 100,
+          y: ICTProjectsData.totalICTProjects > 0 ? Math.round(Number(ICTProjectsData.ca) / ICTProjectsData.totalICTProjects * 100) : 0,
           value: ICTProjectsData.ca
         }];
         _this7.totalICTProjectsChartData.total = ICTProjectsData.totalICTProjects;
@@ -39201,7 +39203,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_YearRange = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("YearRange");
   var _component_Agency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Agency");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return !$props.isHidden ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [_hoisted_2, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_code), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_YearRange), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @input=\"handleCycleYear\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <select for=\"cy\" name=\"cy\" id=\"cy\"\n                    class=\"border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8\">\n                    <option class=\"strong\" value=\"\" selected>Select CY</option>\n                </select> "), this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Agency), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <select for=\"agency\" name=\"agency\" id=\"agency\" v-model=\"filterAgency\"\n                    class=\"mt-1 block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-agn mt-3 strong\">\n                    <option value=\"all\" selected>All Agencies</option>\n                    <option v-for=\"agency in agencyList\" :key=\"agency.agn_id\" :value=\"agency.agn_id\">{{ agency.agn_name }}</option>\n                </select> ")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_6, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.sidebarLinks, function (item, index) {
+  return !$props.isHidden ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [_hoisted_2, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_code), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_YearRange), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @input=\"handleCycleYear\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <select for=\"cy\" name=\"cy\" id=\"cy\"\n                    class=\"border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8\">\n                    <option class=\"strong\" value=\"\" selected>Select CY</option>\n                </select> "), this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Agency), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <select for=\"agency\" name=\"agency\" id=\"agency\" v-model=\"filterAgency\"\n                    class=\"mt-1 block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-agn mt-3 strong\">\n                    <option value=\"all\" selected>All Agencies</option>\n                    <option v-for=\"agency in agencyList\" :key=\"agency.agn_id\" :value=\"agency.agn_id\">{{ agency.agn_name }}</option>\n                </select> ")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_6, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.sidebarLinks, function (item, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: index
     }, [item.hasOwnProperty('more') === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
@@ -43019,10 +43021,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
           key: index,
           onMousedown: function onMousedown($event) {
-            return $options.selectSuggestion(suggestion.head_fname, suggestion.head_mi, suggestion.head_lname, suggestion.head_sfx);
+            return $options.selectSuggestion(suggestion.head_id, suggestion.head_fname, suggestion.head_mi, suggestion.head_lname, suggestion.head_sfx);
           }
         }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(suggestion.head_fname), 41 /* TEXT, PROPS, NEED_HYDRATION */, _hoisted_11);
-      }), 128 /* KEYED_FRAGMENT */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <input id=\"usr_fname\" type=\"text\"\n                                        class=\"my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none\" required\n                                        v-model=\"frmModal.usr_fname\" @input=\"fetchSuggestions\" placeholder=\"First Name\"/>\n                                        <ul v-if=\"suggestions.length > 0\" class=\"suggestions-list\">\n                                            <li v-for=\"(suggestion, index) in suggestions\" :key=\"index\">\n                                                {{ suggestion }}\n                                            </li>\n                                        </ul> ")]), $data.errors.usr_fname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_fname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [_hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+      }), 128 /* KEYED_FRAGMENT */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.errors.usr_fname ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_fname[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [_hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "usr_mname",
         type: "text",
         "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none uppercase",
@@ -43101,7 +43103,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:modelValue": _cache[17] || (_cache[17] = function ($event) {
           return $data.frmModal.usr_level = $event;
         })
-      }, [_this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_42, " ISP Secretariat ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_43, " IS Planner ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_44, " Agency Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_45, " Office Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModal.usr_level]]), $data.errors.usr_level ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_level[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_47, [_hoisted_48, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      }, [_this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_42, " ISP Secretariat ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_43, " IS Planner ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_44, " Agency Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_45, " Office Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModal.usr_level]]), $data.errors.usr_level ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_level[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_47, [_hoisted_48, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "usr_agency",
         modelValue: $data.frmModal.usr_agency,
@@ -43114,7 +43116,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return agn_name.agn_id;
         },
         placeholder: "Select Agency"
-      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce", "onUpdate:modelValue"]), $data.errors.usr_agency ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_agency[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_50, [_hoisted_51, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      }, null, 8 /* PROPS */, ["modelValue", "options", "reduce", "onUpdate:modelValue"]), $data.errors.usr_agency ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_agency[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 0 || _this.$page.props.auth.user.usr_level === 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_50, [_hoisted_51, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "usr_office",
         modelValue: $data.frmModal.usr_office,
@@ -55717,7 +55719,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, null, 8 /* PROPS */, ["chartData"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [_hoisted_43, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Highchart, {
         ref: "highchartsRef4",
         chartData: $data.totalICTProjectsChartData
-      }, null, 8 /* PROPS */, ["chartData"])])])]), _this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_48, "ISSP Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_49, "Resource Requirements Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      }, null, 8 /* PROPS */, ["chartData"])])])]), _this.$page.props.auth.user.usr_level === 0 || _this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_this.$page.props.auth.user.usr_level === 0 || _this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_48, "ISSP Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_49, "Resource Requirements Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         "class": "sel-rmrk mr-6",
         onClick: _cache[4] || (_cache[4] = function () {
           return $options.notifyAll && $options.notifyAll.apply($options, arguments);
