@@ -424,21 +424,21 @@ export default {
                 this.totalHumanResourcesChartData.mainData = [
                     {
                         name: 'Plantilla',
-                        y: parseFloat(this.validateValue(hrData.plantilla, hrData.totalHR)),
+                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.plantilla)/hrData.totalHR) * 100) : 0,
                         value: hrData.plantilla.toLocaleString(),
                         drilldown: 'Plantilla',
                         subtotal: Number(hrData.plantilla)
                     },
                     {
                         name: 'COS',
-                        y: parseFloat(this.validateValue(hrData.contractOfService, hrData.totalHR)),
+                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.contractOfService)/hrData.totalHR) * 100) : 0,
                         value: hrData.contractOfService.toLocaleString(),
                         drilldown: 'COS',
                         subtotal: Number(hrData.contractOfService)
                     },
                     {
                         name: 'Non-Permanent',
-                        y: parseFloat(this.validateValue(hrData.nonPermanent, hrData.totalHR)),
+                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.nonPermanent)/hrData.totalHR) * 100) : 0,
                         value: hrData.nonPermanent.toLocaleString(),
                         drilldown: 'Non-Permanent',
                         subtotal: Number(hrData.nonPermanent)
@@ -450,10 +450,6 @@ export default {
                 .catch(error => {
                 console.error('Error fetching HR chart data:', error);
             });
-        },
-        validateValue(number, total){
-            const percentage = Number(number / total) * 100;
-            return Math.round(percentage).toString(); // Round to 2 decimal places
         },
         fetchDrilldownData(category) {
             if(this.isClick) return;
