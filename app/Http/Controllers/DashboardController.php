@@ -672,8 +672,8 @@ class DashboardController extends Controller
                 $plantillaFemale = $getHRData->ssp_prmnt_female ?? 0;
                 $totalRecords = $plantillaMale + $plantillaFemale;
                 $data = [
-                    ['Male', $plantillaMale / $totalRecords * 100, $plantillaMale],
-                    ['Female', $plantillaFemale / $totalRecords * 100, $plantillaFemale]
+                    ['Male', ($totalRecords > 0) ? round(($plantillaMale / $totalRecords) * 100) : 0, $plantillaMale],
+                    ['Female', ($totalRecords > 0) ? round(($plantillaFemale / $totalRecords) * 100) : 0, $plantillaFemale]
                 ];
                 break;
             case 'COS':
@@ -681,8 +681,8 @@ class DashboardController extends Controller
                 $cosFemale = $getHRData->ssp_cos_female ?? 0;
                 $totalRecords = $cosMale + $cosFemale;
                 $data = [
-                    ['Male', $cosMale  / $totalRecords * 100, $cosMale],
-                    ['Female', $cosFemale  / $totalRecords * 100, $cosFemale]
+                    ['Male', ($totalRecords > 0) ? round(($cosMale / $totalRecords) * 100) : 0, $cosMale],
+                    ['Female', ($totalRecords > 0) ? round(($cosFemale / $totalRecords) * 100) : 0, $cosFemale]
                 ];
                 break;
             case 'Non-Permanent':
@@ -690,8 +690,8 @@ class DashboardController extends Controller
                 $nonPermaFemale = $getHRData->ssp_nprmnt_female;
                 $totalRecords = $nonPermaMale  + $nonPermaFemale;
                 $data = [
-                    ['Male', $nonPermaMale / $totalRecords * 100, $nonPermaMale],
-                    ['Female', $nonPermaFemale / $totalRecords * 100, $nonPermaFemale]
+                    ['Male', ($totalRecords > 0) ? round(($nonPermaMale / $totalRecords) * 100) : 0, $nonPermaMale],
+                    ['Female', ($totalRecords > 0) ? round(($nonPermaFemale / $totalRecords) * 100) : 0, $nonPermaFemale]
                 ];
                 break;
             default:
