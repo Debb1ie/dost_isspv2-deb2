@@ -21,7 +21,7 @@
                     class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8">
                     <option class="strong" value="" selected>Select CY</option>
                 </select> -->
-            <div v-if="this.$page.props.auth.user.usr_level == 1">
+            <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">
                 <Agency></Agency>
                 <!-- <select for="agency" name="agency" id="agency" v-model="filterAgency"
                     class="mt-1 block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-agn mt-3 strong">
@@ -142,7 +142,7 @@ export default {
         };
     },
     created: function () {
-        if (this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
+        if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
             this.sidebarLinks.push({
                 label: "Library",
                 icon: "fa-solid fa-book",

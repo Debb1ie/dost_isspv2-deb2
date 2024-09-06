@@ -35,18 +35,10 @@
                                         placeholder="First Name"
                                         />
                                         <ul v-if="showSuggestions && suggestions.length > 0" class="suggestions-list">
-                                            <li v-for="(suggestion, index) in suggestions" :key="index" @mousedown="selectSuggestion(suggestion.head_fname,suggestion.head_mi,suggestion.head_lname,suggestion.head_sfx)">
+                                            <li v-for="(suggestion, index) in suggestions" :key="index" @mousedown="selectSuggestion(suggestion.head_id,suggestion.head_fname,suggestion.head_mi,suggestion.head_lname,suggestion.head_sfx)">
                                                 {{ suggestion.head_fname }}
                                             </li>
                                         </ul>
-                                    <!-- <input id="usr_fname" type="text"
-                                        class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                        v-model="frmModal.usr_fname" @input="fetchSuggestions" placeholder="First Name"/>
-                                        <ul v-if="suggestions.length > 0" class="suggestions-list">
-                                            <li v-for="(suggestion, index) in suggestions" :key="index">
-                                                {{ suggestion }}
-                                            </li>
-                                        </ul> -->
                                 </div>
                                 <p v-if="errors.usr_fname" class="text-red-500 text-sm text-error">{{ errors.usr_fname[0] }}</p>
                             </div>
@@ -110,28 +102,28 @@
                             <span class="flex flex-row label-text">Access Level</span>
                                 <select name="usr_level" id="usr_level" @change="clearError('usr_level')"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" v-model="frmModal.usr_level">
-                                        <option value="1" v-if="this.$page.props.auth.user.usr_level === 5">
+                                        <option value="1" v-if="this.$page.props.auth.user.usr_level === 0">
                                             ISP Secretariat
                                         </option>
-                                        <option value="2" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 5">
+                                        <option value="2" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 0">
                                             IS Planner
                                         </option>
-                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 5">
+                                        <option value="3" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 0">
                                             Agency Focal Person
                                         </option>
-                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 5">
+                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 0">
                                             Office Focal Person
                                         </option>
                                 </select>
                                 <p v-if="errors.usr_level" class="text-red-500 text-sm text-error">{{ errors.usr_level[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 5">
+                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 0">
                             <span class="flex flex-row label-text">Agency</span>
                             <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_agency" v-model="frmModal.usr_agency" :options="agencyList"
                                 label="agn_name" :reduce="agn_name => agn_name.agn_id" placeholder="Select Agency" @update:modelValue="changeAgency"></v-select>
                                 <p v-if="errors.usr_agency" class="text-red-500 text-sm text-error">{{ errors.usr_agency[0] }}</p>
                         </div>
-                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level != 1">
+                        <div class="mt-5 mx-5" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 3">
                             <span class="flex flex-row label-text">Office</span>
                             <div class="flex justify-left gap-2">
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="usr_office" v-model="frmModal.usr_office" :options="officeList"
@@ -536,11 +528,17 @@ export default {
                 console.error('Error fetching suggestions:', error);
             }
         },
-        selectSuggestion(fname, mi, lname, sfx) {
+        selectSuggestion(id, fname, mi, lname, sfx) {
+            //Set the agency/office values
             this.frmModal.usr_fname = fname;
             this.frmModal.usr_mname = mi;
             this.frmModal.usr_lname = lname;
             this.frmModal.usr_sfx = sfx;
+            if(this.$page.props.auth.user.usr_level == 0 || this.$page.props.auth.user.usr_level == 1){
+                this.frmModal.usr_agency = id;
+            }else{
+                this.frmModal.usr_office = id;
+            } 
             this.errors.usr_fname = null;
             this.errors.usr_lname = null;
             this.suggestions = [];
@@ -555,7 +553,7 @@ export default {
         },
         openModal: function () {
             this.isOpen = true;
-            if(this.$page.props.auth.user.usr_level === 3){
+            if(this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 3){
                 this.frmModal.usr_agency = this.$page.props.auth.user.usr_agn_id;
                 this.loadOffices(this.$page.props.auth.user.usr_agn_id);
             }
@@ -716,17 +714,17 @@ export default {
         },
         //Load items list
         async loadAgencies() {
-            try {
+            try{
                 const response = await fetch("/get-agencies");
                 const agnList = await response.json();
-                // Map sysList to array of objects with label and value properties
+                //Map sysList to array of objects with label and value properties
                 this.agencyList = agnList.map(item => ({
                     agn_id: item.agn_id,
                     agn_name: item.agn_name
                 }));
             }catch (error) {
                 console.error(error);
-            } finally {
+            }finally {
                 this.isLoading = false;
             }
         },
@@ -735,7 +733,7 @@ export default {
                 const response = await fetch("/get-agency-offices/" + id);
                 const ofcList = await response.json();
                 // Check if usr_level is 3 and filter by ofc_agn_id = 1
-                if (this.$page.props.auth.user.usr_level === 2) {
+                if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 3) {
                     this.officeList = ofcList
                         .filter(item => item.ofc_agn_id === this.$page.props.auth.user.usr_agn_id) // Filter offices with ofc_agn_id = 1
                         .map(item => ({

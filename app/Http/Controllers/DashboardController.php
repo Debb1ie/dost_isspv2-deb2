@@ -266,78 +266,69 @@ class DashboardController extends Controller
     public function getTotalBudgetData($start, $end, $agn)
     {
         //Display HR Data for System Secretariat / Agency Focal Person and others
-        if(auth()->user()->usr_level == 1){
+        $agencyID = $agn > 0 ? $agn : auth()->user()->usr_agn_id;
+        if(auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1){
             //ICT Equipment Resources - SP302 
             $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount1')
-                ->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
-                ->where('dst_year', '>=', $start)
-                ->where('dst_year', '<=', $end)
-                ->where('ict_agn_id', '=', $agn)
+                //->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
+                ->whereBetween('dst_year', [$start, $end])
+                ->where('ict_agn_id', '=', $agencyID)
                 ->first();
 
             $coAmount1 = $resultsICT->coAmount1;
             $mooeAmount1 = $resultsICT->mooeAmount1;
-            $psAmount1 = $resultsICT->psAmount1;
             //Resource Requirements - SP401
             $resultsRes = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
                 ->selectRaw('SUM(CASE WHEN res_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount2')
                 ->selectRaw('SUM(CASE WHEN res_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount2')
-                ->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
-                ->where('dst_year', '>=', $start)
-                ->where('dst_year', '<=', $end)
-                ->where('res_agn_id', '=', $agn)
+                //->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
+                ->whereBetween('dst_year', [$start, $end])
+                ->where('res_agn_id', '=', $agencyID)
                 ->first();
 
             $coAmount2 = $resultsRes->coAmount2;
             $mooeAmount2 = $resultsRes->mooeAmount2;
-            $psAmount2 = $resultsRes->psAmount2;
-
-            $agencyID = $agn;
         }else{
-            $agencyID = auth()->user()->usr_agn_id;
             //ICT Equipment Resources - SP302
             $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount1')
-                ->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
-                ->where('dst_year', '>=', $start)
-                ->where('dst_year', '<=', $end)
+                //->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
+                ->whereBetween('dst_year', [$start, $end])
                 ->where('ict_agn_id', $agencyID)
                 ->first();
 
             $coAmount1 = $resultsICT->coAmount1;
             $mooeAmount1 = $resultsICT->mooeAmount1;
-            $psAmount1 = $resultsICT->psAmount1;
             //Resource Requirements - SP401
             $resultsRes = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
                 ->selectRaw('SUM(CASE WHEN res_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount2')
                 ->selectRaw('SUM(CASE WHEN res_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount2')
-                ->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
-                ->where('dst_year', '>=', $start)
-                ->where('dst_year', '<=', $end)
+                //->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
+                ->whereBetween('dst_year', [$start, $end])
                 ->where('res_agn_id', $agencyID)
                 ->first();
 
             $coAmount2 = $resultsRes->coAmount2;
             $mooeAmount2 = $resultsRes->mooeAmount2;
-            $psAmount2 = $resultsRes->psAmount2;
+            //$psAmount2 = $resultsRes->psAmount2;
         }
         //Total costs per account classification
         $coAmount = $coAmount1 + $coAmount2;
         $mooeAmount = $mooeAmount1 + $mooeAmount2;
-        $psAmount = $psAmount1 + $psAmount2;
+        //$psAmount = $psAmount1 + $psAmount2;
 
         return response()->json([
             'co' => $coAmount,
             'mooe' => $mooeAmount,
-            'ps' => $psAmount,
-            'totalAmount' => $coAmount + $mooeAmount + $psAmount,
+            //'ps' => $psAmount,
+            'totalAmount' => $coAmount + $mooeAmount,
 
         ]);
     }
-    //Get drilldown array for CO/MOOE/PS
+    //Get drilldown array for CO/MOOE
     public function getDrilldownArrayBudget($category, $start, $end, $agencyID)
     {
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
@@ -345,68 +336,97 @@ class DashboardController extends Controller
         $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
             ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
             ->selectRaw('SUM(CASE WHEN ict_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount1')
-            ->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
-            ->where('dst_year', '>=', $start)
-            ->where('dst_year', '<=', $end)
+            //->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
+            ->whereBetween('dst_year', [$start, $end])
             ->where('ict_agn_id', $agencyID)
             ->first();
         //Resource Requirements - SP401
         $resultsRes = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
             ->selectRaw('SUM(CASE WHEN res_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount2')
             ->selectRaw('SUM(CASE WHEN res_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount2')
-            ->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
-            ->where('dst_year', '>=', $start)
-            ->where('dst_year', '<=', $end)
+            ->whereBetween('dst_year', [$start, $end])
+            //->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
             ->where('res_agn_id', $agencyID)
             ->first();
         $coAmount = $resultsICT->coAmount1 + $resultsRes->coAmount2;
         $mooeAmount = $resultsICT->mooeAmount1 + $resultsRes->mooeAmount2;
-        $psAmount= $resultsICT->psAmount1 + $resultsRes->psAmount2;
+        //$psAmount= $resultsICT->psAmount1 + $resultsRes->psAmount2;
 
         //Get Budget drilldown per category item
-        $result = DB::table('tblict_equipment_services AS eqp')
-            ->join('tblict_equipment_distributions AS dst', 'eqp.ict_id', '=', 'dst.dst_ict_id')
-            ->join('tblobject_items AS obj', 'eqp.ict_itm_id', '=', 'obj.itm_id')
-            ->join('tbl_library_item_category AS cat', 'obj.itm_cat_id', '=', 'cat.cat_id')
+        $breakdownICT = DB::table('tblict_equipment_services AS eqp')
+            ->Join('tblict_equipment_distributions AS dst', 'eqp.ict_id', '=', 'dst.dst_ict_id')
+            ->Join('tblobject_items AS obj', 'eqp.ict_itm_id', '=', 'obj.itm_id')
+            ->Join('tbl_library_item_category AS cat', 'obj.itm_cat_id', '=', 'cat.cat_id')
             ->select(DB::raw('SUM(dst.dst_cost) AS TotalCost'), 'cat.cat_name')
-            ->where('dst.dst_year', '>=', $start)
-            ->where('dst.dst_year', '<=',$end)
+            ->whereBetween('dst.dst_year', [$start, $end])
             ->where('eqp.ict_agn_id', $agencyID);
+
+        $breakdownRes = DB::table('tblresource_requirements AS res')
+            ->Join('tblict_equipment_distributions AS dst', 'res.res_id', '=', 'dst.dst_res_id')
+            ->Join('tblobject_items AS obj', 'res.res_itm_id', '=', 'obj.itm_id')
+            ->Join('tbl_library_item_category AS cat', 'obj.itm_cat_id', '=', 'cat.cat_id')
+            ->select(DB::raw('SUM(dst.dst_cost) AS TotalCost'), 'cat.cat_name AS cat_name')
+            ->whereBetween('dst.dst_year', [$start, $end])
+            ->where('res.res_agn_id', $agencyID);
         $data = [];
         switch ($category) {
             case 'CO':
-                $coData = clone $result;
-                $coData = $coData->where('eqp.ict_aclass', 1)
+                $coData1 = clone $breakdownICT;
+                $coData2 = clone $breakdownRes;
+                $coData1 = $coData1->where('eqp.ict_aclass', 1)
                                 ->groupBy('obj.itm_cat_id', 'cat.cat_name')
-                                ->get();
-                
+                                ->get()->toArray();
+                $coData2 = $coData2->where('res.res_aclass', 1)
+                                ->groupBy('obj.itm_cat_id', 'cat.cat_name')
+                                ->get()->toArray();
+                $coData = array_merge($coData1, $coData2);
+                $aggregatedData = [];
+
+                //Loop through the merged data and aggregate totals by category
                 foreach ($coData as $item) {
+                    $catName = $item->cat_name;
+                    $totalCost = (float)$item->TotalCost; // Convert to float for accurate summation
+                    
+                    if (!isset($aggregatedData[$catName])) {
+                        $aggregatedData[$catName] = 0;
+                    }
+                    
+                    $aggregatedData[$catName] += $totalCost;
+                }
+                foreach ($aggregatedData as $catName => $totalCost) {
+                    $percentageCO = ($coAmount > 0) ? round(($totalCost / $coAmount) * 100) : 0;
                     $data[] = [
-                        $item->cat_name, $item->TotalCost / $coAmount * 100, $item->TotalCost,
+                        $catName, $percentageCO, $totalCost,
                     ];
                 }
                 break;
             case 'MOOE':
-                $mooeData = clone $result;
-                $mooeData = $mooeData->where('eqp.ict_aclass', 2)
-                                ->groupBy('obj.itm_cat_id', 'cat.cat_name')
-                                ->get();
-                
+                $mooeData1 = clone $breakdownICT;
+                $mooeData2 = clone $breakdownRes;
+                $mooeData1 = $mooeData1->where('eqp.ict_aclass', 2)
+                        ->groupBy('obj.itm_cat_id', 'cat.cat_name')
+                        ->get()->toArray();
+                $mooeData2 = $mooeData2->where('res.res_aclass', 2)
+                        ->groupBy('obj.itm_cat_id', 'cat.cat_name')
+                        ->get()->toArray();
+                $mooeData = array_merge($mooeData1, $mooeData2);
+                $aggregatedData = [];
+
+                // Loop through the merged data and aggregate totals by category
                 foreach ($mooeData as $item) {
-                    $data[] = [
-                        $item->cat_name, $item->TotalCost / $mooeAmount * 100, $item->TotalCost,
-                    ];
+                    $catName = $item->cat_name;
+                    $totalCost = (float)$item->TotalCost; // Convert to float for accurate summation
+                    
+                    if (!isset($aggregatedData[$catName])) {
+                        $aggregatedData[$catName] = 0;
+                    }
+                    
+                    $aggregatedData[$catName] += $totalCost;
                 }
-                break;
-            case 'PS':
-                $psData = clone $result;
-                $psData = $psData->where('eqp.ict_aclass', 3)
-                                ->groupBy('obj.itm_cat_id', 'cat.cat_name')
-                                ->get();
-                
-                foreach ($psData as $item) {
+                foreach ($aggregatedData as $catName => $totalCost) {
+                    $percentageMOOE = ($mooeAmount > 0) ? round(($totalCost / $mooeAmount) * 100) : 0;
                     $data[] = [
-                        $item->cat_name, $item->TotalCost / $psAmount * 100, $item->TotalCost,
+                        $catName, $percentageMOOE, $totalCost,
                     ];
                 }
                 break;
@@ -421,12 +441,11 @@ class DashboardController extends Controller
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $plantilla=0;$contractOfService=0;$nonPermanent=0;
         //Display HR Data for System Secretariat / Agency Focal Person and others
-        if(auth()->user()->usr_level == 1){
+        if(auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1){
             $resultsHR = HumanResourceModel::selectRaw('SUM(ssp_prmnt_male + ssp_prmnt_female) AS plantilla')
                 ->selectRaw('SUM(ssp_cos_male + ssp_cos_female) AS contractOfService')
                 ->selectRaw('SUM(ssp_nprmnt_male + ssp_nprmnt_female) AS nonPermanent')
-                ->where('ssp_date', '>=', $start . '-01-01')
-                ->where('ssp_date', '<=', $end . '-12-31')
+                ->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
                 ->where('ssp_agn_id', '=', $agencyID)
                 ->groupBy('ssp_date')
                 ->orderBy('ssp_date', 'DESC')
@@ -438,8 +457,7 @@ class DashboardController extends Controller
             }
         }else{
             $getHRData = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)
-                ->where('ssp_date', '>=', $start . '-01-01')
-                ->where('ssp_date', '<=', $end . '-12-31')
+                ->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
                 ->orderBy('ssp_date', 'DESC')
                 ->first();
             if($getHRData){
@@ -465,28 +483,24 @@ class DashboardController extends Controller
     public function getInfoSystemsData($start, $end, $agencyID)
     {
         //Display IS Data for System Secretariat / Agency Focal Person and others
-        if(auth()->user()->usr_level == 1){
+        if(auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1){
             $resultsIS = ProposedISModel::selectRaw('SUM(CASE WHEN sys_status = 1 THEN 1 ELSE 0 END) AS forDevelopment')
                 ->selectRaw('SUM(CASE WHEN sys_status = 2 THEN 1 ELSE 0 END) AS forEnhancement')
-                ->where('sys_yr_start', '>=', $start)
-                ->where('sys_yr_end', '<=', $end)
+                ->where('sys_yr_start', '<=', $end)
+                ->where('sys_yr_end', '>=', $start)
                 ->where('sys_agn_id', '=', $agencyID)
                 ->first();
-
-            $forDevelopment = $resultsIS->forDevelopment;
-            $forEnhancement = $resultsIS->forEnhancement;
         }else{
             $resultsIS = ProposedISModel::selectRaw('SUM(CASE WHEN sys_status = 1 THEN 1 ELSE 0 END) AS forDevelopment')
                 ->selectRaw('SUM(CASE WHEN sys_status = 2 THEN 1 ELSE 0 END) AS forEnhancement')
-                ->where('sys_yr_start', '>=', $start)
-                ->where('sys_yr_end', '<=', $end)
+                ->where('sys_yr_start', '<=', $end)
+                ->where('sys_yr_end', '>=', $start)
                 ->where('sys_agn_id', auth()->user()->usr_agn_id)
-                ->first();
-
-            $forDevelopment = $resultsIS->forDevelopment;
-            $forEnhancement = $resultsIS->forEnhancement;
+                ->first(); 
         }
-
+        
+        $forDevelopment = $resultsIS->forDevelopment;
+        $forEnhancement = $resultsIS->forEnhancement;
         $totalIS = $forDevelopment + $forEnhancement;
 
         $infoSystemsData = [
@@ -501,32 +515,27 @@ class DashboardController extends Controller
     public function getICTProjectsData($start, $end, $agencyID)
     {
         //Display ICT Projects Data for System Secretariat / Agency Focal Person and others
-        if(auth()->user()->usr_level == 1){
+        if(auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1){
             $resultsFunding = ICTProjectsModel::selectRaw('SUM(CASE WHEN prj_category = 1 THEN 1 ELSE 0 END) AS gaa')
                 ->selectRaw('SUM(CASE WHEN prj_category = 2 THEN 1 ELSE 0 END) AS gia')
                 ->selectRaw('SUM(CASE WHEN prj_category = 3 THEN 1 ELSE 0 END) AS ca')
-                ->where('prj_yr_start', '>=', $start)
-                ->where('prj_yr_end', '<=', $end)
+                ->where('prj_yr_start', '<=', $end)
+                ->where('prj_yr_end', '>=', $start)
                 ->where('prj_agn_id', '=', $agencyID)
                 ->first();
-
-            $gaa = $resultsFunding->gaa;
-            $gia = $resultsFunding->gia;
-            $ca = $resultsFunding->ca;
         }else{
             $resultsFunding = ICTProjectsModel::selectRaw('SUM(CASE WHEN prj_category = 1 THEN 1 ELSE 0 END) AS gaa')
-            ->selectRaw('SUM(CASE WHEN prj_category = 2 THEN 1 ELSE 0 END) AS gia')
-            ->selectRaw('SUM(CASE WHEN prj_category = 3 THEN 1 ELSE 0 END) AS ca')
-            ->where('prj_yr_start', '>=', $start)
-            ->where('prj_yr_end', '<=', $end)
-            ->where('prj_agn_id', auth()->user()->usr_agn_id)
-            ->first();
-
-            $gaa = $resultsFunding->gaa;
-            $gia = $resultsFunding->gia;
-            $ca = $resultsFunding->ca; //update ang ID number sa IS Strategy for sys status and others
+                ->selectRaw('SUM(CASE WHEN prj_category = 2 THEN 1 ELSE 0 END) AS gia')
+                ->selectRaw('SUM(CASE WHEN prj_category = 3 THEN 1 ELSE 0 END) AS ca')
+                ->where('prj_yr_start', '<=', $end)
+                ->where('prj_yr_end', '>=', $start)
+                ->where('prj_agn_id', auth()->user()->usr_agn_id)
+                ->first();
         } 
-         //Internal Projects = GAA, GIA, Cross Agency / CA
+        //Internal Projects = GAA, GIA, Cross Agency / CA
+        $gaa = $resultsFunding->gaa;
+        $gia = $resultsFunding->gia;
+        $ca = $resultsFunding->ca;
         $totalICTProjects = $gaa + $gia + $ca;
 
         $ictProjectsData = [
@@ -541,7 +550,7 @@ class DashboardController extends Controller
 
     public function getAgencyProfiles($start, $end, $agencyID)
     {
-        if (auth()->user()->usr_level == 1) {
+        if (auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1) {
             $latest_time = DB::table('tblissp_status AS status_time')
                 ->select('status_time.sts_agn_id', DB::raw('MAX(status_time.sts_time) AS latest_sts_time'))
                 ->groupBy('status_time.sts_agn_id');
@@ -653,8 +662,7 @@ class DashboardController extends Controller
         $totalRecords = 0;
         $getHRData = HumanResourceModel::select('*')
             ->where('ssp_agn_id', $agencyID)
-            ->where('ssp_date', '>=', $start . '-01-01')
-            ->where('ssp_date', '<=', $end . '-12-31')
+            ->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
             ->orderBy('ssp_date', 'DESC')
             ->first();
 

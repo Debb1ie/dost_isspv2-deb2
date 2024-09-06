@@ -85,11 +85,11 @@
                     </div>
                 </div>
             </div>
-            <div class="mx-5" v-if="this.$page.props.auth.user.usr_level == 1">
+            <div class="mx-5" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">
                 <div class="my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <div class="flex justify-content items-center">
-                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
+                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
                             <button class="sel-rmrk mr-6" @click="notifyAll">
                                 <b>Notification</b>
@@ -231,13 +231,12 @@ export default {
                 numColor: '#003548',
                 legendColor: '#003446',
                 title: 'Budget',
-                legend: ['CO', 'MOOE', 'PS'],
+                legend: ['CO', 'MOOE'],
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
                         '#1FF3E2',
-                        '#A9F8A3',
-                        '#9AE8FA'
+                        '#A9F8A3'
                     ],
                 total: 0,
                 isDrilldown: 0 // change to 0 when drilldown is applicable
@@ -398,24 +397,17 @@ export default {
                     this.totalBudgetChartData.mainData = [
                         {
                             name: 'CO',
-                            y: Number(totalBudgetData.co)/totalBudgetData.totalAmount*100,
+                            y: totalBudgetData.totalAmount > 0 ? Math.round((Number(totalBudgetData.co)/totalBudgetData.totalAmount) * 100) : 0,
                             value: '₱ ' + totalBudgetData.co.toLocaleString(),
                             drilldown: 'CO',
                             subtotal: Number(totalBudgetData.co)
                         },
                         {
                             name: 'MOOE',
-                            y: Number(totalBudgetData.mooe)/totalBudgetData.totalAmount*100,
+                            y: totalBudgetData.totalAmount > 0 ? Math.round((Number(totalBudgetData.mooe)/totalBudgetData.totalAmount) * 100) : 0,
                             value: '₱ ' + totalBudgetData.mooe.toLocaleString(),
                             drilldown: 'MOOE',
                             subtotal: Number(totalBudgetData.mooe)
-                        },
-                        {
-                            name: 'PS',
-                            y: Number(totalBudgetData.ps)/totalBudgetData.totalAmount*100,
-                            value: '₱ ' + totalBudgetData.ps.toLocaleString(),
-                            drilldown: 'PS',
-                            subtotal: Number(totalBudgetData.ps)
                         }
                     ];
                     this.totalBudgetChartData.total = totalBudgetData.totalAmount;
@@ -540,12 +532,12 @@ export default {
                     this.totalInformationSystemsChartData.mainData = [
                         {
                             name: 'For Development',
-                            y: Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS*100,
+                            y: infoSystemsData.totalIS > 0 ? Math.round((Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS) * 100) : 0,
                             value: infoSystemsData.forDevelopment,
                         },
                         {
                             name: 'For Enhancement',
-                            y: Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS*100,
+                            y: infoSystemsData.totalIS > 0 ? Math.round((Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS) * 100) : 0,
                             value: infoSystemsData.forEnhancement,
                         }
                     ];
@@ -563,17 +555,17 @@ export default {
                     this.totalICTProjectsChartData.mainData = [
                         {
                             name: 'GAA',
-                            y: Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects*100,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.gaa,
                         },
                         {
                             name: 'GIA',
-                            y: Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects*100,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.gia,
                         },
                         {
                             name: 'CA',
-                            y: Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects*100,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.ca,
                         }
                     ];
