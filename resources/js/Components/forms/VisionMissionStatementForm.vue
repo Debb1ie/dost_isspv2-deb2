@@ -83,7 +83,7 @@
                 <div class="flex flex-row gap-3">
                     <button type="button"
                         class="disabled:cursor-not-allowed inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                        @click="saveVisionMission" :disabled="isDisabled">
+                        @click="saveVisionMission" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}" >
                         Save
                     </button>
                 </div>
@@ -233,12 +233,15 @@ export default {
 
         async getVisionMission() {
             try {
+                this.isLoading = true;
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 const response = await axios.get('/get-vision-mission/' + agency);
                 this.$page.props.agency_profile2 = response.data;
                 this.updateForm(); // Update the form with the fetched data
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
+            }finally {
+                this.isLoading = false;
             }
         },
         initializeForm() {
@@ -262,9 +265,11 @@ export default {
         },
          //function to be call if agency changes
         checkAgency() {
-            if (this.agencyID) {
-                this.getVisionMission();
-            }
+            this.getVisionMission();
+            //validation to check for editable fields
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.fetchUserData(agency);
+            this.errors = {};
         },
     },
     mounted() {

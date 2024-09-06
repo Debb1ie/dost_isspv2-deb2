@@ -27,7 +27,7 @@
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
                             @click="toggleSearch" />
                         <button type="button" @click="openModal(true)" :disabled="isDisabled"
-                        :class="{'cursor-not-allowed': isDisabled}" 
+                            :class="{'cursor-not-allowed': isDisabled}" 
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -84,7 +84,7 @@
                                         </td>
                                         <td class="border px-4 py-2 text-center">
                                             <button type="button" class="bg-sidebar rounded-full px-3 mx-2 never-disable"
-                                                @click="openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, true)">
+                                                @click="openModal_rr(index, element.prj_id, element.prj_category, element.prj_name, element.prj_yr_start, element.prj_yr_end, true)">
                                                 <font-awesome-icon icon="fa-solid fa-code-branch"
                                                     class="ml-2 mr-2 text-sm mt-1 cust-bg2" color="#0B6687" />
                                             </button>
@@ -1121,7 +1121,6 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-
             datepickerConfig: {
                 allowStopPropagation: true,
                 closeOnScroll: false,
@@ -1225,6 +1224,8 @@ export default {
             isOpen: false,
             isOpen_rr: false,
             isOpen_add_rr: false,
+            rr_startCY: 0,
+            rr_endCY: 0,
             isOpen_pmf: false,
             isOpen_add_pmf: false,
             isOpen_agn: false,
@@ -1312,24 +1313,67 @@ export default {
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
             }
-             this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
+            this.loadData(start, end, this.agencyID);
+        },
+        clearErrors(){
+            this.errors = {};
+            this.errors_ict = {};
+            this.errors_rr = {};
+            this.errors_pmf = {};
+        },
+        async loadData(start, end, agencyID) {
+            this.isLoading = true;
+            this.ictTable.data.value = [];
+            this.ictTable.checker.value = true;
+            // Define the minimum loading time
+            const minLoadingTime = 1500; // 1.5 seconds
+
+            // Start the timer
+            const startTime = Date.now();
+
+            // Function to handle hiding the loading indicator
+            const hideLoading = () => {
+                const elapsedTime = Date.now() - startTime;
+                const delay = Math.max(0, minLoadingTime - elapsedTime);
+                
+                // Ensure that `this.isLoading` is set to false after the minimum time
+                setTimeout(() => {
+                    this.isLoading = false;
+                }, delay);
+            };
+
+            try {
+                // Introduce a delay for minimum loading time
+                await new Promise(resolve => setTimeout(resolve, minLoadingTime));
+
+                // Execute the data fetching
+                await this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + agencyID);
+                
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            } finally {
+                // Ensure the loading indicator is hidden after the minimum display time
+                hideLoading();
+            }
         },
         //function to be call if agency changes
         checkAgency() {
-            if (this.agencyID) {
-                let start,end;
-                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                    start = this.startYear;
-                    end = this.endYear;
-                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-                    start = this.startCY;
-                    end = this.endCY;
-                }else{
-                    start = new Date().getFullYear();
-                    end = new Date().getFullYear();
-                }
-                this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + this.agencyID)
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.loadData(start, end, agency);
+            //validation to check for editable fields
+            this.fetchUserData(agency); 
+            this.clearErrors();  
         },
         //get initial global value of start and end year
         getSelCY() {
@@ -1379,15 +1423,22 @@ export default {
             }
         },
         changeICTProject(e) {
-            this.ictTable.customParameters({
-                category: e.target.options[e.target.options.selectedIndex].value
-            });
+            this.isLoading = true;
+            try{
+                this.ictTable.customParameters({
+                    category: e.target.options[e.target.options.selectedIndex].value
+                });
 
-            var name = e.target.options[e.target.options.selectedIndex].text;
-            var value = e.target.options[e.target.options.selectedIndex].value;
-            this.ict_project_name = name;
-            this.filteredDataProj = this.filterbyType;
-            this.showNoRecord = false;
+                var name = e.target.options[e.target.options.selectedIndex].text;
+                var value = e.target.options[e.target.options.selectedIndex].value;
+                this.ict_project_name = name;
+                this.filteredDataProj = this.filterbyType;
+                this.showNoRecord = false;
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                this.isLoading = false;
+            } 
         },
         triggerSelectChange() {
             const selectElement = this.$refs.ictProjectSelect;
@@ -1960,14 +2011,16 @@ export default {
                 });
             }
         },
-        openModal_rr: function (index, proj_id, proj_cty, prj_name) {
+        openModal_rr: function (index, proj_id, proj_cty, prj_name, prj_start, prj_end) {
             //const record = this.tableData[index];
             const prj_category = this.check_type(proj_cty);
             this.ict_proj_name_rr = prj_category.slice(0, -1) + ': ' + prj_name;
             this.ict_proj_id = proj_id;
             this.isOpen_rr = true;
+            this.rr_startCY = prj_start;
+            this.rr_endCY = prj_end;
             this.getICTProjectData();
-            this.getResourceRequirements(proj_id);
+            this.getResourceRequirements(proj_id, prj_start, prj_end);
         },
         closeModal_rr() {
             this.isOpen_rr = false;
@@ -1977,6 +2030,8 @@ export default {
             this.res_mooe_total = [];
             this.res_grand_total = [];
             this.ict_item_cost = 0;
+            this.rr_startCY = 0;
+            this.rr_endCY = 0;
             this.errors_rr = [];
         },
         closeModal_add_rr() {
@@ -2126,7 +2181,7 @@ export default {
                         }).then(() => {
                             this.closeModal_add_rr();
                             this.isLoading = true;
-                            this.getResourceRequirements(this.ict_proj_id);
+                            this.getResourceRequirements(this.ict_proj_id, this.rr_startCY, this.rr_endCY);
                             console.log('Item deleted:', response.data);
                         });
                     } catch (error) {
@@ -2268,7 +2323,7 @@ export default {
                     }).then(() => {
                         this.closeModal_add_rr();
                         this.isLoading = true;
-                        this.getResourceRequirements(this.ict_proj_id);
+                        this.getResourceRequirements(this.ict_proj_id,0,0);
                     });
                 }
             } catch (error) {
@@ -2285,7 +2340,7 @@ export default {
             }
         },
         //Get resource requirements
-        async getResourceRequirements(proj_id) {
+        async getResourceRequirements(proj_id, start, end) {
             this.isLoading = true;
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -2297,11 +2352,11 @@ export default {
                     this.mooeTotal = 0;
                     this.grandTotal = 0;
                     this.res_years_val = [];
-                    this.res_years = 1;
 
                     if (res.data.length == 0) {
                         // this.res_years = 0;
                         this.data_status = 'No data to display.';
+                        this.res_years = (parseInt(end) - parseInt(start)) + 1;
                     } else {
                         this.data_status = 'Loading data...';
                         Object.entries(res.data).forEach(([category, subCategories]) => {

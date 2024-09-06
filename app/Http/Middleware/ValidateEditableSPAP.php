@@ -18,18 +18,23 @@ class ValidateEditableSPAP
     public function handle(Request $request, Closure $next): Response
     {
         $user = Auth::user();
-        $usr_level = $user->usr_level;
-        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $user->usr_agn_id)->first();
+        // if($user->usr_level === 1){
+        //     $agencyID = $request->input('agencyID');
+        //     //dd($agencyID);
+        // }else{
+        //     $agencyID = $user->usr_agn_id;
+        // } 
+        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $user->usr_agn_id)->first(); 
 
         // Check if the user level is 1, then proceed without restriction
-        if ($usr_level == 1) {
-            return $next($request);
-        }
+        // if ($usr_level == 1) {
+        //     return $next($request);
+        // }
 
         // Check the status stage
         $stsStage = $cnt_status ? $cnt_status->sts_stage : null;
 
-        // If stsStage is for revision(2) or submitted(4) and above, then it should be considered disabled
+        // If stsStage is for review/approval(2) or submitted(4) and above, then it should be considered disabled
         if ($stsStage == 2 || $stsStage >=4 ) {
             // Here you can decide how to handle the request when it is "disabled"
             // For example, you could return a 403 Forbidden response

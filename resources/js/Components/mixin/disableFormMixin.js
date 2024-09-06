@@ -9,13 +9,14 @@ export default {
     return {
       userLevel: null,
       checkStatus: null,
+      agency: 0,
     };
   },
   computed: {
     isDisabled() {
-        if(this.userLevel == 1) {
-            return false;
-        }
+        // if(this.userLevel == 1) {
+        //     return false;
+        // }
 
         const stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
         // Will be disabled
@@ -26,12 +27,16 @@ export default {
     }
   },
   created() {
-    this.fetchUserData();
+    this.getAgency();
   },
   methods: {
-    async fetchUserData() {
+    getAgency(){
+      this.agency = localStorage.getItem("agencyID");
+      this.fetchUserData(this.agency);
+    },
+    async fetchUserData(agency) {
       try {
-        const userResponse = await axios.get('/get-sp-ap-conditions');
+        const userResponse = await axios.get('/get-sp-ap-conditions/' + agency);
         this.userLevel = userResponse.data.usr_level;
         this.checkStatus = userResponse.data.checkStatus;
 

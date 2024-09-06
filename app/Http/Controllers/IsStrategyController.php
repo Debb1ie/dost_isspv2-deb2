@@ -55,10 +55,13 @@ class IsStrategyController extends Controller
                         $existingDB[] = $db_req->db_name;
                     }
                 }
-                $db_names = implode('|', $existingDB);
-                // Update the sys_dbid property of the current item
-                $combined_sys_dbname = $item->sys_dbname ? $item->sys_dbname . '|' . $db_names : $db_names;
-                $item->sys_dbname = $combined_sys_dbname;
+                if($existingDB){
+                    $db_names = implode('|', $existingDB);
+                    // Update the sys_dbid property of the current item
+                    $item->sys_dbname = $db_names;
+                }else{
+                    $item->sys_dbname = null;
+                }
             });
         }  
         return response()->json($get_is);
@@ -146,7 +149,7 @@ class IsStrategyController extends Controller
             if (auth()->user()->usr_id) {
                 $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     //Update Agency Profile additional information
                     $action = ($id > 0) ? 'Updated Existing Proposed IS Entry: ' : 'Addew New Proposed Proposed IS Entry: ';
                     $prop_is = ProposedISModel::updateOrCreate(
@@ -289,7 +292,7 @@ class IsStrategyController extends Controller
             if (auth()->user()->usr_id) {
                 $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     //Update Agency Profile additional information
                     $action = ($id > 0) ? 'Updated Existing Database Required Entry: ' : 'Addew New Proposed Database Required Entry: ';
                     $db_is = DatabaseRequiredModel::updateOrCreate(
@@ -378,8 +381,16 @@ class IsStrategyController extends Controller
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
+                //Update IS Strat additional information
+                $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
+                $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
+                if($sspID > 0){
+                    $sspYear = $data['ssp_endYear'];
+                }else{
+                    $sspYear = $data['ssp_startYear'];
+                }
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     //IS Interface chart
                     if ($request->hasFile('file_is_interface_chart')) {
                         $originalFile1 = $request->file('file_is_interface_chart');
@@ -407,15 +418,6 @@ class IsStrategyController extends Controller
                         }else{
                             $data['proposed_ntwrk_layout_chart'] = "";
                         }
-                    }
-                    //Update IS Strat additional information
-                    $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
-                    if($sspID > 0){
-                        $sspYear = $data['ssp_endYear'];
-                        $agencyID = $data['ssp_agency'];
-                    }else{
-                        $sspYear = $data['ssp_startYear'];
-                        $agencyID = auth()->user()->usr_agn_id;
                     }
                     if($sspID > 0){
                         ResourceOrganizationalStructure::where('ssp_id', $sspID)
@@ -482,7 +484,7 @@ class IsStrategyController extends Controller
         try{
             $page = $request->input('page', 1); 
             $perPage = $request->input('per_page', 100); 
-            $orderByColumn = $request->input('column', 'sys_rank'); 
+            $orderByColumn = $request->input('column', 'sys_name'); 
             $orderDirection = $request->input('direction', 'ASC'); 
             $searchString = $request->input('search', ''); 
         
@@ -496,15 +498,21 @@ class IsStrategyController extends Controller
                 });
             }
 
-            if(auth()->user()->usr_level != 1){
-                $query->where('sys_agn_id', auth()->user()->usr_agn_id)
-                      ->where('sys_yr_start', '<=', $end)
-                      ->where('sys_yr_end', '>=', $start);
-            }
-            $query->orderBy($orderByColumn, $orderDirection) ->orderBy('sys_rank', 'ASC');;
+            $query = $query->where('sys_yr_start', '<=', $end)->where('sys_yr_end', '>=', $start);
+
             if($agencyID > 0){
                 $query = $query->where('sys_agn_id', $agencyID);
+            }else{
+                $query = $query->where('sys_agn_id', auth()->user()->usr_agn_id);
             }
+            $query =  $query->orderByRaw(
+                'CASE 
+                    WHEN sys_rank IS NOT NULL AND sys_rank != 0 THEN 0 
+                    ELSE 1 
+                END'
+            )
+            ->orderBy('sys_rank', 'ASC');
+            $query->orderBy($orderByColumn, $orderDirection);
             return $query->paginate($perPage, ['*'], 'page', $page);
         }
         catch (Exception $e) {
@@ -521,27 +529,44 @@ class IsStrategyController extends Controller
             $orderDirection = $request->input('direction', 'ASC');
             $searchString = $request->input('search', '');
     
-            $query = DatabaseRequiredModel::query();
+            $query  = DatabaseRequiredModel::query();
+            $query->where('db_yr_start', '<=', $end)->where('db_yr_end', '>=', $start);
+            
+            if($agencyID > 0){
+                $query->where('db_agn_id', $agencyID);
+            }else{
+                $query->where('db_agn_id', auth()->user()->usr_agn_id);
+            }
+
             if (!empty($searchString)) {
-                $query->where(function($q) use ($searchString) {
+                $query->where(function ($q) use ($searchString) {
                     $q->where('db_name', 'LIKE', "%{$searchString}%")
                     ->orWhere('db_status', 'LIKE', "%{$searchString}%")
                     ->orWhere('db_owner', 'LIKE', "%{$searchString}%")
                     ->orWhere('db_infosys', 'LIKE', "%{$searchString}%");
                 });
             }
-            if(auth()->user()->usr_level != 1){
-                $query->where('db_agn_id', auth()->user()->usr_agn_id)
-                    ->where('db_yr_start', '<=', $end)
-                    ->where('db_yr_end', '>=', $start);
-            }
             $query->orderBy($orderByColumn, $orderDirection);
-            
-            if($agencyID > 0){
-                $query = $query->where('db_agn_id', $agencyID);
-            }
+            $paginatedResults = $query->paginate($perPage, ['*'], 'page', $page);
 
-            return $query->paginate($perPage, ['*'], 'page', $page);
+            //Update db_infosys Field in Memory
+            $paginatedResults->getCollection()->transform(function ($item) {
+                // Fetch all related sys_name values
+                $isServed = ProposedISModel::select('sys_name')
+                    ->whereRaw("CONCAT('|', sys_dbid, '|') LIKE '%|{$item->db_id}|%'")
+                    ->pluck('sys_name')
+                    ->unique() // Remove duplicates
+                    ->toArray();
+                
+                // Combine sys_name values with existing db_infosys
+                $isServedNames = !empty($isServed) ? implode(',', $isServed) : '';
+                
+                // Concatenate with the existing db_infosys field
+                $item->db_infosys = $item->db_infosys ? $item->db_infosys . ',' . $isServedNames : $isServedNames;
+                
+                return $item;
+            });
+            return $paginatedResults;
         }
         catch (Exception $e) {
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);

@@ -32,8 +32,8 @@
                         <!-- Input Box -->
                         <input @input="proposedISTable.search(searchInput_prop)" v-if="showSearchInput_is" type="text" v-model="searchInput_prop" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('is')"/>
-                        <button type="button" @click="openModal_prop(true)" :class="{'cursor-not-allowed': isDisabled}" 
-                        class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                        <button type="button" @click="openModal_prop(true)" :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
+                            class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
                     </div>
@@ -115,7 +115,7 @@
                         <!-- Input Box -->
                         <input @input="databaseTable.search(searchInput_db)" v-if="showSearchInput_db" type="text" v-model="searchInput_db" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleExpanded('db')"/>
-                        <button type="button" @click="openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}"  
+                        <button type="button" @click="openModal_dr(true)" :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled" 
                         class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -207,7 +207,7 @@
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
-                        :class="{'cursor-not-allowed': isDisabled}" 
+                        :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
                         class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                         @click="saveISStrategy">
                         Save
@@ -256,7 +256,7 @@
                                     label="db_name" placeholder="Select Database" required></v-select>
                                 <button type="button" title="Add New Database">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" class="mt-1"
-                                        style="color: #0B6687" @click="!isDisabled && addNewDR_field()" :class="{'cursor-not-allowed': isDisabled}"/>
+                                        style="color: #0B6687" @click="!isDisabled && addNewDR_field()" :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"/>
                                 </button>
                             </div>
                             <p v-if="errors_prop.is_db_required" class="text-red-500 text-sm text-error">{{ errors_prop.is_db_required[0] }}</p>
@@ -860,20 +860,24 @@ export default {
             if (this.proposed_ntwrk_layout_chart) {
                 this.file_nl = this.proposed_ntwrk_layout_chart;
             }
+            // Other synchronous operations
+            this.loadDbReqs();
+            this.loadISList();
+            this.getPropISList();
+            this.getDBReqList();
         }).catch(error => {
             console.error('Error fetching initial data:', error);
             // Handle error if necessary
         });
-
-        // Other synchronous operations
-        this.loadDbReqs();
-        this.loadISList();
-        this.getPropISList();
-        this.getDBReqList();
     },
     methods: {
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
+        clearErrors(){
+            this.errors = {};
+            this.errors_prop = {};
+            this.errors_dr = {};
         },
         //search-filter data
         triggerSearch(field) {
@@ -1042,6 +1046,7 @@ export default {
 
         addNewDR_field(){
             this.new_added_db = 1;
+            this.frmModalDR.db_id = 0;
             this.openModal_dr(true);
         },
 
@@ -1091,6 +1096,8 @@ export default {
             tempValue = [...new Set(tempValue)];
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
                     this.prevdbVals = this.frmModalProp.is_db_required;
+            }else{
+                this.frmModalProp.is_db_required = [];
             }
 
             if(tempValue.length < this.frmModalProp.is_db_required.length) {
@@ -1226,8 +1233,11 @@ export default {
                         this.isLoading = true;
                         //Display to table proposed IS
                         this.loadISList();
+                        this.loadDbReqs();
                         this.proposedISTable.resetTable();
+                        this.databaseTable.resetTable();
                         this.getPropISList();
+                        this.getDBReqList();
                     });  
                 }
             } catch (error) {
@@ -1253,14 +1263,13 @@ export default {
 
                 const formData = new FormData();
                 for (const key in this.frmModalDR) {
-                    if(this.frmModalDR[key]){
-                        if(key == 'is_db_served'){
-                            formData.append(key, this.tagsISServed);
-                        }else{
-                            formData.append(key, this.frmModalDR[key]);  
-                        } 
+                    if(key == 'is_db_served'){
+                        formData.append(key, this.tagsISServed);
+                    }else{
+                        formData.append(key, this.frmModalDR[key]);  
                     } 
                 }
+                //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                 const response = await axios.post('/store-db-req', formData, {
                     headers: {
@@ -1279,17 +1288,17 @@ export default {
                         title: 'Database Required '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        //push the nwely added entry to Proposed IS databaswe required field, if any
+                        if(this.new_added_db > 0){
+                            this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
+                            this.errors_prop.is_db_required = [''];
+                        }
                         this.closeModal_dr();
                         this.isLoading = true;
                         //Display to table database required
                         this.loadDbReqs();
                         this.databaseTable.resetTable();
                         this.getDBReqList();
-                        //push the nwely added entry to Proposed IS databaswe required field, if any
-                        if(this.new_added_db > 0){
-                            this.frmModalProp.is_db_required.push(this.frmModalDR.is_db_name);
-                            this.errors_prop.is_db_required = [''];
-                        }
                     });
                 }
             } catch (error) {
@@ -1536,11 +1545,13 @@ export default {
         edit_data: function (val_id, type) {
             this.editMode = true;
             if(type == 'is'){
-                this.getInfoSys(val_id);
+                this.isLoading = true;
                 this.openModal_prop();
+                this.getInfoSys(val_id);
             }else{
-                this.getDBReqs(val_id);
+                this.isLoading = true;
                 this.openModal_dr();
+                this.getDBReqs(val_id);
             }  
         },
         //Fetch details information system to be updated
@@ -1565,9 +1576,15 @@ export default {
                             is_ext_users: item.sys_ext_user,
                             is_sys_owner: item.sys_owner,
                         };
-                        const db_names = item.sys_dbname.split('|');
-                        this.frmModalProp.is_db_required = db_names.map(db => db);
+                        //console.log(item.sys_dbname);
+                        if(item.sys_dbname && item.sys_dbname != '|'){
+                            const db_names = item.sys_dbname.split('|');
+                            this.frmModalProp.is_db_required = db_names.map(db => db);
+                        }else{
+                            this.frmModalProp.is_db_required = null;
+                        }
                     });
+                    this.isLoading = false;
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
@@ -1624,10 +1641,10 @@ export default {
                 }).then((result) => {
                     if (result.isConfirmed == true) {
                         //Delete from the database if entry is from existing
-                        this.isLoading = true;
                         console.log("loading");
                         console.log(this.isLoading);
                         if(val_id){
+                            this.isLoading = true;
                             try {
                                 fetch('/del-is_strat/' + val_id + '/' + type, {
                                     method: "DELETE",
@@ -1811,34 +1828,35 @@ export default {
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
             }
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
 
-            this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
-            this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
-            this.getISStratData();
-            this.getPropISList();
-            this.getDBReqList();
+            this.loadData(start, end, agency);
         },
          //function to be call if agency changes
          checkAgency() {
-            if (this.agencyID) {
-                let start,end;
-                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                    start = this.startYear;
-                    end = this.endYear;
-                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-                    start = this.startCY;
-                    end = this.endCY;
-                }else{
-                    start = new Date().getFullYear();
-                    end = new Date().getFullYear();
-                }
-
-                this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + this.agencyID);
-                this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + this.agencyID); 
+            let start,end;
+            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+            }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
-            this.getISStratData();
-            this.getPropISList();
-            this.getDBReqList();
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.loadData(start, end, agency);
+            //validation to check for editable fields
+            this.fetchUserData(agency);
+            this.clearErrors();
+        },
+        async loadData(start, end, agencyID) {
+            this.isLoading = true;
+            // Execute the data fetching
+            await this.getISStratData();
+            this.proposedISTable.changeRoute("/get-is-list/" + start + "/" + end + "/" + agencyID);
+            this.databaseTable.changeRoute("/get-dbreq-list/" + start + "/" + end + "/" + agencyID); 
         },
         getSelCY() {
             const globalState = inject('globalState');
@@ -1862,10 +1880,3 @@ export default {
     },
 };
 </script>
-
-<style>
-/* Hide the "x" button for the tags */
-/*.vs__deselect {
-  display: none;
-}*/
-</style>

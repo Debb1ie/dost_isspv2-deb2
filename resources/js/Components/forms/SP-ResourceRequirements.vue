@@ -21,7 +21,7 @@
                          <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
                         <button type="button" @click="openModal(true)" 
-                        :class="{'cursor-not-allowed': isDisabled}"
+                            :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -278,8 +278,7 @@
             <div class="mb-6"></div>
             <div class="flex flex-row justify-end mt-12">
                 <!-- Save button -->
-                <button type="button"
-                :class="{'cursor-not-allowed': isDisabled}"
+                <button type="button" :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
                     class="inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
                     @click="saveICTStructure" >
                     Save
@@ -752,9 +751,6 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
-
-            
-
             datepickerConfig: {
                 allowStopPropagation: true,
                 closeOnScroll: false,
@@ -781,10 +777,6 @@ export default {
                 rr_allot_class: null,
                 rr_office: null,
                 res_ict_ongoing: null,
-                // rr_classification: null,
-                // rr_ongoing_proj: null,
-                // rr_system: null,
-                // rr_database: null,
             },
 
             currentYear: new Date().getFullYear(),
@@ -830,18 +822,16 @@ export default {
             //uploaded files
             ssp_id: 0,
             file_existing_ictos: null,
-            existing_ict_org_struct_upload: null,
+            existing_ict_org_struct_upload: '',
             file_proposed_ictos: null,
             // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
-            proposed_ict_org_struct_upload: null,
+            proposed_ict_org_struct_upload: '',
             file_placement_ictos: null,
             // placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
-            placement_ict_org_struct_upload: null,
-
+            placement_ict_org_struct_upload: '',
             //selected calendar year
             startCY: null,
             endCY: null,
-
             //search
             searchQuery: null,
             searchExpanded: false,
@@ -872,9 +862,9 @@ export default {
 
 
         // If there's an initial value, set it to the file property
-        if (this.existing_ict_org_struct_upload) {
-            this.file_existing_ictos = this.existing_ict_org_struct_upload;
-        }
+        // if (this.existing_ict_org_struct_upload) {
+        //     this.file_existing_ictos = this.existing_ict_org_struct_upload;
+        // }
         // if (this.proposed_ict_org_struct_upload) {
         //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
         // }
@@ -899,16 +889,12 @@ export default {
         },
         //function to be call if year changes
         checkYears() {
-            if (this.startYear && this.endYear) {
-                // console.log(this.startYear,this.endYear);
-                this.getResourceRequirements(this.rr_category);
-            }
+             this.getResourceRequirements(this.rr_category);
         },
         //function to be call if agency changes
         checkAgency() {
-            if (this.agencyID) {
-                this.getResourceRequirements(this.rr_category);
-            }
+            this.getResourceRequirements(this.rr_category);
+            this.errors = {};
         },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
@@ -1172,8 +1158,6 @@ export default {
                         //display cost if input year matched in complete list
                         this.units.forEach((item1, index) => {
                             const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
-
-
                             // this.units[index].rr_prop_cost = this.formatCurrency(cost);
                             //     this.totalCost = this.totalCost + cost;
                             //     this.ict_item_cost = cost;
@@ -1369,8 +1353,8 @@ export default {
                 start = this.startCY;
                 end = this.endCY;
             }else{ // initial year value if any
-               start = this.startCY;
-               end = this.endCY;
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
@@ -1419,29 +1403,34 @@ export default {
 
                     let diagrams = res.data['diagrams'];
                     //alert(diagrams.sspID);
-                    if(diagrams.sspID > 0){
-                        this.ssp_id  = diagrams.sspID;
-                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart;
-                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart;
-                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt;
-                        this.file_existing_ictos = diagrams.agn_ict_orgchart;
-                        this.file_proposed_ictos = diagrams.ssp_ict_orgchart;
-                        this.file_placement_ictos = diagrams.ssp_ict_orgplcmnt;
+                    if (diagrams.sspID > 0) {
+                        this.ssp_id  = diagrams.sspID ?? 0;
+                        this.existing_ict_org_struct_upload = diagrams.agn_ict_orgchart ?? '';
+                        this.proposed_ict_org_struct_upload = diagrams.ssp_ict_orgchart ?? '';
+                        this.placement_ict_org_struct_upload = diagrams.ssp_ict_orgplcmnt ?? '';
+                        this.file_existing_ictos = this.existing_ict_org_struct_upload; // Assign only after validation
+                        this.file_proposed_ictos = this.proposed_ict_org_struct_upload; // Assign only after validation
+                        this.file_placement_ictos = this.placement_ict_org_struct_upload; // Assign only after validation
+
+                        // Display images only if the upload paths are not empty
                         this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
                         this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
                         this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }else{
                         this.ssp_id = 0;
-                        this.existing_ict_org_struct_upload = null;
-                        this.proposed_ict_org_struct_upload = null;
-                        this.placement_ict_org_struct_upload = null;
+                        this.existing_ict_org_struct_upload = '';
+                        this.proposed_ict_org_struct_upload = '';
+                        this.placement_ict_org_struct_upload = '';
                         this.file_existing_ictos = null;
                         this.file_proposed_ictos = null;
                         this.file_placement_ictos = null;
+                        this.$refs.img_file1.displayImage(this.existing_ict_org_struct_upload);
+                        this.$refs.img_file2.displayImage(this.proposed_ict_org_struct_upload);
+                        this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }
 
                     axios
-                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency)
+                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency + "/" + start + "/" + end)
                         .then((res) => {
 
                             this.res_co_total = res.data['co'];
@@ -1468,6 +1457,8 @@ export default {
                     console.error('Error fetching IS data:', error);
                 });
                 this.checker = false;
+                //validation to check for editable fields
+                this.fetchUserData(agency);
             } catch (error) {
                 console.error('Error fetching data:', error);
             } finally {
@@ -1678,8 +1669,6 @@ export default {
             } 
         },
 
-
-
         // save image file/s 
         async saveICTStructure() {
             try {
@@ -1709,8 +1698,6 @@ export default {
                         }
                     }
                 );
-
-
                 // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
@@ -1726,7 +1713,7 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'ICT Organizational Structure added successfully.',
+                        title: 'Resource Requirements saved successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //window.location.reload();

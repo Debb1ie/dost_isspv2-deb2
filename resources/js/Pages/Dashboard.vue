@@ -26,7 +26,10 @@
                             <span>Submitted</span>
                     </div>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 2 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
+                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="cursor-not-allowed mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" disabled>
+                        <span>Submit</span>
+                    </button>
+                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 2)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
                         <span>Submit</span>
                     </button>
                     <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
@@ -129,48 +132,48 @@
                                     </td>
                                 </tr>
                             </thead>
-                                <tbody class="text-gray-300 bg-sidebar">
-                                <template v-if="displayedAgencies.length > 0">
-                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgncy(agency.agn_id, agency.agn_name)">
-                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle">
-                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
-                                    </td>
-                                    <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle">
-                                    <span class="inline-block">
-                                        {{ agency.sts_stage_desc }}
-                                    </span>
-                                    <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
-                                        <input
-                                        class="input"
-                                        type="checkbox"
-                                        :value = "agency.agn_id"
-                                        v-model="checked[agency.agn_id]"
-                                        @change="toggleSwitch(agency.sts_agn_id)"
-                                        />
-                                        <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
-                                    </label>
-                                    <label v-else></label>
-                                    </td>
-                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
+                            <tbody class="text-gray-300 bg-sidebar">
+                            <template v-if="displayedAgencies.length > 0">
+                            <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name)">
+                                <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
+                                <td class="pt-2 px-5 text-left align-middle">
+                                {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
+                                </td>
+                                <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
+                                <td class="pt-2 px-5 text-left align-middle">
+                                <span class="inline-block">
+                                    {{ agency.sts_stage_desc }}
+                                </span>
+                                <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
+                                    <input
+                                    class="input"
+                                    type="checkbox"
+                                    :value = "agency.agn_id"
+                                    v-model="checked[agency.agn_id]"
+                                    @change="toggleSwitch(agency.sts_agn_id)"
+                                    />
+                                    <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
+                                </label>
+                                <label v-else></label>
+                                </td>
+                                <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
+                            </tr>
+                            </template>
+                            <template v-else-if="checker == false">
+                                <tr>
+                                    <td colspan="4"
+                                        class="py-3 px-5 text-center align-text-top border-gray-300" style="padding-left: 20%;">
+                                        Loading data...</td>
                                 </tr>
-                                </template>
-                                <template v-else-if="checker == false">
-                                    <tr>
-                                        <td colspan="4"
-                                            class="py-3 px-5 text-center align-text-top border-gray-300" style="padding-left: 20%;">
-                                            Loading data...</td>
-                                    </tr>
-                                </template>
-                                <template  v-else-if="checker == true && displayedAgencies.length == 0">
-                                    <tr>
-                                        <td colspan="5"
-                                            class="py-3 px-5 text-center align-text-top border-gray-300">
-                                            No data to display.</td>
-                                    </tr>
-                                </template>
-                                </tbody>
+                            </template>
+                            <template  v-else-if="checker == true && displayedAgencies.length == 0">
+                                <tr>
+                                    <td colspan="5"
+                                        class="py-3 px-5 text-center align-text-top border-gray-300">
+                                        No data to display.</td>
+                                </tr>
+                            </template>
+                            </tbody>
                         </table>
                     </div>
                         <RemarksModal :show="isRemarks" @close="closeModal" @confirm = "submitRemarks">
@@ -183,15 +186,14 @@
                                 Remarks
                             </template>
                         </RemarksModal>
-                        <div v-if="isLoading == true || checker == false" class = "loading-screen">
-                            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
-                                <div></div><div></div><div></div><div></div><div></div>
-                            </div></div>
-                        </div>
                     </div>
                 </div>
             </div>
-            
+            <div v-if="isLoading == true || checker == false" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
         </div>
     </SystemLayout>
 </template>
@@ -340,31 +342,38 @@ export default {
     methods: {
         ...mapActions('agency', ['updateAgency']),
         loadValues(){
-            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                this.start = this.startYear;
-                this.end = this.endYear;
-            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-                this.start = this.startCY;
-                this.end = this.endCY;
-            }else{
-                this.start = new Date().getFullYear();
-                this.end = new Date().getFullYear();
+            try{
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    this.start = this.startYear;
+                    this.end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    this.start = this.startCY;
+                    this.end = this.endCY;
+                }else{
+                    this.start = new Date().getFullYear();
+                    this.end = new Date().getFullYear();
+                }
+                //check if initial or dynamic agency id variables has value
+                if(this.$page.props.auth.user.usr_level !== 1) {
+                    this.agency = this.$page.props.auth.user.usr_agn_id;
+                }
+                else {
+                    this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                }
+                this.fetchTotalBudgetData(this.start, this.end, this.agency);
+                this.fetchHRChartData(this.start, this.end, this.agency);
+                this.fetchInfoSystemsData(this.start, this.end, this.agency);
+                this.fetchICTProjectsData(this.start, this.end, this.agency);
+                this.fetchAgencyProfiles(this.start, this.end, this.agency);
+                this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
+                this.getAdminName('1');
+                console.log(this.agencies);
+            }catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
             }
-            //check if initial or dynamic agency id variables has value
-            if(this.$page.props.auth.user.usr_level !== 1) {
-                this.agency = this.$page.props.auth.user.usr_agn_id;
+            finally {
+                this.isLoading = false;
             }
-            else {
-                this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-            }
-            this.fetchTotalBudgetData(this.start, this.end, this.agency);
-            this.fetchHRChartData(this.start, this.end, this.agency);
-            this.fetchInfoSystemsData(this.start, this.end, this.agency);
-            this.fetchICTProjectsData(this.start, this.end, this.agency);
-            this.fetchAgencyProfiles(this.start, this.end, this.agency);
-            this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
-            this.getAdminName('1');
-            console.log(this.agencies);
         },
          getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -585,19 +594,33 @@ export default {
                 });
         },
         async updateRecord(status){
+            this.isLoading = true;
             try {
-                await axios.post('/update-status/' + status, {
+                const response  = await axios.post('/update-status/' + status + "/" + this.start, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
-                Swal.fire({
-                    icon: 'success',
-                    title: "ISSP record's status updated successfully.",
-                    confirmButtonColor: '#0c6bcb',
-                }).then(() => {
-                    window.location.reload();
-                });
+                // console.log(response);
+                if (response.data.status === 'error') {
+                    // Update errors object with validation errors
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Report is incomplete.',
+                        html: 'Please review the form/s and ensure that all required fields are provided before submitting.'
+                        //html: 'Please review the form and ensure that all required fields are provided before submitting.<br><hr><br>The following fields are required: ' + response.data.errors.map(error => `<div class="mb-1">${error}</div>`).join(''), // Format errors with line breaks
+                    });
+                } else{
+                    Swal.fire({
+                        icon: 'success',
+                        title: "ISSP submitted successfully.",
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        // this.isLoading = true;
+                        // this.loadValues();
+                        window.location.reload();
+                    });
+                }
             } catch (error) {
                 // Handle network errors or other unexpected errors
                 Swal.fire({
@@ -607,19 +630,50 @@ export default {
                 });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
-        checkYears() {
-            if (this.startYear && this.endYear) {
-                this.loadValues();
+        async loadData(){
+            this.isLoading = true;
+            // Define the minimum loading time
+            const minLoadingTime = 1500; // 1.5 seconds
+
+            // Start the timer
+            const startTime = Date.now();
+
+            // Function to handle hiding the loading indicator
+            const hideLoading = () => {
+                const elapsedTime = Date.now() - startTime;
+                const delay = Math.max(0, minLoadingTime - elapsedTime);
+                
+                // Ensure that `this.isLoading` is set to false after the minimum time
+                setTimeout(() => {
+                    this.isLoading = false;
+                }, delay);
+            };
+            try {
+                // Introduce a delay for minimum loading time
+                await new Promise(resolve => setTimeout(resolve, minLoadingTime));
+         
+                await this.loadValues();
                 this.$refs.highchartsRef1.renderChart();
                 this.$refs.highchartsRef2.renderChart();
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            } finally {
+                // Ensure the loading indicator is hidden after the minimum display time
+                hideLoading();
+            }
+        },
+        checkYears() {
+            if (this.start && this.end) {
+                this.loadData();
             }
         },
         checkAgency() {
             if (this.agencyID) {
-                this.loadValues();
-                this.$refs.highchartsRef1.renderChart();
-                this.$refs.highchartsRef2.renderChart();
+                this.loadData();
             }
         },
         //get initial global value of agency id
@@ -663,7 +717,7 @@ export default {
                 await Promise.all(promises);
                 Swal.fire({
                     icon: 'success',
-                    title: 'Notification Remarks added successfully.',
+                    title: 'Notification remarks added successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     this.fetchAgencyProfiles(this.start, this.end);
@@ -690,7 +744,7 @@ export default {
                 await Promise.all(promises);
                 Swal.fire({
                     icon: 'success',
-                    title: 'Successfully updated status.',
+                    title: 'Remarks added successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
                     this.fetchAgencyProfiles(this.start, this.end);
@@ -709,9 +763,11 @@ export default {
         },
         openModal() {
             this.isRemarks = true;
+            this.remarks = 'Your ISSP is now open for Revision.';
         },
         openModalNotify() {
             this.isNotify = true;
+            this.remarks = '';
         },
         closeModalNotify() {
             this.isNotify = false;
@@ -753,20 +809,23 @@ export default {
                 return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
             });
         },
-        async chooseAgncy(agncyId, agnName) {
+        async chooseAgency(agncyId, agnName) {
+            this.isLoading = true;
             try {
-            await axios.get('/get-agency-id-admin/' + agncyId, {
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": this.getCSRFToken(),
-                },
-            })
-            localStorage.setItem("agencyID", agncyId);
-            localStorage.setItem("agencyName", agnName);
-            this.updateAgency(agncyId);
+                await axios.get('/get-agency-id-admin/' + agncyId, {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    },
+                })
+                localStorage.setItem("agencyID", agncyId);
+                localStorage.setItem("agencyName", agnName);
+                this.updateAgency(agncyId);
                 // Handle success
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
+            }finally {
+                this.isLoading = false;
             }
         },
         setDropdown: function (value) {

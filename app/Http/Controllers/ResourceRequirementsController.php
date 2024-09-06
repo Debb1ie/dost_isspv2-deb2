@@ -60,13 +60,30 @@ class ResourceRequirementsController extends Controller
             }
         }
 
-        VisionMissionStatement::updateOrCreate(
-            ['agn_id' => $agencyID],
-            [
-                'agn_id' => $agencyID,
-                'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
-            ]
-        );
+        //Save to Existing ICT Org. Chart
+        $cnt_rec = VisionMissionStatement::where('agn_id', $agencyID)->count();
+        if($cnt_rec > 0){
+            VisionMissionStatement::where('agn_id', $agencyID)
+                ->update(
+                    [
+                        'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
+                    ]
+                );
+        }else{
+            VisionMissionStatement::where('agn_id', $agencyID)
+                ->create(
+                    [
+                        'agn_id' => $agencyID,
+                        'agn_mndt_legal' => '',
+                        'agn_mndt_func' => '',
+                        'agn_vision' => '',
+                        'agn_mission' => '',
+                        'agn_func_chart' => '',
+                        'agn_org_chart' => '',
+                        'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
+                    ]
+                );
+        }
 
         //Proposed ICT Org Struct
         if ($request->hasFile('proposed_ict_org_struct_upload')) {
@@ -95,98 +112,107 @@ class ResourceRequirementsController extends Controller
             }
         }
         if($request->ssp_id > 0){  
-            //check if exsit in tblissp_diagrams
-            if($request->start_year > 0){
-                $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
-                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
+            //check if exsit in tblissp_diagrams and update
+            ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            ->update([
+                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            ]);
 
-                if($ssp_id){
-                    //update
-                    ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
-                    ->update([
-                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-                    ]);
-                }else{
-                    $newRecord = HumanResourceModel::create([
-                        'ssp_agn_id' => $agencyID,
-                        'ssp_date' => $request->start_year.'-01-01',
-                        'ssp_prmnt_male' => 0,
-                        'ssp_prmnt_female' => 0,
-                        'ssp_cos_male' => 0,
-                        'ssp_cos_female' => 0,
-                        'ssp_nprmnt_male' => 0,
-                        'ssp_nprmnt_female' => 0,
-                    ]);
+            // if($request->start_year > 0){
+            //     $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
+            //     ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
+
+            //     if($ssp_id){
+            //         //update
+            //         ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            //         ->update([
+            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            //         ]);
+            //     }else{
+            //         $newRecord = HumanResourceModel::create([
+            //             'ssp_agn_id' => $agencyID,
+            //             'ssp_date' => $request->start_year.'-01-01',
+            //             'ssp_prmnt_male' => 0,
+            //             'ssp_prmnt_female' => 0,
+            //             'ssp_cos_male' => 0,
+            //             'ssp_cos_female' => 0,
+            //             'ssp_nprmnt_male' => 0,
+            //             'ssp_nprmnt_female' => 0,
+            //         ]);
         
-                    $sspID = $newRecord->ssp_id;
+            //         $sspID = $newRecord->ssp_id;
         
-                    ResourceOrganizationalStructure::create([
-                        'ssp_id' => $sspID,
-                        'ssp_ict_situation' => '',
-                        'ssp_isdiagram' => '',
-                        'ssp_ntwrklayout' => '',
-                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-                    ]);
-                }
-
-
-                $ssp_id = optional(ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)->first())->ssp_id;
-            }else{
+            //         ResourceOrganizationalStructure::create([
+            //             'ssp_id' => $sspID,
+            //             'ssp_ict_situation' => '',
+            //             'ssp_isdiagram' => '',
+            //             'ssp_ntwrklayout' => '',
+            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            //         ]);
+            //     }
+            //     $ssp_id = optional(ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)->first())->ssp_id;
+            // }else{
                 
-                $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
-                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. date('Y') . '%')->first())->ssp_id;
+            //     $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
+            //     ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. date('Y') . '%')->first())->ssp_id;
 
-                if($ssp_id){
-                    //update
-                    ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
-                    ->update([
-                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-                    ]);
-                }else{
-                    $newRecord = HumanResourceModel::create([
-                        'ssp_agn_id' => $agencyID,
-                        'ssp_date' => date('Y-m-d'),
-                        'ssp_prmnt_male' => 0,
-                        'ssp_prmnt_female' => 0,
-                        'ssp_cos_male' => 0,
-                        'ssp_cos_female' => 0,
-                        'ssp_nprmnt_male' => 0,
-                        'ssp_nprmnt_female' => 0,
-                    ]);
+            //     if($ssp_id){
+            //         //update
+            //         ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            //         ->update([
+            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            //         ]);
+            //     }else{
+            //         $newRecord = HumanResourceModel::create([
+            //             'ssp_agn_id' => $agencyID,
+            //             'ssp_date' => date('Y-m-d'),
+            //             'ssp_prmnt_male' => 0,
+            //             'ssp_prmnt_female' => 0,
+            //             'ssp_cos_male' => 0,
+            //             'ssp_cos_female' => 0,
+            //             'ssp_nprmnt_male' => 0,
+            //             'ssp_nprmnt_female' => 0,
+            //         ]);
         
-                    $sspID = $newRecord->ssp_id;
+            //         $sspID = $newRecord->ssp_id;
         
-                    ResourceOrganizationalStructure::create([
-                        'ssp_id' => $sspID,
-                        'ssp_ict_situation' => '',
-                        'ssp_isdiagram' => '',
-                        'ssp_ntwrklayout' => '',
-                        'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                        'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-                    ]);
-                }
-            }
+            //         ResourceOrganizationalStructure::create([
+            //             'ssp_id' => $sspID,
+            //             'ssp_ict_situation' => '',
+            //             'ssp_isdiagram' => '',
+            //             'ssp_ntwrklayout' => '',
+            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+            //         ]);
+            //     }
+            // }
             //Set status ID
             $sts_stat = 1;
         }else{
-            
             $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
+            $ssp_id = optional(HumanResourceModel::where('ssp_agn_id', $agencyID)
+                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
 
-            $newRecord = HumanResourceModel::create([
-                'ssp_agn_id' => $agencyID,
-                'ssp_date' => $year,
-                'ssp_prmnt_male' => 0,
-                'ssp_prmnt_female' => 0,
-                'ssp_cos_male' => 0,
-                'ssp_cos_female' => 0,
-                'ssp_nprmnt_male' => 0,
-                'ssp_nprmnt_female' => 0,
-            ]);
-
-            $sspID = $newRecord->ssp_id;
+            if(!$ssp_id){
+                //update
+                $newRecord = HumanResourceModel::create([
+                    'ssp_agn_id' => $agencyID,
+                    'ssp_date' => $year,
+                    'ssp_prmnt_male' => 0,
+                    'ssp_prmnt_female' => 0,
+                    'ssp_cos_male' => 0,
+                    'ssp_cos_female' => 0,
+                    'ssp_nprmnt_male' => 0,
+                    'ssp_nprmnt_female' => 0,
+                ]);
+                $sspID = $newRecord->ssp_id;   
+            }else{
+                $sspID = $ssp_id;
+            }
 
             ResourceOrganizationalStructure::create([
                 'ssp_id' => $sspID,
@@ -224,6 +250,7 @@ class ResourceRequirementsController extends Controller
         // return $request->all();
         $messages = [
             'required' => 'This field is required.',
+            'res_ict_ongoing.required_if' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
             // 'rr_ongoing_proj.required_if' => 'This field is required.',
             // 'rr_system.required_if' => 'This field is required.',
@@ -264,7 +291,8 @@ class ResourceRequirementsController extends Controller
         ->where('res_aclass',$request->rr_allot_class)
         ->where('res_category',$request->rr_proj_cat)
         ->where('res_ofc_id',$request->rr_office)
-        ->where('res_agn_id',$agencyID);
+        ->where('res_agn_id',$agencyID)
+        ->where('res_ict_ongoing',$request->res_ict_ongoing);
 
         // if($request->rr_proj_cat == 2){
         //     $check_if_existing =  $check_if_existing->where('res_classif', $request->rr_classif)
@@ -375,12 +403,10 @@ class ResourceRequirementsController extends Controller
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
 
-        if(auth()->user()->usr_level == 3){
-            $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
-        }
-
         if($agencyID > 0){
             $resources = $resources->where('res_agn_id', $agencyID);
+        }else{
+            $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
         }
 
         if($startCY > 0 && $endCY > 0){
@@ -434,13 +460,17 @@ class ResourceRequirementsController extends Controller
                 $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
                 $subCategory = $row['ict_group'];
                 $item = $row['ict_item'];
+                $resId = $row['res_id'];
+                // Create a unique identifier for the office entry
+                $officeId = md5($resId . $row['office'] . $row['ict_item']); // Unique ID based on res_id, office, and item
+                
                 $office = [
                     'item' => $row['ict_item'], 
                     'office' => $row['office'], 
-                    'res_id' => $row['res_id'],
-                    'start' => $start,
-                    'end' => $end,
-                    'years' => $this->getYears($id, $row['res_id']),
+                    'res_id' => $resId,
+                    'start' => $startCY,
+                    'end' => $endCY,
+                    'years' => $this->getYears($id, $resId, $startCY, $endCY),
                 ];
     
                 // Ensure the main category exists
@@ -460,9 +490,22 @@ class ResourceRequirementsController extends Controller
                 }
     
                 // // Add the department to the item
-                $nestedArray[$category][$subCategory][$item][] = $office;
+                //$nestedArray[$category][$subCategory][$item][] = $office;
+                // Add the department to the item only if it doesn't already exist
+                $exists = false;
+                foreach ($nestedArray[$category][$subCategory][$item] as $existingOffice) {
+                    if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
+                        $exists = true;
+                        break;
+                    }
+                }
+                
+                if (!$exists) {
+                    $nestedArray[$category][$subCategory][$item][] = $office;
+                }
             }
-        }else{ //continuing costs
+        }else{ 
+            //continuing costs
             foreach ($resources as $row) {
                 // $classif_rel_id = $row['res_classif_related'];
                 // $main = ($row['res_classif']  == 1) ? ICTProjectsModel::where('prj_id', $classif_rel_id)->value('prj_name') :
@@ -471,13 +514,17 @@ class ResourceRequirementsController extends Controller
                 $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
                 $subCategory = $row['ict_group'];
                 $item = $row['ict_item'];
+                $resId = $row['res_id'];
+                // Create a unique identifier for the office entry
+                $officeId = md5($resId . $row['office'] . $row['ict_item']); // Unique ID based on res_id, office, and item
+                
                 $office = [
                     'item' => $row['ict_item'], 
                     'office' => $row['office'], 
-                    'res_id' => $row['res_id'],
-                    'start' => $start,
-                    'end' => $end,
-                    'years' => $this->getYears($id, $row['res_id']),
+                    'res_id' => $resId,
+                    'start' => $startCY,
+                    'end' => $endCY,
+                    'years' => $this->getYears($id, $resId, $startCY, $endCY),
                 ];
     
                 // Ensure the main category exists
@@ -501,66 +548,65 @@ class ResourceRequirementsController extends Controller
                     $nestedArray[$main][$category][$subCategory][$item] = [];
                 }
     
-                // // Add the department to the item
-                $nestedArray[$main][$category][$subCategory][$item][] = $office;
+                // Add the department to the item only if it doesn't already exist
+                $exists = false;
+                foreach ($nestedArray[$main][$category][$subCategory][$item] as $existingOffice) {
+                    if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
+                        $exists = true;
+                        break;
+                    }
+                }
+                
+                if (!$exists) {
+                    $nestedArray[$main][$category][$subCategory][$item][] = $office;
+                }
             }
         }
-        
+        //Get diagrams
         $get_strat = DB::table('tblissps AS isp')
-        ->select('pfl.agn_ict_orgchart', 'ssp_ict_orgchart', 'ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
-        ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-        ->leftJoin('tbldost_agency_profiles AS pfl', 'pfl.agn_id', '=', 'isp.ssp_agn_id');
-
-        if(auth()->user()->usr_level == 3){
-            $get_strat = $get_strat->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
-        }
+                ->select('diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+                ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                ->where('isp.ssp_date', '>=', $startCY . '-01-01')
+                ->where('isp.ssp_date', '<=', $endCY . '-12-31');
+        //Get diagram from agency profile
+        $get_existng_org_chart = DB::table('tbldost_agency_profiles')->select('agn_ict_orgchart');
 
         if($agencyID > 0){
             $get_strat = $get_strat->where('isp.ssp_agn_id', $agencyID);
-        }
-
-        if($startCY > 0 && $endCY > 0){
-            //check if data exist for the selected year range
-            $get_strat = $get_strat->whereBetween(DB::raw('YEAR(ssp_date)'),[$startCY, $endCY]);
+            $get_existng_org_chart = $get_existng_org_chart->where('agn_id', $agencyID)->first();
         }else{
-            //check if data exist for the current year
-            $get_strat = $get_strat->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%' . date('Y') . '%');
+             $get_strat = $get_strat->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
+            $get_existng_org_chart = $get_existng_org_chart->where('agn_id', auth()->user()->usr_agn_id)->first();
         }
-        $get_strat = $get_strat->orderBy('isp.ssp_date', 'DESC')->first();
-        // $get_strat = $get_strat->get();
+        $get_strat_result = $get_strat->orderBy('isp.ssp_date', 'DESC')->first();
+        //Merged agency org chart
+         $ssp_agn_orgchart = $get_existng_org_chart ? $get_existng_org_chart->agn_ict_orgchart : null;
 
-        if (!$get_strat) {
-         $get_strat = null;
+         // Merge agency name with latest record data
+         $latestRecordData = $get_strat_result ? (array) $get_strat_result : [];
+         $latestRecordData['agn_ict_orgchart'] = $ssp_agn_orgchart;
+
+        if(!$latestRecordData){
+            $latestRecordData = null;
         }
 
-        // $get_org_chart = VisionMissionStatement::select('agn_ict_orgchart')->where('agn_id', auth()->user()->usr_agn_id);
-        
-        
-        // if($startCY > 0 && $endCY > 0){
-        //     $get_org_chart = $get_org_chart->whereBetween(DB::raw('YEAR(agn_date)'),[$startCY, $endCY]);
-        // }
-        
-        // $get_org_chart = $get_org_chart->first();
-
-        // if (!$get_org_chart) {
-        //     $get_org_chart = null;
-        // }
-        
-        return response()->json(['resources' => $nestedArray, 'diagrams' => $get_strat]);
+        // Integrate existing org chart data into the result
+        //dd($get_strat_result);
+        return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData]);
     }
 
-    public function getYears(int $catID, int $resourceID){
+    public function getYears(int $catID, int $resourceID, $start, $end){
 
-        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
-        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
-        ->where('res_category', $catID)
-        ->first();
+        // $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
+        // ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
+        // ->where('res_category', $catID)
+        // ->first();
 
-        $startYear = $duration->start;
-        $endYear = $duration->end;
+        // $startYear = $duration->start;
+        // $endYear = $duration->end;
 
         // Fetch data from database for the specified range of years
-        $data = EquipmentDistributionModel::where('dst_res_id', $resourceID)->whereBetween('dst_year', [$startYear, $endYear])
+        $data = EquipmentDistributionModel::where('dst_res_id', $resourceID)->whereBetween('dst_year', [$start, $end])
         ->orderBy('dst_year')
         ->get();
 
@@ -573,7 +619,7 @@ class ResourceRequirementsController extends Controller
             ];
         })->toArray();
         // Create an array containing all years within the range
-        $allYears = range($startYear, $endYear);
+        $allYears = range($start, $end);
 
         // Initialize an array to store the final result
         $result = [];
@@ -601,18 +647,18 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resource requirements total
-    public function getResourceTotal(int $catID, string $search = null, $agencyID){
+    public function getResourceTotal(int $catID, string $search = null, $agencyID, $start, $end){
 
         //get project duration
-        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
-        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
-        ->where('res_category', $catID)
-        ->first();
+        // $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
+        // ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
+        // ->where('res_category', $catID)
+        // ->first();
 
-        $startYear = $duration->start;
-        $endYear = $duration->end;
+        // $startYear = $duration->start;
+        // $endYear = $duration->end;
 
-        $years = range($startYear, $endYear);
+        $years = range($start, $end);
         $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblresource_requirements', 'dst_res_id','=','res_id')
@@ -621,7 +667,7 @@ class ResourceRequirementsController extends Controller
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
         ->where('res_aclass', 1)
-        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->whereBetween('dst_year', [$start, $end])
         ->where('res_agn_id', $agencyID);
 
         //search resource requirements
@@ -656,7 +702,7 @@ class ResourceRequirementsController extends Controller
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
         ->where('res_aclass', 2)
-        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->whereBetween('dst_year', [$start, $end])
         ->where('res_agn_id', $agencyID);
 
         //search resource requirements
@@ -690,7 +736,7 @@ class ResourceRequirementsController extends Controller
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
         ->where('res_category', $catID)
-        ->whereBetween('dst_year', [$startYear, $endYear])
+        ->whereBetween('dst_year', [$start, $end])
         ->where('res_agn_id', $agencyID);
 
         //search resource requirements

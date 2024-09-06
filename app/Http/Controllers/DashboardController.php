@@ -33,11 +33,12 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', ['check_status' => $cnt_status]);
     }
 
-    public function getSPAPConditions(){
+    public function getSPAPConditions($agencyID){
         $user = Auth::user();
         
+        $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $usr_level = $user->usr_level;
-        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
+        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
 
         return response()->json([
             'usr_level' => $usr_level,
@@ -45,21 +46,190 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function updateStatus($status, UserLogsController $log){
+    public function updateStatus($status, $year, UserLogsController $log){
         //Save or update status of submission
-        ISPStatusModel::create(
-            [
-                'sts_agn_id' => auth()->user()->usr_agn_id,
-                'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $status,
-                'sts_remarks' => '',
-            ]
-        );
+        $user_agn_id = auth()->user()->usr_agn_id;
+        //Check for any empty entries/required fields
+        // Define tables and required fields
+        $tables = [
+            'tbldost_agencies' => [
+                'table_name' => 'Agency Profile', 
+                'id_field' => 'agn_id', // Dynamic ID field for this table
+                'fields' => ['agn_plantilla' => 'No. of Actual Plantilla Positions']
+            ],
+            'tbldost_agency_profiles' => [
+                'table_name' => 'Agency Mandate', 
+                'id_field' => 'agn_id', // Dynamic ID field for this table
+                'fields' => ['agn_mndt_legal' => 'Legal Basis', 'agn_mndt_func' => 'Functions', 'agn_vision' => 'Vision Statement', 
+                            'agn_mission' => 'Mission Statement', 'agn_func_chart' => 'Functional Interface Chart', 
+                            'agn_org_chart' => 'Organizational Chart', 'agn_ict_orgchart' => 'Existing ICT Organizational Structure']
+            ],
+            //With ssp_id and year
+            'tblissps' => [
+                'table_name' => 'Human Resources', 
+                'id_field' => 'ssp_agn_id', // Dynamic ID field for this table
+                'fields' => ['ssp_prmnt_male' => 'Permanent Male Employees', 'ssp_prmnt_female' => 'Permanent Female Employees', 
+                            'ssp_cos_male' => 'COS Male Employees', 'ssp_cos_female' => 'COS Female Employees', 
+                            'ssp_nprmnt_male' => 'Non-Permanent Male Employees', 'ssp_nprmnt_female' => 'Non-Permanent Female Employees']
+            ],
+            'tblagency_mfos' => [
+                'table_name' => 'MFOs', 
+                'id_field' => 'mfo_ssp_id', // Dynamic ID field for this table
+                'fields' => ['mfo_desc' => 'MFO Description']
+            ],
+            'tblissp_diagrams' => [
+                'table_name' => 'ISSP Diagrams', 
+                'id_field' => 'ssp_id', // Dynamic ID field for this table
+                'fields' => ['ssp_ict_situation' => 'Present ICT Situation', 'ssp_isdiagram' => 'IS Interface Chart', 'ssp_ntwrklayout' => 'Netrwork Layout', 
+                            'ssp_ict_orgchart' => 'Proposed ICT Organizational Structure', 'ssp_ict_orgplcmnt' => 'Proposed ICT Organizational Structure Replacement']
+            ],
+            'tblinfo_systems' => [
+                'table_name' => 'Proposed IS', 
+                'id_field' => 'sys_agn_id', // Dynamic ID field for this table
+                'fields' => ['sys_name' => 'System name', 'sys_desc' => 'System description', 'sys_yr_start' => 'Start Year', 'sys_yr_end' => 'End Year', 
+                            'sys_status' => 'System status', 'sys_strategy' => 'System strategy', 'sys_scheme' => 'System computings scheme', 'sys_owner' => 'System Owner']
+            ],
+            'tblinfo_system_databases' => [
+                'table_name' => 'Database Required', 
+                'id_field' => 'db_agn_id', // Dynamic ID field for this table
+                'fields' => ['db_name' => 'Database name', 'db_desc' => 'Database description', 'db_status' => 'Database status', 
+                            'db_storage' => 'Database storage', 'db_owner' => 'Database Owner', 'db_yr_start' => 'Start Year', 'db_yr_end' => 'End Year']
+            ],
+            'tblict_projects' => [
+                'table_name' => 'ICT Projects', 
+                'id_field' => 'prj_agn_id', // Dynamic ID field for this table
+                'fields' => ['prj_name' => 'Project name', 'prj_objectives' => 'Project Objectives', 'prj_yr_start' => 'Start Year', 'prj_yr_end' => 'End Year', 'prj_deliverables' => 'Project Deliverables']
+            ],
+            'tblict_equipment_services' => [
+                'table_name' => 'ICT Resource Requirements', 
+                'id_field' => 'ict_agn_id', // Dynamic ID field for this table
+                'fields' => ['ict_ofc_id' => 'ICT Item Office', 'ict_category' => 'ICT Item category', 'ict_aclass' => 'ICT Item class', 'ict_itm_id' => 'ICT Item']
+            ],
+            'tblresource_requirements' => [
+                'table_name' => 'Resource Requirements', 
+                'id_field' => 'res_agn_id', // Dynamic ID field for this table
+                'fields' => ['res_ofc_id' => 'Resource requirement office', 'res_category' => 'Resource requirement category', 'res_aclass' => 'Resource requirement class', 'res_itm_id' => 'Resource requirement item']
+            ],
+            'tblict_project_measurements' => [
+                'table_name' => 'Performance Measurement Framework', 
+                'id_field' => 'msm_prj_id', // Dynamic ID field for this table
+                'fields' => ['msm_hierarchy' => 'Hierarchy type', 'msm_outcome' => 'Hierarchy of Targeted Results', 'msm_method' => 'Data Collection Methods', 'msm_rspnsble' => 'Responsible to Collect Data']
+            ],
+        ];
 
-        //Save Logs
-        $log->save_logs('Updated ISSP record Status to: ' . $status);
+        $errors = [];
+        $unfilledErrors = [];
+        $num = 1;
+        foreach ($tables as $table => $info) {
+            $idField = $info['id_field']; // Get the dynamic ID field name
+            $fields = $info['fields']; // Get the required fields
+            $tbl_name = $info['table_name']; // Get the required fields
+            // Check if entry exists
+            if($tbl_name == 'Human Resources'){
+                $entry = DB::table('tblissps')
+                ->where('ssp_date', 'LIKE', '%'.$year.'%')
+                ->where('ssp_agn_id', $user_agn_id)
+                ->first();
+            }else if($tbl_name == 'MFOs'){
+                $entry = DB::table('tblagency_mfos')
+                ->join('tblissps', 'tblissps.ssp_id', '=', 'tblagency_mfos.mfo_ssp_id')
+                ->where('tblissps.ssp_date', 'LIKE', '%'.$year.'%')
+                ->where('tblissps.ssp_agn_id', $user_agn_id)
+                ->first();
+            }else if($tbl_name == 'ISSP Diagrams'){
+                $entry = DB::table('tblissp_diagrams')
+                ->join('tblissps', 'tblissps.ssp_id', '=', 'tblissp_diagrams.ssp_id')
+                ->where('tblissps.ssp_date', 'LIKE', '%'.$year.'%')
+                ->where('tblissps.ssp_agn_id', $user_agn_id)
+                ->first();
+            }else if($tbl_name == 'Proposed IS'){
+                $entry = DB::table($table)
+                    ->where($idField, $user_agn_id)
+                    ->where(function($query) use ($year) {
+                        $query->where('sys_yr_start', '<=', $year)
+                            ->where('sys_yr_end', '>=', $year);
+                    })
+                    ->first();
+            }else if($tbl_name == 'Database Required'){
+                $entry = DB::table($table)->where($idField, $user_agn_id)->where(function($query) use ($year) {
+                    $query->where('db_yr_start', '<=', $year)
+                          ->where('db_yr_end', '>=', $year);
+                })->first();
+            }else if($tbl_name == 'ICT Projects'){
+                $entry = DB::table('tblict_projects')
+                ->where(function($query) use ($year) {
+                    $query->where('tblict_projects.prj_yr_start', '<=', $year)
+                          ->where('tblict_projects.prj_yr_end', '>=', $year);
+                })
+                ->where('tblict_projects.prj_agn_id', $user_agn_id)
+                ->first();
+            }else if($tbl_name == 'Performance Measurement Framework'){
+                $entry = DB::table('tblict_project_measurements')
+                ->join('tblict_projects', 'tblict_projects.prj_id', '=', 'tblict_project_measurements.msm_prj_id')
+                ->where(function($query) use ($year) {
+                    $query->where('tblict_projects.prj_yr_start', '<=', $year)
+                          ->where('tblict_projects.prj_yr_end', '>=', $year);
+                })
+                ->where('tblict_projects.prj_agn_id', $user_agn_id)
+                ->first();
+            }else if($tbl_name == 'ICT Resource Requirements'){
+                $entry = DB::table('tblict_equipment_services')
+                ->join('tblict_projects', 'tblict_projects.prj_id', '=', 'tblict_equipment_services.ict_prj_id')
+                ->where(function($query) use ($year) {
+                    $query->where('tblict_projects.prj_yr_start', '<=', $year)
+                          ->where('tblict_projects.prj_yr_end', '>=', $year);
+                })
+                ->where('tblict_projects.prj_agn_id', $user_agn_id)
+                ->first();
+            }else if($tbl_name == 'Resource Requirements'){
+                $entry = DB::table('tblresource_requirements')
+                ->join('tblict_equipment_distributions', 'tblresource_requirements.res_id', '=', 'tblict_equipment_distributions.dst_res_id')
+                ->where('tblict_equipment_distributions.dst_year', '=', $year)
+                ->where('tblresource_requirements.res_agn_id', $user_agn_id)
+                ->first();
+            }else{
+                $entry = DB::table($table)->where($idField, $user_agn_id)->first();
+            }
 
-        return response()->json(['status' => 'success', 'data' => null]);
+            if (!$entry) {
+                $errors[] = "*No entry found in <b>$tbl_name</b>.";
+                continue;
+            }
+            //$emptyFields = [];
+            // Check if required fields are not empty
+            
+            foreach ($fields as $field => $label) {
+                if (empty($entry->$field)) {
+                    $unfilledErrors[] = " $num. <b>'$label'</b> in <b>$tbl_name</b>,";   
+                    $num++;
+                }
+            }
+        }
+
+        // Return result
+        if(empty($errors) && empty($unfilledErrors)) {
+            ISPStatusModel::create(
+                [
+                    'sts_agn_id' => $user_agn_id,
+                    'sts_time' => date('Y-m-d H:i:s'),
+                    'sts_stage' =>  $status,
+                    'sts_remarks' => '',
+                    'sts_usr_id' => auth()->user()->usr_id,
+                ]
+            );
+    
+            //Save Logs
+            $log->save_logs('Updated ISSP record Status to: ' . $status);
+    
+            return response()->json(['status' => 'success', 'data' => null]);
+        }else {
+            //dd($errors);
+            return response()->json([
+                'status' => 'error',
+                'errors' => array_merge($unfilledErrors, $errors)
+            ]);
+        }
+        //return response()->json(['status' => 'success', 'data' => null]);
     }
 
     public function updateStatusFromAdmin($status, $id, $remarks, UserLogsController $log){
@@ -70,7 +240,8 @@ class DashboardController extends Controller
                     'sts_agn_id' => $id,
                     'sts_time' => date('Y-m-d H:i:s'),
                     'sts_stage' =>  $status,
-                    'sts_remarks' => ''
+                    'sts_remarks' => '',
+                    'sts_usr_id' => auth()->user()->usr_id,
                 ]
             );
         }
@@ -80,7 +251,8 @@ class DashboardController extends Controller
                     'sts_agn_id' => $id,
                     'sts_time' => date('Y-m-d H:i:s'),
                     'sts_stage' =>  $status,
-                    'sts_remarks' => $remarks
+                    'sts_remarks' => $remarks,
+                    'sts_usr_id' => auth()->user()->usr_id,
                 ]
             );
         }
@@ -168,6 +340,7 @@ class DashboardController extends Controller
     //Get drilldown array for CO/MOOE/PS
     public function getDrilldownArrayBudget($category, $start, $end, $agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $totalRecords = 0;
         $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
             ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
@@ -245,6 +418,7 @@ class DashboardController extends Controller
 
     public function fetchHRData($start, $end, $agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $plantilla=0;$contractOfService=0;$nonPermanent=0;
         //Display HR Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 1){
@@ -440,7 +614,7 @@ class DashboardController extends Controller
                     'status.sts_agn_id',
                     'status.sts_remarks'
                 )
-                 ->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
+                ->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
                 ->get();
 
             return response()->json($result);
@@ -475,6 +649,7 @@ class DashboardController extends Controller
 
     public function fetchDrilldownData($category, $start, $end, $agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $totalRecords = 0;
         $getHRData = HumanResourceModel::select('*')
             ->where('ssp_agn_id', $agencyID)

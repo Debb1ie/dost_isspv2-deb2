@@ -40,7 +40,7 @@
 
                                 <!-- Male Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
-                                    <input @input="validateNumber($event, 'male_filled_up')" v-model="formOrgStructure.male_filled_up"
+                                    <input @input="validateNumber($event, 'male_filled_up')" v-model="formOrgStructure.male_filled_up" :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                         class="male-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.male_filled_up" class="text-red-500 text-xs mt-1 text-error">{{errors.male_filled_up[0] }}</p>
@@ -49,7 +49,7 @@
                                 <!-- Female Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'female_filled_up')"
-                                        v-model="formOrgStructure.female_filled_up"
+                                        v-model="formOrgStructure.female_filled_up" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.female_filled_up" class="text-red-500 text-xs mt-1 text-error">{{errors.female_filled_up[0] }}</p>
@@ -68,7 +68,7 @@
                                 <!-- Male Contractual Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'male_contractual')"
-                                        v-model="formOrgStructure.male_contractual"
+                                        v-model="formOrgStructure.male_contractual" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="male-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.male_contractual" class="text-red-500 text-xs mt-1 text-error">{{errors.male_contractual[0] }}</p>
@@ -77,7 +77,7 @@
                                 <!-- Female Contractual Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'female_contractual')"
-                                        v-model="formOrgStructure.female_contractual"
+                                        v-model="formOrgStructure.female_contractual" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.female_contractual" class="text-red-500 text-xs mt-1 text-error">{{errors.female_contractual[0] }}</p>
@@ -96,7 +96,7 @@
                                 <!-- Male NonPermanent Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'male_non_permanent')"
-                                        v-model="formOrgStructure.male_non_permanent"
+                                        v-model="formOrgStructure.male_non_permanent" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="male-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.male_non_permanent" class="text-red-500 text-xs mt-1 text-error">{{errors.male_non_permanent[0] }}</p>
@@ -105,7 +105,7 @@
                                 <!-- Female Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'female_non_permanent')"
-                                        v-model="formOrgStructure.female_non_permanent"
+                                        v-model="formOrgStructure.female_non_permanent" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                         placeholder="Number of Employees">
                                         <p v-if="errors.female_non_permanent" class="text-red-500 text-xs mt-1 text-error">{{errors.female_non_permanent[0] }}</p>
@@ -156,7 +156,7 @@
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Source of Funds
                                  &nbsp;<span class="text-red-500">*</span></span>
-                                <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund"
+                                <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                     class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
                                     @change="handleInput($event, item, `budget.${index}.budget_src_fund`, 'budget_src_fund','frm')">
                                     <option v-for="(fund, fundIndex) in fundSourcesArray" :key="fundIndex" :value="fund.fnd_id">
@@ -170,7 +170,7 @@
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Amount
                                  &nbsp;<span class="text-red-500">*</span></span>
-                                <TextInput v-model="item.budget_amount"
+                                <TextInput v-model="item.budget_amount" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
                                     id="budget_amount"  placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `budget.${index}.budget_amount`, 'budget_amount','frm')" @blur="formatAmount(item, 'budget_amount', index)"/>
                                 <p v-if="errors[`budget.${index}.budget_amount`]" class="text-red-500 text-sm mt-1 text-error">
@@ -306,7 +306,7 @@
                     <!-- Save button -->
                     <button type="button"
                         class="disabled:cursor-not-allowed inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"
-                        @click="saveOrgStructure">
+                        @click="saveOrgStructure" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}">
                         Save
                     </button>
                 </div>
@@ -617,59 +617,67 @@ export default {
         },
         //Get Oranizational Structure data
         async getOrgStructureData() {
-            let start,end;
-            if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-               start = this.startYear;
-               end = this.endYear;
-            }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-               start = this.startCY;
-               end = this.endCY;
-            }else{
-               start = new Date().getFullYear();
-               end = new Date().getFullYear();
+            try {
+                this.isLoading = true;	
+                let start,end;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                start = this.startYear;
+                end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                start = this.startCY;
+                end = this.endCY;
+                }else{
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
+                }
+                console.log(start + '-' + end)
+                //check if initial or dynamic agency id variables has value
+                let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                //validation to check for editable fields
+                this.fetchUserData(agency);
+                await axios
+                    .get("/get-org-structure/" + start + "/" + end + "/" + agency)
+                    .then((res) => {
+                        //this.tableData = res.data;
+                        this.agn_name = res.data.agn_name,
+                        this.ssp_id = res.data.ssp_id ?? 0,
+                        this.formOrgStructure = {
+                            male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
+                            female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
+                            male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
+                            female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
+                            male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
+                            female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
+                            present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
+                        };
+                        //Get total numbers of Employees
+                        const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
+                        const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
+                        const totalNonPmnt = this.formOrgStructure.male_non_permanent + this.formOrgStructure.female_non_permanent;
+                        const totalMale = this.formOrgStructure.male_filled_up + this.formOrgStructure.male_contractual + this.formOrgStructure.male_non_permanent;
+                        const totalFemale = this.formOrgStructure.female_filled_up + this.formOrgStructure.female_contractual + this.formOrgStructure.female_non_permanent;
+                        const totalEmployees = totalMale + totalFemale;
+                        this.totalEmp = {
+                            totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
+                            totalContractualElement:  totalCOS >= 0 ? totalCOS : '',
+                            totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
+                            totalMaleElement: totalMale >= 0 ? totalMale : '',
+                            totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
+                            totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
+                        };
+                        //load Strategic Concerns for ICT Use records (MFOs)
+                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
+                        this.fetchBudgetData();
+                        this.loadMFOs();
+                        this.errors = {};
+                        this.isLoading = false;
+                    })
+                    .catch();
+            } catch (error) {
+                console.error('There was a problem with the fetch operation:', error);
+            }finally {
+                this.isLoading = false;
             }
-            console.log(start + '-' + end)
-            //check if initial or dynamic agency id variables has value
-            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-
-            await axios
-                .get("/get-org-structure/" + start + "/" + end + "/" + agency)
-                .then((res) => {
-                    //this.tableData = res.data;
-                    this.agn_name = res.data.agn_name,
-                    this.ssp_id = res.data.ssp_id ?? 0,
-                    this.formOrgStructure = {
-                        male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
-                        female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
-                        male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
-                        female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
-                        male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
-                        female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
-                        present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
-                    };
-                    //Get total numbers of Employees
-                    const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
-                    const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
-                    const totalNonPmnt = this.formOrgStructure.male_non_permanent + this.formOrgStructure.female_non_permanent;
-                    const totalMale = this.formOrgStructure.male_filled_up + this.formOrgStructure.male_contractual + this.formOrgStructure.male_non_permanent;
-                    const totalFemale = this.formOrgStructure.female_filled_up + this.formOrgStructure.female_contractual + this.formOrgStructure.female_non_permanent;
-                    const totalEmployees = totalMale + totalFemale;
-                    this.totalEmp = {
-                        totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
-                        totalContractualElement:  totalCOS >= 0 ? totalCOS : '',
-                        totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
-                        totalMaleElement: totalMale >= 0 ? totalMale : '',
-                        totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
-                        totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
-                    };
-                    //load Strategic Concerns for ICT Use records (MFOs)
-                    this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
-                    this.fetchBudgetData();
-                    this.loadMFOs();
-                    this.errors = {};
-                    this.isLoading = false;
-                })
-                .catch();
         },
         validateValue(value){
             if(value !== null || value !== 'undefined'){
@@ -787,6 +795,18 @@ export default {
             try {
                 this.isLoading = true;
                 const formData = new FormData();
+                //Append Org. Structure data
+                for (const key in this.formOrgStructure) {
+                    formData.append(key, this.formOrgStructure[key]);  
+                }
+                // Append budget data
+                this.budget.forEach((budgetItem, index) => {
+                    for (const key in budgetItem) {
+                        if (budgetItem.hasOwnProperty(key)) {
+                            formData.append(`budget[${index}][${key}]`, budgetItem[key]);
+                        }
+                    }
+                });
                 // Append ict use data
                 this.ict_use.forEach((ictItem, index) => {
                     for (const key in ictItem) {
@@ -856,7 +876,6 @@ export default {
                             this.mfoTable.resetTable();
                         }else{
                             this.getOrgStructureData();
-                            this.loadMFOs();
                             this.mfoTable.resetTable();
                         }
                     });
@@ -1209,6 +1228,7 @@ export default {
             if (unitIndex !== -1) {
                 this.major_final_output = this.MFOsArray[unitIndex];
             }
+            this.isLoading = true;
             this.openModal();
             this.getICTUses(ops_id);
         },
@@ -1228,6 +1248,7 @@ export default {
                         };
                         this.ict_use.push(newItem); // Assign each mapped item to budget using the index
                     });
+                    this.isLoading = false;
                 })
                 .catch((error) => {
                     console.error('Error fetching budget data:', error);
@@ -1273,6 +1294,8 @@ export default {
         checkAgency() {
             this.getOrgStructureData();
             this.errors.present_ict_situation = [''];
+            this.errors = {};
+            this.errors_mod = {};
         },
         getSelCY() {
             const globalState = inject('globalState');

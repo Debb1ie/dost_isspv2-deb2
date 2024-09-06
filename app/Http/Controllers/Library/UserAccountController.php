@@ -82,6 +82,26 @@ class UserAccountController extends Controller
         }
     }
 
+    //Get suggested names
+    public function getSuggestedNames($query)
+    {
+        // Validate the query
+        if (empty($query)) {
+            return response()->json([]);
+        }
+
+        // Fetch names from the database (assuming User model)
+        if(auth()->user()->usr_level === 1){
+            $suggestions = AgencyProfileModel::where('agn_head_fname', 'LIKE', "%$query%")
+                ->get(['agn_head_fname AS head_fname', 'agn_head_mi AS head_mi', 'agn_head_lname AS head_lname', 'agn_head_sfx AS head_sfx']);
+        }else{
+            $suggestions = LibraryOffices::where('ofc_head_fname', 'LIKE', "%$query%")
+                ->get(['ofc_head_fname AS head_fname', 'ofc_head_mi AS head_mi', 'ofc_head_lname AS head_lname', 'ofc_head_sfx AS head_sfx']);
+        }
+
+        return response()->json($suggestions);
+    }
+
     // //Get List of Offices per Agency
     public function getOffices($agencyID)
     {
