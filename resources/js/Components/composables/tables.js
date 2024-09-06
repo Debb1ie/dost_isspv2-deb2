@@ -141,7 +141,7 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable();
     }
 
-    function resetTable() {
+    async function resetTable() {
         clearTimeout(debounceTimeout);
         debounceTimeout = setTimeout(() => {
             const defaultPageNumber = 1;
@@ -217,10 +217,10 @@ export function useTableData(route, defaultOrderBy = null) {
         resetTable();
     }
     // Params are { key: value}
-    function customParameters(params) {
+    async function customParameters(params) {
         additionalParams.value = params;
         checker.value = false;
-        resetTable();
+        await resetTable();
     }
 
     onMounted(async () => {
