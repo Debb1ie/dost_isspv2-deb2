@@ -35550,19 +35550,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         var hrData = response.data;
         _this3.totalHumanResourcesChartData.mainData = [{
           name: 'Plantilla',
-          y: parseFloat(_this3.validateValue(hrData.plantilla, hrData.totalHR)),
+          y: hrData.totalHR > 0 ? Math.round(Number(hrData.plantilla) / hrData.totalHR * 100) : 0,
           value: hrData.plantilla.toLocaleString(),
           drilldown: 'Plantilla',
           subtotal: Number(hrData.plantilla)
         }, {
           name: 'COS',
-          y: parseFloat(_this3.validateValue(hrData.contractOfService, hrData.totalHR)),
+          y: hrData.totalHR > 0 ? Math.round(Number(hrData.contractOfService) / hrData.totalHR * 100) : 0,
           value: hrData.contractOfService.toLocaleString(),
           drilldown: 'COS',
           subtotal: Number(hrData.contractOfService)
         }, {
           name: 'Non-Permanent',
-          y: parseFloat(_this3.validateValue(hrData.nonPermanent, hrData.totalHR)),
+          y: hrData.totalHR > 0 ? Math.round(Number(hrData.nonPermanent) / hrData.totalHR * 100) : 0,
           value: hrData.nonPermanent.toLocaleString(),
           drilldown: 'Non-Permanent',
           subtotal: Number(hrData.nonPermanent)
@@ -35572,10 +35572,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       })["catch"](function (error) {
         console.error('Error fetching HR chart data:', error);
       });
-    },
-    validateValue: function validateValue(number, total) {
-      var percentage = Number(number / total) * 100;
-      return Math.round(percentage).toString(); // Round to 2 decimal places
     },
     fetchDrilldownData: function fetchDrilldownData(category) {
       var _this4 = this;
