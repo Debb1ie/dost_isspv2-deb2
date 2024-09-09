@@ -20490,6 +20490,9 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
         legend: {
           itemStyle: {
             color: this.chartData.legendColor
+          },
+          legendItemClick: function legendItemClick(e) {
+            e.preventDefault();
           }
         },
         colors: this.chartData.backgroundColor,
@@ -35421,7 +35424,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         legend: ['Plantilla', 'Non-Permanent', 'COS'],
         mainData: [],
         drilldownData: [],
-        backgroundColor: ['#38817B', '#F68988', '#249BE8'],
+        backgroundColor: ['#3a9142', '#F68988', '#249BE8'],
         total: 0,
         isDrilldown: 0
       },
@@ -35445,7 +35448,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         legend: ['GAA', 'GIA', 'CA'],
         mainData: [],
         drilldownData: [],
-        backgroundColor: ['#38817B', '#F68988', '#249BE8'],
+        backgroundColor: ['#3a9142', '#F68988', '#249BE8'],
         total: 0,
         isDrilldown: 1
       },
@@ -35623,7 +35626,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           total: totalVal,
           tooltip: {
             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
-            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' + '<b>{point.value}</b> of total<br/>'
+            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' + '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
           }
         }];
         if (_this4.$refs.highchartsRef2) {
@@ -35657,7 +35660,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           total: totalVal,
           tooltip: {
             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
-            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' + '<b>{point.value}</b> of total<br/>'
+            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' + '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
           }
         }];
         if (_this5.$refs.highchartsRef1) {

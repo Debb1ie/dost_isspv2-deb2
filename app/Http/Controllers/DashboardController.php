@@ -319,7 +319,6 @@ class DashboardController extends Controller
         $coAmount = $coAmount1 + $coAmount2;
         $mooeAmount = $mooeAmount1 + $mooeAmount2;
         //$psAmount = $psAmount1 + $psAmount2;
-
         return response()->json([
             'co' => $coAmount,
             'mooe' => $mooeAmount,

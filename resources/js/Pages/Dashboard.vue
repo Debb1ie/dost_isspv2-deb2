@@ -250,7 +250,7 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#38817B',
+                        '#3a9142',
                         '#F68988',
                         '#249BE8'
                     ],
@@ -282,7 +282,7 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#38817B',
+                        '#3a9142',
                         '#F68988',
                         '#249BE8'
                     ],
@@ -474,7 +474,7 @@ export default {
                         tooltip: {
                             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
                             pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-                            '<b>{point.value}</b> of total<br/>'
+                            '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
                         }
                         }
                     ];  
@@ -508,7 +508,7 @@ export default {
                         tooltip: {
                             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
                             pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-                            '<b>{point.value}</b> of total<br/>'
+                            '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
                         }
                         }
                     ];  
