@@ -35405,7 +35405,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   data: function data() {
     return {
       totalBudgetChartData: {
-        prefix: '₱ ',
+        prefix: '₱',
         numColor: '#003548',
         legendColor: '#003446',
         title: 'Budget',
@@ -35556,13 +35556,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         _this2.totalBudgetChartData.mainData = [{
           name: 'CO',
           y: totalBudgetData.totalAmount > 0 ? Math.round(Number(totalBudgetData.co) / totalBudgetData.totalAmount * 100) : 0,
-          value: '₱ ' + totalBudgetData.co.toLocaleString(),
+          value: '₱' + totalBudgetData.co.toLocaleString(),
           drilldown: 'CO',
           subtotal: Number(totalBudgetData.co)
         }, {
           name: 'MOOE',
           y: totalBudgetData.totalAmount > 0 ? Math.round(Number(totalBudgetData.mooe) / totalBudgetData.totalAmount * 100) : 0,
-          value: '₱ ' + totalBudgetData.mooe.toLocaleString(),
+          value: '₱' + totalBudgetData.mooe.toLocaleString(),
           drilldown: 'MOOE',
           subtotal: Number(totalBudgetData.mooe)
         }];
@@ -35646,7 +35646,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             // Assuming item[0] is the name
             y: Number(item[1]),
             // Assuming item[1] is the percentage
-            value: '₱ ' + Number(item[2]).toLocaleString() // Assuming item[2] is the value
+            value: '₱' + Number(item[2]).toLocaleString() // Assuming item[2] is the value
           };
         });
         var totalVal = drilldownData.reduce(function (acc, item) {
