@@ -30428,7 +30428,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               endYear = _this14.endYear > 0 ? _this14.endYear : _this14.endCY > 0 ? _this14.endCY : new Date().getFullYear();
               agency = _this14.agencyID > 0 ? _this14.agencyID : _this14.initialAgencyID;
               formData.append('ssp_id', _this14.ssp_id);
-              formData.append('ssp_year', startYear);
+              formData.append('ssp_startYear', startYear);
               formData.append('ssp_endYear', endYear);
               formData.append('ssp_agency', agency);
               formData.append('file_is_interface_chart', _this14.file_is === undefined || _this14.file_is === null || _this14.file_is === '' ? '' : _this14.file_is);
