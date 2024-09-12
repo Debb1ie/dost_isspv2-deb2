@@ -227,7 +227,7 @@ export default {
     data() {
         return {
             totalBudgetChartData: {
-                prefix: '₱ ',
+                prefix: '₱',
                 numColor: '#003548',
                 legendColor: '#003446',
                 title: 'Budget',
@@ -250,7 +250,7 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#38817B',
+                        '#3a9142',
                         '#F68988',
                         '#249BE8'
                     ],
@@ -282,7 +282,7 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#38817B',
+                        '#3a9142',
                         '#F68988',
                         '#249BE8'
                     ],
@@ -398,14 +398,14 @@ export default {
                         {
                             name: 'CO',
                             y: totalBudgetData.totalAmount > 0 ? Math.round((Number(totalBudgetData.co)/totalBudgetData.totalAmount) * 100) : 0,
-                            value: '₱ ' + totalBudgetData.co.toLocaleString(),
+                            value: '₱' + totalBudgetData.co.toLocaleString(),
                             drilldown: 'CO',
                             subtotal: Number(totalBudgetData.co)
                         },
                         {
                             name: 'MOOE',
                             y: totalBudgetData.totalAmount > 0 ? Math.round((Number(totalBudgetData.mooe)/totalBudgetData.totalAmount) * 100) : 0,
-                            value: '₱ ' + totalBudgetData.mooe.toLocaleString(),
+                            value: '₱' + totalBudgetData.mooe.toLocaleString(),
                             drilldown: 'MOOE',
                             subtotal: Number(totalBudgetData.mooe)
                         }
@@ -474,7 +474,7 @@ export default {
                         tooltip: {
                             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
                             pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-                            '<b>{point.value}</b> of total<br/>'
+                            '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
                         }
                         }
                     ];  
@@ -494,7 +494,7 @@ export default {
                     const drilldownData = response.data.map(item => ({
                         name: item[0], // Assuming item[0] is the name
                         y: Number(item[1]), // Assuming item[1] is the percentage
-                        value: '₱ ' + Number(item[2]).toLocaleString(), // Assuming item[2] is the value
+                        value: '₱' + Number(item[2]).toLocaleString(), // Assuming item[2] is the value
                     }));
                     
                     const totalVal = drilldownData.reduce((acc, item) => acc + item.y, 0); // Calculate total percentage
@@ -508,7 +508,7 @@ export default {
                         tooltip: {
                             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
                             pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-                            '<b>{point.value}</b> of total<br/>'
+                            '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
                         }
                         }
                     ];  

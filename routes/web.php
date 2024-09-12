@@ -43,7 +43,7 @@ use Inertia\Inertia;
 // });
 
 Route::get('/', function () {
-    return redirect('login');
+    return redirect('/login');
 });
 
 Route::middleware([

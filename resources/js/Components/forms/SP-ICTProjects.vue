@@ -1422,23 +1422,32 @@ export default {
                 this.errors_ict[end] = [''];
             }
         },
-        changeICTProject(e) {
+        async changeICTProject(e) {
+            // Show loading indicator
             this.isLoading = true;
-            try{
-                this.ictTable.customParameters({
-                    category: e.target.options[e.target.options.selectedIndex].value
+            
+            try {
+                // Extract the selected option
+                var selectedOption = e.target.options[e.target.options.selectedIndex];
+                var name = selectedOption.text;
+                var value = selectedOption.value;
+
+                // Set parameters for the asynchronous operation
+                await this.ictTable.customParameters({
+                    category: value
                 });
 
-                var name = e.target.options[e.target.options.selectedIndex].text;
-                var value = e.target.options[e.target.options.selectedIndex].value;
+                // Update data and state after successful operation
                 this.ict_project_name = name;
                 this.filteredDataProj = this.filterbyType;
                 this.showNoRecord = false;
             } catch (error) {
+                // Handle any errors that occur during the asynchronous operation
                 console.error('Error fetching data:', error);
             } finally {
+                // Hide loading indicator
                 this.isLoading = false;
-            } 
+            }
         },
         triggerSelectChange() {
             const selectElement = this.$refs.ictProjectSelect;

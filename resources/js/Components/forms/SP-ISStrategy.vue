@@ -1435,7 +1435,7 @@ export default {
                 const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
                 const agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('ssp_id', this.ssp_id);
-                formData.append('ssp_year', startYear);
+                formData.append('ssp_startYear', startYear);
                 formData.append('ssp_endYear', endYear);
                 formData.append('ssp_agency', agency);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);

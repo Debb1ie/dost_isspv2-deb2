@@ -509,11 +509,11 @@ class ReportController extends Controller
 
             case 'null':
                 /* PART 1-A */
-                if( $user_level != 1) {
-                    return response()->json([
-                        'message' => 'Consolidated Report is for Admin/Secretariat Only',
-                    ], 404);
-                }
+                // if( $user_level != 1) {
+                //     return response()->json([
+                //         'message' => 'Consolidated Report is for Admin/Secretariat Only',
+                //     ], 404);
+                // }
                 if($user_level == 1) {
                     $agency_id = $selectedAgency;
                 }
@@ -529,7 +529,7 @@ class ReportController extends Controller
                 $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 if($user_level == 1){
                     $part1a = $this->pdfPart1A($selectedAgency, $cyStart, $cyEnd, $user_level);
-                } else {
+                }else {
                     $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
                 }
                 if($part1a['agency_profile'] == null) {
@@ -574,7 +574,6 @@ class ReportController extends Controller
                     'email' => Auth::user()->email,
                     'agency_head' => $agency->agn_head_fname . ' ' . $agency->agn_head_mi . ' ' . $agency->agn_head_lname . ($agency->agn_head_sfx ? $agency->agn_head_sfx : '' )
                 ];
-
 
                 /* Part 1-B */
                 $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
@@ -632,11 +631,9 @@ class ReportController extends Controller
                 }
                 $content_pages += ['part1b-end' => $pages];
 
-
                 /* PART 1-C */
                 $part1c = $this->pdfPart1C($agency_id);
                 $content_pages += ['part1c' => ++$pages];
-
 
                 /* PART 1-D */
                 $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level);

@@ -66,6 +66,9 @@ export default {
           itemStyle: {
               color: this.chartData.legendColor
           },
+          legendItemClick: function(e) {
+              e.preventDefault();
+          }
         },
         colors: this.chartData.backgroundColor,
         credits: {

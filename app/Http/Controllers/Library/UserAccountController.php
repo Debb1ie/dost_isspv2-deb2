@@ -55,19 +55,20 @@ class UserAccountController extends Controller
             // Set user account list if User is Agency Focal Person
             if(auth()->user()->usr_level === 3){
                 $query->where('usr.usr_agn_id', auth()->user()->usr_agn_id)
-                    ->where('usr.usr_level', 3)
-                    ->orWhere(function($q) {
-                        $q->where('usr.usr_agn_id', auth()->user()->usr_agn_id)
-                            ->where('usr.usr_level', 4);
-                    });
-            }
-        
-            
-            if(auth()->user()->usr_level === 1){
+                    ->where('usr.usr_level', '=', 4);
+                    // ->orWhere(function($q) {
+                    //     $q->where('usr.usr_agn_id', auth()->user()->usr_agn_id)
+                    //         ->where('usr.usr_level', 4);
+                    // });
+            }else if(auth()->user()->usr_level === 1){
                 $query->where('usr.usr_level', '>', 1);
-            }else if(auth()->user()->usr_level === 3){
-                $query->where('usr.usr_level', '=', 4);
             }
+            
+            // if(auth()->user()->usr_level === 1){
+            //     $query->where('usr.usr_level', '>', 1);
+            // }else if(auth()->user()->usr_level === 3){
+            //     $query->where('usr.usr_level', '=', 4);
+            // }
             // It seems we no longer delete users, this condition checks what are actives accounts
             $query->where('usr.usr_active', 1);
             // Apply ordering
