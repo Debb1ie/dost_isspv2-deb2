@@ -319,7 +319,16 @@ export default {
             loading: false,
             isClick: false,
             isLoading: false,
-            checker: false
+            checker: false,
+            // Define the colors array
+            colors: [
+                '#4379F2', '#5DEBD7', '#C5FF95', '#59B4C3', '#74E291',
+                '#EFF396', '#40A2E3', '#BBE2EC', '#0D9276', '#7BD3EA',
+                '#A1EEBD', '#F6F7C4', '#29ADB2', '#C5E898', '#61A3BA',
+                '#FFFFDD', '#D2E0FB', '#F9F3CC', '#D7E5CA', '#8EACCD',
+                '#78C1F3', '#9BE8D8', '#4FC0D0', '#A0D995', '#6FB2D2',
+                '#28ABB9', '#16C79A', '#7FDBDA', '#ADE498', '#A7E9AF'
+            ],
         };
     },
     computed: {
@@ -328,6 +337,9 @@ export default {
         ...mapGetters('agency', ['agencyID']),
         displayedAgencies() {
             return this.agencies.slice(0, this.displayedCount);
+        },
+        getUniqueColor() {
+            return this.getUniqueColorGenerator(this.colors);
         }
     },
     mounted(){
@@ -509,7 +521,8 @@ export default {
                             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
                             pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
                             '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
-                        }
+                            },
+                        colors: this.colors.map(() => this.getUniqueColor())
                         }
                     ];  
 
@@ -858,6 +871,24 @@ export default {
             if (this.displayedCount < this.agencies.length) {
                 this.displayedCount += 5; // change the amount to adjust the number of rows added whenever scroll reached the bottom
             }
+        },
+        getUniqueColorGenerator(colors) {
+            let availableColors = [...colors];
+            let usedColors = [];
+
+            function getRandomColor() {
+                if (availableColors.length === 0) {
+                availableColors = [...usedColors];
+                usedColors = [];
+                }
+
+                const randomIndex = Math.floor(Math.random() * availableColors.length);
+                const color = availableColors.splice(randomIndex, 1)[0];
+                usedColors.push(color);
+                return color;
+            }
+
+            return getRandomColor;
         }
     },
 

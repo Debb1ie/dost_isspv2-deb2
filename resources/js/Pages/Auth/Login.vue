@@ -76,12 +76,16 @@ import { mapActions } from 'vuex';
 export default {
     methods: {
         ...mapActions('year', ['updateYears']), 
+        ...mapActions('agency', ['updateAgency']), 
     },
     mounted() {
         this.updateYears({ startYear: new Date().getFullYear(), endYear: new Date().getFullYear() });
         //store in local storage
         localStorage.setItem("startYear", new Date().getFullYear());
         localStorage.setItem("endYear", new Date().getFullYear());
+        localStorage.setItem("agencyID", 0);
+        localStorage.setItem("agencyName", '');
+        this.updateAgency(0);
         //localStorage.clear();
     }
 }
