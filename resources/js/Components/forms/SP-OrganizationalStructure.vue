@@ -502,7 +502,7 @@ export default {
             searchInput: '',
             sortDir: 'asc',
             MFOsArray: [],
-            fundSourcesArray: [],
+            fundSourcesArray: [], // Array of fund sources
             isLoading: true,
 
             //selected calendar year

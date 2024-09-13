@@ -31131,6 +31131,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       sortDir: 'asc',
       MFOsArray: [],
       fundSourcesArray: [],
+      // Array of fund sources
       isLoading: true,
       //selected calendar year
       startCY: null,
