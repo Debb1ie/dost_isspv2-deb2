@@ -333,16 +333,16 @@ class OrgStructureController extends Controller
                             'ssp_ict_orgplcmnt' => '',
                         ]);
 
-                        // Save/update budget data
-                        foreach ($request->budget as $ict_budget) {
-                            //print_r($ict_budget['budget_amount']);
-                            CurrentAnnualIctBudgetModel::create([
-                                'fnd_ssp_id' => $ssp_id,
-                                'fnd_time' => date('Y-m-d H:i:s'),
-                                'fnd_source' => $ict_budget['budget_src_fund'],
-                                'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
-                            ]);
-                        }
+                        // // Save/update budget data
+                        // foreach ($request->budget as $ict_budget) {
+                        //     //print_r($ict_budget['budget_amount']);
+                        //     CurrentAnnualIctBudgetModel::create([
+                        //         'fnd_ssp_id' => $ssp_id,
+                        //         'fnd_time' => date('Y-m-d H:i:s'),
+                        //         'fnd_source' => $ict_budget['budget_src_fund'] ?? 0,
+                        //         'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']) ?? 0.00,
+                        //     ]);
+                        // }
                     }
                     //Save / update MFO
                     $mfo_id = $data['mfo_id'];//must be actual ID
