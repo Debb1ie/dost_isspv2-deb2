@@ -13,6 +13,7 @@ use App\Models\ResourceOrganizationalStructure;
 use App\Models\LibraryFundingSource;
 use App\Models\ISPStatusModel;
 use Carbon\Carbon;
+use App\Rules\UniqueBudgetSrcFund;
 
 class OrgStructureController extends Controller
 {
@@ -140,6 +141,7 @@ class OrgStructureController extends Controller
         try {   
             $messages = [
                 'required' => 'This field is required.',
+                // 'unique_budget_src_fund' => 'This Funding source is already selected.',
             ];
              // Validate the request data
             $validator = Validator::make($request->all(), [
@@ -150,6 +152,7 @@ class OrgStructureController extends Controller
                 'male_non_permanent' => 'required',
                 'female_non_permanent' => 'required',
                 'present_ict_situation' => 'required', 
+                // 'budget.*.budget_src_fund' => ['required', new UniqueBudgetSrcFund],
                 'budget.*.budget_src_fund' => 'required',
                 'budget.*.budget_amount' => 'required',
             ], $messages);
@@ -330,53 +333,78 @@ class OrgStructureController extends Controller
                             'ssp_ict_orgplcmnt' => '',
                         ]);
 
-                        // Save/update budget data
-                        foreach ($request->budget as $ict_budget) {
-                            //print_r($ict_budget['budget_amount']);
-                            CurrentAnnualIctBudgetModel::create([
-                                'fnd_ssp_id' => $ssp_id,
-                                'fnd_time' => date('Y-m-d H:i:s'),
-                                'fnd_source' => $ict_budget['budget_src_fund'],
-                                'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
-                            ]);
-                        }
+                        // // Save/update budget data
+                        // foreach ($request->budget as $ict_budget) {
+                        //     //print_r($ict_budget['budget_amount']);
+                        //     CurrentAnnualIctBudgetModel::create([
+                        //         'fnd_ssp_id' => $ssp_id,
+                        //         'fnd_time' => date('Y-m-d H:i:s'),
+                        //         'fnd_source' => $ict_budget['budget_src_fund'] ?? 0,
+                        //         'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']) ?? 0.00,
+                        //     ]);
+                        // }
                     }
                     //Save / update MFO
                     $mfo_id = $data['mfo_id'];//must be actual ID
-                    $mfo = DB::table('tblagency_mfos')->updateOrInsert(
-                        ['mfo_id' => $mfo_id],
+                    //Save / Update MFO Operations
+                    if($mfo_id > 0){
+                        $mfo = DB::table('tblagency_mfos')
+                        ->where('mfo_id', $mfo_id) 
+                        ->update(
                         [
                             'mfo_ssp_id' => $ssp_id,
                             'mfo_desc' => $data['major_final_output']
                         ]);
+                        $newOrUpdatedMfoId = $mfo_id;
+                    }else{
+                        $newOrUpdatedMfoId = DB::table('tblagency_mfos')->insertGetId(
+                            [
+                                'mfo_ssp_id' => $ssp_id,
+                                'mfo_desc' => $data['major_final_output']
+                            ]
+                        );
+                    }
 
                     //Save / Update MFO Operations
-                    $newOrUpdatedMfo = DB::table('tblagency_mfos')->where('mfo_ssp_id', $ssp_id)->where('mfo_desc', $data['major_final_output'])->first();
-                    $newOrUpdatedMfoId = $newOrUpdatedMfo->mfo_id;
                     $mfo_ops_id = $data['ops_id'];;//must be actual ID
-                    $mfo_ops = DB::table('tblagency_mfo_operations')->updateOrInsert(
-                        ['ops_id' => $mfo_ops_id],
+                    if($mfo_ops_id > 0){
+                        $mfo_ops = DB::table('tblagency_mfo_operations')
+                        ->where('ops_id', $mfo_ops_id) 
+                        ->update(
                         [
                             'ops_mfo_id' => $newOrUpdatedMfoId,
                             'ops_desc' => $data['critical_mngt']
                         ]);
-
-                    //Save MFO concerns (problem and intended ict use)
-                    $newOrUpdatedMfoOps = DB::table('tblagency_mfo_operations')->where('ops_mfo_id', $newOrUpdatedMfoId)->where('ops_desc', $data['critical_mngt'])->first();
-                    $newOrUpdatedMfoOpsId = $newOrUpdatedMfoOps->ops_id;
+                        $newOrUpdatedMfoOpsId = $mfo_ops_id;
+                    }else{
+                        $newOrUpdatedMfoOpsId = DB::table('tblagency_mfo_operations')->insertGetId(
+                            [
+                                'ops_mfo_id' => $newOrUpdatedMfoId,
+                                'ops_desc' => $data['critical_mngt']
+                            ]
+                        );
+                    }
                     foreach ($request->ict_use as $ict_item) {
-                        //Save/ Update MFO Concerns
+                        //Save/ Update MFO intended use of ICT
                         $mfo_con_id = $ict_item['con_id'];//must be actual ID
-                        $mfo_con = DB::table('tblagency_mfo_concerns')->updateOrInsert(
-                            ['con_id' => $mfo_con_id],
+                        if($mfo_con_id > 0){
+                            $mfo_con = DB::table('tblagency_mfo_concerns')
+                            ->where('con_id', $mfo_con_id) 
+                            ->update(
                             [
                                 'con_ops_id' => $newOrUpdatedMfoOpsId,
                                 'con_desc' => $ict_item['problem']
                             ]);
-                        
-                        //Save / update MFO intended use of ICT
-                        $newOrUpdatedMfoCon = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $newOrUpdatedMfoOpsId)->where('con_desc', $ict_item['problem'])->first();
-                        $newOrUpdatedMfoConId = $newOrUpdatedMfoCon->con_id;
+                            $newOrUpdatedMfoConId = $mfo_con_id;
+                        }else{
+                            $newOrUpdatedMfoConId = DB::table('tblagency_mfo_concerns')->insertGetId(
+                                [
+                                    'con_ops_id' => $newOrUpdatedMfoOpsId,
+                                    'con_desc' => $ict_item['problem']
+                                ]
+                            );
+                        }
+                        //Save/ Update MFO intended use of ICT
                         $mfo_use = DB::table('tblagency_mfo_ict_uses')->updateOrInsert(
                             ['use_con_id' => $newOrUpdatedMfoConId, 'use_time' => $ict_item['int_time']],
                             [
