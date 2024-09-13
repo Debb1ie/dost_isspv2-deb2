@@ -41,9 +41,7 @@
               <option value="Part V. A.">Part V. A. ICT Projects Implementation Schedule</option>
               <option value="Part V. B.">Part V. B. Information Systems (IS) Implementation Schedule</option>
               <option value="Part V. C.">Part V. C. Summary of Investments</option>
-              <option value="Part V. D. Year 1">Part V. D. Year 1 Cost Breakdown</option>
-              <option value="Part V. D. Year 2">Part V. D. Year 2 Cost Breakdown</option>
-              <option value="Part V. D. Year 3">Part V. D. Year 3 Cost Breakdown</option>
+              <option value="Part V. D.">Part V. D. Cost Breakdown</option>
             </select>
             <div class="w-full flex flex-row justify-end mt-12">
               <div class="flex flex-row gap-3">
@@ -143,9 +141,7 @@ export default {
         'Part V. A.': 15,
         'Part V. B.': 16,
         'Part V. C.': 17,
-        'Part V. D. Year 1': 18,
-        'Part V. D. Year 2': 19,
-        'Part V. D. Year 3': 20
+        'Part V. D.': 18,
       };
 
       const pdfNumber = sectionPageMap[this.selectedSection] || null;

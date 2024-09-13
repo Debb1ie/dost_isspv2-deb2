@@ -181,8 +181,11 @@
                 <tr>
                     <th rowspan="2" style="width: 317px;">ITEM (Allotment Class/Object of Expenditures)</th>
                     @php $width = ((360 - (($header['years'] + 1) * 40)) / ($header['years'] + 1) / 2)@endphp
+                    @php 
+                        $yearCount = $header['yearStart'];
+                    @endphp
                     @for ($year = 1; $year < $header['years'] + 2; $year++)
-                        <th colspan="2" style="width: {{ $width }}px;">Year {{ $year}}</th>
+                        <th colspan="2" style="width: {{ $width }}px;">{{ $yearCount++ }}</th>
                     @endfor
                 </tr>
                 <tr>
@@ -239,22 +242,22 @@
                     $capitalOutlayLabel = $hasCapitalOutlay ? 'A' : '';
                     $MOOELabel = ($hasCapitalOutlay && $hasMOOE) ? 'B' : 'A';
                 @endphp
-                
+
                 <tr>
                     <td>
                         <p>1. Office Productivity</p>
                         @foreach($groupedOfficeProductivity as $requirement)
-                                @if ($requirement['aclass'] == 1) {{-- Capital Outlay --}}
-                                    <p style="padding-left: 10px; margin-top: -10px;">{{ $capitalOutlayLabel }}. CAPITAL OUTLAY <br>
-                                        <span style="margin-left: 21px;"><b><i>{{ $requirement['category_name'] }}</i></b></span><br>
-                                        <span style="padding-left: 5px;">•<i>    {{ $requirement['item_name'] }}</i></span>
-                                    </p>
-                                @elseif ($requirement['aclass'] == 2) {{-- MAINTENANCE AND OTHER OPERATING EXPENSES --}}
-                                    <p style="padding-left: 10px; margin-top: -10px;">{{ $MOOELabel }}. MAINTENANCE AND OTHER OPERATING EXPENSES <br>
-                                        <span style="padding-left: 21px;"><b><i>{{ $requirement['category_name'] }}</i></b></span><br>
-                                        <span style="padding-left: 5px;">•<i>    {{ $requirement['item_name'] }}</i></span>
-                                    </p>
-                                @endif
+                            @if ($requirement['aclass'] == 1) {{-- CAPITAL OUTLAY--}}
+                                <p style="padding-left: 10px; margin-top: -10px;">{{ $capitalOutlayLabel }}. CAPITAL OUTLAY <br>
+                                    <span style="padding-left: 21px;"><b><i>{{ $requirement['category_name'] }}</i></b></span><br>
+                                    <span style="padding-left: 5px;">• <i>{{ $requirement['item_name'] }}</i></span>
+                                </p>
+                            @elseif ($requirement['aclass'] == 2) {{-- MAINTENANCE AND OTHER OPERATING EXPENSES (MOOE) --}}
+                                <p style="padding-left: 10px; margin-top: -10px;">{{ $MOOELabel }}. MAINTENANCE AND OTHER OPERATING EXPENSES <br>
+                                    <span style="padding-left: 21px;"><b><i>{{ $requirement['category_name'] }}</i></b></span><br>
+                                    <span style="padding-left: 5px;">• <i>{{ $requirement['item_name'] }}</i></span>
+                                </p>
+                            @endif
                         @endforeach
 
                     </td>
@@ -287,7 +290,9 @@
                                     @if ($requirement['aclass'] == 1) {{-- CAPITAL OUTLAY --}}
                                         <p style="margin-top: -10px;"><br>
                                             <span><b><i></i></b></span><br>
-                                            <span style="text-align: center; display: block;">{{ $requirement['cost'][$year] ?? '' }}</span>
+                                            <span style="text-align: center; display: block;">
+                                                {{ isset($requirement['cost'][$year]) ? number_format($requirement['cost'][$year], 2, '.', ',') : '' }}          
+                                            </span>
                                         </p>
                                         @php
                                             $totalCOCost[$year] = ($totalCOCost[$year] ?? 0) + ($requirement['cost'][$year] ?? 0);
@@ -295,7 +300,9 @@
                                     @elseif ($requirement['aclass'] == 2) {{-- MAINTENANCE AND OTHER OPERATING EXPENSES --}}
                                         <p style="margin-top: -10px;"> <br>
                                             <span><b><i></i></b></span><br>
-                                            <span style="text-align: center; display: block;">{{ $requirement['cost'][$year] ?? '' }}</span>
+                                            <span style="text-align: center; display: block;">
+                                                {{ isset($requirement['cost'][$year]) ? number_format($requirement['cost'][$year], 2, '.', ',') : '' }}
+                                            </span>
                                         </p>
                                         @php
                                             $totalMOOECost[$year] = ($totalMOOECost[$year] ?? 0) + ($requirement['cost'][$year] ?? 0);
@@ -401,7 +408,9 @@
                                             @if ($requirement['aclass'] == 1) {{-- CAPITAL OUTLAY --}}
                                                 <p style="margin-top: -10px;"><br>
                                                     <span><b><i></i></b></span><br>
-                                                    <span style="text-align: center; display: block;">{{ $internalICTProject['cost'][$year] ?? '' }}</span>
+                                                    <span style="text-align: center; display: block;">
+                                                        {{ isset($internalICTProject['cost'][$year]) ? number_format($internalICTProject['cost'][$year], 2, '.', ',') : '' }}
+                                                    </span>
                                                 </p>
                                                 @php
                                                     $totalCOCost[$year] = ($totalCOCost[$year] ?? 0) + ($internalICTProject['cost'][$year] ?? 0);
@@ -409,7 +418,9 @@
                                             @elseif ($requirement['aclass'] == 2) {{-- MAINTENANCE AND OTHER OPERATING EXPENSES --}}
                                                 <p style="margin-top: -10px;"> <br>
                                                     <span><b><i></i></b></span><br>
-                                                    <span style="text-align: center; display: block;">{{ $internalICTProject['cost'][$year] ?? '' }}</span>
+                                                    <span style="text-align: center; display: block;">
+                                                        {{ isset($internalICTProject['cost'][$year]) ? number_format($internalICTProject['cost'][$year], 2, '.', ',') : '' }}
+                                                    </span>
                                                 </p>
                                                 @php
                                                     $totalMOOECost[$year] = ($totalMOOECost[$year] ?? 0) + ($internalICTProject['cost'][$year] ?? 0);
@@ -511,7 +522,8 @@
                                             @if ($requirement['aclass'] == 1) {{-- CAPITAL OUTLAY --}}
                                                 <p style="margin-top: -10px;"><br>
                                                     <span><b><i></i></b></span><br>
-                                                    <span style="text-align: center; display: block;">{{ $crossAgencyICTProject['cost'][$year] ?? '' }}</span>
+                                                    <span style="text-align: center; display: block;">
+                                                        {{ isset($crossAgencyICTProject['cost'][$year]) ? number_format($crossAgencyICTProject['cost'][$year], 2, '.', ',') : '' }}                                                    </span>
                                                 </p>
                                                 @php
                                                     $totalCOCost[$year] = ($totalCOCost[$year] ?? 0) + ($crossAgencyICTProject['cost'][$year] ?? 0);
@@ -519,7 +531,9 @@
                                             @elseif ($requirement['aclass'] == 2) {{-- MAINTENANCE AND OTHER OPERATING EXPENSES --}}
                                                 <p style="margin-top: -10px;"> <br>
                                                     <span><b><i></i></b></span><br>
-                                                    <span style="text-align: center; display: block;">{{ $crossAgencyICTProject['cost'][$year] ?? '' }}</span>
+                                                    <span style="text-align: center; display: block;">
+                                                        {{ isset($crossAgencyICTProject['cost'][$year]) ? number_format($crossAgencyICTProject['cost'][$year], 2, '.', ',') : '' }}         
+                                                    </span>
                                                 </p>
                                                 @php
                                                     $totalMOOECost[$year] = ($totalMOOECost[$year] ?? 0) + ($crossAgencyICTProject['cost'][$year] ?? 0);
@@ -621,7 +635,9 @@
                                         <p style="padding-left: 10px; margin-top: -10px;"><br></p>
                                         <p style="margin-top: -10px;"><br>
                                             <span><b><i></i></b></span><br>
-                                            <span style="text-align: center; display: block;">{{ $cost['cost'][$year] ?? '' }}</span>
+                                            <span style="text-align: center; display: block;">
+                                                {{ isset($cost['cost'][$year]) ? number_format($cost['cost'][$year], 2, '.', ',') : '' }}          
+                                            </span>
                                         </p>
                                         @php
                                             $totalCOCost[$year] = ($totalCOCost[$year] ?? 0) + ($cost['cost'][$year] ?? 0);
@@ -630,7 +646,9 @@
                                         <p style="padding-left: 10px; margin-top: -10px;"><br></p>
                                         <p style="margin-top: -10px;"> <br>
                                             <span><b><i></i></b></span><br>
-                                            <span style="text-align: center; display: block;">{{ $cost['cost'][$year] ?? '' }}</span>
+                                            <span style="text-align: center; display: block;">
+                                                {{ isset($cost['cost'][$year]) ? number_format($cost['cost'][$year], 2, '.', ',') : '' }}
+                                            </span>
                                         </p>
                                         @php
                                             $totalMOOECost[$year] = ($totalMOOECost[$year] ?? 0) + ($cost['cost'][$year] ?? 0);
