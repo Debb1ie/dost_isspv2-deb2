@@ -178,10 +178,9 @@ class OrgStructureController extends Controller
                     $existingRecord = $query->first();
 
                     // Determine the date value
-                    $sspDate = $existingRecord 
+                    $sspDate = $existingRecord &&  $sspYear == date('Y')
                     ? date('Y-m-d') 
                     : $sspYear . '-01-01';
-                    //dd($sspDate);
 
                     // Update or create the record
                     if ($existingRecord) {
