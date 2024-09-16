@@ -209,7 +209,7 @@ class AgencyProfileController extends Controller
             ->where('agn.agn_id', $agencyID)
             ->first();
         //get agency focal persons
-        $get_focals = User::orderBy('usr_fname', 'ASC')->where('usr_agn_id', $agencyID)->where('usr_level', 3)->get();
+        $get_focals = User::orderBy('usr_id', 'ASC')->where('usr_agn_id', $agencyID)->where('usr_level', 3)->get();
         return response()->json(['agency_data' => $get_data, 'agency_focal_persons' => $get_focals]);
     }
 

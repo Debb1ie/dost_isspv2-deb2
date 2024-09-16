@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm } from "@inertiajs/vue3";
 import { ref } from 'vue';
+import axios from 'axios';
 import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 
@@ -22,6 +23,42 @@ const submitForm = () => {
          // Include the remember me functionality
         //  const remember = form.remember ? "on" : "";
         // If both fields are filled out, proceed with form submission
+        // const formData = {
+        //     ...form,
+        //     // remember: remember, // Uncomment if remember me functionality is used
+        // };
+        // // Get CSRF token from meta tag
+        // const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        // // Set default headers for axios
+        // axios.defaults.headers.common['X-CSRF-TOKEN'] = token;
+        // // Use axios or another method for making POST requests
+        // axios.post(route('login'), formData)
+        //     .then(response => {
+        //         // Handle successful response
+        //         // Perform any actions needed on success, like redirecting
+        //         if (response.status === 200) {
+        //             // Redirect or perform actions upon successful login
+        //             window.location.href = '/dashboard'; // Redirect to the desired page
+        //         }
+        //     })
+        //     .catch(error => {
+        //         // Handle errors
+        //         if (error.response) {
+        //             // Check if the error status is 419
+        //             if (error.response.status === 419) {
+        //                 // Display error message and optionally redirect
+        //                 document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+        //                 window.location.href = '/login'; // Redirect to login page
+        //             } else {
+        //                 // Display other errors
+        //                 document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
+        //             }
+        //         } else {
+        //             // Handle other types of errors
+        //             document.getElementById('error_pwd').innerText = "An unexpected error occurred. Please try again.";
+        //         }
+        //     });
+
         form.transform((data) => ({
             ...data,
             // remember: remember,
@@ -40,6 +77,7 @@ const submitForm = () => {
             },
         }); 
     }else{
+        // Check validation for email and password fields
         check_val('email');
         check_val('password');
     } 

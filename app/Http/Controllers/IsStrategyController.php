@@ -384,11 +384,12 @@ class IsStrategyController extends Controller
                 //Update IS Strat additional information
                 $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
                 $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
-                if($sspID > 0){
-                    $sspYear = $data['ssp_endYear'];
-                }else{
-                    $sspYear = $data['ssp_startYear'];
-                }
+                // if($sspID > 0){
+                //     $sspYear = $data['ssp_endYear'];
+                // }else{
+                //     $sspYear = $data['ssp_startYear'];
+                // }
+                $sspYear = $data['ssp_startYear'];
                 //Check if affiliated agency of the user is existing or not
                 if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     //IS Interface chart

@@ -168,19 +168,20 @@ class OrgStructureController extends Controller
                 if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     // Access request data
                     $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
-                    $sspYear = $sspID > 0 ? $data['ssp_endYear'] : $data['ssp_startYear'];
+                    $sspYear = $data['ssp_startYear'];
                     // Prepare the query to find the record
                     $query = HumanResourceModel::where('ssp_id', $sspID)
                     ->where('ssp_agn_id', $agencyID)
-                    ->whereRaw('YEAR(ssp_date) = ?', [$sspYear]);
+                    ->where('ssp_date', 'LIKE', "%{$sspYear}%");
 
                     // Find the record
                     $existingRecord = $query->first();
 
                     // Determine the date value
-                    $sspDate = $existingRecord && DB::raw('YEAR(ssp_date)') == $sspYear 
+                    $sspDate = $existingRecord 
                     ? date('Y-m-d') 
                     : $sspYear . '-01-01';
+                    //dd($sspDate);
 
                     // Update or create the record
                     if ($existingRecord) {

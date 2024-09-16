@@ -1202,8 +1202,8 @@ export default {
             const msg = this.editMode === false ? 'added' : 'updated';
             //validate values and heck for any empty or invalid inputs
             try {
-                this.frmModalProp.is_sched_from = parseInt(this.frmModalProp.is_sched_from);
-                this.frmModalProp.is_sched_to = parseInt(this.frmModalProp.is_sched_to);
+                this.frmModalProp.is_sched_from = this.frmModalProp.is_sched_from ? parseInt(this.frmModalProp.is_sched_from) : "";
+                this.frmModalProp.is_sched_to = this.frmModalProp.is_sched_to ? parseInt(this.frmModalProp.is_sched_to) : "";
 
                 const formData = new FormData();
                 for (const key in this.frmModalProp) {
@@ -1258,8 +1258,8 @@ export default {
             try {
                 this.isLoading = true;
                 this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
-                this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
-                this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
+                this.frmModalDR.db_sched_from = this.frmModalDR.db_sched_from ? parseInt(this.frmModalDR.db_sched_from) : "";
+                this.frmModalDR.db_sched_to = this.frmModalDR.db_sched_to ? parseInt(this.frmModalDR.db_sched_to) : "";
 
                 const formData = new FormData();
                 for (const key in this.frmModalDR) {

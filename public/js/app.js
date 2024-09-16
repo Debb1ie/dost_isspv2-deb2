@@ -26318,7 +26318,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       },
       sortableColumns: ['NAME', 'ACCESS LEVEL'],
       tableRowID: 'ofc_id',
-      isLoading: true
+      isLoading: true,
+      level_onEdit: false
     };
   },
   computed: {
@@ -26344,7 +26345,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     fetchSuggestions: function fetchSuggestions() {
       var _this = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var response;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
@@ -26450,6 +26451,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       };
       this.errors = {};
       this.editMode = false;
+      this.level_onEdit = false;
     },
     sortColumn: function sortColumn(column) {
       var _this3 = this;
@@ -26547,6 +26549,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var record = this.userTable.data.value.find(function (row) {
         return row.usr_id === id;
       });
+      if (record.usr_level === 4) {
+        this.level_onEdit = true;
+      } else {
+        this.level_onEdit = false;
+      }
       this.frmModal = {
         usr_id: record.usr_id,
         usr_fname: record.usr_fname,
@@ -26566,7 +26573,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     //Load items list
     loadAgencies: function loadAgencies() {
       var _this4 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var response, agnList;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
@@ -26606,7 +26613,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     loadOffices: function loadOffices(id) {
       var _this5 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var response, ofcList;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
@@ -26660,7 +26667,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     //Load items list
     loadOfficeList: function loadOfficeList() {
       var _this6 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         var response, officeList_pd;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
@@ -26701,7 +26708,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     //Save User Account record
     saveUserAccount: function saveUserAccount() {
       var _this7 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var msg, invited, response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
@@ -26812,7 +26819,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     //Get Item Category List
     getUsers: function getUsers() {
       var _this8 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
@@ -26831,7 +26838,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     //Send invite confirmation email
     sendInvite: function sendInvite() {
       var _this9 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
         var response;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
@@ -26926,7 +26933,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     //Save Office record
     saveOffice: function saveOffice() {
       var _this11 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
         var response;
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) switch (_context8.prev = _context8.next) {
@@ -28813,8 +28820,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       frmModICT: {
         ict_proj_id: 0,
         ict_proj_name: "",
-        ict_yr_from: new Date().getFullYear(),
-        ict_yr_to: new Date().getFullYear(),
+        ict_yr_from: null,
+        ict_yr_to: null,
         ict_objectives: "",
         ict_deliverables: "",
         ict_lead_agency: "",
@@ -28930,7 +28937,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       startCY: null,
       endCY: null,
       //selected agency for admin account
-      initialAgencyID: 0
+      initialAgencyID: 0,
+      startDate: new Date().getFullYear().toString()
     };
   },
   computed: _objectSpread(_objectSpread({
@@ -29217,8 +29225,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.frmModICT = {
         ict_proj_id: 0,
         ict_proj_name: "",
-        ict_yr_from: new Date().getFullYear(),
-        ict_yr_to: new Date().getFullYear(),
+        ict_yr_from: null,
+        ict_yr_to: null,
         ict_objectives: "",
         ict_deliverables: "",
         ict_lead_agency: "",
@@ -29274,6 +29282,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 }
                 return item; // Return as-is if not an object
               });
+              _this6.frmModICT.ict_yr_from = _this6.frmModICT.ict_yr_from ? parseInt(_this6.frmModICT.ict_yr_from) : "";
+              _this6.frmModICT.ict_yr_to = _this6.frmModICT.ict_yr_to ? parseInt(_this6.frmModICT.ict_yr_to) : "";
               formData = new FormData();
               for (key in _this6.frmModICT) {
                 if (_this6.frmModICT[key]) {
@@ -29283,13 +29293,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData.append('ict_proj_id', (_this6$frmModICT$ict_ = _this6.frmModICT.ict_proj_id) !== null && _this6$frmModICT$ict_ !== void 0 ? _this6$frmModICT$ict_ : 0);
               formData.append('ict_project', _this6.ict_project);
               formData.append('agencyID', _this6.agencyID > 0 ? _this6.agencyID : _this6.initialAgencyID);
-              _context3.next = 11;
+              _context3.next = 13;
               return axios.post('/store-ict-project', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this6.getCSRFToken()
                 }
               });
-            case 11:
+            case 13:
               response = _context3.sent;
               //console.log(formData.toString());
               if (response.data.status === 'validation') {
@@ -29327,10 +29337,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this6.filteredDataProj = _this6.filterbyType;
                 });
               }
-              _context3.next = 19;
+              _context3.next = 21;
               break;
-            case 15:
-              _context3.prev = 15;
+            case 17:
+              _context3.prev = 17;
               _context3.t0 = _context3["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -29339,15 +29349,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context3.t0);
-            case 19:
-              _context3.prev = 19;
+            case 21:
+              _context3.prev = 21;
               _this6.isLoading = false;
-              return _context3.finish(19);
-            case 22:
+              return _context3.finish(21);
+            case 24:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 15, 19, 22]]);
+        }, _callee3, null, [[0, 17, 21, 24]]);
       }))();
     },
     //Get ICT PRojects List
@@ -30748,14 +30758,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this28.isLoading = true;
                   _this28.loadAgencies();
                   _this28.frmModICT.ict_imp_agencies.push(response.data.agencyID);
-                  // const imp_agns_with_names = imp_agns.map(agn_id => {
-                  //     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
-                  //     //console.log("Agency Object:", agency);
-                  //     return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
-                  // });
-                  // // Setting the selected agencies in the v-model
-                  // this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean);
-                  //this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
                   _this28.errors_ict.ict_imp_agencies = [''];
                   console.log(_this28.frmModICT.ict_imp_agencies);
                 });
@@ -31284,7 +31286,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     checkSelectedValue: function checkSelectedValue(value) {
       var _this5 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var tempValue, result;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
@@ -31387,7 +31389,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //load database required list
     loadDbReqs: function loadDbReqs() {
       var _this6 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var agency, response, dbList;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
@@ -31428,7 +31430,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //load proposed IS list
     loadISList: function loadISList() {
       var _this7 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var agency, response, sysList;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
@@ -31471,7 +31473,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //Save Modal Proposed IS
     saveModProp: function saveModProp() {
       var _this8 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         var msg, formData, key, response;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
@@ -31479,8 +31481,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this8.isLoading = true;
               msg = _this8.editMode === false ? 'added' : 'updated'; //validate values and heck for any empty or invalid inputs
               _context4.prev = 2;
-              _this8.frmModalProp.is_sched_from = parseInt(_this8.frmModalProp.is_sched_from);
-              _this8.frmModalProp.is_sched_to = parseInt(_this8.frmModalProp.is_sched_to);
+              _this8.frmModalProp.is_sched_from = _this8.frmModalProp.is_sched_from ? parseInt(_this8.frmModalProp.is_sched_from) : "";
+              _this8.frmModalProp.is_sched_to = _this8.frmModalProp.is_sched_to ? parseInt(_this8.frmModalProp.is_sched_to) : "";
               formData = new FormData();
               for (key in _this8.frmModalProp) {
                 if (_this8.frmModalProp[key]) {
@@ -31544,7 +31546,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     saveModDR: function saveModDR() {
       var _this9 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var msg, formData, key, response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
@@ -31557,8 +31559,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   return item.sys_name;
                 }).includes(tag);
               });
-              _this9.frmModalDR.db_sched_from = parseInt(_this9.frmModalDR.db_sched_from);
-              _this9.frmModalDR.db_sched_to = parseInt(_this9.frmModalDR.db_sched_to);
+              _this9.frmModalDR.db_sched_from = _this9.frmModalDR.db_sched_from ? parseInt(_this9.frmModalDR.db_sched_from) : "";
+              _this9.frmModalDR.db_sched_to = _this9.frmModalDR.db_sched_to ? parseInt(_this9.frmModalDR.db_sched_to) : "";
               formData = new FormData();
               for (key in _this9.frmModalDR) {
                 if (key == 'is_db_served') {
@@ -31628,7 +31630,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //Get Oranizational Structure data
     getISStratData: function getISStratData() {
       var _this10 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         var start, end, agency, _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout, response, data;
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
@@ -31759,7 +31761,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //Save Agency Profile Information  
     saveISStrategy: function saveISStrategy() {
       var _this14 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
         var formData, startYear, endYear, agency, response;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
@@ -32086,7 +32088,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //Update Proposed IS
     updatePropISRank: function updatePropISRank() {
       var _this18 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
         var tableRowValues, formData, response, msg, currentDateTime;
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) switch (_context8.prev = _context8.next) {
@@ -32135,7 +32137,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     handleNewTag: function handleNewTag(value) {
       var _this19 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
         var tempValue, newTags, tagsToDelete, nonDeletableTags, result;
         return _regeneratorRuntime().wrap(function _callee9$(_context9) {
           while (1) switch (_context9.prev = _context9.next) {
@@ -32260,7 +32262,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     loadData: function loadData(start, end, agencyID) {
       var _this20 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
           while (1) switch (_context10.prev = _context10.next) {
             case 0:
@@ -32594,7 +32596,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //Get Oranizational Structure data
     getOrgStructureData: function getOrgStructureData() {
       var _this2 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var start, end, agency;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
@@ -32630,6 +32632,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
                   present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : ''
                 };
+                //load Strategic Concerns for ICT Use records (MFOs)
+                _this2.mfoTable.changeRoute("/get-strat-concerns/" + _this2.ssp_id);
+                _this2.fetchBudgetData();
+                _this2.loadMFOs();
                 //Get total numbers of Employees
                 var totalFilledUp = _this2.formOrgStructure.male_filled_up + _this2.formOrgStructure.female_filled_up;
                 var totalCOS = _this2.formOrgStructure.male_contractual + _this2.formOrgStructure.female_contractual;
@@ -32645,12 +32651,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
                   totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : ''
                 };
-                //load Strategic Concerns for ICT Use records (MFOs)
-                _this2.mfoTable.changeRoute("/get-strat-concerns/" + _this2.ssp_id);
-                _this2.fetchBudgetData();
-                _this2.loadMFOs();
                 _this2.errors = {};
-                _this2.isLoading = false;
               })["catch"]();
             case 8:
               _context.next = 13;
@@ -32660,14 +32661,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context.t0 = _context["catch"](0);
               console.error('There was a problem with the fetch operation:', _context.t0);
             case 13:
-              _context.prev = 13;
-              _this2.isLoading = false;
-              return _context.finish(13);
-            case 16:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[0, 10, 13, 16]]);
+        }, _callee, null, [[0, 10]]);
       }))();
     },
     validateValue: function validateValue(value) {
@@ -32716,7 +32713,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     saveOrgStructure: function saveOrgStructure() {
       var _this4 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var formData, key, startYear, endYear, agency, response;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
@@ -32808,7 +32805,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     saveStratConcerns: function saveStratConcerns() {
       var _this5 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var _this5$ssp_id, formData, key, startYear, endYear, response, msg;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
@@ -32893,13 +32890,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 }).then(function () {
                   _this5.closeModal();
                   _this5.isLoading = true;
+                  var operationPromise;
+                  _this5.mfoTable.resetTable();
+                  // Determine which operation to perform based on `ssp_id`
                   if (_this5.ssp_id > 0) {
-                    _this5.loadMFOs();
-                    _this5.mfoTable.resetTable();
+                    operationPromise = _this5.loadMFOs();
                   } else {
-                    _this5.getOrgStructureData();
-                    _this5.mfoTable.resetTable();
+                    operationPromise = _this5.getOrgStructureData();
                   }
+
+                  // Ensure the spinner is hidden after all processes have completed
+                  operationPromise["finally"](function () {
+                    _this5.isLoading = false;
+                    //this.mfoTable.resetTable();
+                  });
                 });
               }
               _context3.next = 28;
@@ -32915,20 +32919,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
               console.error('There was a problem with the fetch operation:', _context3.t0);
             case 28:
-              _context3.prev = 28;
-              _this5.isLoading = false;
-              return _context3.finish(28);
-            case 31:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[0, 24, 28, 31]]);
+        }, _callee3, null, [[0, 24]]);
       }))();
     },
     //load database required list
     loadMFOs: function loadMFOs() {
       var _this6 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         var response, mfos, uniqueMFOs;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
@@ -32972,7 +32972,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //load fund sources list
     loadFundSources: function loadFundSources() {
       var _this7 = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var response, funds;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
@@ -35952,6 +35952,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @inertiajs/vue3 */ "./node_modules/@inertiajs/vue3/dist/index.esm.js");
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
 /* harmony import */ var _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/Components/InputError.vue */ "./resources/js/Components/InputError.vue");
 /* harmony import */ var _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/Components/InputLabel.vue */ "./resources/js/Components/InputLabel.vue");
 /* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
@@ -35961,6 +35962,7 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+
 
 
 
@@ -36004,6 +36006,42 @@ var __default__ = {
         // Include the remember me functionality
         //  const remember = form.remember ? "on" : "";
         // If both fields are filled out, proceed with form submission
+        // const formData = {
+        //     ...form,
+        //     // remember: remember, // Uncomment if remember me functionality is used
+        // };
+        // // Get CSRF token from meta tag
+        // const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        // // Set default headers for axios
+        // axios.defaults.headers.common['X-CSRF-TOKEN'] = token;
+        // // Use axios or another method for making POST requests
+        // axios.post(route('login'), formData)
+        //     .then(response => {
+        //         // Handle successful response
+        //         // Perform any actions needed on success, like redirecting
+        //         if (response.status === 200) {
+        //             // Redirect or perform actions upon successful login
+        //             window.location.href = '/dashboard'; // Redirect to the desired page
+        //         }
+        //     })
+        //     .catch(error => {
+        //         // Handle errors
+        //         if (error.response) {
+        //             // Check if the error status is 419
+        //             if (error.response.status === 419) {
+        //                 // Display error message and optionally redirect
+        //                 document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+        //                 window.location.href = '/login'; // Redirect to login page
+        //             } else {
+        //                 // Display other errors
+        //                 document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
+        //             }
+        //         } else {
+        //             // Handle other types of errors
+        //             document.getElementById('error_pwd').innerText = "An unexpected error occurred. Please try again.";
+        //         }
+        //     });
+
         form.transform(function (data) {
           return _objectSpread({}, data);
         }).post(route("login"), {
@@ -36021,6 +36059,7 @@ var __default__ = {
           }
         });
       } else {
+        // Check validation for email and password fields
         check_val('email');
         check_val('password');
       }
@@ -36067,6 +36106,9 @@ var __default__ = {
         return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm;
       },
       ref: vue__WEBPACK_IMPORTED_MODULE_1__.ref,
+      get axios() {
+        return axios__WEBPACK_IMPORTED_MODULE_5__["default"];
+      },
       InputError: _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
       InputLabel: _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
     };
@@ -44175,7 +44217,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:modelValue": _cache[17] || (_cache[17] = function ($event) {
           return $data.frmModal.usr_level = $event;
         })
-      }, [_this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_29, " ISP Secretariat ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_30, " IS Planner ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_31, " Agency Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_32, " Office Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModal.usr_level]]), $data.errors.usr_level ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_level[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_34, [_cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, [_this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_29, " ISP Secretariat ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_30, " IS Planner ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_31, " Agency Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 0 || _this.level_onEdit === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_32, " Office Focal Person ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModal.usr_level]]), $data.errors.usr_level ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.usr_level[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level === 1 || _this.$page.props.auth.user.usr_level === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_34, [_cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Agency", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         "class": "my-1 block border-gray-400 w-full rounded-md",
@@ -49802,13 +49844,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, null, 8 /* PROPS */, ["modelValue", "disabled"]), $data.errors_ict.ict_proj_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_28, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_proj_name[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Year From "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [_cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Duration", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+        startDate: $data.startDate,
         config: $data.datepickerConfig,
         "text-input": "",
         "year-picker": "",
         "hide-input-icon": "",
-        "year-range": $data.yearRange,
         "auto-apply": "",
-        "min-date": $data.minDate,
         modelValue: $data.frmModICT.ict_yr_from,
         "onUpdate:modelValue": _cache[11] || (_cache[11] = function ($event) {
           return $data.frmModICT.ict_yr_from = $event;
@@ -49827,18 +49868,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           })];
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["config", "year-range", "min-date", "modelValue", "disabled"])]), $data.errors_ict.ict_yr_from ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_yr_from[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Year To "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [_cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, 8 /* PROPS */, ["startDate", "config", "modelValue", "disabled"])]), $data.errors_ict.ict_yr_from ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_yr_from[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Year To "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [_cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row gap-2"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text text-white"
       }, "-")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+        startDate: $data.startDate,
         config: $data.datepickerConfig,
         "text-input": "",
         "year-picker": "",
         "hide-input-icon": "",
-        "year-range": $data.yearRange,
         "auto-apply": "",
-        "min-date": $data.minDate,
         modelValue: $data.frmModICT.ict_yr_to,
         "onUpdate:modelValue": _cache[13] || (_cache[13] = function ($event) {
           return $data.frmModICT.ict_yr_to = $event;
@@ -49857,7 +49897,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           })];
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["config", "year-range", "min-date", "modelValue", "disabled"])]), $data.errors_ict.ict_yr_to ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_36, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_yr_to[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [_cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, 8 /* PROPS */, ["startDate", "config", "modelValue", "disabled"])]), $data.errors_ict.ict_yr_to ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_36, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_ict.ict_yr_to[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [_cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Objectives", -1 /* HOISTED */)), _cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
