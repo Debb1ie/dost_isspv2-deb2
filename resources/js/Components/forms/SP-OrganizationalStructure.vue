@@ -650,6 +650,10 @@ export default {
                             female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
                             present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
                         };
+                        //load Strategic Concerns for ICT Use records (MFOs)
+                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
+                        this.fetchBudgetData();
+                        this.loadMFOs();
                         //Get total numbers of Employees
                         const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
                         const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
@@ -665,18 +669,11 @@ export default {
                             totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
                             totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
                         };
-                        //load Strategic Concerns for ICT Use records (MFOs)
-                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
-                        this.fetchBudgetData();
-                        this.loadMFOs();
                         this.errors = {};
-                        this.isLoading = false;
                     })
                     .catch();
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
-            }finally {
-                this.isLoading = false;
             }
         },
         validateValue(value){
@@ -871,13 +868,21 @@ export default {
                     }).then(() => {
                         this.closeModal();
                         this.isLoading = true;
-                        if(this.ssp_id > 0){
-                            this.loadMFOs();
-                            this.mfoTable.resetTable();
-                        }else{
-                            this.getOrgStructureData();
-                            this.mfoTable.resetTable();
+                        let operationPromise;
+                        this.mfoTable.resetTable(); 
+                        // Determine which operation to perform based on `ssp_id`
+                        if (this.ssp_id > 0) {
+                            operationPromise = this.loadMFOs();
+                        } else {
+                            operationPromise = this.getOrgStructureData();
                         }
+
+                        // Ensure the spinner is hidden after all processes have completed
+                        operationPromise
+                            .finally(() => {
+                                this.isLoading = false;
+                                //this.mfoTable.resetTable();
+                            });
                     });
                 }
             } catch (error) {
@@ -888,12 +893,7 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
-
             }
-            finally {
-                this.isLoading = false;
-            }
-
         },
         //load database required list
          async loadMFOs() {
