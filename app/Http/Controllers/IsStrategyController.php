@@ -432,7 +432,7 @@ class IsStrategyController extends Controller
                         //Save initial value to ISSP table
                         $ssp = HumanResourceModel::create([
                             'ssp_agn_id' => $agencyID,
-                            'ssp_date' => DB::raw('YEAR(ssp_date)') ==  $sspYear ? date('Y-m-d') : $sspYear.'-01-01',
+                            'ssp_date' => $sspYear == date('Y') ? date('Y-m-d') : $sspYear.'-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
                             'ssp_cos_male' => 0,

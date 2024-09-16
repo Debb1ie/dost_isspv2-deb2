@@ -23,7 +23,7 @@ use App\Http\Controllers\Library\{
 };
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use Inertia\Inertia;
 
 /*

@@ -20,62 +20,92 @@ const form = useForm({
 const showPassword = ref(false);
 const submitForm = () => {
     if (form.email && form.password && isValidEmail(form.email)) {
-         // Include the remember me functionality
-        //  const remember = form.remember ? "on" : "";
-        // If both fields are filled out, proceed with form submission
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        const formData = {
+            email: form.email,
+            password: form.password,
+            _token: csrfToken
+        };
+
+        fetch(route('login'), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => {
+            if (response.status === 200) {
+                window.location.href = '/dashboard';
+            }else if (response.status === 419) {
+                document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+                window.location.href = '/login';
+            }else if (!response.ok) {
+                document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
+            }else {
+                form.reset("password");
+            }
+        })
+        .catch(error => {
+            document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
+        });
+        // // Prepare form data
         // const formData = {
         //     ...form,
-        //     // remember: remember, // Uncomment if remember me functionality is used
+        //     // remember: remember // Uncomment if remember me functionality is used
         // };
-        // // Get CSRF token from meta tag
-        // const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-        // // Set default headers for axios
-        // axios.defaults.headers.common['X-CSRF-TOKEN'] = token;
-        // // Use axios or another method for making POST requests
-        // axios.post(route('login'), formData)
-        //     .then(response => {
-        //         // Handle successful response
-        //         // Perform any actions needed on success, like redirecting
-        //         if (response.status === 200) {
-        //             // Redirect or perform actions upon successful login
-        //             window.location.href = '/dashboard'; // Redirect to the desired page
-        //         }
-        //     })
-        //     .catch(error => {
-        //         // Handle errors
-        //         if (error.response) {
-        //             // Check if the error status is 419
-        //             if (error.response.status === 419) {
-        //                 // Display error message and optionally redirect
-        //                 document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-        //                 window.location.href = '/login'; // Redirect to login page
-        //             } else {
-        //                 // Display other errors
-        //                 document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
-        //             }
-        //         } else {
-        //             // Handle other types of errors
-        //             document.getElementById('error_pwd').innerText = "An unexpected error occurred. Please try again.";
-        //         }
-        //     });
 
-        form.transform((data) => ({
-            ...data,
-            // remember: remember,
-        })).post(route("login"), {
-            onFinish: (response) => {
-                if (response.status === 419) {
-                    // Redirect to login page or handle as needed
-                    document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-                    // Optionally redirect to login page
-                    window.location.href = '/login';
-                }else if(response.onError) {
-                    document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
-                } else {
-                    form.reset("password");
-                }
-            },
-        }); 
+        // // Add CSRF token to the form data or headers
+        // // Option 1: Add CSRF token as a form field (if your server expects it this way)
+        // formData._token = csrfToken;
+
+        // // Option 2: Set CSRF token in headers (if your form handling system supports headers)
+        // const headers = new Headers({
+        //     'X-CSRF-TOKEN': csrfToken,
+        //     'Content-Type': 'application/json'
+        // });
+
+        // fetch(route('login'), {
+        //     method: 'POST',
+        //     headers: headers,
+        //     body: JSON.stringify(formData)
+        // })
+        // .then(response => {
+        //     if (response.status === 419) {
+        //         // Handle session expired
+        //         document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+        //         window.location.href = '/login'; // Optionally redirect to login page
+        //     } else if (!response.ok) {
+        //         // Handle other errors
+        //         document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
+        //     } else {
+        //         // Handle successful response
+        //         form.reset("password");
+        //     }
+        // })
+        // .catch(error => {
+        //     // Handle network or other errors
+        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
+        // });
+        // form.transform((data) => ({
+        //     ...data,
+        //     // remember: remember,
+        // })).post(route("login"), {
+        //     onFinish: (response) => {
+        //         if (response.status === 419) {
+        //             // Redirect to login page or handle as needed
+        //             document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+        //             // Optionally redirect to login page
+        //             window.location.href = '/login';
+        //         }else if(response.onError) {
+        //             document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
+        //         } else {
+        //             form.reset("password");
+        //         }
+        //     },
+        // }); 
     }else{
         // Check validation for email and password fields
         check_val('email');
