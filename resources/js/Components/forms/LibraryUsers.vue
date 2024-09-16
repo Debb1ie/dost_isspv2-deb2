@@ -111,7 +111,7 @@
                                         <option value="3" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 0">
                                             Agency Focal Person
                                         </option>
-                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 0">
+                                        <option value="4" v-if="this.$page.props.auth.user.usr_level === 0 || this.level_onEdit === true">
                                             Office Focal Person
                                         </option>
                                 </select>
@@ -465,7 +465,8 @@ export default {
             },
             sortableColumns: ['NAME', 'ACCESS LEVEL'],
             tableRowID: 'ofc_id',
-            isLoading: true
+            isLoading: true,
+            level_onEdit: false,
         };
     },
 
@@ -599,6 +600,7 @@ export default {
             };
             this.errors = {};
             this.editMode = false;
+            this.level_onEdit = false;
         },
         sortColumn(column) {
             // Toggle sorting direction if sorting the same column
@@ -695,6 +697,12 @@ export default {
         edit_data(id) {
             this.editMode = true;
             const record = this.userTable.data.value.find(row => row.usr_id === id);
+            if(record.usr_level === 4){
+                this.level_onEdit = true;
+            }else{
+                this.level_onEdit = false;
+            }
+            
             this.frmModal = {
                 usr_id : record.usr_id,
                 usr_fname : record.usr_fname,
