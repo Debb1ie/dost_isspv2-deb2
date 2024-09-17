@@ -14,9 +14,10 @@ export default {
   },
   computed: {
     isDisabled() {
-        // if(this.userLevel == 1) {
-        //     return false;
-        // }
+      //Admin cannot edit the fields
+        if(this.userLevel == 1) {
+            return true;
+        }
 
         const stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
         // Will be disabled

@@ -49939,7 +49939,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClosed: _cache[12] || (_cache[12] = function ($event) {
           return $options.checkDateFrom('ict_yr_from', 'ict_yr_to');
         }),
-        disabled: _ctx.isDisabled
+        disabled: _ctx.isDisabled,
+        placeholder: "From"
       }, {
         "clear-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -49968,7 +49969,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClosed: _cache[14] || (_cache[14] = function ($event) {
           return $options.checkDateTo('ict_yr_from', 'ict_yr_to');
         }),
-        disabled: _ctx.isDisabled
+        disabled: _ctx.isDisabled,
+        placeholder: "To"
       }, {
         "clear-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -51613,7 +51615,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         ref: "datepicker",
         onClosed: _cache[24] || (_cache[24] = function ($event) {
           return $options.checkDateFrom('frmModalProp', 'is_sched_from', 'is_sched_to');
-        })
+        }),
+        disabled: _ctx.isDisabled,
+        placeholder: "From"
       }, {
         "clear-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -51622,7 +51626,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           })];
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["startDate", "config", "modelValue"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      }, 8 /* PROPS */, ["startDate", "config", "modelValue", "disabled"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-calendar-days",
         "class": "input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer",
         onClick: $options.triggerDatePicker
@@ -51648,7 +51652,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClosed: _cache[26] || (_cache[26] = function ($event) {
           return $options.checkDateTo('frmModalProp', 'is_sched_from', 'is_sched_to');
         }),
-        disabled: _ctx.isDisabled
+        disabled: _ctx.isDisabled,
+        placeholder: "To"
       }, {
         "clear-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -51885,7 +51890,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClosed: _cache[47] || (_cache[47] = function ($event) {
           return $options.checkDateFrom('frmModalDR', 'db_sched_from', 'db_sched_to');
         }),
-        disabled: _ctx.isDisabled
+        disabled: _ctx.isDisabled,
+        placeholder: "From"
       }, {
         "clear-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -51920,7 +51926,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClosed: _cache[49] || (_cache[49] = function ($event) {
           return $options.checkDateTo('frmModalDR', 'db_sched_from', 'db_sched_to');
         }),
-        disabled: _ctx.isDisabled
+        disabled: _ctx.isDisabled,
+        placeholder: "To"
       }, {
         "clear-icon": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -58559,10 +58566,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   },
   computed: {
     isDisabled: function isDisabled() {
-      // if(this.userLevel == 1) {
-      //     return false;
-      // }
-
+      //Admin cannot edit the fields
+      if (this.userLevel == 1) {
+        return true;
+      }
       var stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
       // Will be disabled
       //(5) - Submitted
@@ -58580,7 +58587,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     fetchUserData: function fetchUserData(agency) {
       var _this = this;
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var userResponse;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {

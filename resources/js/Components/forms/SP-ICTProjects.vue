@@ -163,7 +163,7 @@
                                             auto-apply 
                                             v-model="frmModICT.ict_yr_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled" placeholder="From">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -188,7 +188,7 @@
                                             auto-apply 
                                             v-model="frmModICT.ict_yr_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled" placeholder="To">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />

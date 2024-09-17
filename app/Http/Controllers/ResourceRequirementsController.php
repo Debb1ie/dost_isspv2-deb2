@@ -246,15 +246,10 @@ class ResourceRequirementsController extends Controller
 
     //Save Resource Requirements, Office Productivity/Continuing Costs
     public function storeResourceReq(Request $request, UserLogsController $log){
-        // return response()->json($request->all());
-        // return $request->all();
         $messages = [
             'required' => 'This field is required.',
             'res_ict_ongoing.required_if' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
-            // 'rr_ongoing_proj.required_if' => 'This field is required.',
-            // 'rr_system.required_if' => 'This field is required.',
-            // 'rr_database.required_if' => 'This field is required.',
         ];
         
         $validator = Validator::make($request->all(), [
@@ -262,9 +257,6 @@ class ResourceRequirementsController extends Controller
             'rr_allot_class' => 'required',
             'rr_office' => 'required',
             'res_ict_ongoing' => 'required_if:rr_proj_cat, 2',
-            // 'rr_ongoing_proj' => 'required_if:rr_classif, 1',
-            // 'rr_system' => 'required_if:rr_classif, 2',
-            // 'rr_database' => 'required_if:rr_classif, 3',
             'units.*.rr_prop_unit' => 'required|gt:0',
             'units.*.rr_prop_cost' => 'required',
             'units.*.rr_prop_year' => 'required',
@@ -280,10 +272,6 @@ class ResourceRequirementsController extends Controller
                 }
             }
         });
-
-        //No longer needed
-        // $classif_rel = ($request->rr_ongoing_proj > 0) ? $request->rr_ongoing_proj :
-        //     (($request->rr_system > 0) ? $request->rr_system : $request->rr_database); 
             
         $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
@@ -293,11 +281,6 @@ class ResourceRequirementsController extends Controller
         ->where('res_ofc_id',$request->rr_office)
         ->where('res_agn_id',$agencyID)
         ->where('res_ict_ongoing',$request->res_ict_ongoing);
-
-        // if($request->rr_proj_cat == 2){
-        //     $check_if_existing =  $check_if_existing->where('res_classif', $request->rr_classif)
-        //     ->where('res_classif_related', $classif_rel);
-        // }
         
         if($request->rr_id > 0){
             $check_if_existing =  $check_if_existing->where('res_id', '!=', $request->rr_id);
@@ -324,9 +307,6 @@ class ResourceRequirementsController extends Controller
                 'res_agn_id' => $agencyID,
                 'res_name' => $request->rr_item_name,
                 'res_ict_ongoing' => $request->res_ict_ongoing,
-                // 'res_classif' => 0,
-                // 'res_classif_related' => ,
-                // 'res_classif_rel_name' => '',
             ]
         );
         // Find the record by its ID
@@ -403,11 +383,8 @@ class ResourceRequirementsController extends Controller
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
 
-        if($agencyID > 0){
-            $resources = $resources->where('res_agn_id', $agencyID);
-        }else{
-            $resources = $resources->where('res_agn_id', auth()->user()->usr_agn_id);
-        }
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $resources = $resources->where('res_agn_id', $agencyID);
 
         if($startCY > 0 && $endCY > 0){
             $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
@@ -507,9 +484,6 @@ class ResourceRequirementsController extends Controller
         }else{ 
             //continuing costs
             foreach ($resources as $row) {
-                // $classif_rel_id = $row['res_classif_related'];
-                // $main = ($row['res_classif']  == 1) ? ICTProjectsModel::where('prj_id', $classif_rel_id)->value('prj_name') :
-                //     (($row['res_classif'] == 2) ? ProposedISModel::where('sys_id', $classif_rel_id)->value('sys_name') : DatabaseRequiredModel::where('db_id', $classif_rel_id)->value('db_name'));
                 $main = $row['res_ict_ongoing'];
                 $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
                 $subCategory = $row['ict_group'];
@@ -563,48 +537,67 @@ class ResourceRequirementsController extends Controller
             }
         }
         //Get diagrams
-        $get_strat = DB::table('tblissps AS isp')
+        $get_strat_isp = DB::table('tblissps AS isp')
+                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+                ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                ->where('isp.ssp_agn_id', $agencyID);
+        $get_strat_original = $get_strat_isp->whereBetween('isp.ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])
+                ->orderBy('isp.ssp_date', 'DESC')
+                ->first();
+        
+        // If no record is found, get the latest record before the range
+        if (!$get_strat_original) {
+            $get_strat = DB::table('tblissps AS isp')
+                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+                ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                ->where('isp.ssp_agn_id', $agencyID)
+                ->where('isp.ssp_date', '<', $startCY . '-01-01') // Ensure date is before the start
+                ->orderBy('isp.ssp_date', 'DESC')
+                ->first();
+        }else{
+            $get_strat = $get_strat_original;
+        }
+        $latest_entry = null;
+        if($get_strat && (is_null($get_strat->ssp_ict_orgchart) || $get_strat->ssp_ict_orgchart == "") && (is_null($get_strat->ssp_ict_orgplcmnt) || $get_strat->ssp_ict_orgplcmnt == "")) {
+            $get_strat_diagrams = DB::table('tblissps AS isp')
                 ->select('diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
                 ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                ->where('isp.ssp_date', '>=', $startCY . '-01-01')
-                ->where('isp.ssp_date', '<=', $endCY . '-12-31');
-        //Get diagram from agency profile
-        $get_existng_org_chart = DB::table('tbldost_agency_profiles')->select('agn_ict_orgchart');
-
-        if($agencyID > 0){
-            $get_strat = $get_strat->where('isp.ssp_agn_id', $agencyID);
-            $get_existng_org_chart = $get_existng_org_chart->where('agn_id', $agencyID)->first();
-        }else{
-             $get_strat = $get_strat->where('isp.ssp_agn_id', auth()->user()->usr_agn_id);
-            $get_existng_org_chart = $get_existng_org_chart->where('agn_id', auth()->user()->usr_agn_id)->first();
+                ->where('isp.ssp_agn_id', $agencyID)
+                ->where('isp.ssp_date', '<', $get_strat->ssp_date) // Ensure date is before the start
+                ->orderBy('isp.ssp_date', 'DESC')
+                ->get();
+            // Loop through all records to find the latest entry with both fields not null
+            foreach ($get_strat_diagrams as $record) {
+                if ($record->ssp_ict_orgchart && $record->ssp_ict_orgplcmnt) {
+                    $latest_entry = $record;
+                    break; // Exit loop once the latest entry is found
+                }
+            }
         }
-        $get_strat_result = $get_strat->orderBy('isp.ssp_date', 'DESC')->first();
+        if ($latest_entry) {
+            // Replace values in the latest record with those from the replacement record
+            $get_strat->ssp_ict_orgchart = $latest_entry->ssp_ict_orgchart;
+            $get_strat->ssp_ict_orgplcmnt = $latest_entry->ssp_ict_orgplcmnt;
+        }
+        //Get diagram from agency profile
+        $get_existng_org_chart = DB::table('tbldost_agency_profiles')->select('agn_ict_orgchart')->where('agn_id', $agencyID)->first();
         //Merged agency org chart
          $ssp_agn_orgchart = $get_existng_org_chart ? $get_existng_org_chart->agn_ict_orgchart : null;
 
          // Merge agency name with latest record data
-         $latestRecordData = $get_strat_result ? (array) $get_strat_result : [];
+         $latestRecordData = $get_strat ? (array) $get_strat : [];
          $latestRecordData['agn_ict_orgchart'] = $ssp_agn_orgchart;
 
         if(!$latestRecordData){
             $latestRecordData = null;
         }
-
+        $nestedArray = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $nestedArray;
+        $latestRecordData = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $latestRecordData;
         // Integrate existing org chart data into the result
-        //dd($get_strat_result);
         return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData]);
     }
 
     public function getYears(int $catID, int $resourceID, $start, $end){
-
-        // $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
-        // ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
-        // ->where('res_category', $catID)
-        // ->first();
-
-        // $startYear = $duration->start;
-        // $endYear = $duration->end;
-
         // Fetch data from database for the specified range of years
         $data = EquipmentDistributionModel::where('dst_res_id', $resourceID)->whereBetween('dst_year', [$start, $end])
         ->orderBy('dst_year')
@@ -648,16 +641,6 @@ class ResourceRequirementsController extends Controller
 
     //Get resource requirements total
     public function getResourceTotal(int $catID, string $search = null, $agencyID, $start, $end){
-
-        //get project duration
-        // $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
-        // ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
-        // ->where('res_category', $catID)
-        // ->first();
-
-        // $startYear = $duration->start;
-        // $endYear = $duration->end;
-
         $years = range($start, $end);
         $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
@@ -814,6 +797,7 @@ class ResourceRequirementsController extends Controller
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
         }
     }
-
-  
+    public function cnt_status($agencyID){
+        return ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+    }
 }

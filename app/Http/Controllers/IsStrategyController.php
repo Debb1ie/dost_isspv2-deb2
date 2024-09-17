@@ -77,7 +77,6 @@ class IsStrategyController extends Controller
             'database_required' => $get_db,
             'proposed_is_served' => $get_is_served,
         ]);
-        //return response()->json($get_db);
     }
 
     // # Save Proposed IS Details
@@ -488,7 +487,7 @@ class IsStrategyController extends Controller
             $orderByColumn = $request->input('column', 'sys_name'); 
             $orderDirection = $request->input('direction', 'ASC'); 
             $searchString = $request->input('search', ''); 
-        
+            $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             $query = ProposedISModel::query();
             if (!empty($searchString)) {
                 $query->where(function($q) use ($searchString) {
@@ -500,12 +499,8 @@ class IsStrategyController extends Controller
             }
 
             $query = $query->where('sys_yr_start', '<=', $end)->where('sys_yr_end', '>=', $start);
-
-            if($agencyID > 0){
-                $query = $query->where('sys_agn_id', $agencyID);
-            }else{
-                $query = $query->where('sys_agn_id', auth()->user()->usr_agn_id);
-            }
+            $query = $query->where('sys_agn_id', $agencyID);
+            
             $query =  $query->orderByRaw(
                 'CASE 
                     WHEN sys_rank IS NOT NULL AND sys_rank != 0 THEN 0 
@@ -514,7 +509,8 @@ class IsStrategyController extends Controller
             )
             ->orderBy('sys_rank', 'ASC');
             $query->orderBy($orderByColumn, $orderDirection);
-            return $query->paginate($perPage, ['*'], 'page', $page);
+
+            return $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $query->paginate($perPage, ['*'], 'page', $page);;
         }
         catch (Exception $e) {
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
@@ -532,12 +528,8 @@ class IsStrategyController extends Controller
     
             $query  = DatabaseRequiredModel::query();
             $query->where('db_yr_start', '<=', $end)->where('db_yr_end', '>=', $start);
-            
-            if($agencyID > 0){
-                $query->where('db_agn_id', $agencyID);
-            }else{
-                $query->where('db_agn_id', auth()->user()->usr_agn_id);
-            }
+            $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+            $query->where('db_agn_id', $agencyID);
 
             if (!empty($searchString)) {
                 $query->where(function ($q) use ($searchString) {
@@ -567,6 +559,7 @@ class IsStrategyController extends Controller
                 
                 return $item;
             });
+            $paginatedResults = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $paginatedResults;
             return $paginatedResults;
         }
         catch (Exception $e) {
@@ -615,5 +608,8 @@ class IsStrategyController extends Controller
             
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
+    }
+    public function cnt_status($agencyID){
+        return ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
     }
 }
