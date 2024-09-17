@@ -291,7 +291,7 @@
                                             auto-apply
                                             v-model="frmModalProp.is_sched_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')">
+                                            ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" :disabled="isDisabled" placeholder="From">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -318,7 +318,7 @@
                                             auto-apply
                                             v-model="frmModalProp.is_sched_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')" :disabled="isDisabled" placeholder="To">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -503,7 +503,7 @@
                                             auto-apply
                                             v-model="frmModalDR.db_sched_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled" placeholder="From">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -530,7 +530,7 @@
                                             auto-apply
                                             v-model="frmModalDR.db_sched_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled" placeholder="To">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />

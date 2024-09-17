@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
 use App\Http\Controllers\UserLogsController;
+use App\Models\ISPStatusModel;
 use Carbon\Carbon;
 
 class AgencyProfileController extends Controller
@@ -202,12 +203,23 @@ class AgencyProfileController extends Controller
         }
     }
 
+    public function cnt_status($agencyID){
+        return ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+    }
+
     public function getAgencyProfile($agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         //get agency details
         $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
             ->where('agn.agn_id', $agencyID)
             ->first();
+        if($this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1){
+            $get_data->agn_org_chart = "";
+            $get_data->agn_other_offices = 0;
+            $get_data->agn_plantilla = 0;
+            $get_data->agn_provincial = 0;
+            $get_data->agn_regional = 0;
+        }
         //get agency focal persons
         $get_focals = User::orderBy('usr_id', 'ASC')->where('usr_agn_id', $agencyID)->where('usr_level', 3)->get();
         return response()->json(['agency_data' => $get_data, 'agency_focal_persons' => $get_focals]);
@@ -215,7 +227,7 @@ class AgencyProfileController extends Controller
 
     public function getVisionMission($agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
-        $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
+        $get_data = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : VisionMissionStatement::where('agn_id', $agencyID)->first();
         return response()->json($get_data);
     }
 

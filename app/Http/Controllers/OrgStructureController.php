@@ -20,17 +20,53 @@ class OrgStructureController extends Controller
     //Get ORganizational Structure data of agency based on selected year/s
     public function getOrgStructure($start, $end, $agencyID){
         try {
-            if($start > 0 && $end > 0){
-                $latestRecord = DB::table('tblissps AS isp')
-                        ->select('agn.agn_name', 'isp.*', 'diagram.*')
-                        ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
-                        ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                        ->where('isp.ssp_date', '>=', $start . '-01-01')
-                        ->where('isp.ssp_date', '<=', $end . '-12-31');
-            }
             $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
-            $latestRecord = $latestRecord->where('isp.ssp_agn_id', $agencyID);
-            $latestRecord = $latestRecord->orderBy('isp.ssp_date', 'DESC')->first();
+            // Base query
+            $latestRecord_isp = DB::table('tblissps AS isp')
+            ->select('agn.agn_name', 'isp.*', 'diagram.*')
+            ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
+            ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+            ->where('isp.ssp_agn_id', $agencyID);
+
+            // Try to get the latest record within the date range
+            $latestRecord = $latestRecord_isp->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
+                                            ->orderBy('isp.ssp_date', 'DESC')
+                                            ->first();
+
+            // If no record is found, get the latest record before the range
+            if (!$latestRecord) {
+                $latestRecord =  DB::table('tblissps AS isp')
+                    ->select('agn.agn_name', 'isp.*', 'diagram.*')
+                    ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
+                    ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                    ->where('isp.ssp_agn_id', $agencyID)
+                    ->where('isp.ssp_date', '<', $start . '-01-01') // Ensure date is before the start
+                    ->orderBy('isp.ssp_date', 'DESC')
+                    ->first();   
+            }
+            
+            $latest_entry = null;
+            if($latestRecord && (is_null($latestRecord->ssp_isdiagram) || $latestRecord->ssp_isdiagram == "") && (is_null($latestRecord->ssp_ntwrklayout) || $latestRecord->ssp_ntwrklayout == "")) {
+                $get_strat_diagrams = DB::table('tblissps AS isp')
+                    ->select('diagram.ssp_isdiagram', 'diagram.ssp_ntwrklayout')
+                    ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                    ->where('isp.ssp_agn_id', $agencyID)
+                    ->where('isp.ssp_date', '<', $latestRecord->ssp_date) // Ensure date is before the start
+                    ->orderBy('isp.ssp_date', 'DESC')
+                    ->get();
+                //Loop through all records to find the latest entry with both fields not null
+                foreach ($get_strat_diagrams as $record) {
+                    if ($record->ssp_isdiagram && $record->ssp_ntwrklayout) {
+                        $latest_entry = $record;
+                        break; // Exit loop once the latest entry is found
+                    }
+                }
+            }
+            if ($latest_entry) {
+                // Replace values in the latest record with those from the replacement record
+                $latestRecord->ssp_isdiagram = $latest_entry->ssp_isdiagram;
+                $latestRecord->ssp_ntwrklayout = $latest_entry->ssp_ntwrklayout;
+            }
             //Get agency name
             $get_agn_name = AgencyProfileModel::select('agn_name')->where('agn_id', $agencyID)->first(); 
             $agnName = $get_agn_name ? $get_agn_name->agn_name : null;
@@ -39,6 +75,7 @@ class OrgStructureController extends Controller
             $latestRecordData = $latestRecord ? (array) $latestRecord : [];
             $latestRecordData['agn_name'] = $agnName;
 
+            $latestRecordData = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $latestRecordData;
             return response()->json($latestRecordData);
         } catch (\Exception $e) {
             // Display the error message
@@ -114,7 +151,9 @@ class OrgStructureController extends Controller
                 ];
             }
         }
-    
+
+        $tableData = $id > 0 ? $tableData : [];
+        
         // Return the table data along with pagination info
         return $tableData;
     }
@@ -122,16 +161,19 @@ class OrgStructureController extends Controller
     //get ICT Budget
     public function getICTBudget($id){
         $get_funds = CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $id)->get();
-
+        $agn_id = DB::table('tblissps')->select('ssp_agn_id')->where('ssp_id', $id)->first();
+        if($id > 0){
+            $get_funds = $this->cnt_status($agn_id->ssp_agn_id)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $get_funds;
+        }
+        
         return response()->json($get_funds);
     }
 
-    //get ICT Budget
+    //get ICT Uses
     public function getICTUses($id){
         $get_ict_use = DB::table('tblagency_mfo_concerns AS con')
             ->join('tblagency_mfo_ict_uses AS use', 'use.use_con_id', '=', 'con.con_id')
             ->where('con.con_ops_id', $id)->get();
-
         return response()->json($get_ict_use);
     }
 
@@ -478,5 +520,8 @@ class OrgStructureController extends Controller
             
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
+    }
+    public function cnt_status($agencyID){
+        return ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
     }
 }
