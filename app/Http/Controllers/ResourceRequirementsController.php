@@ -591,8 +591,8 @@ class ResourceRequirementsController extends Controller
         if(!$latestRecordData){
             $latestRecordData = null;
         }
-        $nestedArray = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $nestedArray;
-        $latestRecordData = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $latestRecordData;
+        $nestedArray = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $nestedArray;
+        $latestRecordData = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $latestRecordData;
         // Integrate existing org chart data into the result
         return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData]);
     }
@@ -798,6 +798,8 @@ class ResourceRequirementsController extends Controller
         }
     }
     public function cnt_status($agencyID){
-        return ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $sts_stage = $get_record ? $get_record->sts_stage : 1;
+        return $sts_stage;
     }
 }
