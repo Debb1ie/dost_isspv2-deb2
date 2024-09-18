@@ -323,8 +323,8 @@ class DashboardController extends Controller
         }
         //Total costs per account classification
         //$psAmount = $psAmount1 + $psAmount2;
-        $coAmount = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? 0 : $coAmount1 + $coAmount2;
-        $mooeAmount = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? 0 : $mooeAmount1 + $mooeAmount2;
+        $coAmount = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $coAmount1 + $coAmount2;
+        $mooeAmount = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $mooeAmount1 + $mooeAmount2;
         return response()->json([
             'co' => $coAmount,
             'mooe' => $mooeAmount,
@@ -473,7 +473,7 @@ class DashboardController extends Controller
         
         //Get total employees
         $totalHR = $plantilla + $contractOfService + $nonPermanent;
-        if($this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1){
+        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
             $plantilla = 0;
             $contractOfService = 0;
             $nonPermanent = 0;
@@ -512,7 +512,7 @@ class DashboardController extends Controller
         $forDevelopment = $resultsIS->forDevelopment;
         $forEnhancement = $resultsIS->forEnhancement;
         $totalIS = $forDevelopment + $forEnhancement;
-        if($this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1){
+        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
             $forDevelopment = 0;
             $forEnhancement = 0;
             $totalIS = 0;
@@ -551,7 +551,7 @@ class DashboardController extends Controller
         $gia = $resultsFunding->gia;
         $ca = $resultsFunding->ca;
         $totalICTProjects = $gaa + $gia + $ca;
-        if($this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1){
+        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
             $gaa = 0;
             $gia = 0;
             $ca = 0;

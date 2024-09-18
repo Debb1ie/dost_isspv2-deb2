@@ -591,8 +591,8 @@ class ResourceRequirementsController extends Controller
         if(!$latestRecordData){
             $latestRecordData = null;
         }
-        $nestedArray = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $nestedArray;
-        $latestRecordData = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $latestRecordData;
+        $nestedArray = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $nestedArray;
+        $latestRecordData = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $latestRecordData;
         // Integrate existing org chart data into the result
         return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData]);
     }

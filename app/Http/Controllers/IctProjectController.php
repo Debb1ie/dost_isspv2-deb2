@@ -150,7 +150,7 @@ class IctProjectController extends Controller
             $query = $query->where('prj_agn_id', $agencyID);
 
             $query =  $query->get();
-            return $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $query;;
+            return $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query;;
 
         } catch (\Exception $e) {
             // Display the error message
@@ -720,7 +720,7 @@ class IctProjectController extends Controller
             $query = $query->where('prj_agn_id', $agencyID);
             $query->orderBy($orderByColumn, $orderDirection)->orderBy('prj_rank', 'ASC');
 
-            return $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $query->paginate($perPage, ['*'], 'page', $page);
+            return $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Failed to retrieve ICT Projects. Error: ' . $e->getMessage()], 500);
         }

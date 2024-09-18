@@ -510,7 +510,7 @@ class IsStrategyController extends Controller
             ->orderBy('sys_rank', 'ASC');
             $query->orderBy($orderByColumn, $orderDirection);
 
-            return $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $query->paginate($perPage, ['*'], 'page', $page);;
+            return $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);;
         }
         catch (Exception $e) {
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
@@ -559,7 +559,7 @@ class IsStrategyController extends Controller
                 
                 return $item;
             });
-            $paginatedResults = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $paginatedResults;
+            $paginatedResults = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $paginatedResults;
             return $paginatedResults;
         }
         catch (Exception $e) {
