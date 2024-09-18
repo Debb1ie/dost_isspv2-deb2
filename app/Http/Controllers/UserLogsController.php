@@ -11,12 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 class UserLogsController extends Controller
 {
-    // public function index()
-    // {
-    //     //return Inertia::render('Report', ['userData' => $userData]); 
-    //     return Inertia::render('UserLogs');
-    // }
-    
     //Call this function to save logs/transactions per user
     public function save_logs($action){
         try{

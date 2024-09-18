@@ -75,7 +75,7 @@ class OrgStructureController extends Controller
             $latestRecordData = $latestRecord ? (array) $latestRecord : [];
             $latestRecordData['agn_name'] = $agnName;
 
-            $latestRecordData = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $latestRecordData;
+            $latestRecordData = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : $latestRecordData;
             return response()->json($latestRecordData);
         } catch (\Exception $e) {
             // Display the error message
@@ -163,7 +163,7 @@ class OrgStructureController extends Controller
         $get_funds = CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $id)->get();
         $agn_id = DB::table('tblissps')->select('ssp_agn_id')->where('ssp_id', $id)->first();
         if($id > 0){
-            $get_funds = $this->cnt_status($agn_id->ssp_agn_id)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : $get_funds;
+            $get_funds = $this->cnt_status($agn_id->ssp_agn_id) == 1 && auth()->user()->usr_level == 1 ? [] : $get_funds;
         }
         
         return response()->json($get_funds);
@@ -522,6 +522,8 @@ class OrgStructureController extends Controller
         }
     }
     public function cnt_status($agencyID){
-        return ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $sts_stage = $get_record ? $get_record->sts_stage : 1;
+        return $sts_stage;
     }
 }

@@ -204,7 +204,9 @@ class AgencyProfileController extends Controller
     }
 
     public function cnt_status($agencyID){
-        return ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $sts_stage = $get_record ? $get_record->sts_stage : 1;
+        return $sts_stage;
     }
 
     public function getAgencyProfile($agencyID){
@@ -213,7 +215,7 @@ class AgencyProfileController extends Controller
         $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
             ->where('agn.agn_id', $agencyID)
             ->first();
-        if($this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1){
+        if($this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1){
             $get_data->agn_org_chart = "";
             $get_data->agn_other_offices = 0;
             $get_data->agn_plantilla = 0;
@@ -227,7 +229,7 @@ class AgencyProfileController extends Controller
 
     public function getVisionMission($agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
-        $get_data = $this->cnt_status($agencyID)->sts_stage == 1 && auth()->user()->usr_level == 1 ? [] : VisionMissionStatement::where('agn_id', $agencyID)->first();
+        $get_data = $this->cnt_status($agencyID) == 1 && auth()->user()->usr_level == 1 ? [] : VisionMissionStatement::where('agn_id', $agencyID)->first();
         return response()->json($get_data);
     }
 
