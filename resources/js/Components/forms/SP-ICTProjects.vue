@@ -155,16 +155,15 @@
                                     <span class="flex flex-row label-text">Duration</span>
                                     <div class="relative">
                                         <VueDatePicker 
+                                            :startDate = "startDate"
                                             :config="datepickerConfig" 
                                             text-input 
                                             year-picker 
                                             hide-input-icon
-                                            :year-range="yearRange"
-                                            auto-apply
-                                            :min-date="minDate" 
+                                            auto-apply 
                                             v-model="frmModICT.ict_yr_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled" placeholder="From">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -181,16 +180,15 @@
                                     </span>
                                     <div class="relative">
                                         <VueDatePicker 
+                                            :startDate = "startDate"
                                             :config="datepickerConfig" 
                                             text-input 
                                             year-picker 
                                             hide-input-icon
-                                            :year-range="yearRange"
-                                            auto-apply
-                                            :min-date="minDate" 
+                                            auto-apply 
                                             v-model="frmModICT.ict_yr_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled" placeholder="To">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -1148,8 +1146,8 @@ export default {
             frmModICT: {
                 ict_proj_id: 0,
                 ict_proj_name: "",
-                ict_yr_from: new Date().getFullYear(),
-                ict_yr_to: new Date().getFullYear(),
+                ict_yr_from: null,
+                ict_yr_to: null,
                 ict_objectives: "",
                 ict_deliverables: "",
                 ict_lead_agency: "",
@@ -1255,6 +1253,7 @@ export default {
             
             //selected agency for admin account
             initialAgencyID: 0,
+            startDate: new Date().getFullYear().toString(),
         };
     },
     computed: {
@@ -1498,8 +1497,8 @@ export default {
             this.frmModICT = {
                 ict_proj_id: 0,
                 ict_proj_name: "",
-                ict_yr_from: new Date().getFullYear(),
-                ict_yr_to: new Date().getFullYear(),
+                ict_yr_from: null,
+                ict_yr_to: null,
                 ict_objectives: "",
                 ict_deliverables: "",
                 ict_lead_agency: "",
@@ -1549,6 +1548,8 @@ export default {
                     }
                     return item; // Return as-is if not an object
                 });
+                this.frmModICT.ict_yr_from = this.frmModICT.ict_yr_from ? parseInt(this.frmModICT.ict_yr_from) : "";
+                this.frmModICT.ict_yr_to = this.frmModICT.ict_yr_to ? parseInt(this.frmModICT.ict_yr_to) : "";
                 const formData = new FormData();
                 for (const key in this.frmModICT) {
                     if(this.frmModICT[key]){
@@ -2742,14 +2743,6 @@ export default {
                         this.isLoading = true;
                         this.loadAgencies();
                         this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
-                        // const imp_agns_with_names = imp_agns.map(agn_id => {
-                        //     const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
-                        //     //console.log("Agency Object:", agency);
-                        //     return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
-                        // });
-                        // // Setting the selected agencies in the v-model
-                        // this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean);
-                        //this.frmModICT.ict_imp_agencies.push(response.data.agencyID);
                         this.errors_ict.ict_imp_agencies = [''];
                         console.log(this.frmModICT.ict_imp_agencies);
                     });

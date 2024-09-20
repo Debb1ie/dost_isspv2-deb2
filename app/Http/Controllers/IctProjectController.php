@@ -131,6 +131,7 @@ class IctProjectController extends Controller
     public function getICTProjects($start, $end, $agencyID)
     {
         try {
+            $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             //$query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
             $query = ICTProjectsModel::orderByRaw(
                 'CASE 
@@ -141,23 +142,15 @@ class IctProjectController extends Controller
             ->orderBy('prj_rank', 'ASC')
             ->orderBy('prj_id', 'ASC');
 
-            if(auth()->user()->usr_level == 3){
-                $query = $query->where('prj_agn_id', auth()->user()->usr_agn_id);
-            }
-
             if($start > 0 && $end > 0){
                 // Query to select rows where year_column is between min and max years
                 $query = $query->where('prj_yr_start', '<=', $end)
                 ->where('prj_yr_end', '>=', $start);
             }
-
-            if($agencyID > 0){
-                $query = $query->where('prj_agn_id', $agencyID);
-            }
+            $query = $query->where('prj_agn_id', $agencyID);
 
             $query =  $query->get();
-
-            return $query;
+            return $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query;;
 
         } catch (\Exception $e) {
             // Display the error message
@@ -727,9 +720,14 @@ class IctProjectController extends Controller
             $query = $query->where('prj_agn_id', $agencyID);
             $query->orderBy($orderByColumn, $orderDirection)->orderBy('prj_rank', 'ASC');
 
-            return $query->paginate($perPage, ['*'], 'page', $page);
+            return $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Failed to retrieve ICT Projects. Error: ' . $e->getMessage()], 500);
         }
+    }
+    public function cnt_status($agencyID){
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $sts_stage = $get_record ? $get_record->sts_stage : 1;
+        return $sts_stage;
     }
 }

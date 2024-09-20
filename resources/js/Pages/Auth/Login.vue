@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm } from "@inertiajs/vue3";
 import { ref } from 'vue';
+import axios from 'axios';
 import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 
@@ -19,9 +20,125 @@ const form = useForm({
 const showPassword = ref(false);
 const submitForm = () => {
     if (form.email && form.password && isValidEmail(form.email)) {
-         // Include the remember me functionality
-        //  const remember = form.remember ? "on" : "";
-        // If both fields are filled out, proceed with form submission
+        // const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        //     const formData = form.transform((data) => ({
+        //     ...data,
+        //     _token: csrfToken  // Include CSRF token if needed
+        // }));
+
+        // // Define the URL for the login route
+        // const loginUrl = '/login'; // Use the correct URL path for Fortify login
+
+        // // Perform the POST request
+        // fetch(loginUrl, {
+        //     method: 'POST',
+        //     headers: {
+        //         'X-CSRF-TOKEN': csrfToken, // Set CSRF token in headers
+        //         'Content-Type': 'application/json'
+        //     },
+        //     body: JSON.stringify(formData)
+        // })
+        // .then(response => {
+        //     if (response.status === 419) {
+        //         // Handle session expired
+        //         document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+        //         window.location.href = '/login'; // Optionally redirect to login page
+        //     } else {
+        //         // Handle other responses
+        //         return response.json().then(data => {
+        //             if (!response.ok) {
+        //                 // Handle different types of errors
+        //                 if (response.status === 422) {
+        //                     // Validation errors (for example)
+        //                     document.getElementById('error_pwd').innerText = data.message || "Invalid Email Address / Password.";
+        //                 } else if (response.status === 401) {
+        //                     // Unauthorized (for example)
+        //                     document.getElementById('error_pwd').innerText = data.message || "Unauthorized. Please check your credentials.";
+        //                 } else {
+        //                     // Other server errors
+        //                     document.getElementById('error_pwd').innerText = data.message || "An unexpected error occurred.";
+        //                 }
+        //             } else {
+        //                 // Handle successful response
+        //                 form.reset("password");
+        //                 // Optionally redirect on successful login
+        //                 window.location.href = '/dashboard'; // Redirect to a different page on success
+        //             }
+        //         });
+        //     }
+        // })
+        // .catch(error => {
+        //     // Handle network or other errors
+        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
+        // });
+        // const formData = {
+        //     email: form.email,
+        //     password: form.password,
+        //     _token: csrfToken
+        // };
+
+        // fetch(route('login'), {
+        //     method: 'POST',
+        //     headers: {
+        //         'X-CSRF-TOKEN': csrfToken,
+        //         'Content-Type': 'application/json'
+        //     },
+        //     body: JSON.stringify(formData)
+        // })
+        // .then(response => {
+        //     console.log(response.status);
+        //     // if (response.status === 200) {
+        //     //     window.location.href = '/dashboard';
+        //     // }else if (response.status === 419) {
+        //     //     document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+        //     //     window.location.href = '/login';
+        //     // }else {
+        //     //     document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
+        //     // }
+        // })
+        // .catch(error => {
+        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
+        // });
+
+
+        // // Prepare form data
+        // const formData = {
+        //     ...form,
+        //     // remember: remember // Uncomment if remember me functionality is used
+        // };
+
+        // // Add CSRF token to the form data or headers
+        // // Option 1: Add CSRF token as a form field (if your server expects it this way)
+        // formData._token = csrfToken;
+
+        // // Option 2: Set CSRF token in headers (if your form handling system supports headers)
+        // const headers = new Headers({
+        //     'X-CSRF-TOKEN': csrfToken,
+        //     'Content-Type': 'application/json'
+        // });
+
+        // fetch(route('login'), {
+        //     method: 'POST',
+        //     headers: headers,
+        //     body: JSON.stringify(formData)
+        // })
+        // .then(response => {
+        //     if (response.status === 419) {
+        //         // Handle session expired
+        //         document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
+        //         window.location.href = '/login'; // Optionally redirect to login page
+        //     } else if (!response.ok) {
+        //         // Handle other errors
+        //         document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
+        //     } else {
+        //         // Handle successful response
+        //         form.reset("password");
+        //     }
+        // })
+        // .catch(error => {
+        //     // Handle network or other errors
+        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
+        // });
         form.transform((data) => ({
             ...data,
             // remember: remember,
@@ -36,10 +153,12 @@ const submitForm = () => {
                     document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
                 } else {
                     form.reset("password");
+                    window.location.href = '/dashboard';
                 }
             },
         }); 
     }else{
+        // Check validation for email and password fields
         check_val('email');
         check_val('password');
     } 

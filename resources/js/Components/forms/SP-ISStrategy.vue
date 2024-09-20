@@ -291,7 +291,7 @@
                                             auto-apply
                                             v-model="frmModalProp.is_sched_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')">
+                                            ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" :disabled="isDisabled" placeholder="From">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -318,7 +318,7 @@
                                             auto-apply
                                             v-model="frmModalProp.is_sched_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateTo('frmModalProp','is_sched_from','is_sched_to')" :disabled="isDisabled" placeholder="To">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -503,7 +503,7 @@
                                             auto-apply
                                             v-model="frmModalDR.db_sched_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateFrom('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled" placeholder="From">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -530,7 +530,7 @@
                                             auto-apply
                                             v-model="frmModalDR.db_sched_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
-                                            ref="datepicker" @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled">
+                                            ref="datepicker" @closed="checkDateTo('frmModalDR','db_sched_from','db_sched_to')" :disabled="isDisabled" placeholder="To">
                                             <template #clear-icon="">
                                                 <font-awesome-icon icon="fa-solid fa-calendar-days"
                                                     class="input-slot-image mt-1" />
@@ -1202,8 +1202,8 @@ export default {
             const msg = this.editMode === false ? 'added' : 'updated';
             //validate values and heck for any empty or invalid inputs
             try {
-                this.frmModalProp.is_sched_from = parseInt(this.frmModalProp.is_sched_from);
-                this.frmModalProp.is_sched_to = parseInt(this.frmModalProp.is_sched_to);
+                this.frmModalProp.is_sched_from = this.frmModalProp.is_sched_from ? parseInt(this.frmModalProp.is_sched_from) : "";
+                this.frmModalProp.is_sched_to = this.frmModalProp.is_sched_to ? parseInt(this.frmModalProp.is_sched_to) : "";
 
                 const formData = new FormData();
                 for (const key in this.frmModalProp) {
@@ -1258,8 +1258,8 @@ export default {
             try {
                 this.isLoading = true;
                 this.tagsISServed = this.frmModalDR.is_db_served.filter(tag => !this.db_is_served.map(item => item.sys_name).includes(tag));
-                this.frmModalDR.db_sched_from = parseInt(this.frmModalDR.db_sched_from);
-                this.frmModalDR.db_sched_to = parseInt(this.frmModalDR.db_sched_to);
+                this.frmModalDR.db_sched_from = this.frmModalDR.db_sched_from ? parseInt(this.frmModalDR.db_sched_from) : "";
+                this.frmModalDR.db_sched_to = this.frmModalDR.db_sched_to ? parseInt(this.frmModalDR.db_sched_to) : "";
 
                 const formData = new FormData();
                 for (const key in this.frmModalDR) {

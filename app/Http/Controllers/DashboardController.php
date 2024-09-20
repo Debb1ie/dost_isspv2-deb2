@@ -46,6 +46,12 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function cnt_status($agencyID){
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $sts_stage = $get_record ? $get_record->sts_stage : 1;
+        return $sts_stage;
+    }
+
     public function updateStatus($status, $year, UserLogsController $log){
         //Save or update status of submission
         $user_agn_id = auth()->user()->usr_agn_id;
@@ -316,15 +322,14 @@ class DashboardController extends Controller
             //$psAmount2 = $resultsRes->psAmount2;
         }
         //Total costs per account classification
-        $coAmount = $coAmount1 + $coAmount2;
-        $mooeAmount = $mooeAmount1 + $mooeAmount2;
         //$psAmount = $psAmount1 + $psAmount2;
+        $coAmount = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $coAmount1 + $coAmount2;
+        $mooeAmount = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $mooeAmount1 + $mooeAmount2;
         return response()->json([
             'co' => $coAmount,
             'mooe' => $mooeAmount,
             //'ps' => $psAmount,
             'totalAmount' => $coAmount + $mooeAmount,
-
         ]);
     }
     //Get drilldown array for CO/MOOE
@@ -455,7 +460,7 @@ class DashboardController extends Controller
                 $nonPermanent = $resultsHR->nonPermanent;
             }
         }else{
-            $getHRData = HumanResourceModel::where('ssp_agn_id', auth()->user()->usr_agn_id)
+            $getHRData = HumanResourceModel::where('ssp_agn_id', $agencyID)
                 ->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
                 ->orderBy('ssp_date', 'DESC')
                 ->first();
@@ -468,6 +473,12 @@ class DashboardController extends Controller
         
         //Get total employees
         $totalHR = $plantilla + $contractOfService + $nonPermanent;
+        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+            $plantilla = 0;
+            $contractOfService = 0;
+            $nonPermanent = 0;
+            $totalHR = 0;
+        }
     
         $hrData = [
             'plantilla' => $plantilla,
@@ -475,12 +486,12 @@ class DashboardController extends Controller
             'nonPermanent' => $nonPermanent,
             'totalHR' => $totalHR
         ];
-    
         return response()->json($hrData);
     }
 
     public function getInfoSystemsData($start, $end, $agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         //Display IS Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1){
             $resultsIS = ProposedISModel::selectRaw('SUM(CASE WHEN sys_status = 1 THEN 1 ELSE 0 END) AS forDevelopment')
@@ -494,25 +505,29 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN sys_status = 2 THEN 1 ELSE 0 END) AS forEnhancement')
                 ->where('sys_yr_start', '<=', $end)
                 ->where('sys_yr_end', '>=', $start)
-                ->where('sys_agn_id', auth()->user()->usr_agn_id)
+                ->where('sys_agn_id', $agencyID)
                 ->first(); 
         }
         
         $forDevelopment = $resultsIS->forDevelopment;
         $forEnhancement = $resultsIS->forEnhancement;
         $totalIS = $forDevelopment + $forEnhancement;
-
+        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+            $forDevelopment = 0;
+            $forEnhancement = 0;
+            $totalIS = 0;
+        }
         $infoSystemsData = [
             'forDevelopment' => $forDevelopment,
             'forEnhancement' => $forEnhancement,
             'totalIS' => $totalIS
         ];
-
         return response()->json($infoSystemsData);
     }
 
     public function getICTProjectsData($start, $end, $agencyID)
     {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         //Display ICT Projects Data for System Secretariat / Agency Focal Person and others
         if(auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1){
             $resultsFunding = ICTProjectsModel::selectRaw('SUM(CASE WHEN prj_category = 1 THEN 1 ELSE 0 END) AS gaa')
@@ -528,7 +543,7 @@ class DashboardController extends Controller
                 ->selectRaw('SUM(CASE WHEN prj_category = 3 THEN 1 ELSE 0 END) AS ca')
                 ->where('prj_yr_start', '<=', $end)
                 ->where('prj_yr_end', '>=', $start)
-                ->where('prj_agn_id', auth()->user()->usr_agn_id)
+                ->where('prj_agn_id', $agencyID)
                 ->first();
         } 
         //Internal Projects = GAA, GIA, Cross Agency / CA
@@ -536,14 +551,18 @@ class DashboardController extends Controller
         $gia = $resultsFunding->gia;
         $ca = $resultsFunding->ca;
         $totalICTProjects = $gaa + $gia + $ca;
-
+        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+            $gaa = 0;
+            $gia = 0;
+            $ca = 0;
+            $totalICTProjects = 0;
+        }
         $ictProjectsData = [
             'gaa' => $gaa,
             'gia' => $gia,
             'ca' => $ca,
             'totalICTProjects' => $totalICTProjects
         ];
-
         return response()->json($ictProjectsData);
     }
 
