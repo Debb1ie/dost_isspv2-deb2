@@ -66,6 +66,9 @@ export default {
           itemStyle: {
               color: this.chartData.legendColor
           },
+          legendItemClick: function(e) {
+              e.preventDefault();
+          }
         },
         colors: this.chartData.backgroundColor,
         credits: {
@@ -98,7 +101,7 @@ export default {
                 operator: '>',
                 value: 1
               },
-              format: '{point.y:.1f}%',
+              format: '{point.y}%',
               style: {
                 fontSize: '0.9em',
                 textOutline: 'none',

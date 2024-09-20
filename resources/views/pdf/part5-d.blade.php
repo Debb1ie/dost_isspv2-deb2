@@ -122,13 +122,6 @@
             padding: 8px;
             text-align: left;
         }
-
-        table colgroup col:first-child {
-            width: 30%; 
-        }
-        table colgroup col:nth-child(n+2):nth-child(-n+6) {
-            width: calc(70% / 6);
-        }
     </style>
 </head>
     {{-- Page Number --}}
@@ -157,78 +150,90 @@
             <h4>PART V. DEVELOPMENT AND INVESTMENT PROGRAM</h4>
         </div>
         {{-- Content --}}
+
+        @php
+            // Determine the first year
+            $firstYear = $header['yearStart'];
+        @endphp
         <div class="message-body">
-            <ol>
-                <li><b>YEAR 1 COST BREAKDOWN</b>
+                <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$firstYear}} COST BREAKDOWN</b></p>
                     @php
                         // Initialize and group Office Productivity
                         $groupedOfficeProductivity = [];
                         foreach ($part5d['resourceRequirements']['officeProductivity'] as $requirement) {
-                            $groupedOfficeProductivity[$requirement->res_id] = [
-                                'name' => $requirement->res_name,
-                                'ofc_id' => $requirement->res_ofc_id,
-                                'office' => $requirement->ofc_name,
-                                'quantities' => $requirement->dst_year ? [$requirement->dst_year => $requirement->total_qty] : [],
-                                'cost' => $requirement->dst_year ? [$requirement->dst_year => $requirement->total_cost] : [],
-                                'aclass' => $requirement->res_aclass,
-                                'category_name' => $requirement->cat_name,
-                                'item_name' => $requirement->itm_name,
-                                'item_id' => $requirement->itm_id,
-                                'category' => $requirement->res_category
-                            ];
+                            if ($requirement->dst_year == $firstYear) { // Filter by first year
+                                $groupedOfficeProductivity[$requirement->res_id] = [
+                                    'name' => $requirement->res_name,
+                                    'ofc_id' => $requirement->res_ofc_id,
+                                    'office' => $requirement->ofc_name,
+                                    'quantities' => $requirement->dst_year ? [$requirement->dst_year => $requirement->total_qty] : [],
+                                    'cost' => $requirement->dst_year ? [$requirement->dst_year => $requirement->total_cost] : [],
+                                    'aclass' => $requirement->res_aclass,
+                                    'category_name' => $requirement->cat_name,
+                                    'item_name' => $requirement->itm_name,
+                                    'item_id' => $requirement->itm_id,
+                                    'category' => $requirement->res_category
+                                ];
+                            }
                         }
 
                         // Initialize and group Internal ICT Projects
                         $groupedInternalICTProjects = [];
                         foreach ($part5d['equipmentServices']['internalICTProjects'] as $project) {
-                            $groupedInternalICTProjects[$project->dst_ict_id] = [
-                                'name' => $project->ict_name,
-                                'ofc_id' => $project->ofc_id,
-                                'office' => $project->ofc_name,
-                                'quantities' => $project->dst_year ? [$project->dst_year => $project->total_qty] : [],
-                                'cost' => $project->dst_year ? [$project->dst_year => $project->total_cost] : [],
-                                'aclass' => $project->ict_aclass,
-                                'category_name' => $project->cat_name,
-                                'item_name' => $project->itm_name,
-                                'item_id' => $project->itm_id,
-                                'category' => $project->ict_category,
-                                'prj_name' => $project->prj_name
-                            ];
+                            if ($project->dst_year == $firstYear) {
+                                $groupedInternalICTProjects[$project->dst_ict_id] = [
+                                    'name' => $project->ict_name,
+                                    'ofc_id' => $project->ofc_id,
+                                    'office' => $project->ofc_name,
+                                    'quantities' => $project->dst_year ? [$project->dst_year => $project->total_qty] : [],
+                                    'cost' => $project->dst_year ? [$project->dst_year => $project->total_cost] : [],
+                                    'aclass' => $project->ict_aclass,
+                                    'category_name' => $project->cat_name,
+                                    'item_name' => $project->itm_name,
+                                    'item_id' => $project->itm_id,
+                                    'category' => $project->ict_category,
+                                    'prj_name' => $project->prj_name
+                                ];
+                            }
                         }
 
                         // Initialize and group Cross Agency ICT Projects
                         $groupedCrossAgencyICTProjects = [];
                         foreach ($part5d['equipmentServices']['crossAgencyICTProjects'] as $proj) {
-                            $groupedCrossAgencyICTProjects[$proj->dst_ict_id] = [
-                                'name' => $proj->ict_name,
-                                'ofc_id' => $proj->ofc_id,
-                                'office' => $proj->ofc_name,
-                                'quantities' => $proj->dst_year ? [$proj->dst_year => $proj->total_qty] : [],
-                                'cost' => $proj->dst_year ? [$proj->dst_year => $proj->total_cost] : [],
-                                'aclass' => $proj->ict_aclass,
-                                'category_name' => $proj->cat_name,
-                                'item_name' => $proj->itm_name,
-                                'item_id' => $proj->itm_id,
-                                'category' => $proj->ict_category,
-                                'prj_name' => $proj->prj_name
-                            ];
+                            if ($proj->dst_year == $firstYear) {
+                                $groupedCrossAgencyICTProjects[$proj->dst_ict_id] = [
+                                    'name' => $proj->ict_name,
+                                    'ofc_id' => $proj->ofc_id,
+                                    'office' => $proj->ofc_name,
+                                    'quantities' => $proj->dst_year ? [$proj->dst_year => $proj->total_qty] : [],
+                                    'cost' => $proj->dst_year ? [$proj->dst_year => $proj->total_cost] : [],
+                                    'aclass' => $proj->ict_aclass,
+                                    'category_name' => $proj->cat_name,
+                                    'item_name' => $proj->itm_name,
+                                    'item_id' => $proj->itm_id,
+                                    'category' => $proj->ict_category,
+                                    'prj_name' => $proj->prj_name
+                                ];
+                            }
                         }
 
                         // Initialize and group Continuing Costs
                         $groupedContinuingCosts = [];
                         foreach ($part5d['resourceRequirements']['continuingCosts'] as $cost) {
-                            $groupedContinuingCosts[$cost->res_id] = [
-                                'name' => $cost->res_name,
-                                'ofc_id' => $cost->res_ofc_id,
-                                'office' => $cost->ofc_name,
-                                'quantities' => $cost->dst_year ? [$cost->dst_year => $cost->total_qty] : [],
-                                'cost' => $cost->dst_year ? [$cost->dst_year => $cost->total_cost] : [],
-                                'aclass' => $cost->res_aclass,
-                                'category_name' => $cost->cat_name,
-                                'item_name' => $cost->itm_name,
-                                'item_id' => $cost->itm_id,
-                                'is1' => $cost->res_ict_ongoing
-                            ];
+                            if ($cost->dst_year == $firstYear) {
+                                $groupedContinuingCosts[$cost->res_id] = [
+                                    'name' => $cost->res_name,
+                                    'ofc_id' => $cost->res_ofc_id,
+                                    'office' => $cost->ofc_name,
+                                    'quantities' => $cost->dst_year ? [$cost->dst_year => $cost->total_qty] : [],
+                                    'cost' => $cost->dst_year ? [$cost->dst_year => $cost->total_cost] : [],
+                                    'aclass' => $cost->res_aclass,
+                                    'category_name' => $cost->cat_name,
+                                    'item_name' => $cost->itm_name,
+                                    'item_id' => $cost->itm_id,
+                                    'is1' => $cost->res_ict_ongoing
+                                ];
+                            }
                         }
 
                         // Determine dynamic columns
@@ -244,8 +249,8 @@
                     @endphp
 
                     @php
-                        // Determine the first year
-                        $firstYear = $header['yearStart'];
+                        $maxColumnsPerPage = 7;
+                        $currentColumnCount = 0; // Counter for the current number of columns
                     @endphp
 
                     @foreach($columnChunks as $chunkIndex => $columnChunk)
@@ -265,29 +270,51 @@
                                         $hasContinuingCosts = !empty($groupedContinuingCosts);
                                         $hasInternalICTProjects = !empty($groupedInternalICTProjects);
                                         $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
+
+                                        $maxCount = 1;
                                     @endphp
 
                                     @if($hasOfficeProductivity)
                                         <th style="text-align: center;">OFFICE PRODUCTIVITY</th>
+                                        @php
+                                            $maxCount++;
+                                        @endphp
                                     @endif
 
                                     @if($hasInternalICTProjects)
                                         @foreach($groupedInternalICTProjects as $internalICTProject)
                                             <th style="text-align: center;">{{ $internalICTProject['prj_name'] }}</th>
+                                            @php
+                                                $maxCount++;
+                                            @endphp
                                         @endforeach
                                     @endif
 
                                     @if($hasCrossAgencyProjects)
                                         @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
                                             <th style="text-align: center;">{{ $crossAgencyICTProject['prj_name'] }}</th>
+                                            @php
+                                                $maxCount++;
+                                            @endphp
                                         @endforeach
                                     @endif
 
                                     @if($hasContinuingCosts)
                                         <th style="text-align: center;">CONTINUING COSTS</th>
+                                        @php
+                                            $maxCount++;
+                                        @endphp
                                     @endif
                                 </tr>
                             </thead>
+                            @php
+                                $totalOPCost = []; // Total Office Productivity Cost
+                                $totalIPCost = []; // Total Internal ICT Projects Cost
+                                $totalCPCost = []; // Total Cross Agency Projects Cost
+                                $totalCOCost = []; // Total Continuing Costs Cost
+                                $totalCost = []; // Overall Cost
+                            @endphp
+
                             <tbody>
                                 <tr>
                                     <td><i><b>CAPITAL OUTLAY</b></i></td>
@@ -318,190 +345,243 @@
                                         <td></td>
                                     @endif
                                 </tr>
-                                <tr>
-                                    <td><i>1. ICT Machinery and Equipment</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
 
-                                    @if($hasOfficeProductivity)
-                                        <td></td>
-                                    @endif
+                                @php
+                                    $counter_co = 1;
+                                @endphp
 
-                                    @if($hasInternalICTProjects)
-                                        @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            <td></td>
-                                        @endforeach
-                                    @endif
+                                @php
+                                    $hasOfficeProductivity = !empty($groupedOfficeProductivity);
+                                    $hasContinuingCosts = !empty($groupedContinuingCosts);
+                                    $hasInternalICTProjects = !empty($groupedInternalICTProjects);
+                                    $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
+                                @endphp
 
-                                    @if($hasCrossAgencyProjects)
-                                        @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            <td></td>
-                                        @endforeach
-                                    @endif
+                                @foreach($groupedOfficeProductivity as $requirement)
+                                        @if ($requirement['aclass'] == 1) {{-- Capital Outlay --}}
+                                            <tr>
+                                                <td style="padding-left: 20px;"><i>{{ $counter_co++ . '. ' . $requirement['category_name'] }}</i></td>
 
-                                    @if($hasContinuingCosts)
-                                        <td></td>
-                                    @endif
-                                </tr>
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
 
-                                <tr>
-                                    <td><i>Desktops</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
 
-                                    @if($hasOfficeProductivity)
-                                        @foreach($groupedOfficeProductivity as $requirement)
-                                            @if ($requirement['aclass'] == 1 && $requirement['item_id'] == 1 )
-                                                <td style="text-align: center;">{{ isset($requirement['cost'][$firstYear]) ? number_format($requirement['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                            <tr>
+                                                <td style="padding-left: 25px;"><i> {{ $requirement['item_name'] }}</i></td>
+
+                                                @if($hasOfficeProductivity)
+                                                    <td style="text-align: center">{{ isset($requirement['cost'][$firstYear]) ? number_format($requirement['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                                    @php
+                                                        $totalOPCost[$firstYear] = ($totalOPCost[$firstYear] ?? 0) + ($requirement['cost'][$firstYear] ?? 0);
+                                                    @endphp
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                        @endif
+                                @endforeach
+
+                                @foreach($groupedInternalICTProjects as $internalICTProject)
+                                        @if ($internalICTProject['aclass'] == 1) {{-- Capital Outlay --}}
+                                            <tr>
+                                                <td style="padding-left: 20px;"><i>{{ $counter_co++ . '. ' . $internalICTProject['category_name'] }}</i></td>
+                                                
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                            <tr>
+                                                <td style="padding-left: 25px;"><i>{{ $internalICTProject['item_name'] }}</i></td> 
+
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        @if ($internalICTProject['aclass'] == 1)
+                                                            <td style="text-align: center">{{ isset($internalICTProject['cost'][$firstYear]) ? number_format($internalICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                                            @php
+                                                                $totalIPCost[$firstYear] = ($totalIPCost[$firstYear] ?? 0) + ($internalICTProject['cost'][$firstYear] ?? 0);
+                                                            @endphp
+                                                        @else
+                                                            <td></td>
+                                                        @endif
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                        @endif
+                                @endforeach
+
+                                @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                        @if ($crossAgencyICTProject['aclass'] == 1) {{-- Capital Outlay --}}
+                                            <tr>
+                                                <td style="padding-left: 20px;"><i>{{ $counter_co++ . '. ' . $crossAgencyICTProject['category_name'] }}</i></td>
+
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                            <tr>
+                                                <td style="padding-left: 25px;"><i>{{ $crossAgencyICTProject['item_name'] }}</i></td>
+                                                
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        @if ($crossAgencyICTProject['aclass'] == 1)
+                                                            <td style="text-align: center">{{ isset($crossAgencyICTProject['cost'][$firstYear]) ? number_format($crossAgencyICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                                            @php
+                                                                $totalCPCost[$firstYear] = ($totalCPCost[$firstYear] ?? 0) + ($crossAgencyICTProject['cost'][$firstYear] ?? 0);
+                                                            @endphp
+                                                        @else
+                                                            <td></td>
+                                                        @endif
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                        @endif
+                                @endforeach
+
+                                @foreach($groupedContinuingCosts as $cost)
+                                    @if ($cost['aclass'] == 1) {{-- Capital Outlay --}}
+                                        <tr>
+                                            <td style="padding-left: 20px;"><i>{{ $counter_co++ . '. ' . $cost['category_name'] }}</i></td>
+
+                                            @if($hasOfficeProductivity)
                                                 <td></td>
                                             @endif
-                                        @endforeach
-                                    @endif
 
-                                    @if($hasInternalICTProjects)
-                                        @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            @if ($internalICTProject['aclass'] == 1 && $internalICTProject['item_id'] == 1)
-                                                <td style="text-align: center;">{{ isset($internalICTProject['cost'][$firstYear]) ? number_format($internalICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
+                                            @if($hasInternalICTProjects)
+                                                @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                    <td></td>
+                                                @endforeach
+                                            @endif
+
+                                            @if($hasCrossAgencyProjects)
+                                                @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                    <td></td>
+                                                @endforeach
+                                            @endif
+
+                                            @if($hasContinuingCosts)
                                                 <td></td>
                                             @endif
-                                        @endforeach
-                                    @endif
+            
+                                        </tr>
+                                        <tr>
+                                            <td style="padding-left: 25px;"><i>{{ $cost['item_name'] }}</i></td> 
 
-                                    @if($hasCrossAgencyProjects)
-                                        @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            @if ($crossAgencyICTProject['aclass'] == 1 && $crossAgencyICTProject['item_id'] == 1)
-                                                <td style="text-align: center;">{{ isset($crossAgencyICTProject['cost'][$firstYear]) ? number_format($crossAgencyICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
+                                            @if($hasOfficeProductivity)
                                                 <td></td>
                                             @endif
-                                        @endforeach
-                                    @endif
 
-                                    @if($hasContinuingCosts)
-                                        @foreach($groupedContinuingCosts as $cost)
-                                            @if ($cost['aclass'] == 1 && $cost['item_id'] == 1 )
-                                                <td style="text-align: center;">{{ isset($cost['cost'][$firstYear]) ? number_format($cost['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                            @if($hasInternalICTProjects)
+                                                @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                    <td></td>
+                                                @endforeach
                                             @endif
-                                        @endforeach
-                                    @endif
-                                </tr>
 
-                        
-                                <tr>
-                                    <td><i>2. Printing Equipment</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
-
-                                    @if($hasOfficeProductivity)
-                                        <th></th>
-                                    @endif
-
-                                    @if($hasInternalICTProjects)
-                                        @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            <th></th>
-                                        @endforeach
-                                    @endif
-
-                                    @if($hasCrossAgencyProjects)
-                                        @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            <th></th>
-                                        @endforeach
-                                    @endif
-
-                                    @if($hasContinuingCosts)
-                                        <th></th>
-                                    @endif
-                                </tr>
-                                <tr>
-                                    <td><i>Heavy Duty Printer</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
-
-                                    @if($hasOfficeProductivity)
-                                        @foreach($groupedOfficeProductivity as $requirement)
-                                            @if ($requirement['aclass'] == 1 && $requirement['item_id'] == 2 )
-                                                <td style="text-align: center;">{{ isset($requirement['cost'][$firstYear]) ? number_format($requirement['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
-                                                <td></td>
+                                            @if($hasCrossAgencyProjects)
+                                                @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                    <td></td>
+                                                @endforeach
                                             @endif
-                                        @endforeach
-                                    @endif
 
-                                    @if($hasInternalICTProjects)
-                                        @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            @if ($internalICTProject['aclass'] == 1 && $internalICTProject['item_id'] == 2)
-                                                <td style="text-align: center;">{{ isset($internalICTProject['cost'][$firstYear]) ? number_format($internalICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
-                                                <td></td>
+                                            @if($hasContinuingCosts)
+                                                <td style="text-align: center">{{ isset($cost['cost'][$firstYear]) ? number_format($cost['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                                @php
+                                                    $totalCOCost[$firstYear] = ($totalCOCost[$firstYear] ?? 0) + ($cost['cost'][$firstYear] ?? 0);
+                                                @endphp
                                             @endif
-                                        @endforeach
+                                        </tr>
                                     @endif
+                                @endforeach
 
-                                    @if($hasCrossAgencyProjects)
-                                        @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            @if ($crossAgencyICTProject['aclass'] == 1 && $crossAgencyICTProject['item_id'] == 2)
-                                                <td style="text-align: center;">{{ isset($crossAgencyICTProject['cost'][$firstYear]) ? number_format($crossAgencyICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
-                                                <td></td>
-                                            @endif
-                                        @endforeach
-                                    @endif
-
-                                    @if($hasContinuingCosts)
-                                        @foreach($groupedContinuingCosts as $cost)
-                                            @if ($cost['aclass'] == 1 && $cost['item_id'] == 2 )
-                                                <td style="text-align: center;">{{ isset($cost['cost'][$firstYear]) ? number_format($cost['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @endif
-                                        @endforeach
-                                    @endif
-                                </tr>
-                                <tr>
-                                    <td><i>3. Software</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
-
-                                    @if($hasOfficeProductivity)
-                                        <th></th>
-                                    @endif
-
-                                    @if($hasInternalICTProjects)
-                                        @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            <th></th>
-                                        @endforeach
-                                    @endif
-
-                                    @if($hasCrossAgencyProjects)
-                                        @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            <th></th>
-                                        @endforeach
-                                    @endif
-
-                                    @if($hasContinuingCosts)
-                                        <th></th>
-                                    @endif
-                                </tr>
                                 <tr>
                                     <td><i><b>MOOE</b></i></td>
                                     @php
@@ -512,170 +592,301 @@
                                     @endphp
 
                                     @if($hasOfficeProductivity)
-                                        <th></th>
+                                        <td></td>
                                     @endif
 
                                     @if($hasInternalICTProjects)
                                         @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            <th></th>
+                                            <td></td>
                                         @endforeach
                                     @endif
 
                                     @if($hasCrossAgencyProjects)
                                         @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            <th></th>
+                                            <td></td>
                                         @endforeach
                                     @endif
 
                                     @if($hasContinuingCosts)
-                                        <th></th>
+                                        <td></td>
                                     @endif
                                 </tr>
-                                <tr>
-                                    <td><i>1. Professional Services</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
 
-                                    @if($hasOfficeProductivity)
-                                        <th></th>
-                                    @endif
+                                @php
+                                    $counter_mooe = 1;
+                                @endphp
 
-                                    @if($hasInternalICTProjects)
-                                        @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            <th></th>
-                                        @endforeach
-                                    @endif
 
-                                    @if($hasCrossAgencyProjects)
-                                        @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            <th></th>
-                                        @endforeach
-                                    @endif
+                                @php
+                                    $hasOfficeProductivity = !empty($groupedOfficeProductivity);
+                                    $hasContinuingCosts = !empty($groupedContinuingCosts);
+                                    $hasInternalICTProjects = !empty($groupedInternalICTProjects);
+                                    $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
+                                @endphp
 
-                                    @if($hasContinuingCosts)
-                                        <th></th>
-                                    @endif
-                                </tr>
-                                <tr>
-                                    <td><i>Office Productivity Tool</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
+                                @foreach($groupedOfficeProductivity as $requirement)
+                                        @if ($requirement['aclass'] == 2) {{-- MOOE --}}
+                                            <tr>
+                                                <td style="padding-left: 20px;"><i>{{ $counter_mooe++ . '. ' . $requirement['category_name'] }}</i></td>
 
-                                    @if($hasOfficeProductivity)
-                                        @foreach($groupedOfficeProductivity as $requirement)
-                                            @if ($requirement['aclass'] == 2 && $requirement['item_id'] == 3 )
-                                                <td style="text-align: center;">{{ isset($requirement['cost'][$firstYear]) ? number_format($requirement['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                            <tr>
+                                                <td style="padding-left: 25px;"><i> {{ $requirement['item_name'] }}</i></td>
+
+                                                @if($hasOfficeProductivity)
+                                                    <td style="text-align: center">{{ isset($requirement['cost'][$firstYear]) ? number_format($requirement['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                                    @php
+                                                        $totalOPCost[$firstYear] = ($totalOPCost[$firstYear] ?? 0) + ($requirement['cost'][$firstYear] ?? 0);
+                                                    @endphp
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                        @endif
+                                @endforeach
+
+                                @foreach($groupedInternalICTProjects as $internalICTProject)
+                                        @if ($internalICTProject['aclass'] == 2) {{-- MOOE --}}
+                                            <tr>
+                                                <td style="padding-left: 20px;"><i>{{ $counter_mooe++ . '. ' . $internalICTProject['category_name'] }}</i></td>
+                                                
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                            <tr>
+                                                <td style="padding-left: 25px;"><i>{{ $internalICTProject['item_name'] }}</i></td> 
+
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        @if ($internalICTProject['aclass'] == 2) 
+                                                            <td style="text-align: center">{{ isset($internalICTProject['cost'][$firstYear]) ? number_format($internalICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                                            @php
+                                                                $totalIPCost[$firstYear] = ($totalIPCost[$firstYear] ?? 0) + ($internalICTProject['cost'][$firstYear] ?? 0);
+                                                            @endphp
+                                                        @else
+                                                            <td></td>
+                                                        @endif
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                        @endif
+                                @endforeach
+
+                                @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                        @if ($crossAgencyICTProject['aclass'] == 2) {{-- MOOE --}}
+                                            <tr>
+                                                <td style="padding-left: 20px;"><i>{{ $counter_mooe++ . '. ' . $crossAgencyICTProject['category_name'] }}</i></td>
+
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                            <tr>
+                                                <td style="padding-left: 25px;"><i>{{ $crossAgencyICTProject['item_name'] }}</i></td>
+                                                
+                                                @if($hasOfficeProductivity)
+                                                    <td></td>
+                                                @endif
+
+                                                @if($hasInternalICTProjects)
+                                                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                        <td></td>
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasCrossAgencyProjects)
+                                                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                        @if ($crossAgencyICTProject['aclass'] == 2)
+                                                            <td style="text-align: center">{{ isset($crossAgencyICTProject['cost'][$firstYear]) ? number_format($crossAgencyICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                                            @php
+                                                                $totalCPCost[$firstYear] = ($totalCPCost[$firstYear] ?? 0) + ($crossAgencyICTProject['cost'][$firstYear] ?? 0);
+                                                            @endphp
+                                                        @else
+                                                            <td></td>
+                                                        @endif
+                                                    @endforeach
+                                                @endif
+
+                                                @if($hasContinuingCosts)
+                                                    <td></td>
+                                                @endif
+                                            </tr>
+                                        @endif
+                                @endforeach
+
+                                @foreach($groupedContinuingCosts as $cost)
+                                    @if ($cost['aclass'] == 2) {{-- MOOE --}}
+                                        <tr>
+                                            <td style="padding-left: 20px;"><i>{{ $counter_mooe++ . '. ' . $cost['category_name'] }}</i></td>
+
+                                            @if($hasOfficeProductivity)
                                                 <td></td>
                                             @endif
-                                        @endforeach
-                                    @endif
 
-                                    @if($hasInternalICTProjects)
-                                        @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            @if ($internalICTProject['aclass'] == 2 && $internalICTProject['item_id'] == 3)
-                                                <td style="text-align: center;">{{ isset($internalICTProject['cost'][$firstYear]) ? number_format($internalICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
+                                            @if($hasInternalICTProjects)
+                                                @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                    <td></td>
+                                                @endforeach
+                                            @endif
+
+                                            @if($hasCrossAgencyProjects)
+                                                @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                    <td></td>
+                                                @endforeach
+                                            @endif
+
+                                            @if($hasContinuingCosts)
                                                 <td></td>
                                             @endif
-                                        @endforeach
-                                    @endif
+            
+                                        </tr>
+                                        <tr>
+                                            <td style="padding-left: 25px;"><i>{{ $cost['item_name'] }}</i></td> 
 
-                                    @if($hasCrossAgencyProjects)
-                                        @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            @if ($crossAgencyICTProject['aclass'] == 2 && $crossAgencyICTProject['item_id'] == 3)
-                                                <td style="text-align: center;">{{ isset($crossAgencyICTProject['cost'][$firstYear]) ? number_format($crossAgencyICTProject['cost'][$firstYear], 2, '.', ',') : '' }}</td>
-                                            @else
+                                            @if($hasOfficeProductivity)
                                                 <td></td>
                                             @endif
-                                        @endforeach
-                                    @endif
 
-                                    @if($hasContinuingCosts)
-                                        @foreach($groupedContinuingCosts as $cost)
-                                            @if ($cost['aclass'] == 2 && $cost['item_id'] == 3 )
-                                                <td style="text-align: center;">{{ isset($cost['cost'][$firstYear]) ? number_format($cost['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                            @if($hasInternalICTProjects)
+                                                @foreach($groupedInternalICTProjects as $internalICTProject)
+                                                    <td></td>
+                                                @endforeach
                                             @endif
-                                        @endforeach
+
+                                            @if($hasCrossAgencyProjects)
+                                                @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                                                    <td></td>
+                                                @endforeach
+                                            @endif
+
+                                            @if($hasContinuingCosts)
+                                                <td style="text-align: center">{{ isset($cost['cost'][$firstYear]) ? number_format($cost['cost'][$firstYear], 2, '.', ',') : '' }}</td>
+                                                @php
+                                                    $totalCOCost[$firstYear] = ($totalCOCost[$firstYear] ?? 0) + ($cost['cost'][$firstYear] ?? 0);
+                                                @endphp
+                                            @endif
+                                        </tr>
+                
                                     @endif
-                                </tr>
-                                
-                                <tr>
-                                    <td><i>2. Training</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
+                                @endforeach
+
+                                {{-- <tr>
+                                    <td style="text-align:right;"><b>TOTAL COST</b></td> 
 
                                     @if($hasOfficeProductivity)
-                                        <th></th>
+                                        <td>{{ isset($totalOPCost[$firstYear]) ? number_format($totalOPCost[$firstYear], 2, '.', ',') : '' }}</td>
                                     @endif
 
                                     @if($hasInternalICTProjects)
                                         @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            <th></th>
+                                            <td>{{ isset($totalIPCost[$firstYear]) ? number_format($totalIPCost[$firstYear], 2, '.', ',') : '' }}</td>
                                         @endforeach
                                     @endif
 
                                     @if($hasCrossAgencyProjects)
                                         @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            <th></th>
+                                            <td>{{ isset($totalCPCost[$firstYear]) ? number_format($totalCPCost[$firstYear], 2, '.', ',') : '' }}</td>
                                         @endforeach
                                     @endif
 
                                     @if($hasContinuingCosts)
-                                        <th></th>
+                                        <td style="text-align: center">{{ isset($totalCOCost[$firstYear]) ? number_format($totalCOCost[$firstYear], 2, '.', ',') : '' }}</td>
                                     @endif
-                                </tr>
-                                <tr>
-                                    <td><i>3. Communication Expenses</i></td>
-                                    @php
-                                        $hasOfficeProductivity = !empty($groupedOfficeProductivity);
-                                        $hasContinuingCosts = !empty($groupedContinuingCosts);
-                                        $hasInternalICTProjects = !empty($groupedInternalICTProjects);
-                                        $hasCrossAgencyProjects = !empty($groupedCrossAgencyICTProjects);
-                                    @endphp
-
-                                    @if($hasOfficeProductivity)
-                                        <th></th>
-                                    @endif
-
-                                    @if($hasInternalICTProjects)
-                                        @foreach($groupedInternalICTProjects as $internalICTProject)
-                                            <th></th>
-                                        @endforeach
-                                    @endif
-
-                                    @if($hasCrossAgencyProjects)
-                                        @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
-                                            <th></th>
-                                        @endforeach
-                                    @endif
-
-                                    @if($hasContinuingCosts)
-                                        <th></th>
-                                    @endif
-                                </tr>
+                                </tr> --}}
                             </tbody>
                         </table>
-                        @if(!$loop->last)
+                        @if($maxCount >= 6)
                             <!-- Page break after each table, except the last one -->
                             <div style="page-break-after: always;"></div>
                         @endif
-                    @endforeach
-                </li>
-            </ol>
+                        @php
+                            echo $maxCount;
+                        @endphp
+                        
+                    @endforeach    
+  
         </div>
     </div>
+   
 </body>
 </html>

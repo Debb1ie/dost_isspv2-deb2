@@ -70,7 +70,7 @@ class IctProjectController extends Controller
         $agencyID =  $data['agencyID'] > 0 ? $data['agencyID'] : auth()->user()->usr_agn_id;
         if (auth()->user()->usr_id) {
             //Check if affiliated agency of the user is existing or not
-            if(AgencyProfileModel::where('agn_id', auth()->user()->usr_agn_id)->count() > 0){
+            if(AgencyProfileModel::where('agn_id',  $agencyID)->count() > 0){
                 $action = ($data['ict_proj_id'] > 0) ? 'Updated Existing ICT Project Entry: ' : 'Addew New Proposed ICT Project Entry: ';
                 $ict_project = ICTProjectsModel::updateOrCreate(
                     ['prj_id' => $data['ict_proj_id']],
@@ -527,12 +527,6 @@ class IctProjectController extends Controller
     public function getProjectResourcesUnits(int $id){
         $units = EquipmentDistributionModel::where('dst_ict_id', $id)->orderBy('dst_year', 'asc')->get();
         return response()->json($units);
-    }
-
-    //Get agency offices for adding resource requirements
-    public function getAgencyOffices(){
-        $offices = LibraryOffices::where('ofc_agn_id', auth()->user()->usr_agn_id)->get();
-        return response()->json($offices);
     }
 
     //Get item cost

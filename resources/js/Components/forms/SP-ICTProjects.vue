@@ -5,7 +5,7 @@
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-11 mb-10">
                 <div class="flex items-center justify-between">
                     <!-- ICT Project options -->
-                    <select name="ict_project" id="ict_project" @change="changeICTProject"
+                    <select name="ict_project" id="ict_project" @change="triggerSelectChange"
                         class="uppercase mt-4 ml-4 my-1 block w-80 border-gray-400 bg-sidebar text-white rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] never-disable"
                         v-model="ict_project" ref="ictProjectSelect">
                         <option value="1">
@@ -1313,7 +1313,8 @@ export default {
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
             }
-            this.loadData(start, end, this.agencyID);
+            let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            this.loadData(start, end, agency);
         },
         clearErrors(){
             this.errors = {};
@@ -1323,29 +1324,9 @@ export default {
         },
         async loadData(start, end, agencyID) {
             this.isLoading = true;
-            this.ictTable.data.value = [];
-            this.ictTable.checker.value = true;
-            // Define the minimum loading time
-            const minLoadingTime = 1500; // 1.5 seconds
-
-            // Start the timer
-            const startTime = Date.now();
-
-            // Function to handle hiding the loading indicator
-            const hideLoading = () => {
-                const elapsedTime = Date.now() - startTime;
-                const delay = Math.max(0, minLoadingTime - elapsedTime);
-                
-                // Ensure that `this.isLoading` is set to false after the minimum time
-                setTimeout(() => {
-                    this.isLoading = false;
-                }, delay);
-            };
-
             try {
-                // Introduce a delay for minimum loading time
-                await new Promise(resolve => setTimeout(resolve, minLoadingTime));
-
+                this.ictTable.data.value = [];
+                this.ictTable.checker.value = true;
                 // Execute the data fetching
                 await this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + agencyID);
                 
@@ -1353,7 +1334,8 @@ export default {
                 console.error('There was a problem with the fetch operation:', error);
             } finally {
                 // Ensure the loading indicator is hidden after the minimum display time
-                hideLoading();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                this.isLoading = false;
             }
         },
         //function to be call if agency changes
@@ -1422,23 +1404,35 @@ export default {
                 this.errors_ict[end] = [''];
             }
         },
-        changeICTProject(e) {
-            this.isLoading = true;
-            try{
-                this.ictTable.customParameters({
-                    category: e.target.options[e.target.options.selectedIndex].value
+        async changeICTProject(e) {
+             // Show loading indicator
+             this.isLoading = true;
+            try {
+                // Extract the selected option
+                var selectedOption = e.target.options[e.target.options.selectedIndex];
+                var name = selectedOption.text;
+                var value = selectedOption.value;
+
+                // Set parameters for the asynchronous operation
+                await this.ictTable.customParameters({
+                    category: value
                 });
 
-                var name = e.target.options[e.target.options.selectedIndex].text;
-                var value = e.target.options[e.target.options.selectedIndex].value;
+                // Update data and state after successful operation
                 this.ict_project_name = name;
                 this.filteredDataProj = this.filterbyType;
                 this.showNoRecord = false;
             } catch (error) {
+                // Handle any errors that occur during the asynchronous operation
                 console.error('Error fetching data:', error);
             } finally {
+                // Hide loading indicator
+                //console.log('Loading started...');
+                // Simulate an async operation with a timeout
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                //console.log('Loading finished.');
                 this.isLoading = false;
-            } 
+            }
         },
         triggerSelectChange() {
             const selectElement = this.$refs.ictProjectSelect;
@@ -2423,9 +2417,9 @@ export default {
         },
         async fetchOfficeOptions() {
             try {
-
+                let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-agency-offices');
+                const response = await axios.get('/get-agency-offices/' + agencyID);
                 this.officeOptions = response.data.map(item => ({
                     value: item.ofc_id,
                     label: item.ofc_name,

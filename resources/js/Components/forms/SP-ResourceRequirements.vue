@@ -1203,8 +1203,9 @@ export default {
         },
         async fetchOfficeOptions() {
             try {
+                let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                const response = await axios.get('/get-agency-offices');
+                const response = await axios.get('/get-agency-offices/' + agencyID);
                 this.officeOptions = response.data.map(item => ({
                     value: item.ofc_id,
                     label: item.ofc_name,
@@ -1227,8 +1228,8 @@ export default {
         },
         async fetchInfoSysOptions() {
             try {
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-sel-is/' + agency);
                 this.infoSysOptions = response.data.map(item => ({
                     value: item.sys_id,
@@ -1240,8 +1241,8 @@ export default {
         },
         async fetchDatabaseOptions() {
             try {
-                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-sel-dbreq/' + agency);
                 this.infoDbaseOptions = response.data.map(item => ({
                     value: item.db_id,

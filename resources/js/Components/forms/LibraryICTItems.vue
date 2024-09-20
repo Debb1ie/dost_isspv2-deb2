@@ -139,8 +139,11 @@
                                 <td class="border px-4 py-2">
                                     ₱ {{ formatCurrency(calculateEstimatedCost(index)) }} / {{ row.itm_unit }}
                                 </td>
-                                <td class="border px-4 py-2 truncate-text">
+                                <td v-if="row.itm_desc" class="border px-4 py-2 truncate-text">
                                     {{ row.itm_desc }}
+                                </td>
+                                <td v-else class="border px-4 py-2 truncate-text">
+                                    -
                                 </td>
                             </tr>
                         </tbody>

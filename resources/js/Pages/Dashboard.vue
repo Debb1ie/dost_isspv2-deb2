@@ -85,11 +85,11 @@
                     </div>
                 </div>
             </div>
-            <div class="mx-5" v-if="this.$page.props.auth.user.usr_level == 1">
+            <div class="mx-5" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">
                 <div class="my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
                     <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
                         <div class="flex justify-content items-center">
-                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
+                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
                             <button class="sel-rmrk mr-6" @click="notifyAll">
                                 <b>Notification</b>
@@ -227,17 +227,16 @@ export default {
     data() {
         return {
             totalBudgetChartData: {
-                prefix: '₱ ',
+                prefix: '₱',
                 numColor: '#003548',
                 legendColor: '#003446',
                 title: 'Budget',
-                legend: ['CO', 'MOOE', 'PS'],
+                legend: ['CO', 'MOOE'],
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
                         '#1FF3E2',
-                        '#A9F8A3',
-                        '#9AE8FA'
+                        '#A9F8A3'
                     ],
                 total: 0,
                 isDrilldown: 0 // change to 0 when drilldown is applicable
@@ -251,7 +250,7 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#38817B',
+                        '#3a9142',
                         '#F68988',
                         '#249BE8'
                     ],
@@ -283,7 +282,7 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#38817B',
+                        '#3a9142',
                         '#F68988',
                         '#249BE8'
                     ],
@@ -320,7 +319,16 @@ export default {
             loading: false,
             isClick: false,
             isLoading: false,
-            checker: false
+            checker: false,
+            // Define the colors array
+            colors: [
+                '#4379F2', '#5DEBD7', '#C5FF95', '#59B4C3', '#74E291',
+                '#EFF396', '#40A2E3', '#BBE2EC', '#0D9276', '#7BD3EA',
+                '#A1EEBD', '#F6F7C4', '#29ADB2', '#C5E898', '#61A3BA',
+                '#FFFFDD', '#D2E0FB', '#F9F3CC', '#D7E5CA', '#8EACCD',
+                '#78C1F3', '#9BE8D8', '#4FC0D0', '#A0D995', '#6FB2D2',
+                '#28ABB9', '#16C79A', '#7FDBDA', '#ADE498', '#A7E9AF'
+            ],
         };
     },
     computed: {
@@ -329,6 +337,9 @@ export default {
         ...mapGetters('agency', ['agencyID']),
         displayedAgencies() {
             return this.agencies.slice(0, this.displayedCount);
+        },
+        getUniqueColor() {
+            return this.getUniqueColorGenerator(this.colors);
         }
     },
     mounted(){
@@ -398,24 +409,17 @@ export default {
                     this.totalBudgetChartData.mainData = [
                         {
                             name: 'CO',
-                            y: Number(totalBudgetData.co)/totalBudgetData.totalAmount*100,
-                            value: '₱ ' + totalBudgetData.co.toLocaleString(),
+                            y: totalBudgetData.totalAmount > 0 ? Math.round((Number(totalBudgetData.co)/totalBudgetData.totalAmount) * 100) : 0,
+                            value: '₱' + totalBudgetData.co.toLocaleString(),
                             drilldown: 'CO',
                             subtotal: Number(totalBudgetData.co)
                         },
                         {
                             name: 'MOOE',
-                            y: Number(totalBudgetData.mooe)/totalBudgetData.totalAmount*100,
-                            value: '₱ ' + totalBudgetData.mooe.toLocaleString(),
+                            y: totalBudgetData.totalAmount > 0 ? Math.round((Number(totalBudgetData.mooe)/totalBudgetData.totalAmount) * 100) : 0,
+                            value: '₱' + totalBudgetData.mooe.toLocaleString(),
                             drilldown: 'MOOE',
                             subtotal: Number(totalBudgetData.mooe)
-                        },
-                        {
-                            name: 'PS',
-                            y: Number(totalBudgetData.ps)/totalBudgetData.totalAmount*100,
-                            value: '₱ ' + totalBudgetData.ps.toLocaleString(),
-                            drilldown: 'PS',
-                            subtotal: Number(totalBudgetData.ps)
                         }
                     ];
                     this.totalBudgetChartData.total = totalBudgetData.totalAmount;
@@ -432,21 +436,21 @@ export default {
                 this.totalHumanResourcesChartData.mainData = [
                     {
                         name: 'Plantilla',
-                        y: parseFloat(this.validateValue(hrData.plantilla, hrData.totalHR)),
+                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.plantilla)/hrData.totalHR) * 100) : 0,
                         value: hrData.plantilla.toLocaleString(),
                         drilldown: 'Plantilla',
                         subtotal: Number(hrData.plantilla)
                     },
                     {
                         name: 'COS',
-                        y: parseFloat(this.validateValue(hrData.contractOfService, hrData.totalHR)),
+                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.contractOfService)/hrData.totalHR) * 100) : 0,
                         value: hrData.contractOfService.toLocaleString(),
                         drilldown: 'COS',
                         subtotal: Number(hrData.contractOfService)
                     },
                     {
                         name: 'Non-Permanent',
-                        y: parseFloat(this.validateValue(hrData.nonPermanent, hrData.totalHR)),
+                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.nonPermanent)/hrData.totalHR) * 100) : 0,
                         value: hrData.nonPermanent.toLocaleString(),
                         drilldown: 'Non-Permanent',
                         subtotal: Number(hrData.nonPermanent)
@@ -458,10 +462,6 @@ export default {
                 .catch(error => {
                 console.error('Error fetching HR chart data:', error);
             });
-        },
-        validateValue(number, total){
-            const percentage = Number(number / total) * 100;
-            return Math.round(percentage).toString(); // Round to 2 decimal places
         },
         fetchDrilldownData(category) {
             if(this.isClick) return;
@@ -486,7 +486,7 @@ export default {
                         tooltip: {
                             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
                             pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-                            '<b>{point.value}</b> of total<br/>'
+                            '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
                         }
                         }
                     ];  
@@ -506,7 +506,7 @@ export default {
                     const drilldownData = response.data.map(item => ({
                         name: item[0], // Assuming item[0] is the name
                         y: Number(item[1]), // Assuming item[1] is the percentage
-                        value: '₱ ' + Number(item[2]).toLocaleString(), // Assuming item[2] is the value
+                        value: '₱' + Number(item[2]).toLocaleString(), // Assuming item[2] is the value
                     }));
                     
                     const totalVal = drilldownData.reduce((acc, item) => acc + item.y, 0); // Calculate total percentage
@@ -520,8 +520,9 @@ export default {
                         tooltip: {
                             headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
                             pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-                            '<b>{point.value}</b> of total<br/>'
-                        }
+                            '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
+                            },
+                        colors: this.colors.map(() => this.getUniqueColor())
                         }
                     ];  
 
@@ -540,12 +541,12 @@ export default {
                     this.totalInformationSystemsChartData.mainData = [
                         {
                             name: 'For Development',
-                            y: Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS*100,
+                            y: infoSystemsData.totalIS > 0 ? Math.round((Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS) * 100) : 0,
                             value: infoSystemsData.forDevelopment,
                         },
                         {
                             name: 'For Enhancement',
-                            y: Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS*100,
+                            y: infoSystemsData.totalIS > 0 ? Math.round((Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS) * 100) : 0,
                             value: infoSystemsData.forEnhancement,
                         }
                     ];
@@ -563,17 +564,17 @@ export default {
                     this.totalICTProjectsChartData.mainData = [
                         {
                             name: 'GAA',
-                            y: Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects*100,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.gaa,
                         },
                         {
                             name: 'GIA',
-                            y: Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects*100,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.gia,
                         },
                         {
                             name: 'CA',
-                            y: Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects*100,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.ca,
                         }
                     ];
@@ -870,6 +871,24 @@ export default {
             if (this.displayedCount < this.agencies.length) {
                 this.displayedCount += 5; // change the amount to adjust the number of rows added whenever scroll reached the bottom
             }
+        },
+        getUniqueColorGenerator(colors) {
+            let availableColors = [...colors];
+            let usedColors = [];
+
+            function getRandomColor() {
+                if (availableColors.length === 0) {
+                availableColors = [...usedColors];
+                usedColors = [];
+                }
+
+                const randomIndex = Math.floor(Math.random() * availableColors.length);
+                const color = availableColors.splice(randomIndex, 1)[0];
+                usedColors.push(color);
+                return color;
+            }
+
+            return getRandomColor;
         }
     },
 

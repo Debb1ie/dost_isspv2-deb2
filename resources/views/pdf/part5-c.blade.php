@@ -5,14 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <style>
-        /* *{
-            border: 1px solid red;
-        } */
-        body{
-           margin: 16px;
-        }
         .page-break {
             page-break-after: always;
+        }
+        body{
+           margin: 16px;
         }
         .pagenum {
             position: absolute;
@@ -667,7 +664,7 @@
                             {{ $totalCOQuantity[$year] ?? '' }}
                         </td>
                         <td style="text-align: center;">
-                            {{ $totalCOCost[$year] ?? '' }}
+                            {{ isset($totalCOCost[$year]) ? number_format($totalCOCost[$year], 2, '.', ',') : '' }} 
                         </td>
                     @endforeach
                 </tr>
@@ -680,7 +677,7 @@
                             {{ $totalMOOEQuantity[$year] ?? '' }}
                         </td>
                         <td style="text-align: center;">
-                            {{ $totalMOOECost[$year] ?? '' }}
+                            {{ isset($totalMOOECost[$year]) ? number_format($totalMOOECost[$year], 2, '.', ',') : '' }}
                         </td>
                     @endforeach
                 </tr>
@@ -698,12 +695,13 @@
                         <td style="text-align: center;">
                             @php
                                 $totalCost[$year] = ($totalCOCost[$year] ?? 0) + ($totalMOOECost[$year] ?? 0);
-                                echo $totalCost[$year];
                             @endphp
+                            {{ isset($totalCost[$year]) ? number_format($totalCost[$year], 2, '.', ',') : '' }}
                         </td>
                     @endforeach
                 </tr>
 
+                <div style="page-break-after: always;"></div>
     
             </table>    
             <div style="margin-bottom: 21px"></div>

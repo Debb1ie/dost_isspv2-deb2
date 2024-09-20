@@ -43,7 +43,7 @@ use Inertia\Inertia;
 // });
 
 Route::get('/', function () {
-    return redirect('login');
+    return redirect('/login');
 });
 
 Route::middleware([
@@ -111,7 +111,6 @@ Route::middleware([
         Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
         Route::get('/get-project-resources/{id}', [IctProjectController::class, 'getProjectResources']);
         Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
-        Route::get('/get-agency-offices', [IctProjectController::class, 'getAgencyOffices']);
         Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
         Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
         Route::get('/get-item-info/{id}', [IctProjectController::class, 'getItemInfo']);

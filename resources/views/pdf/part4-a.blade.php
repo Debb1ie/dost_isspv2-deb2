@@ -178,7 +178,7 @@
                             <td></td>
                         @endfor
                     </tr>
-
+                    
                     {{-- A. Capital Outlay --}}
                     <tr>
                         <td style="padding-left: 21px;">A. Capital Outlay</td>
