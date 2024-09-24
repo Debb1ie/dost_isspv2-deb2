@@ -264,13 +264,16 @@ export default {
             positionApiArray: [],
             get_focal_persons: [{ agn_contact_name: "", agn_contact_email: "", agn_contact_number: "" }],
             frmAgency: this.initializeForm(),
-             //selected agency
-             initialAgencyID: 0,
-             isLoading: true
+            //selected agency
+            initialAgencyID: 0,
+            start: 0,
+            end: 0,
+            isLoading: true
         };
     },
     computed: {
         //listen to year changes from the side menu
+        ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID'])
     },
     methods: {
@@ -385,8 +388,18 @@ export default {
         async getAgencyProfile() {
             try {
                 this.isLoading = true;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    this.start = this.startYear;
+                    this.end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    this.start = this.startCY;
+                    this.end = this.endCY;
+                }else{
+                    this.start = new Date().getFullYear();
+                    this.end = new Date().getFullYear();
+                }
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-                const response = await axios.get('/get-agency-profile/' + agency);
+                const response = await axios.get('/get-agency-profile/' + this.start + "/"  + this.end + "/" + agency);
                 this.$page.props.agency_profile1 = response.data.agency_data;
                 this.updateForm(); // Update the form with the fetched data
                 //Display all focal person/s
@@ -421,35 +434,33 @@ export default {
             // Initialize form with default values or with values from agency_profile1
             this.isLoading = false;
             return {
-                agn_head_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_head_fname !== null && this.$page.props.agency_profile1.agn_head_fname !== 'undefined' ? 
+                agn_head_name: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_head_fname ? 
                     (this.$page.props.agency_profile1.agn_head_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_head_lname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '')) 
+                    (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : ''))
                     : '',
-                agn_isp_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_isp_fname !== null && this.$page.props.agency_profile1.agn_isp_fname !== 'undefined'  ? 
+                agn_isp_name: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_fname  ? 
                     (this.$page.props.agency_profile1.agn_isp_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_isp_lname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : '')) 
+                    (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : ''))
                     : '',
-                agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
-                agn_isp_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
-                agn_isp_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
-                agn_isp_contact: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
-                oc_no_reg_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional > 0 ? this.$page.props.agency_profile1.agn_regional : '',
-                oc_no_prov_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial > 0 ? this.$page.props.agency_profile1.agn_provincial : '',
-                oc_no_other_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices > 0 ? this.$page.props.agency_profile1.agn_other_offices : '',
-                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla > 0 ? this.$page.props.agency_profile1.agn_plantilla : '',
+                agn_web_link: this.$page.props.agency_profile1.agn_website ?? '',
+                agn_isp_position: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
+                agn_isp_email: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
+                agn_isp_contact: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
+                oc_no_reg_offices : this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_regional > 0 ? this.$page.props.agency_profile1.agn_regional : '',
+                oc_no_prov_offices : this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_provincial > 0 ? this.$page.props.agency_profile1.agn_provincial : '',
+                oc_no_other_offices : this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_other_offices > 0 ? this.$page.props.agency_profile1.agn_other_offices : '',
+                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_plantilla > 0 ? this.$page.props.agency_profile1.agn_plantilla : '',
             };
         },
         updateForm() {
             // Update form and file_func_chart with the new data
             this.frmAgency = this.initializeForm();
-            this.agn_name = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
-            this.file_org_chart = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
+            this.agn_name = this.$page.props.agency_profile1 != null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
+            this.file_org_chart = this.$page.props.agency_profile1 != null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
             this.file_oc = this.file_org_chart;
             if (this.frmAgency.agn_isp_contact) {
                 // Split into characters and join with commas
@@ -473,11 +484,24 @@ export default {
             this.getAgencyProfile();
             //validation to check for editable fields
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-            this.fetchUserData(agency);
+            this.fetchUserData(agency, this.start, this.end);
             this.errors = {};
+        },
+        checkYears() {
+            this.getAgencyProfile();
+            //validation to check for editable fields
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.fetchUserData(agency, this.start, this.end);
+            this.errors = {};
+        },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
         },
     },
     mounted() {
+        this.getSelCY();
         this.getSelAgency();
         this.getAgencyProfile();
         // If there's an initial value, set it to the file property
@@ -487,6 +511,8 @@ export default {
     },
     watch: {
         agencyID: 'checkAgency',
+        startYear: 'checkYears',
+        endYear: 'checkYears',
     },
 };
 </script>

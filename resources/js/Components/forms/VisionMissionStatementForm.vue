@@ -127,11 +127,14 @@ export default {
             errors: {},
             //selected agency
             initialAgencyID: 0,
-            isLoading: true
+            isLoading: true,
+            start: 0,
+            end:0
         };
     },
     computed: {
         //listen to year changes from the side menu
+        ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID'])
     },
     methods: {
@@ -234,8 +237,18 @@ export default {
         async getVisionMission() {
             try {
                 this.isLoading = true;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    this.start = this.startYear;
+                    this.end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    this.start = this.startCY;
+                    this.end = this.endCY;
+                }else{
+                    this.start = new Date().getFullYear();
+                    this.end = new Date().getFullYear();
+                }
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-                const response = await axios.get('/get-vision-mission/' + agency);
+                const response = await axios.get('/get-vision-mission/' + this.start + "/"  + this.end + "/" + agency);
                 this.$page.props.agency_profile2 = response.data;
                 this.updateForm(); // Update the form with the fetched data
             } catch (error) {
@@ -263,16 +276,29 @@ export default {
             const globalStateAgency = inject('globalStateAgency');
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
          //function to be call if agency changes
+        checkYears() {
+            this.getVisionMission();
+            //validation to check for editable fields
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.fetchUserData(agency, this.start, this.end);
+            this.errors = {};
+        },
         checkAgency() {
             this.getVisionMission();
             //validation to check for editable fields
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-            this.fetchUserData(agency);
+            this.fetchUserData(agency, this.start, this.end);
             this.errors = {};
         },
     },
     mounted() {
+        this.getSelCY();
         this.getSelAgency();
         this.getVisionMission();
         // If there's an initial value, set it to the file property
@@ -281,6 +307,8 @@ export default {
         }
     },
     watch: {
+        startYear: 'checkYears',
+        endYear: 'checkYears',
         agencyID: 'checkAgency',
     },
 };

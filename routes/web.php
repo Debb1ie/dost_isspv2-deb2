@@ -55,7 +55,7 @@ Route::middleware([
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
 
-        Route::get('/get-sp-ap-conditions/{agencyID}', [DashboardController::class, 'getSPAPConditions']);
+        Route::get('/get-sp-ap-conditions/{agencyID}/{start}/{end}', [DashboardController::class, 'getSPAPConditions']);
 
         Route::get('/api/total-budget-data/{start}/{end}/{agencyID}', [DashboardController::class, 'getTotalBudgetData']);
         Route::get('/api/hr-data/{start}/{end}/{agencyID}', [DashboardController::class, 'fetchHRData']);
@@ -64,17 +64,17 @@ Route::middleware([
         Route::get('/api/agency-profiles/{start}/{end}/{agencyID}', [DashboardController::class, 'getAgencyProfiles']);
         Route::post('/update-status/{status}/{year}', [DashboardController::class, 'updateStatus']);
         Route::post('/update-status-admin/{status}/{id}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
-        Route::get('/get-status/{id}', [DashboardController::class, 'getStatus']);
+        Route::get('/get-status/{start}/{end}/{agencyID}', [DashboardController::class, 'getStatus']);
         Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
         Route::get('/api/hr-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'fetchDrilldownData']);
         Route::get('/api/budget-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'getDrilldownArrayBudget']);
 
         //Manage Agency Profile
         Route::resource('/agency-profile', AgencyProfileController::class);
-        Route::get('/get-agency-profile/{agencyID}', [AgencyProfileController::class, 'getAgencyProfile']);
+        Route::get('/get-agency-profile/{start}/{end}/{agencyID}', [AgencyProfileController::class, 'getAgencyProfile']);
         Route::get('/get-agencies', [AgencyProfileController::class, 'getAgencies']);
         Route::get('/get-positions', [ExternalAPIController::class, 'getPositions']);
-        Route::get('/get-vision-mission/{agencyID}', [AgencyProfileController::class, 'getVisionMission']);
+        Route::get('/get-vision-mission/{start}/{end}/{agencyID}', [AgencyProfileController::class, 'getVisionMission']);
         Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
         Route::get('/get-agency-id-admin/{id}', [AgencyProfileController::class, 'getAgencyIDFromAdmin']);
         Route::get('/get-agn-code/{id}', [AgencyProfileController::class, 'getAgencyCode']);

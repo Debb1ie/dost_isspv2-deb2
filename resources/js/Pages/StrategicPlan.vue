@@ -32,12 +32,12 @@
                                 Resource Requirements
                             </p>
                         </li>
-                        <li class="mr-0.5 rounded-t-lg tab-border">
+                        <!-- <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
                                 <font-awesome-icon icon="fa-solid fa-cart-flatbed" class="text-m mr-1"/>
                                 Infrastructure Inventory
                             </p>
-                        </li>
+                        </li> -->
                     </ul>
                 </div>
             </div>
@@ -60,9 +60,9 @@
             <div v-if="!isLoading && tabPage === 3" class="ml-5 mr-2">
                 <ResourceRequirementsForm />
             </div>
-            <div v-if="!isLoading && tabPage === 4" class="ml-5 mr-2">
+            <!-- <div v-if="!isLoading && tabPage === 4" class="ml-5 mr-2">
                 <InfrastructureInventoryForm />
-            </div>
+            </div> -->
         </div>
     </SystemLayout>
 </template>

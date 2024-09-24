@@ -150,7 +150,7 @@ class IctProjectController extends Controller
             $query = $query->where('prj_agn_id', $agencyID);
 
             $query =  $query->get();
-            return $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query;;
+            return $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query;;
 
         } catch (\Exception $e) {
             // Display the error message
@@ -720,13 +720,13 @@ class IctProjectController extends Controller
             $query = $query->where('prj_agn_id', $agencyID);
             $query->orderBy($orderByColumn, $orderDirection)->orderBy('prj_rank', 'ASC');
 
-            return $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);
+            return $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Failed to retrieve ICT Projects. Error: ' . $e->getMessage()], 500);
         }
     }
-    public function cnt_status($agencyID){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+    public function cnt_status($ssp_id){
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
         $sts_stage = $get_record ? $get_record->sts_stage : 1;
         return $sts_stage;
     }

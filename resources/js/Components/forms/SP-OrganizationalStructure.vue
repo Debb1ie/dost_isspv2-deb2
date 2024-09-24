@@ -621,14 +621,14 @@ export default {
                 this.isLoading = true;	
                 let start,end;
                 if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                start = this.startYear;
-                end = this.endYear;
+                    start = this.startYear;
+                    end = this.endYear;
                 }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-                start = this.startCY;
-                end = this.endCY;
+                    start = this.startCY;
+                    end = this.endCY;
                 }else{
-                start = new Date().getFullYear();
-                end = new Date().getFullYear();
+                    start = new Date().getFullYear();
+                    end = new Date().getFullYear();
                 }
                 console.log(start + '-' + end)
                 //check if initial or dynamic agency id variables has value
@@ -871,11 +871,7 @@ export default {
                         let operationPromise;
                         this.mfoTable.resetTable(); 
                         // Determine which operation to perform based on `ssp_id`
-                        if (this.ssp_id > 0) {
-                            operationPromise = this.loadMFOs();
-                        } else {
-                            operationPromise = this.getOrgStructureData();
-                        }
+                        operationPromise = this.getOrgStructureData();
 
                         // Ensure the spinner is hidden after all processes have completed
                         operationPromise

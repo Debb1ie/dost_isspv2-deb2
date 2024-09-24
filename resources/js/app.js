@@ -18,7 +18,7 @@ import disableAll from './Directives/disabledAllInputsDirectives.js';
 import store from './store.js'; //store dynamically selected year from the side menu
 
 // import { csrfTokenMixin } from './Components/mixin/csrf.js';
-
+import axios from 'axios';
 
 import {
     faGripVertical, //slider
@@ -189,6 +189,24 @@ const globalState = reactive({
 const globalStateAgency = reactive({
     globalAgencyID: 0,
   });
+
+// Set default headers if necessary
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+axios.defaults.headers.common['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+// Axios response interceptor
+axios.interceptors.response.use(
+    response => response,
+    error => {
+        if (error.response && error.response.status === 419) { // 419 is the status code for CSRF token mismatch
+            alert('Session expired. Please refresh the page.');
+            // Optionally, redirect to the login page or a specific route
+            // window.location.href = '/login'; // Uncomment to redirect
+        }
+        return Promise.reject(error);
+    }
+);
+
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,

@@ -8,7 +8,7 @@
                     </b>
                 </label>
                 <div class="mt-6 relative inline-flex items-center justify-center">
-                    <div v-if="this.$page.props.check_status !== null && this.$page.props.check_status.sts_remarks !== null && this.$page.props.auth.user.usr_level !== 1" 
+                    <div v-if="stat_remarks !== null && this.$page.props.auth.user.usr_level !== 1" 
                             class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
                             @click="setDropdown(!isDropDown)" 
                             :class="dropdownClassHover()"
@@ -16,26 +16,29 @@
                             <span class="text-xs" style="font-weight: bold;">{{ this.notifications.length }}</span>
                         </div>
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
+                    <button v-if="this.$page.props.auth.user.usr_level == 3 && stat_stage !== null && (stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
                         <span>For Approval</span>
                     </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage !== null && stat_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         For Review/Approval
                     </h1>
-                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage !== null && (stat_stage !== 1 || stat_stage !== 2 || stat_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                             <span>Submitted</span>
                     </div>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="cursor-not-allowed mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" disabled>
+                    <h1 v-if="this.$page.props.auth.user.usr_level == 2 && stat_stage !== null && (stat_stage === 1)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                        <span>For Review/Approval</span>
+                    </h1>
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage !== null && (stat_stage === 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                        <span>For Revision</span>
+                    </h1>
+                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage !== null && (stat_stage === 2)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
                         <span>Submit</span>
                     </button>
-                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 2)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
-                        <span>Submit</span>
-                    </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage !== null && (stat_stage !== 1 || stat_stage !== 2 || stat_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>Submitted</span>
                     </h1>
-                    <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
+                    <div v-if="isDropDown && stat_stage !== null" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
                         <div class="overflow-auto max-h-64" style="max-height: 16rem; padding-right: 10px;">
                             <h2 class="border-b border-gray-400" style="color: #0C6787; font-weight: bolder;">Notifications</h2>
                             <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="display: flex; flex-wrap:wrap">
@@ -289,6 +292,8 @@ export default {
                 total: 0,
                 isDrilldown: 1
             },
+            stat_stage: 0,
+            stat_remarks: '',
             budgetTotal: 0,
             totalHR: 0,
             totalIS: 0,
@@ -371,12 +376,12 @@ export default {
                 else {
                     this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 }
+                this.fetchStatus(this.start, this.end, this.agency);
                 this.fetchTotalBudgetData(this.start, this.end, this.agency);
                 this.fetchHRChartData(this.start, this.end, this.agency);
                 this.fetchInfoSystemsData(this.start, this.end, this.agency);
                 this.fetchICTProjectsData(this.start, this.end, this.agency);
                 this.fetchAgencyProfiles(this.start, this.end, this.agency);
-                this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
                 this.getAdminName('1');
                 console.log(this.agencies);
             }catch (error) {
@@ -501,6 +506,9 @@ export default {
             });
         },
         fetchDrilldownDataBudget(category) {
+            if(this.isClick) return;
+
+            this.isClick = true;
             axios.get("/api/budget-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
                 .then(response => {
                     const drilldownData = response.data.map(item => ({
@@ -528,6 +536,7 @@ export default {
 
                 if (this.$refs.highchartsRef1) {
                     this.$refs.highchartsRef1.updateChartData();
+                    this.isClick = false;
                 }
                 })
                 .catch(error => {
@@ -585,10 +594,14 @@ export default {
                     console.error('Error fetching ICT Projects chart data:', error);
                 });
         },
-        fetchStatus(id) {
-            axios.get("/get-status/" + id)
+        fetchStatus(start, end, agency) {
+            axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
-                    this.notifications = response.data;
+                    //get issp status details
+                    this.stat_remarks = response.data.get_status.sts_remarks;
+                    this.stat_stage = response.data.get_status.sts_stage;
+                    //get notifications
+                    this.notifications = response.data.result;
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
@@ -878,8 +891,8 @@ export default {
 
             function getRandomColor() {
                 if (availableColors.length === 0) {
-                availableColors = [...usedColors];
-                usedColors = [];
+                    availableColors = [...usedColors];
+                    usedColors = [];
                 }
 
                 const randomIndex = Math.floor(Math.random() * availableColors.length);

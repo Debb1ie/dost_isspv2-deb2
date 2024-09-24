@@ -10,6 +10,8 @@ export default {
       userLevel: null,
       checkStatus: null,
       agency: 0,
+      startCY: 0,
+      endCY: 0,
     };
   },
   computed: {
@@ -21,23 +23,26 @@ export default {
 
         const stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
         // Will be disabled
-        //(5) - Submitted
-        const isDisabledCondition = stsStage == 2 || stsStage >= 4;
-        return isDisabledCondition; // Corrected to return the condition directly
+        //If IS Planner - 2 / Agency Focal Person - 3
+        const isDisabledCondition = (this.userLevel === 2 && (stsStage == null || stsStage >= 5)) || 
+                            ((this.userLevel === 3 || this.userLevel === 4) && (stsStage === 2 || stsStage >= 4));
         
+        return isDisabledCondition; // Corrected to return the condition directly    
     }
   },
   created() {
-    this.getAgency();
+    this.getAgency_Years();
   },
   methods: {
-    getAgency(){
+    getAgency_Years(){
       this.agency = localStorage.getItem("agencyID");
-      this.fetchUserData(this.agency);
+      this.startCY = localStorage.getItem("startYear");
+      this.endCY = localStorage.getItem("endYear");
+      this.fetchUserData(this.agency, this.startCY, this.endCY);
     },
-    async fetchUserData(agency) {
+    async fetchUserData(agency, start, end) {
       try {
-        const userResponse = await axios.get('/get-sp-ap-conditions/' + agency);
+        const userResponse = await axios.get('/get-sp-ap-conditions/' + agency + '/' + start + '/' + end);
         this.userLevel = userResponse.data.usr_level;
         this.checkStatus = userResponse.data.checkStatus;
 

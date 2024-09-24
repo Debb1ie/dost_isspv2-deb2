@@ -29,16 +29,17 @@ class DashboardController extends Controller
         if ($user->usr_firstLogin == 0 && $user->usr_level != 1){
             return Inertia::render('Auth/UpdatePassword'); 
         }
-        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
-        return Inertia::render('Dashboard', ['check_status' => $cnt_status]);
+        //$cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
+        return Inertia::render('Dashboard');
     }
 
-    public function getSPAPConditions($agencyID){
+    public function getSPAPConditions($agencyID, $start, $end){
         $user = Auth::user();
         
         $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $usr_level = $user->usr_level;
-        $cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $cnt_status = $ssp_rec ? ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_rec->ssp_id)->first() : null;
 
         return response()->json([
             'usr_level' => $usr_level,
@@ -46,8 +47,8 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function cnt_status($agencyID){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+    public function cnt_status($ssp_id){
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
         $sts_stage = $get_record ? $get_record->sts_stage : 1;
         return $sts_stage;
     }
@@ -323,8 +324,8 @@ class DashboardController extends Controller
         }
         //Total costs per account classification
         //$psAmount = $psAmount1 + $psAmount2;
-        $coAmount = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $coAmount1 + $coAmount2;
-        $mooeAmount = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $mooeAmount1 + $mooeAmount2;
+        $coAmount = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $coAmount1 + $coAmount2;
+        $mooeAmount = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $mooeAmount1 + $mooeAmount2;
         return response()->json([
             'co' => $coAmount,
             'mooe' => $mooeAmount,
@@ -473,7 +474,7 @@ class DashboardController extends Controller
         
         //Get total employees
         $totalHR = $plantilla + $contractOfService + $nonPermanent;
-        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+        if($this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
             $plantilla = 0;
             $contractOfService = 0;
             $nonPermanent = 0;
@@ -512,7 +513,7 @@ class DashboardController extends Controller
         $forDevelopment = $resultsIS->forDevelopment;
         $forEnhancement = $resultsIS->forEnhancement;
         $totalIS = $forDevelopment + $forEnhancement;
-        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+        if($this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
             $forDevelopment = 0;
             $forEnhancement = 0;
             $totalIS = 0;
@@ -551,7 +552,7 @@ class DashboardController extends Controller
         $gia = $resultsFunding->gia;
         $ca = $resultsFunding->ca;
         $totalICTProjects = $gaa + $gia + $ca;
-        if($this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+        if($this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
             $gaa = 0;
             $gia = 0;
             $ca = 0;
@@ -612,7 +613,7 @@ class DashboardController extends Controller
                         WHEN status.sts_stage = 8 THEN 'Completed'
                         ELSE 'No Activity'
                         END AS sts_stage_desc"
-                ),
+                    ),
                     DB::raw("CASE
                         WHEN status.sts_stage = 1 THEN '1'
                         WHEN status.sts_stage = 2 THEN '2'
@@ -659,19 +660,27 @@ class DashboardController extends Controller
         return response()->json($result);
     }
 
-    public function getStatus($agnId) 
+    public function getStatus($start, $end, $agnId) 
     {
-        $result = DB::table('tblissp_status')
-                    ->select('sts_agn_id', 
-                    DB::raw("CONCAT(DATE_FORMAT(DATE(sts_time), '%M %d, %Y'), ' | ', TIME_FORMAT(sts_time, '%I:%i %p')) AS formatted_date"),
-                    'sts_stage', 'sts_remarks')
-                    ->where('sts_agn_id', $agnId)
-                    ->whereNotNull('sts_remarks')
-                    ->where('sts_remarks', '!=', '')
-                    ->orderBy('sts_time', 'desc')
-                    ->get();
+        //Get status details and notifications
+        $get_rec = HumanResourceModel::where('ssp_agn_id', $agnId)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
+                    ->orderBy('ssp_date', 'DESC')->first();
+        if($get_rec){
+            $get_status = ISPStatusModel::where('sts_agn_id', $agnId)->where('sts_ssp_id', $get_rec->ssp_id)->orderBy('sts_time', 'DESC')->first();
+            $result = DB::table('tblissp_status')
+                ->select('sts_agn_id', DB::raw("CONCAT(DATE_FORMAT(DATE(sts_time), '%M %d, %Y'), ' | ', TIME_FORMAT(sts_time, '%I:%i %p')) AS formatted_date"), 'sts_stage', 'sts_remarks')
+                ->where('sts_agn_id', $agnId)
+                ->where('sts_ssp_id', $get_rec->ssp_id)
+                ->whereNotNull('sts_remarks')
+                ->where('sts_remarks', '!=', '')
+                ->orderBy('sts_time', 'desc')
+                ->get();
+        }else{
+            $get_status = [];
+            $result = [];
+        }
 
-        return response()->json($result);
+        return response()->json(['get_status' => $get_status, 'result' => $result]);
     }
 
     public function fetchDrilldownData($category, $start, $end, $agencyID)

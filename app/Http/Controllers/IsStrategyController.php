@@ -383,11 +383,6 @@ class IsStrategyController extends Controller
                 //Update IS Strat additional information
                 $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
                 $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
-                // if($sspID > 0){
-                //     $sspYear = $data['ssp_endYear'];
-                // }else{
-                //     $sspYear = $data['ssp_startYear'];
-                // }
                 $sspYear = $data['ssp_startYear'];
                 //Check if affiliated agency of the user is existing or not
                 if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
@@ -425,8 +420,6 @@ class IsStrategyController extends Controller
                                 'ssp_isdiagram' => $data['file_is_interface_chart'],
                                 'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
                             ]);
-                        //Set status ID
-            	        $sts_stat = 1;
                     }else{
                         //Save initial value to ISSP table
                         $ssp = HumanResourceModel::create([
@@ -449,12 +442,11 @@ class IsStrategyController extends Controller
                             'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
                             'ssp_ict_orgchart' => '',
                             'ssp_ict_orgplcmnt' => '',
-                        ]);
-
-                        //Set status ID
-                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-                        $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
+                        ]); 
                     }
+                    //Set status ID
+                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                    $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
@@ -510,7 +502,7 @@ class IsStrategyController extends Controller
             ->orderBy('sys_rank', 'ASC');
             $query->orderBy($orderByColumn, $orderDirection);
 
-            return $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);;
+            return $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);;
         }
         catch (Exception $e) {
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
@@ -559,7 +551,7 @@ class IsStrategyController extends Controller
                 
                 return $item;
             });
-            $paginatedResults = $this->cnt_status($agencyID) == 1 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $paginatedResults;
+            $paginatedResults = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $paginatedResults;
             return $paginatedResults;
         }
         catch (Exception $e) {
@@ -609,8 +601,8 @@ class IsStrategyController extends Controller
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
-    public function cnt_status($agencyID){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+    public function cnt_status($ssp_id){
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
         $sts_stage = $get_record ? $get_record->sts_stage : 1;
         return $sts_stage;
     }
