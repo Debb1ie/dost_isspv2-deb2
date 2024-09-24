@@ -65,11 +65,6 @@ class ReportController extends Controller
                 } else {
                     $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
                 }
-                if($part1a['agency_profile'] == null) {
-                    return response()->json([
-                        'message' => 'No data found',
-                    ], 404);
-                }
                 /* Get the total page */
                 $buffer = 0;
                 foreach ($part1a['agency_profile'] as $key => $value) {
@@ -103,11 +98,6 @@ class ReportController extends Controller
                     'id' => $id
                 ];
                 $part1b = $this->pdfPart1B($agency_id, $cyStart, $cyEnd, $user_level);
-                if($part1b['own_agency'] == null) {
-                    return response()->json([
-                        'message' => 'No data found',
-                    ], 404);
-                }
                 $pages = 1;
                 if ($user_level == 1) {
                     $agencies= $part1b['agencies'];
@@ -177,11 +167,6 @@ class ReportController extends Controller
                 } else {
                     $part1c = $this->pdfPart1C($agency_id);
                 }
-                if($part1c->func_chart == null) {
-                    return response()->json([
-                        'message' => 'No data found',
-                    ], 404);
-                }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part1c'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
@@ -195,19 +180,6 @@ class ReportController extends Controller
                     'id' => $id
                 ];
                 $part1d = $this->pdfPart1D($agency_id, $cyStart, $cyEnd, $user_level);
-                if(is_array($part1d)){
-                    if($part1d[0] == null) {
-                        return response()->json([
-                            'message' => 'No data found',
-                        ], 404);
-                    }
-                } else {
-                    if($part1d == null) {
-                        return response()->json([
-                            'message' => 'No data found',
-                        ], 404);
-                    }
-                }
                 $pages = 1;
                 if ($user_level == 1) {
                     $pages = count($part1d);
@@ -228,11 +200,6 @@ class ReportController extends Controller
                     $part1e = $this->pdfPart1E($selectedAgency, $cyStart, $cyEnd);
                 } else {
                     $part1e = $this->pdfPart1E($agency_id, $cyStart, $cyEnd);
-                }
-                if(count($part1e) < 1) {
-                    return response()->json([
-                        'message' => 'No data found',
-                    ], 404);
                 }
                 $MARGIN = 10; 
                 $NEW_ITEM = 6;
@@ -280,11 +247,6 @@ class ReportController extends Controller
                 } else {
                     $part2a = $this->pdfPart2A($agency_id);
                 }
-                if($part2a->isdiagram == null) {
-                    return response()->json([
-                        'message' => 'No data found',
-                    ], 404);
-                }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2a'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
@@ -298,9 +260,6 @@ class ReportController extends Controller
                     'id' => $id
                 ];
                 $part2b = $this->pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level);                
-                if ($part2b->count() == 0) {
-                    return response()->json(['message' => 'PDF not found'], 404);
-                }
                 $agencyNames = null;
                 if($user_level == 1) {
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
@@ -319,9 +278,6 @@ class ReportController extends Controller
                     'id' => $id
                 ];
                 $part2c = $this->pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level);
-                if (count($part2c) == 0) {
-                    return response()->json(['message' => 'PDF not found'], 404);
-                }
                 $agencyNames = null;
                 if($user_level == 1) {
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
@@ -343,11 +299,6 @@ class ReportController extends Controller
                     $part2d = $this->pdfPart2D($selectedAgency);
                 } else {
                     $part2d = $this->pdfPart2D($agency_id);
-                }
-                if($part2d->ntwrklayout == null) {
-                    return response()->json([
-                        'message' => 'No data found',
-                    ], 404);
                 }
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2d'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
@@ -569,11 +520,6 @@ class ReportController extends Controller
                     $part1a = $this->pdfPart1A($selectedAgency, $cyStart, $cyEnd, $user_level);
                 }else {
                     $part1a = $this->pdfPart1A($agency_id, $cyStart, $cyEnd, $user_level);
-                }
-                if($part1a['agency_profile'] == null) {
-                    return response()->json([
-                        'message' => 'No data found',
-                    ], 404);
                 }
                 /* Get the total page */
                 $buffer = 0;
