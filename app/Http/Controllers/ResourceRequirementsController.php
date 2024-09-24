@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 
 use App\Http\Controllers\UserLogsController;
+use App\Http\Controllers\AgencyProfileController;
 
 use App\Models\ICTProjectsModel;
 use App\Models\ProposedISModel;
@@ -591,8 +592,11 @@ class ResourceRequirementsController extends Controller
         if(!$latestRecordData){
             $latestRecordData = null;
         }
-        $nestedArray = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $nestedArray;
-        $latestRecordData = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $latestRecordData;
+
+        $check_status = new AgencyProfileController();
+        $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+        $nestedArray = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $nestedArray;
+        $latestRecordData = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $latestRecordData;
         // Integrate existing org chart data into the result
         return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData]);
     }
@@ -796,10 +800,5 @@ class ResourceRequirementsController extends Controller
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
         }
-    }
-    public function cnt_status($ssp_id){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
-        $sts_stage = $get_record ? $get_record->sts_stage : 1;
-        return $sts_stage;
     }
 }

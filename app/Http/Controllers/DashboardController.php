@@ -16,6 +16,7 @@ use App\Models\ICTEquipmentServices;
 use App\Models\ResourceRequirementsModel;
 use Illuminate\Http\Request;
 use App\Http\Controllers\UserLogsController;
+use App\Http\Controllers\AgencyProfileController;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -45,12 +46,6 @@ class DashboardController extends Controller
             'usr_level' => $usr_level,
             'checkStatus' => $cnt_status,
         ]);
-    }
-
-    public function cnt_status($ssp_id){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
-        $sts_stage = $get_record ? $get_record->sts_stage : 1;
-        return $sts_stage;
     }
 
     public function updateStatus($status, $year, UserLogsController $log){
@@ -279,7 +274,6 @@ class DashboardController extends Controller
             $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount1')
-                //->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
                 ->whereBetween('dst_year', [$start, $end])
                 ->where('ict_agn_id', '=', $agencyID)
                 ->first();
@@ -290,7 +284,6 @@ class DashboardController extends Controller
             $resultsRes = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
                 ->selectRaw('SUM(CASE WHEN res_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount2')
                 ->selectRaw('SUM(CASE WHEN res_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount2')
-                //->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
                 ->whereBetween('dst_year', [$start, $end])
                 ->where('res_agn_id', '=', $agencyID)
                 ->first();
@@ -302,7 +295,6 @@ class DashboardController extends Controller
             $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount1')
-                //->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
                 ->whereBetween('dst_year', [$start, $end])
                 ->where('ict_agn_id', $agencyID)
                 ->first();
@@ -313,7 +305,6 @@ class DashboardController extends Controller
             $resultsRes = ResourceRequirementsModel::join('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
                 ->selectRaw('SUM(CASE WHEN res_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount2')
                 ->selectRaw('SUM(CASE WHEN res_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount2')
-                //->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
                 ->whereBetween('dst_year', [$start, $end])
                 ->where('res_agn_id', $agencyID)
                 ->first();
@@ -323,9 +314,10 @@ class DashboardController extends Controller
             //$psAmount2 = $resultsRes->psAmount2;
         }
         //Total costs per account classification
-        //$psAmount = $psAmount1 + $psAmount2;
-        $coAmount = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $coAmount1 + $coAmount2;
-        $mooeAmount = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? 0 : $mooeAmount1 + $mooeAmount2;
+        $check_status = new AgencyProfileController();
+        $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+        $coAmount = ((!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id)))) ? 0 : $coAmount1 + $coAmount2;
+        $mooeAmount = ((!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id)))) ? 0 : $mooeAmount1 + $mooeAmount2;
         return response()->json([
             'co' => $coAmount,
             'mooe' => $mooeAmount,
@@ -341,7 +333,6 @@ class DashboardController extends Controller
         $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
             ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
             ->selectRaw('SUM(CASE WHEN ict_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount1')
-            //->selectRaw('SUM(CASE WHEN ict_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount1')
             ->whereBetween('dst_year', [$start, $end])
             ->where('ict_agn_id', $agencyID)
             ->first();
@@ -350,7 +341,6 @@ class DashboardController extends Controller
             ->selectRaw('SUM(CASE WHEN res_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount2')
             ->selectRaw('SUM(CASE WHEN res_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount2')
             ->whereBetween('dst_year', [$start, $end])
-            //->selectRaw('SUM(CASE WHEN res_aclass = 3 THEN dst_cost ELSE 0 END) AS psAmount2')
             ->where('res_agn_id', $agencyID)
             ->first();
         $coAmount = $resultsICT->coAmount1 + $resultsRes->coAmount2;
@@ -474,7 +464,9 @@ class DashboardController extends Controller
         
         //Get total employees
         $totalHR = $plantilla + $contractOfService + $nonPermanent;
-        if($this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+        $check_status = new AgencyProfileController();
+        $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+        if((!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id)))){
             $plantilla = 0;
             $contractOfService = 0;
             $nonPermanent = 0;
@@ -513,7 +505,9 @@ class DashboardController extends Controller
         $forDevelopment = $resultsIS->forDevelopment;
         $forEnhancement = $resultsIS->forEnhancement;
         $totalIS = $forDevelopment + $forEnhancement;
-        if($this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+        $check_status = new AgencyProfileController();
+        $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+        if((!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id)))){
             $forDevelopment = 0;
             $forEnhancement = 0;
             $totalIS = 0;
@@ -552,7 +546,9 @@ class DashboardController extends Controller
         $gia = $resultsFunding->gia;
         $ca = $resultsFunding->ca;
         $totalICTProjects = $gaa + $gia + $ca;
-        if($this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2)){
+        $check_status = new AgencyProfileController();
+        $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+        if((!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id)))){
             $gaa = 0;
             $gia = 0;
             $ca = 0;
@@ -572,18 +568,19 @@ class DashboardController extends Controller
         if (auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1) {
             $latest_time = DB::table('tblissp_status AS status_time')
                 ->select('status_time.sts_agn_id', DB::raw('MAX(status_time.sts_time) AS latest_sts_time'))
-                ->groupBy('status_time.sts_agn_id');
+                ->groupBy('status_time.sts_agn_id', 'status_time.sts_ssp_id');
 
             $result = DB::table('tbldost_agencies AS agencies')
                 ->leftJoinSub($latest_time, 'latest_status', function ($join) {
                     $join->on('agencies.agn_id', '=', 'latest_status.sts_agn_id');
                 })
-                ->leftJoin('tblissps AS isp', function ($join) {
-                    $join->on('isp.ssp_agn_id', '=', 'agencies.agn_id');
-                })
                 ->leftJoin('tblissp_status AS status', function ($join) {
                     $join->on('status.sts_agn_id', '=', 'agencies.agn_id')
                         ->on('status.sts_time', '=', 'latest_status.latest_sts_time');
+                })
+                ->leftJoin('tblissps AS isp', function ($join) {
+                    $join->on('isp.ssp_agn_id', '=', 'agencies.agn_id')
+                    ->on('isp.ssp_id', '=', 'status.sts_ssp_id');
                 })
                 ->leftJoin('tblusers AS user', function ($join) {
                     $join->on('user.usr_id', '=', 'status.sts_usr_id');
@@ -600,6 +597,7 @@ class DashboardController extends Controller
                     'user.usr_contact AS agn_cntct_num',
                     'latest_status.latest_sts_time AS latest_sts_time',
                     'status.sts_agn_id',
+                    'status.sts_ssp_id',
                     'status.sts_remarks',
                     DB::raw("DATE_FORMAT(latest_status.latest_sts_time, '%M %d, %Y') AS formatted_date"),
                     DB::raw("CASE
@@ -640,6 +638,7 @@ class DashboardController extends Controller
                     'latest_status.latest_sts_time',
                     'status.sts_stage',
                     'status.sts_agn_id',
+                    'status.sts_ssp_id',
                     'status.sts_remarks'
                 )
                 ->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])

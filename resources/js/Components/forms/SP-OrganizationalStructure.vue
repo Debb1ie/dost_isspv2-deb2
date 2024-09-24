@@ -842,6 +842,7 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_mod = response.data.errors;
+                    this.isLoading = false;
                 }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
@@ -889,6 +890,8 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }finally{
+                this.isLoading = false;
             }
         },
         //load database required list

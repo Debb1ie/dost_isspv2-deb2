@@ -16,29 +16,29 @@
                             <span class="text-xs" style="font-weight: bold;">{{ this.notifications.length }}</span>
                         </div>
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 3 && stat_stage !== null && (stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
+                    <button v-if="this.$page.props.auth.user.usr_level == 3 && (stat_stage === 0 || stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
                         <span>For Approval</span>
                     </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage !== null && stat_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         For Review/Approval
                     </h1>
-                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage !== null && (stat_stage !== 1 || stat_stage !== 2 || stat_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage > 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                             <span>Submitted</span>
                     </div>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
-                    <h1 v-if="this.$page.props.auth.user.usr_level == 2 && stat_stage !== null && (stat_stage === 1)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-if="this.$page.props.auth.user.usr_level == 2 && (stat_stage === 0 || stat_stage === 1)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>For Review/Approval</span>
                     </h1>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage !== null && (stat_stage === 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage === 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>For Revision</span>
                     </h1>
-                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage !== null && (stat_stage === 2)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
+                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage === 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
                         <span>Submit</span>
                     </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage !== null && (stat_stage !== 1 || stat_stage !== 2 || stat_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage > 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>Submitted</span>
                     </h1>
-                    <div v-if="isDropDown && stat_stage !== null" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
+                    <div v-if="isDropDown && stat_stage > 0" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
                         <div class="overflow-auto max-h-64" style="max-height: 16rem; padding-right: 10px;">
                             <h2 class="border-b border-gray-400" style="color: #0C6787; font-weight: bolder;">Notifications</h2>
                             <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="display: flex; flex-wrap:wrap">
@@ -159,7 +159,8 @@
                                 </label>
                                 <label v-else></label>
                                 </td>
-                                <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
+                                <td v-if = "agency.sts_stage > '3'" class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
+                                <td v-else class="pt-2 px-5 text-left align-middle">-</td>
                             </tr>
                             </template>
                             <template v-else-if="checker == false">
@@ -598,8 +599,8 @@ export default {
             axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     //get issp status details
-                    this.stat_remarks = response.data.get_status.sts_remarks;
-                    this.stat_stage = response.data.get_status.sts_stage;
+                    this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
+                    this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
                     //get notifications
                     this.notifications = response.data.result;
                 })

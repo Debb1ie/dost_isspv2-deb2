@@ -12,6 +12,7 @@ use App\Models\AgencyProfileModel;
 use App\Models\ISPStatusModel;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\UserLogsController;
+use App\Http\Controllers\AgencyProfileController;
 use Illuminate\Support\Facades\DB;
 
 class IsStrategyController extends Controller
@@ -501,8 +502,9 @@ class IsStrategyController extends Controller
             )
             ->orderBy('sys_rank', 'ASC');
             $query->orderBy($orderByColumn, $orderDirection);
-
-            return $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);;
+            $check_status = new AgencyProfileController();
+            $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+            return (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $query->paginate($perPage, ['*'], 'page', $page);;
         }
         catch (Exception $e) {
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
@@ -551,7 +553,9 @@ class IsStrategyController extends Controller
                 
                 return $item;
             });
-            $paginatedResults = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $paginatedResults;
+            $check_status = new AgencyProfileController();
+            $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+            $paginatedResults = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $paginatedResults;
             return $paginatedResults;
         }
         catch (Exception $e) {
@@ -600,10 +604,5 @@ class IsStrategyController extends Controller
             
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
-    }
-    public function cnt_status($ssp_id){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
-        $sts_stage = $get_record ? $get_record->sts_stage : 1;
-        return $sts_stage;
     }
 }

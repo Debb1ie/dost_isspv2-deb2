@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 use App\Http\Controllers\UserLogsController;
+use App\Http\Controllers\AgencyProfileController;
 
 use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
@@ -150,7 +151,9 @@ class IctProjectController extends Controller
             $query = $query->where('prj_agn_id', $agencyID);
 
             $query =  $query->get();
-            return $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query;;
+            $check_status = new AgencyProfileController();
+            $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+            return (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $query;
 
         } catch (\Exception $e) {
             // Display the error message
@@ -719,15 +722,11 @@ class IctProjectController extends Controller
             $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             $query = $query->where('prj_agn_id', $agencyID);
             $query->orderBy($orderByColumn, $orderDirection)->orderBy('prj_rank', 'ASC');
-
-            return $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $query->paginate($perPage, ['*'], 'page', $page);
+            $check_status = new AgencyProfileController();
+            $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+            return (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $query->paginate($perPage, ['*'], 'page', $page);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Failed to retrieve ICT Projects. Error: ' . $e->getMessage()], 500);
         }
-    }
-    public function cnt_status($ssp_id){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
-        $sts_stage = $get_record ? $get_record->sts_stage : 1;
-        return $sts_stage;
     }
 }

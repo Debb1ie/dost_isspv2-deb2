@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
-use App\Http\Controllers\UserLogsController;
 use App\Models\ISPStatusModel;
 use Carbon\Carbon;
 
@@ -203,12 +202,6 @@ class AgencyProfileController extends Controller
         }
     }
 
-    public function cnt_status($ssp_id){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
-        $sts_stage = $get_record ? $get_record->sts_stage : 1;
-        return $sts_stage;
-    }
-
     public function getAgencyProfile($start, $end, $agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
@@ -216,20 +209,12 @@ class AgencyProfileController extends Controller
         $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
             ->where('agn.agn_id', $agencyID)
             ->first();
-        if((!$ssp_rec && auth()->user()->usr_level != 3)){
+        if((!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
             $get_data->agn_org_chart = "";
             $get_data->agn_other_offices = 0;
             $get_data->agn_plantilla = 0;
             $get_data->agn_provincial = 0;
             $get_data->agn_regional = 0;
-        }else{
-            if($this->check_access($this->cnt_status($ssp_rec->ssp_id))){
-                $get_data->agn_org_chart = "";
-                $get_data->agn_other_offices = 0;
-                $get_data->agn_plantilla = 0;
-                $get_data->agn_provincial = 0;
-                $get_data->agn_regional = 0;
-            }
         }
         //get agency focal persons
         $get_focals = User::orderBy('usr_id', 'ASC')->where('usr_agn_id', $agencyID)->where('usr_level', 3)->get();
@@ -239,7 +224,14 @@ class AgencyProfileController extends Controller
     public function getVisionMission($start, $end, $agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
-        $get_data = $ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)) ? [] : VisionMissionStatement::where('agn_id', $agencyID)->first();
+        $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
+        if((!$ssp_rec && auth()->user()->usr_level != 3)){
+            $get_data = [];
+        }else{
+            if($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id))){
+                $get_data = [];
+            }
+        }
         return response()->json($get_data);
     }
 
@@ -248,17 +240,22 @@ class AgencyProfileController extends Controller
         return response()->json($get_agn_code);
     }
 
-     //check access level
-     public static function check_access($stat){
+     //Check access level
+    public static function check_access($stat){
         if(auth()->user()->usr_level == 1){ //admin
             if($stat <= 3){
                 return true;
             }
-        }else if(auth()->user()->usr_level == 2){ //IS planner
+        }else if(auth()->user()->usr_level == 2 || auth()->user()->usr_level == 4){ //IS planner
             if($stat == 1){
                 return true;
             }
         }
         return false;
+    }
+    public static function cnt_status($ssp_id){
+        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
+        $sts_stage = $get_record ? $get_record->sts_stage : 1;
+        return $sts_stage;
     }
 }

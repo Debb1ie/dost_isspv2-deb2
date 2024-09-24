@@ -7,13 +7,15 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use App\Models\AgencyProfileModel;
-use App\Models\CurrentAnnualIctBudgetModel;
+use App\Models\CurrentAnnualICTBudgetModel;
 use App\Models\HumanResourceModel;
 use App\Models\ResourceOrganizationalStructure;
 use App\Models\LibraryFundingSource;
 use App\Models\ISPStatusModel;
 use Carbon\Carbon;
 use App\Rules\UniqueBudgetSrcFund;
+use App\Http\Controllers\AgencyProfileController;
+use App\Http\Controllers\UserLogsController;
 
 class OrgStructureController extends Controller
 {
@@ -75,7 +77,9 @@ class OrgStructureController extends Controller
             $latestRecordData = $latestRecord ? (array) $latestRecord : [];
             $latestRecordData['agn_name'] = $agnName;
 
-            $latestRecordData = $this->cnt_status($agencyID) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $latestRecordData;
+            $check_status = new AgencyProfileController();
+            $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+            $latestRecordData = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $latestRecordData;
             return response()->json($latestRecordData);
         } catch (\Exception $e) {
             // Display the error message
@@ -160,10 +164,11 @@ class OrgStructureController extends Controller
 
     //get ICT Budget
     public function getICTBudget($id){
-        $get_funds = CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $id)->get();
+        $get_funds = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $id)->get();
         $agn_id = DB::table('tblissps')->select('ssp_agn_id')->where('ssp_id', $id)->first();
         if($id > 0){
-            $get_funds = $this->cnt_status($agn_id->ssp_agn_id) <= 2 && (auth()->user()->usr_level == 1 || auth()->user()->usr_level == 2) ? [] : $get_funds;
+            $check_status = new AgencyProfileController();
+            $get_funds = (!$agn_id && auth()->user()->usr_level != 3) || ($agn_id && $check_status->check_access($check_status->cnt_status($id))) ? [] : $get_funds;
         }
         
         return response()->json($get_funds);
@@ -178,7 +183,7 @@ class OrgStructureController extends Controller
     }
 
     // Saving organizational structure
-    public function saveOrgStructure(Request $request)
+    public function saveOrgStructure(Request $request, UserLogsController $log)
     {
         try {   
             $messages = [
@@ -236,6 +241,7 @@ class OrgStructureController extends Controller
                             'ssp_ict_situation' => $data['present_ict_situation'] ?? 0,
                         ]);
                         $humanResource = $existingRecord;
+                        $action = 'Updated Existing';
                     } else {
                         $humanResource = HumanResourceModel::create([
                             'ssp_agn_id' => $agencyID,
@@ -248,7 +254,7 @@ class OrgStructureController extends Controller
                             'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
                             'ssp_ict_situation' => $data['present_ict_situation'] ?? 0,
                         ]);
-
+                        $action = 'Added New';
                         //Save MFOs based from previous issp
                         $record_mfo = DB::table('tblagency_mfos')->where('mfo_ssp_id', $sspID);
                         if($record_mfo->count() > 0){
@@ -278,7 +284,7 @@ class OrgStructureController extends Controller
                                         $record_uses = DB::table('tblagency_mfo_ict_uses')->where('use_con_id', $con->con_id)->first();
                                         DB::table('tblagency_mfo_ict_uses')->insert([
                                             'use_con_id' => $newCon,
-                                            'use_time' => date('Y-m-d H:i:s'),
+                                            'use_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                             'use_desc' => $record_uses->use_desc,
                                         ]);
                                     }
@@ -287,6 +293,8 @@ class OrgStructureController extends Controller
                         }
                     }
                     $ssp_id = $humanResource->ssp_id; 
+                    //Save Logs
+                    $log->save_logs($action . ' Organizational Structure Record of ISSP Id: ' . $ssp_id);
                     //Save or update ICT Present situation
                     if($this->cnt_record('tblissp_diagrams', 'ssp_id', $ssp_id) > 0){
                         ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
@@ -309,15 +317,15 @@ class OrgStructureController extends Controller
                         //print_r($ict_budget['budget_amount']);
                         $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])->count();
                         if($cnt_fnd > 0){
-                            CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
+                            CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
                             ->update([
                                 'fnd_source' => $ict_budget['budget_src_fund'],
                                 'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
                             ]);
                         }else{
-                            CurrentAnnualIctBudgetModel::create([
+                            CurrentAnnualICTBudgetModel::create([
                                 'fnd_ssp_id' => $ssp_id,
-                                'fnd_time' => date('Y-m-d H:i:s'),
+                                'fnd_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                 'fnd_source' => $ict_budget['budget_src_fund'],
                                 'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
                             ]);
@@ -357,7 +365,7 @@ class OrgStructureController extends Controller
     }
 
     //Save Strategic concerns
-    public function saveStratConcern(Request $request)
+    public function saveStratConcern(Request $request, UserLogsController $log)
     {
         try{
             $messages = [
@@ -412,11 +420,11 @@ class OrgStructureController extends Controller
                             $newRec->ssp_ict_orgplcmnt = $ict_situation->ssp_ict_orgplcmnt;
                             $newRec->save();
                             //Save ICT budget
-                            $record_budget = CurrentAnnualIctBudgetModel::where('fnd_ssp_id', $data['ssp_id'])->get();
+                            $record_budget = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $data['ssp_id'])->get();
                             foreach ($record_budget as $budget) {
-                                $newBudget = DB::table('tblagency_fund_sources')->insert([
-                                    'fnd_ssp_id' => $ssp_id,
-                                    'fnd_time' => date('Y-m-d H:i:s'),
+                                $newBudget = CurrentAnnualICTBudgetModel::create([
+                                    'fnd_ssp_id' => $ssp_id,    
+                                    'fnd_time' =>  date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                     'fnd_source' => $budget->fnd_source,
                                     'fnd_amount' => $budget->fnd_amount,
                                 ]);
@@ -451,7 +459,7 @@ class OrgStructureController extends Controller
                                             $record_uses = DB::table('tblagency_mfo_ict_uses')->where('use_con_id', $con->con_id)->first();
                                             DB::table('tblagency_mfo_ict_uses')->insert([
                                                 'use_con_id' => $newCon,
-                                                'use_time' => date('Y-m-d H:i:s'),
+                                                'use_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                                 'use_desc' => $record_uses->use_desc,
                                             ]);
                                         }
@@ -496,6 +504,7 @@ class OrgStructureController extends Controller
                             'mfo_desc' => $data['major_final_output']
                         ]);
                         $newOrUpdatedMfoId = $mfo_id;
+                        $action = 'Updated existing MFO';
                     }else{
                         $newOrUpdatedMfoId = DB::table('tblagency_mfos')->insertGetId(
                             [
@@ -503,8 +512,10 @@ class OrgStructureController extends Controller
                                 'mfo_desc' => $data['major_final_output']
                             ]
                         );
+                        $action = 'Addew new MFO';
                     }
-
+                    //Save Logs
+                    $log->save_logs($action . ' entry to: ' . $data['major_final_output']);
                     //Save / Update MFO Operations
                     $mfo_ops_id = $data['ops_id'];;//must be actual ID
                     if($mfo_ops_id > 0){
@@ -548,7 +559,7 @@ class OrgStructureController extends Controller
                         $mfo_use = DB::table('tblagency_mfo_ict_uses')->updateOrInsert(
                             ['use_con_id' => $newOrUpdatedMfoConId, 'use_time' => $ict_item['int_time']],
                             [
-                                'use_time' => $ict_item['int_time'] ?? date('Y-m-d H:i:s'),
+                                'use_time' => $ict_item['int_time'] ?? date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                 'use_desc' => $ict_item['intended']
                             ]); 
                     }
@@ -597,16 +608,20 @@ class OrgStructureController extends Controller
     }
 
     //Delete Records
-    public function deleteStratConcern($id, $type){
+    public function deleteStratConcern($id, $type, UserLogsController $log){
         try{
             if($type == 'budget'){
-                CurrentAnnualIctBudgetModel::where('fnd_time', $id)->delete();
+                CurrentAnnualICTBudgetModel::where('fnd_time', $id)->delete();
+                $action = 'ICT Budget';
             }else if($type == 'ict_use'){
                 DB::table('tblagency_mfo_concerns')->where('con_id', $id)->delete();
+                $action = 'Strategic concern for ICT Use';
             }else{
                 DB::table('tblagency_mfos')->where('mfo_id', $id)->delete();
+                $action = 'Strategic MFO';
             }
-    
+            //Save Logs
+            $log->save_logs('Deleted ' . $action . ' with ID number: ' . $id);
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {
             // Rollback database changes
@@ -614,10 +629,5 @@ class OrgStructureController extends Controller
             
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
-    }
-    public function cnt_status($ssp_id){
-        $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
-        $sts_stage = $get_record ? $get_record->sts_stage : 1;
-        return $sts_stage;
     }
 }
