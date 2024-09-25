@@ -1105,22 +1105,19 @@ export default {
             // Remove duplicates from tempValue
             tempValue = [...new Set(tempValue)];
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
-                    this.prevdbVals = this.frmModalProp.is_db_required;
-            }else{
-                this.frmModalProp.is_db_required = [];
+                this.prevdbVals = this.frmModalProp.is_db_required;
             }
-
             if(tempValue.length < this.frmModalProp.is_db_required.length) {
                 const result = await Swal.fire({
-                title: "Are you sure you want to delete this item?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#ea0606",
-                cancelButtonColor: "#8392ab",
-                confirmButtonText: "Delete",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                focusCancel: true,
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
                 });
 
                 if (result.dismiss === Swal.DismissReason.cancel) {
@@ -1140,13 +1137,17 @@ export default {
                             }
                                 return { db_name: item }; // Fallback if item is not an object
                         });
-                        this.frmModalProp.is_db_required = tempValue;
+                        this.frmModalProp.is_db_required = tempValue;       
                     });
                 }
             }else {
                 this.prevdbVals =  tempValue.map(name => ({ db_name: name }));
                 this.frmModalProp.is_db_required = tempValue;
             }
+            if (tempValue.length > 0) {
+                this.errors_prop.is_db_required = [''];
+            }
+            console.log(this.frmModalProp.is_db_required);
         },
         //check Proposed IS Status
         check_status(value){

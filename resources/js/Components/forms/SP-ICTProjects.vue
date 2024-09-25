@@ -571,7 +571,7 @@
                                         <p v-if="errors_rr[`units.${index}.rr_prop_cost`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_rr[`units.${index}.rr_prop_cost`][0] }} </p>
-                                    </div>
+                                    </div> 
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
                                         <div v-if="index === units.length - 1">
@@ -1729,15 +1729,15 @@ export default {
             }
             if(tempValue.length < this.frmModICT.ict_imp_agencies.length) {
                 const result = await Swal.fire({
-                title: "Are you sure you want to delete this item?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#ea0606",
-                cancelButtonColor: "#8392ab",
-                confirmButtonText: "Delete",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                focusCancel: true,
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
                 });
 
                 if (result.dismiss === Swal.DismissReason.cancel) {
@@ -1757,19 +1757,16 @@ export default {
                             }
                                 return { agn_id: item }; // Fallback if item is not an object
                         });
-                        this.frmModICT.ict_imp_agencies = tempValue;
-
-                        // if (tempValue.length === 0) {
-                        //     this.errors_ict.ict_imp_agencies = ['This field is required.'];
-                        // } else {
-                        //     this.errors_ict.ict_imp_agencies = [''];
-                        // }
+                        this.frmModICT.ict_imp_agencies = tempValue;  
                     });
                 }
             } else {
                 this.prevAgnVals =  tempValue.map(name => ({ agn_id: name }));
                 this.frmModICT.ict_imp_agencies = tempValue;
             }  
+            if (tempValue.length > 0) {
+                this.errors_ict.ict_imp_agencies = [''];
+            }
             console.log(this.frmModICT.ict_imp_agencies);
         },
         //Validate if Website is a valid URL

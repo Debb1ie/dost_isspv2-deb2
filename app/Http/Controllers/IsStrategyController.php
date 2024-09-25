@@ -188,6 +188,7 @@ class IsStrategyController extends Controller
                     ISPStatusModel::create(
                         [
                             'sts_agn_id' => $agencyID,
+                            'sts_ssp_id' => 0,
                             'sts_time' => date('Y-m-d H:i:s'),
                             'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
@@ -325,6 +326,7 @@ class IsStrategyController extends Controller
                     ISPStatusModel::create(
                         [
                             'sts_agn_id' => $agencyID,
+                            'sts_ssp_id' => 0,
                             'sts_time' => date('Y-m-d H:i:s'),
                             'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',
@@ -435,11 +437,11 @@ class IsStrategyController extends Controller
                             'ssp_nprmnt_male' => 0,
                             'ssp_nprmnt_female' => 0,
                         ]);
-                        $newlySavedId = $ssp->ssp_id;
+                        $sspID = $ssp->ssp_id;
                         //dd($newlySavedId);
                         //Save SSP Diagrams
                         ResourceOrganizationalStructure::create([
-                            'ssp_id' => $newlySavedId,
+                            'ssp_id' => $sspID,
                             'ssp_ict_situation' => '',
                             'ssp_isdiagram' => $data['file_is_interface_chart'],
                             'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
@@ -454,6 +456,7 @@ class IsStrategyController extends Controller
                     ISPStatusModel::create(
                         [
                             'sts_agn_id' => $agencyID,
+                            'sts_ssp_id' => $sspID,
                             'sts_time' => date('Y-m-d H:i:s'),
                             'sts_stage' =>  $sts_stat,
                             'sts_remarks' => '',

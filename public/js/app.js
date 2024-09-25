@@ -23025,8 +23025,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     VueDatePicker: _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
   data: function data() {
-    var currentYear = new Date().getFullYear() + 10;
-    var initialYear = 1900;
+    var currentYear = new Date().getFullYear() + 14;
+    var initialYear = 2000;
     var yearList = [];
     for (var year = initialYear; year <= currentYear; year++) {
       yearList.push(year);
@@ -29920,12 +29920,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     }; // Fallback if item is not an object
                   });
                   _this10.frmModICT.ict_imp_agencies = tempValue;
-
-                  // if (tempValue.length === 0) {
-                  //     this.errors_ict.ict_imp_agencies = ['This field is required.'];
-                  // } else {
-                  //     this.errors_ict.ict_imp_agencies = [''];
-                  // }
                 });
               }
               _context6.next = 12;
@@ -29938,8 +29932,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
               _this10.frmModICT.ict_imp_agencies = tempValue;
             case 12:
+              if (tempValue.length > 0) {
+                _this10.errors_ict.ict_imp_agencies = [''];
+              }
               console.log(_this10.frmModICT.ict_imp_agencies);
-            case 13:
+            case 14:
             case "end":
               return _context6.stop();
           }
@@ -31662,8 +31659,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               tempValue = _toConsumableArray(new Set(tempValue));
               if (_this5.prevdbVals.length === 0 && _this5.frmModalProp.is_db_required !== null) {
                 _this5.prevdbVals = _this5.frmModalProp.is_db_required;
-              } else {
-                _this5.frmModalProp.is_db_required = [];
               }
               if (!(tempValue.length < _this5.frmModalProp.is_db_required.length)) {
                 _context.next = 10;
@@ -31719,6 +31714,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
               _this5.frmModalProp.is_db_required = tempValue;
             case 12:
+              if (tempValue.length > 0) {
+                _this5.errors_prop.is_db_required = [''];
+              }
+              console.log(_this5.frmModalProp.is_db_required);
+            case 14:
             case "end":
               return _context.stop();
           }

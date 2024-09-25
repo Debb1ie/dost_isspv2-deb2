@@ -113,6 +113,7 @@ class IctProjectController extends Controller
                 ISPStatusModel::create(
                     [
                         'sts_agn_id' => $agencyID,
+                        'sts_ssp_id' => 0,
                         'sts_time' => date('Y-m-d H:i:s'),
                         'sts_stage' =>  $sts_stat,
                         'sts_remarks' => '',
@@ -297,6 +298,7 @@ class IctProjectController extends Controller
         ISPStatusModel::create(
             [
                 'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => 0,
                 'sts_time' => date('Y-m-d H:i:s'),
                 'sts_stage' =>  $sts_stat,
                 'sts_remarks' => '',
@@ -626,6 +628,7 @@ class IctProjectController extends Controller
         ISPStatusModel::create(
             [
                 'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => 0,
                 'sts_time' => date('Y-m-d H:i:s'),
                 'sts_stage' =>  $sts_stat,
                 'sts_remarks' => '',

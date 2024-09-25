@@ -198,7 +198,7 @@ class ResourceRequirementsController extends Controller
             $ssp_id = optional(HumanResourceModel::where('ssp_agn_id', $agencyID)
                 ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
 
-            if(!$ssp_id){
+            if(!$ssp_id || $ssp_id == 0){
                 //update
                 $newRecord = HumanResourceModel::create([
                     'ssp_agn_id' => $agencyID,
@@ -231,6 +231,7 @@ class ResourceRequirementsController extends Controller
         ISPStatusModel::create(
             [
                 'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => $sspID,
                 'sts_time' => date('Y-m-d H:i:s'),
                 'sts_stage' =>  $sts_stat,
                 'sts_remarks' => '',
@@ -339,6 +340,7 @@ class ResourceRequirementsController extends Controller
         ISPStatusModel::create(
             [
                 'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => 0,
                 'sts_time' => date('Y-m-d H:i:s'),
                 'sts_stage' =>  $sts_stat,
                 'sts_remarks' => '',
