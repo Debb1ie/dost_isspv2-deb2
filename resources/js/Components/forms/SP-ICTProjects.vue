@@ -1314,6 +1314,9 @@ export default {
             }
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             this.loadData(start, end, agency);
+            //validation to check for editable fields
+            this.fetchUserData(agency, start, end); 
+            this.clearErrors();  
         },
         clearErrors(){
             this.errors = {};
@@ -1353,7 +1356,7 @@ export default {
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
             this.loadData(start, end, agency);
             //validation to check for editable fields
-            this.fetchUserData(agency); 
+            this.fetchUserData(agency, start, end); 
             this.clearErrors();  
         },
         //get initial global value of start and end year
@@ -1625,8 +1628,8 @@ export default {
                 start = this.startCY;
                 end = this.endCY;
             }else{ // initial year value if any
-               start = this.startCY;
-               end = this.endCY;
+                start = new Date().getFullYear();
+                end = new Date().getFullYear();
             }
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
@@ -1680,8 +1683,6 @@ export default {
             this.searchExpanded = !this.searchExpanded;
         },
         filterTable() {
-            //   const query = this.searchQuery.toLowerCase();
-            //   this.filteredData = this.tableData.filter((item) => item.prj_name.toLowerCase().includes(query));
             this.filteredDataComp;
             this.showNoRecord = this.filteredDataComp.length === 0;
         },
@@ -1916,8 +1917,6 @@ export default {
         //Resoure Requirements functions
         // Validate select elements in add resource requirements
         handleSelectChange: function (value, id) {
-
-
             if (typeof value === 'object' && value !== null) {
 
                 this.errors_rr[id] = [''];
@@ -2097,9 +2096,6 @@ export default {
 
                 this.totalCost = total;
             }
-
-
-
         },
         // Validate input in proposed deployed units per year in add resource requirements
         handleInput(event, item, err, field, type, index) {
@@ -2109,13 +2105,6 @@ export default {
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors_rr[err] = item[field] ? null : ['This field is required.'];
                     this.getItemCost(this.frmResReq.rr_ict_item.value);
-                    // this.units[index].rr_prop_cost =this.formatCurrency(0);
-                    // let total = 0;
-                    // for (let i = 0; i < this.units.length; i++) {
-                    //     let val = this.units[i].rr_prop_cost;
-                    //     total += parseFloat(val.replace(/[₱,]/g, ''));
-                    // }
-                    // this.totalCost = total;
                 } else {
                     this.errors_rr[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
@@ -2134,8 +2123,6 @@ export default {
                     this.totalCost = total;
                    
                 }
-            } else {
-                // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
             }
         },
         formatAmount(item, field) {
@@ -2764,7 +2751,6 @@ export default {
     watch: {
         filteredDataComp(newVal) {
             this.filteredDataProj = newVal;
-            //console.log(this.filteredDataProj);
         },
         //check if dynamic variables has value
         startYear: 'checkYears',

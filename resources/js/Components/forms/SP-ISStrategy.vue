@@ -793,11 +793,9 @@ export default {
             startDate: new Date().getFullYear().toString(),
             new_added_db: 0,
             isLoading: true,
-
             //selected calendar year
             startCY: null,
             endCY: null,
-
             //selected agency for admin account
             initialAgencyID: 0,
         };
@@ -851,8 +849,6 @@ export default {
         this.getSelAgency();
         this.getISStratData().then(() => {
             // After getISStratData() completes
-            //alert(this.file_is_interface_chart); // Check the value here
-
             // Assign values based on fetched data
             if (this.file_is_interface_chart) {
                 this.file_is = this.file_is_interface_chart;
@@ -867,7 +863,6 @@ export default {
             this.getDBReqList();
         }).catch(error => {
             console.error('Error fetching initial data:', error);
-            // Handle error if necessary
         });
     },
     methods: {
@@ -1131,20 +1126,11 @@ export default {
                                 return { db_name: item }; // Fallback if item is not an object
                         });
                         this.frmModalProp.is_db_required = tempValue;
-                        // Run the validation check after the user clicks "OK" on the success alert
-                        // this.errors_prop.is_db_required = tempValue.length === 0
-                        //     ? ['This field is required.']
-                        //     : [''];
                     });
                 }
             } else {
                 this.prevdbVals =  tempValue.map(name => ({ db_name: name }));
                 this.frmModalProp.is_db_required = tempValue;
-
-                 // Run the validation check after the user clicks "OK" on the success alert
-                //  this.errors_prop.is_db_required = tempValue.length === 0
-                //     ? ['This field is required.']
-                //     : [''];
             }
         },
         //check Proposed IS Status
@@ -1829,8 +1815,10 @@ export default {
                 end = new Date().getFullYear();
             }
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-
             this.loadData(start, end, agency);
+            //validation to check for editable fields
+            this.fetchUserData(agency, start, end); 
+            this.clearErrors();  
         },
          //function to be call if agency changes
          checkAgency() {
@@ -1848,7 +1836,7 @@ export default {
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
             this.loadData(start, end, agency);
             //validation to check for editable fields
-            this.fetchUserData(agency);
+            this.fetchUserData(agency, start, end);
             this.clearErrors();
         },
         async loadData(start, end, agencyID) {

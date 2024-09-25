@@ -734,6 +734,7 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import { mapGetters } from 'vuex';
+import { EditingController } from "ckeditor5";
 export default {
     components: {
         InputLabel,
@@ -890,6 +891,7 @@ export default {
         //function to be call if year changes
         checkYears() {
              this.getResourceRequirements(this.rr_category);
+             this.errors = {};
         },
         //function to be call if agency changes
         checkAgency() {
@@ -1400,7 +1402,6 @@ export default {
                             });
                         });
                     }
-                    //console.log('Years:', JSON.stringify(this.res_years_val, null, 2));
 
                     let diagrams = res.data['diagrams'];
                     //alert(diagrams.sspID);
@@ -1433,17 +1434,17 @@ export default {
                     axios
                         .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency + "/" + start + "/" + end)
                         .then((res) => {
-
+                            //Get CO total
                             this.res_co_total = res.data['co'];
                             this.res_co_total.forEach((row) => {
                                 this.coTotal += parseFloat(row.total);
                             });
-
+                            //Get MOOE total
                             this.res_mooe_total = res.data['mooe'];
                             this.res_mooe_total.forEach((row) => {
                                 this.mooeTotal += parseFloat(row.total);
                             });
-
+                            //Get Grand total
                             this.res_grand_total = res.data['gtotal'];
                             this.res_grand_total.forEach((row) => {
                                 this.grandTotal += parseFloat(row.total);
@@ -1459,7 +1460,7 @@ export default {
                 });
                 this.checker = false;
                 //validation to check for editable fields
-                this.fetchUserData(agency);
+                this.fetchUserData(agency, start, end);
             } catch (error) {
                 console.error('Error fetching data:', error);
             } finally {
@@ -1471,10 +1472,8 @@ export default {
             await axios
                 .get("/get-res-info/" + id)
                 .then((res) => {
-
                     //display data
                     res.data["item"].forEach((row) => {
-
                         this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.res_id;
                         this.ict_item_name = row.res_name;
@@ -1499,37 +1498,6 @@ export default {
                         } else {
                             console.warn(`Option not found`);
                         }
-
-                        // //cotinuing costs
-                        // const option4 = this.classificationOptions.find(option => option.value === row.res_classif);
-                        // if (option4) {
-                        //     this.frmResReq.rr_classification = option4;
-                        // } else {
-                        //     console.warn(`Option not found`);
-                        // }
-
-                        // if (row.res_classif == 1) {
-                        //     const option5 = this.ongoingProjOptions.find(option => option.value === row.res_classif_related);
-                        //     if (option5) {
-                        //         this.frmResReq.rr_ongoing_proj = option5;
-                        //     } else {
-                        //         console.warn(`Option not found`);
-                        //     }
-                        // } else if (row.res_classif == 2) {
-                        //     const option5 = this.infoSysOptions.find(option => option.value === row.res_classif_related);
-                        //     if (option5) {
-                        //         this.frmResReq.rr_system = option5;
-                        //     } else {
-                        //         console.warn(`Option not found`);
-                        //     }
-                        // } else {
-                        //     const option5 = this.infoDbaseOptions.find(option => option.value === row.res_classif_related);
-                        //     if (option5) {
-                        //         this.frmResReq.rr_database = option5;
-                        //     } else {
-                        //         console.warn(`Option not found`);
-                        //     }
-                        // }
                     });
 
                     //display list of proposed units per year

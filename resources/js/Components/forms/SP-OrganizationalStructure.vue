@@ -630,11 +630,10 @@ export default {
                     start = new Date().getFullYear();
                     end = new Date().getFullYear();
                 }
-                console.log(start + '-' + end)
                 //check if initial or dynamic agency id variables has value
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 //validation to check for editable fields
-                this.fetchUserData(agency);
+                this.fetchUserData(agency, start, end);
                 await axios
                     .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                     .then((res) => {

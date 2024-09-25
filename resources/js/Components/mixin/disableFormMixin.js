@@ -17,7 +17,9 @@ export default {
   computed: {
     isDisabled() {
       //Admin cannot edit the fields
-        if(this.userLevel == 1) {
+        if(this.userLevel == 0) {
+            return false;
+        }else if(this.userLevel == 1){
             return true;
         }
 

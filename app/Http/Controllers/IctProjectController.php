@@ -19,6 +19,7 @@ use App\Models\ICTProjectsModel;
 use App\Models\ICTEquipmentServices;
 use App\Models\ProjectOvisModel;
 use App\Models\ISPStatusModel;
+use Illuminate\Support\Facades\DB;
 
 class IctProjectController extends Controller
 { 
