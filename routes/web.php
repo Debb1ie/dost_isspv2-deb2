@@ -19,7 +19,8 @@ use App\Http\Controllers\Library\{
     ICTItemController,
     FundingSourceController,
     ItemCategoryController,
-    UserAccountController
+    UserAccountController,
+    ISClassificationController
 };
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -195,6 +196,12 @@ Route::middleware([
         Route::get('/get-itemList', [ICTItemController::class, "getItemList"]);
         Route::post('/store-item', [ICTItemController::class, "saveItem"]);
         Route::delete('/del-item/{id}', [ICTItemController::class, "deleteItem"]);
+
+         //Library > IS Classification
+         Route::get('/get-is-classification', [ISClassificationController::class, "getISClassifications"]);
+         Route::get('/get-is-class', [ISClassificationController::class, "getISClass"]);
+         Route::post('/store-is-classification', [ISClassificationController::class, "saveClassification"]);
+         Route::delete('/del-is-classification/{id}', [ISClassificationController::class, "deleteClassification"]);
 
         //Library > User Accounts
         Route::get('/get-users', [UserAccountController::class, "getUsers"]);

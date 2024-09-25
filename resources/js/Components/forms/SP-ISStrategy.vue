@@ -240,7 +240,6 @@
                             <span class="flex flex-row label-text">Parent Information System</span>
                                 <v-select :disabled="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
                                     label="sys_name" :reduce="sys_name => sys_name.sys_id" placeholder="Select Parent IS"></v-select>
-                                <!-- <select v-model="frmModalProp.is_parent_name" class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" placeholder="Select IS" required></select> -->
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Name of Information System / Sub-System</span>
@@ -248,6 +247,12 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                     required v-model="frmModalProp.is_name" @input="clearError('is_name','prop')"/>
                                 <p v-if="errors_prop.is_name" class="text-red-500 text-sm text-error">{{ errors_prop.is_name[0] }}</p>
+                        </div>
+                        <div class="mt-6 mx-5">
+                            <span class="flex flex-row label-text">IS Classification</span>
+                                <v-select :disabled="isDisabled" @update:modelValue="checkSelectedClass" class="my-1 block border-gray-400 w-full rounded-md" id="sys_class" v-model="frmModalProp.is_class" :options="isClassList"
+                                    label="cls_desc" :reduce="cls_desc => cls_desc.cls_id" placeholder="Select IS Classification"></v-select>
+                                <p v-if="errors_prop.is_class" class="text-red-500 text-sm text-error">{{ errors_prop.is_class[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
@@ -279,9 +284,6 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <!-- <VueDatePicker :startDate = "startDate" text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" placeholder="From" postion="left">
-                                        </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
                                             :config="datepickerConfig" 
@@ -729,6 +731,7 @@ export default {
                 sys_id: 0,
                 is_parent_name: "",
                 is_name: "",
+                is_class: "",
                 is_db_required: [],
                 is_description: "",
                 is_sched_from: null,
@@ -775,6 +778,7 @@ export default {
             isOpen_dr: false,
             dbreqsArray: [],
             islistArray: [],
+            isClassList: [],
             db_is_served: [],
             filteredDataIS: [],
             is_status: '',
@@ -857,6 +861,7 @@ export default {
                 this.file_nl = this.proposed_ntwrk_layout_chart;
             }
             // Other synchronous operations
+            this.loadISClass();
             this.loadDbReqs();
             this.loadISList();
             this.getPropISList();
@@ -988,6 +993,15 @@ export default {
                 errors[end] = [''];
             }
         },
+        checkSelectedClass(value) {
+            if (value !== null && value !== 'null' && value !== '') {
+                this.errors_prop.is_class  = [''];
+                this.frmModalProp.is_class = value;
+            }else{
+                this.frmModalProp.is_class = '';
+                this.errors_prop.is_class  = ['This field is required.'];
+            }
+        },
         getValidDateRangeIS() {
             let validDateRange = [];
             this.tagsISServed.forEach((item) => {
@@ -1050,6 +1064,7 @@ export default {
                 sys_id: 0,
                 is_parent_name: "",
                 is_name: "",
+                is_class: "",
                 is_db_required: [],
                 is_description: "",
                 is_sched_from: null,
@@ -1128,7 +1143,7 @@ export default {
                         this.frmModalProp.is_db_required = tempValue;
                     });
                 }
-            } else {
+            }else {
                 this.prevdbVals =  tempValue.map(name => ({ db_name: name }));
                 this.frmModalProp.is_db_required = tempValue;
             }
@@ -1181,6 +1196,20 @@ export default {
             }finally {
                 this.isLoading = false;
             }    
+        },
+        //Load IS classifications list
+        async loadISClass() {
+            try {
+                const response = await fetch("/get-is-class");
+                const isClasses = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.isClassList = isClasses.map(item => ({
+                    cls_id: item.cls_id,
+                    cls_desc: item.cls_desc
+                }));
+            } catch (error) {
+                console.error(error);
+            }
         },
         //Save Modal Proposed IS
         async saveModProp(){
@@ -1552,6 +1581,7 @@ export default {
                             sys_id: id,
                             is_parent_name: item.sys_parent,
                             is_name: item.sys_name,
+                            is_class: item.sys_class,
                             is_description: item.sys_desc,
                             is_sched_from: item.sys_yr_start,
                             is_sched_to: item.sys_yr_end,

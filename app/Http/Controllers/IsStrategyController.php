@@ -96,6 +96,7 @@ class IsStrategyController extends Controller
                 'is_sched_from' => 'required|before_or_equal:is_sched_to',
                 'is_sched_to' => 'required|after_or_equal:is_sched_from',
                 'is_name' => 'required',
+                'is_class' => 'required',
                 'is_db_required' => 'required',
                 'is_description' => 'required',
                 'is_status' => 'required',
@@ -157,6 +158,7 @@ class IsStrategyController extends Controller
                         [
                             'sys_agn_id' => $agencyID,
                             'sys_name' => $request->is_name,
+                            'sys_class' => $request->is_class,
                             'sys_desc' => $request->is_description,
                             'sys_yr_start' => $request->is_sched_from,
                             'sys_yr_end' => $request->is_sched_to,

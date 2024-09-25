@@ -10,42 +10,49 @@
                     <ul class="flex flex-wrap -mb-px">
                         <!-- Agency / Institution Tab -->
                         <li class="mr-0.5 rounded-t-lg tab-border">
-                            <p :class="activeClassTab(0)" @click="setPageOnClick(0)" v-if="this.$page.props.auth.user.usr_level === 1">
+                            <p :class="activeClassTab(0)" @click="setPageOnClick(0)" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                                 <font-awesome-icon icon="fa-solid fa-building-columns" class="text-xl" />
                                 Agency / Institution
                             </p>
                         </li>
                         <!-- Office Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 5 || this.$page.props.auth.user.usr_level === 3">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 3">
                             <p :class="activeClassTab(1)" @click="setPageOnClick(1)">
                                 <font-awesome-icon icon="fa-solid fa-briefcase" class="text-xl ml-6" />
                                 <label class="mr-6">&nbsp;Office</label>
                             </p>
                         </li>
                         <!-- Funding Source Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(2)" @click="setPageOnClick(2)">
                                 <font-awesome-icon icon="fa-solid fa-peso-sign" class="text-xl" />
                                 Funding Source
                             </p>
                         </li>
                         <!-- ICT Categories Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(3)" @click="setPageOnClick(3)">
                                 <font-awesome-icon icon="fa-solid fa-square-caret-down" class="text-xl" />
                                ICT Categories
                             </p>
                         </li>
                         <!-- ICT Items Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1">
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
                                 <font-awesome-icon icon="fa-solid fa-tv" class="text-xl ml-4" />
                                 <label class="mr-4">&nbsp;ICT Items</label>
                             </p>
                         </li>
-                        <!-- User Accounts Tab -->
-                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
+                         <!-- IS Classification -->
+                         <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                             <p :class="activeClassTab(5)" @click="setPageOnClick(5)">
+                                <font-awesome-icon icon="fa-solid fa-layer-group" class="text-xl" />
+                                IS Classification
+                            </p>
+                        </li>
+                        <!-- User Accounts Tab -->
+                        <li class="mr-0.5 rounded-t-lg tab-border" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3">
+                            <p :class="activeClassTab(6)" @click="setPageOnClick(6)">
                                 <font-awesome-icon icon="fa-solid fa-user-gear" class="text-xl" />
                                 User Accounts  
                             </p>
@@ -78,6 +85,9 @@
                 <LibraryICTItems />
             </div>
             <div v-if="!isLoading && tabPage === 5" class="ml-5 mr-2" >
+                <LibraryISClassification />
+            </div>
+            <div v-if="!isLoading && tabPage === 6" class="ml-5 mr-2" >
                 <LibraryUsers />
             </div>
         </div>
@@ -98,15 +108,16 @@ import LibraryICTCategories from "../Components/forms/LibraryICTCategories.vue";
 import LibraryAgency from "../Components/forms/LibraryAgency.vue";
 import LibraryICTItems from "../Components/forms/LibraryICTItems.vue";
 import LibraryFundingSource from "../Components/forms/LibraryFundingSource.vue";
+import LibraryISClassification from "../Components/forms/LibraryISClassification.vue";
 
 export default {
     components: {
-        SystemLayout,
-        SystemLayout,
-        SystemBreadCrumbs,
         InputError,
         InputLabel,
         TextInput,
+        SystemLayout,
+        SystemLayout,
+        SystemBreadCrumbs,
         PrimaryButton,
         SecondaryButton,
         TextAreaInput,
@@ -116,6 +127,7 @@ export default {
         LibraryICTCategories,
         LibraryICTItems,
         LibraryFundingSource,
+        LibraryISClassification
     },
     props: ["data", "errors"],
     data() {
@@ -130,13 +142,10 @@ export default {
                     link: "|",
                 },
             ],
-            tabPage: this.$page.props.auth.user.usr_level === 1  ? 0 : 1, // 
+            tabPage: this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1  ? 0 : 1, // 
             isLoading: false
         };
     },
-    // created: function () {
-    //     console.log(this.user);
-    // },
     methods: {
         activeClassTab(page) {
             if (page === this.tabPage) {

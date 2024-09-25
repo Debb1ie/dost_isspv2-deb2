@@ -1526,7 +1526,7 @@ export default {
         //Delete resource requirement
         delResReq() {
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
