@@ -4,7 +4,7 @@
     if(!isset($pages)) {
         $pages = 1;
     }
-    $buffer = 21;
+    $buffer = 0;
 @endphp
 <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
 {{-- Header --}}
