@@ -10,6 +10,7 @@ use App\Models\DatabaseRequiredModel;
 use App\Models\ProposedISModel;
 use App\Models\AgencyProfileModel;
 use App\Models\ISPStatusModel;
+use App\Models\AlteredDataForVersioningModel;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\UserLogsController;
 use App\Http\Controllers\AgencyProfileController;
@@ -177,26 +178,25 @@ class IsStrategyController extends Controller
                         // Only set sys_rank when $id is 0
                         $prop_is->sys_rank = 0;
                         $prop_is->save();
-                        //Set status ID
-            	        $sts_stat = 1;
-                    }else{
-                        //Set status ID
-                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-                        $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
                     }
+                    // else{
+                    //     //Set status ID
+                    //     $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                    //     $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
+                    // }
                     //Save or update status of submission
-                    ISPStatusModel::create(
-                        [
-                            'sts_agn_id' => $agencyID,
-                            'sts_ssp_id' => 0,
-                            'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  $sts_stat,
-                            'sts_remarks' => '',
-                            'sts_usr_id' => auth()->user()->usr_id,
-                        ]
-                    );
+                    // ISPStatusModel::create(
+                    //     [
+                    //         'sts_agn_id' => $agencyID,
+                    //         'sts_ssp_id' => 0,
+                    //         'sts_time' => date('Y-m-d H:i:s'),
+                    //         'sts_stage' =>  $sts_stat,
+                    //         'sts_remarks' => '',
+                    //         'sts_usr_id' => auth()->user()->usr_id,
+                    //     ]
+                    // );
                     //Save Logs
-                    $log->save_logs($action. $request->db_name);
+                    $log->save_logs($action. $request->is_name);
 
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
@@ -314,27 +314,8 @@ class IsStrategyController extends Controller
                             'db_yr_end' => $request->db_sched_to,
                         ]
                     );
-                    if($id == 0){
-                        //Set status ID
-                        $sts_stat = 1;
-                    }else{
-                        //Set status ID
-                        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-                        $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
-                    }
-                    //Save or update status of submission
-                    ISPStatusModel::create(
-                        [
-                            'sts_agn_id' => $agencyID,
-                            'sts_ssp_id' => 0,
-                            'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  $sts_stat,
-                            'sts_remarks' => '',
-                            'sts_usr_id' => auth()->user()->usr_id,
-                        ]
-                    );
                     //Save Logs
-                    $log->save_logs($action. $request->db_name);
+                    $log->save_logs($action. $request->is_db_name);
 
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
@@ -420,6 +401,66 @@ class IsStrategyController extends Controller
                         }
                     }
                     if($sspID > 0){
+                        //Check previous version/s
+                        $check_status = new AgencyProfileController();
+                        $getLastStatus = $check_status->cnt_status($sspID);
+                        $getAlteredData = AlteredDataForVersioningModel::where('alt_ssp_id', $sspID)->orderBy('alt_ssp_version', 'DESC')->first();
+                        $existingRecord = HumanResourceModel::find($sspID);
+                        //update versions
+                        if(strpos($existingRecord->ssp_version, '-curr')){
+                            $old_ssp_version = $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version : 1;
+                            $new_ssp_version = $existingRecord->ssp_version;
+                        }else{
+                            $old_ssp_version =  $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version + 1 : 1;
+                            $new_ssp_version =  $old_ssp_version + 1 . '-curr';
+                        }
+                        //Modify the verison of the ISSP
+                        if($getLastStatus === 3){
+                            $newValues = [
+                                'ssp_isdiagram' => $data['file_is_interface_chart'],
+                                'ssp_ntwrklayout' => $data['proposed_ntwrk_layout_chart'],
+                            ];
+                            // Array to hold altered data
+                            $alteredData = [];
+                            $ssp_diagrams = ResourceOrganizationalStructure::find($sspID);
+                            // Compare existing values with new values
+                            foreach ($newValues as $column => $newValue) {
+                                if($ssp_diagrams->$column != null && $ssp_diagrams->$column !== $newValue) {
+                                    // Store the previous
+                                    $alteredData[] = [
+                                        'alt_ssp_id' => $sspID,
+                                        'alt_field' => $column,
+                                        'alt_value' => $ssp_diagrams->$column,
+                                        'alt_ssp_version' => $old_ssp_version
+                                    ];
+                                }
+                            }
+
+                            // If there are changes, save them to another table
+                            if (!empty($alteredData)) {
+                                foreach ($alteredData as $change) {
+                                    AlteredDataForVersioningModel::updateOrCreate(
+                                        [
+                                            'alt_ssp_id' => $change['alt_ssp_id'], 
+                                            'alt_field' => $change['alt_field'],
+                                            'alt_ssp_version' => $change['alt_ssp_version'],
+                                        ],
+                                        [
+                                        'alt_ssp_id' => $change['alt_ssp_id'],
+                                        'alt_field' => $change['alt_field'],
+                                        'alt_value' => $change['alt_value'],
+                                        'alt_ssp_version' => $change['alt_ssp_version'],
+                                        'alt_dt_revised' => date('Y-m-d H:i:s')
+                                        ]
+                                );
+                                }
+                            }
+
+                            //update the revision status
+                            $existingRecord->ssp_version = $new_ssp_version ? $new_ssp_version : null;
+                            $existingRecord->save();
+                        }
+                        //Update record
                         ResourceOrganizationalStructure::where('ssp_id', $sspID)
                             ->update([
                                 'ssp_isdiagram' => $data['file_is_interface_chart'],
@@ -427,7 +468,7 @@ class IsStrategyController extends Controller
                             ]);
                     }else{
                         //Save initial value to ISSP table
-                        $ssp = HumanResourceModel::create([
+                        $sspRecord = HumanResourceModel::create([
                             'ssp_agn_id' => $agencyID,
                             'ssp_date' => $sspYear == date('Y') ? date('Y-m-d') : $sspYear.'-01-01',
                             'ssp_prmnt_male' => 0,
@@ -437,7 +478,7 @@ class IsStrategyController extends Controller
                             'ssp_nprmnt_male' => 0,
                             'ssp_nprmnt_female' => 0,
                         ]);
-                        $sspID = $ssp->ssp_id;
+                        $sspID = $sspRecord->ssp_id;
                         //dd($newlySavedId);
                         //Save SSP Diagrams
                         ResourceOrganizationalStructure::create([
@@ -450,7 +491,7 @@ class IsStrategyController extends Controller
                         ]); 
                     }
                     //Set status ID
-                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $sspID)->where('sts_agn_id', $agencyID)->first();
                     $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
                     //Save or update status of submission
                     ISPStatusModel::create(

@@ -524,7 +524,9 @@ export default {
 
     setup() {
         const mfo_ssp_id = ref(0);
-        const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}`, 'mfo_desc');
+        const mfo_start = ref(0);
+        const mfo_end = ref(0);
+        const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_start.value}`, 'mfo_desc');
         return {
             mfoTable
         };
@@ -650,8 +652,8 @@ export default {
                             present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
                         };
                         //load Strategic Concerns for ICT Use records (MFOs)
-                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
-                        this.fetchBudgetData();
+                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end);
+                        this.fetchBudgetData(this.ssp_id + "-" + start + "-" + end);
                         this.loadMFOs();
                         //Get total numbers of Employees
                         const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
@@ -687,9 +689,9 @@ export default {
             return formattedUseDesc;
         },
         //Get ICT Budget
-        fetchBudgetData: function () {
+        fetchBudgetData: function (data) {
             axios
-                .get("/get-ict-budget/" + this.ssp_id)
+                .get("/get-ict-budget/" + data)
                 .then((res) => {
                     if(res.data.length > 0){
                         this.budget.splice(0); // Clear existing data
@@ -776,6 +778,9 @@ export default {
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors
+                if(error.code == 419){
+                    window.location.reload();
+                }
                 Swal.fire({
                     icon: 'error',
                     title: 'Oops...',
@@ -1235,17 +1240,22 @@ export default {
             axios
                 .get("/get-ict-uses/" + ops_id)
                 .then((res) => {
-                    this.ict_use.splice(0); // Clear existing data
-                    res.data.forEach((item, index) => {
-                        // Map each item to a new object with desired property names
-                        const newItem = {
-                            con_id: item.con_id,
-                            problem: item.con_desc,
-                            intended: item.use_desc,
-                            int_time: item.use_time,
-                        };
-                        this.ict_use.push(newItem); // Assign each mapped item to budget using the index
-                    });
+                    if(res.data.length > 0){
+                        this.ict_use.splice(0); // Clear existing data
+                        res.data.forEach((item, index) => {
+                            // Map each item to a new object with desired property names
+                            const newItem = {
+                                con_id: item.con_id,
+                                problem: item.con_desc,
+                                intended: item.use_desc,
+                                int_time: item.use_time,
+                            };
+                            this.ict_use.push(newItem); // Assign each mapped item to budget using the index
+                        });
+                    }else{
+                        this.ict_use.splice(0); 
+                        this.ict_use.push({ con_id: 0, int_time: "", problem: "", intended: "" });
+                    }    
                     this.isLoading = false;
                 })
                 .catch((error) => {

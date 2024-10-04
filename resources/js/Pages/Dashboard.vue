@@ -137,31 +137,31 @@
                             </thead>
                             <tbody class="text-gray-300 bg-sidebar">
                             <template v-if="displayedAgencies.length > 0">
-                            <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name)">
-                                <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
-                                <td class="pt-2 px-5 text-left align-middle">
-                                {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
-                                </td>
-                                <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                <td class="pt-2 px-5 text-left align-middle">
-                                <span class="inline-block">
-                                    {{ agency.sts_stage_desc }}
-                                </span>
-                                <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
-                                    <input
-                                    class="input"
-                                    type="checkbox"
-                                    :value = "agency.agn_id"
-                                    v-model="checked[agency.agn_id]"
-                                    @change="toggleSwitch(agency.sts_agn_id)"
-                                    />
-                                    <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
-                                </label>
-                                <label v-else></label>
-                                </td>
-                                <td v-if = "agency.sts_stage > '3'" class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
-                                <td v-else class="pt-2 px-5 text-left align-middle">-</td>
-                            </tr>
+                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name)">
+                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
+                                    <td class="pt-2 px-5 text-left align-middle">
+                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
+                                    </td>
+                                    <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
+                                    <td class="pt-2 px-5 text-left align-middle">
+                                    <span class="inline-block">
+                                        {{ agency.sts_stage_desc }}
+                                    </span>
+                                    <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
+                                        <input
+                                        class="input"
+                                        type="checkbox"
+                                        :value = "agency.agn_id"
+                                        v-model="checked[agency.agn_id]"
+                                        @change="toggleSwitch(agency.sts_agn_id)"
+                                        />
+                                        <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
+                                    </label>
+                                    <label v-else></label>
+                                    </td>
+                                    <td v-if = "agency.sts_stage > '3'" class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
+                                    <td v-else class="pt-2 px-5 text-left align-middle">-</td>
+                                </tr>
                             </template>
                             <template v-else-if="checker == false">
                                 <tr>
@@ -353,7 +353,7 @@ export default {
         this.getSelCY();
         this.loadValues();
         document.body.style.overflowY = 'hidden';
-        console.log(this.displayedAgencies);
+        //console.log(this.displayedAgencies);
     },
     // created: function () {},
     methods: {
@@ -611,7 +611,7 @@ export default {
         async updateRecord(status){
             this.isLoading = true;
             try {
-                const response  = await axios.post('/update-status/' + status + "/" + this.start, {
+                const response  = await axios.post('/update-status/' + status + "/" + this.start + "/" + this.end, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }

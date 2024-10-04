@@ -419,6 +419,9 @@ export default {
                         };
                         this.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
                     });
+                }else{
+                    this.get_focal_persons.splice(0); 
+                    this.get_focal_persons.push({ agn_contact_name: "", agn_contact_email: "", agn_contact_number: "" });
                 }
                 this.errors.oc_no_actual_plntlla_pos = [''];
                 if (this.file_org_chart) {

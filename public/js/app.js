@@ -24050,6 +24050,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   };
                   _this2.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
                 });
+              } else {
+                _this2.get_focal_persons.splice(0);
+                _this2.get_focal_persons.push({
+                  agn_contact_name: "",
+                  agn_contact_email: "",
+                  agn_contact_number: ""
+                });
               }
               _this2.errors.oc_no_actual_plntlla_pos = [''];
               if (_this2.file_org_chart) {
@@ -32957,7 +32964,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   setup: function setup() {
     var mfo_ssp_id = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
-    var mfoTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_11__.useTableData)("/get-strat-concerns/".concat(mfo_ssp_id.value), 'mfo_desc');
+    var mfo_start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
+    var mfo_end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
+    var mfoTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_11__.useTableData)("/get-strat-concerns/".concat(mfo_ssp_id.value, "/").concat(mfo_start.value, "/").concat(mfo_start.value), 'mfo_desc');
     return {
       mfoTable: mfoTable
     };
@@ -33085,8 +33094,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : ''
                 };
                 //load Strategic Concerns for ICT Use records (MFOs)
-                _this2.mfoTable.changeRoute("/get-strat-concerns/" + _this2.ssp_id);
-                _this2.fetchBudgetData();
+                _this2.mfoTable.changeRoute("/get-strat-concerns/" + _this2.ssp_id + "/" + start + "/" + end);
+                _this2.fetchBudgetData(_this2.ssp_id + "-" + start + "-" + end);
                 _this2.loadMFOs();
                 //Get total numbers of Employees
                 var totalFilledUp = _this2.formOrgStructure.male_filled_up + _this2.formOrgStructure.female_filled_up;
@@ -33131,9 +33140,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       return formattedUseDesc;
     },
     //Get ICT Budget
-    fetchBudgetData: function fetchBudgetData() {
+    fetchBudgetData: function fetchBudgetData(data) {
       var _this3 = this;
-      axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-ict-budget/" + this.ssp_id).then(function (res) {
+      axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-ict-budget/" + data).then(function (res) {
         if (res.data.length > 0) {
           _this3.budget.splice(0); // Clear existing data
           res.data.forEach(function (item, index) {
@@ -33232,27 +33241,30 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this4.getOrgStructureData();
                 });
               }
-              _context2.next = 24;
+              _context2.next = 25;
               break;
             case 20:
               _context2.prev = 20;
               _context2.t0 = _context2["catch"](0);
               // Handle network errors or other unexpected errors
+              if (_context2.t0.code == 419) {
+                window.location.reload();
+              }
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
                 icon: 'error',
                 title: 'Oops...',
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context2.t0);
-            case 24:
-              _context2.prev = 24;
+            case 25:
+              _context2.prev = 25;
               _this4.isLoading = false;
-              return _context2.finish(24);
-            case 27:
+              return _context2.finish(25);
+            case 28:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[0, 20, 24, 27]]);
+        }, _callee2, null, [[0, 20, 25, 28]]);
       }))();
     },
     saveStratConcerns: function saveStratConcerns() {
@@ -33780,17 +33792,27 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getICTUses: function getICTUses(ops_id) {
       var _this10 = this;
       axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-ict-uses/" + ops_id).then(function (res) {
-        _this10.ict_use.splice(0); // Clear existing data
-        res.data.forEach(function (item, index) {
-          // Map each item to a new object with desired property names
-          var newItem = {
-            con_id: item.con_id,
-            problem: item.con_desc,
-            intended: item.use_desc,
-            int_time: item.use_time
-          };
-          _this10.ict_use.push(newItem); // Assign each mapped item to budget using the index
-        });
+        if (res.data.length > 0) {
+          _this10.ict_use.splice(0); // Clear existing data
+          res.data.forEach(function (item, index) {
+            // Map each item to a new object with desired property names
+            var newItem = {
+              con_id: item.con_id,
+              problem: item.con_desc,
+              intended: item.use_desc,
+              int_time: item.use_time
+            };
+            _this10.ict_use.push(newItem); // Assign each mapped item to budget using the index
+          });
+        } else {
+          _this10.ict_use.splice(0);
+          _this10.ict_use.push({
+            con_id: 0,
+            int_time: "",
+            problem: "",
+            intended: ""
+          });
+        }
         _this10.isLoading = false;
       })["catch"](function (error) {
         console.error('Error fetching budget data:', error);
@@ -37434,7 +37456,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.getSelCY();
     this.loadValues();
     document.body.style.overflowY = 'hidden';
-    console.log(this.displayedAgencies);
+    //console.log(this.displayedAgencies);
   },
   // created: function () {},
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapActions)('agency', ['updateAgency'])), {}, {
@@ -37678,7 +37700,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this9.isLoading = true;
               _context.prev = 1;
               _context.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/update-status/' + status + "/" + _this9.start, {
+              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/update-status/' + status + "/" + _this9.start + "/" + _this9.end, {
                 headers: {
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
@@ -41138,7 +41160,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_YearRange = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("YearRange");
   var _component_Agency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Agency");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return !$props.isHidden ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [_cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<a href=\"/dashboard\"><div class=\"mx-6 mt-10 w-70 text-center\"><img src=\"/storage/assets/dost_logo.png\" class=\"sidebar_logo\" alt=\"Logo\"></div><div class=\"text-white text-sm my-4 text-center\"><label class=\"lbl_sidebar\">D O S T</label><br><label class=\"lbl_sidebar_mini\">ISSP Integrated System</label></div></a>", 1)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", _hoisted_3, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_code), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_YearRange), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @input=\"handleCycleYear\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <select for=\"cy\" name=\"cy\" id=\"cy\"\n                    class=\"border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8\">\n                    <option class=\"strong\" value=\"\" selected>Select CY</option>\n                </select> "), this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Agency), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <select for=\"agency\" name=\"agency\" id=\"agency\" v-model=\"filterAgency\"\n                    class=\"mt-1 block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-agn mt-3 strong\">\n                    <option value=\"all\" selected>All Agencies</option>\n                    <option v-for=\"agency in agencyList\" :key=\"agency.agn_id\" :value=\"agency.agn_id\">{{ agency.agn_name }}</option>\n                </select> ")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_5, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.sidebarLinks, function (item, index) {
+  return !$props.isHidden ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [_cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<a href=\"/dashboard\"><div class=\"mx-6 mt-10 w-70 text-center\"><img src=\"/storage/assets/dost_logo.png\" class=\"sidebar_logo\" alt=\"Logo\"></div><div class=\"text-white text-sm my-4 text-center\"><label class=\"lbl_sidebar\">D O S T</label><br><label class=\"lbl_sidebar_mini\">ISSP Integrated System</label></div></a>", 1)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", _hoisted_3, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_code), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_YearRange), this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Agency)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-if=\"this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 2 || this.$page.props.auth.user.usr_level == 3\">\n                <Agency></Agency>\n            </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_5, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.sidebarLinks, function (item, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: index
     }, [item.hasOwnProperty('more') === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {

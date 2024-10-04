@@ -19,6 +19,7 @@ use App\Models\EquipmentDistributionModel;
 use App\Models\VisionMissionStatement;
 use App\Models\HumanResourceModel;
 use App\Models\ISPStatusModel;
+use App\Models\AlteredDataForVersioningModel;
 
 use Carbon\Carbon;
 class ResourceRequirementsController extends Controller
@@ -113,8 +114,70 @@ class ResourceRequirementsController extends Controller
             }
         }
         if($request->ssp_id > 0){  
+            $sspID = $request->ssp_id;
+            //Check previous version/s
+            $check_status = new AgencyProfileController();
+            $getLastStatus = $check_status->cnt_status($sspID);
+            $getAlteredData = AlteredDataForVersioningModel::where('alt_ssp_id', $sspID)->orderBy('alt_ssp_version', 'DESC')->first();
+            $existingRecord = HumanResourceModel::find($sspID);
+            //update versions
+            if(strpos($existingRecord->ssp_version, '-curr')){
+                $old_ssp_version = $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version : 1;
+                $new_ssp_version = $existingRecord->ssp_version;
+            }else{
+                $old_ssp_version =  $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version + 1 : 1;
+                $new_ssp_version =  $old_ssp_version + 1 . '-curr';
+            }
+            //Modify the verison of the ISSP
+            if($getLastStatus === 3){
+                $newValues = [
+                    'agn_ict_orgchart' => $data['existing_ict_org_struct_upload'],
+                    'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
+                    'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                ];
+                // Array to hold altered data
+                $alteredData = [];
+                $ssp_diagrams = ResourceOrganizationalStructure::join('tblissps', 'tblissps.ssp_id', '=', 'tblissp_diagrams.ssp_id')
+                    ->join('tbldost_agency_profiles', 'tbldost_agency_profiles.agn_id', '=', 'tblissps.ssp_agn_id')->where('tblissps.ssp_id', $sspID)->first();
+                // Compare existing values with new values
+                foreach ($newValues as $column => $newValue) {
+                    if($ssp_diagrams->$column != null && $ssp_diagrams->$column !== $newValue) {
+                        // Store the previous
+                        $alteredData[] = [
+                            'alt_ssp_id' => $sspID,
+                            'alt_field' => $column,
+                            'alt_value' => $ssp_diagrams->$column,
+                            'alt_ssp_version' => $old_ssp_version
+                        ];
+                    }
+                }
+
+                // If there are changes, save them to another table
+                if (!empty($alteredData)) {
+                    foreach ($alteredData as $change) {
+                        AlteredDataForVersioningModel::updateOrCreate(
+                            [
+                                'alt_ssp_id' => $change['alt_ssp_id'], 
+                                'alt_field' => $change['alt_field'],
+                                'alt_ssp_version' => $change['alt_ssp_version'],
+                            ],
+                            [
+                            'alt_ssp_id' => $change['alt_ssp_id'],
+                            'alt_field' => $change['alt_field'],
+                            'alt_value' => $change['alt_value'],
+                            'alt_ssp_version' => $change['alt_ssp_version'],
+                            'alt_dt_revised' => date('Y-m-d H:i:s')
+                            ]
+                    );
+                    }
+                }
+
+                //update the revision status
+                $existingRecord->ssp_version = $new_ssp_version ? $new_ssp_version : null;
+                $existingRecord->save();
+            }
             //check if exsit in tblissp_diagrams and update
-            ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
+            ResourceOrganizationalStructure::where('ssp_id', $sspID)
             ->update([
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
@@ -191,8 +254,6 @@ class ResourceRequirementsController extends Controller
             //         ]);
             //     }
             // }
-            //Set status ID
-            $sts_stat = 1;
         }else{
             $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
             $ssp_id = optional(HumanResourceModel::where('ssp_agn_id', $agencyID)
@@ -223,10 +284,10 @@ class ResourceRequirementsController extends Controller
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
             ]);
-            //Set status ID
-            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         }
+        //Set status ID
+        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+        $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         //Save or update status of submission
         ISPStatusModel::create(
             [

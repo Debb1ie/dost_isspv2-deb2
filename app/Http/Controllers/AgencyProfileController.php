@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
 use App\Models\ISPStatusModel;
+use App\Models\AlteredDataForVersioningModel;
+use App\Http\Controllers\AgencyProfileController;
 use Carbon\Carbon;
 
 class AgencyProfileController extends Controller
@@ -48,9 +50,6 @@ class AgencyProfileController extends Controller
             ];
             $validator = Validator::make($request->all(), [
                 'file_org_chart' => 'required',
-                // 'oc_no_reg_offices' => 'required',
-                // 'oc_no_prov_offices' => 'required',
-                // 'oc_no_other_offices' => 'required',
                 'oc_no_actual_plntlla_pos' => 'required',
             ], $messages);
     
@@ -75,9 +74,6 @@ class AgencyProfileController extends Controller
                         'agn_provincial' => $data['oc_no_prov_offices'] ?? 0,
                         'agn_other_offices' => $data['oc_no_other_offices'] ?? 0,
                     ]);
-
-                    // Get the ID of the last saved record
-                    //$lastSavedId = $agencyProfile->agn_id;
 
                     //Set Org & Functional charts
                     if ($request->hasFile('file_org_chart')) {

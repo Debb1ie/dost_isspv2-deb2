@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use App\Models\AgencyProfileModel;
+use App\Models\AlteredDataForVersioningModel;
 use App\Models\CurrentAnnualICTBudgetModel;
 use App\Models\HumanResourceModel;
 use App\Models\ResourceOrganizationalStructure;
@@ -87,14 +88,15 @@ class OrgStructureController extends Controller
         }
     }
 
-    public function getStrategicConcerns(Request $request, $id)
+    public function getStrategicConcerns(Request $request, $id, $start, $end)
     {
         $page = $request->input('page', 1); 
         $perPage = $request->input('per_page', 100); 
         $orderByColumn = $request->input('column', 'ofc_code'); 
         $orderDirection = $request->input('direction', 'ASC'); 
         $searchString = $request->input('search', ''); 
-    
+
+        $cnt_rec = DB::table('tblagency_mfos')->where('mfo_ssp_id', $id)->count();
         $query = DB::table('tblagency_mfos AS mfo')
             ->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
             ->join('tblagency_mfo_operations AS ops', 'ops.ops_mfo_id', '=', 'mfo.mfo_id')
@@ -117,7 +119,34 @@ class OrgStructureController extends Controller
                   ->orWhere('use.use_desc', 'LIKE', "%{$searchString}%");
             });
         }
-        $query->where('mfo.mfo_ssp_id', $id);
+        if($cnt_rec > 0){
+            $sspId = $id;
+            $query->where('mfo.mfo_ssp_id', $id);
+        }else{
+            $sspId = null; // Initialize outside the loop
+            $getPrevRecord1 = DB::table('tblissps')->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
+            if($getPrevRecord1){
+                $getPrevRecord2 = DB::table('tblissps')->where('ssp_date', '<', $start . '-01-01')->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
+
+                foreach ($getPrevRecord2 as $prev) {
+                    if (DB::table('tblagency_mfos')->where('mfo_ssp_id', $prev->ssp_id)->exists()) {
+                        $sspId = $prev->ssp_id; 
+                        break; // Use break instead of return to exit the loop
+                    }
+                }
+            }else{
+                $getPrevRecord2 = DB::table('tblissps')->where('ssp_date', '<', $start . '-01-01')->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
+
+                foreach ($getPrevRecord2 as $prev) {
+                    if (DB::table('tblagency_mfos')->where('mfo_ssp_id', $prev->ssp_id)->exists()) {
+                        $sspId = $prev->ssp_id; 
+                        break; // Use break instead of return to exit the loop
+                    }
+                }
+            }
+            $query->where('mfo.mfo_ssp_id', $sspId);
+        }
+        
         $query->orderBy($orderByColumn, $orderDirection);
 
             // Use paginate method for infinite scrolling
@@ -156,19 +185,19 @@ class OrgStructureController extends Controller
             }
         }
 
-        $tableData = $id > 0 ? $tableData : [];
-        
+        $tableData = $sspId > 0 ? $tableData : [];
         // Return the table data along with pagination info
         return $tableData;
     }
 
     //get ICT Budget
-    public function getICTBudget($id){
-        $get_funds = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $id)->get();
-        $agn_id = DB::table('tblissps')->select('ssp_agn_id')->where('ssp_id', $id)->first();
-        if($id > 0){
+    public function getICTBudget($data){
+        $values = explode('-', $data);
+        $get_funds = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $values[0])->get();
+        $agn_id = DB::table('tblissps')->select('ssp_agn_id')->where('ssp_id', $values[0])->first();
+        if($agn_id){
             $check_status = new AgencyProfileController();
-            $get_funds = (!$agn_id && auth()->user()->usr_level != 3) || ($agn_id && $check_status->check_access($check_status->cnt_status($id))) ? [] : $get_funds;
+            $get_funds = (!$agn_id && auth()->user()->usr_level != 3) || ($agn_id && $check_status->check_access($check_status->cnt_status($values[0]))) ? [] : $get_funds;
         }
         
         return response()->json($get_funds);
@@ -215,21 +244,84 @@ class OrgStructureController extends Controller
                 if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
                     // Access request data
                     $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
-                    $sspYear = $data['ssp_startYear'];
+                    $ssp_startYear = $data['ssp_startYear'];
+                    $ssp_endYear = $data['ssp_endYear'];
                     // Prepare the query to find the record
                     $query = HumanResourceModel::where('ssp_id', $sspID)
                     ->where('ssp_agn_id', $agencyID)
-                    ->where('ssp_date', 'LIKE', "%{$sspYear}%");
+                    ->where('ssp_date', 'LIKE', "%{$ssp_startYear}%");
 
                     // Find the record
                     $existingRecord = $query->first();
 
                     // Determine the date value
-                    $sspDate = $existingRecord &&  $sspYear == date('Y')
-                    ? date('Y-m-d') : $sspYear . '-01-01';
+                    $sspDate = $existingRecord &&  $ssp_startYear == date('Y')
+                    ? date('Y-m-d') : $ssp_startYear . '-01-01';
 
-                    // Update or create the record
+                    //Check latest status if ISSP
+                    $check_status = new AgencyProfileController();
+                    $getLastStatus = $check_status->cnt_status($sspID);
+                    // Update or create the record if not for revision or existing for revision
+                    $getAlteredData = AlteredDataForVersioningModel::where('alt_ssp_id', $sspID)->orderBy('alt_ssp_version', 'DESC')->first();
+                    
                     if ($existingRecord) {
+                        $sts_stat = $getLastStatus;
+                        //update versions
+                        if(strpos($existingRecord->ssp_version, '-curr')){
+                            $old_ssp_version = $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version : 1;
+                            $new_ssp_version = $existingRecord->ssp_version;
+                        }else{
+                            $old_ssp_version =  $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version + 1 : 1;
+                            $new_ssp_version =  $old_ssp_version + 1 . '-curr';
+                        }
+                        //Modify the verison of the ISSP
+                        if($getLastStatus === 3){
+                            $newValues = [
+                                'ssp_prmnt_male' => $data['male_filled_up'] ,
+                                'ssp_prmnt_female' => $data['female_filled_up'] ,
+                                'ssp_cos_male' => $data['male_contractual'] ,
+                                'ssp_cos_female' => $data['female_contractual'] ,
+                                'ssp_nprmnt_male' => $data['male_non_permanent'] ,
+                                'ssp_nprmnt_female' => $data['female_non_permanent'] ,
+                            ];
+                            // Array to hold altered data
+                            $alteredData = [];
+
+                            // Compare existing values with new values
+                            foreach ($newValues as $column => $newValue) {
+                                $newValueInt = intval($newValue);
+                                if ($existingRecord->$column != null && $existingRecord->$column !== $newValueInt) {
+                                    // Store the previous
+                                    $alteredData[] = [
+                                        'alt_ssp_id' => $sspID,
+                                        'alt_field' => $column,
+                                        'alt_value' => $existingRecord->$column,
+                                        'alt_ssp_version' => $old_ssp_version
+                                    ];
+                                }
+                            }
+
+                            // If there are changes, save them to another table
+                            if (!empty($alteredData)) {
+                                foreach ($alteredData as $change) {
+                                    AlteredDataForVersioningModel::updateOrCreate(
+                                        [
+                                            'alt_ssp_id' => $change['alt_ssp_id'], 
+                                            'alt_field' => $change['alt_field'],
+                                            'alt_ssp_version' => $change['alt_ssp_version'],
+                                        ],
+                                        [
+                                        'alt_ssp_id' => $change['alt_ssp_id'],
+                                        'alt_field' => $change['alt_field'],
+                                        'alt_value' => $change['alt_value'],
+                                        'alt_ssp_version' => $change['alt_ssp_version'],
+                                        'alt_dt_revised' => date('Y-m-d H:i:s')
+                                        ]
+                                );
+                                }
+                            }
+                        }
+                        //Update existing record
                         $existingRecord->update([
                             'ssp_date' => $sspDate,
                             'ssp_prmnt_male' => $data['male_filled_up'] ?? 0,
@@ -238,11 +330,19 @@ class OrgStructureController extends Controller
                             'ssp_cos_female' => $data['female_contractual'] ?? 0,
                             'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
                             'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
-                            'ssp_ict_situation' => $data['present_ict_situation'] ?? 0,
                         ]);
                         $humanResource = $existingRecord;
                         $action = 'Updated Existing';
-                    } else {
+
+                        //Update the new record's version
+                        $humanResource->ssp_version = $new_ssp_version ? $new_ssp_version : null;
+                        $humanResource->save();
+
+                    }else{
+                        $sts_stat = 1;
+                        $old_ssp_version =  null;
+                        $new_ssp_version =  null;
+
                         $humanResource = HumanResourceModel::create([
                             'ssp_agn_id' => $agencyID,
                             'ssp_date' => $sspDate,
@@ -252,53 +352,87 @@ class OrgStructureController extends Controller
                             'ssp_cos_female' => $data['female_contractual'] ?? 0,
                             'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
                             'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
-                            'ssp_ict_situation' => $data['present_ict_situation'] ?? 0,
                         ]);
+                        
                         $action = 'Added New';
-                        //Save MFOs based from previous issp
-                        $record_mfo = DB::table('tblagency_mfos')->where('mfo_ssp_id', $sspID);
-                        if($record_mfo->count() > 0){
-                            foreach ($record_mfo->get() as $mfo) {
-                                //Create a new instance for each mfo object
-                                $newMFO = DB::table('tblagency_mfos')->insertGetId([
-                                    'mfo_ssp_id' => $humanResource->ssp_id,
-                                    'mfo_desc' => $mfo->mfo_desc,
-                                ]);
-                                //Save operations
-                                $record_ops = DB::table('tblagency_mfo_operations')->where('ops_mfo_id', $mfo->mfo_id)->get();
-                                foreach ($record_ops as $ops) {
-                                    $newOps = DB::table('tblagency_mfo_operations')->insertGetId([
-                                        'ops_mfo_id' => $newMFO,
-                                        'ops_desc' => $ops->ops_desc,
-                                    ]);
-
-                                    //Save ict concerns
-                                    $record_cons = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $ops->ops_id)->get();
-                                    foreach ($record_cons as $con) {
-                                        $newCon = DB::table('tblagency_mfo_concerns')->insertGetId([
-                                            'con_ops_id' => $newOps,
-                                            'con_desc' => $con->con_desc,
-                                        ]);
-
-                                        //Save ict uses
-                                        $record_uses = DB::table('tblagency_mfo_ict_uses')->where('use_con_id', $con->con_id)->first();
-                                        DB::table('tblagency_mfo_ict_uses')->insert([
-                                            'use_con_id' => $newCon,
-                                            'use_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
-                                            'use_desc' => $record_uses->use_desc,
-                                        ]);
-                                    }
+                    }
+                    //Save previous data if none
+                    $ssp_id = $humanResource->ssp_id; 
+                    //Save MFOs based from previous issp
+                    if(DB::table('tblagency_mfos')->where('mfo_ssp_id', $ssp_id)->count() > 0){
+                        $sspId = $ssp_id;
+                    }else{
+                        $sspId = null; // Initialize outside the loop
+                        $getPrevRecord1 = DB::table('tblissps')->whereBetween('ssp_date', [$ssp_startYear.'-01-01', $ssp_endYear.'-12-31'])->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
+                        if($getPrevRecord1){
+                            $getPrevRecord2 = DB::table('tblissps')->where('ssp_date', '<', $ssp_startYear . '-01-01')->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
+            
+                            foreach ($getPrevRecord2 as $prev) {
+                                if (DB::table('tblagency_mfos')->where('mfo_ssp_id', $prev->ssp_id)->exists()) {
+                                    $sspId = $prev->ssp_id; 
+                                    break; // Use break instead of return to exit the loop
+                                }
+                            }
+                        }else{
+                            $getPrevRecord2 = DB::table('tblissps')->where('ssp_date', '<', $ssp_startYear . '-01-01')->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
+            
+                            foreach ($getPrevRecord2 as $prev) {
+                                if (DB::table('tblagency_mfos')->where('mfo_ssp_id', $prev->ssp_id)->exists()) {
+                                    $sspId = $prev->ssp_id; 
+                                    break; // Use break instead of return to exit the loop
                                 }
                             }
                         }
                     }
-                    $ssp_id = $humanResource->ssp_id; 
+                    if($sspId > 0){
+                        foreach (DB::table('tblagency_mfos')->where('mfo_ssp_id', $sspId)->get() as $mfo) {
+                            //Create a new instance for each mfo object
+                            $newMFO = DB::table('tblagency_mfos')->insertGetId([
+                                'mfo_ssp_id' => $ssp_id,
+                                'mfo_desc' => $mfo->mfo_desc,
+                            ]);
+                            //Save operations
+                            $record_ops = DB::table('tblagency_mfo_operations')->where('ops_mfo_id', $mfo->mfo_id)->get();
+                            foreach ($record_ops as $ops) {
+                                $newOps = DB::table('tblagency_mfo_operations')->insertGetId([
+                                    'ops_mfo_id' => $newMFO,
+                                    'ops_desc' => $ops->ops_desc,
+                                ]);
+
+                                //Save ict concerns
+                                $record_cons = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $ops->ops_id)->get();
+                                foreach ($record_cons as $con) {
+                                    $newCon = DB::table('tblagency_mfo_concerns')->insertGetId([
+                                        'con_ops_id' => $newOps,
+                                        'con_desc' => $con->con_desc,
+                                    ]);
+
+                                    //Save ict uses
+                                    $record_uses = DB::table('tblagency_mfo_ict_uses')->where('use_con_id', $con->con_id)->first();
+                                    DB::table('tblagency_mfo_ict_uses')->insert([
+                                        'use_con_id' => $newCon,
+                                        'use_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
+                                        'use_desc' => $record_uses->use_desc,
+                                    ]);
+                                }
+                            }
+                        }
+                    }
+                    $newValues = [];
+                    $alteredData = [];
+                    $previousRecord = [];
                     //Save Logs
                     $log->save_logs($action . ' Organizational Structure Record of ISSP Id: ' . $ssp_id);
                     //Save or update ICT Present situation
                     if($this->cnt_record('tblissp_diagrams', 'ssp_id', $ssp_id) > 0){
-                        ResourceOrganizationalStructure::where('ssp_id', $ssp_id)
-                        ->update([
+                        $ssp_diagrams = ResourceOrganizationalStructure::where('ssp_id', $ssp_id)->first();
+                        $newValues += [
+                            'ssp_ict_situation' => $data['present_ict_situation'] ,
+                        ];
+                        // Array to hold altered data
+                        $previousRecord = $ssp_diagrams ? $ssp_diagrams->toArray() : [];
+                        //Update data
+                        $ssp_diagrams->update([
                             'ssp_ict_situation' => $data['present_ict_situation'],
                         ]);
                     }else{
@@ -311,12 +445,19 @@ class OrgStructureController extends Controller
                             'ssp_ict_orgplcmnt' => '',
                         ]);
                     }
-
                     // Save/update budget data
                     foreach ($request->budget as $ict_budget) {
                         //print_r($ict_budget['budget_amount']);
-                        $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])->count();
-                        if($cnt_fnd > 0){
+                        $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])->first();
+                        if($cnt_fnd){
+                            $newValues += [
+                                'fnd_source' => $ict_budget['budget_src_fund'],
+                                'fnd_time' => $ict_budget['budget_fnd_time'],
+                                'fnd_amount' => str_replace(',', '', $ict_budget['budget_amount']),
+                            ];
+                            // Array to hold altered data
+                            $previousRecord = $cnt_fnd ? (array)$cnt_fnd : [];
+                            //Update data
                             CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
                             ->update([
                                 'fnd_source' => $ict_budget['budget_src_fund'],
@@ -331,9 +472,41 @@ class OrgStructureController extends Controller
                             ]);
                         }
                     }
+                    // Compare existing values with new values
+                    foreach ($newValues as $column => $newValue) {
+                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                        if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $previousRecord[$column] !== $newValueInt) {
+                            // Store the previous
+                            $alteredData[] = [
+                                'alt_ssp_id' => $ssp_id,
+                                'alt_field' => $column,
+                                'alt_value' => $previousRecord[$column],
+                                'alt_ssp_version' => $old_ssp_version
+                            ];
+                        }
+                    }
+                    // If there are changes, save them to another table
+                    if (!empty($alteredData) && $getLastStatus == 3) {
+                        foreach ($alteredData as $change) {
+                            AlteredDataForVersioningModel::updateOrCreate(
+                                [
+                                    'alt_ssp_id' => $change['alt_ssp_id'], 
+                                    'alt_field' => $change['alt_field'],
+                                    'alt_ssp_version' => $change['alt_ssp_version'],
+                                ],
+                                [
+                                'alt_ssp_id' => $change['alt_ssp_id'],
+                                'alt_field' => $change['alt_field'],
+                                'alt_value' => $change['alt_value'],
+                                'alt_ssp_version' => $change['alt_ssp_version'],
+                                'alt_dt_revised' => date('Y-m-d H:i:s')
+                                ]
+                        );
+                        }
+                    }
                     //Set status ID
-                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-                    $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
+                    //$lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->where('sts_agn_id', $agencyID)->first();
+                    //$sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
                     //Save or update status of submission
                     ISPStatusModel::create(
                         [
@@ -390,11 +563,10 @@ class OrgStructureController extends Controller
                     //Access request data
                     $data = $request->all();
                     $sspYear = $data['ssp_startYear'];
-
                     if($data['ssp_id'] > 0){
                         //Get ISSP data from previous year with latest data
-                        $record_hr = HumanResourceModel::where('ssp_agn_id', $agencyID)->where('ssp_date', 'LIKE', "%{$sspYear}%")->count();
-                        if($record_hr == 0){
+                        $humanResource = HumanResourceModel::where('ssp_agn_id', $agencyID)->where('ssp_date', 'LIKE', "%{$sspYear}%")->count();
+                        if($humanResource == 0){
                             $issp_rec = HumanResourceModel::find($data['ssp_id']);
                             $newISSP = new HumanResourceModel();
                             //Copy the attributes (excluding the 'id' if it's auto-increment)
@@ -492,13 +664,33 @@ class OrgStructureController extends Controller
                             'ssp_ict_orgplcmnt' => '',
                         ]);
                     }
+                    $check_status = new AgencyProfileController();
+                    $getLastStatus = $check_status->cnt_status($ssp_id);
+                    $issp_record = HumanResourceModel::find($ssp_id);
+                    // Update or create the record if not for revision or existing for revision
+                    $getAlteredData = AlteredDataForVersioningModel::where('alt_ssp_id', $ssp_id)->orderBy('alt_ssp_version', 'DESC')->first();
+                    //update versions
+                    if(strpos($issp_record->ssp_version, '-curr')){
+                        $old_ssp_version = $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version : 1;
+                        //$new_ssp_version = $existingRecord->ssp_version;
+                    }else{
+                        $old_ssp_version =  $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version + 1 : 1;
+                        //$new_ssp_version =  $old_ssp_version + 1 . '-curr';
+                    }
+                    $alteredData = [];
+                    $newValues = [];
+                    $previousRecord = [];
                     //Save / update MFO
                     $mfo_id = $data['mfo_id'];//must be actual ID
                     //Save / Update MFO Operations
                     if($mfo_id > 0){
-                        $mfo = DB::table('tblagency_mfos')
-                        ->where('mfo_id', $mfo_id) 
-                        ->update(
+                        $mfo = DB::table('tblagency_mfos')->where('mfo_id', $mfo_id)->first();
+                        $newValues += [
+                            'mfo_id' => $mfo_id,
+                            'mfo_desc' => $data['major_final_output'],
+                        ];
+                        $previousRecord = $mfo ? (array)$mfo : []; 
+                        DB::table('tblagency_mfos')->where('mfo_id', $mfo_id)->update(
                         [
                             'mfo_ssp_id' => $ssp_id,
                             'mfo_desc' => $data['major_final_output']
@@ -519,9 +711,13 @@ class OrgStructureController extends Controller
                     //Save / Update MFO Operations
                     $mfo_ops_id = $data['ops_id'];;//must be actual ID
                     if($mfo_ops_id > 0){
-                        $mfo_ops = DB::table('tblagency_mfo_operations')
-                        ->where('ops_id', $mfo_ops_id) 
-                        ->update(
+                        $mfo_ops = DB::table('tblagency_mfo_operations')->where('ops_id', $mfo_ops_id)->first();
+                        $newValues += [
+                            'ops_id' => $mfo_ops_id,
+                            'ops_desc' => $data['critical_mngt'],
+                        ];
+                        $previousRecord = array_merge($previousRecord, (array)$mfo_ops);
+                        DB::table('tblagency_mfo_operations')->where('ops_id', $mfo_ops_id)->update(
                         [
                             'ops_mfo_id' => $newOrUpdatedMfoId,
                             'ops_desc' => $data['critical_mngt']
@@ -539,9 +735,13 @@ class OrgStructureController extends Controller
                         //Save/ Update MFO intended use of ICT
                         $mfo_con_id = $ict_item['con_id'];//must be actual ID
                         if($mfo_con_id > 0){
-                            $mfo_con = DB::table('tblagency_mfo_concerns')
-                            ->where('con_id', $mfo_con_id) 
-                            ->update(
+                            $mfo_con = DB::table('tblagency_mfo_concerns')->where('con_id', $mfo_con_id)->first();
+                            $newValues += [
+                                'con_id' => $mfo_con_id,
+                                'con_desc' => $ict_item['problem'],
+                            ];
+                            $previousRecord = array_merge($previousRecord, (array)$mfo_con);
+                            DB::table('tblagency_mfo_concerns')->where('con_id', $mfo_con_id)->update(
                             [
                                 'con_ops_id' => $newOrUpdatedMfoOpsId,
                                 'con_desc' => $ict_item['problem']
@@ -563,8 +763,48 @@ class OrgStructureController extends Controller
                                 'use_desc' => $ict_item['intended']
                             ]); 
                     }
+                    // Compare existing values with new values
+                   // dd($newValues);
+                    foreach ($newValues as $column => $newValue) {
+                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                        if (isset($previousRecord[$column]) && $previousRecord[$column] !== $newValueInt) {
+                            // Store the previous
+                            $alteredData[] = [
+                                'alt_ssp_id' => $ssp_id,
+                                'alt_field' => $column,
+                                'alt_value' => $previousRecord[$column],
+                                'alt_mfo_id' => $newOrUpdatedMfoId,
+                                'alt_ops_id' => $newOrUpdatedMfoOpsId,
+                                'alt_con_id' => $newOrUpdatedMfoConId,
+                                'alt_ssp_version' => $old_ssp_version
+                            ];
+                        }
+                    }
+                    // If there are changes, save them to another table
+                    if (!empty($alteredData) && $getLastStatus == 3) {
+                        foreach ($alteredData as $change) {
+                            AlteredDataForVersioningModel::updateOrCreate(
+                                [
+                                    'alt_ssp_id' => $change['alt_ssp_id'], 
+                                    'alt_field' => $change['alt_field'],
+                                    'alt_ssp_version' => $change['alt_ssp_version'],
+                                ],
+                                [
+                                'alt_ssp_id' => $change['alt_ssp_id'],
+                                'alt_field' => $change['alt_field'],
+                                'alt_value' => $change['alt_value'],
+                                'alt_mfo_id' => $change['alt_field'] === 'mfo_desc' ? $change['alt_mfo_id'] : 0,
+                                'alt_ops_id' => $change['alt_field'] === 'ops_desc' ? $change['alt_ops_id'] : 0,
+                                'alt_con_id' => $change['alt_field'] === 'con_desc' ? $change['alt_con_id'] : 0,
+                                'alt_ssp_version' => $change['alt_ssp_version'],
+                                'alt_dt_revised' => date('Y-m-d H:i:s')
+                                ]
+                            );
+                        }
+                    }  
+                    //dd($alteredData);
                     //Set status ID
-                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
+                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->where('sts_agn_id', $agencyID)->first();
                     $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
                     //Save or update status of submission
                     ISPStatusModel::create(

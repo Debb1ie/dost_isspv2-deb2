@@ -48,11 +48,14 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function updateStatus($status, $year, UserLogsController $log){
+    public function updateStatus($status, $start, $end, UserLogsController $log){
         //Save or update status of submission
         $user_agn_id = auth()->user()->usr_agn_id;
         //Check for any empty entries/required fields
-        // Define tables and required fields
+        //Define tables and required fields
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $user_agn_id)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->first();
+        $year = $get_issp->ssp_date;
+
         $tables = [
             'tbldost_agencies' => [
                 'table_name' => 'Agency Profile', 
@@ -197,9 +200,9 @@ class DashboardController extends Controller
                 $errors[] = "*No entry found in <b>$tbl_name</b>.";
                 continue;
             }
+
             //$emptyFields = [];
             // Check if required fields are not empty
-            
             foreach ($fields as $field => $label) {
                 if (empty($entry->$field)) {
                     $unfilledErrors[] = " $num. <b>'$label'</b> in <b>$tbl_name</b>,";   
@@ -213,6 +216,7 @@ class DashboardController extends Controller
             ISPStatusModel::create(
                 [
                     'sts_agn_id' => $user_agn_id,
+                    'sts_ssp_id' => $get_issp->ssp_id,
                     'sts_time' => date('Y-m-d H:i:s'),
                     'sts_stage' =>  $status,
                     'sts_remarks' => '',
@@ -224,7 +228,7 @@ class DashboardController extends Controller
             $log->save_logs('Updated ISSP record Status to: ' . $status);
     
             return response()->json(['status' => 'success', 'data' => null]);
-        }else {
+        }else{
             //dd($errors);
             return response()->json([
                 'status' => 'error',

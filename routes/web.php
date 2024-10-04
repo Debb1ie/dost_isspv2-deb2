@@ -63,7 +63,7 @@ Route::middleware([
         Route::get('/api/info-systems-data/{start}/{end}/{agencyID}', [DashboardController::class, 'getInfoSystemsData']);
         Route::get('/api/ict-projects-data/{start}/{end}/{agencyID}', [DashboardController::class, 'getICTProjectsData']);
         Route::get('/api/agency-profiles/{start}/{end}/{agencyID}', [DashboardController::class, 'getAgencyProfiles']);
-        Route::post('/update-status/{status}/{year}', [DashboardController::class, 'updateStatus']);
+        Route::post('/update-status/{status}/{yrStart}/{yrEnd}', [DashboardController::class, 'updateStatus']);
         Route::post('/update-status-admin/{status}/{id}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
         Route::get('/get-status/{start}/{end}/{agencyID}', [DashboardController::class, 'getStatus']);
         Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
@@ -86,7 +86,7 @@ Route::middleware([
 
         // Manage Strategic Plan > Organizational Structure
         Route::get('/get-org-structure/{start}/{end}/{agencyID}', [OrgStructureController::class, 'getOrgStructure']);
-        Route::get('/get-strat-concerns/{id}', [OrgStructureController::class, 'getStrategicConcerns']);
+        Route::get('/get-strat-concerns/{id}/{start}/{end}', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('/get-ict-budget/{id}', [OrgStructureController::class, 'getICTBudget']);
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
         Route::get('/get-mfos/{ssp_id}', [OrgStructureController::class, 'getMFOs']);

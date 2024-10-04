@@ -10,6 +10,7 @@ class HumanResourceModel extends Model
     use HasFactory;
 
     protected $table = 'tblissps';
+    protected $primaryKey = 'ssp_id';
 
     protected $fillable = [
         'ssp_id',
@@ -21,9 +22,8 @@ class HumanResourceModel extends Model
         'ssp_cos_female',
         'ssp_nprmnt_male',
         'ssp_nprmnt_female',
+        'ssp_version',
     ];
-
-    protected $primaryKey = 'ssp_id';
 
     public $timestamps = false;
 }

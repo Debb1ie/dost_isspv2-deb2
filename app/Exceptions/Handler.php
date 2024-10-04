@@ -53,7 +53,7 @@ class Handler extends ExceptionHandler
         if ($exception instanceof \Illuminate\Session\TokenMismatchException) {
             // Redirect to the login page
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Session expired. Please log in again.'], 419);
+                return response()->json(['code' => '419', 'message' => 'Session expired. Please log in again.'], 419);
             }
             return redirect()->route('login')->with('error', 'Session expired. Please log in again.');
         }
