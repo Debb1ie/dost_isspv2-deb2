@@ -13,7 +13,6 @@ class AlteredDataForVersioningModel extends Model
 
     protected $fillable = [
         'alt_id',
-        'alt_agn_id',
         'alt_ssp_id',
         'alt_field',
         'alt_value',

@@ -1228,6 +1228,8 @@ export default {
                     } 
                 }
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 const response = await axios.post('/store-proposed-is', formData, {
                     headers: {
                         'Content-Type': 'application/json',
@@ -1287,6 +1289,8 @@ export default {
                 }
                 //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 const response = await axios.post('/store-db-req', formData, {
                     headers: {
                         'Content-Type': 'application/json',
@@ -1456,6 +1460,9 @@ export default {
                 formData.append('ssp_agency', agency);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
                 formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
+                formData.append('agencyID', agency);
+                formData.append('verifyStartYear', startYear);
+                formData.append('verifyEndYear', endYear);
                 console.log(formData.toString());
                 const response = await axios.post('/store-is-strat', formData, {
                     headers: {

@@ -157,6 +157,8 @@ export default {
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('agencyID', agency);
                 formData.append('file_func_chart', this.file_fic === undefined || this.file_fic === null || this.file_fic === '' ? '' : this.file_fic);
+                formData.append('verifyStartYear', this.start);
+                formData.append('verifyEndYear', this.end);
                 const response = await axios.post('/store-vision-mission', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),

@@ -39,6 +39,25 @@
                             </p>
                         </li> -->
                     </ul>
+                    <!-- <Versioning /> -->
+                    <div class="relative inline-block text-left">
+                        <button
+                            @click="toggleDropdown"
+                            class="inline-flex justify-center w-full rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500"
+                        >
+                            Actions
+                            <svg class="-mr-1 ml-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06 0L10 10.64l3.71-3.43a.75.75 0 111.04 1.08l-4.25 3.88a.75.75 0 01-1.04 0l-4.25-3.88a.75.75 0 010-1.08z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <div v-if="isDropdownOpen" class="absolute right-0 z-10 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical">
+                            <div class="py-1" role="none">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" @click.prevent="optionSelected('Option 1')">Option 1</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" @click.prevent="optionSelected('Option 2')">Option 2</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" @click.prevent="optionSelected('Option 3')">Option 3</a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <!-- loading screen -->
@@ -82,7 +101,7 @@ import ISStrategyForm from "../Components/forms/SP-ISStrategy.vue";
 import ICTProjectsForm from "../Components/forms/SP-ICTProjects.vue";
 import ResourceRequirementsForm from "../Components/forms/SP-ResourceRequirements.vue";
 import InfrastructureInventoryForm from "../Components/forms/SP-InfrastructureInventory.vue";
-
+import Versioning from "../Components/Versioning.vue";
 
 export default {
     components: {
@@ -100,11 +119,13 @@ export default {
         ISStrategyForm,
         ICTProjectsForm,
         ResourceRequirementsForm,
-        InfrastructureInventoryForm
+        InfrastructureInventoryForm,
+        Versioning
     },
     props: ["data", "errors"],
     data() {
         return {
+            isDropdownOpen: false,
             navList: [
                 {
                     
@@ -119,6 +140,14 @@ export default {
         };
     },
     methods: {
+        toggleDropdown() {
+            this.isDropdownOpen = !this.isDropdownOpen;
+        },
+        optionSelected(option) {
+            // Handle the selected option
+            console.log('Selected:', option);
+            this.isDropdownOpen = false; // Close the dropdown after selection
+        },
         activeClassTab(page) {
             if (page === this.tabPage) {
                 return "inline-block py-5 px-6 bg-sidebar rounded-t-lg text-white active cursor-pointer border-t border-transparent  shadow-inner"; 

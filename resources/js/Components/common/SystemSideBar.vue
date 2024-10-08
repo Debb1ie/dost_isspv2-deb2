@@ -15,16 +15,14 @@
         </a>
         <div class="mt-8 flex flex-col">
             <label v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ agn_code }}</label>
-            <YearRange></YearRange>
-            <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">
+                <YearRange></YearRange>
+            <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                 <Agency></Agency>
             </div>
-            <!-- <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 2 || this.$page.props.auth.user.usr_level == 3">
-                <Agency></Agency>
-            </div> -->
-            <ul
-                class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer"
-            >
+            <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 2 || this.$page.props.auth.user.usr_level === 3">
+                <Versioning></Versioning>
+            </div>
+            <ul class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer">
                 <template v-for="(item, index) in sidebarLinks" :key="index">
                     <li
                         :class="
@@ -97,10 +95,12 @@
 <script>
 import YearRange from "../YearRange.vue";
 import Agency from "../Agency.vue";
+import Versioning from "../Versioning.vue";
 export default {
     components: {
         YearRange,
-        Agency
+        Agency,
+        Versioning
     },
     props: ["data", "errors", "title", "label", "isHidden"],
     data() {

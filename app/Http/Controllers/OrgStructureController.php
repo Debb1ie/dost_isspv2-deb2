@@ -311,11 +311,11 @@ class OrgStructureController extends Controller
                                             'alt_ssp_version' => $change['alt_ssp_version'],
                                         ],
                                         [
-                                        'alt_ssp_id' => $change['alt_ssp_id'],
-                                        'alt_field' => $change['alt_field'],
-                                        'alt_value' => $change['alt_value'],
-                                        'alt_ssp_version' => $change['alt_ssp_version'],
-                                        'alt_dt_revised' => date('Y-m-d H:i:s')
+                                            'alt_ssp_id' => $change['alt_ssp_id'],
+                                            'alt_field' => $change['alt_field'],
+                                            'alt_value' => $change['alt_value'],
+                                            'alt_ssp_version' => $change['alt_ssp_version'],
+                                            'alt_dt_revised' => date('Y-m-d H:i:s')
                                         ]
                                 );
                                 }
@@ -338,7 +338,28 @@ class OrgStructureController extends Controller
                         $humanResource->ssp_version = $new_ssp_version ? $new_ssp_version : null;
                         $humanResource->save();
 
-                    }else{
+                        //Save ICT budget
+                        $record_budget = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspID)->get();
+                        foreach ($record_budget as $budget) {
+                            $existingBudget = CurrentAnnualICTBudgetModel::where([
+                                'fnd_ssp_id' => $sspID,
+                                'fnd_source' => $budget->fnd_source,
+                                'fnd_amount' => $budget->fnd_amount,
+                                'fnd_version' => $old_ssp_version,
+                            ])->first();
+                            
+                            // If no existing record, create a new one
+                            if (!$existingBudget) {
+                                $newBudget = CurrentAnnualICTBudgetModel::create([
+                                    'fnd_ssp_id' => $sspID,
+                                    'fnd_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
+                                    'fnd_source' => $budget->fnd_source,
+                                    'fnd_amount' => $budget->fnd_amount,
+                                    'fnd_version' => $old_ssp_version,
+                                ]);
+                            }
+                        }
+                    }else{ 
                         $sts_stat = 1;
                         $old_ssp_version =  null;
                         $new_ssp_version =  null;
@@ -383,37 +404,39 @@ class OrgStructureController extends Controller
                                 }
                             }
                         }
-                    }
-                    if($sspId > 0){
-                        foreach (DB::table('tblagency_mfos')->where('mfo_ssp_id', $sspId)->get() as $mfo) {
-                            //Create a new instance for each mfo object
-                            $newMFO = DB::table('tblagency_mfos')->insertGetId([
-                                'mfo_ssp_id' => $ssp_id,
-                                'mfo_desc' => $mfo->mfo_desc,
-                            ]);
-                            //Save operations
-                            $record_ops = DB::table('tblagency_mfo_operations')->where('ops_mfo_id', $mfo->mfo_id)->get();
-                            foreach ($record_ops as $ops) {
-                                $newOps = DB::table('tblagency_mfo_operations')->insertGetId([
-                                    'ops_mfo_id' => $newMFO,
-                                    'ops_desc' => $ops->ops_desc,
+
+                        //Save previous mfo records
+                        if($sspId > 0){
+                            foreach (DB::table('tblagency_mfos')->where('mfo_ssp_id', $sspId)->get() as $mfo) {
+                                //Create a new instance for each mfo object
+                                $newMFO = DB::table('tblagency_mfos')->insertGetId([
+                                    'mfo_ssp_id' => $sspId,
+                                    'mfo_desc' => $mfo->mfo_desc,
                                 ]);
-
-                                //Save ict concerns
-                                $record_cons = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $ops->ops_id)->get();
-                                foreach ($record_cons as $con) {
-                                    $newCon = DB::table('tblagency_mfo_concerns')->insertGetId([
-                                        'con_ops_id' => $newOps,
-                                        'con_desc' => $con->con_desc,
+                                //Save operations
+                                $record_ops = DB::table('tblagency_mfo_operations')->where('ops_mfo_id', $mfo->mfo_id)->get();
+                                foreach ($record_ops as $ops) {
+                                    $newOps = DB::table('tblagency_mfo_operations')->insertGetId([
+                                        'ops_mfo_id' => $newMFO,
+                                        'ops_desc' => $ops->ops_desc,
                                     ]);
-
-                                    //Save ict uses
-                                    $record_uses = DB::table('tblagency_mfo_ict_uses')->where('use_con_id', $con->con_id)->first();
-                                    DB::table('tblagency_mfo_ict_uses')->insert([
-                                        'use_con_id' => $newCon,
-                                        'use_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
-                                        'use_desc' => $record_uses->use_desc,
-                                    ]);
+    
+                                    //Save ict concerns
+                                    $record_cons = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $ops->ops_id)->get();
+                                    foreach ($record_cons as $con) {
+                                        $newCon = DB::table('tblagency_mfo_concerns')->insertGetId([
+                                            'con_ops_id' => $newOps,
+                                            'con_desc' => $con->con_desc,
+                                        ]);
+    
+                                        //Save ict uses
+                                        $record_uses = DB::table('tblagency_mfo_ict_uses')->where('use_con_id', $con->con_id)->first();
+                                        DB::table('tblagency_mfo_ict_uses')->insert([
+                                            'use_con_id' => $newCon,
+                                            'use_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
+                                            'use_desc' => $record_uses->use_desc,
+                                        ]);
+                                    }
                                 }
                             }
                         }
@@ -432,7 +455,7 @@ class OrgStructureController extends Controller
                         // Array to hold altered data
                         $previousRecord = $ssp_diagrams ? $ssp_diagrams->toArray() : [];
                         //Update data
-                        $ssp_diagrams->update([
+                        ResourceOrganizationalStructure::where('ssp_id', $ssp_id)->update([
                             'ssp_ict_situation' => $data['present_ict_situation'],
                         ]);
                     }else{
@@ -445,6 +468,7 @@ class OrgStructureController extends Controller
                             'ssp_ict_orgplcmnt' => '',
                         ]);
                     }
+                   
                     // Save/update budget data
                     foreach ($request->budget as $ict_budget) {
                         //print_r($ict_budget['budget_amount']);
@@ -456,12 +480,13 @@ class OrgStructureController extends Controller
                                 'fnd_amount' => str_replace(',', '', $ict_budget['budget_amount']),
                             ];
                             // Array to hold altered data
-                            $previousRecord = $cnt_fnd ? (array)$cnt_fnd : [];
+                            $previousRecord = array_merge($previousRecord, (array)$cnt_fnd);
                             //Update data
                             CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
                             ->update([
                                 'fnd_source' => $ict_budget['budget_src_fund'],
                                 'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                                'fnd_version' => $new_ssp_version,
                             ]);
                         }else{
                             CurrentAnnualICTBudgetModel::create([
@@ -469,6 +494,7 @@ class OrgStructureController extends Controller
                                 'fnd_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                 'fnd_source' => $ict_budget['budget_src_fund'],
                                 'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
+                                'fnd_version' => $new_ssp_version,
                             ]);
                         }
                     }
@@ -476,7 +502,7 @@ class OrgStructureController extends Controller
                     foreach ($newValues as $column => $newValue) {
                         $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
                         if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $previousRecord[$column] !== $newValueInt) {
-                            // Store the previous
+                            // Store the previous 
                             $alteredData[] = [
                                 'alt_ssp_id' => $ssp_id,
                                 'alt_field' => $column,

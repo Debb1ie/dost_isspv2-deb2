@@ -53,9 +53,9 @@ class DashboardController extends Controller
         $user_agn_id = auth()->user()->usr_agn_id;
         //Check for any empty entries/required fields
         //Define tables and required fields
-        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $user_agn_id)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->first();
+        $get_issp = HumanResourceModel::where('ssp_agn_id', $user_agn_id)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $year = $get_issp->ssp_date;
-
+        $cnt_status = $get_issp ? ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $get_issp->ssp_id)->first() : null;
         $tables = [
             'tbldost_agencies' => [
                 'table_name' => 'Agency Profile', 
@@ -223,7 +223,9 @@ class DashboardController extends Controller
                     'sts_usr_id' => auth()->user()->usr_id,
                 ]
             );
-    
+            //Update version of ISSP to done or submitted for approval
+            $get_issp->ssp_version = $get_issp->ssp_version ? substr($get_issp->ssp_version, 0, -5) . '-done' : null;
+            $get_issp->save();
             //Save Logs
             $log->save_logs('Updated ISSP record Status to: ' . $status);
     
@@ -235,7 +237,6 @@ class DashboardController extends Controller
                 'errors' => array_merge($unfilledErrors, $errors)
             ]);
         }
-        //return response()->json(['status' => 'success', 'data' => null]);
     }
 
     public function updateStatusFromAdmin($status, $id, $remarks, UserLogsController $log){

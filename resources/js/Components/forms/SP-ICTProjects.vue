@@ -1562,6 +1562,8 @@ export default {
                 formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
                 formData.append('ict_project', this.ict_project);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 const response = await axios.post('/store-ict-project', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -2279,6 +2281,8 @@ export default {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-ict-resource', formData);
                 
@@ -2565,6 +2569,8 @@ export default {
                 formData.append('pmf_resp_coll_data', this.frmPMF.pmf_resp_coll_data);
 
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-pmf', formData);
 

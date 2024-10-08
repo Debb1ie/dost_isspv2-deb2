@@ -739,8 +739,9 @@ export default {
                 formData.append('ssp_startYear', startYear);
                 formData.append('ssp_endYear', endYear);
                 formData.append('ssp_agency', agency);
-                console.log(formData.toString());
-                //const response = await axios.post('/store-is-strat', formData);
+                formData.append('agencyID', agency);
+                formData.append('verifyStartYear', startYear);
+                formData.append('verifyEndYear', endYear);
                 const response = await axios.post('/store-org-struct', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -836,6 +837,8 @@ export default {
                 formData.append('ssp_startYear', startYear);
                 formData.append('ssp_endYear', endYear);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('verifyStartYear', startYear);
+                formData.append('verifyEndYear', endYear);
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',

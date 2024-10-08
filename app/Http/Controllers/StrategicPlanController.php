@@ -31,6 +31,14 @@ class StrategicPlanController extends Controller
         return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agn_name' => $get_agn_name]);
     }
 
+    public function getVersions(){
+
+    }
+
+    public function getVersionNo(){
+        
+    }
+
     //Update Ranking from table data
     public function updateRanking(Request $request){
         try {

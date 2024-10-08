@@ -307,6 +307,8 @@ export default {
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('agencyID', agency);
                 formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
+                formData.append('verifyStartYear', this.start);
+                formData.append('verifyEndYear', this.end);
                 const response = await axios.post('/store-agency-profile', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',

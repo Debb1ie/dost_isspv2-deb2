@@ -190,6 +190,10 @@ const globalStateAgency = reactive({
     globalAgencyID: 0,
   });
 
+const globalStateVersion = reactive({
+    globalVersionNo: 0,
+});
+
 // Set default headers if necessary
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 axios.defaults.headers.common['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
@@ -199,7 +203,9 @@ axios.interceptors.response.use(
     response => response,
     error => {
         if (error.response && error.response.status === 419) { // 419 is the status code for CSRF token mismatch
-            alert('Session expired. Please refresh the page.');
+            //alert('Session expired. Please refresh the page.');
+            console.log('Session expired. Please refresh the page.');
+            window.location.reload();
             // Optionally, redirect to the login page or a specific route
             // window.location.href = '/login'; // Uncomment to redirect
         }
@@ -222,6 +228,7 @@ createInertiaApp({
             .provide('globalState', globalState)
             .directive('disable-all', disableAll)
             .provide('globalStateAgency', globalStateAgency)
+            .provide('globalStateVersion', globalStateVersion)
             .mount(el);
     },
     progress: {

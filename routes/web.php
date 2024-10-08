@@ -91,6 +91,7 @@ Route::middleware([
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
         Route::get('/get-mfos/{ssp_id}', [OrgStructureController::class, 'getMFOs']);
         Route::get('/get-fund-sources', [OrgStructureController::class, 'getFundSources']);
+        Route::delete('/del-strat_concern/{id}/{type}', [OrgStructureController::class, 'deleteStratConcern']);
 
         // Manage Strategic Plan > IS Strategy
         Route::get('/get-sel-dbreq/{id}', [IsStrategyController::class, 'getDBReqs']);
@@ -99,6 +100,7 @@ Route::middleware([
         Route::get('/get-is-list/{start}/{end}/{agencyID}', [IsStrategyController::class, 'getPropISList']);
         Route::get('/get-info-sys/{id}', [IsStrategyController::class, 'getInfoSys']);
         Route::get('/get-db-req/{id}', [IsStrategyController::class, 'getDBReq']);
+        Route::delete('/del-is_strat/{id}/{type}', [IsStrategyController::class, 'deleteISStrat']);
 
         //Manage ICT Project
         Route::get('/get-ict-projects/{start}/{end}/{agencyID}', [IctProjectController::class, 'getICTProjects']);
@@ -106,6 +108,7 @@ Route::middleware([
         Route::get('/get-resource-reqs', [IctProjectController::class, 'getResourceReqsList']);
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
+        Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
         
         //Manage ICT Resource Requirements
         Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
@@ -115,6 +118,8 @@ Route::middleware([
         Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
         Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
         Route::get('/get-item-info/{id}', [IctProjectController::class, 'getItemInfo']);
+        Route::delete('/delete-ict-resource/{id}', [IctProjectController::class, 'destroyResourceReq']);
+        Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
 
         //Manage PMF
         Route::get('/get-pmf/{id}', [IctProjectController::class, 'getPMF']);
@@ -123,13 +128,13 @@ Route::middleware([
         //Manage Resource Requirements
         // Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
         // Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
-        Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
-        
         //Office Productivity, Continuing Costs
+        Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);     
         Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
         Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
         Route::get('/get-res-req-total/{id}/{search?}/{agencyID}/{start}/{end}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
+        Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
 
         // Manage Infrastructure Inventory
 
@@ -139,20 +144,14 @@ Route::middleware([
             Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
             Route::post('/store-org-struct', [OrgStructureController::class, 'saveOrgStructure']);
             Route::post('/store-stratConcern', [OrgStructureController::class, 'saveStratConcern']);
-            Route::delete('/del-strat_concern/{id}/{type}', [OrgStructureController::class, 'deleteStratConcern']);
             Route::post('/store-proposed-is', [IsStrategyController::class, 'saveProposedIS']);
             Route::post('/store-db-req', [IsStrategyController::class, 'saveDBRequired']);
             Route::post('/store-is-strat', [IsStrategyController::class, 'saveISStrategy']);
-            Route::delete('/del-is_strat/{id}/{type}', [IsStrategyController::class, 'deleteISStrat']);
             Route::post('/store-ict-project', [IctProjectController::class, 'saveICTProject']);
-            Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
             Route::post('/store-ict-resource', [IctProjectController::class, 'storeResourceReq']);
-            Route::delete('/delete-ict-resource/{id}', [IctProjectController::class, 'destroyResourceReq']);
             Route::post('/store-pmf', [IctProjectController::class, 'storePMF']);
-            Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
             Route::post('/store-ict-structure', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
             Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
-            Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
         });
 
         //Report
@@ -210,6 +209,10 @@ Route::middleware([
         Route::delete('/del-user/{id}', [UserAccountController::class, "deleteUser"]);
         Route::get('/auto-suggest-user/{query}', [UserAccountController::class, "getSuggestedNames"]);
         Route::post('/send-invite-confirmation', [UserAccountController::class, 'sendInviteConfirmation']);
+
+        //Get ISSP versions if any
+        Route::get('/get-versions', [StrategicPlanController::class, "getVersions"]);
+        Route::get('/get-version-no', [StrategicPlanController::class, "getVersionNo"]);
     });
     
     Route::get('/first-login', [DashboardController::class, 'firstLoginPage'])->name('first-login');

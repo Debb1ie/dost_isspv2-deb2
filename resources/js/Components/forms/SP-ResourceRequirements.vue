@@ -1285,7 +1285,8 @@ export default {
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
-            
+                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 // if (this.frmResReq.rr_classification) {
                 //     let classificationValue = this.frmResReq.rr_classification.value;
                 //     formData.append('rr_classif', this.frmResReq.rr_classification.value);
@@ -1652,13 +1653,10 @@ export default {
                 formData.append('existing_ict_org_struct_upload', this.file_existing_ictos === undefined || this.file_existing_ictos === null || this.file_existing_ictos === '' ? '' : this.file_existing_ictos);
                 formData.append('proposed_ict_org_struct_upload', this.file_proposed_ictos === undefined || this.file_proposed_ictos === null || this.file_proposed_ictos === '' ? '' : this.file_proposed_ictos);
                 formData.append('placement_ict_org_struct_upload', this.file_placement_ictos === undefined || this.file_placement_ictos === null || this.file_placement_ictos === '' ? '' : this.file_placement_ictos);
-
-                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                    formData.append('start_year', this.startYear);
-                }else{ // initial year value if any
-                    formData.append('start_year', this.startCY);
-                }
-
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                formData.append('verifyStartYear', startYear);
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
+                formData.append('start_year', startYear);
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
                         headers: {
