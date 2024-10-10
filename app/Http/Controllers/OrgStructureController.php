@@ -319,6 +319,18 @@ class OrgStructureController extends Controller
         return response()->json($get_ict_use);
     }
 
+    // Helper function to find last index
+    public function array_last_index_of(array $array, $value)
+    {
+        $index = -1;
+        foreach ($array as $key => $val) {
+            if ($val === $value) {
+                $index = $key;
+            }
+        }
+        return $index;
+    }
+
     // Saving organizational structure
     public function saveOrgStructure(Request $request, UserLogsController $log)
     {
@@ -336,9 +348,38 @@ class OrgStructureController extends Controller
                 'male_non_permanent' => 'required',
                 'female_non_permanent' => 'required',
                 'present_ict_situation' => 'required', 
-                // 'budget.*.budget_src_fund' => ['required', new UniqueBudgetSrcFund],
-                'budget.*.budget_src_fund' => 'required',
+                // 'budget.*.budget_src_fund' => ['required', new UniqueBudgetSrcFund()],
+                // 'budget.*.budget_src_fund' => 'required',
                 'budget.*.budget_amount' => 'required',
+                'budget.*.budget_src_fund' => ['required', function ($attribute, $value, $fail) use ($request) {
+                    $budgetSrcFunds = $request->input('budget.*.budget_src_fund');
+                    // Filter out empty values
+                    $filteredFunds = array_filter($budgetSrcFunds, function($fund) {
+                        return !empty($fund);
+                    });
+
+                    $duplicates = array_count_values($filteredFunds);
+                    
+                    // Get the index of the current field
+                    $currentIndex = (int) substr($attribute, strpos($attribute, '.') + 1);
+
+                    // Check if the current value has duplicates
+                    if (isset($duplicates[$value]) && $duplicates[$value] > 1) {
+                        // Check how many times this value has been seen before this index
+                        $occurrencesBefore = 0;
+
+                        for ($i = 0; $i < $currentIndex; $i++) {
+                            if ($budgetSrcFunds[$i] === $value) {
+                                $occurrencesBefore++;
+                            }
+                        }
+
+                        // If the value has been seen before, add the error
+                        if ($occurrencesBefore > 0) {
+                            $fail("This source of fund is already selected.");
+                        }
+                    }
+                }],
             ], $messages);
 
             // Check if validation fails

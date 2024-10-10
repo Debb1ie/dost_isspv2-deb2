@@ -1106,6 +1106,19 @@ export default {
                     this.errors[`budget.${i}.budget_amount`] = [''];
                 }
             }
+
+            // Check for duplicate budget_src_fund
+            if (this.budget.length > 1) {
+                const selectedFunds = this.budget.slice(0, this.budget.length - 1).map(b => b.budget_src_fund);
+                const newBudgetSource = this.budget[this.budget.length - 1].budget_src_fund;
+
+                if (selectedFunds.includes(newBudgetSource)) {
+                    this.errors[`budget.${this.budget.length - 1}.budget_src_fund`] = ['This source of fund is already selected.'];
+                    return;
+                }
+            }
+
+            // If there are no errors, add a new row
             this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
         },
         removeRow: function (index, fnd_time, type) {

@@ -33813,6 +33813,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           this.errors["budget.".concat(i, ".budget_amount")] = [''];
         }
       }
+
+      // Check for duplicate budget_src_fund
+      if (this.budget.length > 1) {
+        var selectedFunds = this.budget.slice(0, this.budget.length - 1).map(function (b) {
+          return b.budget_src_fund;
+        });
+        var newBudgetSource = this.budget[this.budget.length - 1].budget_src_fund;
+        if (selectedFunds.includes(newBudgetSource)) {
+          this.errors["budget.".concat(this.budget.length - 1, ".budget_src_fund")] = ['This source of fund is already selected.'];
+          return;
+        }
+      }
+
+      // If there are no errors, add a new row
       this.budget.push({
         budget_fnd_time: "",
         budget_src_fund: "",
