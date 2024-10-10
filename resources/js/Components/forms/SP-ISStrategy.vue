@@ -652,7 +652,8 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
-import { mapGetters, useStore} from 'vuex';
+
+import { mapGetters, useStore, mapState} from 'vuex';
 
 import { vInfiniteScroll } from '@vueuse/components';
 import { useTableData } from "../composables/tables.js";
@@ -802,6 +803,8 @@ export default {
             endCY: null,
             //selected agency for admin account
             initialAgencyID: 0,
+            //selected version if any
+            selVersion: 0,
         };
     },
 
@@ -845,7 +848,8 @@ export default {
         },
         //listen to year changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
+        ...mapGetters('agency', ['agencyID']),
+        ...mapState('sel_version', ['selectedVersion']),
     },
     mounted() {
          //Get selected agency / years if has selected value initially
@@ -1351,7 +1355,7 @@ export default {
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             try{
-                const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
+                const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency + "/" + this.selVersion);
                 const data = await response.json();
                 this.ssp_id = data.ssp_id ?? 0;
                 this.file_is_interface_chart = data.ssp_isdiagram ?? '';
@@ -1894,6 +1898,16 @@ export default {
             const globalStateAgency = inject('globalStateAgency');
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
+        async getSelVersion(version) {
+            this.selVersion = version;
+            this.isLoading = true;
+            // Execute the data fetching
+            await this.getISStratData();
+            //console.log('Method called with value:', version);
+        },
+    },
+    created(){
+        this.selVersion = localStorage.getItem("versionNo");
     },
     watch: {
         filteredData_prop(newVal) {
@@ -1903,6 +1917,9 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
+        selectedVersion(newValue) {
+            this.getSelVersion(newValue);
+        },
     },
 };
 </script>

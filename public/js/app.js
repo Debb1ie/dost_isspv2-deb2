@@ -22526,7 +22526,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       hasVersions: false
     };
   },
-  created: function created() {
+  mounted: function mounted() {
     this.getSelCY();
     this.getSelAgency();
     this.fetchVersions();
@@ -31561,10 +31561,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       startCY: null,
       endCY: null,
       //selected agency for admin account
-      initialAgencyID: 0
+      initialAgencyID: 0,
+      //selected version if any
+      selVersion: 0
     };
   },
-  computed: _objectSpread(_objectSpread({
+  computed: _objectSpread(_objectSpread(_objectSpread({
     totalPages_prop: function totalPages_prop() {
       return Math.ceil(this.tableData_prop.length / this.pageSize);
     },
@@ -31600,7 +31602,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredAndPaginatedData2: function filteredAndPaginatedData2() {
       return this.filteredData_db();
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('agency', ['agencyID'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('sel_version', ['selectedVersion'])),
   mounted: function mounted() {
     var _this2 = this;
     //Get selected agency / years if has selected value initially
@@ -32242,7 +32244,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               agency = _this11.agencyID > 0 ? _this11.agencyID : _this11.initialAgencyID;
               _context7.prev = 2;
               _context7.next = 5;
-              return fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
+              return fetch("/get-org-structure/" + start + "/" + end + "/" + agency + "/" + _this11.selVersion);
             case 5:
               response = _context7.sent;
               _context7.next = 8;
@@ -32887,7 +32889,28 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getSelAgency: function getSelAgency() {
       var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
       this.initialAgencyID = globalStateAgency.globalAgencyID;
+    },
+    getSelVersion: function getSelVersion(version) {
+      var _this22 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee12() {
+        return _regeneratorRuntime().wrap(function _callee12$(_context12) {
+          while (1) switch (_context12.prev = _context12.next) {
+            case 0:
+              _this22.selVersion = version;
+              _this22.isLoading = true;
+              // Execute the data fetching
+              _context12.next = 4;
+              return _this22.getISStratData();
+            case 4:
+            case "end":
+              return _context12.stop();
+          }
+        }, _callee12);
+      }))();
     }
+  },
+  created: function created() {
+    this.selVersion = localStorage.getItem("versionNo");
   },
   watch: {
     filteredData_prop: function filteredData_prop(newVal) {
@@ -32896,7 +32919,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     startYear: 'checkYears',
     endYear: 'checkYears',
-    agencyID: 'checkAgency'
+    agencyID: 'checkAgency',
+    selectedVersion: function selectedVersion(newValue) {
+      this.getSelVersion(newValue);
+    }
   }
 });
 
@@ -34203,9 +34229,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       totalCost: 0,
       mooeTotal: 0,
       coTotal: 0
-    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", ''), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", ''), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "initialAgencyID", 0), "isLoading", false), "checker", true);
+    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", ''), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", ''), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "initialAgencyID", 0), "selVersion", 0), "isLoading", false), "checker", true);
   },
-  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('agency', ['agencyID'])),
+  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapState)('sel_version', ['selectedVersion'])),
+  created: function created() {
+    this.selVersion = localStorage.getItem("versionNo");
+  },
   mounted: function mounted() {
     //Get selected calendar year
     this.getSelCY();
@@ -34219,7 +34248,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.fetchOngoingICTProjOptions();
     this.fetchInfoSysOptions();
     this.fetchDatabaseOptions();
-
     // If there's an initial value, set it to the file property
     // if (this.existing_ict_org_struct_upload) {
     //     this.file_existing_ictos = this.existing_ict_org_struct_upload;
@@ -34254,6 +34282,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     checkAgency: function checkAgency() {
       this.getResourceRequirements(this.rr_category);
       this.errors = {};
+    },
+    getSelVersion: function getSelVersion(version) {
+      this.selVersion = version;
+      this.getResourceRequirements(this.rr_category);
+      this.errors = {};
+      //console.log('Method called with value:', version);
     },
     filterTable: function filterTable() {
       this.getResourceRequirements(this.rr_category);
@@ -34868,7 +34902,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context8.prev = 3;
               axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
               _context8.next = 7;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery + "/" + agency).then(function (res) {
+              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery + "/" + agency + "/" + _this10.selVersion).then(function (res) {
                 // console.log(res);
                 _this10.resources = res.data['resources'];
                 _this10.coTotal = 0;
@@ -35264,7 +35298,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   watch: {
     startYear: 'checkYears',
     endYear: 'checkYears',
-    agencyID: 'checkAgency'
+    agencyID: 'checkAgency',
+    selectedVersion: function selectedVersion(newValue) {
+      this.getSelVersion(newValue);
+    }
   }
 });
 

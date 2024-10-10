@@ -732,9 +732,12 @@ import Swal from "sweetalert2";
 import Modal from "../Modal.vue";
 import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
+
 import '@vuepic/vue-datepicker/dist/main.css'
-import { mapGetters } from 'vuex';
+
+import { mapGetters, mapState } from 'vuex';
 import { EditingController } from "ckeditor5";
+
 export default {
     components: {
         InputLabel,
@@ -837,7 +840,10 @@ export default {
             searchQuery: null,
             searchExpanded: false,
 
+            //selected agency for admin account
             initialAgencyID: 0,
+            //selected version if any
+            selVersion: 0,
             isLoading: false,
             checker: true,
         };
@@ -845,7 +851,11 @@ export default {
     computed: {
         //listen to year changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
+        ...mapGetters('agency', ['agencyID']),
+        ...mapState('sel_version', ['selectedVersion']),
+    },
+    created(){
+        this.selVersion = localStorage.getItem("versionNo");
     },
     mounted() {
         //Get selected calendar year
@@ -860,8 +870,6 @@ export default {
         this.fetchOngoingICTProjOptions();
         this.fetchInfoSysOptions();
         this.fetchDatabaseOptions();
-
-
         // If there's an initial value, set it to the file property
         // if (this.existing_ict_org_struct_upload) {
         //     this.file_existing_ictos = this.existing_ict_org_struct_upload;
@@ -897,6 +905,12 @@ export default {
         checkAgency() {
             this.getResourceRequirements(this.rr_category);
             this.errors = {};
+        },
+        getSelVersion(version) {
+            this.selVersion = version;
+            this.getResourceRequirements(this.rr_category);
+            this.errors = {};
+            //console.log('Method called with value:', version);
         },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
@@ -1366,7 +1380,7 @@ export default {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
-                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
+                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency + "/" + this.selVersion)
                     .then((res) => {
                         // console.log(res);
                         this.resources = res.data['resources'];
@@ -1701,12 +1715,14 @@ export default {
                 this.isLoading = false;
             }
         },
-
     },
     watch: {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
+        selectedVersion(newValue) {
+            this.getSelVersion(newValue);
+        },
     }
 };
 

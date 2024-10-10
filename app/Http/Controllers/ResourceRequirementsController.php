@@ -430,7 +430,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID){
+    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID, $version){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
         ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
@@ -601,8 +601,9 @@ class ResourceRequirementsController extends Controller
             }
         }
         //Get diagrams
+        $currentVersion = 0;
         $get_strat_isp = DB::table('tblissps AS isp')
-                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID', 'isp.ssp_version')
                 ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                 ->where('isp.ssp_agn_id', $agencyID);
         $get_strat_original = $get_strat_isp->whereBetween('isp.ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])
@@ -612,7 +613,7 @@ class ResourceRequirementsController extends Controller
         // If no record is found, get the latest record before the range
         if (!$get_strat_original) {
             $get_strat = DB::table('tblissps AS isp')
-                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID', 'isp.ssp_version')
                 ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                 ->where('isp.ssp_agn_id', $agencyID)
                 ->where('isp.ssp_date', '<', $startCY . '-01-01') // Ensure date is before the start
@@ -624,7 +625,7 @@ class ResourceRequirementsController extends Controller
         $latest_entry = null;
         if($get_strat && (is_null($get_strat->ssp_ict_orgchart) || $get_strat->ssp_ict_orgchart == "") && (is_null($get_strat->ssp_ict_orgplcmnt) || $get_strat->ssp_ict_orgplcmnt == "")) {
             $get_strat_diagrams = DB::table('tblissps AS isp')
-                ->select('diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+                ->select('diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID', 'isp.ssp_version')
                 ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                 ->where('isp.ssp_agn_id', $agencyID)
                 ->where('isp.ssp_date', '<', $get_strat->ssp_date) // Ensure date is before the start
@@ -655,7 +656,31 @@ class ResourceRequirementsController extends Controller
         if(!$latestRecordData){
             $latestRecordData = null;
         }
-
+        //dd($latestRecordData);
+        //Get current ISSP version if any
+        $currentVersion = isset($latestRecordData['ssp_version']) ? intval(substr($latestRecordData['ssp_version'], 0, -5)) : null;
+        //Check previous record based on selected version
+        if($version > 0 && $currentVersion != $version){
+            $prevVersionArray = [];
+            $getPreviousVersion = AlteredDataForVersioningModel::where('alt_ssp_id', $latestRecordData['sspID'])
+                ->whereIn('alt_field', ['ssp_ict_orgchart','ssp_ict_orgplcmnt','agn_ict_orgchart'])->where('alt_ssp_version', $version)->select('alt_field', 'alt_value')->get();
+            //loop through the fields from selected version
+            foreach ($getPreviousVersion as $field){
+                $newValue = is_numeric($field['alt_value']) ? intval($field['alt_value']) : $field['alt_value'];
+                $prevVersionArray += [
+                    $field['alt_field'] => $newValue,
+                ];
+            }
+            if($prevVersionArray){
+                // Loop through the keys and replace their values
+                foreach ($prevVersionArray as $key => $newValue) {
+                    if (array_key_exists($key, $latestRecordData)) {
+                        $latestRecordData[$key] = $newValue;
+                    }
+                }
+            }
+        }
+        //Check status
         $check_status = new AgencyProfileController();
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $nestedArray = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $nestedArray;

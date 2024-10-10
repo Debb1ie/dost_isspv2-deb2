@@ -28,7 +28,7 @@
         hasVersions: false,
       };
     },
-    created(){
+    mounted(){
         this.getSelCY();
         this.getSelAgency();
         this.fetchVersions();

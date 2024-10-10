@@ -94,8 +94,6 @@ class OrgStructureController extends Controller
                     'ssp_ict_situation',
                     'ssp_isdiagram',
                     'ssp_ntwrklayout',
-                    'ssp_ict_orgchart',
-                    'ssp_ict_orgplcmnt',
                 ])->where('alt_ssp_version', $version)->select('alt_field', 'alt_value')->get();
                 //loop through the fields from selected version
                 foreach ($getPreviousVersion as $field){
