@@ -252,6 +252,10 @@
   position: sticky;
   top: 30px; /* Offset to align with the top of the navbar */
   }
+
+  .max-100{
+    max-width: 100%;
+  }
   
   .rounded-pnl{
     border-radius: 15px;
@@ -1020,6 +1024,14 @@
 
 .suggestions-list li:hover {
   background-color: #f0f0f0;
+}
+
+.version-pd{
+  margin-top: 10px;
+  margin-right: -20px;
+}
+.appearance-none{
+  appearance: none;
 }
 
 

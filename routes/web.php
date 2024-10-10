@@ -85,8 +85,8 @@ Route::middleware([
         Route::post('/update-rank', [StrategicPlanController::class, 'updateRanking']);
 
         // Manage Strategic Plan > Organizational Structure
-        Route::get('/get-org-structure/{start}/{end}/{agencyID}', [OrgStructureController::class, 'getOrgStructure']);
-        Route::get('/get-strat-concerns/{id}/{start}/{end}', [OrgStructureController::class, 'getStrategicConcerns']);
+        Route::get('/get-org-structure/{start}/{end}/{agencyID}/{version}', [OrgStructureController::class, 'getOrgStructure']);
+        Route::get('/get-strat-concerns/{id}/{start}/{end}/{version}', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('/get-ict-budget/{id}', [OrgStructureController::class, 'getICTBudget']);
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
         Route::get('/get-mfos/{ssp_id}', [OrgStructureController::class, 'getMFOs']);
@@ -211,7 +211,7 @@ Route::middleware([
         Route::post('/send-invite-confirmation', [UserAccountController::class, 'sendInviteConfirmation']);
 
         //Get ISSP versions if any
-        Route::get('/get-versions', [StrategicPlanController::class, "getVersions"]);
+        Route::get('/get-versions/{id}/{start}/{end}', [StrategicPlanController::class, "getVersions"]);
         Route::get('/get-version-no', [StrategicPlanController::class, "getVersionNo"]);
     });
     

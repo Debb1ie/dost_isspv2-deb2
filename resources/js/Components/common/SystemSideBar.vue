@@ -19,9 +19,6 @@
             <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                 <Agency></Agency>
             </div>
-            <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 2 || this.$page.props.auth.user.usr_level === 3">
-                <Versioning></Versioning>
-            </div>
             <ul class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer">
                 <template v-for="(item, index) in sidebarLinks" :key="index">
                     <li
@@ -95,12 +92,10 @@
 <script>
 import YearRange from "../YearRange.vue";
 import Agency from "../Agency.vue";
-import Versioning from "../Versioning.vue";
 export default {
     components: {
         YearRange,
         Agency,
-        Versioning
     },
     props: ["data", "errors", "title", "label", "isHidden"],
     data() {

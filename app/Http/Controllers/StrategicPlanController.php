@@ -10,6 +10,9 @@ use App\Models\AgencyProfileModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ProposedISModel;
 use App\Models\VisionMissionStatement;
+use App\Models\AlteredDataForVersioningModel;
+use App\Models\HumanResourceModel;
+use App\Http\Controllers\AgencyProfileController;
 
 class StrategicPlanController extends Controller
 {
@@ -30,9 +33,35 @@ class StrategicPlanController extends Controller
         $get_agn_name = AgencyProfileModel::select('agn_name')->where('agn_id', auth()->user()->usr_agn_id)->first();
         return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agn_name' => $get_agn_name]);
     }
-
-    public function getVersions(){
-
+    //Get ISSP versions if any
+    public function getVersions($agencyID, $start, $end){
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_version')->first();
+        $get_all_versions = [];
+        if($get_issp && $get_issp->ssp_version != null){
+            //get last status, make sure it's not in preparation or for revision
+            $check_status = new AgencyProfileController();
+            $getLastStatus = $check_status->cnt_status($get_issp->ssp_id);
+            if($getLastStatus == 2 || $getLastStatus >= 4){
+                $get_all_versions[] = ['ssp_version' => intval(substr($get_issp->ssp_version, 0, -5))];
+                //Get other previous versions
+                $get_other_versions = AlteredDataForVersioningModel::select('alt_ssp_version')->where('alt_ssp_id', $get_issp->ssp_id)->groupBy('alt_ssp_version')->orderBy('alt_ssp_version', 'DESC')->get()->toArray();
+                //$get_all_versions = $get_other_versions->toArray();
+                foreach ($get_other_versions as $version) {
+                    $get_all_versions[] = ['ssp_version' => $version['alt_ssp_version']]; // Add previous versions
+                }
+            }
+            //Check if Admin
+            if(auth()->user()->usr_level == 1 && $getLastStatus <= 3){
+                $get_all_versions = [];
+            }else{
+                $get_all_versions = $get_all_versions;
+            }
+        }else{
+            $get_all_versions = [];
+        }
+        //dd($get_all_versions);
+        return response()->json($get_all_versions);
     }
 
     public function getVersionNo(){

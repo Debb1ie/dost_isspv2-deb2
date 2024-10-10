@@ -5,7 +5,7 @@
 const storeVersion= {
   namespaced: true,
   state: {
-    versionNo: null,
+    versionNo: 0,
   },
   mutations: {
     setVersion(state, { versionNo }) {

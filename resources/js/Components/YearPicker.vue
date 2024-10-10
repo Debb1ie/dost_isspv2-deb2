@@ -4,16 +4,16 @@
             <button @click="toggleDropdown"  class="block w-full mx-auto p-2 z-50 relative border-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-lg bg-white font-extrabold text-cyan-700">
             <div class="flex justify-between items-center px-3">
                 <div class="text-start">{{ buttonText }}</div>
-                    <div class="text-end">
-                    <font-awesome-icon
-                        v-if="!isDropdownOpen"
-                        icon="fa-solid fa-caret-down"
-                    />
-                    <font-awesome-icon
-                        v-if="isDropdownOpen"
-                        icon="fa-solid fa-caret-up"
-                    />
-                </div>
+                  <div class="text-end">
+                      <font-awesome-icon
+                          v-if="!isDropdownOpen"
+                          icon="fa-solid fa-caret-down" @click="toggleDropdown"
+                      />
+                      <font-awesome-icon
+                          v-if="isDropdownOpen"
+                          icon="fa-solid fa-caret-up"
+                      />
+                  </div>
             </div>
             </button>
             <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-80 w-full z-10 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">

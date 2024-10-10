@@ -443,7 +443,7 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
 
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
 import { vInfiniteScroll } from '@vueuse/components';
 import { useTableData } from "../composables/tables.js";
@@ -512,6 +512,9 @@ export default {
             //selected agency for admin account
             initialAgencyID: 0,
 
+            //selected version if any
+            selVersion: 0,
+
             //MFO Modal form
             errors: {},
             errors_mod: {},
@@ -526,7 +529,8 @@ export default {
         const mfo_ssp_id = ref(0);
         const mfo_start = ref(0);
         const mfo_end = ref(0);
-        const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_start.value}`, 'mfo_desc');
+        const version = ref(0);
+        const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}/${version.value}`, 'mfo_desc');
         return {
             mfoTable
         };
@@ -535,7 +539,8 @@ export default {
     computed: {
         //listen to year & agency changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
+        ...mapGetters('agency', ['agencyID']),
+        ...mapState('sel_version', ['selectedVersion']),
     },
 
     methods: {
@@ -637,7 +642,7 @@ export default {
                 //validation to check for editable fields
                 this.fetchUserData(agency, start, end);
                 await axios
-                    .get("/get-org-structure/" + start + "/" + end + "/" + agency)
+                    .get("/get-org-structure/" + start + "/" + end + "/" + agency + "/" + this.selVersion)
                     .then((res) => {
                         //this.tableData = res.data;
                         this.agn_name = res.data.agn_name,
@@ -652,8 +657,8 @@ export default {
                             present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
                         };
                         //load Strategic Concerns for ICT Use records (MFOs)
-                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end);
-                        this.fetchBudgetData(this.ssp_id + "-" + start + "-" + end);
+                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end + "/" + this.selVersion);
+                        this.fetchBudgetData(this.ssp_id + "-" + start + "-" + end + "-" + this.selVersion);
                         this.loadMFOs();
                         //Get total numbers of Employees
                         const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
@@ -675,6 +680,8 @@ export default {
                     .catch();
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
+            }finally{
+                this.isLoading = false;	
             }
         },
         validateValue(value){
@@ -1317,6 +1324,16 @@ export default {
             const globalStateAgency = inject('globalStateAgency');
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
+        getSelVersion(version) {
+            //Call Your method logic here
+            this.selVersion = version;
+            this.getOrgStructureData();
+            this.errors.present_ict_situation = [''];
+            //console.log('Method called with value:', version);
+        },
+    },
+    created(){
+        this.selVersion = localStorage.getItem("versionNo");
     },
     mounted() {
         //Get selected calendar year
@@ -1329,6 +1346,9 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
+        selectedVersion(newValue) {
+            this.getSelVersion(newValue);
+        },
     },
 };
 </script>

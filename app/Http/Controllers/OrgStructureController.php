@@ -21,8 +21,9 @@ use App\Http\Controllers\UserLogsController;
 class OrgStructureController extends Controller
 {
     //Get ORganizational Structure data of agency based on selected year/s
-    public function getOrgStructure($start, $end, $agencyID){
+    public function getOrgStructure($start, $end, $agencyID, $version){
         try {
+            $currentVersion = 0;
             $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             // Base query
             $latestRecord_isp = DB::table('tblissps AS isp')
@@ -77,7 +78,42 @@ class OrgStructureController extends Controller
             // Merge agency name with latest record data
             $latestRecordData = $latestRecord ? (array) $latestRecord : [];
             $latestRecordData['agn_name'] = $agnName;
-
+            //Get current ISSP version if any
+            $currentVersion = isset($latestRecord->ssp_version) ? intval(substr($latestRecord->ssp_version, 0, -5)) : null;
+            //Check previous record based on selected version
+            if($version > 0 && $currentVersion != $version){
+                $prevVersionArray = [];
+                $getPreviousVersion = AlteredDataForVersioningModel::where('alt_ssp_id', $latestRecord->ssp_id)
+                ->whereIn('alt_field', [
+                    'ssp_prmnt_male',
+                    'ssp_prmnt_female',
+                    'ssp_cos_male',
+                    'ssp_cos_female',
+                    'ssp_nprmnt_male',
+                    'ssp_nprmnt_female',
+                    'ssp_ict_situation',
+                    'ssp_isdiagram',
+                    'ssp_ntwrklayout',
+                    'ssp_ict_orgchart',
+                    'ssp_ict_orgplcmnt',
+                ])->where('alt_ssp_version', $version)->select('alt_field', 'alt_value')->get();
+                //loop through the fields from selected version
+                foreach ($getPreviousVersion as $field){
+                    $newValue = is_numeric($field['alt_value']) ? intval($field['alt_value']) : $field['alt_value'];
+                    $prevVersionArray += [
+                        $field['alt_field'] => $newValue,
+                    ];
+                }
+                if($prevVersionArray){
+                    // Loop through the keys and replace their values
+                    foreach ($prevVersionArray as $key => $newValue) {
+                        if (array_key_exists($key, $latestRecordData)) {
+                            $latestRecordData[$key] = $newValue;
+                        }
+                    }
+                }
+            }
+            //Check status
             $check_status = new AgencyProfileController();
             $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
             $latestRecordData = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $latestRecordData;
@@ -88,7 +124,7 @@ class OrgStructureController extends Controller
         }
     }
 
-    public function getStrategicConcerns(Request $request, $id, $start, $end)
+    public function getStrategicConcerns(Request $request, $id, $start, $end, $version)
     {
         $page = $request->input('page', 1); 
         $perPage = $request->input('per_page', 100); 
@@ -96,7 +132,7 @@ class OrgStructureController extends Controller
         $orderDirection = $request->input('direction', 'ASC'); 
         $searchString = $request->input('search', ''); 
 
-        $cnt_rec = DB::table('tblagency_mfos')->where('mfo_ssp_id', $id)->count();
+        $cnt_rec = DB::table('tblagency_mfos AS mfo')->where('mfo_ssp_id', $id)->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')->select('ssp_version')->first();
         $query = DB::table('tblagency_mfos AS mfo')
             ->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')
             ->join('tblagency_mfo_operations AS ops', 'ops.ops_mfo_id', '=', 'mfo.mfo_id')
@@ -107,6 +143,7 @@ class OrgStructureController extends Controller
                 'mfo.mfo_desc',
                 'ops.ops_id',
                 'ops.ops_desc',
+                'con.con_id',
                 'con.con_desc',
                 'use.use_desc'
             );
@@ -119,7 +156,7 @@ class OrgStructureController extends Controller
                   ->orWhere('use.use_desc', 'LIKE', "%{$searchString}%");
             });
         }
-        if($cnt_rec > 0){
+        if($cnt_rec){
             $sspId = $id;
             $query->where('mfo.mfo_ssp_id', $id);
         }else{
@@ -166,11 +203,14 @@ class OrgStructureController extends Controller
         foreach ($groupedArray as $mfoDesc => $mfoItems) {
             foreach ($mfoItems as $opsDesc => $opsItems) {
                 $conDescs = [];
+                $useConsID = [];
                 $useDescs = [];
                 foreach ($opsItems as $item) {
+                    $useConsID[] = $item['con_id'] ?? ''; // Ensure 'con_id' exists
                     $conDescs[] = $item['con_desc'] ?? ''; // Ensure 'con_desc' exists
                     $useDescs[] = $item['use_desc'] ?? ''; // Ensure 'use_desc' exists
                 }
+                $combinedConID = implode('|', array_unique($useConsID));
                 $combinedConDesc = implode('|', array_unique($conDescs));
                 $combinedUseDesc = implode('|', array_unique($useDescs));
     
@@ -179,6 +219,7 @@ class OrgStructureController extends Controller
                     'ops_id' => $opsItems[0]['ops_id'],
                     'mfo_desc' => $mfoDesc,
                     'ops_desc' => $opsDesc,
+                    'con_id' => intval($combinedConID),
                     'con_desc' => $combinedConDesc,
                     'use_desc' => $combinedUseDesc,
                 ];
@@ -187,21 +228,90 @@ class OrgStructureController extends Controller
 
         $tableData = $sspId > 0 ? $tableData : [];
         // Return the table data along with pagination info
+        $currentVersion = isset($cnt_rec->ssp_version) ? intval(substr($cnt_rec->ssp_version, 0, -5)) : null;
+        //Check previous record based on selected version
+        if($version > 0 && $currentVersion != $version){
+            $getPreviousVersion = AlteredDataForVersioningModel::where('alt_ssp_id', $sspId)
+                ->whereIn('alt_field', [
+                    'mfo_desc',
+                    'ops_desc',
+                    'con_desc',
+                    //'use_desc',
+                ])->where('alt_ssp_version', $version)->select('alt_field', 'alt_value', 'alt_mfo_id', 'alt_ops_id', 'alt_con_id')->get();
+           
+            //loop through the fields from selected version
+            $getPrevVersionresults = [];
+            foreach ($getPreviousVersion as $item) {
+                if ($item->alt_field === 'mfo_desc') {
+                    $getPrevVersionresults['mfo_desc'] = $item->alt_value;
+                    $getPrevVersionresults['mfo_id'] = $item->alt_mfo_id;
+                } elseif ($item->alt_field === 'ops_desc') {
+                    $getPrevVersionresults['ops_desc'] = $item->alt_value;
+                    $getPrevVersionresults['ops_id'] = $item->alt_ops_id;
+                } elseif ($item->alt_field === 'con_desc') {
+                    $getPrevVersionresults['con_desc'] = $item->alt_value;
+                    $getPrevVersionresults['con_id'] = $item->alt_con_id;
+                }
+            }
+            
+            if($getPrevVersionresults){
+                // Loop through tableData and replace values
+                foreach ($tableData as &$entry) {
+                    if (isset($entry['mfo_id']) && isset($getPrevVersionresults['mfo_id']) && 
+                        $entry['mfo_id'] === $getPrevVersionresults['mfo_id'] && !empty($getPrevVersionresults['mfo_desc'])) {
+                        $entry['mfo_desc'] = $getPrevVersionresults['mfo_desc'];
+                    }
+                    if (isset($entry['ops_id']) && isset($getPrevVersionresults['ops_id']) &&  
+                        $entry['ops_id'] === $getPrevVersionresults['ops_id'] && !empty($getPrevVersionresults['ops_desc'])) {
+                        $entry['ops_desc'] = $getPrevVersionresults['ops_desc'];
+                    }
+                    if (isset($entry['con_id']) && isset($getPrevVersionresults['con_id']) && 
+                        $entry['con_id'] === $getPrevVersionresults['con_id'] && !empty($getPrevVersionresults['con_desc'])) {
+                        $entry['con_desc'] = $getPrevVersionresults['con_desc'];
+                    }
+                }
+            }
+        }
         return $tableData;
     }
 
     //get ICT Budget
-    public function getICTBudget($data){
+    public function getICTBudget($data) {
         $values = explode('-', $data);
-        $get_funds = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $values[0])->get();
-        $agn_id = DB::table('tblissps')->select('ssp_agn_id')->where('ssp_id', $values[0])->first();
-        if($agn_id){
-            $check_status = new AgencyProfileController();
-            $get_funds = (!$agn_id && auth()->user()->usr_level != 3) || ($agn_id && $check_status->check_access($check_status->cnt_status($values[0]))) ? [] : $get_funds;
+        $sspId = $values[0];
+        $version = $values[3];
+
+        // Initial query for funds
+        $get_funds = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspId);
+
+        // Fetch agency information
+        $agn_id = DB::table('tblissps')->select('ssp_agn_id', 'ssp_version')->where('ssp_id', $sspId)->first();
+
+        // Check if version is greater than 0
+        if ($version > 0) {
+            // Check if there are funds with a specific version
+            $filteredFunds = $get_funds->where('fnd_version', 'LIKE', "%{$version}%")->get();
+
+            if ($filteredFunds->isNotEmpty()) {
+                $get_all_funds = $filteredFunds; // Use the filtered results
+            } else {
+                // If no funds found, filter by the agn_id's ssp_version
+                $get_all_funds = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspId)->where('fnd_version', $agn_id->ssp_version)->get();
+            }
+        } else {
+            // If version is 0, just retrieve funds without additional filtering
+            $get_all_funds = $get_funds->get();
         }
-        
-        return response()->json($get_funds);
-    }
+
+        // Check access permissions based on agn_id
+        if ($agn_id) {
+            $check_status = new AgencyProfileController();
+            $hasAccess = (!$agn_id && auth()->user()->usr_level != 3) || ($agn_id && $check_status->check_access($check_status->cnt_status($sspId)));
+            $get_all_funds = $hasAccess ? [] : $get_all_funds;
+        }
+
+    return response()->json($get_all_funds);
+}
 
     //get ICT Uses
     public function getICTUses($id){
@@ -827,8 +937,7 @@ class OrgStructureController extends Controller
                                 ]
                             );
                         }
-                    }  
-                    //dd($alteredData);
+                    } 
                     //Set status ID
                     $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->where('sts_agn_id', $agencyID)->first();
                     $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
