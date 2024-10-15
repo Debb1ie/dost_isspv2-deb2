@@ -65,7 +65,7 @@ class StrategicPlanController extends Controller
     }
 
     public function getVersionNo(){
-        
+
     }
 
     //Update Ranking from table data
@@ -91,24 +91,24 @@ class StrategicPlanController extends Controller
                     ]);
                 }   
             }else{
-                 //Update Proposed IS Ranking
-                 $tableDataISJSON = $request->input('tableDataIS');
+                //Update Proposed IS Ranking
+                $tableDataISJSON = $request->input('tableDataIS');
 
-                 // Decode the JSON string to an array
-                 $tableDataIS = json_decode($tableDataISJSON, true);
-             
-                 // Loop through the array and process each item
-                 foreach ($tableDataIS as $item) {
-                     // Access each item's properties
-                     $ranking = $item['ranking'];
-                     $sys_id = $item['sys_id'];
-                     
-                     //update each item according to rank
-                     ProposedISModel::where('sys_id', $sys_id)
-                     ->update([
-                         'sys_rank' => $ranking,
-                     ]);
-                 } 
+                // Decode the JSON string to an array
+                $tableDataIS = json_decode($tableDataISJSON, true);
+            
+                // Loop through the array and process each item
+                foreach ($tableDataIS as $item) {
+                    // Access each item's properties
+                    $ranking = $item['ranking'];
+                    $sys_id = $item['sys_id'];
+                    
+                    //update each item according to rank
+                    ProposedISModel::where('sys_id', $sys_id)
+                    ->update([
+                        'sys_rank' => $ranking,
+                    ]);
+                } 
             }
             
             return response()->json(['status' => 'success']);

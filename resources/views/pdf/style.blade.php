@@ -1,4 +1,31 @@
 <style>
+    @font-face {
+        font-family: 'Palatino Linotype';
+        src: url('../fonts/PalatinoLinotype/palatinolinotype_roman.ttf') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+    }
+
+    @font-face {
+        font-family: 'Palatino Linotype';
+        src: url('../fonts/PalatinoLinotype/palatinolinotype_bold.ttf') format('truetype');
+        font-weight: bold;
+        font-style: normal;
+    }
+
+    @font-face {
+        font-family: 'Palatino Linotype';
+        src: url('../fonts/PalatinoLinotype/palatinolinotype_italic.ttf') format('truetype');
+        font-weight: normal;
+        font-style: italic;
+    }
+
+    @font-face {
+        font-family: 'Palatino Linotype';
+        src: url('../fonts/PalatinoLinotype/palatinolinotype_bolditalic.ttf') format('truetype');
+        font-weight: bold;
+        font-style: italic;
+    }
     .bordered, .bordered * {
         border: 1px solid red;
     }
@@ -41,14 +68,14 @@
     }
     .cover-logo .logo-title p.republic{
         font-size: 10;
-        font-family: 'Times New Roman', Times, serif;
+        font-family: 'Palatino Linotype', serif;
         color: #17468f;
         letter-spacing: 2px;
     }
     .cover-logo .logo-title p.department{
         font-size: 10;
         color: #17468f;
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: 'Palatino Linotype', serif;
         letter-spacing: 1px;
         font-weight: bold
     }
@@ -80,14 +107,14 @@
     }
     .report-logo .logo-title p.republic{
         font-size: 5;
-        font-family: 'Times New Roman', Times, serif;
+        font-family: 'Palatino Linotype', serif;
         color: #17468f;
         letter-spacing: 1px;
     }
     .report-logo .logo-title p.department{
         font-size: 5;
         color: #17468f;
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: 'Palatino Linotype', serif;
         letter-spacing: 1px;
         font-weight: bold
     }
@@ -96,7 +123,7 @@
         position: absolute;
         bottom: 2px;
         right: 50px;
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: 'Palatino Linotype', serif;
         font-size: 8;
         font-style: italic;
     }
@@ -104,7 +131,7 @@
         position: absolute;
         bottom: 2px;
         right: 50px;
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: 'Palatino Linotype', serif;
         font-size: 8;
         font-style: italic;
     }
@@ -198,7 +225,7 @@
     }
 
     body {
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: 'Palatino Linotype', serif; 
         margin: 16px;
     }
 
@@ -270,7 +297,7 @@
 
     .snippet {
         font-style: italic;
-        font-family: 'Times New Roman', Times, serif;
+        font-family: 'Palatino Linotype', serif;
         font-size: 8;
     }
 
@@ -293,10 +320,12 @@
     .header .title {
         line-height: 0.2;
         text-align: center;
+        font-family: 'Palatino Linotype', serif;
     }
 
     .title h2 {
         font-size: 16;
+        font-family: 'Palatino Linotype', serif;
     }
 
     .container {
@@ -433,7 +462,7 @@
     }
     
     .table-plain {
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: 'Palatino Linotype', serif;
         font-size: 8.5;
         border-collapse: collapse;
         margin-left: 75px;
