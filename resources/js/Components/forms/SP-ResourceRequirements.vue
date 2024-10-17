@@ -318,11 +318,16 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class" :disabled="isDisabled"
-                                class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
-                                >
-                            </v-select>
+                            <select name="rr_allot_class" id="rr_allot_class" :disabled="isDisabled"
+                                    class="my-1 block w-72 border-gray-400 w-full rounded-md"
+                                    v-model="frmResReq.rr_allot_class">
+                                    <option value="1">
+                                        Capital Outlay
+                                    </option>
+                                    <option value="2">
+                                        Maintenance and Other Operating Expenses
+                                    </option>
+                            </select>
 
                             <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{
                                 errors.rr_allot_class[0]
@@ -556,11 +561,16 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" :disabled="isDisabled"
-                                class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
-                                >
-                            </v-select>
+                            <select name="rr_allot_class" id="rr_allot_class" :disabled="isDisabled"
+                                    class="my-1 block w-72 border-gray-400 w-full rounded-md"
+                                    v-model="frmResReq.rr_allot_class">
+                                    <option value="1">
+                                        Capital Outlay
+                                    </option>
+                                    <option value="2">
+                                        Maintenance and Other Operating Expenses
+                                    </option>
+                            </select>
                             <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{
                                 errors.rr_allot_class[0]
                                 }}</p>
@@ -778,7 +788,7 @@ export default {
             frmResReq: {
                 rr_id: 0,
                 rr_ict_item: null,
-                rr_allot_class: null,
+                rr_allot_class: 1,
                 rr_office: null,
                 res_ict_ongoing: null,
             },
@@ -959,12 +969,6 @@ export default {
                 this.isOpen_add_op = true;
             } else {
                 this.isOpen_add_cc = true;
-                // const option4 = this.classificationOptions.find(option => option.value === 1);
-                //         if (option4) {
-                //             this.frmResReq.rr_classification = option4;
-                //         } else {
-                //             console.warn(`Option not found`);
-                //         }
             }
         },
         addRowUnit: function (index) {
@@ -1036,7 +1040,7 @@ export default {
             this.units.splice(0); // Clear existing data
             this.units = reactive([{ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
             this.frmResReq.rr_ict_item = null;
-            this.frmResReq.rr_allot_class = null;
+            this.frmResReq.rr_allot_class = 1;
             this.frmResReq.rr_office = null;
             this.frmResReq.res_ict_ongoing = null;
             // this.frmResReq.rr_classification = null;
@@ -1294,7 +1298,7 @@ export default {
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
                 }
                 if (this.frmResReq.rr_allot_class) {
-                    formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
+                    formData.append('rr_allot_class', this.frmResReq.rr_allot_class);
                 }
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
@@ -1336,12 +1340,12 @@ export default {
                         text: response.data.error,
                     });
                 } else {
-                    const type = (this.rr_category == 1) ? 'Resource Requirements ' : 'Continuing Costs ';
+                    const type = (this.rr_category == 1) ? 'Office Productivity ' : 'Continuing Costs ';
                     const msg = (this.editMode == true) ? 'updated' : 'added';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: type + msg + ' successfully.',
+                        title: type + 'resource requirement ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal();
@@ -1499,13 +1503,7 @@ export default {
                         } else {
                             console.warn(`Option not found`);
                         }
-
-                        const option2 = this.allotmentOptions.find(option => option.value === row.res_aclass);
-                        if (option2) {
-                            this.frmResReq.rr_allot_class = option2;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
+                        this.frmResReq.rr_allot_class = row.res_aclass;
 
                         const option3 = this.officeOptions.find(option => option.value === row.res_ofc_id);
                         if (option3) {
@@ -1556,10 +1554,10 @@ export default {
                         this.isLoading = true;
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
-                        const type = (this.rr_category == 1) ? 'Resource Requirements ' : 'Continuing Costs ';
+                        const type = (this.rr_category == 1) ? 'Office Productivity ' : 'Continuing Costs ';
                         Swal.fire({
                             icon: 'success',
-                            title: type + 'deleted successfully.',
+                            title: type + 'resource requirement deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal();

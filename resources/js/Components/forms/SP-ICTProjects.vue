@@ -478,11 +478,21 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
+                            <!-- <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
                                 @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :disabled="isDisabled"
                                 >
-                            </v-select>
+                            </v-select> -->
+                            <select name="rr_allot_class" id="rr_allot_class" :disabled="isDisabled"
+                                    class="my-1 block w-72 border-gray-400 w-full rounded-md"
+                                    v-model="frmResReq.rr_allot_class">
+                                    <option value="1">
+                                        Capital Outlay
+                                    </option>
+                                    <option value="2">
+                                        Maintenance and Other Operating Expenses
+                                    </option>
+                            </select>
                             <p v-if="errors_rr.rr_allot_class" class="text-red-500 text-sm text-error">{{
                                 errors_rr.rr_allot_class[0] }}</p>
                         </div>
@@ -1170,7 +1180,7 @@ export default {
             frmResReq: {
                 rr_id: 0,
                 rr_ict_item: "",
-                rr_allot_class: "",
+                rr_allot_class: 1,
                 rr_office: "",
             },
             resources: [],
@@ -2035,7 +2045,7 @@ export default {
             this.units.splice(0); // Clear existing data
             this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.ict_item_cost }]);
             this.frmResReq.rr_ict_item = null;
-            this.frmResReq.rr_allot_class = null;
+            this.frmResReq.rr_allot_class = 1;
             this.frmResReq.rr_office = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
@@ -2275,7 +2285,7 @@ export default {
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
                 }
                 if (this.frmResReq.rr_allot_class) {
-                    formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
+                    formData.append('rr_allot_class', this.frmResReq.rr_allot_class);
                 }
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
@@ -2435,12 +2445,7 @@ export default {
                             console.warn(`Option not found`);
                         }
 
-                        const option2 = this.allotmentOptions.find(option => option.value === row.ict_aclass);
-                        if (option2) {
-                            this.frmResReq.rr_allot_class = option2;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
+                        this.frmResReq.rr_allot_class = row.ict_aclass;
 
                         const option3 = this.officeOptions.find(option => option.value === row.ict_ofc_id);
                         if (option3) {
