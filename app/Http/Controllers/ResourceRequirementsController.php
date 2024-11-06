@@ -12,6 +12,7 @@ use App\Http\Controllers\UserLogsController;
 use App\Http\Controllers\AgencyProfileController;
 
 use App\Models\ICTProjectsModel;
+use App\Models\AuditTrailLogsModel;
 use App\Models\ProposedISModel;
 use App\Models\DatabaseRequiredModel;
 use App\Models\ResourceRequirementsModel;
@@ -118,15 +119,16 @@ class ResourceRequirementsController extends Controller
             //Check previous version/s
             $check_status = new AgencyProfileController();
             $getLastStatus = $check_status->cnt_status($sspID);
-            $getAlteredData = AlteredDataForVersioningModel::where('alt_ssp_id', $sspID)->orderBy('alt_ssp_version', 'DESC')->first();
+            $sts_stat = $getLastStatus;
+            $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
             $existingRecord = HumanResourceModel::find($sspID);
             //update versions
-            if(strpos($existingRecord->ssp_version, '-curr')){
-                $old_ssp_version = $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version : 1;
-                $new_ssp_version = $existingRecord->ssp_version;
+            if(strpos($existingRecord->ssp_revision, '-curr')){
+                $old_ssp_revision = $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision : 1;
+                $new_ssp_revision = $existingRecord->ssp_revision;
             }else{
-                $old_ssp_version =  $getAlteredData && $getAlteredData->alt_ssp_version > 0 ? $getAlteredData->alt_ssp_version + 1 : 1;
-                $new_ssp_version =  $old_ssp_version + 1 . '-curr';
+                $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                $new_ssp_revision =  $log_ssp_revision + 1 . '-curr';
             }
             //Modify the verison of the ISSP
             if($getLastStatus === 3){
@@ -144,10 +146,13 @@ class ResourceRequirementsController extends Controller
                     if($ssp_diagrams->$column != null && $ssp_diagrams->$column !== $newValue) {
                         // Store the previous
                         $alteredData[] = [
-                            'alt_ssp_id' => $sspID,
-                            'alt_field' => $column,
-                            'alt_value' => $ssp_diagrams->$column,
-                            'alt_ssp_version' => $old_ssp_version
+                            'ssp_id' => $sspID,
+                            'action' => 'Update',
+                            'module' => 'Resource Requirements Diagrams',
+                            'mod_field' => $column,
+                            'old_value' => $ssp_diagrams->$column,
+                            'new_value' => $newValue,
+                            'log_ssp_revision' => $old_ssp_revision
                         ];
                     }
                 }
@@ -155,25 +160,28 @@ class ResourceRequirementsController extends Controller
                 // If there are changes, save them to another table
                 if (!empty($alteredData)) {
                     foreach ($alteredData as $change) {
-                        AlteredDataForVersioningModel::updateOrCreate(
+                        AuditTrailLogsModel::updateOrCreate(
                             [
-                                'alt_ssp_id' => $change['alt_ssp_id'], 
-                                'alt_field' => $change['alt_field'],
-                                'alt_ssp_version' => $change['alt_ssp_version'],
+                                'log_ssp_id' => $change['ssp_id'], 
+                                'log_mod_field' => $change['mod_field'],
+                                'log_ssp_revision' => $change['log_ssp_revision'],
                             ],
                             [
-                            'alt_ssp_id' => $change['alt_ssp_id'],
-                            'alt_field' => $change['alt_field'],
-                            'alt_value' => $change['alt_value'],
-                            'alt_ssp_version' => $change['alt_ssp_version'],
-                            'alt_dt_revised' => date('Y-m-d H:i:s')
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $change['ssp_id'],
+                                'log_action' => $change['action'],
+                                'log_module' => $change['module'],
+                                'log_mod_field' => $change['mod_field'],
+                                'log_new_value' => $change['new_value'],
+                                'log_old_value' => $change['old_value'],
+                                'log_ssp_revision' => $change['log_ssp_revision'],
                             ]
-                    );
+                        );
                     }
                 }
 
                 //update the revision status
-                $existingRecord->ssp_version = $new_ssp_version ? $new_ssp_version : null;
+                $existingRecord->ssp_revision = $new_ssp_revision ? $new_ssp_revision : null;
                 $existingRecord->save();
             }
             //check if exsit in tblissp_diagrams and update
@@ -182,79 +190,8 @@ class ResourceRequirementsController extends Controller
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
             ]);
-
-            // if($request->start_year > 0){
-            //     $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
-            //     ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
-
-            //     if($ssp_id){
-            //         //update
-            //         ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
-            //         ->update([
-            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-            //         ]);
-            //     }else{
-            //         $newRecord = HumanResourceModel::create([
-            //             'ssp_agn_id' => $agencyID,
-            //             'ssp_date' => $request->start_year.'-01-01',
-            //             'ssp_prmnt_male' => 0,
-            //             'ssp_prmnt_female' => 0,
-            //             'ssp_cos_male' => 0,
-            //             'ssp_cos_female' => 0,
-            //             'ssp_nprmnt_male' => 0,
-            //             'ssp_nprmnt_female' => 0,
-            //         ]);
-        
-            //         $sspID = $newRecord->ssp_id;
-        
-            //         ResourceOrganizationalStructure::create([
-            //             'ssp_id' => $sspID,
-            //             'ssp_ict_situation' => '',
-            //             'ssp_isdiagram' => '',
-            //             'ssp_ntwrklayout' => '',
-            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-            //         ]);
-            //     }
-            //     $ssp_id = optional(ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)->first())->ssp_id;
-            // }else{
-                
-            //     $ssp_id = optional(HumanResourceModel::where('ssp_id', $request->ssp_id)
-            //     ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. date('Y') . '%')->first())->ssp_id;
-
-            //     if($ssp_id){
-            //         //update
-            //         ResourceOrganizationalStructure::where('ssp_id', $request->ssp_id)
-            //         ->update([
-            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-            //         ]);
-            //     }else{
-            //         $newRecord = HumanResourceModel::create([
-            //             'ssp_agn_id' => $agencyID,
-            //             'ssp_date' => date('Y-m-d'),
-            //             'ssp_prmnt_male' => 0,
-            //             'ssp_prmnt_female' => 0,
-            //             'ssp_cos_male' => 0,
-            //             'ssp_cos_female' => 0,
-            //             'ssp_nprmnt_male' => 0,
-            //             'ssp_nprmnt_female' => 0,
-            //         ]);
-        
-            //         $sspID = $newRecord->ssp_id;
-        
-            //         ResourceOrganizationalStructure::create([
-            //             'ssp_id' => $sspID,
-            //             'ssp_ict_situation' => '',
-            //             'ssp_isdiagram' => '',
-            //             'ssp_ntwrklayout' => '',
-            //             'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-            //             'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
-            //         ]);
-            //     }
-            // }
         }else{
+            $sts_stat = 1;
             $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
             $ssp_id = optional(HumanResourceModel::where('ssp_agn_id', $agencyID)
                 ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
@@ -284,17 +221,24 @@ class ResourceRequirementsController extends Controller
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
             ]);
+
+            //Save New Added Logs
+            AuditTrailLogsModel::create(
+                [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' =>  $sspID,
+                    'log_action' => 'Added New ISSP Record for Agency:  ' . $agencyID . ' as of: ' . $year . ' and Proposed ICT Ogr. Chart and ICT Replacement.',
+                    'log_module' => 'Resource Requirements Diagrams', 
+                ]
+            );
         }
-        //Set status ID
-        $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-        $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         //Save or update status of submission
         ISPStatusModel::create(
             [
                 'sts_agn_id' => $agencyID,
                 'sts_ssp_id' => $sspID,
                 'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $sts_stat,
+                'sts_stage' =>  $sts_stat ?? 1,
                 'sts_remarks' => '',
                 'sts_usr_id' => auth()->user()->usr_id,
             ]
@@ -334,8 +278,7 @@ class ResourceRequirementsController extends Controller
                     $validator->errors()->add("units.$index.rr_prop_year", "Selected year already exists.");
                 }
             }
-        });
-            
+        });  
         $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
         $check_if_existing = ResourceRequirementsModel::where('res_itm_id', $request->rr_ict_item)
@@ -359,7 +302,93 @@ class ResourceRequirementsController extends Controller
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
+        $units = $request->units;
+        $proj_category = $request->rr_proj_cat == 1 ? 'Office Productivity' : 'Continuing Costs';
+        //Check if the record is existing
+        if($request->ssp_id > 0){
+            $sspID = $request->ssp_id;
+            $check_status = new AgencyProfileController();
+            $getLastStatus = $check_status->cnt_status($sspID);
+            $sts_stat = $getLastStatus;
+            $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
+            $newValues = [];
+            $alteredData = [];
+            $previousRecord = [];
+            if($getLastStatus === 3){
+                // Initialize the newValues array from the request
+                $newValues += [
+                    'res_itm_id' => $request->res_itm_id,
+                    'res_aclass' => $request->res_aclass,
+                    'res_ofc_id' => $request->res_ofc_id,
+                    'res_category' => $request->res_category,
+                ];
 
+                // Array to hold altered data for audit trail
+                $alteredData = [];
+
+                // Fetch the existing resource record from the database
+                $existingRecord = ResourceRequirementsModel::where('res_id', $request->rr_id)->first();
+                $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
+
+                // Now, compare the distribution data (dst_year and dst_qty)
+                //$existingDistributions = isset($existingRecord2[0]) ? $existingRecord2->toArray() : [];  // Assuming distribution data is in $previousRecord
+                foreach ($units as $row) {
+                    $existingRecord2 = EquipmentDistributionModel::where('dst_res_id', $request->rr_id)->where('dst_year', $row['rr_prop_year'])->first();
+                    $newValues += [
+                        'dst_year' => $row['rr_prop_year'],
+                        'dst_qty' => $row['rr_prop_unit'],
+                    ];
+                    $previousRecord = array_merge($previousRecord, $existingRecord2 ? $existingRecord2->toArray() : []);
+                    //Check for changes in resource-level fields
+                    foreach ($newValues as $column => $newValue) {
+                        // Cast numeric values to integers for comparison
+                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+
+                        // Get the old value from the existing record
+                        $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column])
+                            ? intval($previousRecord[$column])
+                            : (isset($previousRecord[$column]) ? $previousRecord[$column] : null);
+
+                        // If there's a difference, log the change
+                        if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                            $alteredData[] = [
+                                'ssp_id' => $sspID,  // Assuming $sspID is defined elsewhere
+                                'action' => 'Update',
+                                'module' => $proj_category . '_Resource Requirements',
+                                'mod_field' => $column,
+                                'mod_id' => $request->rr_id,
+                                'old_value' => $oldValue,
+                                'new_value' => $newValueInt,
+                            ];
+                        }
+                    }
+                }
+                // If there are changes, save them to the audit trail log
+                if (!empty($alteredData)) {
+                    foreach ($alteredData as $change) {
+                        AuditTrailLogsModel::updateOrCreate(
+                            [
+                                'log_ssp_id' => $change['ssp_id'],
+                                'log_mod_field' => $change['mod_field'],
+                                'log_new_value' => $change['new_value'],
+                            ],
+                            [
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $change['ssp_id'],
+                                'log_action' => $change['action'],
+                                'log_module' => $change['module'],
+                                'log_mod_field' => $change['mod_field'],
+                                'log_mod_id' => $change['mod_id'],
+                                'log_new_value' => $change['new_value'],
+                                'log_old_value' => $change['old_value'],
+                            ]
+                        );
+                    }
+                }
+            }
+        }else{
+            $sspID = 0;
+        }
         $post = ResourceRequirementsModel::updateOrCreate(
             ['res_id' => $request->rr_id],
             [
@@ -372,23 +401,13 @@ class ResourceRequirementsController extends Controller
                 'res_ict_ongoing' => $request->res_ict_ongoing,
             ]
         );
+        $lastInsertedId = $post->res_id;
         // Find the record by its ID
         if($request->rr_id > 0){
             $unit = EquipmentDistributionModel::where('dst_res_id', $request->rr_id);
             $unit->delete();
-
-            $log->save_logs('Updated Resource Requirements Record with ID number: ' . $request->rr_id);
-             //Set status ID
-             $sts_stat = 1;
-        }else{
-            $log->save_logs('Added new Resource Requirements entry');
-            //Set status ID
-            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
         }
-
-        $lastInsertedId = $post->res_id;
-        $units = $request->units;
+        //Save Resource Requirements Distribution Model
         foreach($units as $row){
             $unit = new EquipmentDistributionModel();
             $unit->dst_res_id = $lastInsertedId;
@@ -401,9 +420,9 @@ class ResourceRequirementsController extends Controller
         ISPStatusModel::create(
             [
                 'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => 0,
+                'sts_ssp_id' => $sspID,
                 'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $sts_stat,
+                'sts_stage' =>  $sts_stat ?? 1,
                 'sts_remarks' => '',
                 'sts_usr_id' => auth()->user()->usr_id,
             ]
@@ -430,7 +449,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID, $version){
+    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
         ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
@@ -603,7 +622,7 @@ class ResourceRequirementsController extends Controller
         //Get diagrams
         $currentVersion = 0;
         $get_strat_isp = DB::table('tblissps AS isp')
-                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID', 'isp.ssp_version')
+                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
                 ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                 ->where('isp.ssp_agn_id', $agencyID);
         $get_strat_original = $get_strat_isp->whereBetween('isp.ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])
@@ -613,7 +632,7 @@ class ResourceRequirementsController extends Controller
         // If no record is found, get the latest record before the range
         if (!$get_strat_original) {
             $get_strat = DB::table('tblissps AS isp')
-                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID', 'isp.ssp_version')
+                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
                 ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                 ->where('isp.ssp_agn_id', $agencyID)
                 ->where('isp.ssp_date', '<', $startCY . '-01-01') // Ensure date is before the start
@@ -625,7 +644,7 @@ class ResourceRequirementsController extends Controller
         $latest_entry = null;
         if($get_strat && (is_null($get_strat->ssp_ict_orgchart) || $get_strat->ssp_ict_orgchart == "") && (is_null($get_strat->ssp_ict_orgplcmnt) || $get_strat->ssp_ict_orgplcmnt == "")) {
             $get_strat_diagrams = DB::table('tblissps AS isp')
-                ->select('diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID', 'isp.ssp_version')
+                ->select('diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
                 ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                 ->where('isp.ssp_agn_id', $agencyID)
                 ->where('isp.ssp_date', '<', $get_strat->ssp_date) // Ensure date is before the start
@@ -656,30 +675,29 @@ class ResourceRequirementsController extends Controller
         if(!$latestRecordData){
             $latestRecordData = null;
         }
-        //dd($latestRecordData);
-        //Get current ISSP version if any
-        $currentVersion = isset($latestRecordData['ssp_version']) ? intval(substr($latestRecordData['ssp_version'], 0, -5)) : null;
-        //Check previous record based on selected version
-        if($version > 0 && $currentVersion != $version){
-            $prevVersionArray = [];
-            $getPreviousVersion = AlteredDataForVersioningModel::where('alt_ssp_id', $latestRecordData['sspID'])
-                ->whereIn('alt_field', ['ssp_ict_orgchart','ssp_ict_orgplcmnt','agn_ict_orgchart'])->where('alt_ssp_version', $version)->select('alt_field', 'alt_value')->get();
-            //loop through the fields from selected version
-            foreach ($getPreviousVersion as $field){
-                $newValue = is_numeric($field['alt_value']) ? intval($field['alt_value']) : $field['alt_value'];
-                $prevVersionArray += [
-                    $field['alt_field'] => $newValue,
-                ];
-            }
-            if($prevVersionArray){
-                // Loop through the keys and replace their values
-                foreach ($prevVersionArray as $key => $newValue) {
-                    if (array_key_exists($key, $latestRecordData)) {
-                        $latestRecordData[$key] = $newValue;
-                    }
-                }
-            }
-        }
+        // //Get current ISSP version if any
+        // $currentVersion = isset($latestRecordData['ssp_version']) ? intval(substr($latestRecordData['ssp_version'], 0, -5)) : null;
+        // //Check previous record based on selected version
+        // if($version > 0 && $currentVersion != $version){
+        //     $prevVersionArray = [];
+        //     $getPreviousVersion = AlteredDataForVersioningModel::where('alt_ssp_id', $latestRecordData['sspID'])
+        //         ->whereIn('alt_field', ['ssp_ict_orgchart','ssp_ict_orgplcmnt','agn_ict_orgchart'])->where('alt_ssp_version', $version)->select('alt_field', 'alt_value')->get();
+        //     //loop through the fields from selected version
+        //     foreach ($getPreviousVersion as $field){
+        //         $newValue = is_numeric($field['alt_value']) ? intval($field['alt_value']) : $field['alt_value'];
+        //         $prevVersionArray += [
+        //             $field['alt_field'] => $newValue,
+        //         ];
+        //     }
+        //     if($prevVersionArray){
+        //         // Loop through the keys and replace their values
+        //         foreach ($prevVersionArray as $key => $newValue) {
+        //             if (array_key_exists($key, $latestRecordData)) {
+        //                 $latestRecordData[$key] = $newValue;
+        //             }
+        //         }
+        //     }
+        // }
         //Check status
         $check_status = new AgencyProfileController();
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])->orderBy('ssp_date', 'DESC')->first();

@@ -94,7 +94,8 @@ import {
     faSquareCaretDown,
     faUserGear,
     faTv,
-    faPhone
+    faPhone,
+    faClockRotateLeft,
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
@@ -171,7 +172,8 @@ library.add(
     faSquareCaretDown,
     faUserGear,
     faTv,
-    faPhone
+    faPhone,
+    faClockRotateLeft
 );
 
 const appName =

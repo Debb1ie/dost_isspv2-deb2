@@ -803,8 +803,6 @@ export default {
             endCY: null,
             //selected agency for admin account
             initialAgencyID: 0,
-            //selected version if any
-            selVersion: 0,
         };
     },
 
@@ -1232,6 +1230,7 @@ export default {
                     } 
                 }
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('ssp_id', this.ssp_id);
                 formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
                 formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 const response = await axios.post('/store-proposed-is', formData, {
@@ -1293,6 +1292,7 @@ export default {
                 }
                 //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('ssp_id', this.ssp_id);
                 formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
                 formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 const response = await axios.post('/store-db-req', formData, {
@@ -1355,7 +1355,7 @@ export default {
             //check if initial or dynamic agency id variables has value
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             try{
-                const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency + "/" + this.selVersion);
+                const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
                 const data = await response.json();
                 this.ssp_id = data.ssp_id ?? 0;
                 this.file_is_interface_chart = data.ssp_isdiagram ?? '';
@@ -1898,17 +1898,17 @@ export default {
             const globalStateAgency = inject('globalStateAgency');
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
-        async getSelVersion(version) {
-            this.selVersion = version;
-            this.isLoading = true;
-            // Execute the data fetching
-            await this.getISStratData();
-            //console.log('Method called with value:', version);
-        },
+        // async getSelVersion(version) {
+        //     this.selVersion = version;
+        //     this.isLoading = true;
+        //     // Execute the data fetching
+        //     await this.getISStratData();
+        //     //console.log('Method called with value:', version);
+        // },
     },
-    created(){
-        this.selVersion = localStorage.getItem("versionNo");
-    },
+    // created(){
+    //     this.selVersion = localStorage.getItem("versionNo");
+    // },
     watch: {
         filteredData_prop(newVal) {
             this.filteredDataIS = newVal;
@@ -1917,9 +1917,9 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
-        selectedVersion(newValue) {
-            this.getSelVersion(newValue);
-        },
+        // selectedVersion(newValue) {
+        //     this.getSelVersion(newValue);
+        // },
     },
 };
 </script>

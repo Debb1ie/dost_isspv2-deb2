@@ -852,8 +852,6 @@ export default {
 
             //selected agency for admin account
             initialAgencyID: 0,
-            //selected version if any
-            selVersion: 0,
             isLoading: false,
             checker: true,
         };
@@ -864,9 +862,9 @@ export default {
         ...mapGetters('agency', ['agencyID']),
         ...mapState('sel_version', ['selectedVersion']),
     },
-    created(){
-        this.selVersion = localStorage.getItem("versionNo");
-    },
+    // created(){
+    //     this.selVersion = localStorage.getItem("versionNo");
+    // },
     mounted() {
         //Get selected calendar year
         this.getSelCY();
@@ -880,17 +878,6 @@ export default {
         this.fetchOngoingICTProjOptions();
         this.fetchInfoSysOptions();
         this.fetchDatabaseOptions();
-        // If there's an initial value, set it to the file property
-        // if (this.existing_ict_org_struct_upload) {
-        //     this.file_existing_ictos = this.existing_ict_org_struct_upload;
-        // }
-        // if (this.proposed_ict_org_struct_upload) {
-        //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
-        // }
-        // if (this.placement_ict_org_struct_upload) {
-        //     this.file_placement_ictos = this.placement_ict_org_struct_upload;
-        // }
-
     },
     methods: {
         getCSRFToken() {
@@ -916,12 +903,12 @@ export default {
             this.getResourceRequirements(this.rr_category);
             this.errors = {};
         },
-        getSelVersion(version) {
-            this.selVersion = version;
-            this.getResourceRequirements(this.rr_category);
-            this.errors = {};
-            //console.log('Method called with value:', version);
-        },
+        // getSelVersion(version) {
+        //     this.selVersion = version;
+        //     this.getResourceRequirements(this.rr_category);
+        //     this.errors = {};
+        //     //console.log('Method called with value:', version);
+        // },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
         },
@@ -1303,28 +1290,7 @@ export default {
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
-                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
-                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
-                // if (this.frmResReq.rr_classification) {
-                //     let classificationValue = this.frmResReq.rr_classification.value;
-                //     formData.append('rr_classif', this.frmResReq.rr_classification.value);
-
-                //     if (this.frmResReq.rr_ongoing_proj) {
-                //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-                //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
-                //     }
-                //     if (this.frmResReq.rr_system) {
-                //         formData.append('rr_system', this.frmResReq.rr_system.value);
-                //         formData.append('rr_system', this.frmResReq.rr_system.value);
-                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
-                //     }
-                //     if (this.frmResReq.rr_database) {
-                //         formData.append('rr_database', this.frmResReq.rr_database.value);
-                //         formData.append('rr_database', this.frmResReq.rr_database.value);
-                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
-                //     }
-                // }
+                formData.append('ssp_id', this.ssp_id);
 
                 const response = await axios.post('/store-resource-req', formData);
                 // console.log(response);
@@ -1384,7 +1350,7 @@ export default {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 await axios
-                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency + "/" + this.selVersion)
+                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
                     .then((res) => {
                         // console.log(res);
                         this.resources = res.data['resources'];

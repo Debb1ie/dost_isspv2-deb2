@@ -85,8 +85,8 @@ Route::middleware([
         Route::post('/update-rank', [StrategicPlanController::class, 'updateRanking']);
 
         // Manage Strategic Plan > Organizational Structure
-        Route::get('/get-org-structure/{start}/{end}/{agencyID}/{version}', [OrgStructureController::class, 'getOrgStructure']);
-        Route::get('/get-strat-concerns/{id}/{start}/{end}/{version}', [OrgStructureController::class, 'getStrategicConcerns']);
+        Route::get('/get-org-structure/{start}/{end}/{agencyID}', [OrgStructureController::class, 'getOrgStructure']);
+        Route::get('/get-strat-concerns/{id}/{start}/{end}', [OrgStructureController::class, 'getStrategicConcerns']);
         Route::get('/get-ict-budget/{id}', [OrgStructureController::class, 'getICTBudget']);
         Route::get('/get-ict-uses/{id}', [OrgStructureController::class, 'getICTUses']);
         Route::get('/get-mfos/{ssp_id}', [OrgStructureController::class, 'getMFOs']);
@@ -126,12 +126,9 @@ Route::middleware([
         Route::get('/get-pmf-info/{id}', [IctProjectController::class, 'getPMFInfo']);
         
         //Manage Resource Requirements
-        // Route::get('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"])->name('store-resource-ict');
-        // Route::post('/store-resource-ict', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
         //Office Productivity, Continuing Costs
         Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);     
-        Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
-        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}/{version}', [ResourceRequirementsController::class, 'getResourceRequirements']);
+        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
         Route::get('/get-res-req-total/{id}/{search?}/{agencyID}/{start}/{end}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
@@ -212,7 +209,8 @@ Route::middleware([
 
         //Get ISSP versions if any
         Route::get('/get-versions/{id}/{start}/{end}', [StrategicPlanController::class, "getVersions"]);
-        Route::get('/get-version-no', [StrategicPlanController::class, "getVersionNo"]);
+        // Route::get('/get-version-no', [StrategicPlanController::class, "getVersionNo"]);
+        Route::get('/get-revisions/{id}/{section}', [StrategicPlanController::class, "getRevisions"]);
     });
     
     Route::get('/first-login', [DashboardController::class, 'firstLoginPage'])->name('first-login');

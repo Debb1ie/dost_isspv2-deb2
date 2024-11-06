@@ -31554,9 +31554,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       startCY: null,
       endCY: null,
       //selected agency for admin account
-      initialAgencyID: 0,
-      //selected version if any
-      selVersion: 0
+      initialAgencyID: 0
     };
   },
   computed: _objectSpread(_objectSpread(_objectSpread({
@@ -32072,16 +32070,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 }
               }
               formData.append('agencyID', _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
+              formData.append('ssp_id', _this9.ssp_id);
               formData.append('verifyStartYear', _this9.startYear > 0 ? _this9.startYear : _this9.startCY > 0 ? _this9.startCY : new Date().getFullYear());
               formData.append('verifyEndYear', _this9.endYear > 0 ? _this9.endYear : _this9.endCY > 0 ? _this9.endCY : new Date().getFullYear());
-              _context5.next = 12;
+              _context5.next = 13;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-proposed-is', formData, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               });
-            case 12:
+            case 13:
               response = _context5.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -32105,10 +32104,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this9.getDBReqList();
                 });
               }
-              _context5.next = 21;
+              _context5.next = 22;
               break;
-            case 17:
-              _context5.prev = 17;
+            case 18:
+              _context5.prev = 18;
               _context5.t0 = _context5["catch"](2);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -32117,15 +32116,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context5.t0);
-            case 21:
-              _context5.prev = 21;
+            case 22:
+              _context5.prev = 22;
               _this9.isLoading = false;
-              return _context5.finish(21);
-            case 24:
+              return _context5.finish(22);
+            case 25:
             case "end":
               return _context5.stop();
           }
-        }, _callee5, null, [[2, 17, 21, 24]]);
+        }, _callee5, null, [[2, 18, 22, 25]]);
       }))();
     },
     saveModDR: function saveModDR() {
@@ -32155,16 +32154,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
               formData.append('agencyID', _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID);
+              formData.append('ssp_id', _this10.ssp_id);
               formData.append('verifyStartYear', _this10.startYear > 0 ? _this10.startYear : _this10.startCY > 0 ? _this10.startCY : new Date().getFullYear());
               formData.append('verifyEndYear', _this10.endYear > 0 ? _this10.endYear : _this10.endCY > 0 ? _this10.endCY : new Date().getFullYear());
-              _context6.next = 13;
+              _context6.next = 14;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-db-req', formData, {
                 headers: {
                   'Content-Type': 'application/json',
                   "X-CSRF-TOKEN": _this10.getCSRFToken()
                 }
               });
-            case 13:
+            case 14:
               response = _context6.sent;
               console.log(response.data);
               if (response.data.status === 'validation') {
@@ -32190,10 +32190,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this10.getDBReqList();
                 });
               }
-              _context6.next = 22;
+              _context6.next = 23;
               break;
-            case 18:
-              _context6.prev = 18;
+            case 19:
+              _context6.prev = 19;
               _context6.t0 = _context6["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -32202,15 +32202,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context6.t0);
-            case 22:
-              _context6.prev = 22;
+            case 23:
+              _context6.prev = 23;
               _this10.isLoading = false;
-              return _context6.finish(22);
-            case 25:
+              return _context6.finish(23);
+            case 26:
             case "end":
               return _context6.stop();
           }
-        }, _callee6, null, [[1, 18, 22, 25]]);
+        }, _callee6, null, [[1, 19, 23, 26]]);
       }))();
     },
     //Get Oranizational Structure data
@@ -32237,7 +32237,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               agency = _this11.agencyID > 0 ? _this11.agencyID : _this11.initialAgencyID;
               _context7.prev = 2;
               _context7.next = 5;
-              return fetch("/get-org-structure/" + start + "/" + end + "/" + agency + "/" + _this11.selVersion);
+              return fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
             case 5:
               response = _context7.sent;
               _context7.next = 8;
@@ -32882,29 +32882,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getSelAgency: function getSelAgency() {
       var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
       this.initialAgencyID = globalStateAgency.globalAgencyID;
-    },
-    getSelVersion: function getSelVersion(version) {
-      var _this22 = this;
-      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee12() {
-        return _regeneratorRuntime().wrap(function _callee12$(_context12) {
-          while (1) switch (_context12.prev = _context12.next) {
-            case 0:
-              _this22.selVersion = version;
-              _this22.isLoading = true;
-              // Execute the data fetching
-              _context12.next = 4;
-              return _this22.getISStratData();
-            case 4:
-            case "end":
-              return _context12.stop();
-          }
-        }, _callee12);
-      }))();
-    }
+    } // async getSelVersion(version) {
+    //     this.selVersion = version;
+    //     this.isLoading = true;
+    //     // Execute the data fetching
+    //     await this.getISStratData();
+    //     //console.log('Method called with value:', version);
+    // },
   },
-  created: function created() {
-    this.selVersion = localStorage.getItem("versionNo");
-  },
+  // created(){
+  //     this.selVersion = localStorage.getItem("versionNo");
+  // },
   watch: {
     filteredData_prop: function filteredData_prop(newVal) {
       this.filteredDataIS = newVal;
@@ -32912,10 +32900,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     startYear: 'checkYears',
     endYear: 'checkYears',
-    agencyID: 'checkAgency',
-    selectedVersion: function selectedVersion(newValue) {
-      this.getSelVersion(newValue);
-    }
+    agencyID: 'checkAgency'
+    // selectedVersion(newValue) {
+    //     this.getSelVersion(newValue);
+    // },
   }
 });
 
@@ -33101,8 +33089,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       endCY: null,
       //selected agency for admin account
       initialAgencyID: 0,
-      //selected version if any
-      selVersion: 0,
       //MFO Modal form
       errors: {},
       errors_mod: {},
@@ -33125,8 +33111,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var mfo_ssp_id = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
     var mfo_start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
     var mfo_end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
-    var version = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
-    var mfoTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_11__.useTableData)("/get-strat-concerns/".concat(mfo_ssp_id.value, "/").concat(mfo_start.value, "/").concat(mfo_end.value, "/").concat(version.value), 'mfo_desc');
+    //const version = ref(0);
+    var mfoTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_11__.useTableData)("/get-strat-concerns/".concat(mfo_ssp_id.value, "/").concat(mfo_start.value, "/").concat(mfo_end.value), 'mfo_desc');
     return {
       mfoTable: mfoTable
     };
@@ -33241,7 +33227,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               agency = _this2.agencyID > 0 ? _this2.agencyID : _this2.initialAgencyID; //validation to check for editable fields
               _this2.fetchUserData(agency, start, end);
               _context.next = 7;
-              return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency + "/" + _this2.selVersion).then(function (res) {
+              return axios__WEBPACK_IMPORTED_MODULE_14__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency).then(function (res) {
                 var _res$data$ssp_id;
                 //this.tableData = res.data;
                 _this2.agn_name = res.data.agn_name, _this2.ssp_id = (_res$data$ssp_id = res.data.ssp_id) !== null && _res$data$ssp_id !== void 0 ? _res$data$ssp_id : 0, _this2.formOrgStructure = {
@@ -33254,8 +33240,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : ''
                 };
                 //load Strategic Concerns for ICT Use records (MFOs)
-                _this2.mfoTable.changeRoute("/get-strat-concerns/" + _this2.ssp_id + "/" + start + "/" + end + "/" + _this2.selVersion);
-                _this2.fetchBudgetData(_this2.ssp_id + "-" + start + "-" + end + "-" + _this2.selVersion);
+                _this2.mfoTable.changeRoute("/get-strat-concerns/" + _this2.ssp_id + "/" + start + "/" + end);
+                _this2.fetchBudgetData(_this2.ssp_id + "-" + start + "-" + end);
                 _this2.loadMFOs();
                 //Get total numbers of Employees
                 var totalFilledUp = _this2.formOrgStructure.male_filled_up + _this2.formOrgStructure.female_filled_up;
@@ -34018,7 +34004,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (_this11.mfo_id) {
             _this11.delStratConcern(_this11.mfo_id, type);
           }
-          // Success case
+          //Success case
           sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
             icon: 'success',
             title: 'Strategic Concern for ICT Use deleted successfully.',
@@ -34051,18 +34037,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getSelAgency: function getSelAgency() {
       var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
       this.initialAgencyID = globalStateAgency.globalAgencyID;
-    },
-    getSelVersion: function getSelVersion(version) {
-      //Call Your method logic here
-      this.selVersion = version;
-      this.getOrgStructureData();
-      this.errors.present_ict_situation = [''];
-      //console.log('Method called with value:', version);
-    }
+    } // getSelVersion(version) {
+    //     //Call Your method logic here
+    //     this.selVersion = version;
+    //     this.getOrgStructureData();
+    //     this.errors.present_ict_situation = [''];
+    //     //console.log('Method called with value:', version);
+    // },
   },
-  created: function created() {
-    this.selVersion = localStorage.getItem("versionNo");
-  },
+  // created(){
+  //     this.selVersion = localStorage.getItem("versionNo");
+  // },
   mounted: function mounted() {
     //Get selected calendar year
     this.getSelCY();
@@ -34073,10 +34058,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   watch: {
     startYear: 'checkYears',
     endYear: 'checkYears',
-    agencyID: 'checkAgency',
-    selectedVersion: function selectedVersion(newValue) {
-      this.getSelVersion(newValue);
-    }
+    agencyID: 'checkAgency'
+    // selectedVersion(newValue) {
+    //     this.getSelVersion(newValue);
+    // },
   }
 });
 
@@ -34236,12 +34221,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       totalCost: 0,
       mooeTotal: 0,
       coTotal: 0
-    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", ''), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", ''), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "initialAgencyID", 0), "selVersion", 0), "isLoading", false), "checker", true);
+    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", ''), "file_proposed_ictos", null), "proposed_ict_org_struct_upload", ''), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "file_placement_ictos", null), "placement_ict_org_struct_upload", ''), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "initialAgencyID", 0), "isLoading", false), "checker", true);
   },
   computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapState)('sel_version', ['selectedVersion'])),
-  created: function created() {
-    this.selVersion = localStorage.getItem("versionNo");
-  },
+  // created(){
+  //     this.selVersion = localStorage.getItem("versionNo");
+  // },
   mounted: function mounted() {
     //Get selected calendar year
     this.getSelCY();
@@ -34255,16 +34240,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.fetchOngoingICTProjOptions();
     this.fetchInfoSysOptions();
     this.fetchDatabaseOptions();
-    // If there's an initial value, set it to the file property
-    // if (this.existing_ict_org_struct_upload) {
-    //     this.file_existing_ictos = this.existing_ict_org_struct_upload;
-    // }
-    // if (this.proposed_ict_org_struct_upload) {
-    //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
-    // }
-    // if (this.placement_ict_org_struct_upload) {
-    //     this.file_placement_ictos = this.placement_ict_org_struct_upload;
-    // }
   },
   methods: {
     getCSRFToken: function getCSRFToken() {
@@ -34290,12 +34265,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.getResourceRequirements(this.rr_category);
       this.errors = {};
     },
-    getSelVersion: function getSelVersion(version) {
-      this.selVersion = version;
-      this.getResourceRequirements(this.rr_category);
-      this.errors = {};
-      //console.log('Method called with value:', version);
-    },
+    // getSelVersion(version) {
+    //     this.selVersion = version;
+    //     this.getResourceRequirements(this.rr_category);
+    //     this.errors = {};
+    //     //console.log('Method called with value:', version);
+    // },
     filterTable: function filterTable() {
       this.getResourceRequirements(this.rr_category);
     },
@@ -34803,31 +34778,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               if (_this9.frmResReq.rr_office) {
                 formData.append('rr_office', _this9.frmResReq.rr_office.value);
               }
-              formData.append('verifyStartYear', _this9.startYear > 0 ? _this9.startYear : _this9.startCY > 0 ? _this9.startCY : new Date().getFullYear());
-              formData.append('verifyEndYear', _this9.endYear > 0 ? _this9.endYear : _this9.endCY > 0 ? _this9.endCY : new Date().getFullYear());
-              // if (this.frmResReq.rr_classification) {
-              //     let classificationValue = this.frmResReq.rr_classification.value;
-              //     formData.append('rr_classif', this.frmResReq.rr_classification.value);
-
-              //     if (this.frmResReq.rr_ongoing_proj) {
-              //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-              //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-              //         formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
-              //     }
-              //     if (this.frmResReq.rr_system) {
-              //         formData.append('rr_system', this.frmResReq.rr_system.value);
-              //         formData.append('rr_system', this.frmResReq.rr_system.value);
-              //         formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
-              //     }
-              //     if (this.frmResReq.rr_database) {
-              //         formData.append('rr_database', this.frmResReq.rr_database.value);
-              //         formData.append('rr_database', this.frmResReq.rr_database.value);
-              //         formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
-              //     }
-              // }
-              _context7.next = 17;
+              formData.append('ssp_id', _this9.ssp_id);
+              _context7.next = 16;
               return axios__WEBPACK_IMPORTED_MODULE_16__["default"].post('/store-resource-req', formData);
-            case 17:
+            case 16:
               response = _context7.sent;
               // console.log(response);
               if (response.data.status === 'validation') {
@@ -34853,10 +34807,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this9.getResourceRequirements(_this9.rr_category);
                 });
               }
-              _context7.next = 25;
+              _context7.next = 24;
               break;
-            case 21:
-              _context7.prev = 21;
+            case 20:
+              _context7.prev = 20;
               _context7.t0 = _context7["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -34865,15 +34819,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context7.t0);
-            case 25:
-              _context7.prev = 25;
+            case 24:
+              _context7.prev = 24;
               _this9.isLoading = false;
-              return _context7.finish(25);
-            case 28:
+              return _context7.finish(24);
+            case 27:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[0, 21, 25, 28]]);
+        }, _callee7, null, [[0, 20, 24, 27]]);
       }))();
     },
     //Get resource requirements
@@ -34903,7 +34857,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context8.prev = 3;
               axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
               _context8.next = 7;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery + "/" + agency + "/" + _this10.selVersion).then(function (res) {
+              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this10.searchQuery + "/" + agency).then(function (res) {
                 // console.log(res);
                 _this10.resources = res.data['resources'];
                 _this10.coTotal = 0;
@@ -59684,7 +59638,7 @@ var _window$document$getE;
 
 _fortawesome_fontawesome_svg_core__WEBPACK_IMPORTED_MODULE_4__.library.add(_fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faGripVertical,
 //slider
-_fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faEye, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faMinus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faEyeSlash, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCloudArrowUp, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUsers, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircle, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleLeft, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleArrowLeft, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBars, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faGaugeHigh, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBullseye, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faFile, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBook, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBookBookmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCaretDown, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faSquarePlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faMagnifyingGlass, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faTrashCan, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleXmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCheck, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faFileLines, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faChartLine, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faComputerMouse, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPeopleLine, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleMinus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCirclePlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faGears, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleInfo, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faDatabase, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faFolderTree, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPen, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faArrowRightLong, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faArrowLeftLong, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faDesktop, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleCheck, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBuildingColumns, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faSackDollar, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBoxOpen, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPenNib, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPeopleGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUserGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPrint, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBriefcase, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faWallet, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faClock, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCube, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faToggleOn, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faToggleOff, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faRectangleList, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faClipboardUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleQuestion, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faRightFromBracket, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCalendarDays, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUsersViewfinder, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faLaptop, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faLayerGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faSquare, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faTrash, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faXmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCaretUp, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faLeftLong, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCartFlatbed, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCodeBranch, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faEnvelope, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faLock, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPesoSign, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faSquareCaretDown, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUserGear, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faTv, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPhone);
+_fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faEye, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faMinus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faEyeSlash, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCloudArrowUp, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUsers, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircle, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleLeft, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleArrowLeft, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBars, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faGaugeHigh, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBullseye, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faFile, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBook, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBookBookmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCaretDown, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faSquarePlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faMagnifyingGlass, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faTrashCan, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleXmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCheck, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faFileLines, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faChartLine, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faComputerMouse, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPeopleLine, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleMinus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCirclePlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faGears, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleInfo, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faDatabase, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faFolderTree, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPen, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faArrowRightLong, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faArrowLeftLong, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faDesktop, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleCheck, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBuildingColumns, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faSackDollar, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBoxOpen, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPenNib, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPeopleGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUserGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPrint, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faBriefcase, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faWallet, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faClock, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCube, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faToggleOn, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faToggleOff, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faRectangleList, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faClipboardUser, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCircleQuestion, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faRightFromBracket, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCalendarDays, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUsersViewfinder, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faLaptop, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faLayerGroup, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faSquare, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPlus, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faTrash, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faXmark, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCaretUp, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faLeftLong, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCartFlatbed, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faCodeBranch, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faEnvelope, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faLock, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPesoSign, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faSquareCaretDown, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faUserGear, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faTv, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faPhone, _fortawesome_free_solid_svg_icons__WEBPACK_IMPORTED_MODULE_8__.faClockRotateLeft);
 var appName = ((_window$document$getE = window.document.getElementsByTagName("title")[0]) === null || _window$document$getE === void 0 ? void 0 : _window$document$getE.innerText) || "ISSP";
 
 // store selected year from the side menu to be use in get function before clicking a tab in strat plan

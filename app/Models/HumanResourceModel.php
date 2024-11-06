@@ -22,7 +22,7 @@ class HumanResourceModel extends Model
         'ssp_cos_female',
         'ssp_nprmnt_male',
         'ssp_nprmnt_female',
-        'ssp_version',
+        'ssp_revision',
     ];
 
     public $timestamps = false;

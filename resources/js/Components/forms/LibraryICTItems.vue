@@ -407,7 +407,7 @@ export default {
                 itm_unit : record.itm_unit,
             };
             this.isOpen = true;
-
+                                
             // Ensure that the selected itm_unit value is correctly set in the <v-select> component
             // Find the index of the selected itm_unit in unitsArray
             const unitIndex = this.unitsArray.findIndex(unit => unit.itm_unit === record.itm_unit);

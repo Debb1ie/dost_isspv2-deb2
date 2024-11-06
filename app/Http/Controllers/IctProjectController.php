@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 
 use App\Http\Controllers\UserLogsController;
 use App\Http\Controllers\AgencyProfileController;
-
+use App\Models\AuditTrailLogsModel;
 use App\Models\LibraryICTItemGroupsModel;
 use App\Models\LibraryICTItemsModel;
 use App\Models\EquipmentDistributionModel;
@@ -16,6 +16,7 @@ use App\Models\LibraryOffices;
 use App\Models\AgencyProfileModel;
 use App\Models\PmfModel;
 use App\Models\ICTProjectsModel;
+use App\Models\HumanResourceModel;
 use App\Models\ICTEquipmentServices;
 use App\Models\ProjectOvisModel;
 use App\Models\ISPStatusModel;
@@ -73,7 +74,78 @@ class IctProjectController extends Controller
         if (auth()->user()->usr_id) {
             //Check if affiliated agency of the user is existing or not
             if(AgencyProfileModel::where('agn_id',  $agencyID)->count() > 0){
-                $action = ($data['ict_proj_id'] > 0) ? 'Updated Existing ICT Project Entry: ' : 'Addew New Proposed ICT Project Entry: ';
+                //Check previous version/s
+                $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$data['ict_yr_from'].'-01-01', $data['ict_yr_to'].'-12-31'])->orderBy('ssp_date', 'DESC')->first();
+                if($checkIfExist){
+                    $check_status = new AgencyProfileController();
+                    $getLastStatus = $check_status->cnt_status($checkIfExist->ssp_id);
+                    $sts_stat = $getLastStatus;
+                    $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $checkIfExist->ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
+                    $newValues = [];
+                    if($getLastStatus === 3){
+                        $newValues += [
+                            'prj_agn_id' => $agencyID,
+                            'prj_name' => $data['ict_proj_name'],
+                            'prj_objectives' => $data['ict_objectives'],
+                            'prj_yr_start' => $data['ict_yr_from'],
+                            'prj_yr_end' => $data['ict_yr_to'],
+                            'prj_deliverables' => $deliverable,
+                            'prj_category' => $data['ict_project'],
+                        ];
+                        if($data['ict_project'] == 3){
+                            $newValues += [
+                                'prj_lead_agn_id' => $data['ict_lead_agency'],
+                                'prj_implmnt_agncy' => $data['ict_imp_agencies'],
+                            ];
+                        }
+                        // Array to hold altered data
+                        $existingRecord = ICTProjectsModel::find($data['ict_proj_id']);
+                        // Array to hold altered data
+                        $alteredData = [];
+                        $proj_category = $data['ict_project'] == 1 ? 'Internal' : ($data['ict_project'] == 2 ? 'GIA' : 'Cross-Agency');
+                        // Compare existing values with new values
+                        foreach ($newValues as $column => $newValue) {
+                            $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                            $oldValue = is_numeric($existingRecord->$column) ? intval($existingRecord->$column) : $existingRecord->$column;
+                            if ($existingRecord->$column != null && $oldValue !== $newValueInt) {
+                                // Store the previous
+                                $alteredData[] = [
+                                    'ssp_id' => $checkIfExist->ssp_id,
+                                    'action' => 'Update',
+                                    'module' => $proj_category . ' ICT Project',
+                                    'mod_field' => $column,
+                                    'mod_id' => $data['ict_proj_id'],
+                                    'old_value' => $oldValue,
+                                    'new_value' => $newValueInt,
+                                ];  
+                            }
+                        }
+
+                        // If there are changes, save them to another table
+                        if (!empty($alteredData)) {
+                            foreach ($alteredData as $change) {
+                                AuditTrailLogsModel::updateOrCreate(
+                                    [
+                                        'log_ssp_id' => $change['ssp_id'], 
+                                        'log_mod_field' => $change['mod_field'],
+                                        'log_mod_id' => $change['mod_id'],
+                                    ],
+                                    [
+                                        'log_usr_id' => auth()->user()->usr_id,
+                                        'log_ssp_id' => $change['ssp_id'],
+                                        'log_action' => $change['action'],
+                                        'log_module' => $change['module'],
+                                        'log_mod_field' => $change['mod_field'],
+                                        'log_mod_id' => $change['mod_id'],
+                                        'log_new_value' => $change['new_value'],
+                                        'log_old_value' => $change['old_value'],
+                                    ]
+                                );
+                            }
+                        }
+                    }
+                }
+                //Save or update ICT project data
                 $ict_project = ICTProjectsModel::updateOrCreate(
                     ['prj_id' => $data['ict_proj_id']],
                     [
@@ -93,11 +165,15 @@ class IctProjectController extends Controller
                 if($data['ict_proj_id'] == 0){
                     $ict_project->prj_rank = 0;
                     $ict_project->save;
-
-                    $sts_stat = 1;
-                }else{
-                    $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-                    $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
+                    //Save New Added Logs
+                    AuditTrailLogsModel::create(
+                        [
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_action' => 'Added New ICT Project Entry: ' . $data['ict_proj_name'] . ' for CY: ' . $data['ict_yr_from'] . '-' . $data['ict_yr_to'],
+                            'log_module' => $proj_category . ' ICT Project', 
+                            'log_mod_id' => $ict_project->prj_id, 
+                        ]
+                    );
                 }
                 //Update Lead agencies for Cross agency ICT Project
                 if($data['ict_project'] == 3){
@@ -115,13 +191,11 @@ class IctProjectController extends Controller
                         'sts_agn_id' => $agencyID,
                         'sts_ssp_id' => 0,
                         'sts_time' => date('Y-m-d H:i:s'),
-                        'sts_stage' =>  $sts_stat,
+                        'sts_stage' =>  $sts_stat ?? 1,
                         'sts_remarks' => '',
                         'sts_usr_id' => auth()->user()->usr_id,
                     ]
                 );
-                //Save Logs
-                $log->save_logs($action. $data['ict_proj_name']);
 
                 return response()->json(['status' => 'success', 'data' => null]);
             }else{
@@ -146,7 +220,7 @@ class IctProjectController extends Controller
             ->orderBy('prj_id', 'ASC');
 
             if($start > 0 && $end > 0){
-                // Query to select rows where year_column is between min and max years
+                //Query to select rows where year_column is between min and max years
                 $query = $query->where('prj_yr_start', '<=', $end)
                 ->where('prj_yr_end', '>=', $start);
             }
@@ -157,7 +231,7 @@ class IctProjectController extends Controller
             $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
             return (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $query;
 
-        } catch (\Exception $e) {
+        }catch (\Exception $e) {
             // Display the error message
             return $e->getMessage();
         }
@@ -177,7 +251,8 @@ class IctProjectController extends Controller
     }
 
     //Get ICT project details
-    public function getInfoProj($id){
+    public function getInfoProj($id)
+    {
         $get_proj = ICTProjectsModel::where('prj_id', $id)->get();
 
         return response()->json($get_proj);
@@ -202,7 +277,6 @@ class IctProjectController extends Controller
     }
 
     //Resource Requirements Functions...
-
     //Save Resource Requirements
     public function storeResourceReq(Request $request, UserLogsController $log){
         $messages = [
@@ -233,11 +307,11 @@ class IctProjectController extends Controller
         $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
         $check_if_existing = ICTEquipmentServices::where('ict_prj_id', $request->rr_proj_id)
-        ->where('ict_itm_id',$request->rr_ict_item)
-        ->where('ict_aclass',$request->rr_allot_class)
-        ->where('ict_category',$request->rr_proj_cat)
-        ->where('ict_ofc_id',$request->rr_office)
-        ->where('ict_agn_id',$agencyID);
+            ->where('ict_itm_id',$request->rr_ict_item)
+            ->where('ict_aclass',$request->rr_allot_class)
+            ->where('ict_category',$request->rr_proj_cat)
+            ->where('ict_ofc_id',$request->rr_office)
+            ->where('ict_agn_id',$agencyID);
         
         if($request->rr_id > 0){
             $check_if_existing =  $check_if_existing->where('ict_id', '!=', $request->rr_id);
@@ -245,18 +319,111 @@ class IctProjectController extends Controller
         
         $check_if_existing =  $check_if_existing->exists();
         
-        if($check_if_existing){
-            
-            $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
+        if($check_if_existing){    
+            $validator->errors()->add("ict_exist", "ICT Item already exists in the office allotment class.");
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
 
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
-
-       
-
+        $units = $request->units;
+        //Check if the record is existing
+        if($request->rr_proj_id > 0){
+            $getProjectRec = ICTProjectsModel::find($request->rr_proj_id);
+            $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$getProjectRec->prj_yr_start.'-01-01', $getProjectRec->prj_yr_end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
+            if($checkIfExist){
+                $check_status = new AgencyProfileController();
+                $getLastStatus = $check_status->cnt_status($checkIfExist->ssp_id);
+                $sts_stat = $getLastStatus;
+                $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $checkIfExist->ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
+                $newValues = [];
+                $alteredData = [];
+                $previousRecord = [];
+                if($getLastStatus === 3){
+                    //Save new values of Resource requirements
+                    $newValues += [
+                        'ict_itm_id' => $request->rr_ict_item,
+                        'ict_aclass' => $request->rr_allot_class,
+                        'ict_ofc_id' => $request->rr_office,
+                        'ict_category' => $request->rr_proj_cat,
+                    ];
+                    // Array to hold altered data
+                    $existingRecord = ICTEquipmentServices::where('ict_id',$request->rr_id)->first();
+                    $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
+                    //Save new values of Resource requirements
+                    foreach($units as $row){
+                        $newValues += [
+                            'dst_year' => $row['rr_prop_year'],
+                            'dst_qty' => $row['rr_prop_unit'],
+                        ];
+                    }
+                    // Handling the nested array
+                    $existingRecord2 = EquipmentDistributionModel::where('dst_ict_id', $request->rr_id)->get();
+                    $previousRecord2 = $existingRecord2->isNotEmpty() ? $existingRecord2->toArray() : [];
+                    $proj_category = $request->rr_proj_cat == 1 ? 'Internal' : ($request->rr_proj_cat == 2 ? 'GIA' : 'Cross-Agency');
+                    // Merging previous records (including the nested array)
+                    if (!empty($previousRecord2) && isset($previousRecord2[0])) {
+                        // Merge the distribution data from the nested array (index 0)
+                        $previousRecord = array_merge($previousRecord, $previousRecord2[0]);
+                    }
+                    // Compare existing values with new values
+                    foreach ($newValues as $column => $newValue) {
+                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                        $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column]) 
+                                ? intval($previousRecord[$column]) 
+                                : (isset($previousRecord[$column]) ? $previousRecord[$column] : null);
+                        if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                            // Store the previous
+                            $alteredData[] = [
+                                'ssp_id' => $checkIfExist->ssp_id,
+                                'action' => 'Update',
+                                'module' => $proj_category . '_Resource Requirements',
+                                'mod_field' => $column,
+                                'mod_id' => $request->rr_id,
+                                'old_value' => $oldValue,
+                                'new_value' => $newValueInt,
+                            ];  
+                        }
+                    }
+    
+                    // If there are changes, save them to another table
+                    if (!empty($alteredData)) {
+                        foreach ($alteredData as $change) {
+                            AuditTrailLogsModel::updateOrCreate(
+                                [
+                                    'log_ssp_id' => $change['ssp_id'], 
+                                    'log_mod_field' => $change['mod_field'],
+                                    'log_mod_id' => $change['mod_id'],
+                                ],
+                                [
+                                    'log_usr_id' => auth()->user()->usr_id,
+                                    'log_ssp_id' => $change['ssp_id'],
+                                    'log_action' => $change['action'],
+                                    'log_module' => $change['module'],
+                                    'log_mod_field' => $change['mod_field'],
+                                    'log_mod_id' => $change['mod_id'],
+                                    'log_new_value' => $change['new_value'],
+                                    'log_old_value' => $change['old_value'],
+                                ]
+                            );
+                        }
+                    }
+                }
+            }
+        }else{
+            $sts_stat = 1;
+            //Save New Added Logs
+            AuditTrailLogsModel::create(
+                [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_action' => 'Added New ICT Item Resource Requirements: ' . $request->rr_item_name,
+                    'log_module' => $proj_category . '_Resource Requirements',
+                    'log_mod_id' => $request->rr_id, 
+                ]
+            );
+        }
+        //Save or update Resource requirement data
         $post = ICTEquipmentServices::updateOrCreate(
             ['ict_id' => $request->rr_id],
             [
@@ -269,23 +436,23 @@ class IctProjectController extends Controller
                 'ict_name' => $request->rr_item_name,
             ]
         );
+        $lastInsertedId = $post->ict_id;
         // Find the record by its ID
         if($request->rr_id > 0){
             $unit = EquipmentDistributionModel::where('dst_ict_id',$request->rr_id);
             $unit->delete();
-
-            $log->save_logs('Updated ICT Project Resource Requirements Record with ID number: ' . $request->rr_id);
-            //Set status ID
-            $sts_stat = 1;
         }else{
-            $log->save_logs('Added new ICT Project Resource Requirements entry');
-            //Set status ID
-            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
+            // //Save New Added Logs
+            AuditTrailLogsModel::create(
+                [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_usr_id' => $checkIfExist->ssp_id ?? 0,
+                    'log_action' => 'Added New ICT Item Resource Requirement Item: ' . $request->rr_item_name,
+                    'log_module' => $proj_category . '_Resource Requirements',
+                    'log_mod_id' => $lastInsertedId, 
+                ]
+            );
         }
-
-        $lastInsertedId = $post->ict_id;
-        $units = $request->units;
         foreach($units as $row){
             $unit = new EquipmentDistributionModel();
             $unit->dst_ict_id = $lastInsertedId;
@@ -294,13 +461,14 @@ class IctProjectController extends Controller
             $unit->dst_cost = preg_replace('/[^\d.]/', '', $row['rr_prop_cost']);
             $unit->save();
         }
+
         //Save or update status of submission
         ISPStatusModel::create(
             [
                 'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => 0,
+                'sts_ssp_id' => $checkIfExist->ssp_id ?? 0,
                 'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $sts_stat,
+                'sts_stage' =>  $sts_stat ?? 1,
                 'sts_remarks' => '',
                 'sts_usr_id' => auth()->user()->usr_id,
             ]
@@ -328,14 +496,6 @@ class IctProjectController extends Controller
 
     //Get ICT Items
     public function getGroupedIctItems(){
-
-        // $arrGroup = [];
-        // $ictGroup = LibraryICTItemGroupsModel::all();
-
-        // foreach($ictGroup as $row){
-        //     $arrGroup[$row->ict_group_name] =  LibraryICTItemsModel::where('ict_item_group', $row->ict_group_id)->get();
-        // }
-       
         //ICT items only
         $ictItems = LibraryICTItemsModel::orderBy('itm_name', 'asc')->get();
         return response()->json($ictItems);
@@ -356,7 +516,6 @@ class IctProjectController extends Controller
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
         ->where('ict_prj_id', $id)
-        //->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->orderBy('ict_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
         ->orderBy('itm_name', 'asc')
@@ -364,7 +523,6 @@ class IctProjectController extends Controller
         ->get();
 
         $nestedArray = [];
-
 
         foreach ($resources as $row) {
             $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
@@ -379,7 +537,6 @@ class IctProjectController extends Controller
                 'units' => EquipmentDistributionModel::where('dst_ict_id', $row['res_id'])->orderBy('dst_year', 'asc')->get(),
                 'years' => $this->getYears($id, $row['res_id']),
             ];
-
     
             // Ensure the main category exists
             if (!isset($nestedArray[$category])) {
@@ -453,7 +610,6 @@ class IctProjectController extends Controller
 
     //Get resource requirements total
     public function getICTtotal(int $id){
-
         //get project duration
         $data = ICTProjectsModel::where('prj_id', $id)->first();
         $startYear = $data->prj_yr_start;
@@ -484,7 +640,6 @@ class IctProjectController extends Controller
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 2)
-        //->where('ict_agn_id', auth()->user()->usr_agn_id)
         ->whereBetween('dst_year', [$startYear, $endYear])
         ->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
@@ -566,11 +721,10 @@ class IctProjectController extends Controller
     //Performance Measurement Functions...
 
     //Save PMF
-    public function storePMF(Request $request, UserLogsController $log){
-
+    public function storePMF(Request $request, UserLogsController $log)
+    {
         $messages = [
             'required' => 'This field is required.',
-            // 'units.*.rr_prop_cost.gt' => 'Cost must be greater than 0.',
         ];
         
         $validator = Validator::make($request->all(), [
@@ -586,7 +740,91 @@ class IctProjectController extends Controller
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
+        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+        $ovis = $request->ovis;
+        $getProjectRec = ICTProjectsModel::find($request->pmf_prj_id);
+        $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$getProjectRec->prj_yr_start.'-01-01', $getProjectRec->prj_yr_end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
+        if($checkIfExist){
+            $check_status = new AgencyProfileController();
+            $getLastStatus = $check_status->cnt_status($checkIfExist->ssp_id);
+            $sts_stat = $getLastStatus;
+            $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $checkIfExist->ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
+            $newValues = [];
+            $alteredData = [];
+            $previousRecord = [];
+            if($getLastStatus === 3){
+                //Save new values of Resource requirements
+                $newValues += [
+                    'msm_hierarchy' => $request->pmf_type,
+                    'msm_outcome' => $request->pmf_target,
+                    'msm_method' => $request->pmf_methods,
+                    'msm_rspnsble' => $request->pmf_resp_coll_data,
+                ];
+                // Array to hold altered data
+                $existingRecord = PMFModel::where('msm_id',$request->pmf_id)->first();
+                $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
+                //Save new values of Resource requirements
+                foreach($ovis as $row){
+                    $newValues += [
+                        'ovi_indicator' => $row['pmf_indicator'],
+                        'ovi_baseline' => $row['pmf_base_data'],
+                        'ovi_target' => $row['pmf_targets'],
+                    ];
+                }
+                // Handling the nested array
+                $existingRecord2 = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id)->get();
+                $previousRecord2 = $existingRecord2->isNotEmpty() ? $existingRecord2->toArray() : [];
+                // Merging previous records (including the nested array)
+                if (!empty($previousRecord2) && isset($previousRecord2[0])) {
+                    //Merge the distribution data from the nested array (index 0)
+                    $previousRecord = array_merge($previousRecord, $previousRecord2[0]);
+                }
+                //Compare existing values with new values
+                foreach ($newValues as $column => $newValue) {
+                    $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                    $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column]) 
+                            ? intval($previousRecord[$column]) 
+                            : (isset($previousRecord[$column]) ? $previousRecord[$column] : null);
+                    if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                        // Store the previous
+                        $alteredData[] = [
+                            'ssp_id' => $checkIfExist->ssp_id,
+                            'action' => 'Update',
+                            'module' => 'ICT Project_PMF-OVIs',
+                            'mod_field' => $column,
+                            'mod_id' => $request->pmf_id,
+                            'old_value' => $oldValue,
+                            'new_value' => $newValueInt,
+                        ];  
+                    }
+                }
 
+                // If there are changes, save them to another table
+                if (!empty($alteredData)) {
+                    foreach ($alteredData as $change) {
+                        AuditTrailLogsModel::updateOrCreate( 
+                            [
+                                'log_ssp_id' => $change['ssp_id'], 
+                                'log_mod_field' => $change['mod_field'],
+                                'log_new_value' => $change['new_value'],
+                            ],
+                            [
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $change['ssp_id'],
+                                'log_action' => $change['action'],
+                                'log_module' => $change['module'],
+                                'log_mod_field' => $change['mod_field'],
+                                'log_mod_id' => $change['mod_id'],
+                                'log_new_value' => $change['new_value'],
+                                'log_old_value' => $change['old_value']
+                            ]
+                        );
+                    }
+                }
+            }
+        }else{
+            $sts_stat = 1;
+        }
         $post = PMFModel::updateOrCreate(
             ['msm_id' => $request->pmf_id],
             [
@@ -597,24 +835,12 @@ class IctProjectController extends Controller
                 'msm_rspnsble' => $request->pmf_resp_coll_data,
             ]
         );
-        $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+        $lastInsertedId = $post->msm_id;
         // Find the record by its ID
         if($request->pmf_id > 0){
-            $ovis = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
-            $ovis->delete();
-
-            $log->save_logs('Updated Performance Measurement Framework Record with ID number: ' . $request->pmf_id);
-            //Set status ID
-            $sts_stat = 1;
-        }else{
-            $log->save_logs('Added new Performance Measurement Framework entry');
-            //Set status ID
-            $lastStatus = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', $agencyID)->first();
-            $sts_stat = $lastStatus && $lastStatus->sts_stage != null ? $lastStatus->sts_stage : 1;
+            $ovi = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
+            $ovi->delete();
         }
-
-        $lastInsertedId = $post->msm_id;
-        $ovis= $request->ovis;
         foreach($ovis as $row){
             $ovis = new ProjectOvisModel();
             $ovis->ovi_msm_id = $lastInsertedId;
@@ -630,7 +856,7 @@ class IctProjectController extends Controller
                 'sts_agn_id' => $agencyID,
                 'sts_ssp_id' => 0,
                 'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $sts_stat,
+                'sts_stage' =>  $sts_stat ?? 1,
                 'sts_remarks' => '',
                 'sts_usr_id' => auth()->user()->usr_id,
             ]

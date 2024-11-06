@@ -16,7 +16,6 @@ class CurrentAnnualICTBudgetModel extends Model
         'fnd_time',
         'fnd_source',
         'fnd_amount',
-        'fnd_version',
     ];
 
     protected $primaryKey = 'fnd_ssp_id';
