@@ -39,7 +39,7 @@
                             </p>
                         </li> -->
                     </ul>
-                    <Versioning></Versioning>
+                    <RevisionModal></RevisionModal>
                 </div>
             </div>
             <!-- loading screen -->
@@ -82,7 +82,8 @@ import ISStrategyForm from "../Components/forms/SP-ISStrategy.vue";
 import ICTProjectsForm from "../Components/forms/SP-ICTProjects.vue";
 import ResourceRequirementsForm from "../Components/forms/SP-ResourceRequirements.vue";
 import InfrastructureInventoryForm from "../Components/forms/SP-InfrastructureInventory.vue";
-import Versioning from "../Components/SelectVersion.vue";
+// import Versioning from "../Components/SelectVersion.vue";
+import RevisionModal from "../Components/RevisionModal.vue";
 
 export default {
     components: {
@@ -101,7 +102,7 @@ export default {
         ICTProjectsForm,
         ResourceRequirementsForm,
         InfrastructureInventoryForm,
-        Versioning
+        RevisionModal
     },
     props: ["data", "errors"],
     data() {

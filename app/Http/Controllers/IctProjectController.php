@@ -328,6 +328,7 @@ class IctProjectController extends Controller
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
         $units = $request->units;
+        $proj_category = $request->rr_proj_cat == 1 ? 'Office Productivity' : 'Continuing Costs';
         //Check if the record is existing
         if($request->rr_proj_id > 0){
             $getProjectRec = ICTProjectsModel::find($request->rr_proj_id);
@@ -351,55 +352,72 @@ class IctProjectController extends Controller
                     // Array to hold altered data
                     $existingRecord = ICTEquipmentServices::where('ict_id',$request->rr_id)->first();
                     $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
-                    //Save new values of Resource requirements
-                    foreach($units as $row){
-                        $newValues += [
-                            'dst_year' => $row['rr_prop_year'],
-                            'dst_qty' => $row['rr_prop_unit'],
-                        ];
-                    }
-                    // Handling the nested array
-                    $existingRecord2 = EquipmentDistributionModel::where('dst_ict_id', $request->rr_id)->get();
-                    $previousRecord2 = $existingRecord2->isNotEmpty() ? $existingRecord2->toArray() : [];
-                    $proj_category = $request->rr_proj_cat == 1 ? 'Internal' : ($request->rr_proj_cat == 2 ? 'GIA' : 'Cross-Agency');
-                    // Merging previous records (including the nested array)
-                    if (!empty($previousRecord2) && isset($previousRecord2[0])) {
-                        // Merge the distribution data from the nested array (index 0)
-                        $previousRecord = array_merge($previousRecord, $previousRecord2[0]);
-                    }
-                    // Compare existing values with new values
-                    foreach ($newValues as $column => $newValue) {
-                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                        $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column]) 
-                                ? intval($previousRecord[$column]) 
-                                : (isset($previousRecord[$column]) ? $previousRecord[$column] : null);
-                        if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
-                            // Store the previous
-                            $alteredData[] = [
-                                'ssp_id' => $checkIfExist->ssp_id,
-                                'action' => 'Update',
-                                'module' => $proj_category . '_Resource Requirements',
-                                'mod_field' => $column,
-                                'mod_id' => $request->rr_id,
-                                'old_value' => $oldValue,
-                                'new_value' => $newValueInt,
-                            ];  
+                    //Loop through the existing records
+                    foreach ($units as $newDst) {
+                        // Ensure 'dst_year' and 'dst_qty' are set in the new data
+                        if (isset($newDst['rr_prop_year']) && isset($newDst['rr_prop_unit'])) {
+                            $year = $newDst['rr_prop_year'];
+                            $newQty = $newDst['rr_prop_unit'];
+                    
+                            // Find the corresponding record in the existing data based on dst_year and dst_ict_id
+                            $matchingOldDst = null;
+                            $existingDistributions = EquipmentDistributionModel::where('dst_ict_id', $request->rr_id)->get();
+                            foreach ($existingDistributions as $oldDst) {
+                                if (isset($oldDst['dst_year']) && isset($oldDst['dst_ict_id']) 
+                                    && $oldDst['dst_year'] == $year 
+                                    && $oldDst['dst_ict_id'] == $request->rr_id) {
+                                    $matchingOldDst = $oldDst;
+                                    break;
+                                }
+                            }
+                    
+                            // If a matching old distribution exists, compare the qty
+                            if ($matchingOldDst) {
+                                $oldQty = $matchingOldDst['dst_qty']; // oldQty from existing distribution
+                    
+                                // If quantities are different, log the change
+                                if ($oldQty != $newQty) {
+                                    $alteredData[] = [
+                                        'ssp_id' => $checkIfExist->ssp_id,  
+                                        'action' => 'Update',
+                                        'module' => $proj_category . '_Resource Requirements',
+                                        'mod_field' => 'dst_qty',
+                                        'mod_id' => $request->rr_id,
+                                        'old_value' => $oldQty,
+                                        'new_value' => $newQty,
+                                    ];
+                                }
+                            } else {
+                                // If no matching old record for this year and res_id, it's a new entry
+                                $alteredData[] = [
+                                    'ssp_id' => $checkIfExist->ssp_id, 
+                                    'action' => 'Insert',
+                                    'module' => $proj_category . '_Resource Requirements',
+                                    'mod_field' => 'dst_qty',
+                                    'mod_id' => $request->rr_id,
+                                    'old_value' => null,
+                                    'new_value' => $newQty,
+                                ];
+                            }
+                        } else {
+                            // Handle case where dst_year or dst_qty is missing in the new data
+                            \Log::error("Missing dst_year or dst_qty in new data", ['data' => $newDst]);
                         }
                     }
-    
-                    // If there are changes, save them to another table
+                    // If there are changes, save them to the audit trail log
                     if (!empty($alteredData)) {
-                        foreach ($alteredData as $change) {
+                        foreach ($alteredData as $change) {  
                             AuditTrailLogsModel::updateOrCreate(
                                 [
-                                    'log_ssp_id' => $change['ssp_id'], 
+                                    'log_ssp_id' => $change['ssp_id'],
                                     'log_mod_field' => $change['mod_field'],
                                     'log_mod_id' => $change['mod_id'],
+                                    'log_new_value' => $change['new_value'],
                                 ],
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' => $change['ssp_id'],
-                                    'log_action' => $change['action'],
+                                    'log_action' => $change['action'], 
                                     'log_module' => $change['module'],
                                     'log_mod_field' => $change['mod_field'],
                                     'log_mod_id' => $change['mod_id'],

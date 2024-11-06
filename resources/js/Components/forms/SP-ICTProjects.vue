@@ -2299,7 +2299,7 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_rr = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',

@@ -329,43 +329,61 @@ class ResourceRequirementsController extends Controller
                 // Fetch the existing resource record from the database
                 $existingRecord = ResourceRequirementsModel::where('res_id', $request->rr_id)->first();
                 $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
-
-                // Now, compare the distribution data (dst_year and dst_qty)
-                //$existingDistributions = isset($existingRecord2[0]) ? $existingRecord2->toArray() : [];  // Assuming distribution data is in $previousRecord
-                foreach ($units as $row) {
-                    $existingRecord2 = EquipmentDistributionModel::where('dst_res_id', $request->rr_id)->where('dst_year', $row['rr_prop_year'])->first();
-                    $newValues += [
-                        'dst_year' => $row['rr_prop_year'],
-                        'dst_qty' => $row['rr_prop_unit'],
-                    ];
-                    $previousRecord = array_merge($previousRecord, $existingRecord2 ? $existingRecord2->toArray() : []);
-                    //Check for changes in resource-level fields
-                    foreach ($newValues as $column => $newValue) {
-                        // Cast numeric values to integers for comparison
-                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-
-                        // Get the old value from the existing record
-                        $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column])
-                            ? intval($previousRecord[$column])
-                            : (isset($previousRecord[$column]) ? $previousRecord[$column] : null);
-
-                        // If there's a difference, log the change
-                        if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                //Loop through the existing records
+                foreach ($units as $newDst) {
+                    // Ensure 'dst_year' and 'dst_qty' are set in the new data
+                    if (isset($newDst['rr_prop_year']) && isset($newDst['rr_prop_unit'])) {
+                        $year = $newDst['rr_prop_year'];
+                        $newQty = $newDst['rr_prop_unit'];
+                
+                        // Find the corresponding record in the existing data based on dst_year and dst_res_id
+                        $matchingOldDst = null;
+                        $existingDistributions = EquipmentDistributionModel::where('dst_res_id', $request->rr_id)->get();
+                        foreach ($existingDistributions as $oldDst) {
+                            if (isset($oldDst['dst_year']) && isset($oldDst['dst_res_id']) 
+                                && $oldDst['dst_year'] == $year 
+                                && $oldDst['dst_res_id'] == $request->rr_id) {
+                                $matchingOldDst = $oldDst;
+                                break;
+                            }
+                        }
+                
+                        // If a matching old distribution exists, compare the qty
+                        if ($matchingOldDst) {
+                            $oldQty = $matchingOldDst['dst_qty']; // oldQty from existing distribution
+                
+                            // If quantities are different, log the change
+                            if ($oldQty != $newQty) {
+                                $alteredData[] = [
+                                    'ssp_id' => $sspID,  // Assuming $sspID is defined elsewhere
+                                    'action' => 'Update',
+                                    'module' => $proj_category . '_Resource Requirements',
+                                    'mod_field' => 'dst_qty',
+                                    'mod_id' => $request->rr_id,
+                                    'old_value' => $oldQty,
+                                    'new_value' => $newQty,
+                                ];
+                            }
+                        } else {
+                            // If no matching old record for this year and res_id, it's a new entry
                             $alteredData[] = [
                                 'ssp_id' => $sspID,  // Assuming $sspID is defined elsewhere
-                                'action' => 'Update',
+                                'action' => 'Insert',
                                 'module' => $proj_category . '_Resource Requirements',
-                                'mod_field' => $column,
+                                'mod_field' => 'dst_qty',
                                 'mod_id' => $request->rr_id,
-                                'old_value' => $oldValue,
-                                'new_value' => $newValueInt,
+                                'old_value' => null,
+                                'new_value' => $newQty,
                             ];
                         }
+                    } else {
+                        // Handle case where dst_year or dst_qty is missing in the new data
+                        \Log::error("Missing dst_year or dst_qty in new data", ['data' => $newDst]);
                     }
                 }
                 // If there are changes, save them to the audit trail log
                 if (!empty($alteredData)) {
-                    foreach ($alteredData as $change) {
+                    foreach ($alteredData as $change) {  
                         AuditTrailLogsModel::updateOrCreate(
                             [
                                 'log_ssp_id' => $change['ssp_id'],
@@ -375,7 +393,7 @@ class ResourceRequirementsController extends Controller
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' => $change['ssp_id'],
-                                'log_action' => $change['action'],
+                                'log_action' => $change['action'], 
                                 'log_module' => $change['module'],
                                 'log_mod_field' => $change['mod_field'],
                                 'log_mod_id' => $change['mod_id'],

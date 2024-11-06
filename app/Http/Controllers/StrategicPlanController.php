@@ -10,7 +10,7 @@ use App\Models\AgencyProfileModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ProposedISModel;
 use App\Models\VisionMissionStatement;
-use App\Models\AlteredDataForVersioningModel;
+use App\Models\AuditTrailLogsModel;
 use App\Models\HumanResourceModel;
 use App\Http\Controllers\AgencyProfileController;
 
@@ -36,19 +36,19 @@ class StrategicPlanController extends Controller
     //Get ISSP versions if any
     public function getVersions($agencyID, $start, $end){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
-        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_version')->first();
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
         $get_all_versions = [];
-        if($get_issp && $get_issp->ssp_version != null){
+        if($get_issp && $get_issp->ssp_revision != null){
             //get last status, make sure it's not in preparation or for revision
             $check_status = new AgencyProfileController();
             $getLastStatus = $check_status->cnt_status($get_issp->ssp_id);
             if($getLastStatus == 2 || $getLastStatus >= 4){
-                $get_all_versions[] = ['ssp_version' => intval(substr($get_issp->ssp_version, 0, -5))];
+                $get_all_versions[] = ['ssp_revision' => intval(substr($get_issp->ssp_revision, 0, -5))];
                 //Get other previous versions
-                $get_other_versions = AlteredDataForVersioningModel::select('alt_ssp_version')->where('alt_ssp_id', $get_issp->ssp_id)->groupBy('alt_ssp_version')->orderBy('alt_ssp_version', 'DESC')->get()->toArray();
+                $get_other_versions = AuditTrailLogsModel::select('log_ssp_revision')->where('log_ssp_id', $get_issp->ssp_id)->groupBy('log_ssp_revision')->orderBy('log_ssp_revision', 'DESC')->get()->toArray();
                 //$get_all_versions = $get_other_versions->toArray();
                 foreach ($get_other_versions as $version) {
-                    $get_all_versions[] = ['ssp_version' => $version['alt_ssp_version']]; // Add previous versions
+                    $get_all_versions[] = ['ssp_revision' => $version['log_ssp_revision']]; // Add previous versions
                 }
             }
             //Check if Admin
@@ -64,6 +64,13 @@ class StrategicPlanController extends Controller
         return response()->json($get_all_versions);
     }
 
+    //Get ISSP Revisions
+    public function getRevisions($sspID, $section){
+        $getRevisions = AuditTrailLogsModel::where('log_ssp_id', $sspID)->get();
+
+        return response()->json($getRevisions);
+    }
+    //Get version number
     public function getVersionNo(){
 
     }
