@@ -108,6 +108,15 @@
     background-color: #0C6787; /* Adjust the color as needed */
     border-radius: 6px; /* Adjust the border radius as needed */
   }
+
+  .vertical-line {
+    display: inline-block;
+    width: 3px; /* Adjust the width as needed */
+    /* height: 60px; Adjust the height as needed */
+    border: none;
+    background-color: #bfc3c5; /* Adjust the color as needed */
+    border-radius: 6px; /* Adjust the border radius as needed */
+  }
   
   .sel-agn{
     border-radius: 20px;
@@ -1028,7 +1037,7 @@
 
 .version-pd{
   margin-top: 15px;
-  margin-right: -30px;
+  margin-right: -35px;
 }
 .appearance-none{
   appearance: none;

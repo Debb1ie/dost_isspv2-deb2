@@ -537,7 +537,7 @@ export default {
         //listen to year & agency changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
-        ...mapState('sel_version', ['selectedVersion']),
+        // ...mapState('sel_version', ['selectedVersion']),
     },
 
     methods: {

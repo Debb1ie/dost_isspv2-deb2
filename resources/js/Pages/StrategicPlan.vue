@@ -82,7 +82,6 @@ import ISStrategyForm from "../Components/forms/SP-ISStrategy.vue";
 import ICTProjectsForm from "../Components/forms/SP-ICTProjects.vue";
 import ResourceRequirementsForm from "../Components/forms/SP-ResourceRequirements.vue";
 import InfrastructureInventoryForm from "../Components/forms/SP-InfrastructureInventory.vue";
-// import Versioning from "../Components/SelectVersion.vue";
 import RevisionModal from "../Components/RevisionModal.vue";
 
 export default {
@@ -121,6 +120,9 @@ export default {
             isLoading: false
         };
     },
+    created(){
+        localStorage.setItem("versionNo", 'Organizational Structure');
+    },
     methods: {
         toggleDropdown() {
             this.isDropdownOpen = !this.isDropdownOpen;
@@ -146,6 +148,15 @@ export default {
                 this.showStepper = true;
             } else {
                 this.showStepper = false;
+            }
+            if(this.tabPage == 0){
+                localStorage.setItem("versionNo", 'Organizational Structure');
+            }else if(this.tabPage == 1){
+                localStorage.setItem("versionNo", 'IS Strategy');
+            }else if(this.tabPage == 2){
+                localStorage.setItem("versionNo", 'ICT Projects');
+            }else{
+                localStorage.setItem("versionNo", 'Resource Requirements');
             }
         },
         async fetchTabData() {

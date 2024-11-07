@@ -128,7 +128,7 @@ class ResourceRequirementsController extends Controller
                 $new_ssp_revision = $existingRecord->ssp_revision;
             }else{
                 $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-                $new_ssp_revision =  $log_ssp_revision + 1 . '-curr';
+                $new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
             }
             //Modify the verison of the ISSP
             if($getLastStatus === 3){
@@ -148,7 +148,7 @@ class ResourceRequirementsController extends Controller
                         $alteredData[] = [
                             'ssp_id' => $sspID,
                             'action' => 'Update',
-                            'module' => 'Resource Requirements Diagrams',
+                            'module' => $column == 'agn_ict_orgchart' ? 'ICT Organizational Structure' : ($column == 'ssp_ict_orgchart' ? 'Proposed ICT Org. Structure' : 'Replacement ICT Org. Structure'),
                             'mod_field' => $column,
                             'old_value' => $ssp_diagrams->$column,
                             'new_value' => $newValue,
@@ -164,7 +164,7 @@ class ResourceRequirementsController extends Controller
                             [
                                 'log_ssp_id' => $change['ssp_id'], 
                                 'log_mod_field' => $change['mod_field'],
-                                'log_ssp_revision' => $change['log_ssp_revision'],
+                                'log_new_value' => $change['new_value'],
                             ],
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
@@ -311,6 +311,12 @@ class ResourceRequirementsController extends Controller
             $getLastStatus = $check_status->cnt_status($sspID);
             $sts_stat = $getLastStatus;
             $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
+            $issp_record = HumanResourceModel::find($sspID);
+            if(strpos($issp_record->ssp_revision, '-curr')){
+                $old_ssp_revision = $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision : 1;
+            }else{
+                $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+            }
             $newValues = [];
             $alteredData = [];
             $previousRecord = [];
@@ -329,12 +335,30 @@ class ResourceRequirementsController extends Controller
                 // Fetch the existing resource record from the database
                 $existingRecord = ResourceRequirementsModel::where('res_id', $request->rr_id)->first();
                 $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
+                foreach ($newValues as $column => $newValue) {
+                    $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                    $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
+                    if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                        // Store the previous
+                        $alteredData[] = [
+                            'ssp_id' => $sspID,
+                            'action' => 'Update',
+                            'module' => $proj_category . ' Resource Requirements-unit',
+                            'mod_field' => $column,
+                            'mod_id' => $request->rr_id,
+                            'old_value' => $oldValue,
+                            'new_value' => $newValueInt,
+                            'log_ssp_revision' => $old_ssp_revision
+                        ]; 
+                    }
+                }
                 //Loop through the existing records
                 foreach ($units as $newDst) {
                     // Ensure 'dst_year' and 'dst_qty' are set in the new data
                     if (isset($newDst['rr_prop_year']) && isset($newDst['rr_prop_unit'])) {
                         $year = $newDst['rr_prop_year'];
                         $newQty = $newDst['rr_prop_unit'];
+                        $cost = $newDst['rr_prop_cost'];
                 
                         // Find the corresponding record in the existing data based on dst_year and dst_res_id
                         $matchingOldDst = null;
@@ -357,23 +381,23 @@ class ResourceRequirementsController extends Controller
                                 $alteredData[] = [
                                     'ssp_id' => $sspID,  // Assuming $sspID is defined elsewhere
                                     'action' => 'Update',
-                                    'module' => $proj_category . '_Resource Requirements',
+                                    'module' => $proj_category . ' Resource Requirements-unit',
                                     'mod_field' => 'dst_qty',
                                     'mod_id' => $request->rr_id,
                                     'old_value' => $oldQty,
                                     'new_value' => $newQty,
+                                    'ssp_revision' => $old_ssp_revision,
                                 ];
                             }
-                        } else {
+                        }else {
                             // If no matching old record for this year and res_id, it's a new entry
                             $alteredData[] = [
-                                'ssp_id' => $sspID,  // Assuming $sspID is defined elsewhere
-                                'action' => 'Insert',
-                                'module' => $proj_category . '_Resource Requirements',
+                                'ssp_id' => $sspID, 
+                                'action' => 'Added New ICT item for year: '. $year . ' with quantity: '. $newQty .' and cost: ₱'. $cost,
+                                'module' => $proj_category . ' Resource Requirements-unit',
                                 'mod_field' => 'dst_qty',
                                 'mod_id' => $request->rr_id,
-                                'old_value' => null,
-                                'new_value' => $newQty,
+                                'ssp_revision' => $old_ssp_revision,
                             ];
                         }
                     } else {
@@ -388,6 +412,7 @@ class ResourceRequirementsController extends Controller
                             [
                                 'log_ssp_id' => $change['ssp_id'],
                                 'log_mod_field' => $change['mod_field'],
+                                'log_mod_id' => $change['mod_id'],
                                 'log_new_value' => $change['new_value'],
                             ],
                             [
@@ -399,6 +424,7 @@ class ResourceRequirementsController extends Controller
                                 'log_mod_id' => $change['mod_id'],
                                 'log_new_value' => $change['new_value'],
                                 'log_old_value' => $change['old_value'],
+                                'log_ssp_revision' => $change['ssp_revision'],
                             ]
                         );
                     }
@@ -424,6 +450,18 @@ class ResourceRequirementsController extends Controller
         if($request->rr_id > 0){
             $unit = EquipmentDistributionModel::where('dst_res_id', $request->rr_id);
             $unit->delete();
+        }else{
+            // //Save New Added Logs
+            AuditTrailLogsModel::create(
+                [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' => $sspID,
+                    'log_action' => 'Insert',
+                    'log_module' => $proj_category . ' Resource Requirements',
+                    'log_mod_id' => $lastInsertedId, 
+                    'log_ssp_revision' => $old_ssp_revision ?? 0
+                ]
+            );
         }
         //Save Resource Requirements Distribution Model
         foreach($units as $row){

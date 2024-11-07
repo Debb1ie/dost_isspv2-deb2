@@ -846,6 +846,7 @@
                             </div>
 
                             <div v-for="(item, index) in ovis" :key="index" class="mt-3">
+                                <input type="hidden" v-model="item.pmf_ovi_id"/>
                                 <div class="flex space-x-4 mt-6">
                                     <div class="flex-1">
                                         <TextAreaInput rows="4" v-model="item.pmf_indicator"
@@ -1225,7 +1226,7 @@ export default {
                 { value: 2, label: 'Immediate Outcome' },
                 { value: 3, label: 'Outputs' }
             ],
-            ovis: reactive([{ pmf_indicator: "", pmf_base_data: "", pmf_targets: "" }]),
+            ovis: reactive([{ pmf_ovi_id: "", pmf_indicator: "", pmf_base_data: "", pmf_targets: "" }]),
 
 
             //Modal and validations
@@ -2498,7 +2499,7 @@ export default {
             this.editMode = false;
             //reset add pmf modal form
             this.ovis.splice(0); // Clear existing data
-            this.ovis = reactive([{ pmf_indicator: "", pmf_baselinse: "", pmf_targets: "" }]);
+            this.ovis = reactive([{ pmf_ovi_id: "", pmf_indicator: "", pmf_baselinse: "", pmf_targets: "" }]);
             this.frmPMF.pmf_type = "";
             this.frmPMF.pmf_target = "";
             this.frmPMF.pmf_methods = "";
@@ -2509,7 +2510,7 @@ export default {
             this.frmResReq.pmf_id = 0;
         },
         addRowPMF: function (index) {
-            if(this.ovis[index].pmf_indicator && this.ovis[index].pmf_base_data && this.ovis[index].pmf_targets){
+            if(this.ovis[index].pmf_ovi_id && this.ovis[index].pmf_indicator && this.ovis[index].pmf_base_data && this.ovis[index].pmf_targets){
                 this.ovis.push({ pmf_indicator: "", pmf_base_data: "", pmf_targets: "" });
             }else{
                 if(this.ovis[index].pmf_indicator == ''){
@@ -2564,7 +2565,7 @@ export default {
 
                 formData.append('pmf_id', this.frmPMF.pmf_id ?? 0);
                 formData.append('pmf_prj_id', this.ict_proj_id);
-
+                formData.append('pmf_proj_cat', this.ict_project);
                 if (this.frmPMF.pmf_type) {
                     formData.append('pmf_type', this.frmPMF.pmf_type.value);
                 }
@@ -2665,7 +2666,7 @@ export default {
                     //display list of proposed units per year
                     this.ovis.splice(0)
                     res.data["ovis"].forEach((row) => {
-                        this.ovis.push({ pmf_indicator: row.ovi_indicator, pmf_base_data: row.ovi_baseline, pmf_targets: row.ovi_target });
+                        this.ovis.push({ pmf_ovi_id: row.ovi_id, pmf_indicator: row.ovi_indicator, pmf_base_data: row.ovi_baseline, pmf_targets: row.ovi_target });
                     });
 
                     this.openModal_add_pmf();

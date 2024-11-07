@@ -175,6 +175,12 @@ class IsStrategyController extends Controller
                     $getLastStatus = $check_status->cnt_status($sspID);
                     //Update or create the record if not for revision or existing for revision
                     $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
+                    $issp_record = HumanResourceModel::find($sspID);
+                    if(strpos($issp_record->ssp_revision, '-curr')){
+                        $old_ssp_revision = $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision : 1;
+                    }else{
+                        $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                    }
                     //Modify the verison of the ISSP
                     if($getLastStatus === 3){
                         $getPropIS = ProposedISModel::where('sys_id', $id)->first();
@@ -212,6 +218,7 @@ class IsStrategyController extends Controller
                                     'mod_id' => $id,
                                     'old_value' => $oldValue,
                                     'new_value' => $newValueInt,
+                                    'ssp_revision' => $old_ssp_revision
                                 ];  
                             }
                         }
@@ -234,6 +241,7 @@ class IsStrategyController extends Controller
                                         'log_mod_id' => $change['mod_id'],
                                         'log_new_value' => $change['new_value'],
                                         'log_old_value' => $change['old_value'],
+                                        'log_ssp_revision' => $change['ssp_revision']
                                     ]
                                 );
                             }
@@ -269,9 +277,11 @@ class IsStrategyController extends Controller
                         AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
-                                'log_action' => 'Added New Proposed IS with IS Name: ' . $request->is_name,
+                                'log_ssp_id' => $sspID,
+                                'log_action' => 'Insert',
                                 'log_module' => 'Proposed IS',  
                                 'log_mod_id' => $prop_is->id,
+                                'log_ssp_revision' => $old_ssp_revision ?? 0
                             ]
                         );
                     }
@@ -412,6 +422,12 @@ class IsStrategyController extends Controller
                     $getLastStatus = $check_status->cnt_status($sspID);
                     //Update or create the record if not for revision or existing for revision
                     $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
+                    $issp_record = HumanResourceModel::find($sspID);
+                    if(strpos($issp_record->ssp_revision, '-curr')){
+                        $old_ssp_revision = $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision : 1;
+                    }else{
+                        $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                    }
                     //Modify the verison of the ISSP
                     if($getLastStatus === 3){
                         $getDBReq = DatabaseRequiredModel::where('db_id', $id)->first();
@@ -445,6 +461,7 @@ class IsStrategyController extends Controller
                                     'mod_id' => $id,
                                     'old_value' => $oldValue,
                                     'new_value' => $newValueInt,
+                                    'ssp_revision' => $old_ssp_revision
                                 ];  
                             }
                         }
@@ -467,6 +484,7 @@ class IsStrategyController extends Controller
                                         'log_mod_id' => $change['mod_id'],
                                         'log_new_value' => $change['new_value'],
                                         'log_old_value' => $change['old_value'],
+                                        'log_ssp_revision' => $change['ssp_revision']
                                     ]
                                 );
                             }
@@ -494,10 +512,11 @@ class IsStrategyController extends Controller
                          AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
-                                'log_ssp_id' =>  $ssp_id,
-                                'log_action' => 'Added New Database Required record named:  ' . $request->is_db_name,
+                                'log_ssp_id' =>  $sspID,
+                                'log_action' => 'Insert',
                                 'log_module' => 'Database Required', 
                                 'log_mod_id' => $db_is->db_id,
+                                'log_ssp_revision' => $old_ssp_revision ?? 0
                             ]
                         );
                     }
@@ -616,7 +635,7 @@ class IsStrategyController extends Controller
                                     $alteredData[] = [
                                         'ssp_id' => $sspID,
                                         'action' => 'Update',
-                                        'module' => 'IS Strategy Diagrams',
+                                        'module' => $column === 'ssp_isdiagram' ? 'IS Interface' : 'Network Layout',
                                         'mod_field' => $column,
                                         'old_value' => $oldValue,
                                         'new_value' => $newValue,
@@ -632,7 +651,7 @@ class IsStrategyController extends Controller
                                         [
                                             'log_ssp_id' => $change['ssp_id'], 
                                             'log_mod_field' => $change['mod_field'],
-                                            'log_ssp_revision' => $change['ssp_version'],
+                                            'log_new_value' => $change['new_value'],
                                         ],
                                         [
                                             'log_usr_id' => auth()->user()->usr_id,

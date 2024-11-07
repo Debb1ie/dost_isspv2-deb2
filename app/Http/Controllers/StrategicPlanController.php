@@ -65,10 +65,29 @@ class StrategicPlanController extends Controller
     }
 
     //Get ISSP Revisions
-    public function getRevisions($sspID, $section){
-        $getRevisions = AuditTrailLogsModel::where('log_ssp_id', $sspID)->get();
-
-        return response()->json($getRevisions);
+    public function getRevisions($agencyID, $start, $end, $section){
+        $sections = [];
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
+        if($get_issp){
+            if($section == 'Organizational Structure'){
+                $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use','Strategic Concerns for ICT Use-problem','Strategic Concerns for ICT Use-intended'];
+            }else if($section == 'IS Strategy'){
+                $sections = ['IS Interface', 'Proposed IS', 'Database Required', 'Network Layout'];
+            }else if($section == 'ICT Projects'){
+                $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources',
+                'Internal PMF', 'GIA PMF', 'Cross-Agency PMF', 'Internal Resources-unit', 'GIA Resources-unit', 'Cross-Agency Resources-unit',
+                'Internal PMF-indicator', 'Internal PMF-baseline', 'Internal PMF-target', 'GIA PMF-indicator', 'GIA PMF-baseline', 'GIA PMF-target', 'Cross-Agency PMF-indicator', 'Cross-Agency PMF-baseline', 'Cross-Agency PMF-target'];
+            }else{
+                $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure'];
+            }
+            $getRevisions = AuditTrailLogsModel::orderBy('log_date', 'DESC')->orderBy('log_module')->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
+            ->where('log_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo')->get();
+        }else{
+            $getRevisions = [];
+        }
+        //dd($getRevisions);
+        return response()->json($getRevisions->groupBy('log_module'));
     }
     //Get version number
     public function getVersionNo(){

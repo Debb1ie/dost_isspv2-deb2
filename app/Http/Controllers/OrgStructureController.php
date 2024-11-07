@@ -408,7 +408,7 @@ class OrgStructureController extends Controller
                                     $alteredData[] = [
                                         'ssp_id' => $sspID,
                                         'action' => 'Update',
-                                        'module' => 'Organizational Structure',
+                                        'module' => 'Human Resources',
                                         'mod_field' => $column,
                                         'old_value' => $oldValue,
                                         'new_value' => $newValueInt,
@@ -591,18 +591,80 @@ class OrgStructureController extends Controller
                             'ssp_ict_orgplcmnt' => '',
                         ]);
                     }
-                   
+                    // Compare existing values with new values
+                    foreach ($newValues as $column => $newValue) {
+                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                        $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
+                        if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                            // Store the previous
+                            $alteredData[] = [
+                                'ssp_id' => $ssp_id,
+                                'action' => 'Update',
+                                'module' => 'Present ICT Situation',
+                                'mod_field' => $column,
+                                'mod_id' => 0,
+                                'old_value' => $oldValue,
+                                'new_value' => $newValueInt,
+                                'ssp_revision' => $old_ssp_revision
+                            ]; 
+                        }
+                    }
                     // Save/update budget data
                     foreach ($request->budget as $ict_budget) {
-                        $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])->first();
+                        $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->get();
                         if($cnt_fnd){
-                            $newValues += [
-                                'fnd_source' => $ict_budget['budget_src_fund'],
-                                'fnd_time' => $ict_budget['budget_fnd_time'],
-                                'fnd_amount' => str_replace(',', '', $ict_budget['budget_amount']),
-                            ];
-                            // Array to hold altered data
-                            $previousRecord = array_merge($previousRecord, (array)$cnt_fnd);
+                            // Ensure 'dst_year' and 'dst_qty' are set in the new data
+                            if (isset($ict_budget['budget_src_fund']) && isset($ict_budget['budget_amount'])) {
+                                $new_fnd_source = $ict_budget['budget_src_fund'];
+                                $fnd_time = $ict_budget['budget_fnd_time'];
+                                $new_fnd_amount = str_replace(',', '', $ict_budget['budget_amount']);
+                        
+                                // Find the corresponding record in the existing data based on dst_year and dst_ict_id
+                                $matchingOldFnd = null;
+                                //$existingDistributions = EquipmentDistributionModel::where('dst_ict_id', $request->rr_id)->get();
+                                foreach ($cnt_fnd as $oldData) {
+                                    if (isset($oldData->fnd_source) && isset($oldData->fnd_time) && isset($oldData->fnd_amount)
+                                        && $oldData->fnd_time == $fnd_time) {
+                                        $matchingOldFnd = $oldData;
+                                        break;
+                                    }
+                                }
+                                // If a matching old ict budget exists, compare the fund source and amount
+                                if ($matchingOldFnd) {
+                                    $oldFndSource = $matchingOldFnd->fnd_source; // old fund source from existing distribution
+                                    $oldAmount = $matchingOldFnd->fnd_amount; // old amount from existing distribution
+                                    $oldTime = $matchingOldFnd->fnd_time; // old amount from existing distribution
+                                    // If data are different, log the change
+                                    if ($oldFndSource != $new_fnd_source) {
+                                        $alteredData[] = [
+                                            'ssp_id' => $ssp_id,  
+                                            'action' => 'Update',
+                                            'module' => 'ICT Budget',
+                                            'mod_field' => 'fnd_source',
+                                            'mod_id' => $oldTime,
+                                            'old_value' => $oldFndSource,
+                                            'new_value' => $new_fnd_source,
+                                            'ssp_revision' => $old_ssp_revision,
+                                        ];
+                                    }
+                                    // If data are different, log the change
+                                    if ($oldAmount != $new_fnd_amount) {
+                                        $alteredData[] = [
+                                            'ssp_id' => $ssp_id,  
+                                            'action' => 'Update',
+                                            'module' => 'ICT Budget',
+                                            'mod_field' => 'fnd_amount',
+                                            'mod_id' => $oldTime,
+                                            'old_value' => $oldAmount,
+                                            'new_value' => $new_fnd_amount,
+                                            'ssp_revision' => $old_ssp_revision,
+                                        ];
+                                    }
+                                }
+                            }else {
+                                // Handle case where dst_year or dst_qty is missing in the new data
+                                \Log::error("Missing dst_year or dst_qty in new data", ['data' => $ict_budget]);
+                            }
                             //Update data
                             CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
                             ->update([
@@ -610,7 +672,7 @@ class OrgStructureController extends Controller
                                 'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
                             ]);
                         }else{
-                            CurrentAnnualICTBudgetModel::create([
+                            $fund_source = CurrentAnnualICTBudgetModel::create([
                                 'fnd_ssp_id' => $ssp_id,
                                 'fnd_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                 'fnd_source' => $ict_budget['budget_src_fund'],
@@ -622,51 +684,36 @@ class OrgStructureController extends Controller
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' =>  $ssp_id,
-                                    'log_action' => 'Added New ICT Budget amounting to:  ' . $ict_budget['budget_amount'],
-                                    'log_module' => 'Organizational Structure', 
+                                    'log_action' => 'Insert',
+                                    'log_module' => 'ICT Budget', 
+                                    'log_mod_id' => $fund_source->fnd_time, 
+                                    'log_ssp_revision' => $old_ssp_revision
                                 ]
                             );
                         }
-                        // Compare existing values with new values
-                        foreach ($newValues as $column => $newValue) {
-                            $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                            $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
-                            if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
-                                // Store the previous
-                                $alteredData[] = [
-                                    'ssp_id' => $ssp_id,
-                                    'action' => 'Update',
-                                    'module' => 'ICT Budget',
-                                    'mod_field' => $column,
-                                    'mod_id' => $column === 'ssp_ict_situation' ? 0 : $ict_budget['budget_fnd_time'],
-                                    'old_value' => $oldValue,
-                                    'new_value' => $newValueInt,
-                                    'log_ssp_revision' => $old_ssp_revision
-                                ]; 
-                            }
-                        }
-                        // If there are changes, save them to another table
-                        if(!empty($alteredData) && $getLastStatus == 3) {
-                            foreach ($alteredData as $change) {
-                                AuditTrailLogsModel::updateOrCreate(
-                                    [
-                                        'log_ssp_id' => $change['ssp_id'], 
-                                        'log_mod_field' => $change['mod_field'],
-                                        'log_ssp_revision' => $change['log_ssp_revision'],
-                                    ],
-                                    [
-                                        'log_usr_id' => auth()->user()->usr_id,
-                                        'log_ssp_id' => $change['ssp_id'],
-                                        'log_action' => $change['action'],
-                                        'log_module' => $change['module'],
-                                        'log_mod_field' => $change['mod_field'],
-                                        'log_mod_id' => $change['mod_id'],
-                                        'log_new_value' => $change['new_value'],
-                                        'log_old_value' => $change['old_value'],
-                                        'log_ssp_revision' => $change['log_ssp_revision'],
-                                    ]
-                                );
-                            }
+                    }
+                    // If there are changes, save them to another table
+                    if(!empty($alteredData) && $getLastStatus == 3) {
+                        foreach ($alteredData as $change) {
+                            AuditTrailLogsModel::updateOrCreate(
+                                [
+                                    'log_ssp_id' => $change['ssp_id'], 
+                                    'log_mod_field' => $change['mod_field'],
+                                    'log_mod_id' => $change['mod_id'],
+                                    'log_new_value' => $change['new_value'],
+                                ],
+                                [
+                                    'log_usr_id' => auth()->user()->usr_id,
+                                    'log_ssp_id' => $change['ssp_id'],
+                                    'log_action' => $change['action'],
+                                    'log_module' => $change['module'],
+                                    'log_mod_field' => $change['mod_field'],
+                                    'log_mod_id' => $change['mod_id'],
+                                    'log_new_value' => $change['new_value'],
+                                    'log_old_value' => $change['old_value'],
+                                    'log_ssp_revision' => $change['ssp_revision'],
+                                ]
+                            );
                         }
                     }
                     //Save or update status of submission
@@ -859,12 +906,22 @@ class OrgStructureController extends Controller
                             'mfo_desc' => $data['major_final_output']
                         ]);
                         $newOrUpdatedMfoId = $mfo_id;
-                        $action = 'Updated existing MFO';
                     }else{
                         $newOrUpdatedMfoId = DB::table('tblagency_mfos')->insertGetId(
                             [
                                 'mfo_ssp_id' => $ssp_id,
                                 'mfo_desc' => $data['major_final_output']
+                            ]
+                        );
+                        //Save New Added Logs
+                        AuditTrailLogsModel::create(
+                            [
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' =>  $ssp_id,
+                                'log_action' => 'Insert',
+                                'log_module' => 'Strategic Concerns for ICT Use', 
+                                'log_mod_id' => $newOrUpdatedMfoId, 
+                                'log_ssp_revision' => $old_ssp_revision
                             ]
                         );
                         $action = 'Addew new MFO';
@@ -892,38 +949,6 @@ class OrgStructureController extends Controller
                             ]
                         );
                     }
-                    foreach ($request->ict_use as $ict_item) {
-                        //Save/ Update MFO intended use of ICT
-                        $mfo_con_id = $ict_item['con_id'];//must be actual ID
-                        if($mfo_con_id > 0){
-                            $mfo_con = DB::table('tblagency_mfo_concerns')->where('con_id', $mfo_con_id)->first();
-                            $newValues += [
-                                'con_id' => $mfo_con_id,
-                                'con_desc' => $ict_item['problem'],
-                            ];
-                            $previousRecord = array_merge($previousRecord, (array)$mfo_con);
-                            DB::table('tblagency_mfo_concerns')->where('con_id', $mfo_con_id)->update(
-                            [
-                                'con_ops_id' => $newOrUpdatedMfoOpsId,
-                                'con_desc' => $ict_item['problem']
-                            ]);
-                            $newOrUpdatedMfoConId = $mfo_con_id;
-                        }else{
-                            $newOrUpdatedMfoConId = DB::table('tblagency_mfo_concerns')->insertGetId(
-                                [
-                                    'con_ops_id' => $newOrUpdatedMfoOpsId,
-                                    'con_desc' => $ict_item['problem']
-                                ]
-                            );
-                        }
-                        //Save/ Update MFO intended use of ICT
-                        $mfo_use = DB::table('tblagency_mfo_ict_uses')->updateOrInsert(
-                            ['use_con_id' => $newOrUpdatedMfoConId, 'use_time' => $ict_item['int_time']],
-                            [
-                                'use_time' => $ict_item['int_time'] ?? date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
-                                'use_desc' => $ict_item['intended']
-                            ]); 
-                    }
                     //Compare existing values with new values
                     foreach ($newValues as $column => $newValue) {
                         $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
@@ -932,7 +957,6 @@ class OrgStructureController extends Controller
                             $modIdMap = [
                                 'mfo_desc' => $newOrUpdatedMfoId,
                                 'ops_desc' => $newOrUpdatedMfoOpsId,
-                                'con_desc' => $newOrUpdatedMfoConId,
                             ];
                             
                             $modId = $modIdMap[$column] ?? 0;
@@ -944,8 +968,88 @@ class OrgStructureController extends Controller
                                 'mod_id' => $modId,
                                 'old_value' => $previousRecord[$column],
                                 'new_value' => $newValueInt,
-                                'log_ssp_revision' => $old_ssp_revision
+                                'ssp_revision' => $old_ssp_revision
                             ]; 
+                        }
+                    }
+                    //Loop through the ict use items
+                    foreach ($request->ict_use as $ict_item) {
+                        //Save/ Update MFO intended use of ICT
+                        $mfo_con_id = $ict_item['con_id'];//must be actual ID
+                        // Ensure 'dst_year' and 'dst_qty' are set in the new data
+                        if (isset($ict_item['problem']) && isset($ict_item['intended'])) {
+                            $int_time = $ict_item['int_time'];
+                            $new_problem = $ict_item['problem'];
+                            $new_intended = $ict_item['intended'];
+                            if($mfo_con_id > 0){
+                                $mfo_con = DB::table('tblagency_mfo_concerns')->join('tblagency_mfo_ict_uses', 'con_id', '=', 'use_con_id')->where('con_id', $mfo_con_id)->get();
+                               // Find the corresponding record in the existing data based on dst_year and dst_ict_id
+                                $matchingOldIct = null;
+                                //$existingDistributions = EquipmentDistributionModel::where('dst_ict_id', $request->rr_id)->get();
+                                foreach ($mfo_con as $oldData) {
+                                    if (isset($oldData->con_desc) && isset($oldData->use_time) && isset($oldData->use_desc)
+                                        && $oldData->con_id == $mfo_con_id  && $oldData->use_time == $int_time) {
+                                        $matchingOldIct = $oldData;
+                                        break;
+                                    }
+                                }
+                                // If a matching old ict budget exists, compare the fund source and amount
+                                if ($matchingOldIct) {
+                                    $oldConDesc = $matchingOldIct->con_desc; // old fund source from existing distribution
+                                    $oldUseDesc = $matchingOldIct->use_desc; // old amount from existing distribution
+                                    $oldTime = $matchingOldIct->use_time; // old amount from existing distribution
+                                    // If data are different, log the change
+                                    if ($oldConDesc != $new_problem) {
+                                        $alteredData[] = [
+                                            'ssp_id' => $ssp_id,  
+                                            'action' => 'Update',
+                                            'module' => 'Strategic Concerns for ICT Use-problem',
+                                            'mod_field' => 'con_desc',
+                                            'mod_id' => $mfo_con_id,
+                                            'old_value' => $oldConDesc,
+                                            'new_value' => $new_problem,
+                                            'ssp_revision' => $old_ssp_revision,
+                                        ];
+                                    }
+                                    // If data are different, log the change
+                                    if ($oldUseDesc != $new_intended) {
+                                        $alteredData[] = [
+                                            'ssp_id' => $ssp_id,  
+                                            'action' => 'Update',
+                                            'module' => 'Strategic Concerns for ICT Use-intended',
+                                            'mod_field' => 'use_desc',
+                                            'mod_id' => $oldTime,
+                                            'old_value' => $oldUseDesc,
+                                            'new_value' => $new_intended,
+                                            'ssp_revision' => $old_ssp_revision,
+                                        ];
+                                    }
+                                }
+                                //$previousRecord = array_merge($previousRecord, (array)$mfo_con);
+                                DB::table('tblagency_mfo_concerns')->where('con_id', $mfo_con_id)->update(
+                                [
+                                    'con_ops_id' => $newOrUpdatedMfoOpsId,
+                                    'con_desc' => $ict_item['problem']
+                                ]);
+                                $newOrUpdatedMfoConId = $mfo_con_id;
+                            }else{
+                                $newOrUpdatedMfoConId = DB::table('tblagency_mfo_concerns')->insertGetId(
+                                    [
+                                        'con_ops_id' => $newOrUpdatedMfoOpsId,
+                                        'con_desc' => $ict_item['problem']
+                                    ]
+                                );
+                            }
+                            //Save/ Update MFO intended use of ICT
+                            $mfo_use = DB::table('tblagency_mfo_ict_uses')->updateOrInsert(
+                            ['use_con_id' => $newOrUpdatedMfoConId, 'use_time' => $ict_item['int_time']],
+                            [
+                                'use_time' => $ict_item['int_time'] ?? date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
+                                'use_desc' => $ict_item['intended']
+                            ]); 
+                        }else {
+                            // Handle case where dst_year or dst_qty is missing in the new data
+                            \Log::error("Missing dst_year or dst_qty in new data", ['data' => $ict_budget]);
                         }
                     }
                     // If there are changes, save them to another table
@@ -955,7 +1059,8 @@ class OrgStructureController extends Controller
                                 [
                                     'log_ssp_id' => $change['ssp_id'], 
                                     'log_mod_field' => $change['mod_field'],
-                                    'log_ssp_revision' => $change['log_ssp_revision'],
+                                    'log_mod_id' => $change['mod_id'],
+                                    'log_new_value' => $change['new_value'],
                                 ],
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
@@ -966,7 +1071,7 @@ class OrgStructureController extends Controller
                                     'log_mod_id' => $change['mod_id'],
                                     'log_new_value' => $change['new_value'],
                                     'log_old_value' => $change['old_value'],
-                                    'log_ssp_revision' => $change['log_ssp_revision'],
+                                    'log_ssp_revision' => $change['ssp_revision'],
                                 ]
                             );
                         }
