@@ -160,12 +160,7 @@ class ResourceRequirementsController extends Controller
                 // If there are changes, save them to another table
                 if (!empty($alteredData)) {
                     foreach ($alteredData as $change) {
-                        AuditTrailLogsModel::updateOrCreate(
-                            [
-                                'log_ssp_id' => $change['ssp_id'], 
-                                'log_mod_field' => $change['mod_field'],
-                                'log_new_value' => $change['new_value'],
-                            ],
+                        AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' => $change['ssp_id'],
@@ -343,7 +338,7 @@ class ResourceRequirementsController extends Controller
                         $alteredData[] = [
                             'ssp_id' => $sspID,
                             'action' => 'Update',
-                            'module' => $proj_category . ' Resource Requirements-unit',
+                            'module' => $proj_category . ' Resource Requirements',
                             'mod_field' => $column,
                             'mod_id' => $request->rr_id,
                             'old_value' => $oldValue,
@@ -381,7 +376,7 @@ class ResourceRequirementsController extends Controller
                                 $alteredData[] = [
                                     'ssp_id' => $sspID,  // Assuming $sspID is defined elsewhere
                                     'action' => 'Update',
-                                    'module' => $proj_category . ' Resource Requirements-unit',
+                                    'module' => $proj_category . ' Resource Requirements',
                                     'mod_field' => 'dst_qty',
                                     'mod_id' => $request->rr_id,
                                     'old_value' => $oldQty,
@@ -393,8 +388,8 @@ class ResourceRequirementsController extends Controller
                             // If no matching old record for this year and res_id, it's a new entry
                             $alteredData[] = [
                                 'ssp_id' => $sspID, 
-                                'action' => 'Added New ICT item for year: '. $year . ' with quantity: '. $newQty .' and cost: ₱'. $cost,
-                                'module' => $proj_category . ' Resource Requirements-unit',
+                                'action' => 'Added New ICT item under <b>' . $proj_category . ' Resource Requirements</b> for year: <b>'. $year . '</b> with quantity: <b>'. $newQty .'</b> and cost: <b>₱'. $cost.'</b>',
+                                'module' => $proj_category . ' Resource Requirements',
                                 'mod_field' => 'dst_qty',
                                 'mod_id' => $request->rr_id,
                                 'ssp_revision' => $old_ssp_revision,
@@ -408,13 +403,7 @@ class ResourceRequirementsController extends Controller
                 // If there are changes, save them to the audit trail log
                 if (!empty($alteredData)) {
                     foreach ($alteredData as $change) {  
-                        AuditTrailLogsModel::updateOrCreate(
-                            [
-                                'log_ssp_id' => $change['ssp_id'],
-                                'log_mod_field' => $change['mod_field'],
-                                'log_mod_id' => $change['mod_id'],
-                                'log_new_value' => $change['new_value'],
-                            ],
+                        AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' => $change['ssp_id'],
@@ -451,12 +440,13 @@ class ResourceRequirementsController extends Controller
             $unit = EquipmentDistributionModel::where('dst_res_id', $request->rr_id);
             $unit->delete();
         }else{
+            $itm_class = ($request->rr_allot_class == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
             // //Save New Added Logs
             AuditTrailLogsModel::create(
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_ssp_id' => $sspID,
-                    'log_action' => 'Insert',
+                    'log_action' => 'Added New Resource Requirement under Item class:<b>' . $itm_class . '</b> for <b>' .$proj_category.' Resource Requirements</b> with ICT Name: <b>' . $post->rr_item_name . '</b',
                     'log_module' => $proj_category . ' Resource Requirements',
                     'log_mod_id' => $lastInsertedId, 
                     'log_ssp_revision' => $old_ssp_revision ?? 0

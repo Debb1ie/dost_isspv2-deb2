@@ -420,12 +420,7 @@ class OrgStructureController extends Controller
                             // If there are changes, save them to another table
                             if (!empty($alteredData)) {
                                 foreach ($alteredData as $change) {
-                                    AuditTrailLogsModel::updateOrCreate(
-                                        [
-                                            'log_ssp_id' => $change['ssp_id'], 
-                                            'log_mod_field' => $change['mod_field'],
-                                            'log_ssp_revision' => $change['log_ssp_revision'],
-                                        ],
+                                    AuditTrailLogsModel::create(
                                         [
                                             'log_usr_id' => auth()->user()->usr_id,
                                             'log_ssp_id' => $change['ssp_id'],
@@ -596,6 +591,21 @@ class OrgStructureController extends Controller
                         $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
                         $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
                         if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                            // Determine the altered portion: the difference between new and old value
+                            // Initialize the added and removed portions
+                            $addedPortion = '';
+                            $removedPortion = '';
+
+                            // If both values are strings, find the added and removed portions
+                            if (is_string($newValueInt) && is_string($oldValue)) {
+                                $addedPortion = $this->getAddedPortion($oldValue, $newValueInt);
+                                $removedPortion = $this->getStringDifference($oldValue, $newValueInt);
+                            }
+                            // If values are numeric, no added or removed portion, just capture the new value
+                            else if (is_numeric($newValueInt) && is_numeric($oldValue)) {
+                                $addedPortion = $newValueInt;
+                                $removedPortion = ""; // No removed portion for numeric values
+                            }
                             // Store the previous
                             $alteredData[] = [
                                 'ssp_id' => $ssp_id,
@@ -603,15 +613,15 @@ class OrgStructureController extends Controller
                                 'module' => 'Present ICT Situation',
                                 'mod_field' => $column,
                                 'mod_id' => 0,
-                                'old_value' => $oldValue,
-                                'new_value' => $newValueInt,
+                                'old_value' => $removedPortion,
+                                'new_value' => $addedPortion,
                                 'ssp_revision' => $old_ssp_revision
                             ]; 
                         }
                     }
                     // Save/update budget data
                     foreach ($request->budget as $ict_budget) {
-                        $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->get();
+                        $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])->first();
                         if($cnt_fnd){
                             // Ensure 'dst_year' and 'dst_qty' are set in the new data
                             if (isset($ict_budget['budget_src_fund']) && isset($ict_budget['budget_amount'])) {
@@ -621,8 +631,9 @@ class OrgStructureController extends Controller
                         
                                 // Find the corresponding record in the existing data based on dst_year and dst_ict_id
                                 $matchingOldFnd = null;
+                                $cnt_records = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->get();
                                 //$existingDistributions = EquipmentDistributionModel::where('dst_ict_id', $request->rr_id)->get();
-                                foreach ($cnt_fnd as $oldData) {
+                                foreach ($cnt_records as $oldData) {
                                     if (isset($oldData->fnd_source) && isset($oldData->fnd_time) && isset($oldData->fnd_amount)
                                         && $oldData->fnd_time == $fnd_time) {
                                         $matchingOldFnd = $oldData;
@@ -632,6 +643,8 @@ class OrgStructureController extends Controller
                                 // If a matching old ict budget exists, compare the fund source and amount
                                 if ($matchingOldFnd) {
                                     $oldFndSource = $matchingOldFnd->fnd_source; // old fund source from existing distribution
+                                    $fund_source_old = LibraryFundingSource::find($oldFndSource);
+                                    $fund_source_new = LibraryFundingSource::find($new_fnd_source);
                                     $oldAmount = $matchingOldFnd->fnd_amount; // old amount from existing distribution
                                     $oldTime = $matchingOldFnd->fnd_time; // old amount from existing distribution
                                     // If data are different, log the change
@@ -640,10 +653,10 @@ class OrgStructureController extends Controller
                                             'ssp_id' => $ssp_id,  
                                             'action' => 'Update',
                                             'module' => 'ICT Budget',
-                                            'mod_field' => 'fnd_source',
+                                            'mod_field' => 'Funding Source',
                                             'mod_id' => $oldTime,
-                                            'old_value' => $oldFndSource,
-                                            'new_value' => $new_fnd_source,
+                                            'old_value' => $fund_source_old,
+                                            'new_value' => $fund_source_new,
                                             'ssp_revision' => $old_ssp_revision,
                                         ];
                                     }
@@ -653,10 +666,10 @@ class OrgStructureController extends Controller
                                             'ssp_id' => $ssp_id,  
                                             'action' => 'Update',
                                             'module' => 'ICT Budget',
-                                            'mod_field' => 'fnd_amount',
+                                            'mod_field' => 'Funding Amount',
                                             'mod_id' => $oldTime,
-                                            'old_value' => $oldAmount,
-                                            'new_value' => $new_fnd_amount,
+                                            'old_value' => "₱" . number_format($oldAmount, 2, '.', ','),
+                                            'new_value' => "₱" . number_format($new_fnd_amount, 2, '.', ','),
                                             'ssp_revision' => $old_ssp_revision,
                                         ];
                                     }
@@ -678,13 +691,13 @@ class OrgStructureController extends Controller
                                 'fnd_source' => $ict_budget['budget_src_fund'],
                                 'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
                             ]);
-
+                            $fund_source = LibraryFundingSource::find($ict_budget['budget_src_fund']);
                             //Save New Added Logs
                             AuditTrailLogsModel::create(
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' =>  $ssp_id,
-                                    'log_action' => 'Insert',
+                                    'log_action' => 'Added New ICT Budget under Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
                                     'log_module' => 'ICT Budget', 
                                     'log_mod_id' => $fund_source->fnd_time, 
                                     'log_ssp_revision' => $old_ssp_revision
@@ -695,13 +708,7 @@ class OrgStructureController extends Controller
                     // If there are changes, save them to another table
                     if(!empty($alteredData) && $getLastStatus == 3) {
                         foreach ($alteredData as $change) {
-                            AuditTrailLogsModel::updateOrCreate(
-                                [
-                                    'log_ssp_id' => $change['ssp_id'], 
-                                    'log_mod_field' => $change['mod_field'],
-                                    'log_mod_id' => $change['mod_id'],
-                                    'log_new_value' => $change['new_value'],
-                                ],
+                            AuditTrailLogsModel::create(
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' => $change['ssp_id'],
@@ -738,6 +745,23 @@ class OrgStructureController extends Controller
             
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
+    }
+
+    private function getAddedPortion($oldValue, $newValue)
+    {
+        // Assuming the added portion is what’s different from the old value
+        $addedPortion = str_replace($oldValue, '', $newValue);
+        return $addedPortion;
+    }
+
+    /**
+     * Get the removed portion of the string (i.e., what has been removed or changed).
+     */
+    private function getStringDifference($oldValue, $newValue)
+    {
+        // Get the difference (what is no longer in the new value)
+        $removedPortion = str_replace($newValue, '', $oldValue);
+        return $removedPortion;
     }
 
     public function cnt_record($tbl, $field, $id){
@@ -914,11 +938,12 @@ class OrgStructureController extends Controller
                             ]
                         );
                         //Save New Added Logs
+                        $new_mfo = DB::table('tblagency_mfos')->where('mfo_id', $newOrUpdatedMfoId)->first();
                         AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $ssp_id,
-                                'log_action' => 'Insert',
+                                'log_action' => 'Added New Strategic Concern for ICT Use entry with MFO name:<b>' . $new_mfo->nfo_desc.'</b>',
                                 'log_module' => 'Strategic Concerns for ICT Use', 
                                 'log_mod_id' => $newOrUpdatedMfoId, 
                                 'log_ssp_revision' => $old_ssp_revision
@@ -1003,7 +1028,7 @@ class OrgStructureController extends Controller
                                         $alteredData[] = [
                                             'ssp_id' => $ssp_id,  
                                             'action' => 'Update',
-                                            'module' => 'Strategic Concerns for ICT Use-problem',
+                                            'module' => 'Strategic Concerns for ICT Use',
                                             'mod_field' => 'con_desc',
                                             'mod_id' => $mfo_con_id,
                                             'old_value' => $oldConDesc,
@@ -1016,7 +1041,7 @@ class OrgStructureController extends Controller
                                         $alteredData[] = [
                                             'ssp_id' => $ssp_id,  
                                             'action' => 'Update',
-                                            'module' => 'Strategic Concerns for ICT Use-intended',
+                                            'module' => 'Strategic Concerns for ICT Use',
                                             'mod_field' => 'use_desc',
                                             'mod_id' => $oldTime,
                                             'old_value' => $oldUseDesc,
@@ -1055,13 +1080,7 @@ class OrgStructureController extends Controller
                     // If there are changes, save them to another table
                     if(!empty($alteredData) && $getLastStatus == 3) {
                         foreach ($alteredData as $change) {
-                            AuditTrailLogsModel::updateOrCreate(
-                                [
-                                    'log_ssp_id' => $change['ssp_id'], 
-                                    'log_mod_field' => $change['mod_field'],
-                                    'log_mod_id' => $change['mod_id'],
-                                    'log_new_value' => $change['new_value'],
-                                ],
+                            AuditTrailLogsModel::create(
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' => $change['ssp_id'],

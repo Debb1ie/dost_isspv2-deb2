@@ -32,26 +32,6 @@
                         </div>
                     </div>
                 </div>
-                <!-- <div class="flex justify-between mt-6 mx-5">
-                    <div class="w-16"></div>
-                    <div class="w-full md:w-3\/6">
-                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
-                        <span class="ml-4 profile-label">Focal Person Contact Details</span>
-                        <div class="mt-0 flex justify-left">
-                            <hr class="ml-1 vertical-hr" />
-                            <div class="my-3 mx-6 w-full">
-                                <div class="relative mb-4"> 
-                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
-                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
-                                </div>
-                                <div class="relative">
-                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
-                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_no" readonly />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div> -->
                 <div class="mb-6"></div>
             </div>
             <!-- A.1. Focal Person/s -->

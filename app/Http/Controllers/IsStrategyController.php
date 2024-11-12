@@ -226,12 +226,7 @@ class IsStrategyController extends Controller
                         // If there are changes, save them to another table
                         if (!empty($alteredData)) {
                             foreach ($alteredData as $change) {
-                                AuditTrailLogsModel::updateOrCreate(
-                                    [
-                                        'log_ssp_id' => $change['ssp_id'], 
-                                        'log_mod_field' => $change['mod_field'],
-                                        'log_mod_id' => $change['mod_id'],
-                                    ],
+                                AuditTrailLogsModel::create(
                                     [
                                         'log_usr_id' => auth()->user()->usr_id,
                                         'log_ssp_id' => $change['ssp_id'],
@@ -278,7 +273,8 @@ class IsStrategyController extends Controller
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' => $sspID,
-                                'log_action' => 'Insert',
+                                'log_action' => 'Added New Proposed IS entry with IS name:<b>' . $prop_is->sys_name . '</b>, Status:<b>' . $prop_is->sys_status . 
+                                    '</b>, Dev. Strategy:<b>' . $prop_is->sys_strategy. '</b> and System Owner:<b>' . $prop_is->sys_owner . '</b>',
                                 'log_module' => 'Proposed IS',  
                                 'log_mod_id' => $prop_is->id,
                                 'log_ssp_revision' => $old_ssp_revision ?? 0
@@ -469,12 +465,7 @@ class IsStrategyController extends Controller
                         // If there are changes, save them to another table
                         if (!empty($alteredData)) {
                             foreach ($alteredData as $change) {
-                                AuditTrailLogsModel::updateOrCreate(
-                                    [
-                                        'log_ssp_id' => $change['ssp_id'], 
-                                        'log_mod_field' => $change['mod_field'],
-                                        'log_mod_id' => $change['mod_id'],
-                                    ],
+                                AuditTrailLogsModel::create(
                                     [
                                         'log_usr_id' => auth()->user()->usr_id,
                                         'log_ssp_id' => $change['ssp_id'],
@@ -513,7 +504,8 @@ class IsStrategyController extends Controller
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $sspID,
-                                'log_action' => 'Insert',
+                                'log_action' => 'Added New Database Required entry with DB name:<b>' . $db_is->db_name . '</b>, IS Served:<b>' . $db_is->db_infosys . 
+                                    '</b>, Status:<b>' . $db_is->db_status. '</b> and Database Owner:<b>' . $db_is->db_owner . '</b>',
                                 'log_module' => 'Database Required', 
                                 'log_mod_id' => $db_is->db_id,
                                 'log_ssp_revision' => $old_ssp_revision ?? 0
@@ -647,12 +639,7 @@ class IsStrategyController extends Controller
                             // If there are changes, save them to another table
                             if (!empty($alteredData)) {
                                 foreach ($alteredData as $change) {
-                                    AuditTrailLogsModel::updateOrCreate(
-                                        [
-                                            'log_ssp_id' => $change['ssp_id'], 
-                                            'log_mod_field' => $change['mod_field'],
-                                            'log_new_value' => $change['new_value'],
-                                        ],
+                                    AuditTrailLogsModel::create(
                                         [
                                             'log_usr_id' => auth()->user()->usr_id,
                                             'log_ssp_id' => $change['ssp_id'],

@@ -130,12 +130,7 @@ class IctProjectController extends Controller
                         // If there are changes, save them to another table
                         if (!empty($alteredData)) {
                             foreach ($alteredData as $change) {
-                                AuditTrailLogsModel::updateOrCreate(
-                                    [
-                                        'log_ssp_id' => $change['ssp_id'], 
-                                        'log_mod_field' => $change['mod_field'],
-                                        'log_mod_id' => $change['mod_id'],
-                                    ],
+                                AuditTrailLogsModel::create(
                                     [
                                         'log_usr_id' => auth()->user()->usr_id,
                                         'log_ssp_id' => $change['ssp_id'],
@@ -171,13 +166,13 @@ class IctProjectController extends Controller
                 //$get_rank = ICTProjectsModel::where()->first;
                 if($data['ict_proj_id'] == 0){
                     $ict_project->prj_rank = 0;
-                    $ict_project->save;
+                    $ict_project->save();
                     //Save New Added Logs
                     AuditTrailLogsModel::create(
                         [
                             'log_usr_id' => auth()->user()->usr_id,
                             'log_ssp_id' => $checkIfExist ? $checkIfExist->ssp_id : 0,
-                            'log_action' => 'Insert',
+                            'log_action' => 'Added New <b>' . $proj_category . ' ICT Project</b> with Project name:<b>'. $ict_project->prj_name . '</b>, for Cycle Year: <b>' . $ict_project->prj_yr_start . '-'. $ict_project->prj_yr_end.'</b>' ,
                             'log_module' => $proj_category . ' ICT Project', 
                             'log_mod_id' => $ict_project->prj_id, 
                             'log_ssp_revision' => $old_ssp_revision ?? 0
@@ -341,6 +336,7 @@ class IctProjectController extends Controller
         //Check if the record is existing
         if($request->rr_proj_id > 0){
             $getProjectRec = ICTProjectsModel::find($request->rr_proj_id);
+            $proj_name = $getProjectRec ? $getProjectRec->prj_name : '';
             $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$getProjectRec->prj_yr_start.'-01-01', $getProjectRec->prj_yr_end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
             if($checkIfExist){
                 $check_status = new AgencyProfileController();
@@ -412,7 +408,7 @@ class IctProjectController extends Controller
                                     $alteredData[] = [
                                         'ssp_id' => $checkIfExist->ssp_id,  
                                         'action' => 'Update',
-                                        'module' => $proj_category . ' Resources-unit',
+                                        'module' => $proj_category . ' Resources',
                                         'mod_field' => 'dst_qty',
                                         'mod_id' => $request->rr_id,
                                         'old_value' => $oldQty,
@@ -424,8 +420,8 @@ class IctProjectController extends Controller
                                 // If no matching old record for this year and res_id, it's a new entry
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id, 
-                                    'action' => 'Added New ICT item for year: '. $year . ' with quantity: '. $newQty .' and cost: ₱'. $cost,
-                                    'module' => $proj_category . ' Resources-unit',
+                                    'action' => 'Added New ICT item under Project:<b>' . $proj_name . '</b> for year: <b>'. $year . '</b> with quantity: <b>'. $newQty .'</b> and cost: <b>₱'. number_format($cost, 2, '.', ',').'</b>',
+                                    'module' => $proj_category . ' Resources',
                                     'mod_field' => 'dst_qty',
                                     'mod_id' => $request->rr_id,
                                     'ssp_revision' => $old_ssp_revision,
@@ -439,13 +435,7 @@ class IctProjectController extends Controller
                     // If there are changes, save them to the audit trail log
                     if (!empty($alteredData)) {
                         foreach ($alteredData as $change) {  
-                            AuditTrailLogsModel::updateOrCreate(
-                                [
-                                    'log_ssp_id' => $change['ssp_id'],
-                                    'log_mod_field' => $change['mod_field'],
-                                    'log_mod_id' => $change['mod_id'],
-                                    'log_new_value' => $change['new_value'],
-                                ],
+                            AuditTrailLogsModel::create(
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' => $change['ssp_id'],
@@ -483,11 +473,12 @@ class IctProjectController extends Controller
             $unit->delete();
         }else{
             // //Save New Added Logs
+            $itm_class = ($request->rr_allot_class == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
             AuditTrailLogsModel::create(
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_ssp_id' => $checkIfExist ? $checkIfExist->ssp_id : 0,
-                    'log_action' => 'Insert',
+                    'log_action' => 'Added New ICT equipment service under Item class:<b>' . $itm_class . '</b> for ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with ICT Name: <b>' . $post->ict_name . '</b',
                     'log_module' => $proj_category . ' Resources',
                     'log_mod_id' => $lastInsertedId, 
                     'log_ssp_revision' => $old_ssp_revision ?? 0
@@ -784,6 +775,7 @@ class IctProjectController extends Controller
         $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         $ovis = $request->ovis;
         $getProjectRec = ICTProjectsModel::find($request->pmf_prj_id);
+        $proj_name = $getProjectRec ? $getProjectRec->prj_name : '';
         $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$getProjectRec->prj_yr_start.'-01-01', $getProjectRec->prj_yr_end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $proj_category = $request->pmf_proj_cat == 1 ? 'Internal' : ($request->pmf_proj_cat == 2 ? 'GIA' : 'Cross-Agency');
         if($checkIfExist){
@@ -861,8 +853,8 @@ class IctProjectController extends Controller
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id,  
                                     'action' => 'Update',
-                                    'module' => $proj_category . ' PMF-indicator', 
-                                    'mod_field' => 'ovi_indicator',
+                                    'module' => $proj_category . ' PMF', 
+                                    'mod_field' => 'OVI Indicator',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldIndicator,
                                     'new_value' => $new_indicator,
@@ -874,8 +866,8 @@ class IctProjectController extends Controller
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id,  
                                     'action' => 'Update',
-                                    'module' => $proj_category . ' PMF-baseline',
-                                    'mod_field' => 'ovi_baseline',
+                                    'module' => $proj_category . ' PMF',
+                                    'mod_field' => 'OVI Baseline',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldbaseline,
                                     'new_value' => $new_base_data,
@@ -887,8 +879,8 @@ class IctProjectController extends Controller
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id,  
                                     'action' => 'Update',
-                                    'module' => $proj_category . ' PMF-target',
-                                    'mod_field' => 'ovi_target',
+                                    'module' => $proj_category . ' PMF',
+                                    'mod_field' => 'OVI Target',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldTarget,
                                     'new_value' => $new_target,
@@ -904,13 +896,7 @@ class IctProjectController extends Controller
                 // If there are changes, save them to another table
                 if (!empty($alteredData)) {
                     foreach ($alteredData as $change) {
-                        AuditTrailLogsModel::updateOrCreate( 
-                            [
-                                'log_ssp_id' => $change['ssp_id'], 
-                                'log_mod_field' => $change['mod_field'],
-                                'log_mod_id' => $change['mod_id'],
-                                'log_new_value' => $change['new_value'],
-                            ],
+                        AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' => $change['ssp_id'],
@@ -945,11 +931,13 @@ class IctProjectController extends Controller
             $ovi = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovi->delete();
         }else{
+            $hierarchy = ($request->pmf_type == 1) ? 'Intermediate Outcome' 
+            : (($request->pmf_type == 2) ? 'Immediate Outcome' : 'Output');
             AuditTrailLogsModel::create(
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_ssp_id' =>  $checkIfExist ? $checkIfExist->ssp_id : 0,
-                    'log_action' => 'Insert',
+                    'log_action' => 'Added New PMF entry under ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with Hierarchy type: <b>' . $hierarchy. '</b>',
                     'log_module' => $proj_category . ' PMF', 
                     'log_mod_id' => $lastInsertedId,
                     'log_ssp_revision' => $old_ssp_revision ?? 0

@@ -64,30 +64,48 @@ class StrategicPlanController extends Controller
         return response()->json($get_all_versions);
     }
 
-    //Get ISSP Revisions
+    //Get ISSP Revisions based on selected cycle years per tab
     public function getRevisions($agencyID, $start, $end, $section){
         $sections = [];
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
         if($get_issp){
             if($section == 'Organizational Structure'){
-                $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use','Strategic Concerns for ICT Use-problem','Strategic Concerns for ICT Use-intended'];
+                $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];
             }else if($section == 'IS Strategy'){
                 $sections = ['IS Interface', 'Proposed IS', 'Database Required', 'Network Layout'];
             }else if($section == 'ICT Projects'){
-                $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources',
-                'Internal PMF', 'GIA PMF', 'Cross-Agency PMF', 'Internal Resources-unit', 'GIA Resources-unit', 'Cross-Agency Resources-unit',
-                'Internal PMF-indicator', 'Internal PMF-baseline', 'Internal PMF-target', 'GIA PMF-indicator', 'GIA PMF-baseline', 'GIA PMF-target', 'Cross-Agency PMF-indicator', 'Cross-Agency PMF-baseline', 'Cross-Agency PMF-target'];
+                $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
             }else{
                 $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure'];
             }
-            $getRevisions = AuditTrailLogsModel::orderBy('log_date', 'DESC')->orderBy('log_module')->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
+            $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
             ->where('log_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo')->get();
         }else{
             $getRevisions = [];
         }
-        //dd($getRevisions);
-        return response()->json($getRevisions->groupBy('log_module'));
+       // dd($getRevisions->groupBy('log_module'));
+        return response()->json(
+            $getRevisions->groupBy(function ($log) {
+                // Group by date (Y-m-d)
+                return \Carbon\Carbon::parse($log->log_date)->toDateString();
+            })->map(function ($dateGroup) {
+                // For each date, group by module
+                return $dateGroup->groupBy('log_module')->map(function ($moduleGroup) {
+                    // For each module, group by user
+                    return $moduleGroup->groupBy('log_usr_id')->map(function ($userGroup, $userId) {
+                        // Assuming we can fetch user details from the log (using the first log entry for this user)
+                        $user = $userGroup->first();
+                        return [
+                            'usr_id' => $user->log_usr_id,
+                            'usr_fname' => $user->usr_fname,
+                            'usr_photo' => $user->usr_photo,
+                            'logs' => $userGroup // Grouped logs for the user
+                        ];
+                    });
+                });
+            })
+        );
     }
     //Get version number
     public function getVersionNo(){
