@@ -203,7 +203,7 @@
                     const response = await axios.get('/get-revisions/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab);
                     //console.log(response.data);
                     //check array result
-                    if (response.data && typeof response.data === 'object' && response.data.length > 0) {
+                    if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         this.isspRevisions = response.data;
                         this.hasRevision = true;
                     } else {
@@ -211,6 +211,7 @@
                         this.hasRevision = false;
                         console.log('Unexpected response format', response.data);
                     }
+                    //console.log(this.isspRevisions);
                     //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
                 }catch (error) {
                     console.error('Error fetching data:', error);

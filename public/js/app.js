@@ -22557,7 +22557,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               response = _context.sent;
               //console.log(response.data);
               //check array result
-              if (response.data && _typeof(response.data) === 'object' && response.data.length > 0) {
+              if (response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0) {
                 _this.isspRevisions = response.data;
                 _this.hasRevision = true;
               } else {
@@ -22565,6 +22565,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this.hasRevision = false;
                 console.log('Unexpected response format', response.data);
               }
+              //console.log(this.isspRevisions);
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
               _context.next = 17;
               break;
@@ -23084,11 +23085,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         var buttonText = "Select Year";
         this.buttonText = buttonText;
       } else if (this.selectedYears.length === 1) {
-        return this.selectedYears[0];
+        var year = this.selectedYears[0];
+        var _buttonText = "".concat(year, " - ").concat(year);
+        this.buttonText = _buttonText;
+        this.sendData();
+        this.toggleDropdown();
       } else {
         var sortedYears = _toConsumableArray(this.selectedYears).sort();
-        var _buttonText = "".concat(sortedYears[0], " - ").concat(sortedYears[1]);
-        this.buttonText = _buttonText;
+        var _buttonText2 = "".concat(sortedYears[0], " - ").concat(sortedYears[1]);
+        this.buttonText = _buttonText2;
         this.sendData();
         this.toggleDropdown();
       }

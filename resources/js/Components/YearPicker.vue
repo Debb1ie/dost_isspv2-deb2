@@ -125,7 +125,11 @@
           let buttonText = "Select Year";
           this.buttonText = buttonText;
         } else if (this.selectedYears.length === 1) {
-          return this.selectedYears[0];
+          let year = this.selectedYears[0];
+          let buttonText = `${year} - ${year}`;
+          this.buttonText = buttonText;
+          this.sendData(); 
+          this.toggleDropdown();
         } else {
           const sortedYears = [...this.selectedYears].sort();
           let buttonText = `${sortedYears[0]} - ${sortedYears[1]}`;
