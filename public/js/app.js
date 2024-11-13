@@ -22494,7 +22494,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       endCY: null,
       //selected agency for admin account
       initialAgencyID: 0,
-      hasRevision: true,
+      hasRevision: false,
       isOpen: false,
       isLoading: true
     };
@@ -22555,9 +22555,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios.get('/get-revisions/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab);
             case 10:
               response = _context.sent;
-              console.log(response.data);
+              //console.log(response.data);
               //check array result
-              if (response.data && _typeof(response.data) === 'object') {
+              if (response.data && _typeof(response.data) === 'object' && response.data.length > 0) {
                 _this.isspRevisions = response.data;
                 _this.hasRevision = true;
               } else {
@@ -22566,26 +22566,26 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 console.log('Unexpected response format', response.data);
               }
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-              _context.next = 18;
+              _context.next = 17;
               break;
-            case 15:
-              _context.prev = 15;
+            case 14:
+              _context.prev = 14;
               _context.t0 = _context["catch"](2);
               console.error('Error fetching data:', _context.t0);
-            case 18:
-              _context.prev = 18;
-              _context.next = 21;
+            case 17:
+              _context.prev = 17;
+              _context.next = 20;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 21:
+            case 20:
               _this.isLoading = false;
-              return _context.finish(18);
-            case 23:
+              return _context.finish(17);
+            case 22:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 15, 18, 23]]);
+        }, _callee, null, [[2, 14, 17, 22]]);
       }))();
     },
     formatDate: function formatDate(date) {

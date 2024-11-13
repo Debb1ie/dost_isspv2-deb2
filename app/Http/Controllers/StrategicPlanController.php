@@ -81,11 +81,7 @@ class StrategicPlanController extends Controller
             }
             $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
             ->where('log_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo')->get();
-        }else{
-            $getRevisions = [];
-        }
-       // dd($getRevisions->groupBy('log_module'));
-        return response()->json(
+            
             $getRevisions->groupBy(function ($log) {
                 // Group by date (Y-m-d)
                 return \Carbon\Carbon::parse($log->log_date)->toDateString();
@@ -104,8 +100,12 @@ class StrategicPlanController extends Controller
                         ];
                     });
                 });
-            })
-        );
+            });
+        }else{
+            $getRevisions = [];
+        }
+       //dd($getRevisions);
+        return response()->json($getRevisions);
     }
     //Get version number
     public function getVersionNo(){

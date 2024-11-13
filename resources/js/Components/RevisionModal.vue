@@ -139,7 +139,7 @@
 
                 //selected agency for admin account
                 initialAgencyID: 0,
-                hasRevision: true,
+                hasRevision: false,
                 isOpen: false,
                 isLoading: true,
             };
@@ -201,9 +201,9 @@
                     const selectedTab = localStorage.getItem("versionNo");
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     const response = await axios.get('/get-revisions/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab);
-                    console.log(response.data);
+                    //console.log(response.data);
                     //check array result
-                    if (response.data && typeof response.data === 'object') {
+                    if (response.data && typeof response.data === 'object' && response.data.length > 0) {
                         this.isspRevisions = response.data;
                         this.hasRevision = true;
                     } else {
