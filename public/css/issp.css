@@ -1062,6 +1062,20 @@
   appearance: none;
 }
 
+/* Target the specific disabled select with id #rr_allot_class */
+#rr_allot_class:disabled {
+  background-color: #f9fafb;  /* Set a light background color */
+  color: #333333;  /* Set a dark text color */
+  border-color: #d2d4d7;  /* Change the border color */
+  opacity: 1;  /* Remove the grayed-out opacity */
+}
+
+/* Optional: Target the option elements within the disabled select */
+#rr_allot_class:disabled option {
+  background-color: #f9fafb;  /* Set same background for options */
+  color: #333333;  /* Set text color for options */
+}
+
 
 
 

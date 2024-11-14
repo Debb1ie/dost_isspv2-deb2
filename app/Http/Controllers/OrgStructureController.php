@@ -36,7 +36,7 @@ class OrgStructureController extends Controller
             $latestRecord = $latestRecord_isp->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
                                             ->orderBy('isp.ssp_date', 'DESC')
                                             ->first();
-
+            
             // If no record is found, get the latest record before the range
             if (!$latestRecord) {
                 $latestRecord =  DB::table('tblissps AS isp')

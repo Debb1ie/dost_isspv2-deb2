@@ -318,7 +318,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <select name="rr_allot_class" id="rr_allot_class" :disabled="isDisabled"
+                            <select name="rr_allot_class" id="rr_allot_class" disabled
                                     class="my-1 block w-72 border-gray-400 w-full rounded-md"
                                     v-model="frmResReq.rr_allot_class">
                                     <option value="1">
@@ -788,7 +788,7 @@ export default {
             frmResReq: {
                 rr_id: 0,
                 rr_ict_item: null,
-                rr_allot_class: 1,
+                rr_allot_class: null,
                 rr_office: null,
                 res_ict_ongoing: null,
             },
@@ -1027,7 +1027,7 @@ export default {
             this.units.splice(0); // Clear existing data
             this.units = reactive([{ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
             this.frmResReq.rr_ict_item = null;
-            this.frmResReq.rr_allot_class = 1;
+            this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
             this.frmResReq.res_ict_ongoing = null;
             // this.frmResReq.rr_classification = null;
@@ -1146,12 +1146,12 @@ export default {
             await axios
                 .get("/get-item-cost/" + id)
                 .then((res) => {
-                    const formattedCost = this.formatCurrency(parseFloat(res.data));
+                    const formattedCost = this.formatCurrency(parseFloat(res.data.itm_cost));
+                    this.frmResReq.rr_allot_class = res.data.itm_class;
                     this.totalCost = 0;
                     if (this.units.length > 0) {
-
                         let percentagePerYear = 0.2;
-                        let cost = parseFloat(res.data);
+                        let cost = parseFloat(res.data.itm_cost);
                         let unitCosts = ref([]);
                         let duration = parseInt(this.units[this.units.length - 1].rr_prop_year) - parseInt(this.units[0].rr_prop_year) + 1;
                         let minDate = parseInt(this.units[0].rr_prop_year);
@@ -1187,7 +1187,7 @@ export default {
                         });
 
                     } else {
-                        this.ict_item_cost = res.data;
+                        this.ict_item_cost = res.data.itm_cost;
                         this.totalCost = parseFloat(res.data);
                         this.units[0].rr_prop_cost = formattedCost;
                     }

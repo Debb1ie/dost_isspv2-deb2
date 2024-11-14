@@ -27,6 +27,22 @@
                                 <p v-if="errors.itm_category" class="text-red-500 text-sm text-error">{{ errors.itm_category[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text mb-1">Allotment Class</span>
+                            <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
+                            <select name="rr_allot_class" id="rr_allot_class"
+                                    class="my-1 block w-72 border-gray-400 w-full rounded-md"
+                                    v-model="frmModal.itm_class">
+                                    <option value="1">
+                                        Capital Outlay
+                                    </option>
+                                    <option value="2">
+                                        Maintenance and Other Operating Expenses
+                                    </option>
+                            </select>
+                            <p v-if="errors.itm_class" class="text-red-500 text-sm text-error">{{
+                                errors.itm_class[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Parent Item</span>
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="itm_parent" v-model="frmModal.itm_parent" :options="itemsList"
                                     label="itm_name" :reduce="itm_name => itm_name.itm_id" @update:modelValue="clearError('itm_parent')"></v-select>   
@@ -220,6 +236,7 @@ export default {
                 itm_cost: "",
                 itm_desc: "",
                 itm_unit: "",
+                itm_class: "",
             },
             itemCategories: [],
             itemsList: [],
@@ -294,6 +311,7 @@ export default {
                 itm_cost: "",
                 itm_desc: "",
                 itm_unit: "",
+                itm_class: "",
             };
             this.errors = {};
             this.editMode = false;
@@ -405,6 +423,7 @@ export default {
                 itm_desc : record.itm_desc,
                 itm_cost : formattedValue,
                 itm_unit : record.itm_unit,
+                itm_class : record.itm_class,
             };
             this.isOpen = true;
                                 

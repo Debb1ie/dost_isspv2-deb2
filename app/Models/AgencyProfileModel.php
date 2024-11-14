@@ -39,6 +39,7 @@ class AgencyProfileModel extends Model
         'agn_regional',
         'agn_provincial',
         'agn_other_offices',
+        'agn_logo',
         'agn_dt_added',
         'agn_isActive'
     ];

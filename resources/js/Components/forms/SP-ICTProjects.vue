@@ -477,12 +477,7 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <!-- <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions"
-                                class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" :disabled="isDisabled"
-                                >
-                            </v-select> -->
-                            <select name="rr_allot_class" id="rr_allot_class" :disabled="isDisabled"
+                            <select name="rr_allot_class" id="rr_allot_class" disabled
                                     class="my-1 block w-72 border-gray-400 w-full rounded-md"
                                     v-model="frmResReq.rr_allot_class">
                                     <option value="1">
@@ -1180,7 +1175,7 @@ export default {
             frmResReq: {
                 rr_id: 0,
                 rr_ict_item: "",
-                rr_allot_class: 1,
+                rr_allot_class: "",
                 rr_office: "",
             },
             resources: [],
@@ -2045,7 +2040,7 @@ export default {
             this.units.splice(0); // Clear existing data
             this.units = reactive([{ rr_prop_year: this.ict_start_year, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.ict_item_cost }]);
             this.frmResReq.rr_ict_item = null;
-            this.frmResReq.rr_allot_class = 1;
+            this.frmResReq.rr_allot_class = "";
             this.frmResReq.rr_office = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
@@ -2188,11 +2183,11 @@ export default {
                 .get("/get-item-cost/" + id)
                 .then((res) => {
                     this.totalCost = 0;
-                    const formattedCost = this.formatCurrency(parseFloat(res.data));
+                    const formattedCost = this.formatCurrency(parseFloat(res.data.itm_cost));
+                    this.frmResReq.rr_allot_class = res.data.itm_class;
                     if (this.units.length > 0) {
-
                         let percentagePerYear = 0.2;
-                        let cost = parseFloat(res.data);
+                        let cost = parseFloat(res.data.itm_cost);
                         let unitCosts = ref([]);
                         let duration = parseInt(this.maxDate.getFullYear()) - parseInt(this.minDate) + 1;
                         let minDate = parseInt(this.minDate);
@@ -2223,9 +2218,8 @@ export default {
                                 console.log(`No match found for item: ${item1.rr_prop_year}`);
                             }
                         });
-
                     } else {
-                        this.ict_item_cost = res.data;
+                        this.ict_item_cost = res.data.itm_cost;
                         this.totalCost = parseFloat(res.data);
                         this.units[0].rr_prop_cost = formattedCost;
                     }

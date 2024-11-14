@@ -717,8 +717,8 @@ class IctProjectController extends Controller
 
     //Get item cost
     public function getItemCost(int $id){
-        $cost = LibraryICTItemsModel::where('itm_id',$id)->first('itm_cost')->itm_cost;
-        return response()->json($cost);
+        $costData = LibraryICTItemsModel::where('itm_id', $id)->first(['itm_cost', 'itm_class']);
+        return response()->json($costData);
     }
 
     //Get item info
