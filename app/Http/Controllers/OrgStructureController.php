@@ -27,7 +27,7 @@ class OrgStructureController extends Controller
             $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             // Base query
             $latestRecord_isp = DB::table('tblissps AS isp')
-            ->select('agn.agn_name', 'isp.*', 'diagram.*')
+            ->select('agn.agn_name', 'agn.agn_plantilla', 'isp.*', 'diagram.*')
             ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
             ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
             ->where('isp.ssp_agn_id', $agencyID);
@@ -40,7 +40,7 @@ class OrgStructureController extends Controller
             // If no record is found, get the latest record before the range
             if (!$latestRecord) {
                 $latestRecord =  DB::table('tblissps AS isp')
-                    ->select('agn.agn_name', 'isp.*', 'diagram.*')
+                    ->select('agn.agn_name', 'agn.agn_plantilla', 'isp.*', 'diagram.*')
                     ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
                     ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                     ->where('isp.ssp_agn_id', $agencyID)
@@ -72,12 +72,11 @@ class OrgStructureController extends Controller
                 $latestRecord->ssp_ntwrklayout = $latest_entry->ssp_ntwrklayout;
             }
             //Get agency name
-            $get_agn_name = AgencyProfileModel::select('agn_name')->where('agn_id', $agencyID)->first(); 
-            $agnName = $get_agn_name ? $get_agn_name->agn_name : null;
-
+            $get_agn_data = AgencyProfileModel::select('agn_name', 'agn_plantilla')->where('agn_id', $agencyID)->first(); 
             // Merge agency name with latest record data
             $latestRecordData = $latestRecord ? (array) $latestRecord : [];
-            $latestRecordData['agn_name'] = $agnName;
+            $latestRecordData['agn_name'] = $get_agn_data ? $get_agn_data->agn_name : null;
+            $latestRecordData['agn_plantilla'] = $get_agn_data ? $get_agn_data->agn_plantilla : 0;
             //Check status
             $check_status = new AgencyProfileController();
             $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
@@ -943,7 +942,7 @@ class OrgStructureController extends Controller
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $ssp_id,
-                                'log_action' => 'Added New Strategic Concern for ICT Use entry with MFO name:<b>' . $new_mfo->nfo_desc.'</b>',
+                                'log_action' => 'Added New Strategic Concern for ICT Use entry with MFO name:<b>' . $new_mfo->mfo_desc.'</b>',
                                 'log_module' => 'Strategic Concerns for ICT Use', 
                                 'log_mod_id' => $newOrUpdatedMfoId, 
                                 'log_ssp_revision' => $old_ssp_revision

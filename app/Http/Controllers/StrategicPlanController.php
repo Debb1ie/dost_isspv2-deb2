@@ -70,17 +70,23 @@ class StrategicPlanController extends Controller
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
         if($get_issp){
-            if($section == 'Organizational Structure'){
-                $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];
-            }else if($section == 'IS Strategy'){
-                $sections = ['IS Interface', 'Proposed IS', 'Database Required', 'Network Layout'];
-            }else if($section == 'ICT Projects'){
-                $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
+            $check_status = new AgencyProfileController();
+            $getLastStatus = $check_status->cnt_status($get_issp->ssp_id);
+            if($getLastStatus >= 3){
+                if($section == 'Organizational Structure'){
+                    $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];
+                }else if($section == 'IS Strategy'){
+                    $sections = ['IS Interface', 'Proposed IS', 'Database Required', 'Network Layout'];
+                }else if($section == 'ICT Projects'){
+                    $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
+                }else{
+                    $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure'];
+                }
+                $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
+                ->where('log_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo')->get();
             }else{
-                $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure'];
+                $getRevisions = [];
             }
-            $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
-            ->where('log_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo')->get();
         }else{
             $getRevisions = [];
         }

@@ -19,7 +19,7 @@
                 class="mt-4 hover:bg-blue-600 text-base disabled:cursor-not-allowed" :disabled="disabled">
                 Browse
             </button>
-            <p class="mt-5 text-sm text-gray-400">Maximum file size: 10 MB</p>
+            <p class="mt-5 text-sm text-gray-400">Maximum file size: 20 MB</p>
         </div>
         <p v-if="errorMessage" class="text-red-500 text-sm mt-1 text-start">{{ errorMessage }}</p>
     </div>
@@ -106,7 +106,7 @@ export default {
                 return;
             }
 
-            if (file.size > 10 * 1024 * 1024) {
+            if (file.size > 20 * 1024 * 1024) {
                 this.errorMessage = 'The file you are trying to upload is too large. Please ensure it is 10MB or less.';
                 this.fileName = "";
                 this.$emit('error-message', false);

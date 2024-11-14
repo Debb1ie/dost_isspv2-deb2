@@ -35,9 +35,16 @@
                             <!-- For the input fields -->
                             <tr>
                                 <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
+                                    NO. OF ACTUAL PLANTILLA POSITIONS
+                                </td>
+                                <td class="text-center w-1/6 border-gray-300 border-2" colspan='3'>
+                                    {{  no_actual_plntlla_pstn  }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
                                     FILLED-UP PLANTILLA POSITIONS
                                 </td>
-
                                 <!-- Male Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'male_filled_up')" v-model="formOrgStructure.male_filled_up" :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
@@ -471,6 +478,7 @@ export default {
             editMode: false,
             ssp_id: 0,
             agn_name: "",
+            no_actual_plntlla_pstn: 0,
             formOrgStructure: {
                 male_filled_up: '',
                 female_filled_up: '',
@@ -643,6 +651,7 @@ export default {
                     .then((res) => {
                         //this.tableData = res.data;
                         this.agn_name = res.data.agn_name,
+                        this.no_actual_plntlla_pstn = res.data.agn_plantilla,
                         this.ssp_id = res.data.ssp_id ?? 0,
                         this.formOrgStructure = {
                             male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 

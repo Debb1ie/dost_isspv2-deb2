@@ -142,9 +142,9 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Name / Title of ICT Project</span>
-                            <TextInput id="ict_proj_name" type="text"
-                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none" required
-                                v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" :disabled="isDisabled"/>
+                            <TextAreaInput id="ict_proj_name" rows="4" type="text"
+                                class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
+                                v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" :readonly="isDisabled"/>
                             <p v-if="errors_ict.ict_proj_name" class="text-red-500 text-sm text-error">{{
                                 errors_ict.ict_proj_name[0] }}</p>
                         </div>
@@ -208,8 +208,7 @@
                             <TextAreaInput id="ict_objectives" rows="4" type="text"
                                 class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
                                 v-model="frmModICT.ict_objectives" @input="clearError('ict_objectives', 'ict_proj')" :readonly="isDisabled"/>
-                            <p v-if="errors_ict.ict_objectives" class="text-red-500 text-sm text-error">{{
-                                errors_ict.ict_objectives[0] }}</p>
+                            <p v-if="errors_ict.ict_objectives" class="text-red-500 text-sm text-error">{{ errors_ict.ict_objectives[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Deliverables</span>

@@ -17,6 +17,7 @@ class LibraryObjectItems extends Model
         'itm_cost_date',
         'itm_unit',
         'itm_cat_id',
+        'itm_class',
         'itm_itm_id',
     ];
     public $timestamps = false;

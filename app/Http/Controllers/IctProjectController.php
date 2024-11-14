@@ -75,6 +75,7 @@ class IctProjectController extends Controller
             //Check if affiliated agency of the user is existing or not
             if(AgencyProfileModel::where('agn_id',  $agencyID)->count() > 0){
                 //Check previous version/s
+                $proj_category = $data['ict_project'] == 1 ? 'Internal' : ($data['ict_project'] == 2 ? 'GIA' : 'Cross-Agency');
                 $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$data['ict_yr_from'].'-01-01', $data['ict_yr_to'].'-12-31'])->orderBy('ssp_date', 'DESC')->first();
                 if($checkIfExist){
                     $check_status = new AgencyProfileController();
@@ -107,7 +108,6 @@ class IctProjectController extends Controller
                         $existingRecord = ICTProjectsModel::find($data['ict_proj_id']);
                         // Array to hold altered data
                         $alteredData = [];
-                        $proj_category = $data['ict_project'] == 1 ? 'Internal' : ($data['ict_project'] == 2 ? 'GIA' : 'Cross-Agency');
                         // Compare existing values with new values
                         foreach ($newValues as $column => $newValue) {
                             $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
