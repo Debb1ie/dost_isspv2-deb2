@@ -149,6 +149,8 @@ Route::middleware([
             Route::post('/store-pmf', [IctProjectController::class, 'storePMF']);
             Route::post('/store-ict-structure', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
             Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
+            Route::post('/save-as-draft-agency', [AgencyProfileController::class, "saveAsDraftAgency"]);
+            Route::post('/save-as-draft-isp', [AgencyProfileController::class, "saveAsDraftIsp"]);
         });
 
         //Report

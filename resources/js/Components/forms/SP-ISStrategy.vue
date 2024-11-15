@@ -1912,7 +1912,6 @@ export default {
     watch: {
         filteredData_prop(newVal) {
             this.filteredDataIS = newVal;
-            //console.log(this.filteredDataProj);
         },
         startYear: 'checkYears',
         endYear: 'checkYears',

@@ -254,4 +254,80 @@ class AgencyProfileController extends Controller
         $sts_stage = $get_record ? $get_record->sts_stage : 1;
         return $sts_stage;
     }
+
+    //Auto save as draft per field
+    public function saveAsDraftAgency(Request $request){
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+        $module = $request->module;
+        $field = $request->field;
+        $startYear = $request->start;
+        $endYear = $request->end;
+        //Update the record from the database based on teh field given
+        if($module == "agency"){
+            $fieldMappings = [
+                "oc_no_reg_offices" => "agn_regional",
+                "oc_no_prov_offices" => "agn_provincial",
+                "oc_no_other_offices" => "agn_other_offices",
+                "oc_no_actual_plntlla_pos" => "agn_plantilla",
+                "file_org_chart" => "agn_org_chart",
+            ];
+            $table_field = $fieldMappings[$field] ?? $field; 
+            // Perform the update if a valid field is found
+            if($field == 'file_org_chart'){
+                if($request->hasFile('file_org_chart')) {
+                    $originalFile = $request->file('file_org_chart');
+                    $modifiedFilename = $originalFile->getClientOriginalName();
+                    $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                    $updatedValue = $modifiedFilename;
+    
+                    VisionMissionStatement::where('agn_id', $agencyID)
+                    ->update([
+                        $table_field => $updatedValue
+                    ]);
+                }else{
+                    $updatedValue = $request->file_org_chart;
+                }
+            }else {
+                $updatedValue = $request->updatedValue;
+                AgencyProfileModel::where('agn_id', $agencyID)
+                    ->update([
+                        $table_field => $updatedValue
+                ]);
+            }
+
+             //return the response
+            $updatedField = "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A');
+        }else{
+            $fieldMappings = [
+                "agn_legal_basis" => "agn_mndt_legal",
+                "agn_functions" => "agn_mndt_func",
+                "file_func_chart" => "agn_func_chart",
+            ];
+            $table_field = $fieldMappings[$field] ?? $field; 
+            // Perform the update if a valid field is found
+            if($field == 'file_func_chart'){
+                if ($request->hasFile('file_func_chart')) {
+                    $originalFile2 = $request->file('file_func_chart');
+                    $modifiedFilename2 = $originalFile2->getClientOriginalName();
+                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                    $updatedValue = $modifiedFilename2;
+                }else {
+                    $updatedValue = $request->file_func_chart;
+                }
+            }else{
+                $updatedValue = $request->updatedValue;
+            }
+            VisionMissionStatement::where('agn_id', $agencyID)
+            ->update([
+                $table_field => $updatedValue
+            ]);
+
+            //return the response
+            $updatedField = [
+                $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
+            ];
+        }
+       
+        return response()->json($updatedField);
+    }
 }
