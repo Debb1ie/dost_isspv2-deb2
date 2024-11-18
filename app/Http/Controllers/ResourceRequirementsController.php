@@ -808,11 +808,10 @@ class ResourceRequirementsController extends Controller
         ->where('res_aclass', 1)
         ->whereBetween('dst_year', [$start, $end])
         ->where('res_agn_id', $agencyID);
-
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
         if(!is_null($search)){
-    
+         
             $coTotal = $coTotal->where(function ($query) use ($search) {
                 $query->where('ofc_code', 'LIKE', '%' . $search . '%')
                     ->orWhere('res_name', 'LIKE', '%' . $search . '%')
@@ -847,7 +846,6 @@ class ResourceRequirementsController extends Controller
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
         if(!is_null($search)){
-
             $mooeTotal = $mooeTotal->where(function ($query) use ($search) {
                 $query->where('ofc_code', 'LIKE', '%' . $search . '%')
                     ->orWhere('res_name', 'LIKE', '%' . $search . '%')

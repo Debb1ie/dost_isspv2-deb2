@@ -260,8 +260,6 @@ class AgencyProfileController extends Controller
         $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         $module = $request->module;
         $field = $request->field;
-        $startYear = $request->start;
-        $endYear = $request->end;
         //Update the record from the database based on teh field given
         if($module == "agency"){
             $fieldMappings = [

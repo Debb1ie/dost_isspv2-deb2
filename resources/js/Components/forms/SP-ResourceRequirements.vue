@@ -1424,6 +1424,7 @@ export default {
                             this.res_co_total.forEach((row) => {
                                 this.coTotal += parseFloat(row.total);
                             });
+                            //console.log(this.coTotal);
                             //Get MOOE total
                             this.res_mooe_total = res.data['mooe'];
                             this.res_mooe_total.forEach((row) => {
@@ -1684,9 +1685,9 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
-        selectedVersion(newValue) {
-            this.getSelVersion(newValue);
-        },
+        // selectedVersion(newValue) {
+        //     this.getSelVersion(newValue);
+        // },
     }
 };
 

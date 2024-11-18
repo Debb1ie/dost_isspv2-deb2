@@ -1165,4 +1165,95 @@ class OrgStructureController extends Controller
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
+
+    //Auto save as draft per field
+    public function saveAsDraftOrgStructure (Request $request){
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+        $module = $request->module;
+        $field = $request->field;
+        $startYear = $request->startYear;
+        $endYear = $request->endYear;
+        $sspID = $request->sspID;
+        //check for existing SSP ID
+        if($sspID > 0){
+            $sspID = $sspID;
+        }else{
+            //save new ssp record
+            $sspDate = $startYear == date('Y')
+                    ? date('Y-m-d') : $startYear . '-01-01';
+            $humanResource = HumanResourceModel::create([
+                'ssp_agn_id' => $agencyID,
+                'ssp_date' => $sspDate,
+                'ssp_prmnt_male' => 0,
+                'ssp_prmnt_female' => 0,
+                'ssp_cos_male' => 0,
+                'ssp_cos_female' => 0,
+                'ssp_nprmnt_male' => 0,
+                'ssp_nprmnt_female' => 0,
+            ]);
+            $sspID = $humanResource->ssp_id;
+            ResourceOrganizationalStructure::create([
+                'ssp_id' => $sspID,
+                'ssp_ict_situation' => '',
+                'ssp_isdiagram' => '',
+                'ssp_ntwrklayout' => '',
+                'ssp_ict_orgchart' => '',
+                'ssp_ict_orgplcmnt' => '',
+            ]);
+        }
+        //Update the record from the database based on teh field given
+        if($module == "org_structure"){
+            $fieldMappings = [
+                "male_filled_up" => "ssp_prmnt_male",
+                "female_filled_up" => "ssp_prmnt_female",
+                "male_contractual" => "ssp_cos_male",
+                "female_contractual" => "ssp_cos_female",
+                "male_non_permanent" => "ssp_nprmnt_male",
+                "female_non_permanent" => "ssp_nprmnt_female",
+                "present_ict_situation" => "ssp_ict_situation",
+            ];
+            $table_field = $fieldMappings[$field] ?? $field; 
+            $updatedValue = $request->updatedValue;
+            // Perform the update if a valid field is found
+            if($field == 'present_ict_situation'){
+                ResourceOrganizationalStructure::where('ssp_id', $sspID)
+                    ->update([
+                        $table_field => $updatedValue
+                ]);
+                $autosave_field = 'autosave_msg_pis';
+            }else {
+                HumanResourceModel::where('ssp_id', $sspID)
+                    ->update([
+                        $table_field => $updatedValue
+                ]);
+                $autosave_field = 'autosave_msg_hr';
+            }
+        }else{
+            foreach ($request->budget as $ict_budget) {
+                if (isset($ict_budget['budget_src_fund']) && isset($ict_budget['budget_amount'])) {
+                    $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $sspID)->where('fnd_time', $ict_budget['budget_fnd_time'])->first();
+                    if($cnt_fnd){
+                        CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspID)->where('fnd_time', $ict_budget['budget_fnd_time'])
+                            ->update([
+                                'fnd_source' => $ict_budget['budget_src_fund'],
+                                'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount'] ?? 0),
+                            ]);
+                    }else{
+                        CurrentAnnualICTBudgetModel::create([
+                            'fnd_ssp_id' => $sspID,
+                            'fnd_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
+                            'fnd_source' => $ict_budget['budget_src_fund'],
+                            'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount'] ?? 0),
+                        ]);
+                    }
+                }
+            }
+            $autosave_field = 'autosave_msg_budget';
+        }
+        $updatedField = [
+            $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
+        ];
+       
+        return response()->json($updatedField);
+    }
 }

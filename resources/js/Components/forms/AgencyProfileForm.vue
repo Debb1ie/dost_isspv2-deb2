@@ -189,7 +189,7 @@
                         <div class="mb-8"></div>
                     </div>
                 </div>
-                <p v-if="autosave" class="text-gray-500 text-sm italic mt-4"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave_message }}</p>
+                <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave_message }}</p>
             </div>
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">

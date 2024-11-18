@@ -150,7 +150,9 @@ Route::middleware([
             Route::post('/store-ict-structure', [ResourceRequirementsController::class, "storeResourceICTStruct"]);
             Route::post('/store-resource-req', [ResourceRequirementsController::class, "storeResourceReq"]);
             Route::post('/save-as-draft-agency', [AgencyProfileController::class, "saveAsDraftAgency"]);
-            Route::post('/save-as-draft-isp', [AgencyProfileController::class, "saveAsDraftIsp"]);
+            Route::post('/save-as-draft-org-structure', [OrgStructureController::class, "saveAsDraftOrgStructure"]);
+            Route::post('/save-as-draft-is-strat', [IsStrategyController::class, "saveAsDraftISStrategy"]);
+            Route::post('/save-as-draft-res-req', [ResourceRequirementsController::class, "saveAsDraftResReqs"]);
         });
 
         //Report

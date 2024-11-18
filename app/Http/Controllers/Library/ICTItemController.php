@@ -62,12 +62,12 @@ class ICTItemController extends Controller
             ];
             
             // Conditionally add the unique rule for itm_name and itm_class
-            if ($request->itm_id == 0) {
+            if($request->itm_id == 0) {
                 // If itm_id is 0, we are creating a new record
                 $rules['itm_name'] = ['required', Rule::unique('tblobject_items')->where(function ($query) use ($request) {
                     return $query->where('itm_class', $request->itm_class); // Ensures unique name/class combination
                 })];
-            } else {
+            }else {
                 // If itm_id is not 0, we are updating an existing record
                 $rules['itm_name'] = ['required', Rule::unique('tblobject_items')->where(function ($query) use ($request) {
                     return $query->where('itm_class', $request->itm_class); // Ensures unique name/class combination
