@@ -76224,7 +76224,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field) {
       // Check if the value has changed
-      var newValue = field == "file_org_chart" ? this[field] : this.frmAgency[field];
+      var newValue = field == "file_org_chart" ? this.file_oc : this.frmAgency[field];
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
         this.saveAsDraft(module, field, newValue);
@@ -76245,7 +76245,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData.append('module', module);
               formData.append('field', field);
               if (field == 'file_org_chart') {
-                formData.append('file_org_chart', _this3.file_oc === undefined || _this3.file_oc === null || _this3.file_oc === '' ? '' : _this3.file_oc);
+                formData.append('file_org_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
               } else {
                 formData.append('updatedValue', updatedValue);
               }
@@ -76262,9 +76262,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               setTimeout(function () {
                 _this3.autosave = false;
                 _this3.autosave_message = "";
-              }, 3000);
+              }, 5000);
               //Set the initial value to the latest one
-              _this3.initialField[field] = field == 'file_org_chart' ? _this3[field] : _this3.frmAgency[field];
+              _this3.initialField[field] = field == 'file_org_chart' ? updatedValue : _this3.frmAgency[field];
             case 13:
             case "end":
               return _context3.stop();
@@ -83628,6 +83628,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       errors: {},
       errors_prop: {},
       errors_dr: {},
+      autosave: false,
       tableData_prop: [],
       tableData_db: [],
       pageSize: 50,
@@ -84325,7 +84326,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getISStratData: function getISStratData() {
       var _this11 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        var start, end, agency, _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout, response, data;
+        var start, end, agency, _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout, _data$ssp_isdiagram2, _data$ssp_ntwrklayout2, response, data;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
@@ -84352,14 +84353,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return response.json();
             case 8:
               data = _context7.sent;
+              // Save received data into state variables
               _this11.ssp_id = (_data$ssp_id = data.ssp_id) !== null && _data$ssp_id !== void 0 ? _data$ssp_id : 0;
               _this11.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : '';
               _this11.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : '';
+              // Display images if needed
               _this11.$refs.img_file1.displayImage(_this11.file_is_interface_chart);
               _this11.$refs.img_file2.displayImage(_this11.proposed_ntwrk_layout_chart);
+              // Initialize the initial field data for comparison
               _this11.initialField = {
-                file_is_interface_chart: _this11.file_is_interface_chart,
-                proposed_ntwrk_layout_chart: _this11.proposed_ntwrk_layout_chart
+                file_is_interface_chart: (_data$ssp_isdiagram2 = data.ssp_isdiagram) !== null && _data$ssp_isdiagram2 !== void 0 ? _data$ssp_isdiagram2 : '',
+                proposed_ntwrk_layout_chart: (_data$ssp_ntwrklayout2 = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout2 !== void 0 ? _data$ssp_ntwrklayout2 : ''
               };
               _context7.next = 20;
               break;
@@ -84382,20 +84386,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     checkAndSaveDraft: function checkAndSaveDraft(field) {
       // Check if the value has changed
       var newValue;
-      if (field == 'file_is_interface_chart') {
-        newValue = this[field] ? this[field] : this.file_is;
+      if (field === 'file_is_interface_chart') {
+        newValue = this.file_is;
       } else {
-        newValue = this[field] ? this[field] : this.file_nl;
+        newValue = this.file_nl;
       }
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
-        this.saveAsDraft(field);
+        this.saveAsDraft(field, newValue);
       } else {
         this.autosave = false;
       }
-      console.log(newValue);
     },
-    saveAsDraft: function saveAsDraft(field) {
+    saveAsDraft: function saveAsDraft(field, updatedValue) {
       var _this12 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
         var agencyID, startYear, endYear, formData, response;
@@ -84405,36 +84408,50 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               agencyID = _this12.agencyID > 0 ? _this12.agencyID : _this12.initialAgencyID;
               startYear = _this12.startYear > 0 ? _this12.startYear : _this12.startCY > 0 ? _this12.startCY : new Date().getFullYear();
               endYear = _this12.endYear > 0 ? _this12.endYear : _this12.endCY > 0 ? _this12.endCY : new Date().getFullYear();
-              formData = new FormData();
+              formData = new FormData(); // Prepare the form data
               formData.append('agencyID', agencyID);
               formData.append('sspID', _this12.ssp_id);
               formData.append('field', field);
               formData.append('startYear', startYear);
               formData.append('endYear', endYear);
-              if (field == 'file_is_interface_chart') {
-                formData.append('file_is_interface_chart', _this12.file_is === undefined || _this12.file_is === null || _this12.file_is === '' ? '' : _this12.file_is);
+              // Append the correct field data based on the field being saved
+              if (field === 'file_is_interface_chart') {
+                formData.append('file_is_interface_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
               } else {
-                formData.append('proposed_ntwrk_layout_chart', _this12.file_nl === undefined || _this12.file_nl === null || _this12.file_nl === '' ? '' : _this12.file_nl);
+                formData.append('proposed_ntwrk_layout_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
               }
-              _context8.next = 12;
+              _context8.prev = 10;
+              _context8.next = 13;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/save-as-draft-is-strat', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this12.getCSRFToken()
                 }
               });
-            case 12:
+            case 13:
               response = _context8.sent;
-              _this12.autosave = response.data;
+              // Handle autosave success
+              _this12.autosave = response.data; // Assuming `response.data.success` indicates success
+
+              // Update the initialField with the new value only after saving
+              if (_this12.autosave) {
+                _this12.initialField[field] = updatedValue; // Update the initial value after save
+              }
+
+              // Reset autosave after a delay (3 seconds)
               setTimeout(function () {
-                _this12.autosave = {};
-              }, 3000);
-              //Set the initial value to the latest one
-              _this12.initialField[field] = _this12[field];
-            case 16:
+                _this12.autosave = false;
+              }, 5000);
+              _context8.next = 22;
+              break;
+            case 19:
+              _context8.prev = 19;
+              _context8.t0 = _context8["catch"](10);
+              console.error('Error saving draft:', _context8.t0);
+            case 22:
             case "end":
               return _context8.stop();
           }
-        }, _callee8);
+        }, _callee8, null, [[10, 19]]);
       }))();
     },
     //get proposed is list
@@ -88127,7 +88144,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field) {
       // Check if the value has changed
-      var newValue = field == "file_func_chart" ? this[field] : this.form[field];
+      var newValue = field == "file_func_chart" ? this.file_fic : this.form[field];
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
         this.saveAsDraft(module, field, newValue);
@@ -88148,7 +88165,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData.append('module', module);
               formData.append('field', field);
               if (field == 'file_func_chart') {
-                formData.append('file_func_chart', _this2.file_fic === undefined || _this2.file_fic === null || _this2.file_fic === '' ? '' : _this2.file_fic);
+                formData.append('file_func_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
               } else {
                 formData.append('updatedValue', updatedValue);
               }
@@ -88163,9 +88180,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this2.autosave = response.data;
               setTimeout(function () {
                 _this2.autosave = "";
-              }, 3000);
+              }, 5000);
               //Set the initial value to the latest one
-              _this2.initialField[field] = field == 'file_func_chart' ? _this2[field] : _this2.form[field];
+              _this2.initialField[field] = field == 'file_func_chart' ? updatedValue : _this2.form[field];
             case 12:
             case "end":
               return _context2.stop();
@@ -104820,10 +104837,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[1] || (_cache[1] = function ($event) {
       return $options.checkAndSaveDraft('file_is_interface_chart');
     })
-  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.file_is_interface_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_is_interface_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _ctx.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.file_is_interface_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_is_interface_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.autosave.file_is_interface_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.file_is_interface_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
   }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Proposed Information Systems "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
@@ -105021,12 +105038,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[14] || (_cache[14] = function ($event) {
       return $options.checkAndSaveDraft('proposed_ntwrk_layout_chart');
     })
-  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ntwrk_layout_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ntwrk_layout_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "mb-8"
-  }, null, -1 /* HOISTED */))]), _ctx.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ntwrk_layout_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ntwrk_layout_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.autosave.proposed_ntwrk_layout_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.proposed_ntwrk_layout_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "mb-8"
+  }, null, -1 /* HOISTED */))])]), _cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",

@@ -928,7 +928,7 @@ class IsStrategyController extends Controller
                 ->update([
                     $table_field => $updatedValue
                 ]);
-
+                
         $updatedField = [
             $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];

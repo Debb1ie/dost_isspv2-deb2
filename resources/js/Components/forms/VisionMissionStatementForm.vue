@@ -253,7 +253,7 @@ export default {
         //call autosave data per field
         checkAndSaveDraft(module, field) {
             // Check if the value has changed
-            const newValue = field == "file_func_chart" ? this[field] : this.form[field];
+            const newValue = field == "file_func_chart" ? this.file_fic : this.form[field];
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft(module, field, newValue);
@@ -268,7 +268,7 @@ export default {
             formData.append('module', module);
             formData.append('field', field);
             if(field == 'file_func_chart'){
-                formData.append('file_func_chart', this.file_fic === undefined || this.file_fic === null || this.file_fic === '' ? '' : this.file_fic);
+                formData.append('file_func_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
             }else{
                 formData.append('updatedValue', updatedValue);
             }
@@ -280,9 +280,9 @@ export default {
             this.autosave = response.data;
             setTimeout(() => {
                 this.autosave = "";
-            }, 3000);
+            }, 5000);
             //Set the initial value to the latest one
-            this.initialField[field] = field == 'file_func_chart' ? this[field] : this.form[field];
+            this.initialField[field] = field == 'file_func_chart' ? updatedValue : this.form[field];
         },
         async getVisionMission() {
             try {

@@ -201,9 +201,9 @@
                         <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" @mouseleave="checkAndSaveDraft('proposed_ntwrk_layout_chart')"/>
                         <p v-if="errors.proposed_ntwrk_layout_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ntwrk_layout_chart[0] }}</p>
                     </div>
+                    <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.proposed_ntwrk_layout_chart }}</p>
                     <div class="mb-8"></div>
                 </div> 
-                <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.proposed_ntwrk_layout_chart }}</p>
             </div>
             <div class="mb-6"></div>
             <div class="flex flex-row justify-end mt-12">
@@ -777,6 +777,7 @@ export default {
             errors: {},
             errors_prop: {},
             errors_dr: {},
+            autosave: false,
             tableData_prop: [],
             tableData_db: [],
             pageSize: 50, // Number of rows per page
@@ -1365,18 +1366,21 @@ export default {
             try{
                 const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
                 const data = await response.json();
+                 // Save received data into state variables
                 this.ssp_id = data.ssp_id ?? 0;
                 this.file_is_interface_chart = data.ssp_isdiagram ?? '';
                 this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
+                 // Display images if needed
                 this.$refs.img_file1.displayImage(this.file_is_interface_chart);
                 this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+                // Initialize the initial field data for comparison
                 this.initialField = {
-                    file_is_interface_chart: this.file_is_interface_chart,
-                    proposed_ntwrk_layout_chart: this.proposed_ntwrk_layout_chart,
+                    file_is_interface_chart: data.ssp_isdiagram ?? '',
+                    proposed_ntwrk_layout_chart: data.ssp_ntwrklayout ?? '',
                 }
             }catch (error) {
                 console.error('Error fetching data:', error);
-            } finally {
+            }finally {
                 this.isLoading = false;
             } 
         },
@@ -1384,45 +1388,59 @@ export default {
         checkAndSaveDraft(field) {
             // Check if the value has changed
             let newValue;
-            if (field == 'file_is_interface_chart') {
-                newValue = this[field] ? this[field] : this.file_is;
+            if (field === 'file_is_interface_chart') {
+                newValue = this.file_is; 
             }else{
-                newValue = this[field] ? this[field] : this.file_nl;
+                newValue = this.file_nl;
             }
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
-                this.saveAsDraft(field);
+                this.saveAsDraft(field, newValue);
             }else{
                 this.autosave = false;
             }
-            console.log(newValue);
         },
-        async saveAsDraft(field) {
+        async saveAsDraft(field, updatedValue) {
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
             const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
             const formData = new FormData();
+            // Prepare the form data
             formData.append('agencyID', agencyID);
             formData.append('sspID', this.ssp_id);
             formData.append('field', field);
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
-            if(field == 'file_is_interface_chart'){
-                formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
+            // Append the correct field data based on the field being saved
+            if(field === 'file_is_interface_chart'){
+                formData.append('file_is_interface_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
             }else{
-                formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
+                formData.append('proposed_ntwrk_layout_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
             }
-            const response = await axios.post('/save-as-draft-is-strat', formData, {
-                headers: {
-                    "X-CSRF-TOKEN": this.getCSRFToken(),
+            try {
+                // Make the API request to save the draft
+                const response = await axios.post('/save-as-draft-is-strat', formData, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+
+                // Handle autosave success
+                this.autosave = response.data; // Assuming `response.data.success` indicates success
+
+                // Update the initialField with the new value only after saving
+                if (this.autosave) {
+                    this.initialField[field] = updatedValue; // Update the initial value after save
                 }
-            });
-            this.autosave = response.data;
-            setTimeout(() => {
-                this.autosave = {};
-            }, 3000);
-            //Set the initial value to the latest one
-            this.initialField[field] = this[field];
+
+                // Reset autosave after a delay (3 seconds)
+                setTimeout(() => {
+                    this.autosave = false;
+                }, 5000);
+
+            } catch (error) {
+                console.error('Error saving draft:', error);
+            }
         },
         //get proposed is list
         getPropISList: function () {

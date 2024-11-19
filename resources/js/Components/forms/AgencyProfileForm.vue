@@ -431,7 +431,7 @@ export default {
         //call autosave data per field
         checkAndSaveDraft(module, field) {
             // Check if the value has changed
-            const newValue = field == "file_org_chart" ? this[field] : this.frmAgency[field];
+            const newValue = field == "file_org_chart" ? this.file_oc : this.frmAgency[field];
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft(module, field, newValue);
@@ -446,7 +446,7 @@ export default {
             formData.append('module', module);
             formData.append('field', field);
             if(field == 'file_org_chart'){
-                formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
+                formData.append('file_org_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
             }else{
                 formData.append('updatedValue', updatedValue);
             }
@@ -460,9 +460,9 @@ export default {
             setTimeout(() => {
                 this.autosave = false;
                 this.autosave_message = "";
-            }, 3000);
+            }, 5000);
             //Set the initial value to the latest one
-            this.initialField[field] = field == 'file_org_chart' ? this[field] : this.frmAgency[field];
+            this.initialField[field] = field == 'file_org_chart' ? updatedValue : this.frmAgency[field];
         },
         initializeForm() {
             // Initialize form with default values or with values from agency_profile1
