@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\UserLogsController;
 use App\Http\Controllers\AgencyProfileController;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class IsStrategyController extends Controller
 {
@@ -853,5 +854,84 @@ class IsStrategyController extends Controller
             
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
+    }
+
+    //Auto save as draft per field
+    public function saveAsDraftISStrategy(Request $request){
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+        $field = $request->field;
+        $startYear = $request->startYear;
+        $sspID = $request->sspID;
+        //check for existing SSP ID
+        $query = HumanResourceModel::where('ssp_id', $sspID)
+            ->where('ssp_agn_id', $agencyID)
+            ->where('ssp_date', 'LIKE', "%{$startYear}%");
+
+        // Find the record
+        $existingRecord = $query->first();
+
+        // Determine the date value
+        $sspDate = $existingRecord &&  $startYear == date('Y')
+            ? date('Y-m-d') : $startYear . '-01-01';
+
+        if($existingRecord){
+            $sspID = $sspID;
+        }else{
+            //save new ssp record
+            $humanResource = HumanResourceModel::create([
+                'ssp_agn_id' => $agencyID,
+                'ssp_date' => $sspDate,
+                'ssp_prmnt_male' => 0,
+                'ssp_prmnt_female' => 0,
+                'ssp_cos_male' => 0,
+                'ssp_cos_female' => 0,
+                'ssp_nprmnt_male' => 0,
+                'ssp_nprmnt_female' => 0,
+            ]);
+            $sspID = $humanResource->ssp_id;
+            ResourceOrganizationalStructure::create([
+                'ssp_id' => $sspID,
+                'ssp_ict_situation' => '',
+                'ssp_isdiagram' => '',
+                'ssp_ntwrklayout' => '',
+                'ssp_ict_orgchart' => '',
+                'ssp_ict_orgplcmnt' => '',
+            ]);
+        }
+        //Update the record from the database based on teh field given
+        $fieldMappings = [
+            "file_is_interface_chart" => "ssp_isdiagram",
+            "proposed_ntwrk_layout_chart" => "ssp_ntwrklayout",
+        ];
+        $table_field = $fieldMappings[$field] ?? $field; 
+        // Perform the update if a valid field is found
+        if($field == 'file_is_interface_chart'){
+            if($request->hasFile('file_is_interface_chart')) {
+                $originalFile = $request->file('file_is_interface_chart');
+                $modifiedFilename = $originalFile->getClientOriginalName();
+                $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                $updatedValue = $modifiedFilename;
+            }else{
+                $updatedValue = $request->file_is_interface_chart;
+            }
+        }else {
+            if($request->hasFile('proposed_ntwrk_layout_chart')) {
+                $originalFile = $request->file('proposed_ntwrk_layout_chart');
+                $modifiedFilename = $originalFile->getClientOriginalName();
+                $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                $updatedValue = $modifiedFilename;
+            }else{
+                $updatedValue = $request->proposed_ntwrk_layout_chart;
+            }
+        }
+        ResourceOrganizationalStructure::where('ssp_id', $sspID)
+                ->update([
+                    $table_field => $updatedValue
+                ]);
+
+        $updatedField = [
+            $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
+        ];
+        return response()->json($updatedField);
     }
 }

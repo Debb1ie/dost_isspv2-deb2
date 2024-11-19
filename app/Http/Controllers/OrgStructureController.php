@@ -1172,15 +1172,23 @@ class OrgStructureController extends Controller
         $module = $request->module;
         $field = $request->field;
         $startYear = $request->startYear;
-        $endYear = $request->endYear;
         $sspID = $request->sspID;
         //check for existing SSP ID
-        if($sspID > 0){
+        $query = HumanResourceModel::where('ssp_id', $sspID)
+            ->where('ssp_agn_id', $agencyID)
+            ->where('ssp_date', 'LIKE', "%{$startYear}%");
+
+        // Find the record
+        $existingRecord = $query->first();
+
+        // Determine the date value
+        $sspDate = $existingRecord &&  $startYear == date('Y')
+            ? date('Y-m-d') : $startYear . '-01-01';
+
+        if($existingRecord){
             $sspID = $sspID;
         }else{
             //save new ssp record
-            $sspDate = $startYear == date('Y')
-                    ? date('Y-m-d') : $startYear . '-01-01';
             $humanResource = HumanResourceModel::create([
                 'ssp_agn_id' => $agencyID,
                 'ssp_date' => $sspDate,

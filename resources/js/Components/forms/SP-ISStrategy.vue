@@ -15,9 +15,10 @@
                     cross-agency ICT projects.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
+                    <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" @mouseleave="checkAndSaveDraft('file_is_interface_chart')"/>
                     <p v-if="errors.file_is_interface_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_is_interface_chart[0] }}</p>
                 </div>
+                <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.file_is_interface_chart }}</p>
                 <div class="mb-8"></div>
             </div>
             <!-- Proposed Information Systems -->
@@ -197,11 +198,12 @@
                         be availed from iGovPhil Program and other cross-agency ICT projects.
                     </p>
                     <div class="mt-2 mx-5">
-                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" @mouseleave="checkAndSaveDraft('proposed_ntwrk_layout_chart')"/>
                         <p v-if="errors.proposed_ntwrk_layout_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ntwrk_layout_chart[0] }}</p>
                     </div>
                     <div class="mb-8"></div>
                 </div> 
+                <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.proposed_ntwrk_layout_chart }}</p>
             </div>
             <div class="mb-6"></div>
             <div class="flex flex-row justify-end mt-12">
@@ -760,6 +762,11 @@ export default {
             item_is: {
                 is_isp : "",
                 is_net_bandwidth: ""
+            }, 
+            //Initial Values for auto save comparison later on
+            initialField: {
+                file_is_interface_chart: "",
+                proposed_ntwrk_layout_chart: ""
             },  
             tagsISServed: [],
             file_is: null,
@@ -936,6 +943,7 @@ export default {
         },
         handleFileSelected_ic(file) {
             this.file_is = file; // Store the selected file in the parent component 
+
         },
         handleFileSelected_nl(file) {
             this.file_nl = file; // Store the selected file in the parent component
@@ -1362,11 +1370,59 @@ export default {
                 this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
                 this.$refs.img_file1.displayImage(this.file_is_interface_chart);
                 this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+                this.initialField = {
+                    file_is_interface_chart: this.file_is_interface_chart,
+                    proposed_ntwrk_layout_chart: this.proposed_ntwrk_layout_chart,
+                }
             }catch (error) {
                 console.error('Error fetching data:', error);
             } finally {
                 this.isLoading = false;
             } 
+        },
+        //call autosave data per field
+        checkAndSaveDraft(field) {
+            // Check if the value has changed
+            let newValue;
+            if (field == 'file_is_interface_chart') {
+                newValue = this[field] ? this[field] : this.file_is;
+            }else{
+                newValue = this[field] ? this[field] : this.file_nl;
+            }
+            if (newValue !== this.initialField[field]) {
+                // If the value has changed, save the draft
+                this.saveAsDraft(field);
+            }else{
+                this.autosave = false;
+            }
+            console.log(newValue);
+        },
+        async saveAsDraft(field) {
+            let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+            const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+            const formData = new FormData();
+            formData.append('agencyID', agencyID);
+            formData.append('sspID', this.ssp_id);
+            formData.append('field', field);
+            formData.append('startYear', startYear);
+            formData.append('endYear', endYear);
+            if(field == 'file_is_interface_chart'){
+                formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
+            }else{
+                formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
+            }
+            const response = await axios.post('/save-as-draft-is-strat', formData, {
+                headers: {
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                }
+            });
+            this.autosave = response.data;
+            setTimeout(() => {
+                this.autosave = {};
+            }, 3000);
+            //Set the initial value to the latest one
+            this.initialField[field] = this[field];
         },
         //get proposed is list
         getPropISList: function () {
