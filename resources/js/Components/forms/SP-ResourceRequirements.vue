@@ -263,7 +263,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_desc" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'prmnt_pos_desc','')" placeholder="Position"/>
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`), handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_desc`, 'prmnt_pos_desc','pos', index)" placeholder="Position"/>
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
                                     </td>
@@ -271,7 +271,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'prmnt_pos_sg','')" placeholder="Salary Grade"/>
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_sg',`exist_permanent_pos.${index}.prmnt_pos_sg`)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_sg`, 'prmnt_pos_sg','pos', index)"/>
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`][0] }} </p>
                                     </td>
@@ -279,7 +279,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'prmnt_pos_personnel','')" placeholder="No. of Personnel"/>
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_personnel', `exist_permanent_pos.${index}.prmnt_pos_personnel`)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_personnel`, 'prmnt_pos_personnel','pos', index)"/>
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`][0] }} </p>
                                     </td>
@@ -296,6 +296,17 @@
                                                     style="color: #0B6687"
                                             @click="!isDisabled && removeRowPosition(index, item.prmnt_pos_id,'existing_permanent')" />
                                     </td>
+                                </tr>
+                                <tr class="mx-5 p-3 text-black">
+                                    <td class="d-none"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold">
+                                        <b class="uppercase">Total:</b>
+                                    </td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold">
+                                        {{ totalExistingPermanent }}
+                                    </td>
+                                    <td></td>
                                 </tr>
                                 <tr class="mx-5 p-3 text-white">
                                     <td class="d-none"></td>
@@ -316,7 +327,7 @@
                                         <input 
                                             v-model="item.cos_pos_desc" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'cos_pos_desc','')" placeholder="Position"/>
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`), handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_desc`, 'cos_pos_desc','pos', index)" placeholder="Position"/>
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
                                     </td>
@@ -324,7 +335,7 @@
                                         <input 
                                             v-model="item.cos_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'cos_pos_sg','')" placeholder="Salary Grade"/>
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_sg', `exist_contractual_pos.${index}.cos_pos_sg`)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_sg`, 'cos_pos_sg','pos', index)"/>
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`][0] }} </p>
                                     </td>
@@ -332,7 +343,7 @@
                                         <input 
                                             v-model="item.cos_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'cos_pos_personnel','')" placeholder="No. of Personnel"/>
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_personnel', `exist_contractual_pos.${index}.cos_pos_personnel`)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_personnel`, 'cos_pos_personnel','pos', index)"/>
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`][0] }} </p>
                                     </td>
@@ -349,6 +360,17 @@
                                                     style="color: #0B6687"
                                             @click="!isDisabled && removeRowPosition(index, item.pos_id,'existing_contractual')" />
                                     </td>
+                                </tr>
+                                <tr class="mx-5 p-3 text-black">
+                                    <td class="d-none"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold">
+                                        <b class="uppercase">Total:</b>
+                                    </td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold">
+                                        {{ totalExistingContractual }}
+                                    </td>
+                                    <td></td>
                                 </tr>
                             </tbody>
                         </table> 
@@ -390,7 +412,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_desc2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'prmnt_pos_desc2','')" placeholder="Position"/>
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`), handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_desc2`, 'prmnt_pos_desc2','pos', index)" placeholder="Position"/>
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
                                     </td>
@@ -398,7 +420,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'prmnt_pos_sg2','')" placeholder="Salary Grade"/>
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_sg2', `prop_permanent_pos.${index}.prmnt_pos_sg2`)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_sg2`, 'prmnt_pos_sg2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`][0] }} </p>
                                     </td>
@@ -406,7 +428,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'prmnt_pos_personnel2','')" placeholder="No. of Personnel"/>
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_personnel2', `prop_permanent_pos.${index}.prmnt_pos_personnel2`)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_personnel2`, 'prmnt_pos_personnel2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`][0] }} </p>
                                     </td>
@@ -423,6 +445,17 @@
                                                     style="color: #0B6687"
                                             @click="!isDisabled && removeRowPosition(index, item.prmnt_pos_id2,'proposed_permanent')" />
                                     </td>
+                                </tr>
+                                <tr class="mx-5 p-3 text-black">
+                                    <td class="d-none"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold">
+                                        <b class="uppercase">Total:</b>
+                                    </td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold">
+                                        {{ totalPropPermanent }}
+                                    </td>
+                                    <td></td>
                                 </tr>
                                 <tr class="mx-5 p-3 text-white">
                                     <td class="d-none"></td>
@@ -443,7 +476,7 @@
                                         <input 
                                             v-model="item.cos_pos_desc2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'cos_pos_desc2','')" placeholder="Position"/>
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`), handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_desc2`, 'cos_pos_desc2','pos', index)" placeholder="Position"/>
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
                                     </td>
@@ -451,7 +484,7 @@
                                         <input 
                                             v-model="item.cos_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'cos_pos_sg2','')" placeholder="Salary Grade"/>
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_sg2', `prop_contractual_pos.${index}.cos_pos_sg2`)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_sg2`, 'cos_pos_sg2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`][0] }} </p>
                                     </td>
@@ -459,7 +492,7 @@
                                         <input 
                                             v-model="item.cos_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('res_req', 'cos_pos_personnel2','')" placeholder="No. of Personnel"/>
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_personnel2', `prop_contractual_pos.${index}.cos_pos_personnel2`)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_personnel2`, 'cos_pos_personnel2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`][0] }} </p>
                                     </td>
@@ -476,6 +509,17 @@
                                                     style="color: #0B6687"
                                             @click="!isDisabled && removeRowPosition(index, item.cos_pos_id2,'proposed_contractual')" />
                                     </td>
+                                </tr>
+                                <tr class="mx-5 p-3 text-black">
+                                    <td class="d-none"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold">
+                                        <b class="uppercase">Total:</b>
+                                    </td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold">
+                                        {{ totalPropContractual }}
+                                    </td>
+                                    <td></td>
                                 </tr>
                             </tbody>
                         </table>    
@@ -1083,10 +1127,21 @@ export default {
                 proposed_ict_org_struct_upload: "",
                 placement_ict_org_struct_upload: ""
             }, 
+            //existing values for positions
             exist_permanent_pos: reactive([{ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" }]),
             exist_contractual_pos: reactive([{ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" }]),
             prop_permanent_pos: reactive([{ prmnt_pos_id2: "", prmnt_pos_desc2: "", prmnt_pos_sg2: "", prmnt_pos_personnel2: "" }]),
             prop_contractual_pos: reactive([{ cos_pos_id2: "", cos_pos_desc2: "", cos_pos_sg2: "", cos_pos_personnel2: "" }]),
+             //Initial Values for auto save comparison later on
+            initial_exist_permanent_pos: reactive([{ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" }]),
+            initial_exist_contractual_pos: reactive([{ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" }]),
+            initial_prop_permanent_pos: reactive([{ prmnt_pos_id2: "", prmnt_pos_desc2: "", prmnt_pos_sg2: "", prmnt_pos_personnel2: "" }]),
+            initial_prop_contractual_pos: reactive([{ cos_pos_id2: "", cos_pos_desc2: "", cos_pos_sg2: "", cos_pos_personnel2: "" }]),
+            //Total positions
+            totalExistingPermanent: 0,
+            totalExistingContractual: 0,
+            totalPropPermanent: 0,
+            totalPropContractual: 0,
         };
     },
     computed: {
@@ -1279,7 +1334,7 @@ export default {
             newValue = this.file_existing_ictos; 
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
-                this.saveAsDraft(field, newValue);
+                this.saveAsDraft('ict_chart', field, newValue);
             }else{
                 this.autosave = false;
             }
@@ -1290,7 +1345,7 @@ export default {
             newValue = this.file_proposed_ictos;
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
-                this.saveAsDraft(field, newValue);
+                this.saveAsDraft('ict_chart', field, newValue);
             }else{
                 this.autosave = false;
             }
@@ -1301,12 +1356,12 @@ export default {
             newValue = this.file_placement_ictos; 
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
-                this.saveAsDraft(field, newValue);
+                this.saveAsDraft('ict_chart', field, newValue);
             }else{
                 this.autosave = false;
             }
         },
-        async saveAsDraft(field, updatedValue) {
+        async saveAsDraft(module, field, updatedValue) {
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
             const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
@@ -1315,11 +1370,46 @@ export default {
             formData.append('agencyID', agencyID);
             formData.append('sspID', this.ssp_id);
             formData.append('field', field);
+            formData.append('module', module);
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
             // Append the correct field data based on the field being saved
-            updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
-            formData.append(field, updatedValue);
+            if(module === 'exist_prmnt') {
+                this.exist_permanent_pos.forEach((positionItem, index) => {
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`exist_permanent_pos[${index}][${key}]`, positionItem[key]);
+                        }
+                    }
+                });
+            }else if(module == 'exist_cos'){
+                this.exist_contractual_pos.forEach((positionItem, index) => {
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`exist_contractual_pos[${index}][${key}]`, positionItem[key]);
+                        }
+                    }
+                });
+            }else if(module == 'prop_prmnt'){
+                this.prop_permanent_pos.forEach((positionItem, index) => {
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`prop_permanent_pos[${index}][${key}]`, positionItem[key]);
+                        }
+                    }
+                });
+            }else if(module == 'prop_cos'){
+                this.prop_contractual_pos.forEach((positionItem, index) => {
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`prop_contractual_pos[${index}][${key}]`, positionItem[key]);
+                        }
+                    }
+                });
+            }else{
+                updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
+                formData.append(field, updatedValue);       
+            }
             try {
                 // Make the API request to save the draft
                 const response = await axios.post('/save-as-draft-res-req', formData, {
@@ -1334,7 +1424,17 @@ export default {
 
                 // Update the initialField with the new value only after saving
                 if (this.autosave) {
-                    this.initialField[field] = updatedValue; // Update the initial value after save
+                    if(module === 'exist_prmnt') {
+                        this.initial_exist_permanent_post = this.exist_permanent_pos;
+                    }else if(module === 'exist_cos'){
+                        this.initial_exist_contractual_post = this.exist_contractual_pos;
+                    }else if(module === 'prop_prmnt'){
+                        this.initial_prop_permanent_post = this.prop_permanent_pos;
+                    }else if(module === 'prop_cos'){
+                        this.initial_prop_contractual_post = this.prop_contractual_pos;
+                    }else{
+                        this.initialField[field] = updatedValue; // Update the initial value after save
+                    }
                 }
 
                 // Reset autosave after a delay (3 seconds)
@@ -1435,7 +1535,7 @@ export default {
         // Method to remove a row from Permanent Positions
         removeRowPosition(index, pos_id, type) {
             // Filter out the row by pos_id to remove it
-            const msg = '', countRows = 0;
+            let msg, countRows = 0;
             if(type == 'existing_permanent') {
                 msg = 'Existing Permanent Position';
                 countRows = this.exist_permanent_pos.length;
@@ -1491,6 +1591,8 @@ export default {
                                 this.errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`] = [''];
                                 this.prop_contractual_pos.splice(index, 1);
                             }
+                            //save as draft again the changes
+
                         });
                     }
                 });
@@ -1575,8 +1677,43 @@ export default {
 
                     this.totalCost = total;
                 }
-            } else {
-                // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
+            }else {
+                if(field == 'prmnt_pos_sg' || field == 'prmnt_pos_personnel' || field == 'prmnt_pos_sg2' || field == 'prmnt_pos_personnel2' || field == 'cos_pos_sg' || field == 'cos_pos_personnel' || field == 'cos_pos_sg2' || field == 'cos_pos_personnel2'){
+                    this.errors_pos[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
+                    item[field] = event.target.value.replace(/[^0-9.]/g, '');
+                    let total = 0;
+                    //Add the inputted value to the total value
+                    if(field == 'prmnt_pos_personnel'){
+                        for (let i = 0; i < this.exist_permanent_pos.length; i++) {
+                            let val = this.exist_permanent_pos[i].prmnt_pos_personnel;
+                            total += parseFloat(val.replace(/[₱,]/g, ''));
+                        }
+                        this.totalExistingPermanent = isNaN(total) ? 0 : total;
+                    }
+                    if(field == 'prmnt_pos_personnel2'){
+                        for (let i = 0; i < this.prop_permanent_pos.length; i++) {
+                            let val = this.prop_permanent_pos[i].prmnt_pos_personnel2;
+                            total += parseFloat(val.replace(/[₱,]/g, ''));
+                        }
+                        this.totalPropPermanent = isNaN(total) ? 0 : total;
+                    }
+                    if(field == 'cos_pos_personnel'){
+                        for (let i = 0; i < this.exist_contractual_pos.length; i++) {
+                            let val = this.exist_contractual_pos[i].cos_pos_personnel;
+                            total += parseFloat(val.replace(/[₱,]/g, ''));
+                        }
+                        this.totalExistingContractual = isNaN(total) ? 0 : total;
+                    }
+                    if(field == 'cos_pos_personnel2'){
+                        for (let i = 0; i < this.prop_contractual_pos.length; i++) {
+                            let val = this.prop_contractual_pos[i].cos_pos_personnel2;
+                            total += parseFloat(val.replace(/[₱,]/g, ''));
+                        }
+                        this.totalPropContractual = isNaN(total) ? 0 : total;
+                    }
+                }else{
+                    this.errors_pos[err] = item[field] ? null : ['This field is required.'];
+                }
             }
         },
         formatAmount(item, field) {
@@ -1939,10 +2076,19 @@ export default {
                         proposed_ict_org_struct_upload: this.proposed_ict_org_struct_upload,
                         placement_ict_org_struct_upload: this.placement_ict_org_struct_upload,
                     }
-
+                    //Load existing values for permanent and contractual positions
+                    //Existing Permanent Positions
                     let existing_permanent_pos = res.data['existing_permanent'];
                     if(existing_permanent_pos.length > 0){
                         this.exist_permanent_pos.splice(0);// Clear existing data 
+                        this.initial_exist_permanent_pos.splice(0);// Clear existing data 
+                         // Create a deep copy of the initial data and store it separately
+                        this.initial_exist_permanent_pos = existing_permanent_pos.map(item => ({
+                            prmnt_pos_id: item.org_id,
+                            prmnt_pos_desc: item.org_position,
+                            prmnt_pos_sg: item.org_sg,
+                            prmnt_pos_personnel: item.org_no_personnel
+                        }));
                         existing_permanent_pos.forEach((item, index) => {
                             // Map each item to a new object with desired property names
                             const newItem = {
@@ -1956,11 +2102,20 @@ export default {
                     }else{
                         this.exist_permanent_pos.splice(0); 
                         this.exist_permanent_pos.push({ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" });
+                        this.initial_exist_permanent_pos = [{ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" }];
                     }  
-
+                    //Existing Contractual Positions
                     let existing_contractual_pos = res.data['existing_contractual'];
                     if(existing_contractual_pos.length > 0){
                         this.exist_contractual_pos.splice(0);// Clear existing data 
+                        this.initial_exist_contractual_pos.splice(0);// Clear existing data 
+                         // Create a deep copy of the initial data and store it separately
+                        this.initial_exist_contractual_pos = exist_contractual_pos.map(item => ({
+                            cos_pos_id: item.org_id,
+                            cos_pos_desc: item.org_position,
+                            cos_pos_sg: item.org_sg,
+                            cos_pos_personnel: item.org_no_personnel
+                        }));
                         existing_contractual_pos.forEach((item, index) => {
                             // Map each item to a new object with desired property names
                             const newItem = {
@@ -1974,10 +2129,20 @@ export default {
                     }else{
                         this.exist_contractual_pos.splice(0); 
                         this.exist_contractual_pos.push({ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" });
+                        this.initial_exist_contractual_pos.push({ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" });
                     }  
+                    //Proposed Permanent Positions
                     let proposed_permanent_pos = res.data['proposed_permanent'];
                     if(proposed_permanent_pos.length > 0){
                         this.prop_permanent_pos.splice(0);// Clear existing data 
+                        this.initial_prop_permanent_pos.splice(0);// Clear existing data 
+                         // Create a deep copy of the initial data and store it separately
+                        this.initial_prop_permanent_pos = proposed_permanent_pos.map(item => ({
+                            prmnt_pos_id2: item.org_id,
+                            prmnt_pos_desc2: item.org_position,
+                            prmnt_pos_sg2: item.org_sg,
+                            prmnt_pos_personnel2: item.org_no_personnel
+                        }));
                         proposed_permanent_pos.forEach((item, index) => {
                             // Map each item to a new object with desired property names
                             const newItem = {
@@ -1991,11 +2156,20 @@ export default {
                     }else{
                         this.prop_permanent_pos.splice(0); 
                         this.prop_permanent_pos.push({ prmnt_pos_id2: "", prmnt_pos_desc2: "", prmnt_pos_sg2: "", prmnt_pos_personnel2: "" });
+                        this.initial_prop_permanent_pos.push({ prmnt_pos_id2: "", prmnt_pos_desc2: "", prmnt_pos_sg2: "", prmnt_pos_personnel2: "" });
                     }  
-
+                    //Proposed Contractual Positions
                     let proposed_contractual_pos = res.data['proposed_contractual'];
                     if(proposed_contractual_pos.length > 0){
                         this.prop_contractual_pos.splice(0);// Clear existing data 
+                        this.initial_prop_contractual_pos.splice(0);// Clear existing data 
+                         // Create a deep copy of the initial data and store it separately
+                        this.initial_prop_contractual_pos = proposed_contractual_pos.map(item => ({
+                            cos_pos_id2: item.org_id,
+                            cos_pos_desc2: item.org_position,
+                            cos_pos_sg2: item.org_sg,
+                            cos_pos_personnel2: item.org_no_personnel
+                        }));
                         proposed_contractual_pos.forEach((item, index) => {
                             // Map each item to a new object with desired property names
                             const newItem = {
@@ -2009,31 +2183,8 @@ export default {
                     }else{
                         this.prop_contractual_pos.splice(0); 
                         this.prop_contractual_pos.push({ cos_pos_id2: "", cos_pos_desc2: "", cos_pos_sg2: "", cos_pos_personnel2: "" });
+                        this.initial_prop_contractual_pos.push({ cos_pos_id2: "", cos_pos_desc2: "", cos_pos_sg2: "", cos_pos_personnel2: "" });
                     }  
-                    // axios
-                    //     .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency + "/" + start + "/" + end)
-                    //     .then((res) => {
-                    //         //Get CO total
-                    //         this.res_co_total = res.data['co'];
-                    //         this.res_co_total.forEach((row) => {
-                    //             this.coTotal += parseFloat(row.total);
-                    //         });
-                    //         //console.log(this.coTotal);
-                    //         //Get MOOE total
-                    //         this.res_mooe_total = res.data['mooe'];
-                    //         this.res_mooe_total.forEach((row) => {
-                    //             this.mooeTotal += parseFloat(row.total);
-                    //         });
-                    //         //Get Grand total
-                    //         this.res_grand_total = res.data['gtotal'];
-                    //         this.res_grand_total.forEach((row) => {
-                    //             this.grandTotal += parseFloat(row.total);
-                    //         });
-
-                    //     })
-                    //     .catch((error) => {
-                    //         console.error('Error fetching IS data:', error);
-                    //     });
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
@@ -2047,8 +2198,96 @@ export default {
                 this.isLoading = false;
             }    
         },
-        checkAndSaveDraft(module, field){
+         // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
+         checkAndSaveDraft(module, field, err) {
+            const isChanged = this.checkAndSaveChanges(module, field, err);
+            if (isChanged) {
+                this.saveAsDraft(module, field, ''); // Save the changes if there's any change
+            }
+        },
+        // Refactor the logic into a reusable function
+        checkAndSaveChanges(module, field, err) {
+            let arrayPosition = [];
+            let initialArray = [];
+            let positionPrefix = '';
+            let positionSuffix = '';
 
+            if (module === 'exist_prmnt') {
+                arrayPosition = this.exist_permanent_pos;
+                initialArray = this.initial_exist_permanent_pos;
+                positionPrefix = 'prmnt_pos';
+                positionSuffix = '';
+            }else if (module === 'exist_cos') {
+                arrayPosition = this.exist_contractual_pos;
+                initialArray = this.initial_exist_contractual_pos;
+                positionPrefix = 'cos_pos';
+                positionSuffix = '';
+            }else if (module === 'prop_prmnt') {
+                arrayPosition = this.prop_permanent_pos;
+                initialArray = this.initial_prop_permanent_pos;
+                positionPrefix = 'prmnt_pos';
+                positionSuffix = '2';
+            }else {
+                arrayPosition = this.prop_contractual_pos;
+                initialArray = this.initial_prop_contractual_pos;
+                positionPrefix = 'cos_pos';
+                positionSuffix = '2';
+            }
+
+            const isChanged = arrayPosition.some((newItem, index) => {
+                const initialItem = initialArray[index];
+
+                // Ensure both newItem and initialItem exist
+                if (!newItem || !initialItem) {
+                    return false; // Skip if either is undefined
+                }
+
+                // Check if any field is empty or undefined
+                if (
+                    !newItem[`${positionPrefix}_desc${positionSuffix}`] || 
+                    !newItem[`${positionPrefix}_sg${positionSuffix}`] ||
+                    !newItem[`${positionPrefix}_personnel${positionSuffix}`] ||
+                    newItem[`${positionPrefix}_desc${positionSuffix}`] === "" ||
+                    newItem[`${positionPrefix}_sg${positionSuffix}`] === "" ||
+                    newItem[`${positionPrefix}_personnel${positionSuffix}`] === ""
+                ) {
+                    console.log('Cannot save as draft: Some fields are empty or undefined.');
+                    return false; // Skip if any required field is empty
+                }
+
+                // Check for duplicates in the array
+                const isDuplicate = arrayPosition.some((otherItem, otherIndex) => {
+                    return (
+                        otherIndex !== index && // Don't compare to itself
+                        otherItem[`${positionPrefix}_desc${positionSuffix}`] === newItem[`${positionPrefix}_desc${positionSuffix}`] // Same position description
+                    );
+                });
+
+                if (isDuplicate) {
+                    console.log(`Cannot save as draft: Duplicate ${positionPrefix}_desc${positionSuffix} found: ${newItem[`${positionPrefix}_desc${positionSuffix}`]}`);
+                    this.errors_pos[err] = ['This position is already inputted.'];
+                    return false; // Skip the save action if there's a duplicate
+                }
+
+                // Compare field by field based on the passed 'field' parameter
+                switch (field) {
+                    case `${positionPrefix}_desc${positionSuffix}`:
+                    return newItem[`${positionPrefix}_desc${positionSuffix}`] !== initialItem[`${positionPrefix}_desc${positionSuffix}`];
+                    case `${positionPrefix}_sg${positionSuffix}`:
+                    return newItem[`${positionPrefix}_sg${positionSuffix}`] !== initialItem[`${positionPrefix}_sg${positionSuffix}`];
+                    case `${positionPrefix}_personnel${positionSuffix}`:
+                    return newItem[`${positionPrefix}_personnel${positionSuffix}`] !== initialItem[`${positionPrefix}_personnel${positionSuffix}`];
+                    default:
+                    // If no specific field is specified, check all fields
+                    return (
+                        newItem[`${positionPrefix}_desc${positionSuffix}`] !== initialItem[`${positionPrefix}_desc${positionSuffix}`] ||
+                        newItem[`${positionPrefix}_sg${positionSuffix}`] !== initialItem[`${positionPrefix}_sg${positionSuffix}`] ||
+                        newItem[`${positionPrefix}_personnel${positionSuffix}`] !== initialItem[`${positionPrefix}_personnel${positionSuffix}`]
+                    );
+                }
+            });
+
+            return isChanged;
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -2233,6 +2472,40 @@ export default {
                 formData.append('verifyStartYear', startYear);
                 formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 formData.append('start_year', startYear);
+                //Append the data in both tables of ict 0rg charts
+                //Existing Permanent Positions
+                this.exist_permanent_pos.forEach((positionItem, index) => {
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`exist_permanent_pos[${index}][${key}]`, positionItem[key]);
+                        }
+                    }
+                });
+                //Existing Contractual Positions
+                this.exist_contractual_pos.forEach((positionItem, index) => {
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`exist_contractual_pos[${index}][${key}]`, positionItem[key]);
+                        }
+                    }
+                });
+                //Proposed Permanent Positions
+                this.prop_permanent_pos.forEach((positionItem, index) => {
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`prop_permanent_pos[${index}][${key}]`, positionItem[key]);
+                        }
+                    }
+                });
+                //Proposed Contractual Positions
+                this.prop_contractual_pos.forEach((positionItem, index) => {
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`prop_contractual_pos[${index}][${key}]`, positionItem[key]);
+                        }
+                    }
+                });
+
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
                         headers: {
@@ -2245,6 +2518,7 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
+                    this.errors_pos = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({

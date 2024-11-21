@@ -107,7 +107,7 @@ export default {
             }
 
             if (file.size > 20 * 1024 * 1024) {
-                this.errorMessage = 'The file you are trying to upload is too large. Please ensure it is 10MB or less.';
+                this.errorMessage = 'The file you are trying to upload is too large. Please ensure it is 20MB or less.';
                 this.fileName = "";
                 this.$emit('error-message', false);
                 return;

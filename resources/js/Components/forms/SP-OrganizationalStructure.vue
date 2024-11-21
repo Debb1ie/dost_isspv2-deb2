@@ -37,7 +37,9 @@
                                 <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
                                     NO. OF ACTUAL PLANTILLA POSITIONS
                                 </td>
-                                <td class="text-center w-1/6 border-gray-300 border-2" colspan='3'>
+                                <td></td>
+                                <td></td>
+                                <td class="text-center w-1/6 border-gray-300 border-2 font-bold">
                                     {{  no_actual_plntlla_pstn  }}
                                 </td>
                             </tr>

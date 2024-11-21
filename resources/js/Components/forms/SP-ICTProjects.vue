@@ -143,8 +143,11 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Name / Title of ICT Project</span>
                             <TextAreaInput id="ict_proj_name" rows="4" type="text"
-                                class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required
+                                class="mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none" required maxlength="500"
                                 v-model="frmModICT.ict_proj_name" @input="clearError('ict_proj_name', 'ict_proj')" :readonly="isDisabled"/>
+                                <p v-if="frmModICT.ict_proj_name.length > 0" class="text-gray-500 text-xs">
+                                    <span>{{ frmModICT.ict_proj_name.length }}</span> / 500 characters
+                                </p>
                             <p v-if="errors_ict.ict_proj_name" class="text-red-500 text-sm text-error">{{
                                 errors_ict.ict_proj_name[0] }}</p>
                         </div>
