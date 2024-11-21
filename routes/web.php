@@ -113,9 +113,9 @@ Route::middleware([
         //Manage ICT Resource Requirements
         Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
         Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
-        Route::get('/get-project-resources/{id}', [IctProjectController::class, 'getProjectResources']);
+        Route::get('/get-project-resources/{id}/{search?}', [IctProjectController::class, 'getProjectResources']);
         Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
-        Route::get('/get-ict-total/{id}', [IctProjectController::class, 'getICTtotal']);
+        Route::get('/get-ict-total/{id}/{search?}', [IctProjectController::class, 'getICTtotal']);
         Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
         Route::get('/get-item-info/{id}', [IctProjectController::class, 'getItemInfo']);
         Route::delete('/delete-ict-resource/{id}', [IctProjectController::class, 'destroyResourceReq']);

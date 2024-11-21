@@ -21,6 +21,7 @@ use App\Models\VisionMissionStatement;
 use App\Models\HumanResourceModel;
 use App\Models\ISPStatusModel;
 use App\Models\AlteredDataForVersioningModel;
+use App\Models\ICTOrgStructureDiagram;
 
 use Carbon\Carbon;
 class ResourceRequirementsController extends Controller
@@ -750,7 +751,17 @@ class ResourceRequirementsController extends Controller
         $nestedArray = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $nestedArray;
         $latestRecordData = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $latestRecordData;
         // Integrate existing org chart data into the result
-        return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData]);
+        //Get org structure diagrams data
+        //Permanent Positions -  existing
+        $get_permanent_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
+        $get_cos_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
+        //Permanent Positions -  proposed
+        $get_permanent_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
+        $get_cos_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
+
+
+        return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData, 'existing_permanent' => $get_permanent_pos1, 'existing_contractual' => $get_cos_pos1,
+        'proposed_permanent' => $get_permanent_pos2, 'proposed_contractual' => $get_cos_pos2]);
     }
 
     public function getYears(int $catID, int $resourceID, $start, $end){
@@ -950,5 +961,98 @@ class ResourceRequirementsController extends Controller
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
         }
+    }
+
+    //Auto save as draft per field
+    public function saveAsDraftResReqs(Request $request){
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+        $field = $request->field;
+        $startYear = $request->startYear;
+        $sspID = $request->sspID;
+        //check for existing SSP ID
+        $query = HumanResourceModel::where('ssp_id', $sspID)
+            ->where('ssp_agn_id', $agencyID)
+            ->where('ssp_date', 'LIKE', "%{$startYear}%");
+
+        // Find the record
+        $existingRecord = $query->first();
+
+        // Determine the date value
+        $sspDate = $existingRecord &&  $startYear == date('Y')
+            ? date('Y-m-d') : $startYear . '-01-01';
+
+        if($existingRecord){
+            $sspID = $sspID;
+        }else{
+            //save new ssp record
+            $humanResource = HumanResourceModel::create([
+                'ssp_agn_id' => $agencyID,
+                'ssp_date' => $sspDate,
+                'ssp_prmnt_male' => 0,
+                'ssp_prmnt_female' => 0,
+                'ssp_cos_male' => 0,
+                'ssp_cos_female' => 0,
+                'ssp_nprmnt_male' => 0,
+                'ssp_nprmnt_female' => 0,
+            ]);
+            $sspID = $humanResource->ssp_id;
+            ResourceOrganizationalStructure::create([
+                'ssp_id' => $sspID,
+                'ssp_ict_situation' => '',
+                'ssp_isdiagram' => '',
+                'ssp_ntwrklayout' => '',
+                'ssp_ict_orgchart' => '',
+                'ssp_ict_orgplcmnt' => '',
+            ]);
+        }
+        // Perform the update if a valid field is found
+        if($field == 'existing_ict_org_struct_upload'){
+            if($request->hasFile('existing_ict_org_struct_upload')) {
+                $originalFile = $request->file('existing_ict_org_struct_upload');
+                $modifiedFilename = $originalFile->getClientOriginalName();
+                $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                $updatedValue = $modifiedFilename;
+            }else{
+                $updatedValue = $request->existing_ict_org_struct_upload;
+            }
+
+            VisionMissionStatement::where('agn_id', $agencyID)
+                ->update([
+                    'agn_ict_orgchart' => $updatedValue
+                ]);
+        }else if($field == 'proposed_ict_org_struct_upload'){
+            if($request->hasFile('proposed_ict_org_struct_upload')) {
+                $originalFile = $request->file('proposed_ict_org_struct_upload');
+                $modifiedFilename = $originalFile->getClientOriginalName();
+                $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                $updatedValue = $modifiedFilename;
+            }else{
+                $updatedValue = $request->proposed_ict_org_struct_upload;
+            }
+            ResourceOrganizationalStructure::where('ssp_id', $sspID)
+                ->update([
+                    'ssp_ict_orgchart' => $updatedValue
+            ]);
+        }else {
+            //Update the record from the database based on teh field given
+            if($request->hasFile('placement_ict_org_struct_upload')) {
+                $originalFile2 = $request->file('placement_ict_org_struct_upload');
+                $modifiedFilename2 = $originalFile2->getClientOriginalName();
+                $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                $updatedValue = $modifiedFilename2;
+            }else{
+                $updatedValue = $request->placement_ict_org_struct_upload;
+            }
+
+            ResourceOrganizationalStructure::where('ssp_id', $sspID)
+                ->update([
+                    'ssp_ict_orgplcmnt' => $updatedValue
+            ]);
+        }
+                
+        $updatedField = [
+            $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
+        ];
+        return response()->json($updatedField);
     }
 }

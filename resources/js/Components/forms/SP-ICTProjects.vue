@@ -294,6 +294,8 @@
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
+                                    <input ref="inputElement_rr" @input="filterTable" v-show="searchExpanded_rr" type="text"  v-model="searchQuery_rr" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                                    <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch_rr"/>
                                     <button type="button" @click="openModal_add_rr(true)" :disabled="isDisabled"
                                     :class="{'cursor-not-allowed': isDisabled}" 
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
@@ -1237,7 +1239,9 @@ export default {
             tableData: [],
             editedIndex: -1,
             searchQuery: "",
+            searchQuery_rr: "",
             searchExpanded: false,
+            searchExpanded_rr: false,
             filteredDataProj: [],
             filteredData: [],
             errors: {},
@@ -1690,8 +1694,18 @@ export default {
             this.searchExpanded = !this.searchExpanded;
         },
         filterTable() {
-            this.filteredDataComp;
-            this.showNoRecord = this.filteredDataComp.length === 0;
+            this.getResourceRequirements(this.ict_proj_id,  this.rr_startCY, this.rr_endCY);
+        },
+        toggleSearch_rr() {
+            if(this.searchQuery_rr != null){
+                this.searchQuery_rr = null;
+                this.getResourceRequirements(this.ict_proj_id,  this.rr_startCY, this.rr_endCY);
+            }
+            this.searchExpanded_rr = !this.searchExpanded_rr;
+
+            setTimeout(() => {
+                    this.$refs.inputElement_rr.focus();
+            }, 100);
         },
         clearError(field, frm) {
             if (frm == 'ict_proj') {
@@ -2019,7 +2033,7 @@ export default {
             this.rr_endCY = prj_end;
             this.getICTProjectData();
             this.getResourceRequirements(proj_id, prj_start, prj_end);
-        },
+        }, 
         closeModal_rr() {
             this.isOpen_rr = false;
             this.editMode = false;
@@ -2331,8 +2345,9 @@ export default {
             this.isLoading = true;
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                this.searchQuery_rr = this.searchQuery_rr ? this.searchQuery_rr : null;
                 await axios
-                .get("/get-project-resources/" + proj_id)
+                .get("/get-project-resources/" + proj_id + "/" + this.searchQuery_rr)
                 .then((res) => {
                     this.resources = res.data;
                     this.coTotal = 0;
@@ -2359,7 +2374,7 @@ export default {
                         });
 
                         axios
-                            .get("/get-ict-total/" + proj_id)
+                            .get("/get-ict-total/" + proj_id + "/" + this.searchQuery_rr)
                             .then((res) => {
 
                                 this.res_co_total = res.data['co'];

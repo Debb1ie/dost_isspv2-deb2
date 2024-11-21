@@ -541,16 +541,51 @@ class IctProjectController extends Controller
     }
 
     //Get project resources
-    public function getProjectResources(int $id){
+    public function getProjectResources(int $id, string $search = null){
         $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_code as office')
         ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
-        ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
-        ->where('ict_prj_id', $id)
+        ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id');
+        // ->where('ict_prj_id', $id)
+        // ->orderBy('ict_aclass', 'asc')
+        // ->orderBy('cat_name', 'asc')
+        // ->orderBy('itm_name', 'asc')
+        // ->orderBy('ofc_code', 'asc')
+        // ->get();
+        //search resource requirements
+        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+        if(!is_null($search)){
+    
+            $index = false;
+            $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+            $allot = 0;
+    
+            foreach ($allotClassArray as $key => $value) {
+                if (stripos($value, $search) !== false) {
+                    $index = $key;
+                    break;
+                }
+            }
+            
+            if ($index !== false) {
+                $allot = $index + 1;
+            } else {
+                // echo "Keyword not found in the array.";
+            }
+
+            $resources = $resources->where(function ($query) use ($search, $allot) {
+                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                      ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                      ->orWhere('ict_aclass', 'LIKE', $allot)
+                      ->orWhere('ict_name', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $resources = $resources->where('ict_prj_id', $id)
         ->orderBy('ict_aclass', 'asc')
         ->orderBy('cat_name', 'asc')
-        ->orderBy('itm_name', 'asc')
+        ->orderBy('ict_name', 'asc')
         ->orderBy('ofc_code', 'asc')
         ->get();
 
@@ -641,7 +676,7 @@ class IctProjectController extends Controller
     }
 
     //Get resource requirements total
-    public function getICTtotal(int $id){
+    public function getICTtotal(int $id, string $search = null){
         //get project duration
         $data = ICTProjectsModel::where('prj_id', $id)->first();
         $startYear = $data->prj_yr_start;
@@ -651,11 +686,23 @@ class IctProjectController extends Controller
   
         $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 1)
-        //->where('ict_agn_id', auth()->user()->usr_agn_id)
-        ->whereBetween('dst_year', [$startYear, $endYear])
-        ->groupBy('dst_year')
+        ->whereBetween('dst_year', [$startYear, $endYear]);
+        //search resource requirements
+        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+        if(!is_null($search)){
+            $coTotal = $coTotal->where(function ($query) use ($search) {
+                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                    ->orWhere('ict_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('cat_name', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $coTotal = $coTotal->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
         ->get()
         ->keyBy('dst_year');
@@ -670,14 +717,27 @@ class IctProjectController extends Controller
         
         $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
         ->where('ict_prj_id', $id)
         ->where('ict_aclass', 2)
-        ->whereBetween('dst_year', [$startYear, $endYear])
-        ->groupBy('dst_year')
-        ->orderBy('dst_year', 'asc')
-        ->get()
-        ->keyBy('dst_year');
+        ->whereBetween('dst_year', [$startYear, $endYear]);
 
+         //search resource requirements
+         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+         if(!is_null($search)){
+             $mooeTotal = $mooeTotal->where(function ($query) use ($search) {
+                 $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                     ->orWhere('ict_name', 'LIKE', '%' . $search . '%')
+                     ->orWhere('cat_name', 'LIKE', '%' . $search . '%');
+             });
+         }
+ 
+         $mooeTotal = $mooeTotal->groupBy('dst_year')
+         ->orderBy('dst_year', 'asc')
+         ->get()
+         ->keyBy('dst_year');
         // Ensure all years are included
         $mooeTotal = collect($years)->map(function($year) use ($mooeTotal) {
             return [
@@ -688,14 +748,43 @@ class IctProjectController extends Controller
 
         $grandTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->leftJoin('tblict_equipment_services', 'dst_ict_id','=','ict_id')
+        ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
+        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+        ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
         ->where('ict_prj_id', $id)
-        //->where('ict_agn_id', auth()->user()->usr_agn_id)
-        ->whereBetween('dst_year', [$startYear, $endYear])
-        ->groupBy('dst_year')
+        ->whereBetween('dst_year', [$startYear, $endYear]);
+        //search resource requirements
+        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+        if(!is_null($search)){
+    
+            $index = false;
+            $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+            $allot = 0;
+    
+            foreach ($allotClassArray as $key => $value) {
+                if (stripos($value, $search) !== false) {
+                    $index = $key;
+                    break;
+                }
+            }
+            
+            if ($index !== false) {
+                $allot = $index + 1;
+            } else {
+                // echo "Keyword not found in the array.";
+            }
+
+            $grandTotal = $grandTotal->where(function ($query) use ($search, $allot) {
+                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                    ->orWhere('ict_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('ict_aclass', 'LIKE', $allot);
+            });
+        }
+        $grandTotal = $grandTotal->groupBy('dst_year')
         ->orderBy('dst_year', 'asc')
         ->get()
         ->keyBy('dst_year');
-
         // Ensure all years are included
         $grandTotal = collect($years)->map(function($year) use ($grandTotal) {
             return [

@@ -1412,11 +1412,8 @@ export default {
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
             // Append the correct field data based on the field being saved
-            if(field === 'file_is_interface_chart'){
-                formData.append('file_is_interface_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
-            }else{
-                formData.append('proposed_ntwrk_layout_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
-            }
+            updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
+            formData.append(field, updatedValue);
             try {
                 // Make the API request to save the draft
                 const response = await axios.post('/save-as-draft-is-strat', formData, {
