@@ -1262,6 +1262,6 @@ class OrgStructureController extends Controller
             $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
        
-        return response()->json($updatedField);
+        return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
     }
 }

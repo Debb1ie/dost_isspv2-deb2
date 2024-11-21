@@ -84440,8 +84440,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 14:
               response = _context8.sent;
               // Handle autosave success
-              _this12.autosave = response.data; // Assuming `response.data.success` indicates success
-
+              _this12.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
+              _this12.ssp_id = response.data['sspID'];
               // Update the initialField with the new value only after saving
               if (_this12.autosave) {
                 _this12.initialField[field] = updatedValue; // Update the initial value after save
@@ -84451,17 +84451,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               setTimeout(function () {
                 _this12.autosave = false;
               }, 5000);
-              _context8.next = 23;
+              _context8.next = 24;
               break;
-            case 20:
-              _context8.prev = 20;
+            case 21:
+              _context8.prev = 21;
               _context8.t0 = _context8["catch"](11);
               console.error('Error saving draft:', _context8.t0);
-            case 23:
+            case 24:
             case "end":
               return _context8.stop();
           }
-        }, _callee8, null, [[11, 20]]);
+        }, _callee8, null, [[11, 21]]);
       }))();
     },
     //get proposed is list
@@ -85513,12 +85513,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           var initialItem = _this3.initialValue_budget[index];
 
           // Ensure that both newItem and initialItem exist
-          if (!newItem || !initialItem) {
+          if (!newItem) {
             return false; // Skip if either is undefined
           }
 
           // Check if any field is empty or undefined before checking for changes
-          if (!newItem.budget_fnd_time || !newItem.budget_src_fund || !newItem.budget_amount || newItem.budget_fnd_time === "" || newItem.budget_src_fund === "" || newItem.budget_amount === "") {
+          if (!newItem.budget_src_fund || !newItem.budget_amount || newItem.budget_src_fund === "" || newItem.budget_amount === "") {
             console.log('Cannot save as draft: Some fields are empty or undefined.');
             return false; // Skip the save action if any field is empty or undefined
           }
@@ -85603,17 +85603,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
             case 13:
               response = _context2.sent;
-              _this4.autosave = response.data;
+              _this4.autosave = response.data['updatedField'];
+              _this4.ssp_id = response.data['sspID'];
               setTimeout(function () {
                 _this4.autosave = {};
-              }, 5000);
+              }, 8000);
               //Set the initial value to the latest one
               if (module == 'ict_budget') {
                 _this4.fetchBudgetData(_this4.ssp_id + "-" + startYear + "-" + endYear);
               } else {
                 _this4.initialField[field] = _this4.formOrgStructure[field];
               }
-            case 17:
+            case 18:
             case "end":
               return _context2.stop();
           }
@@ -86857,7 +86858,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 14:
               response = _context.sent;
               // Handle autosave success
-              _this3.autosave = response.data; // Assuming `response.data.success` indicates success
+              _this3.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
+              _this3.ssp_id = response.data['sspID'];
 
               // Update the initialField with the new value only after saving
               if (_this3.autosave) {
@@ -86868,17 +86870,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               setTimeout(function () {
                 _this3.autosave = false;
               }, 8000);
-              _context.next = 23;
+              _context.next = 24;
               break;
-            case 20:
-              _context.prev = 20;
+            case 21:
+              _context.prev = 21;
               _context.t0 = _context["catch"](11);
               console.error('Error saving draft:', _context.t0);
-            case 23:
+            case 24:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[11, 20]]);
+        }, _callee, null, [[11, 21]]);
       }))();
     },
     addRowPermanent: function addRowPermanent(index, type) {

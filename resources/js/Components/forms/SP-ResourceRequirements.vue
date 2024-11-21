@@ -1329,7 +1329,8 @@ export default {
                 });
 
                 // Handle autosave success
-                this.autosave = response.data; // Assuming `response.data.success` indicates success
+                this.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
+                this.ssp_id = response.data['sspID']
 
                 // Update the initialField with the new value only after saving
                 if (this.autosave) {

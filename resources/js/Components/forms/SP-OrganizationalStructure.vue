@@ -725,16 +725,14 @@ export default {
                     const initialItem = this.initialValue_budget[index];
 
                     // Ensure that both newItem and initialItem exist
-                    if (!newItem || !initialItem) {
+                    if (!newItem) {
                         return false; // Skip if either is undefined
                     }
 
                     // Check if any field is empty or undefined before checking for changes
-                    if (
-                        !newItem.budget_fnd_time || 
+                    if ( 
                         !newItem.budget_src_fund || 
                         !newItem.budget_amount ||
-                        newItem.budget_fnd_time === "" ||
                         newItem.budget_src_fund === "" ||
                         newItem.budget_amount === ""
                     ) {
@@ -818,10 +816,11 @@ export default {
                     "X-CSRF-TOKEN": this.getCSRFToken(),
                 }
             });
-            this.autosave = response.data;
+            this.autosave = response.data['updatedField'];
+            this.ssp_id = response.data['sspID'];
             setTimeout(() => {
                 this.autosave = {};
-            }, 5000);
+            }, 8000);
             //Set the initial value to the latest one
             if(module == 'ict_budget'){
                 this.fetchBudgetData(this.ssp_id + "-" + startYear + "-" + endYear);
