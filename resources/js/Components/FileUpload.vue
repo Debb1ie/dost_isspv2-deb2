@@ -5,21 +5,23 @@
         <div class="drop-zone rounded-lg"
             @dragover.prevent="handleDragOver" @drop="handleDrop">
             <center><div v-if="imageUrl && fileName" class="image-preview"> 
-                <span title="Delete uploaded image" class="delete-icon disabled:cursor-not-allowed" @click="deleteImage" color="red" :disabled="disabled">&#10006;</span>
+                <span title="Delete uploaded image" class="delete-icon disabled:cursor-not-allowed" @click="deleteImage" color="red" :disabled="disabled" :style="{ fontSize: deleteIconSize, marginTop: deleteIconMarginTop }">&#10006;</span>
                 <img :src="imageUrl" alt="Uploaded Image" />
-                <span class="ml-2 text-gray-700">{{ fileName }}</span>
-                <hr class="mt-5 img-hr">
+                <span class="ml-2 text-gray-700" :style="{ fontSize: textSize, marginTop: fileNameMarginTop }">{{ fileName }}</span>
+                <hr class="mt-3 img-hr">
             </div></center>
             <font-awesome-icon
                 icon="fa-solid fa-cloud-arrow-up"
-                class="icon-large mt-4" color="#0C6787" />
-            <p class="mt-4 text-base">Drag your file/s here</p>
-            <p class="mt-4 text-base">or</p>
+                class="icon-large" :style="{ fontSize: iconSize, marginTop: iconMarginTop }" color="#0C6787" />
+            <p class="mt-4 text-base" :style="{ fontSize: textSize, marginTop: dragTextMarginTop }">Drag your file/s here</p>
+            <p class="mt-4 text-base" :style="{ fontSize: textSize, marginTop: orTextMarginTop  }">or</p>
             <button type="button" @click="openFileInput"
-                class="mt-4 hover:bg-blue-600 text-base disabled:cursor-not-allowed" :disabled="disabled">
+                class="hover:bg-blue-600 text-base disabled:cursor-not-allowed"
+                :style="{ fontSize: buttonSize, padding: buttonPadding, marginTop: buttonMarginTop }"
+                :disabled="disabled">
                 Browse
             </button>
-            <p class="mt-5 text-sm text-gray-400">Maximum file size: 20 MB</p>
+            <p class="mt-5 text-sm text-gray-400" :style="{ fontSize: textSize, marginTop: fileSizeMarginTop }">Maximum file size: 20 MB</p>
         </div>
         <p v-if="errorMessage" class="text-red-500 text-sm mt-1 text-start">{{ errorMessage }}</p>
     </div>
@@ -40,6 +42,55 @@ export default {
         disabled: {
             type: Boolean,
             default: false
+        },
+        iconSize: {
+            type: String,
+            default: '36px', // Default size for the icon
+        },
+        textSize: {
+            type: String,
+            default: '14px', // Default size for the text labels
+        },
+        buttonSize: {
+            type: String,
+            default: '14px', // Default size for the button text
+        },
+        buttonPadding: {
+            type: String,
+            default: '6px 12px', // Default padding for the button
+        },
+        deleteIconSize: {
+            type: String,
+            default: '16px', // Default size for the delete icon
+        },
+         // Margin Props
+        iconMarginTop: {
+            type: String,
+            default: '18px',
+        },
+        fileNameMarginTop: {
+            type: String,
+            default: '10px',
+        },
+        dragTextMarginTop: {
+            type: String,
+            default: '10px',
+        },
+        orTextMarginTop: {
+            type: String,
+            default: '10px',
+        },
+        buttonMarginTop: {
+            type: String,
+            default: '14px',
+        },
+        fileSizeMarginTop: {
+            type: String,
+            default: '14px',
+        },
+        deleteIconMarginTop: {
+            type: String,
+            default: '0px',
         }
     },
     data() {

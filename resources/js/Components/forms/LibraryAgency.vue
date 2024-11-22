@@ -22,7 +22,19 @@
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModal.agn_id"/>
                             <span class="flex flex-row label-text">Agency Logo</span>
-                            <FileUpload ref="img_file" class="bg-transparent overflow-hidden small-upload" :initial-value="agn_logo" @file-selected="handleFileSelected"/>
+                            <FileUpload ref="img_file" class="bg-transparent overflow-hidden small-upload" :initial-value="agn_logo" @file-selected="handleFileSelected"
+                            :iconSize="'22px'"       
+                            :textSize="'13px'"      
+                            :buttonSize="'12px'"    
+                            :buttonPadding="'4px 8px'" 
+                            :deleteIconSize="'10px'"
+                            :iconMarginTop="'10px'"
+                            :fileNameMarginTop="'5px'"
+                            :dragTextMarginTop="'5px'"
+                            :orTextMarginTop="'5px'"
+                            :buttonMarginTop="'10px'"
+                            :fileSizeMarginTop="'8px'"
+                            :deleteIconMarginTop="'2px'"  />
                             <p v-if="errors.agn_logo" class="text-red-500 text-sm mt-1 text-error">{{ errors.agn_logo[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">

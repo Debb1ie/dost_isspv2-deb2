@@ -73639,6 +73639,55 @@ __webpack_require__.r(__webpack_exports__);
     disabled: {
       type: Boolean,
       "default": false
+    },
+    iconSize: {
+      type: String,
+      "default": '36px' // Default size for the icon
+    },
+    textSize: {
+      type: String,
+      "default": '14px' // Default size for the text labels
+    },
+    buttonSize: {
+      type: String,
+      "default": '14px' // Default size for the button text
+    },
+    buttonPadding: {
+      type: String,
+      "default": '6px 12px' // Default padding for the button
+    },
+    deleteIconSize: {
+      type: String,
+      "default": '16px' // Default size for the delete icon
+    },
+    // Margin Props
+    iconMarginTop: {
+      type: String,
+      "default": '18px'
+    },
+    fileNameMarginTop: {
+      type: String,
+      "default": '10px'
+    },
+    dragTextMarginTop: {
+      type: String,
+      "default": '10px'
+    },
+    orTextMarginTop: {
+      type: String,
+      "default": '10px'
+    },
+    buttonMarginTop: {
+      type: String,
+      "default": '14px'
+    },
+    fileSizeMarginTop: {
+      type: String,
+      "default": '14px'
+    },
+    deleteIconMarginTop: {
+      type: String,
+      "default": '0px'
     }
   },
   data: function data() {
@@ -93152,11 +93201,8 @@ var _hoisted_3 = {
 };
 var _hoisted_4 = ["disabled"];
 var _hoisted_5 = ["src"];
-var _hoisted_6 = {
-  "class": "ml-2 text-gray-700"
-};
-var _hoisted_7 = ["disabled"];
-var _hoisted_8 = {
+var _hoisted_6 = ["disabled"];
+var _hoisted_7 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-start"
 };
@@ -93193,33 +93239,64 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return $options.deleteImage && $options.deleteImage.apply($options, arguments);
         }),
         color: "red",
-        disabled: $props.disabled
-      }, "✖", 8 /* PROPS */, _hoisted_4), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
+        disabled: $props.disabled,
+        style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
+          fontSize: $props.deleteIconSize,
+          marginTop: $props.deleteIconMarginTop
+        })
+      }, "✖", 12 /* STYLE, PROPS */, _hoisted_4), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
         src: $data.imageUrl,
         alt: "Uploaded Image"
-      }, null, 8 /* PROPS */, _hoisted_5), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_6, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.fileName), 1 /* TEXT */), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-        "class": "mt-5 img-hr"
+      }, null, 8 /* PROPS */, _hoisted_5), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        "class": "ml-2 text-gray-700",
+        style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
+          fontSize: $props.textSize,
+          marginTop: $props.fileNameMarginTop
+        })
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.fileName), 5 /* TEXT, STYLE */), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+        "class": "mt-3 img-hr"
       }, null, -1 /* HOISTED */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)];
     }),
     _: 1 /* STABLE */
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-cloud-arrow-up",
-    "class": "icon-large mt-4",
+    "class": "icon-large",
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
+      fontSize: $props.iconSize,
+      marginTop: $props.iconMarginTop
+    }),
     color: "#0C6787"
-  }), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-    "class": "mt-4 text-base"
-  }, "Drag your file/s here", -1 /* HOISTED */)), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-    "class": "mt-4 text-base"
-  }, "or", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 8 /* PROPS */, ["style"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+    "class": "mt-4 text-base",
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
+      fontSize: $props.textSize,
+      marginTop: $props.dragTextMarginTop
+    })
+  }, "Drag your file/s here", 4 /* STYLE */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+    "class": "mt-4 text-base",
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
+      fontSize: $props.textSize,
+      marginTop: $props.orTextMarginTop
+    })
+  }, "or", 4 /* STYLE */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     onClick: _cache[2] || (_cache[2] = function () {
       return $options.openFileInput && $options.openFileInput.apply($options, arguments);
     }),
-    "class": "mt-4 hover:bg-blue-600 text-base disabled:cursor-not-allowed",
+    "class": "hover:bg-blue-600 text-base disabled:cursor-not-allowed",
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
+      fontSize: $props.buttonSize,
+      padding: $props.buttonPadding,
+      marginTop: $props.buttonMarginTop
+    }),
     disabled: $props.disabled
-  }, " Browse ", 8 /* PROPS */, _hoisted_7), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-    "class": "mt-5 text-sm text-gray-400"
-  }, "Maximum file size: 20 MB", -1 /* HOISTED */))], 32 /* NEED_HYDRATION */), $data.errorMessage ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errorMessage), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
+  }, " Browse ", 12 /* STYLE, PROPS */, _hoisted_6), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+    "class": "mt-5 text-sm text-gray-400",
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
+      fontSize: $props.textSize,
+      marginTop: $props.fileSizeMarginTop
+    })
+  }, "Maximum file size: 20 MB", 4 /* STYLE */)], 32 /* NEED_HYDRATION */), $data.errorMessage ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errorMessage), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
 }
 
 /***/ }),
@@ -96166,7 +96243,19 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         ref: "img_file",
         "class": "bg-transparent overflow-hidden small-upload",
         "initial-value": $data.agn_logo,
-        onFileSelected: $options.handleFileSelected
+        onFileSelected: $options.handleFileSelected,
+        iconSize: '22px',
+        textSize: '13px',
+        buttonSize: '12px',
+        buttonPadding: '4px 8px',
+        deleteIconSize: '10px',
+        iconMarginTop: '10px',
+        fileNameMarginTop: '5px',
+        dragTextMarginTop: '5px',
+        orTextMarginTop: '5px',
+        buttonMarginTop: '10px',
+        fileSizeMarginTop: '8px',
+        deleteIconMarginTop: '2px'
       }, null, 8 /* PROPS */, ["initial-value", "onFileSelected"]), $data.errors.agn_logo ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_6, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.agn_logo[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [_cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Agency Name", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
