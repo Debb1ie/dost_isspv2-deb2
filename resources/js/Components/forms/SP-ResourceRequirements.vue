@@ -240,7 +240,7 @@
 
                         <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" @mouseleave="checkAndSaveDraft1('existing_ict_org_struct_upload')"/>
                         <p v-if="errors.existing_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.existing_ict_org_struct_upload[0] }}</p>
-                        <p v-if="autosave" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.existing_ict_org_struct_upload }}</p>
+                        <p v-if="autosave.existing_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.existing_ict_org_struct_upload }}</p>
                         <table class="w-full mt-4">
                             <tbody>
                                 <!-- columns (head) -->
@@ -297,6 +297,7 @@
                                             @click="!isDisabled && removeRowPosition(index, item.prmnt_pos_id,'existing_permanent')" />
                                     </td>
                                 </tr>
+                                <!-- Total Existing Permanent Positions -->
                                 <tr class="mx-5 p-3 text-black">
                                     <td class="d-none"></td>
                                     <td class="bg-gray-300 border-2 py-3 px-5"></td>
@@ -308,6 +309,7 @@
                                     </td>
                                     <td></td>
                                 </tr>
+                                <p v-if="autosave.autosave_msg_exist_prmnt" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_prmnt }}</p>
                                 <tr class="mx-5 p-3 text-white">
                                     <td class="d-none"></td>
                                     <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
@@ -361,6 +363,7 @@
                                             @click="!isDisabled && removeRowPosition(index, item.pos_id,'existing_contractual')" />
                                     </td>
                                 </tr>
+                                <!-- Total Existing Contractual Positions -->
                                 <tr class="mx-5 p-3 text-black">
                                     <td class="d-none"></td>
                                     <td class="bg-gray-300 border-2 py-3 px-5"></td>
@@ -372,6 +375,7 @@
                                     </td>
                                     <td></td>
                                 </tr>
+                                <p v-if="autosave.autosave_msg_exist_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_cos }}</p>
                             </tbody>
                         </table> 
                     </div>
@@ -389,7 +393,7 @@
 
                         <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" @mouseleave="checkAndSaveDraft2('proposed_ict_org_struct_upload')"/>
                         <p v-if="errors.proposed_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ict_org_struct_upload[0] }}</p>
-                        <p v-if="autosave" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.proposed_ict_org_struct_upload }}</p>
+                        <p v-if="autosave.proposed_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.proposed_ict_org_struct_upload }}</p>
                         <table class="w-full mt-4">
                             <tbody>
                                 <!-- columns (head) -->
@@ -446,6 +450,7 @@
                                             @click="!isDisabled && removeRowPosition(index, item.prmnt_pos_id2,'proposed_permanent')" />
                                     </td>
                                 </tr>
+                                <!-- Total Proposed Permanent Positions -->
                                 <tr class="mx-5 p-3 text-black">
                                     <td class="d-none"></td>
                                     <td class="bg-gray-300 border-2 py-3 px-5"></td>
@@ -457,6 +462,7 @@
                                     </td>
                                     <td></td>
                                 </tr>
+                                <p v-if="autosave.autosave_msg_prop_prmnt" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_prmnt }}</p>
                                 <tr class="mx-5 p-3 text-white">
                                     <td class="d-none"></td>
                                     <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
@@ -510,6 +516,7 @@
                                             @click="!isDisabled && removeRowPosition(index, item.cos_pos_id2,'proposed_contractual')" />
                                     </td>
                                 </tr>
+                                <!-- Total Proposed Contractual Positions -->
                                 <tr class="mx-5 p-3 text-black">
                                     <td class="d-none"></td>
                                     <td class="bg-gray-300 border-2 py-3 px-5"></td>
@@ -521,6 +528,7 @@
                                     </td>
                                     <td></td>
                                 </tr>
+                                <p v-if="autosave.autosave_msg_prop_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_cos }}</p>
                             </tbody>
                         </table>    
                     </div>
@@ -540,7 +548,7 @@
 
                         <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" @mouseleave="checkAndSaveDraft3('placement_ict_org_struct_upload')"/>
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
-                        <p v-if="autosave" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.placement_ict_org_struct_upload }}</p>
+                        <p v-if="autosave.placement_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.placement_ict_org_struct_upload }}</p>
                     </div>
                 </div>
             </div>
@@ -1120,7 +1128,7 @@ export default {
             initialAgencyID: 0,
             isLoading: false,
             checker: true,
-            autosave: false,
+            autosave: {},
             //Initial Values for auto save comparison later on
             initialField: {
                 existing_ict_org_struct_upload: "",
@@ -1374,39 +1382,25 @@ export default {
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
             // Append the correct field data based on the field being saved
-            if(module === 'exist_prmnt') {
-                this.exist_permanent_pos.forEach((positionItem, index) => {
+            function appendFormDataForModule(formData, moduleName, dataArray) {
+                dataArray.forEach((positionItem, index) => {
                     for (const key in positionItem) {
                         if (positionItem.hasOwnProperty(key)) {
-                            formData.append(`exist_permanent_pos[${index}][${key}]`, positionItem[key]);
+                            formData.append(`${moduleName}[${index}][${key}]`, positionItem[key]);
                         }
                     }
                 });
-            }else if(module == 'exist_cos'){
-                this.exist_contractual_pos.forEach((positionItem, index) => {
-                    for (const key in positionItem) {
-                        if (positionItem.hasOwnProperty(key)) {
-                            formData.append(`exist_contractual_pos[${index}][${key}]`, positionItem[key]);
-                        }
-                    }
-                });
-            }else if(module == 'prop_prmnt'){
-                this.prop_permanent_pos.forEach((positionItem, index) => {
-                    for (const key in positionItem) {
-                        if (positionItem.hasOwnProperty(key)) {
-                            formData.append(`prop_permanent_pos[${index}][${key}]`, positionItem[key]);
-                        }
-                    }
-                });
-            }else if(module == 'prop_cos'){
-                this.prop_contractual_pos.forEach((positionItem, index) => {
-                    for (const key in positionItem) {
-                        if (positionItem.hasOwnProperty(key)) {
-                            formData.append(`prop_contractual_pos[${index}][${key}]`, positionItem[key]);
-                        }
-                    }
-                });
-            }else{
+            }
+
+            if (module === 'exist_prmnt') {
+                appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos);
+            } else if (module === 'exist_cos') {
+                appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos);
+            } else if (module === 'prop_prmnt') {
+                appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos);
+            } else if (module === 'prop_cos') {
+                appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos);
+            } else {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);       
             }
@@ -1436,7 +1430,7 @@ export default {
                         this.initialField[field] = updatedValue; // Update the initial value after save
                     }
                 }
-
+                console.log(this.initial_exist_permanent_post);
                 // Reset autosave after a delay (3 seconds)
                 setTimeout(() => {
                     this.autosave = false;
@@ -1451,7 +1445,7 @@ export default {
                 if(this.exist_permanent_pos[index].prmnt_pos_desc && this.exist_permanent_pos[index].prmnt_pos_sg && this.exist_permanent_pos[index].prmnt_pos_personnel){
                     // Push a new empty row to the exist_permanent_pos array
                     this.exist_permanent_pos.push({
-                        prmnt_pos_id: this.exist_permanent_pos.length + 1, // Increment the pos_id for each new row
+                        prmnt_pos_id: '', 
                         prmnt_pos_desc: '',
                         prmnt_pos_sg: '',
                         prmnt_pos_personnel: ''
@@ -1471,7 +1465,7 @@ export default {
                 if(this.prop_permanent_pos[index].prmnt_pos_desc2 && this.prop_permanent_pos[index].prmnt_pos_sg2 && this.prop_permanent_pos[index].prmnt_pos_personnel2){
                     // Push a new empty row to the exist_permanent_pos array
                     this.prop_permanent_pos.push({
-                        prmnt_pos_id2: this.prop_permanent_pos.length + 1, // Increment the pos_id for each new row
+                        prmnt_pos_id2: '', 
                         prmnt_pos_desc2: '',
                         prmnt_pos_sg2: '',
                         prmnt_pos_personnel2: ''
@@ -1494,7 +1488,7 @@ export default {
                 if(this.exist_contractual_pos[index].cos_pos_desc && this.exist_contractual_pos[index].cos_pos_sg && this.exist_contractual_pos[index].cos_pos_personnel){
                     // Push a new empty row to the exist_permanent_pos array
                     this.exist_contractual_pos.push({
-                        cos_pos_id: this.exist_contractual_pos.length + 1, // Increment the pos_id for each new row
+                        cos_pos_id: '', 
                         cos_pos_desc: '',
                         cos_pos_sg: '',
                         cos_pos_personnel: ''
@@ -1514,7 +1508,7 @@ export default {
                 if(this.prop_contractual_pos[index].cos_pos_desc2 && this.prop_contractual_pos[index].cos_pos_sg2 && this.prop_contractual_pos[index].cos_pos_personnel2){
                     // Push a new empty row to the exist_permanent_pos array
                     this.prop_contractual_pos.push({
-                        cos_pos_id2: this.prop_contractual_pos.length + 1, // Increment the pos_id for each new row
+                        cos_pos_id2: '', 
                         cos_pos_desc2: '',
                         cos_pos_sg2: '',
                         cos_pos_personnel2: ''
@@ -1552,6 +1546,7 @@ export default {
             this.deleteRowPosition(index, countRows, type, msg);   
         },
         deleteRowPosition(index, cntRows, type, msg){
+            let module = '';
             if (cntRows > 1) {
                 Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1575,24 +1570,28 @@ export default {
                                 this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`] = [''];
                                 this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`] = [''];
                                 this.exist_permanent_pos.splice(index, 1);
+                                module = 'exist_prmnt';
                             }else if(type == 'existing_contractual'){
                                 this.errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`] = [''];
                                 this.errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`] = [''];
                                 this.errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`] = [''];
                                 this.exist_contractual_pos.splice(index, 1);
+                                module = 'exist_cos';
                             }else if(type == 'proposed_permanent'){
                                 this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`] = [''];
                                 this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`] = [''];
                                 this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`] = [''];
                                 this.prop_permanent_pos.splice(index, 1);
+                                module = 'prop_prmnt';
                             }else{
                                 this.errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`] = [''];
                                 this.errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`] = [''];
                                 this.errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`] = [''];
                                 this.prop_contractual_pos.splice(index, 1);
+                                module = 'prop_cos';
                             }
                             //save as draft again the changes
-
+                            this.saveAsDraft(module, type, '');
                         });
                     }
                 });
@@ -1684,37 +1683,29 @@ export default {
                     let total = 0;
                     //Add the inputted value to the total value
                     if(field == 'prmnt_pos_personnel'){
-                        for (let i = 0; i < this.exist_permanent_pos.length; i++) {
-                            let val = this.exist_permanent_pos[i].prmnt_pos_personnel;
-                            total += parseFloat(val.replace(/[₱,]/g, ''));
-                        }
-                        this.totalExistingPermanent = isNaN(total) ? 0 : total;
+                        this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
                     }
                     if(field == 'prmnt_pos_personnel2'){
-                        for (let i = 0; i < this.prop_permanent_pos.length; i++) {
-                            let val = this.prop_permanent_pos[i].prmnt_pos_personnel2;
-                            total += parseFloat(val.replace(/[₱,]/g, ''));
-                        }
-                        this.totalPropPermanent = isNaN(total) ? 0 : total;
+                        this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
                     }
                     if(field == 'cos_pos_personnel'){
-                        for (let i = 0; i < this.exist_contractual_pos.length; i++) {
-                            let val = this.exist_contractual_pos[i].cos_pos_personnel;
-                            total += parseFloat(val.replace(/[₱,]/g, ''));
-                        }
-                        this.totalExistingContractual = isNaN(total) ? 0 : total;
+                        this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
                     }
                     if(field == 'cos_pos_personnel2'){
-                        for (let i = 0; i < this.prop_contractual_pos.length; i++) {
-                            let val = this.prop_contractual_pos[i].cos_pos_personnel2;
-                            total += parseFloat(val.replace(/[₱,]/g, ''));
-                        }
-                        this.totalPropContractual = isNaN(total) ? 0 : total;
+                        this.totalPropContractual = this.calculateTotal(this.prop_contractual_pos, 'cos_pos_personnel2');
                     }
                 }else{
                     this.errors_pos[err] = item[field] ? null : ['This field is required.'];
                 }
             }
+        },
+        calculateTotal(dataArray, property) {
+            let total = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                let val1 = parseInt(dataArray[i][property]);
+                total += val1;
+            }
+            return isNaN(total) ? 0 : total;
         },
         formatAmount(item, field) {
 
@@ -2077,114 +2068,17 @@ export default {
                         placement_ict_org_struct_upload: this.placement_ict_org_struct_upload,
                     }
                     //Load existing values for permanent and contractual positions
-                    //Existing Permanent Positions
-                    let existing_permanent_pos = res.data['existing_permanent'];
-                    if(existing_permanent_pos.length > 0){
-                        this.exist_permanent_pos.splice(0);// Clear existing data 
-                        this.initial_exist_permanent_pos.splice(0);// Clear existing data 
-                         // Create a deep copy of the initial data and store it separately
-                        this.initial_exist_permanent_pos = existing_permanent_pos.map(item => ({
-                            prmnt_pos_id: item.org_id,
-                            prmnt_pos_desc: item.org_position,
-                            prmnt_pos_sg: item.org_sg,
-                            prmnt_pos_personnel: item.org_no_personnel
-                        }));
-                        existing_permanent_pos.forEach((item, index) => {
-                            // Map each item to a new object with desired property names
-                            const newItem = {
-                                prmnt_pos_id: item.org_id,
-                                prmnt_pos_desc: item.org_position,
-                                prmnt_pos_sg: item.org_sg,
-                                prmnt_pos_personnel: item.org_no_personnel
-                            };
-                            this.exist_permanent_pos.push(newItem); // Assign each mapped item to exist_permanent_pos using the index
-                        });
-                    }else{
-                        this.exist_permanent_pos.splice(0); 
-                        this.exist_permanent_pos.push({ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" });
-                        this.initial_exist_permanent_pos = [{ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" }];
-                    }  
-                    //Existing Contractual Positions
-                    let existing_contractual_pos = res.data['existing_contractual'];
-                    if(existing_contractual_pos.length > 0){
-                        this.exist_contractual_pos.splice(0);// Clear existing data 
-                        this.initial_exist_contractual_pos.splice(0);// Clear existing data 
-                         // Create a deep copy of the initial data and store it separately
-                        this.initial_exist_contractual_pos = exist_contractual_pos.map(item => ({
-                            cos_pos_id: item.org_id,
-                            cos_pos_desc: item.org_position,
-                            cos_pos_sg: item.org_sg,
-                            cos_pos_personnel: item.org_no_personnel
-                        }));
-                        existing_contractual_pos.forEach((item, index) => {
-                            // Map each item to a new object with desired property names
-                            const newItem = {
-                                cos_pos_id: item.org_id,
-                                cos_pos_desc: item.org_position,
-                                cos_pos_sg: item.org_sg,
-                                cos_pos_personnel: item.org_no_personnel
-                            };
-                            this.exist_contractual_pos.push(newItem); // Assign each mapped item to exist_permanent_pos using the index
-                        });
-                    }else{
-                        this.exist_contractual_pos.splice(0); 
-                        this.exist_contractual_pos.push({ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" });
-                        this.initial_exist_contractual_pos.push({ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" });
-                    }  
-                    //Proposed Permanent Positions
-                    let proposed_permanent_pos = res.data['proposed_permanent'];
-                    if(proposed_permanent_pos.length > 0){
-                        this.prop_permanent_pos.splice(0);// Clear existing data 
-                        this.initial_prop_permanent_pos.splice(0);// Clear existing data 
-                         // Create a deep copy of the initial data and store it separately
-                        this.initial_prop_permanent_pos = proposed_permanent_pos.map(item => ({
-                            prmnt_pos_id2: item.org_id,
-                            prmnt_pos_desc2: item.org_position,
-                            prmnt_pos_sg2: item.org_sg,
-                            prmnt_pos_personnel2: item.org_no_personnel
-                        }));
-                        proposed_permanent_pos.forEach((item, index) => {
-                            // Map each item to a new object with desired property names
-                            const newItem = {
-                                prmnt_pos_id2: item.org_id,
-                                prmnt_pos_desc2: item.org_position,
-                                prmnt_pos_sg2: item.org_sg,
-                                prmnt_pos_personnel2: item.org_no_personnel
-                            };
-                            this.prop_permanent_pos.push(newItem); // Assign each mapped item to exist_permanent_pos using the index
-                        });
-                    }else{
-                        this.prop_permanent_pos.splice(0); 
-                        this.prop_permanent_pos.push({ prmnt_pos_id2: "", prmnt_pos_desc2: "", prmnt_pos_sg2: "", prmnt_pos_personnel2: "" });
-                        this.initial_prop_permanent_pos.push({ prmnt_pos_id2: "", prmnt_pos_desc2: "", prmnt_pos_sg2: "", prmnt_pos_personnel2: "" });
-                    }  
-                    //Proposed Contractual Positions
-                    let proposed_contractual_pos = res.data['proposed_contractual'];
-                    if(proposed_contractual_pos.length > 0){
-                        this.prop_contractual_pos.splice(0);// Clear existing data 
-                        this.initial_prop_contractual_pos.splice(0);// Clear existing data 
-                         // Create a deep copy of the initial data and store it separately
-                        this.initial_prop_contractual_pos = proposed_contractual_pos.map(item => ({
-                            cos_pos_id2: item.org_id,
-                            cos_pos_desc2: item.org_position,
-                            cos_pos_sg2: item.org_sg,
-                            cos_pos_personnel2: item.org_no_personnel
-                        }));
-                        proposed_contractual_pos.forEach((item, index) => {
-                            // Map each item to a new object with desired property names
-                            const newItem = {
-                                cos_pos_id2: item.org_id,
-                                cos_pos_desc2: item.org_position,
-                                cos_pos_sg2: item.org_sg,
-                                cos_pos_personnel2: item.org_no_personnel
-                            };
-                            this.prop_contractual_pos.push(newItem); // Assign each mapped item to exist_permanent_pos using the index
-                        });
-                    }else{
-                        this.prop_contractual_pos.splice(0); 
-                        this.prop_contractual_pos.push({ cos_pos_id2: "", cos_pos_desc2: "", cos_pos_sg2: "", cos_pos_personnel2: "" });
-                        this.initial_prop_contractual_pos.push({ cos_pos_id2: "", cos_pos_desc2: "", cos_pos_sg2: "", cos_pos_personnel2: "" });
-                    }  
+                    // Existing Permanent Positions
+                    this.processPositions(res.data['existing_permanent'], this.exist_permanent_pos, this.initial_exist_permanent_pos, 'prmnt_pos_id', 'prmnt_pos', false, 'totalExistingPermanent');
+
+                    // Existing Contractual Positions
+                    this.processPositions(res.data['existing_contractual'], this.exist_contractual_pos, this.initial_exist_contractual_pos, 'cos_pos_id', 'cos_pos', false, 'totalExistingContractual');
+
+                    // Proposed Permanent Positions (with suffix "2")
+                    this.processPositions(res.data['proposed_permanent'], this.prop_permanent_pos, this.initial_prop_permanent_pos, 'prmnt_pos_id2', 'prmnt_pos', true, 'totalPropPermanent');
+
+                    // Proposed Contractual Positions (with suffix "2")
+                    this.processPositions(res.data['proposed_contractual'], this.prop_contractual_pos, this.initial_prop_contractual_pos, 'cos_pos_id2', 'cos_pos', true, 'totalPropContractual');
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
@@ -2198,10 +2092,43 @@ export default {
                 this.isLoading = false;
             }    
         },
-         // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
-         checkAndSaveDraft(module, field, err) {
+        processPositions(dataKey, targetArray, initialArray, idPrefix, positionPrefix, useSuffix = false, totalField) {
+            let positions = dataKey;
+            let totalPersonnel = 0; // Variable to keep track of the total personnel
+            
+            if (positions.length > 0) {
+                targetArray.splice(0); // Clear existing data
+                initialArray.splice(0); // Clear existing data
+                
+                // Create a deep copy of the initial data
+                initialArray.push(...positions.map(item => ({
+                    [`${idPrefix}`]: item.org_id,
+                    [`${positionPrefix}_desc${useSuffix ? '2' : ''}`]: item.org_position,
+                    [`${positionPrefix}_sg${useSuffix ? '2' : ''}`]: item.org_sg,
+                    [`${positionPrefix}_personnel${useSuffix ? '2' : ''}`]: item.org_no_personnel
+                })));
+
+                // Map each item to a new object with desired property names
+                positions.forEach(item => {
+                    totalPersonnel += item.org_no_personnel; // Add to total personnel
+                    targetArray.push({
+                        [`${idPrefix}`]: item.org_id,
+                        [`${positionPrefix}_desc${useSuffix ? '2' : ''}`]: item.org_position,
+                        [`${positionPrefix}_sg${useSuffix ? '2' : ''}`]: item.org_sg,
+                        [`${positionPrefix}_personnel${useSuffix ? '2' : ''}`]: item.org_no_personnel
+                    });
+                });
+                this[totalField] = totalPersonnel;
+            } else {
+                targetArray.splice(0); // Clear existing data
+                targetArray.push({ [`${idPrefix}`]: "", [`${positionPrefix}_desc${useSuffix ? '2' : ''}`]: "", [`${positionPrefix}_sg${useSuffix ? '2' : ''}`]: "", [`${positionPrefix}_personnel${useSuffix ? '2' : ''}`]: "" });
+                initialArray.push({ [`${idPrefix}`]: "", [`${positionPrefix}_desc${useSuffix ? '2' : ''}`]: "", [`${positionPrefix}_sg${useSuffix ? '2' : ''}`]: "", [`${positionPrefix}_personnel${useSuffix ? '2' : ''}`]: "" });
+            }
+        },
+        // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
+        checkAndSaveDraft(module, field, err) {
             const isChanged = this.checkAndSaveChanges(module, field, err);
-            if (isChanged) {
+            if(isChanged) {
                 this.saveAsDraft(module, field, ''); // Save the changes if there's any change
             }
         },
@@ -2212,22 +2139,23 @@ export default {
             let positionPrefix = '';
             let positionSuffix = '';
 
+            // Define module specific data and prefixes
             if (module === 'exist_prmnt') {
                 arrayPosition = this.exist_permanent_pos;
                 initialArray = this.initial_exist_permanent_pos;
                 positionPrefix = 'prmnt_pos';
                 positionSuffix = '';
-            }else if (module === 'exist_cos') {
+            } else if (module === 'exist_cos') {
                 arrayPosition = this.exist_contractual_pos;
                 initialArray = this.initial_exist_contractual_pos;
                 positionPrefix = 'cos_pos';
                 positionSuffix = '';
-            }else if (module === 'prop_prmnt') {
+            } else if (module === 'prop_prmnt') {
                 arrayPosition = this.prop_permanent_pos;
                 initialArray = this.initial_prop_permanent_pos;
                 positionPrefix = 'prmnt_pos';
                 positionSuffix = '2';
-            }else {
+            } else {
                 arrayPosition = this.prop_contractual_pos;
                 initialArray = this.initial_prop_contractual_pos;
                 positionPrefix = 'cos_pos';
@@ -2235,13 +2163,14 @@ export default {
             }
 
             const isChanged = arrayPosition.some((newItem, index) => {
-                const initialItem = initialArray[index];
-
-                // Ensure both newItem and initialItem exist
-                if (!newItem || !initialItem) {
-                    return false; // Skip if either is undefined
+                // If newItem is undefined, assume there's a change and proceed with saving
+                if (!newItem) {
+                    console.log('Skipping comparison: newItem is missing, assuming change.');
+                    return true; // Proceed with saving the draft
                 }
 
+                // If initialItem is undefined, proceed as if there’s a change
+                const initialItem = initialArray[index] || {}; // Default to empty object if undefined
                 // Check if any field is empty or undefined
                 if (
                     !newItem[`${positionPrefix}_desc${positionSuffix}`] || 
@@ -2269,25 +2198,22 @@ export default {
                     return false; // Skip the save action if there's a duplicate
                 }
 
-                // Compare field by field based on the passed 'field' parameter
-                switch (field) {
-                    case `${positionPrefix}_desc${positionSuffix}`:
-                    return newItem[`${positionPrefix}_desc${positionSuffix}`] !== initialItem[`${positionPrefix}_desc${positionSuffix}`];
-                    case `${positionPrefix}_sg${positionSuffix}`:
-                    return newItem[`${positionPrefix}_sg${positionSuffix}`] !== initialItem[`${positionPrefix}_sg${positionSuffix}`];
-                    case `${positionPrefix}_personnel${positionSuffix}`:
-                    return newItem[`${positionPrefix}_personnel${positionSuffix}`] !== initialItem[`${positionPrefix}_personnel${positionSuffix}`];
-                    default:
-                    // If no specific field is specified, check all fields
-                    return (
-                        newItem[`${positionPrefix}_desc${positionSuffix}`] !== initialItem[`${positionPrefix}_desc${positionSuffix}`] ||
-                        newItem[`${positionPrefix}_sg${positionSuffix}`] !== initialItem[`${positionPrefix}_sg${positionSuffix}`] ||
-                        newItem[`${positionPrefix}_personnel${positionSuffix}`] !== initialItem[`${positionPrefix}_personnel${positionSuffix}`]
-                    );
+                // Check if any of the fields in newItem have been updated
+                const isUpdated = (
+                    (newItem[`${positionPrefix}_desc${positionSuffix}`] !== initialItem[`${positionPrefix}_desc${positionSuffix}`] && newItem[`${positionPrefix}_desc${positionSuffix}`] !== "") ||
+                    (newItem[`${positionPrefix}_sg${positionSuffix}`] !== initialItem[`${positionPrefix}_sg${positionSuffix}`] && newItem[`${positionPrefix}_sg${positionSuffix}`] !== "") ||
+                    (newItem[`${positionPrefix}_personnel${positionSuffix}`] !== initialItem[`${positionPrefix}_personnel${positionSuffix}`] && newItem[`${positionPrefix}_personnel${positionSuffix}`] !== "")
+                );
+
+                if (isUpdated) {
+                    console.log('Field has been updated.');
+                    return true; // Proceed with saving the draft since there are updates
                 }
+
+                return false; // No changes detected
             });
 
-            return isChanged;
+            return isChanged; // If any item was updated, return true (indicating changes)
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -2473,38 +2399,26 @@ export default {
                 formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 formData.append('start_year', startYear);
                 //Append the data in both tables of ict 0rg charts
+                function appendFormDataForModule(formData, moduleName, dataArray) {
+                    dataArray.forEach((positionItem, index) => {
+                        for (const key in positionItem) {
+                            if (positionItem.hasOwnProperty(key)) {
+                                formData.append(`${moduleName}[${index}][${key}]`, positionItem[key]);
+                            }
+                        }
+                    });
+                }
                 //Existing Permanent Positions
-                this.exist_permanent_pos.forEach((positionItem, index) => {
-                    for (const key in positionItem) {
-                        if (positionItem.hasOwnProperty(key)) {
-                            formData.append(`exist_permanent_pos[${index}][${key}]`, positionItem[key]);
-                        }
-                    }
-                });
+                appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos);
+
                 //Existing Contractual Positions
-                this.exist_contractual_pos.forEach((positionItem, index) => {
-                    for (const key in positionItem) {
-                        if (positionItem.hasOwnProperty(key)) {
-                            formData.append(`exist_contractual_pos[${index}][${key}]`, positionItem[key]);
-                        }
-                    }
-                });
+                appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos);
+
                 //Proposed Permanent Positions
-                this.prop_permanent_pos.forEach((positionItem, index) => {
-                    for (const key in positionItem) {
-                        if (positionItem.hasOwnProperty(key)) {
-                            formData.append(`prop_permanent_pos[${index}][${key}]`, positionItem[key]);
-                        }
-                    }
-                });
+                appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos);
+
                 //Proposed Contractual Positions
-                this.prop_contractual_pos.forEach((positionItem, index) => {
-                    for (const key in positionItem) {
-                        if (positionItem.hasOwnProperty(key)) {
-                            formData.append(`prop_contractual_pos[${index}][${key}]`, positionItem[key]);
-                        }
-                    }
-                });
+                appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos);
 
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
@@ -2527,6 +2441,7 @@ export default {
                         text: response.data.error,
                     });
                 } else {
+                    this.autosave = false;
                     // Success case
                     Swal.fire({
                         icon: 'success',

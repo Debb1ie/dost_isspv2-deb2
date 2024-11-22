@@ -664,6 +664,9 @@
                                 <!-- Button -->
                                 <div class="flex items-center">
                                     <!-- Input Box -->
+                                     <!-- Input Box -->
+                                    <input ref="inputElement_pmf" @input="filterTable_pmf" v-show="searchExpanded_pmf" type="text"  v-model="searchQuery_pmf" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                                    <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch_pmf"/>
                                     <button type="button" @click="openModal_add_pmf(true)" :disabled="isDisabled"
                                     :class="{'cursor-not-allowed': isDisabled}" 
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">

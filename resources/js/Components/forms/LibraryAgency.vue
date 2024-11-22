@@ -22,7 +22,7 @@
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModal.agn_id"/>
                             <span class="flex flex-row label-text">Agency Logo</span>
-                            <FileUpload style="max-width:50%" ref="img_file" class="bg-transparent overflow-hidden" :initial-value="agn_logo" @file-selected="handleFileSelected"/>
+                            <FileUpload ref="img_file" class="bg-transparent overflow-hidden small-upload" :initial-value="agn_logo" @file-selected="handleFileSelected"/>
                             <p v-if="errors.agn_logo" class="text-red-500 text-sm mt-1 text-error">{{ errors.agn_logo[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
