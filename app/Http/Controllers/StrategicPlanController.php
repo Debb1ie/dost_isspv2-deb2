@@ -80,7 +80,8 @@ class StrategicPlanController extends Controller
                 }else if($section == 'ICT Projects'){
                     $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
                 }else{
-                    $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure'];
+                    $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
+                                'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
                 }
                 $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
                 ->where('log_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo')->get();

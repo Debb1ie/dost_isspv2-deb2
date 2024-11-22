@@ -1246,8 +1246,10 @@ export default {
             editedIndex: -1,
             searchQuery: "",
             searchQuery_rr: "",
+            searchQuery_pmf: "",
             searchExpanded: false,
             searchExpanded_rr: false,
+            searchExpanded_pmf: false,
             filteredDataProj: [],
             filteredData: [],
             errors: {},
@@ -1711,6 +1713,20 @@ export default {
 
             setTimeout(() => {
                     this.$refs.inputElement_rr.focus();
+            }, 100);
+        },
+        filterTable_pmf() {
+            this.getPMF(this.ict_proj_id);
+        },
+        toggleSearch_pmf() {
+            if(this.searchQuery_pmf != null){
+                this.searchQuery_pmf = null;
+                this.getPMF(this.ict_proj_id);
+            }
+            this.searchExpanded_pmf = !this.searchExpanded_pmf;
+
+            setTimeout(() => {
+                    this.$refs.inputElement_pmf.focus();
             }, 100);
         },
         clearError(field, frm) {
@@ -2635,8 +2651,9 @@ export default {
             try {
                 this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                this.searchQuery_pmf = this.searchQuery_pmf ? this.searchQuery_pmf : null;
                 await axios
-                    .get("/get-pmf/" + proj_id)
+                    .get("/get-pmf/" + proj_id + "/" + this.searchQuery_pmf)
                     .then((res) => {
                         this.pmfs = res.data;
                         if (res.data.length == 0) {

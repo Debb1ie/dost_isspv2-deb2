@@ -1057,13 +1057,35 @@ class IctProjectController extends Controller
     }
 
     //Get project pmf
-    public function getPMF(int $id){
-        $pmf = PMFModel::select('msm_id', 'msm_hierarchy as hierarchy', 'msm_outcome as outcome', 'msm_method as methods', 'msm_rspnsble as rspnsble')
-        ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
-        ->where('msm_prj_id', $id)
-        ->orderBy('msm_hierarchy', 'asc')
-        ->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble')
-        ->get();
+    public function getPMF(int $id, string $search = null){
+        // Default PMF query
+        $pmf = PMFModel::select(
+                'msm_id',
+                'msm_hierarchy as hierarchy',
+                'msm_outcome as outcome',
+                'msm_method as methods',
+                'msm_rspnsble as rspnsble'
+                )
+            ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
+            ->where('msm_prj_id', $id);
+
+        // Search PMF if provided
+        if ($search && $search !== 'null') {
+            $pmf = $pmf->where(function ($query) use ($search) {
+                $query->where('msm_hierarchy', 'LIKE', '%' . $search . '%')
+                    ->orWhere('msm_outcome', 'LIKE', '%' . $search . '%')
+                    ->orWhere('msm_method', 'LIKE', '%' . $search . '%')
+                    ->orWhere('msm_rspnsble', 'LIKE', '%' . $search . '%')
+                    ->orWhere('ovi_indicator', 'LIKE', '%' . $search . '%')
+                    ->orWhere('ovi_baseline', 'LIKE', '%' . $search . '%')
+                    ->orWhere('ovi_target', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        // Group by necessary fields and order the results
+        $pmf = $pmf->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble')
+            ->orderBy('msm_hierarchy', 'asc')
+            ->get();
 
         $pmfArray = [];
 
@@ -1084,7 +1106,6 @@ class IctProjectController extends Controller
 
             array_push($pmfArray, $data);
         }
-        
         return response()->json($pmfArray);
     }
 

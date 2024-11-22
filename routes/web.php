@@ -122,7 +122,7 @@ Route::middleware([
         Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
 
         //Manage PMF
-        Route::get('/get-pmf/{id}', [IctProjectController::class, 'getPMF']);
+        Route::get('/get-pmf/{id}/{search?}', [IctProjectController::class, 'getPMF']);
         Route::get('/get-pmf-info/{id}', [IctProjectController::class, 'getPMFInfo']);
         
         //Manage Resource Requirements
