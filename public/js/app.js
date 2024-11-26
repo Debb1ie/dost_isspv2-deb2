@@ -77885,6 +77885,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         this.errors[field] = ['Invalid input!'];
       }
       //alert(isValidNumber + '-' + isValidNumber2);
+      if (cleanedValue > 50000) {
+        this.frmModal.itm_class = 1; // CO
+      } else if (cleanedValue > 0 && cleanedValue < 50000) {
+        this.frmModal.itm_class = 2; // MOOE
+      } else {
+        this.frmModal.itm_class = ''; //none by default
+      }
       // Update the model value
       this.frmModal[field] = cleanedValue;
     },
@@ -88179,8 +88186,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                       // Validate for null or undefined values
                       if (value === null || value === 'null' || value === undefined) {
                         value = '';
-                        // this.errors_pos[`${moduleName}[${index}][${key}]`] = ['This field is required'];
-                        //throw new Error(`Null or undefined value found in ${moduleName}[${index}][${key}]`);
                       }
                       formData.append("".concat(moduleName, "[").concat(index, "][").concat(key, "]"), value);
                     }
@@ -97275,6 +97280,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, "Classify the item into Allotment Class", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
         name: "rr_allot_class",
         id: "rr_allot_class",
+        disabled: "",
         "class": "my-1 block w-72 border-gray-400 w-full rounded-md",
         "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
           return $data.frmModal.itm_class = $event;

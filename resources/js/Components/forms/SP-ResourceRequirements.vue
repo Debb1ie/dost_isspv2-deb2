@@ -2491,8 +2491,6 @@ export default {
                                 // Validate for null or undefined values
                                 if (value === null || value === 'null' || value === undefined) {
                                     value = '';
-                                    // this.errors_pos[`${moduleName}[${index}][${key}]`] = ['This field is required'];
-                                    //throw new Error(`Null or undefined value found in ${moduleName}[${index}][${key}]`);
                                 }
                                 formData.append(`${moduleName}[${index}][${key}]`, value);
                             }

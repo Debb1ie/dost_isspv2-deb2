@@ -29,7 +29,7 @@
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <select name="rr_allot_class" id="rr_allot_class"
+                            <select name="rr_allot_class" id="rr_allot_class" disabled
                                     class="my-1 block w-72 border-gray-400 w-full rounded-md"
                                     v-model="frmModal.itm_class">
                                     <option value="1">
@@ -365,6 +365,13 @@ export default {
                 this.errors[field] = ['Invalid input!'];
             }
             //alert(isValidNumber + '-' + isValidNumber2);
+            if(cleanedValue > 50000){
+                this.frmModal.itm_class = 1;// CO
+            }else if(cleanedValue > 0 && cleanedValue < 50000){
+                this.frmModal.itm_class = 2;// MOOE
+            }else{
+                this.frmModal.itm_class = '';//none by default
+            }
             // Update the model value
             this.frmModal[field] = cleanedValue;
         },
