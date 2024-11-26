@@ -31,6 +31,33 @@ class ResourceRequirementsController extends Controller
         return Inertia::render('PartTwo');
     }
 
+    protected function checkForDuplicates($attribute, $value, $fail, $inputArray)
+    {
+        // Filter out empty values
+        $filteredInput = array_filter($inputArray, fn($item) => !empty($item));
+
+        // Count occurrences of each value
+        $occurrences = array_count_values($filteredInput);
+
+        // Get the current index from the attribute
+        preg_match('/\d+/', $attribute, $matches);
+        $currentIndex = $matches[0] ?? 0;
+
+        // Check if the current value has duplicates
+        if (isset($occurrences[$value]) && $occurrences[$value] > 1) {
+            // Check if this value has already been validated before this index
+            $occurrencesBefore = array_reduce(
+                array_slice($filteredInput, 0, $currentIndex),
+                fn($count, $item) => $count + ($item === $value ? 1 : 0),
+                0
+            );
+
+            if ($occurrencesBefore > 0) {
+                $fail("This position has already been selected.");
+            }
+        }
+    }
+
     public function storeResourceICTStruct(Request $request)
     {
         $messages = [
@@ -42,21 +69,58 @@ class ResourceRequirementsController extends Controller
             'proposed_ict_org_struct_upload' => 'required',
             'placement_ict_org_struct_upload' => 'required',
             //validate existing permanent positions
-            'exist_permanent_pos.*.prmnt_pos_desc' => 'required',
+            'exist_permanent_pos.*.prmnt_pos_desc' => ['required',  
+                function ($attribute, $value, $fail) use ($request) {
+                    $this->checkForDuplicates(
+                        $attribute,
+                        $value,
+                        $fail,
+                        $request->input('exist_permanent_pos.*.prmnt_pos_desc')
+                    );
+                }
+            ],
             'exist_permanent_pos.*.prmnt_pos_sg' => 'required',
             'exist_permanent_pos.*.prmnt_pos_personnel' => 'required',
             //validate existing contractual positions
             // 'exist_contractual_pos.*.cos_pos_desc' => 'required',
-            // 'exist_contractual_pos.*.cos_pos_sg' => 'required',
-            // 'exist_contractual_pos.*.cos_pos_personnel' => 'required',
-            // //validate proposed permanent positions
-            // 'prop_permanent_pos.*.prmnt_pos_desc2' => 'required',
-            // 'prop_permanent_pos.*.prmnt_pos_sg2' => 'required',
-            // 'prop_permanent_pos.*.prmnt_pos_personnel2' => 'required',
-            // //validate proposed contractual positions
-            // 'prop_contractual_pos.*.cos_pos_desc2' => 'required',
-            // 'prop_contractual_pos.*.cos_pos_sg2' => 'required',
-            // 'prop_contractual_pos.*.cos_pos_personnel2' => 'required',
+            'exist_contractual_pos.*.cos_pos_desc' => ['required', 
+                function ($attribute, $value, $fail) use ($request) {
+                    $this->checkForDuplicates(
+                        $attribute,
+                        $value,
+                        $fail,
+                        $request->input('exist_contractual_pos.*.cos_pos_desc')
+                    );
+                }
+            ],
+            'exist_contractual_pos.*.cos_pos_sg' => 'required',
+            'exist_contractual_pos.*.cos_pos_personnel' => 'required',
+            //validate proposed permanent positions
+            'prop_permanent_pos.*.prmnt_pos_desc2' => ['required', 
+                function ($attribute, $value, $fail) use ($request) {
+                    $this->checkForDuplicates(
+                        $attribute,
+                        $value,
+                        $fail,
+                        $request->input('prop_permanent_pos.*.prmnt_pos_desc2')
+                    );
+                }
+            ],
+            'prop_permanent_pos.*.prmnt_pos_sg2' => 'required',
+            'prop_permanent_pos.*.prmnt_pos_personnel2' => 'required',
+            //validate proposed contractual positions
+            'prop_contractual_pos.*.cos_pos_desc2' => ['required', 
+                function ($attribute, $value, $fail) use ($request) {
+                    $this->checkForDuplicates(
+                        $attribute,
+                        $value,
+                        $fail,
+                        $request->input('prop_contractual_pos.*.cos_pos_desc2')
+                    );
+                }
+            ],
+            'prop_contractual_pos.*.cos_pos_sg2' => 'required',
+            'prop_contractual_pos.*.cos_pos_personnel2' => 'required',
         ], $messages);
 
         if ($validator->fails()) {
@@ -254,19 +318,18 @@ class ResourceRequirementsController extends Controller
         // Process Existing Permanent Positions
         foreach ($request->exist_permanent_pos as $exist_prmnt) {
             $prmnt_pos_id = $exist_prmnt['prmnt_pos_id'];
-            if (isset($existingPositions[$prmnt_pos_id])) {
+            if (isset($prmnt_pos_id)) {
                 $existingPos = $existingPositions[$prmnt_pos_id];
-                
-                // Check for differences
-                $this->checkAndLogChanges($exist_prmnt, $existingPos, $alteredData_pos, 'Existing Permanent Position', $sspID, $old_ssp_revision);
+               // Check for differences
+               $this->checkAndLogChanges($exist_prmnt, $existingPos, $alteredData_pos, 'Existing Permanent Position', $sspID, $old_ssp_revision);
 
-                // Update position
-                $existingPos->update([
-                    'org_position' => $exist_prmnt['prmnt_pos_desc'],
-                    'org_sg' => $exist_prmnt['prmnt_pos_sg'],
-                    'org_no_personnel' => $exist_prmnt['prmnt_pos_personnel'],
-                ]);
-            } else {
+               // Update position
+               $existingPos->update([
+                   'org_position' => $exist_prmnt['prmnt_pos_desc'],
+                   'org_sg' => $exist_prmnt['prmnt_pos_sg'],
+                   'org_no_personnel' => $exist_prmnt['prmnt_pos_personnel'],
+               ]);
+            }else {
                 // Create new permanent position if it doesn't exist
                 $position = ICTOrgStructureDiagram::create([
                     'org_ssp_id' => $sspID,
@@ -1161,6 +1224,19 @@ class ResourceRequirementsController extends Controller
             
             $log->save_logs('Deleted a Resource Requirements entry');
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
+        }
+    }
+
+    //Delete resource requirement
+    public function deletePosition(int $id, $type, UserLogsController $log){
+        try {
+            $position = ICTOrgStructureDiagram::where('org_id', $id);
+            $position->delete();
+            
+            $log->save_logs('Deleted ' . $type . ' entry.');
+            return response()->json(['success' => true, 'message' => $type. ' deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
         }

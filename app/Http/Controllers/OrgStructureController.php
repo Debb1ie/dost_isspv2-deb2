@@ -301,7 +301,6 @@ class OrgStructureController extends Controller
         try {   
             $messages = [
                 'required' => 'This field is required.',
-                // 'unique_budget_src_fund' => 'This Funding source is already selected.',
             ];
              // Validate the request data
             $validator = Validator::make($request->all(), [
@@ -338,7 +337,7 @@ class OrgStructureController extends Controller
 
                         // If the value has been seen before, add the error
                         if ($occurrencesBefore > 0) {
-                            $fail("This source of fund is already selected.");
+                            $fail("This source of funds has already been selected.");
                         }
                     }
                 }],

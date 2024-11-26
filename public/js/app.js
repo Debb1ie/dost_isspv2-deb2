@@ -85600,7 +85600,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             console.log("Cannot save as draft: Duplicate budget_src_fund found: ".concat(newItem.budget_src_fund));
             //this.autosave =
             //this.autosave.autosave_msg_budget = 'This source of fund is already selected.';
-            _this3.errors[err] = ['This source of fund is already selected.'];
+            _this3.errors[err] = ['This source of funds has already been selected.'];
             return false; // Skip the save action if there's a duplicate
           }
 
@@ -86223,7 +86223,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         });
         var newBudgetSource = this.budget[this.budget.length - 1].budget_src_fund;
         if (selectedFunds.includes(newBudgetSource)) {
-          this.errors["budget.".concat(this.budget.length - 1, ".budget_src_fund")] = ['This source of fund is already selected.'];
+          this.errors["budget.".concat(this.budget.length - 1, ".budget_src_fund")] = ['This source of funds has already been selected.'];
           return;
         }
       }
@@ -86510,15 +86510,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _TextInput_vue__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../TextInput.vue */ "./resources/js/Components/TextInput.vue");
 /* harmony import */ var _TextEditor_vue__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../TextEditor.vue */ "./resources/js/Components/TextEditor.vue");
 /* harmony import */ var _FileUpload_vue__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../FileUpload.vue */ "./resources/js/Components/FileUpload.vue");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_9__);
 /* harmony import */ var _Modal_vue__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../Modal.vue */ "./resources/js/Components/Modal.vue");
 /* harmony import */ var vue_select__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! vue-select */ "./node_modules/vue-select/dist/vue-select.es.js");
 /* harmony import */ var _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @vuepic/vue-datepicker */ "./node_modules/@vuepic/vue-datepicker/dist/vue-datepicker.js");
-/* harmony import */ var _vuepic_vue_datepicker_dist_main_css__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @vuepic/vue-datepicker/dist/main.css */ "./node_modules/@vuepic/vue-datepicker/dist/main.css");
-/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
-/* harmony import */ var ckeditor5__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ckeditor5 */ "./node_modules/ckeditor5/dist/ckeditor5.js");
+/* harmony import */ var _getPositions_json__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../../getPositions.json */ "./resources/js/getPositions.json");
+/* harmony import */ var _vuepic_vue_datepicker_dist_main_css__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @vuepic/vue-datepicker/dist/main.css */ "./node_modules/@vuepic/vue-datepicker/dist/main.css");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
+/* harmony import */ var ckeditor5__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ckeditor5 */ "./node_modules/ckeditor5/dist/ckeditor5.js");
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
@@ -86555,6 +86556,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
+
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     InputLabel: _InputLabel_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
@@ -86573,6 +86575,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   data: function data() {
     var _ref;
     return _ref = {
+      //get list of positions
+      listPositions: [],
       datepickerConfig: {
         allowStopPropagation: true,
         closeOnScroll: false,
@@ -86688,7 +86692,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       cos_pos_personnel2: ""
     }])), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "totalExistingPermanent", 0), "totalExistingContractual", 0), "totalPropPermanent", 0), "totalPropContractual", 0);
   },
-  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapState)('sel_version', ['selectedVersion'])),
+  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('sel_version', ['selectedVersion'])),
   // created(){
   //     this.selVersion = localStorage.getItem("versionNo");
   // },
@@ -86705,8 +86709,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.fetchOngoingICTProjOptions();
     this.fetchInfoSysOptions();
     this.fetchDatabaseOptions();
+    this.getPositions();
   },
   methods: {
+    getPositions: function getPositions() {
+      this.listPositions = _getPositions_json__WEBPACK_IMPORTED_MODULE_13__.map(function (position) {
+        return {
+          label: position.positionDesc,
+          // Use positionDesc as the label
+          value: position.positionDesc // Use positionDesc as the value (you can change this to another property if needed)
+        };
+      });
+    },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },
@@ -86775,6 +86789,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }
       } else {
         this.errors[id] = ['This field is required.'];
+      }
+    },
+    handleSelectChangePosDesc: function handleSelectChangePosDesc(value, module, field, err) {
+      if (value !== null && value !== 'null' && value !== '') {
+        this.errors_pos[err] = [''];
+        this[err] = value;
+        this.checkAndSaveDraft(module, field, err);
+        //console.log(this[err]);
+      } else {
+        this.errors_pos[err] = ['This field is required.'];
       }
     },
     openModal: function openModal() {
@@ -86871,10 +86895,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.frmResReq.rr_allot_class = null;
       this.frmResReq.rr_office = null;
       this.frmResReq.res_ict_ongoing = null;
-      // this.frmResReq.rr_classification = null;
-      // this.frmResReq.rr_ongoing_proj = null;
-      // this.frmResReq.rr_system = null;
-      // this.frmResReq.rr_database = null;
       this.frmResReq.rr_id = null;
       this.ict_item_cost = 0;
       this.totalCost = 0;
@@ -86926,7 +86946,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   for (var key in positionItem) {
                     if (positionItem.hasOwnProperty(key)) {
                       formData.append("".concat(moduleName, "[").concat(index, "][").concat(key, "]"), positionItem[key]);
-                    }
+                    } // console.log(positionItem[key].value);
                   }
                 });
               };
@@ -86956,7 +86976,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               _context.prev = 12;
               _context.next = 15;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].post('/save-as-draft-res-req', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/save-as-draft-res-req', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this3.getCSRFToken()
                 }
@@ -87000,8 +87020,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     addRowPermanent: function addRowPermanent(index, type) {
+      var _this4 = this;
       if (type == 'existing_permanent') {
         if (this.exist_permanent_pos[index].prmnt_pos_desc && this.exist_permanent_pos[index].prmnt_pos_sg && this.exist_permanent_pos[index].prmnt_pos_personnel) {
+          // Check for duplicates: Ensure prmnt_pos_desc is unique
+          var duplicatePosition = this.exist_permanent_pos.some(function (item, idx) {
+            return item.prmnt_pos_desc === _this4.exist_permanent_pos[index].prmnt_pos_desc && idx !== index;
+          });
+          if (duplicatePosition) {
+            // If there is a duplicate, show an error message
+            this.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] = ['This position has already been selected.'];
+            return; // Don't add a new row
+          }
+          // No duplicates, push a new empty row
           // Push a new empty row to the exist_permanent_pos array
           this.exist_permanent_pos.push({
             prmnt_pos_id: '',
@@ -87022,7 +87053,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }
       } else {
         if (this.prop_permanent_pos[index].prmnt_pos_desc2 && this.prop_permanent_pos[index].prmnt_pos_sg2 && this.prop_permanent_pos[index].prmnt_pos_personnel2) {
-          // Push a new empty row to the exist_permanent_pos array
+          // Check for duplicates: Ensure prmnt_pos_desc is unique
+          var _duplicatePosition = this.prop_permanent_pos.some(function (item, idx) {
+            return item.prmnt_pos_desc2 === _this4.prop_permanent_pos[index].prmnt_pos_desc2 && idx !== index;
+          });
+          if (_duplicatePosition) {
+            // If there is a duplicate, show an error message
+            this.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] = ['This position has already been selected.'];
+            return; // Don't add a new row
+          }
+          // Push a new empty row to the prop_permanent_pos array
           this.prop_permanent_pos.push({
             prmnt_pos_id2: '',
             prmnt_pos_desc2: '',
@@ -87043,9 +87083,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     },
     addRowContractual: function addRowContractual(index, type) {
+      var _this5 = this;
       if (type == 'existing_contractual') {
         if (this.exist_contractual_pos[index].cos_pos_desc && this.exist_contractual_pos[index].cos_pos_sg && this.exist_contractual_pos[index].cos_pos_personnel) {
-          // Push a new empty row to the exist_permanent_pos array
+          // Check for duplicates: Ensure prmnt_pos_desc is unique
+          var duplicatePosition = this.exist_contractual_pos.some(function (item, idx) {
+            return item.cos_pos_desc === _this5.exist_contractual_pos[index].cos_pos_desc && idx !== index;
+          });
+          if (duplicatePosition) {
+            // If there is a duplicate, show an error message
+            this.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] = ['This position has already been selected.'];
+            return; // Don't add a new row
+          }
+          // Push a new empty row to the exist_contractual_pos array
           this.exist_contractual_pos.push({
             cos_pos_id: '',
             cos_pos_desc: '',
@@ -87065,7 +87115,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }
       } else {
         if (this.prop_contractual_pos[index].cos_pos_desc2 && this.prop_contractual_pos[index].cos_pos_sg2 && this.prop_contractual_pos[index].cos_pos_personnel2) {
-          // Push a new empty row to the exist_permanent_pos array
+          // Check for duplicates: Ensure prmnt_pos_desc is unique
+          var _duplicatePosition2 = this.prop_contractual_pos.some(function (item, idx) {
+            return item.cos_pos_desc2 === _this5.prop_contractual_pos[index].cos_pos_desc2 && idx !== index;
+          });
+          if (_duplicatePosition2) {
+            // If there is a duplicate, show an error message
+            this.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] = ['This position has already been selected.'];
+            return; // Don't add a new row
+          }
+          // Push a new empty row to the prop_contractual_pos array
           this.prop_contractual_pos.push({
             cos_pos_id2: '',
             cos_pos_desc2: '',
@@ -87103,10 +87162,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         msg = 'Proposed Contractual Position';
         countRows = this.prop_contractual_pos.length;
       }
-      this.deleteRowPosition(index, countRows, type, msg);
+      this.deleteRowPosition(index, countRows, type, msg, pos_id);
     },
-    deleteRowPosition: function deleteRowPosition(index, cntRows, type, msg) {
-      var _this4 = this;
+    deleteRowPosition: function deleteRowPosition(index, cntRows, type, msg, pos_id) {
+      var _this6 = this;
       var module = '';
       if (cntRows > 1) {
         sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -87121,38 +87180,40 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           focusCancel: true
         }).then(function (result) {
           if (result.isConfirmed == true) {
+            axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this6.getCSRFToken();
+            var response = axios__WEBPACK_IMPORTED_MODULE_17__["default"]["delete"]('/delete-position/' + pos_id + "/" + msg);
             sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
               icon: 'success',
               title: msg + ' deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               if (type == 'existing_permanent') {
-                _this4.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] = [''];
-                _this4.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")] = [''];
-                _this4.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")] = [''];
-                _this4.exist_permanent_pos.splice(index, 1);
+                _this6.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] = [''];
+                _this6.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")] = [''];
+                _this6.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")] = [''];
+                _this6.exist_permanent_pos.splice(index, 1);
                 module = 'exist_prmnt';
               } else if (type == 'existing_contractual') {
-                _this4.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] = [''];
-                _this4.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")] = [''];
-                _this4.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")] = [''];
-                _this4.exist_contractual_pos.splice(index, 1);
+                _this6.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] = [''];
+                _this6.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")] = [''];
+                _this6.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")] = [''];
+                _this6.exist_contractual_pos.splice(index, 1);
                 module = 'exist_cos';
               } else if (type == 'proposed_permanent') {
-                _this4.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] = [''];
-                _this4.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")] = [''];
-                _this4.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")] = [''];
-                _this4.prop_permanent_pos.splice(index, 1);
+                _this6.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] = [''];
+                _this6.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")] = [''];
+                _this6.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")] = [''];
+                _this6.prop_permanent_pos.splice(index, 1);
                 module = 'prop_prmnt';
               } else {
-                _this4.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] = [''];
-                _this4.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")] = [''];
-                _this4.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")] = [''];
-                _this4.prop_contractual_pos.splice(index, 1);
+                _this6.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] = [''];
+                _this6.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")] = [''];
+                _this6.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")] = [''];
+                _this6.prop_contractual_pos.splice(index, 1);
                 module = 'prop_cos';
               }
               //save as draft again the changes
-              _this4.saveAsDraft(module, type, '');
+              _this6.saveAsDraft(module, type, '');
             });
           }
         });
@@ -87286,23 +87347,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Get ICT equipment cost
     getItemCost: function getItemCost(id) {
-      var _this5 = this;
+      var _this7 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this5.getCSRFToken();
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this7.getCSRFToken();
               _context2.next = 3;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-item-cost/" + id).then(function (res) {
-                var formattedCost = _this5.formatCurrency(parseFloat(res.data.itm_cost));
-                _this5.frmResReq.rr_allot_class = res.data.itm_class;
-                _this5.totalCost = 0;
-                if (_this5.units.length > 0) {
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-item-cost/" + id).then(function (res) {
+                var formattedCost = _this7.formatCurrency(parseFloat(res.data.itm_cost));
+                _this7.frmResReq.rr_allot_class = res.data.itm_class;
+                _this7.totalCost = 0;
+                if (_this7.units.length > 0) {
                   var percentagePerYear = 0.2;
                   var cost = parseFloat(res.data.itm_cost);
                   var unitCosts = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)([]);
-                  var duration = parseInt(_this5.units[_this5.units.length - 1].rr_prop_year) - parseInt(_this5.units[0].rr_prop_year) + 1;
-                  var minDate = parseInt(_this5.units[0].rr_prop_year);
+                  var duration = parseInt(_this7.units[_this7.units.length - 1].rr_prop_year) - parseInt(_this7.units[0].rr_prop_year) + 1;
+                  var minDate = parseInt(_this7.units[0].rr_prop_year);
 
                   // create complete list of year with 20% increment per year
                   for (var i = 0; i < duration; i++) {
@@ -87314,7 +87375,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     cost = cost + cost * percentagePerYear;
                   }
                   //display cost if input year matched in complete list
-                  _this5.units.forEach(function (item1, index) {
+                  _this7.units.forEach(function (item1, index) {
                     var match = unitCosts.value.find(function (item2) {
                       return item2.year === parseInt(item1.rr_prop_year);
                     });
@@ -87325,23 +87386,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
                     if (match) {
                       var newCost;
-                      if (_this5.units[index].rr_prop_unit > 1) {
-                        newCost = _this5.units[index].rr_prop_unit * match.value;
+                      if (_this7.units[index].rr_prop_unit > 1) {
+                        newCost = _this7.units[index].rr_prop_unit * match.value;
                       } else {
                         newCost = match.value;
                       }
-                      _this5.units[index].rr_prop_cost = _this5.formatCurrency(newCost);
-                      _this5.units[index].rr_prop_unit_cost = match.value;
-                      _this5.totalCost = _this5.totalCost + newCost;
-                      _this5.ict_item_cost = match.value;
+                      _this7.units[index].rr_prop_cost = _this7.formatCurrency(newCost);
+                      _this7.units[index].rr_prop_unit_cost = match.value;
+                      _this7.totalCost = _this7.totalCost + newCost;
+                      _this7.ict_item_cost = match.value;
                     } else {
                       console.log("No match found for item: ".concat(item1.rr_prop_year));
                     }
                   });
                 } else {
-                  _this5.ict_item_cost = res.data.itm_cost;
-                  _this5.totalCost = parseFloat(res.data);
-                  _this5.units[0].rr_prop_cost = formattedCost;
+                  _this7.ict_item_cost = res.data.itm_cost;
+                  _this7.totalCost = parseFloat(res.data);
+                  _this7.units[0].rr_prop_cost = formattedCost;
                 }
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
@@ -87354,19 +87415,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchIctOptions: function fetchIctOptions() {
-      var _this6 = this;
+      var _this8 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var response;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this6.getCSRFToken();
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this8.getCSRFToken();
               _context3.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get('/get-ict-items');
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-ict-items');
             case 4:
               response = _context3.sent;
-              _this6.ictOptions = response.data.map(function (item) {
+              _this8.ictOptions = response.data.map(function (item) {
                 return {
                   value: item.itm_id,
                   label: item.itm_name
@@ -87386,20 +87447,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchOfficeOptions: function fetchOfficeOptions() {
-      var _this7 = this;
+      var _this9 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         var agencyID, response;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
               _context4.prev = 0;
-              agencyID = _this7.agencyID > 0 ? _this7.agencyID : _this7.initialAgencyID;
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this7.getCSRFToken();
+              agencyID = _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this9.getCSRFToken();
               _context4.next = 5;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get('/get-agency-offices/' + agencyID);
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-agency-offices/' + agencyID);
             case 5:
               response = _context4.sent;
-              _this7.officeOptions = response.data.map(function (item) {
+              _this9.officeOptions = response.data.map(function (item) {
                 return {
                   value: item.ofc_id,
                   label: item.ofc_name
@@ -87419,19 +87480,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchOngoingICTProjOptions: function fetchOngoingICTProjOptions() {
-      var _this8 = this;
+      var _this10 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
               _context5.prev = 0;
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this8.getCSRFToken();
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
               _context5.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-ict-projects/" + _this8.startCY + "/" + _this8.endCY + "/0");
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-ict-projects/" + _this10.startCY + "/" + _this10.endCY + "/0");
             case 4:
               response = _context5.sent;
-              _this8.ongoingProjOptions = response.data.map(function (item) {
+              _this10.ongoingProjOptions = response.data.map(function (item) {
                 return {
                   value: item.prj_id,
                   label: item.prj_name
@@ -87451,20 +87512,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchInfoSysOptions: function fetchInfoSysOptions() {
-      var _this9 = this;
+      var _this11 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         var agency, response;
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
               _context6.prev = 0;
-              agency = _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID;
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this9.getCSRFToken();
+              agency = _this11.agencyID > 0 ? _this11.agencyID : _this11.initialAgencyID;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this11.getCSRFToken();
               _context6.next = 5;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get('/get-sel-is/' + agency);
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-sel-is/' + agency);
             case 5:
               response = _context6.sent;
-              _this9.infoSysOptions = response.data.map(function (item) {
+              _this11.infoSysOptions = response.data.map(function (item) {
                 return {
                   value: item.sys_id,
                   label: item.sys_name
@@ -87484,20 +87545,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchDatabaseOptions: function fetchDatabaseOptions() {
-      var _this10 = this;
+      var _this12 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
         var agency, response;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
               _context7.prev = 0;
-              agency = _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID;
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
+              agency = _this12.agencyID > 0 ? _this12.agencyID : _this12.initialAgencyID;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this12.getCSRFToken();
               _context7.next = 5;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get('/get-sel-dbreq/' + agency);
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-sel-dbreq/' + agency);
             case 5:
               response = _context7.sent;
-              _this10.infoDbaseOptions = response.data.map(function (item) {
+              _this12.infoDbaseOptions = response.data.map(function (item) {
                 return {
                   value: item.db_id,
                   label: item.db_name
@@ -87518,48 +87579,48 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // save resource requirements
     saveResourceRequirements: function saveResourceRequirements() {
-      var _this11 = this;
+      var _this13 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
-        var _this11$frmResReq$rr_, formData, agencyID, response, type, msg;
+        var _this13$frmResReq$rr_, formData, agencyID, response, type, msg;
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) switch (_context8.prev = _context8.next) {
             case 0:
               _context8.prev = 0;
-              _this11.isLoading = true;
+              _this13.isLoading = true;
               formData = new FormData(); // Append units data
-              _this11.units.forEach(function (unitsItem, index) {
+              _this13.units.forEach(function (unitsItem, index) {
                 for (var key in unitsItem) {
                   if (unitsItem.hasOwnProperty(key)) {
                     formData.append("units[".concat(index, "][").concat(key, "]"), unitsItem[key]);
                   }
                 }
               });
-              agencyID = _this11.agencyID > 0 ? _this11.agencyID : _this11.initialAgencyID;
+              agencyID = _this13.agencyID > 0 ? _this13.agencyID : _this13.initialAgencyID;
               formData.append('agencyID', agencyID);
-              formData.append('rr_id', (_this11$frmResReq$rr_ = _this11.frmResReq.rr_id) !== null && _this11$frmResReq$rr_ !== void 0 ? _this11$frmResReq$rr_ : 0);
+              formData.append('rr_id', (_this13$frmResReq$rr_ = _this13.frmResReq.rr_id) !== null && _this13$frmResReq$rr_ !== void 0 ? _this13$frmResReq$rr_ : 0);
               // formData.append('rr_proj_id', this.ict_proj_id);
-              formData.append('rr_proj_cat', _this11.rr_category);
-              formData.append('rr_item_name', _this11.ict_item_name);
-              formData.append('res_ict_ongoing', _this11.frmResReq.res_ict_ongoing != null ? _this11.frmResReq.res_ict_ongoing : '');
-              if (_this11.frmResReq.rr_ict_item) {
-                formData.append('rr_ict_item', _this11.frmResReq.rr_ict_item.value);
+              formData.append('rr_proj_cat', _this13.rr_category);
+              formData.append('rr_item_name', _this13.ict_item_name);
+              formData.append('res_ict_ongoing', _this13.frmResReq.res_ict_ongoing != null ? _this13.frmResReq.res_ict_ongoing : '');
+              if (_this13.frmResReq.rr_ict_item) {
+                formData.append('rr_ict_item', _this13.frmResReq.rr_ict_item.value);
               }
-              if (_this11.frmResReq.rr_allot_class) {
-                formData.append('rr_allot_class', _this11.frmResReq.rr_allot_class);
+              if (_this13.frmResReq.rr_allot_class) {
+                formData.append('rr_allot_class', _this13.frmResReq.rr_allot_class);
               }
-              if (_this11.frmResReq.rr_office) {
-                formData.append('rr_office', _this11.frmResReq.rr_office.value);
+              if (_this13.frmResReq.rr_office) {
+                formData.append('rr_office', _this13.frmResReq.rr_office.value);
               }
-              formData.append('ssp_id', _this11.ssp_id);
+              formData.append('ssp_id', _this13.ssp_id);
               _context8.next = 16;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].post('/store-resource-req', formData);
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/store-resource-req', formData);
             case 16:
               response = _context8.sent;
               // console.log(response);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 // console.log(response.data.errors);
-                _this11.errors = response.data.errors;
+                _this13.errors = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -87568,15 +87629,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   text: response.data.error
                 });
               } else {
-                type = _this11.rr_category == 1 ? 'Office Productivity ' : 'Continuing Costs ';
-                msg = _this11.editMode == true ? 'updated' : 'added'; // Success case
+                type = _this13.rr_category == 1 ? 'Office Productivity ' : 'Continuing Costs ';
+                msg = _this13.editMode == true ? 'updated' : 'added'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
                   icon: 'success',
                   title: type + 'resource requirement ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this11.closeModal();
-                  _this11.getResourceRequirements(_this11.rr_category);
+                  _this13.closeModal();
+                  _this13.getResourceRequirements(_this13.rr_category);
                 });
               }
               _context8.next = 24;
@@ -87593,7 +87654,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               console.error('There was a problem with the fetch operation:', _context8.t0);
             case 24:
               _context8.prev = 24;
-              _this11.isLoading = false;
+              _this13.isLoading = false;
               return _context8.finish(24);
             case 27:
             case "end":
@@ -87604,44 +87665,44 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Get resource requirements
     getResourceRequirements: function getResourceRequirements(cat_id) {
-      var _this12 = this;
+      var _this14 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
         var start, end, agency;
         return _regeneratorRuntime().wrap(function _callee9$(_context9) {
           while (1) switch (_context9.prev = _context9.next) {
             case 0:
-              _this12.resources = [];
-              if (_this12.startYear > 0 && _this12.endYear > 0) {
+              _this14.resources = [];
+              if (_this14.startYear > 0 && _this14.endYear > 0) {
                 //dynamic year value
-                start = _this12.startYear;
-                end = _this12.endYear;
-              } else if (_this12.startCY > 0 && _this12.endCY > 0) {
+                start = _this14.startYear;
+                end = _this14.endYear;
+              } else if (_this14.startCY > 0 && _this14.endCY > 0) {
                 // initial year value if any
-                start = _this12.startCY;
-                end = _this12.endCY;
+                start = _this14.startCY;
+                end = _this14.endCY;
               } else {
                 // initial year value if any
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
               }
               //check if initial or dynamic agency id variables has value
-              agency = _this12.agencyID > 0 ? _this12.agencyID : _this12.initialAgencyID;
-              _this12.isLoading = true;
+              agency = _this14.agencyID > 0 ? _this14.agencyID : _this14.initialAgencyID;
+              _this14.isLoading = true;
               _context9.prev = 4;
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this12.getCSRFToken();
-              _this12.searchQuery = _this12.searchQuery ? _this12.searchQuery : null;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
+              _this14.searchQuery = _this14.searchQuery ? _this14.searchQuery : null;
               _context9.next = 9;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this12.searchQuery + "/" + agency).then(function (res) {
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this14.searchQuery + "/" + agency).then(function (res) {
                 // console.log(res);
-                _this12.resources = res.data['resources'];
-                _this12.res_years_val = [];
-                _this12.res_years = 1;
-                _this12.res_co_total = {};
-                _this12.res_mooe_total = {};
-                _this12.res_grand_total = {};
-                if (_this12.rr_category == 1) {
+                _this14.resources = res.data['resources'];
+                _this14.res_years_val = [];
+                _this14.res_years = 1;
+                _this14.res_co_total = {};
+                _this14.res_mooe_total = {};
+                _this14.res_grand_total = {};
+                if (_this14.rr_category == 1) {
                   // Loop through each category (e.g., "A. CO", "B. MOOE")
-                  Object.entries(_this12.resources).forEach(function (_ref2) {
+                  Object.entries(_this14.resources).forEach(function (_ref2) {
                     var _ref3 = _slicedToArray(_ref2, 2),
                       category = _ref3[0],
                       subCategories = _ref3[1];
@@ -87658,11 +87719,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                           item = _ref7[0],
                           office = _ref7[1];
                         office.forEach(function (row, index) {
-                          _this12.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                          _this14.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                           var years1 = row.years.map(function (yearObj) {
                             return yearObj.year;
                           });
-                          _this12.res_years_val = _toConsumableArray(new Set([].concat(_toConsumableArray(_this12.res_years_val), _toConsumableArray(years1))));
+                          _this14.res_years_val = _toConsumableArray(new Set([].concat(_toConsumableArray(_this14.res_years_val), _toConsumableArray(years1))));
                           // Sum up the costs for this row (item per year)
                           row.years.forEach(function (yearData) {
                             var year = yearData.year;
@@ -87672,14 +87733,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                             if (!categoryTotalsByYear[year]) {
                               categoryTotalsByYear[year] = 0;
                             }
-                            if (!_this12.res_grand_total[year]) {
-                              _this12.res_grand_total[year] = 0;
+                            if (!_this14.res_grand_total[year]) {
+                              _this14.res_grand_total[year] = 0;
                             }
 
                             // If the cost is a valid number, accumulate it, otherwise, leave as 0
                             if (!isNaN(cost)) {
                               categoryTotalsByYear[year] += cost;
-                              _this12.res_grand_total[year] += cost;
+                              _this14.res_grand_total[year] += cost;
                             }
                           });
                         });
@@ -87687,13 +87748,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     });
                     // Based on the category, store the totals in the appropriate arrays
                     if (category === "A. Capital Outlay") {
-                      _this12.res_co_total = categoryTotalsByYear;
+                      _this14.res_co_total = categoryTotalsByYear;
                     } else if (category === "B. Maintenance and Other Operating Expenses") {
-                      _this12.res_mooe_total = categoryTotalsByYear;
+                      _this14.res_mooe_total = categoryTotalsByYear;
                     }
                   });
                 } else {
-                  Object.entries(_this12.resources).forEach(function (_ref8) {
+                  Object.entries(_this14.resources).forEach(function (_ref8) {
                     var _ref9 = _slicedToArray(_ref8, 2),
                       main = _ref9[0],
                       categories = _ref9[1];
@@ -87712,11 +87773,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                             item = _ref15[0],
                             office = _ref15[1];
                           office.forEach(function (row, index) {
-                            _this12.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                            _this14.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                             var years2 = row.years.map(function (yearObj) {
                               return yearObj.year;
                             });
-                            _this12.res_years_val = _toConsumableArray(new Set([].concat(_toConsumableArray(_this12.res_years_val), _toConsumableArray(years2))));
+                            _this14.res_years_val = _toConsumableArray(new Set([].concat(_toConsumableArray(_this14.res_years_val), _toConsumableArray(years2))));
 
                             // Sum up the costs for this row (item per year)
                             row.years.forEach(function (yearData) {
@@ -87727,14 +87788,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                               if (!categoryTotalsByYear[year]) {
                                 categoryTotalsByYear[year] = 0;
                               }
-                              if (!_this12.res_grand_total[year]) {
-                                _this12.res_grand_total[year] = 0;
+                              if (!_this14.res_grand_total[year]) {
+                                _this14.res_grand_total[year] = 0;
                               }
 
                               // If the cost is a valid number, accumulate it, otherwise, leave as 0
                               if (!isNaN(cost)) {
                                 categoryTotalsByYear[year] += cost;
-                                _this12.res_grand_total[year] += cost;
+                                _this14.res_grand_total[year] += cost;
                               }
                             });
                           });
@@ -87742,9 +87803,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                       });
                       // Based on the category, store the totals in the appropriate arrays
                       if (category === "A. Capital Outlay") {
-                        _this12.res_co_total = categoryTotalsByYear;
+                        _this14.res_co_total = categoryTotalsByYear;
                       } else if (category === "B. Maintenance and Other Operating Expenses") {
-                        _this12.res_mooe_total = categoryTotalsByYear;
+                        _this14.res_mooe_total = categoryTotalsByYear;
                       }
                     });
                   });
@@ -87753,56 +87814,56 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 //alert(diagrams.sspID);
                 if (diagrams.sspID > 0) {
                   var _diagrams$sspID, _diagrams$agn_ict_org, _diagrams$ssp_ict_org, _diagrams$ssp_ict_org2;
-                  _this12.ssp_id = (_diagrams$sspID = diagrams.sspID) !== null && _diagrams$sspID !== void 0 ? _diagrams$sspID : 0;
-                  _this12.existing_ict_org_struct_upload = (_diagrams$agn_ict_org = diagrams.agn_ict_orgchart) !== null && _diagrams$agn_ict_org !== void 0 ? _diagrams$agn_ict_org : '';
-                  _this12.proposed_ict_org_struct_upload = (_diagrams$ssp_ict_org = diagrams.ssp_ict_orgchart) !== null && _diagrams$ssp_ict_org !== void 0 ? _diagrams$ssp_ict_org : '';
-                  _this12.placement_ict_org_struct_upload = (_diagrams$ssp_ict_org2 = diagrams.ssp_ict_orgplcmnt) !== null && _diagrams$ssp_ict_org2 !== void 0 ? _diagrams$ssp_ict_org2 : '';
-                  _this12.file_existing_ictos = _this12.existing_ict_org_struct_upload; // Assign only after validation
-                  _this12.file_proposed_ictos = _this12.proposed_ict_org_struct_upload; // Assign only after validation
-                  _this12.file_placement_ictos = _this12.placement_ict_org_struct_upload; // Assign only after validation
+                  _this14.ssp_id = (_diagrams$sspID = diagrams.sspID) !== null && _diagrams$sspID !== void 0 ? _diagrams$sspID : 0;
+                  _this14.existing_ict_org_struct_upload = (_diagrams$agn_ict_org = diagrams.agn_ict_orgchart) !== null && _diagrams$agn_ict_org !== void 0 ? _diagrams$agn_ict_org : '';
+                  _this14.proposed_ict_org_struct_upload = (_diagrams$ssp_ict_org = diagrams.ssp_ict_orgchart) !== null && _diagrams$ssp_ict_org !== void 0 ? _diagrams$ssp_ict_org : '';
+                  _this14.placement_ict_org_struct_upload = (_diagrams$ssp_ict_org2 = diagrams.ssp_ict_orgplcmnt) !== null && _diagrams$ssp_ict_org2 !== void 0 ? _diagrams$ssp_ict_org2 : '';
+                  _this14.file_existing_ictos = _this14.existing_ict_org_struct_upload; // Assign only after validation
+                  _this14.file_proposed_ictos = _this14.proposed_ict_org_struct_upload; // Assign only after validation
+                  _this14.file_placement_ictos = _this14.placement_ict_org_struct_upload; // Assign only after validation
 
                   // Display images only if the upload paths are not empty
-                  _this12.$refs.img_file1.displayImage(_this12.existing_ict_org_struct_upload);
-                  _this12.$refs.img_file2.displayImage(_this12.proposed_ict_org_struct_upload);
-                  _this12.$refs.img_file3.displayImage(_this12.placement_ict_org_struct_upload);
+                  _this14.$refs.img_file1.displayImage(_this14.existing_ict_org_struct_upload);
+                  _this14.$refs.img_file2.displayImage(_this14.proposed_ict_org_struct_upload);
+                  _this14.$refs.img_file3.displayImage(_this14.placement_ict_org_struct_upload);
                 } else {
-                  _this12.ssp_id = 0;
-                  _this12.existing_ict_org_struct_upload = '';
-                  _this12.proposed_ict_org_struct_upload = '';
-                  _this12.placement_ict_org_struct_upload = '';
-                  _this12.file_existing_ictos = null;
-                  _this12.file_proposed_ictos = null;
-                  _this12.file_placement_ictos = null;
-                  _this12.$refs.img_file1.displayImage(_this12.existing_ict_org_struct_upload);
-                  _this12.$refs.img_file2.displayImage(_this12.proposed_ict_org_struct_upload);
-                  _this12.$refs.img_file3.displayImage(_this12.placement_ict_org_struct_upload);
+                  _this14.ssp_id = 0;
+                  _this14.existing_ict_org_struct_upload = '';
+                  _this14.proposed_ict_org_struct_upload = '';
+                  _this14.placement_ict_org_struct_upload = '';
+                  _this14.file_existing_ictos = null;
+                  _this14.file_proposed_ictos = null;
+                  _this14.file_placement_ictos = null;
+                  _this14.$refs.img_file1.displayImage(_this14.existing_ict_org_struct_upload);
+                  _this14.$refs.img_file2.displayImage(_this14.proposed_ict_org_struct_upload);
+                  _this14.$refs.img_file3.displayImage(_this14.placement_ict_org_struct_upload);
                 }
 
                 // Initialize the initial field data for comparison
-                _this12.initialField = {
-                  existing_ict_org_struct_upload: _this12.existing_ict_org_struct_upload,
-                  proposed_ict_org_struct_upload: _this12.proposed_ict_org_struct_upload,
-                  placement_ict_org_struct_upload: _this12.placement_ict_org_struct_upload
+                _this14.initialField = {
+                  existing_ict_org_struct_upload: _this14.existing_ict_org_struct_upload,
+                  proposed_ict_org_struct_upload: _this14.proposed_ict_org_struct_upload,
+                  placement_ict_org_struct_upload: _this14.placement_ict_org_struct_upload
                 };
                 //Load existing values for permanent and contractual positions
                 // Existing Permanent Positions
-                _this12.processPositions(res.data['existing_permanent'], _this12.exist_permanent_pos, _this12.initial_exist_permanent_pos, 'prmnt_pos_id', 'prmnt_pos', false, 'totalExistingPermanent');
+                _this14.processPositions(res.data['existing_permanent'], _this14.exist_permanent_pos, _this14.initial_exist_permanent_pos, 'prmnt_pos_id', 'prmnt_pos', false, 'totalExistingPermanent');
 
                 // Existing Contractual Positions
-                _this12.processPositions(res.data['existing_contractual'], _this12.exist_contractual_pos, _this12.initial_exist_contractual_pos, 'cos_pos_id', 'cos_pos', false, 'totalExistingContractual');
+                _this14.processPositions(res.data['existing_contractual'], _this14.exist_contractual_pos, _this14.initial_exist_contractual_pos, 'cos_pos_id', 'cos_pos', false, 'totalExistingContractual');
 
                 // Proposed Permanent Positions (with suffix "2")
-                _this12.processPositions(res.data['proposed_permanent'], _this12.prop_permanent_pos, _this12.initial_prop_permanent_pos, 'prmnt_pos_id2', 'prmnt_pos', true, 'totalPropPermanent');
+                _this14.processPositions(res.data['proposed_permanent'], _this14.prop_permanent_pos, _this14.initial_prop_permanent_pos, 'prmnt_pos_id2', 'prmnt_pos', true, 'totalPropPermanent');
 
                 // Proposed Contractual Positions (with suffix "2")
-                _this12.processPositions(res.data['proposed_contractual'], _this12.prop_contractual_pos, _this12.initial_prop_contractual_pos, 'cos_pos_id2', 'cos_pos', true, 'totalPropContractual');
+                _this14.processPositions(res.data['proposed_contractual'], _this14.prop_contractual_pos, _this14.initial_prop_contractual_pos, 'cos_pos_id2', 'cos_pos', true, 'totalPropContractual');
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
             case 9:
-              _this12.checker = false;
+              _this14.checker = false;
               //validation to check for editable fields
-              _this12.fetchUserData(agency, start, end);
+              _this14.fetchUserData(agency, start, end);
               _context9.next = 16;
               break;
             case 13:
@@ -87811,7 +87872,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               console.error('Error fetching data:', _context9.t0);
             case 16:
               _context9.prev = 16;
-              _this12.isLoading = false;
+              _this14.isLoading = false;
               return _context9.finish(16);
             case 19:
             case "end":
@@ -87856,7 +87917,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // Refactor the logic into a reusable function
     checkAndSaveChanges: function checkAndSaveChanges(module, field, err) {
-      var _this13 = this;
+      var _this15 = this;
       var arrayPosition = [];
       var initialArray = [];
       var positionPrefix = '';
@@ -87906,9 +87967,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           otherItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] === newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] // Same position description
           ;
         });
-        if (isDuplicate) {
+        if (isDuplicate && (field == 'prmnt_pos_desc' || field == 'prmnt_pos_desc2' || field == 'cos_pos_desc' || field == 'cos_pos_desc2')) {
           console.log("Cannot save as draft: Duplicate ".concat(positionPrefix, "_desc").concat(positionSuffix, " found: ").concat(newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)]));
-          _this13.errors_pos[err] = ['This position is already inputted.'];
+          _this15.errors_pos[err] = ['This position has already been selected.'];
           return false; // Skip the save action if there's a duplicate
         }
 
@@ -87916,6 +87977,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         var isUpdated = newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] !== initialItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] && newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] !== "" || newItem["".concat(positionPrefix, "_sg").concat(positionSuffix)] !== initialItem["".concat(positionPrefix, "_sg").concat(positionSuffix)] && newItem["".concat(positionPrefix, "_sg").concat(positionSuffix)] !== "" || newItem["".concat(positionPrefix, "_personnel").concat(positionSuffix)] !== initialItem["".concat(positionPrefix, "_personnel").concat(positionSuffix)] && newItem["".concat(positionPrefix, "_personnel").concat(positionSuffix)] !== "";
         if (isUpdated) {
           console.log('Field has been updated.');
+          _this15.errors_pos[err] = [''];
           return true; // Proceed with saving the draft since there are updates
         }
         return false; // No changes detected
@@ -87923,60 +87985,60 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       return isChanged; // If any item was updated, return true (indicating changes)
     },
     editResReq: function editResReq(id) {
-      var _this14 = this;
+      var _this16 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
           while (1) switch (_context10.prev = _context10.next) {
             case 0:
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
               _context10.next = 3;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].get("/get-res-info/" + id).then(function (res) {
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-res-info/" + id).then(function (res) {
                 //display data
                 res.data["item"].forEach(function (row) {
-                  _this14.ict_item_cost = parseFloat(row.itm_cost);
-                  _this14.frmResReq.rr_id = row.res_id;
-                  _this14.ict_item_name = row.res_name;
-                  _this14.frmResReq.res_ict_ongoing = row.res_ict_ongoing;
-                  var option = _this14.ictOptions.find(function (option) {
+                  _this16.ict_item_cost = parseFloat(row.itm_cost);
+                  _this16.frmResReq.rr_id = row.res_id;
+                  _this16.ict_item_name = row.res_name;
+                  _this16.frmResReq.res_ict_ongoing = row.res_ict_ongoing;
+                  var option = _this16.ictOptions.find(function (option) {
                     return option.value === row.res_itm_id;
                   });
                   if (option) {
-                    _this14.frmResReq.rr_ict_item = option;
+                    _this16.frmResReq.rr_ict_item = option;
                   } else {
                     console.warn("Option not found");
                   }
-                  _this14.frmResReq.rr_allot_class = row.res_aclass;
-                  var option3 = _this14.officeOptions.find(function (option) {
+                  _this16.frmResReq.rr_allot_class = row.res_aclass;
+                  var option3 = _this16.officeOptions.find(function (option) {
                     return option.value === row.res_ofc_id;
                   });
                   if (option3) {
-                    _this14.frmResReq.rr_office = option3;
+                    _this16.frmResReq.rr_office = option3;
                   } else {
                     console.warn("Option not found");
                   }
                 });
 
                 //display list of proposed units per year
-                _this14.units.splice(0);
+                _this16.units.splice(0);
                 res.data["units"].forEach(function (row) {
                   ;
-                  _this14.units.push({
+                  _this16.units.push({
                     rr_prop_year: row.dst_year,
                     rr_prop_unit: row.dst_qty,
-                    rr_prop_unit_cost: _this14.ict_item_cost,
-                    rr_prop_cost: _this14.formatCurrency(row.dst_cost)
+                    rr_prop_unit_cost: _this16.ict_item_cost,
+                    rr_prop_cost: _this16.formatCurrency(row.dst_cost)
                   });
-                  _this14.totalCost += parseFloat(row.dst_cost);
-                  _this14.ict_item_cost = _this14.ict_item_cost + _this14.ict_item_cost * .2;
-                  _this14.currentYear = row.dst_year;
+                  _this16.totalCost += parseFloat(row.dst_cost);
+                  _this16.ict_item_cost = _this16.ict_item_cost + _this16.ict_item_cost * .2;
+                  _this16.currentYear = row.dst_year;
                 });
-                _this14.ict_item_cost = _this14.units[_this14.units.length - 1].rr_prop_unit_cost;
-                if (_this14.rr_category == 1) {
-                  _this14.isOpen_add_op = true;
+                _this16.ict_item_cost = _this16.units[_this16.units.length - 1].rr_prop_unit_cost;
+                if (_this16.rr_category == 1) {
+                  _this16.isOpen_add_op = true;
                 } else {
-                  _this14.isOpen_add_cc = true;
+                  _this16.isOpen_add_cc = true;
                 }
-                _this14.editMode = true;
+                _this16.editMode = true;
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
@@ -87989,7 +88051,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Delete resource requirement
     delResReq: function delResReq() {
-      var _this15 = this;
+      var _this17 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
         title: "Are you sure you want to delete this item?",
         icon: "warning",
@@ -88003,24 +88065,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }).then(function (result) {
         if (result.isConfirmed == true) {
           try {
-            _this15.isLoading = true;
-            axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this15.getCSRFToken();
-            var response = axios__WEBPACK_IMPORTED_MODULE_16__["default"]["delete"]('/delete-resource-requirement/' + _this15.frmResReq.rr_id);
-            var type = _this15.rr_category == 1 ? 'Office Productivity ' : 'Continuing Costs ';
+            _this17.isLoading = true;
+            axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this17.getCSRFToken();
+            var response = axios__WEBPACK_IMPORTED_MODULE_17__["default"]["delete"]('/delete-resource-requirement/' + _this17.frmResReq.rr_id);
+            var type = _this17.rr_category == 1 ? 'Office Productivity ' : 'Continuing Costs ';
             sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
               icon: 'success',
               title: type + 'resource requirement deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
-              _this15.closeModal();
-              _this15.isLoading = true;
-              _this15.getResourceRequirements(_this15.rr_category);
+              _this17.closeModal();
+              _this17.isLoading = true;
+              _this17.getResourceRequirements(_this17.rr_category);
               console.log('Item deleted:', response.data);
             });
           } catch (error) {
             console.error('Error deleting item:', error);
           } finally {
-            _this15.isLoading = false;
+            _this17.isLoading = false;
           }
         }
       });
@@ -88100,7 +88162,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // save image file/s 
     saveICTStructure: function saveICTStructure() {
-      var _this16 = this;
+      var _this18 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee11() {
         var appendFormDataForModule, formData, agencyID, startYear, response;
         return _regeneratorRuntime().wrap(function _callee11$(_context11) {
@@ -88109,53 +88171,62 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context11.prev = 0;
               //Append the data in both tables of ict 0rg charts
               appendFormDataForModule = function appendFormDataForModule(formData, moduleName, dataArray) {
+                var value;
                 dataArray.forEach(function (positionItem, index) {
                   for (var key in positionItem) {
                     if (positionItem.hasOwnProperty(key)) {
-                      formData.append("".concat(moduleName, "[").concat(index, "][").concat(key, "]"), positionItem[key]);
+                      value = positionItem[key];
+                      // Validate for null or undefined values
+                      if (value === null || value === 'null' || value === undefined) {
+                        value = '';
+                        // this.errors_pos[`${moduleName}[${index}][${key}]`] = ['This field is required'];
+                        //throw new Error(`Null or undefined value found in ${moduleName}[${index}][${key}]`);
+                      }
+                      formData.append("".concat(moduleName, "[").concat(index, "][").concat(key, "]"), value);
                     }
                   }
                 });
               }; //Existing Permanent Positions
-              _this16.isLoading = true;
-              axios__WEBPACK_IMPORTED_MODULE_16__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
+              _this18.isLoading = true;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this18.getCSRFToken();
               // Create a FormData object
               formData = new FormData();
-              agencyID = _this16.agencyID > 0 ? _this16.agencyID : _this16.initialAgencyID;
+              agencyID = _this18.agencyID > 0 ? _this18.agencyID : _this18.initialAgencyID;
               formData.append('agencyID', agencyID);
-              formData.append('ssp_id', _this16.ssp_id);
+              formData.append('ssp_id', _this18.ssp_id);
               // append the 3 image files
-              formData.append('existing_ict_org_struct_upload', _this16.file_existing_ictos === undefined || _this16.file_existing_ictos === null || _this16.file_existing_ictos === '' ? '' : _this16.file_existing_ictos);
-              formData.append('proposed_ict_org_struct_upload', _this16.file_proposed_ictos === undefined || _this16.file_proposed_ictos === null || _this16.file_proposed_ictos === '' ? '' : _this16.file_proposed_ictos);
-              formData.append('placement_ict_org_struct_upload', _this16.file_placement_ictos === undefined || _this16.file_placement_ictos === null || _this16.file_placement_ictos === '' ? '' : _this16.file_placement_ictos);
-              startYear = _this16.startYear > 0 ? _this16.startYear : _this16.startCY > 0 ? _this16.startCY : new Date().getFullYear();
+              formData.append('existing_ict_org_struct_upload', _this18.file_existing_ictos === undefined || _this18.file_existing_ictos === null || _this18.file_existing_ictos === '' ? '' : _this18.file_existing_ictos);
+              formData.append('proposed_ict_org_struct_upload', _this18.file_proposed_ictos === undefined || _this18.file_proposed_ictos === null || _this18.file_proposed_ictos === '' ? '' : _this18.file_proposed_ictos);
+              formData.append('placement_ict_org_struct_upload', _this18.file_placement_ictos === undefined || _this18.file_placement_ictos === null || _this18.file_placement_ictos === '' ? '' : _this18.file_placement_ictos);
+              startYear = _this18.startYear > 0 ? _this18.startYear : _this18.startCY > 0 ? _this18.startCY : new Date().getFullYear();
               formData.append('verifyStartYear', startYear);
-              formData.append('verifyEndYear', _this16.endYear > 0 ? _this16.endYear : _this16.endCY > 0 ? _this16.endCY : new Date().getFullYear());
+              formData.append('verifyEndYear', _this18.endYear > 0 ? _this18.endYear : _this18.endCY > 0 ? _this18.endCY : new Date().getFullYear());
               formData.append('start_year', startYear);
-              appendFormDataForModule(formData, 'exist_permanent_pos', _this16.exist_permanent_pos);
+              appendFormDataForModule(formData, 'exist_permanent_pos', _this18.exist_permanent_pos);
 
               //Existing Contractual Positions
-              appendFormDataForModule(formData, 'exist_contractual_pos', _this16.exist_contractual_pos);
+              appendFormDataForModule(formData, 'exist_contractual_pos', _this18.exist_contractual_pos);
 
               //Proposed Permanent Positions
-              appendFormDataForModule(formData, 'prop_permanent_pos', _this16.prop_permanent_pos);
+              appendFormDataForModule(formData, 'prop_permanent_pos', _this18.prop_permanent_pos);
 
               //Proposed Contractual Positions
-              appendFormDataForModule(formData, 'prop_contractual_pos', _this16.prop_contractual_pos);
+              appendFormDataForModule(formData, 'prop_contractual_pos', _this18.prop_contractual_pos);
+
+              //console.log(response);
               _context11.next = 21;
-              return axios__WEBPACK_IMPORTED_MODULE_16__["default"].post('/store-ict-structure', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/store-ict-structure', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
-                  'X-CSRF-TOKEN': _this16.getCSRFToken()
+                  'X-CSRF-TOKEN': _this18.getCSRFToken()
                 }
               });
             case 21:
               response = _context11.sent;
-              // console.log(response);
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this16.errors = response.data.errors;
-                _this16.errors_pos = response.data.errors;
+                _this18.errors = response.data.errors;
+                _this18.errors_pos = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -88164,7 +88235,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   text: response.data.error
                 });
               } else {
-                _this16.autosave = false;
+                _this18.autosave = false;
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
                   icon: 'success',
@@ -88172,7 +88243,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //window.location.reload();
-                  _this16.getResourceRequirements(_this16.rr_category);
+                  _this18.getResourceRequirements(_this18.rr_category);
                 });
               }
               _context11.next = 29;
@@ -88189,7 +88260,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               console.error('There was a problem with the fetch operation:', _context11.t0);
             case 29:
               _context11.prev = 29;
-              _this16.isLoading = false;
+              _this18.isLoading = false;
               return _context11.finish(29);
             case 32:
             case "end":
@@ -107249,107 +107320,112 @@ var _hoisted_43 = ["onUpdate:modelValue"];
 var _hoisted_44 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
 };
-var _hoisted_45 = ["onUpdate:modelValue", "readonly", "onBlur"];
+var _hoisted_45 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
 var _hoisted_46 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_47 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_48 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_47 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_48 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_49 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_50 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_51 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_50 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_51 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_52 = {
   key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
+  "class": "text-center"
 };
 var _hoisted_53 = {
-  key: 0,
+  key: 1,
   "class": "text-center"
 };
 var _hoisted_54 = {
-  key: 1,
-  "class": "text-center"
+  "class": "mx-5 p-3 text-black"
 };
 var _hoisted_55 = {
-  "class": "mx-5 p-3 text-black"
+  "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
 };
 var _hoisted_56 = {
-  "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
-};
-var _hoisted_57 = {
   key: 0,
   "class": "text-gray-500 text-sm italic ml-2 mt-1"
 };
-var _hoisted_58 = ["onUpdate:modelValue"];
+var _hoisted_57 = ["onUpdate:modelValue"];
+var _hoisted_58 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
 var _hoisted_59 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_60 = ["onUpdate:modelValue", "readonly", "onBlur"];
-var _hoisted_61 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
+var _hoisted_60 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_61 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_62 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_63 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_64 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
+var _hoisted_63 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_64 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_65 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_66 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_67 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_66 = {
+  key: 0,
+  "class": "text-center"
+};
+var _hoisted_67 = {
+  key: 1,
+  "class": "text-center"
 };
 var _hoisted_68 = {
-  key: 0,
-  "class": "text-center"
-};
-var _hoisted_69 = {
-  key: 1,
-  "class": "text-center"
-};
-var _hoisted_70 = {
   "class": "mx-5 p-3 text-black"
 };
-var _hoisted_71 = {
+var _hoisted_69 = {
   "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
 };
-var _hoisted_72 = {
+var _hoisted_70 = {
   key: 1,
   "class": "text-gray-500 text-sm italic ml-2 mt-1"
 };
-var _hoisted_73 = {
+var _hoisted_71 = {
   "class": "bg-white text-sm px-5 py-5 pb-0 mt-4"
 };
-var _hoisted_74 = {
+var _hoisted_72 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_75 = {
+var _hoisted_73 = {
   key: 1,
   "class": "text-gray-500 text-sm italic mt-1"
 };
-var _hoisted_76 = {
+var _hoisted_74 = {
   "class": "w-full mt-4"
 };
-var _hoisted_77 = ["onUpdate:modelValue"];
+var _hoisted_75 = ["onUpdate:modelValue"];
+var _hoisted_76 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_77 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
 var _hoisted_78 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
 };
-var _hoisted_79 = ["onUpdate:modelValue", "readonly", "onBlur"];
+var _hoisted_79 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_80 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
@@ -107363,97 +107439,102 @@ var _hoisted_83 = {
   "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_84 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_85 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_86 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_87 = {
   key: 0,
   "class": "text-center"
 };
-var _hoisted_88 = {
+var _hoisted_85 = {
   key: 1,
   "class": "text-center"
 };
-var _hoisted_89 = {
+var _hoisted_86 = {
   "class": "mx-5 p-3 text-black"
 };
-var _hoisted_90 = {
+var _hoisted_87 = {
   "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
+};
+var _hoisted_88 = {
+  key: 0,
+  "class": "text-gray-500 text-sm italic ml-2 mt-1"
+};
+var _hoisted_89 = ["onUpdate:modelValue"];
+var _hoisted_90 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
 };
 var _hoisted_91 = {
   key: 0,
-  "class": "text-gray-500 text-sm italic ml-2 mt-1"
+  "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_92 = ["onUpdate:modelValue"];
-var _hoisted_93 = {
+var _hoisted_92 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
 };
-var _hoisted_94 = ["onUpdate:modelValue", "readonly", "onBlur"];
-var _hoisted_95 = {
+var _hoisted_93 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_94 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_96 = {
+var _hoisted_95 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
 };
-var _hoisted_97 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_96 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_97 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
 var _hoisted_98 = {
   key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_99 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_100 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_101 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_102 = {
-  key: 0,
   "class": "text-center"
 };
-var _hoisted_103 = {
+var _hoisted_99 = {
   key: 1,
   "class": "text-center"
 };
-var _hoisted_104 = {
+var _hoisted_100 = {
   "class": "mx-5 p-3 text-black"
 };
-var _hoisted_105 = {
+var _hoisted_101 = {
   "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
 };
-var _hoisted_106 = {
+var _hoisted_102 = {
   key: 1,
   "class": "text-gray-500 text-sm italic ml-2 mt-1"
 };
-var _hoisted_107 = {
+var _hoisted_103 = {
   "class": "bg-white text-sm px-5 py-5 pb-0 mt-4 mb-8"
 };
-var _hoisted_108 = {
+var _hoisted_104 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_109 = {
+var _hoisted_105 = {
   key: 1,
   "class": "text-gray-500 text-sm italic mt-1"
 };
-var _hoisted_110 = {
+var _hoisted_106 = {
   "class": "flex flex-row justify-end mt-12"
 };
-var _hoisted_111 = ["disabled"];
-var _hoisted_112 = {
+var _hoisted_107 = ["disabled"];
+var _hoisted_108 = {
   "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
-var _hoisted_113 = {
+var _hoisted_109 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
 };
-var _hoisted_114 = {
+var _hoisted_110 = {
   "class": "m-3 text-gray-700"
+};
+var _hoisted_111 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_112 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_113 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_114 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_115 = {
   "class": "mt-6 mx-5"
@@ -107466,195 +107547,181 @@ var _hoisted_117 = {
   "class": "mt-6 mx-5"
 };
 var _hoisted_118 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
-};
-var _hoisted_119 = {
-  "class": "mt-6 mx-5"
-};
-var _hoisted_120 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
-};
-var _hoisted_121 = {
-  "class": "mt-6 mx-5"
-};
-var _hoisted_122 = {
   "class": "flex space-x-4 mt-4"
 };
-var _hoisted_123 = {
+var _hoisted_119 = {
   "class": "w-40 pl-14"
 };
-var _hoisted_124 = {
+var _hoisted_120 = {
   "class": "font-bold text-lg",
   style: {
     "color": "#0B6687"
   }
 };
-var _hoisted_125 = {
+var _hoisted_121 = {
   "class": "flex space-x-4"
 };
-var _hoisted_126 = {
+var _hoisted_122 = {
   "class": "flex-1"
 };
-var _hoisted_127 = {
+var _hoisted_123 = {
   "class": "relative"
+};
+var _hoisted_124 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_125 = {
+  "class": "flex-1"
+};
+var _hoisted_126 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_127 = {
+  "class": "flex-1"
 };
 var _hoisted_128 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_129 = {
-  "class": "flex-1"
-};
-var _hoisted_130 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_131 = {
-  "class": "flex-1"
-};
-var _hoisted_132 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_133 = {
   "class": "w-7 flex items-center justify-center h-auto"
 };
-var _hoisted_134 = {
+var _hoisted_130 = {
   key: 0
 };
-var _hoisted_135 = {
+var _hoisted_131 = {
   key: 1
 };
-var _hoisted_136 = {
+var _hoisted_132 = {
   "class": "footer flex justify-between items-center px-4 py-2"
 };
-var _hoisted_137 = {
+var _hoisted_133 = {
   "class": "footer-start"
 };
-var _hoisted_138 = {
+var _hoisted_134 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_139 = {
+var _hoisted_135 = {
   "class": "footer-end"
 };
-var _hoisted_140 = {
+var _hoisted_136 = {
   "class": "mt-8 flex flex-row justify-end"
 };
-var _hoisted_141 = {
+var _hoisted_137 = {
   "class": "flex flex-row gap-1"
 };
-var _hoisted_142 = {
+var _hoisted_138 = {
   "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
-var _hoisted_143 = {
+var _hoisted_139 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
 };
-var _hoisted_144 = {
+var _hoisted_140 = {
   "class": "m-3 text-gray-700"
+};
+var _hoisted_141 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_142 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_143 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_144 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_145 = {
   "class": "mt-6 mx-5"
 };
-var _hoisted_146 = {
+var _hoisted_146 = ["disabled"];
+var _hoisted_147 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
-};
-var _hoisted_147 = {
-  "class": "mt-6 mx-5"
 };
 var _hoisted_148 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "mt-6 mx-5"
 };
 var _hoisted_149 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_150 = {
   "class": "mt-6 mx-5"
 };
-var _hoisted_150 = ["disabled"];
 var _hoisted_151 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
-};
-var _hoisted_152 = {
-  "class": "mt-6 mx-5"
-};
-var _hoisted_153 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
-};
-var _hoisted_154 = {
-  "class": "mt-6 mx-5"
-};
-var _hoisted_155 = {
   "class": "flex space-x-4 mt-4"
 };
-var _hoisted_156 = {
+var _hoisted_152 = {
   "class": "w-40 pl-14"
 };
-var _hoisted_157 = {
+var _hoisted_153 = {
   "class": "font-bold text-lg",
   style: {
     "color": "#0B6687"
   }
 };
-var _hoisted_158 = {
+var _hoisted_154 = {
   "class": "flex space-x-4"
 };
-var _hoisted_159 = {
+var _hoisted_155 = {
   "class": "flex-1"
 };
-var _hoisted_160 = {
+var _hoisted_156 = {
   "class": "relative"
+};
+var _hoisted_157 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_158 = {
+  "class": "flex-1"
+};
+var _hoisted_159 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_160 = {
+  "class": "flex-1"
 };
 var _hoisted_161 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_162 = {
-  "class": "flex-1"
-};
-var _hoisted_163 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_164 = {
-  "class": "flex-1"
-};
-var _hoisted_165 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_166 = {
   "class": "w-7 flex items-center justify-center h-auto"
 };
-var _hoisted_167 = {
+var _hoisted_163 = {
   key: 0
 };
-var _hoisted_168 = {
+var _hoisted_164 = {
   key: 1
 };
-var _hoisted_169 = {
+var _hoisted_165 = {
   "class": "footer flex justify-between items-center px-4 py-2"
 };
-var _hoisted_170 = {
+var _hoisted_166 = {
   "class": "footer-start"
 };
-var _hoisted_171 = {
+var _hoisted_167 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_172 = {
+var _hoisted_168 = {
   "class": "footer-end"
 };
-var _hoisted_173 = {
+var _hoisted_169 = {
   "class": "mt-8 flex flex-row justify-end"
 };
-var _hoisted_174 = {
+var _hoisted_170 = {
   "class": "flex flex-row gap-1"
 };
-var _hoisted_175 = {
+var _hoisted_171 = {
   key: 0,
   "class": "loading-screen"
 };
@@ -107895,19 +107962,22 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_id = $event;
       }
-    }, null, 8 /* PROPS */, _hoisted_43), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-      "onUpdate:modelValue": function onUpdateModelValue($event) {
+    }, null, 8 /* PROPS */, _hoisted_43), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      options: $data.listPositions,
+      modelValue: item.prmnt_pos_desc,
+      "onUpdate:modelValue": [function ($event) {
         return item.prmnt_pos_desc = $event;
-      },
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
-        'cursor-not-allowed': _ctx.isDisabled
-      }, "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"]),
-      readonly: _ctx.isDisabled,
-      onBlur: function onBlur($event) {
-        return $options.checkAndSaveDraft('exist_prmnt', 'prmnt_pos_desc', "exist_permanent_pos.".concat(index, ".prmnt_pos_desc")), $options.handleInput($event, item, "exist_permanent_pos.".concat(index, ".prmnt_pos_desc"), 'prmnt_pos_desc', 'pos', index);
-      },
-      placeholder: "Position"
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_45), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_desc]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      }, function (value) {
+        return $options.handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', "exist_permanent_pos.".concat(index, ".prmnt_pos_desc"));
+      }],
+      disabled: _ctx.isDisabled,
+      "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+      id: "prmnt_pos_desc",
+      label: "label",
+      reduce: function reduce(label) {
+        return label.value;
+      }
+    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_45, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_46, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_sg = $event;
       },
@@ -107922,7 +107992,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "exist_permanent_pos.".concat(index, ".prmnt_pos_sg"), 'prmnt_pos_sg', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_48), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_sg]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_47), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_sg]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_48, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_personnel = $event;
       },
@@ -107937,7 +108007,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "exist_permanent_pos.".concat(index, ".prmnt_pos_personnel"), 'prmnt_pos_personnel', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_51), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_personnel]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_52, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.exist_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_50), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_personnel]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_51, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.exist_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -107949,7 +108019,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return !_ctx.isDisabled && $options.addRowPermanent(index, 'existing_permanent');
       }
-    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.exist_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.exist_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -107962,7 +108032,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return !_ctx.isDisabled && $options.removeRowPosition(index, item.prmnt_pos_id, 'existing_permanent');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Existing Permanent Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_55, [_cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Existing Permanent Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_54, [_cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
   }, null, -1 /* HOISTED */)), _cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-gray-300 border-2 py-3 px-5"
@@ -107970,7 +108040,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_56, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalExistingPermanent), 1 /* TEXT */), _cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_exist_prmnt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_55, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalExistingPermanent), 1 /* TEXT */), _cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_exist_prmnt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_exist_prmnt), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
@@ -107998,19 +108068,22 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_id = $event;
       }
-    }, null, 8 /* PROPS */, _hoisted_58), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-      "onUpdate:modelValue": function onUpdateModelValue($event) {
+    }, null, 8 /* PROPS */, _hoisted_57), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      options: $data.listPositions,
+      modelValue: item.cos_pos_desc,
+      "onUpdate:modelValue": [function ($event) {
         return item.cos_pos_desc = $event;
-      },
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
-        'cursor-not-allowed': _ctx.isDisabled
-      }, "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"]),
-      readonly: _ctx.isDisabled,
-      onBlur: function onBlur($event) {
-        return $options.checkAndSaveDraft('exist_cos', 'cos_pos_desc', "exist_contractual_pos.".concat(index, ".cos_pos_desc")), $options.handleInput($event, item, "exist_contractual_pos.".concat(index, ".cos_pos_desc"), 'cos_pos_desc', 'pos', index);
-      },
-      placeholder: "Position"
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_60), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_desc]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_61, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      }, function (value) {
+        return $options.handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', "exist_contractual_pos.".concat(index, ".cos_pos_desc"));
+      }],
+      disabled: _ctx.isDisabled,
+      "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+      id: "cos_pos_desc",
+      label: "label",
+      reduce: function reduce(label) {
+        return label.value;
+      }
+    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_59, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_sg = $event;
       },
@@ -108025,7 +108098,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "exist_contractual_pos.".concat(index, ".cos_pos_sg"), 'cos_pos_sg', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_63), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_sg]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_64, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_61), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_sg]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_62, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_personnel = $event;
       },
@@ -108040,7 +108113,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "exist_contractual_pos.".concat(index, ".cos_pos_personnel"), 'cos_pos_personnel', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_66), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_personnel]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_67, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.exist_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_64), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_personnel]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.exist_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -108052,7 +108125,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return !_ctx.isDisabled && $options.addRowContractual(index, 'existing_contractual');
       }
-    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.exist_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.exist_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -108062,10 +108135,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "color": "#0B6687"
       },
       onClick: function onClick($event) {
-        return !_ctx.isDisabled && $options.removeRowPosition(index, item.pos_id, 'existing_contractual');
+        return !_ctx.isDisabled && $options.removeRowPosition(index, item.cos_pos_id, 'existing_contractual');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Existing Contractual Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_70, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Existing Contractual Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_68, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
   }, null, -1 /* HOISTED */)), _cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-gray-300 border-2 py-3 px-5"
@@ -108073,10 +108146,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_71, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalExistingContractual), 1 /* TEXT */), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_exist_cos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalExistingContractual), 1 /* TEXT */), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_exist_cos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_exist_cos), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" proposed ict organizational structure "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_73, [_cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_exist_cos), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" proposed ict organizational structure "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [_cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
     "class": "py-3 text-base mt-4"
   }, "Proposed ICT Organizational Structure ", -1 /* HOISTED */)), _cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "text-red-700"
@@ -108095,10 +108168,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[8] || (_cache[8] = function ($event) {
       return $options.checkAndSaveDraft2('proposed_ict_org_struct_upload');
     })
-  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_74, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ict_org_struct_upload[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.proposed_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_72, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ict_org_struct_upload[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.proposed_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.proposed_ict_org_struct_upload), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.proposed_ict_org_struct_upload), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
     "class": "mx-5 p-3 text-white"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
@@ -108123,19 +108196,22 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_id2 = $event;
       }
-    }, null, 8 /* PROPS */, _hoisted_77), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id2]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-      "onUpdate:modelValue": function onUpdateModelValue($event) {
+    }, null, 8 /* PROPS */, _hoisted_75), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id2]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      options: $data.listPositions,
+      modelValue: item.prmnt_pos_desc2,
+      "onUpdate:modelValue": [function ($event) {
         return item.prmnt_pos_desc2 = $event;
-      },
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
-        'cursor-not-allowed': _ctx.isDisabled
-      }, "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"]),
-      readonly: _ctx.isDisabled,
-      onBlur: function onBlur($event) {
-        return $options.checkAndSaveDraft('prop_prmnt', 'prmnt_pos_desc2', "prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")), $options.handleInput($event, item, "prop_permanent_pos.".concat(index, ".prmnt_pos_desc2"), 'prmnt_pos_desc2', 'pos', index);
-      },
-      placeholder: "Position"
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_79), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_desc2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_80, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_81, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      }, function (value) {
+        return $options.handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', "prop_permanent_pos.".concat(index, ".prmnt_pos_desc2"));
+      }],
+      disabled: _ctx.isDisabled,
+      "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+      id: "prmnt_pos_desc2",
+      label: "label",
+      reduce: function reduce(label) {
+        return label.value;
+      }
+    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_77, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_sg2 = $event;
       },
@@ -108150,7 +108226,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "prop_permanent_pos.".concat(index, ".prmnt_pos_sg2"), 'prmnt_pos_sg2', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_82), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_sg2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_83, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_84, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_79), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_sg2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_80, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_81, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_personnel2 = $event;
       },
@@ -108165,7 +108241,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2"), 'prmnt_pos_personnel2', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_85), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_personnel2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_86, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.prop_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_87, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_82), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_personnel2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_83, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.prop_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_84, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -108177,7 +108253,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return !_ctx.isDisabled && $options.addRowPermanent(index, 'proposed_permanent');
       }
-    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.prop_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_88, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.prop_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_85, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -108190,7 +108266,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return !_ctx.isDisabled && $options.removeRowPosition(index, item.prmnt_pos_id2, 'proposed_permanent');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Proposed Permanent Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_89, [_cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Proposed Permanent Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_86, [_cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
   }, null, -1 /* HOISTED */)), _cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-gray-300 border-2 py-3 px-5"
@@ -108198,7 +108274,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_90, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalPropPermanent), 1 /* TEXT */), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_prop_prmnt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_91, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_87, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalPropPermanent), 1 /* TEXT */), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_prop_prmnt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_88, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_prop_prmnt), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
@@ -108226,19 +108302,22 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_id2 = $event;
       }
-    }, null, 8 /* PROPS */, _hoisted_92), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id2]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-      "onUpdate:modelValue": function onUpdateModelValue($event) {
+    }, null, 8 /* PROPS */, _hoisted_89), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id2]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_90, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      options: $data.listPositions,
+      modelValue: item.cos_pos_desc2,
+      "onUpdate:modelValue": [function ($event) {
         return item.cos_pos_desc2 = $event;
-      },
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
-        'cursor-not-allowed': _ctx.isDisabled
-      }, "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"]),
-      readonly: _ctx.isDisabled,
-      onBlur: function onBlur($event) {
-        return $options.checkAndSaveDraft('prop_cos', 'cos_pos_desc2', "prop_contractual_pos.".concat(index, ".cos_pos_desc2")), $options.handleInput($event, item, "prop_contractual_pos.".concat(index, ".cos_pos_desc2"), 'cos_pos_desc2', 'pos', index);
-      },
-      placeholder: "Position"
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_94), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_desc2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_95, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_96, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      }, function (value) {
+        return $options.handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', "prop_contractual_pos.".concat(index, ".cos_pos_desc2"));
+      }],
+      disabled: _ctx.isDisabled,
+      "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+      id: "cos_pos_desc2",
+      label: "label",
+      reduce: function reduce(label) {
+        return label.value;
+      }
+    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_91, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_92, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_sg2 = $event;
       },
@@ -108253,7 +108332,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "prop_contractual_pos.".concat(index, ".cos_pos_sg2"), 'cos_pos_sg2', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_97), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_sg2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_98, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_99, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_93), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_sg2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_94, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_personnel2 = $event;
       },
@@ -108268,7 +108347,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "prop_contractual_pos.".concat(index, ".cos_pos_personnel2"), 'cos_pos_personnel2', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_100), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_personnel2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_101, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.prop_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_102, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_96), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_personnel2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_97, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.prop_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_98, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -108280,7 +108359,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return !_ctx.isDisabled && $options.addRowContractual(index, 'proposed_contractual');
       }
-    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.prop_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_103, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.prop_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_99, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -108293,7 +108372,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return !_ctx.isDisabled && $options.removeRowPosition(index, item.cos_pos_id2, 'proposed_contractual');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Proposed Contractual Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_104, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Proposed Contractual Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_100, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
   }, null, -1 /* HOISTED */)), _cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-gray-300 border-2 py-3 px-5"
@@ -108301,10 +108380,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_105, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalPropContractual), 1 /* TEXT */), _cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_prop_cos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_106, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_101, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalPropContractual), 1 /* TEXT */), _cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_prop_cos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_102, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_prop_cos), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" placement of the proposed ict organizational structure in the agency organizational chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_107, [_cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_prop_cos), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" placement of the proposed ict organizational structure in the agency organizational chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_103, [_cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
     "class": "py-3 text-base mt-4"
   }, "Placement of the Proposed ICT Organizational Structure in the Agency Organizational Structure ", -1 /* HOISTED */)), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "text-red-700"
@@ -108323,12 +108402,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[10] || (_cache[10] = function ($event) {
       return $options.checkAndSaveDraft3('placement_ict_org_struct_upload');
     })
-  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.placement_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_108, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.placement_ict_org_struct_upload[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.placement_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_109, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.placement_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_104, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.placement_ict_org_struct_upload[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.placement_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_105, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.placement_ict_org_struct_upload), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), _cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_110, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Save button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_106, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Save button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
       'cursor-not-allowed': _ctx.isDisabled
@@ -108337,11 +108416,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[11] || (_cache[11] = function () {
       return $options.saveICTStructure && $options.saveICTStructure.apply($options, arguments);
     })
-  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_111)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add Office Productivity "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
+  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_107)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add Office Productivity "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen_add_op
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_112, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_113, [_cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Resource Requirements", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_108, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_109, [_cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Resource Requirements", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         onClick: _cache[12] || (_cache[12] = function ($event) {
           return $options.closeModal();
         }),
@@ -108352,9 +108431,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         style: {
           "color": "#000"
         }
-      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_114, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_110, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_115, [_cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_111, [_cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "ICT Item", -1 /* HOISTED */)), _cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
@@ -108370,7 +108449,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_ict_item",
         label: "label"
-      }, null, 8 /* PROPS */, ["options", "modelValue", "disabled"]), $data.errors.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_116, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [_cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["options", "modelValue", "disabled"]), $data.errors.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_112, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_113, [_cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Allotment Class", -1 /* HOISTED */)), _cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
@@ -108386,7 +108465,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         value: "1"
       }, " Capital Outlay ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
-      }, " Maintenance and Other Operating Expenses ", -1 /* HOISTED */)]), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmResReq.rr_allot_class]]), $data.errors.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_118, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_119, [_cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, " Maintenance and Other Operating Expenses ", -1 /* HOISTED */)]), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmResReq.rr_allot_class]]), $data.errors.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_114, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_115, [_cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Office", -1 /* HOISTED */)), _cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
@@ -108402,13 +108481,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_office",
         label: "label"
-      }, null, 8 /* PROPS */, ["modelValue", "options", "disabled"]), $data.errors.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_120, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_121, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_122, [_cache[81] || (_cache[81] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 8 /* PROPS */, ["modelValue", "options", "disabled"]), $data.errors.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_116, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_118, [_cache[81] || (_cache[81] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Proposed Number of Units to be Deployed per Year"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-1"
-      }, "Specfiy the number of units to be deployed")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_123, [_cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_124, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, "Specfiy the number of units to be deployed")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_119, [_cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_120, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex space-x-4 mt-4"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1"
@@ -108428,7 +108507,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
           key: index,
           "class": "mt-1"
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_125, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_126, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_127, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_121, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_122, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_123, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
           config: $data.datepickerConfig,
           "text-input": "",
           "year-picker": "",
@@ -108455,7 +108534,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             })];
           }),
           _: 2 /* DYNAMIC */
-        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["config", "year-range", "min-date", "max-date", "modelValue", "onUpdate:modelValue", "onClosed"]), $data.errors["units.".concat(index, ".rr_prop_year")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_128, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_year")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_129, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["config", "year-range", "min-date", "max-date", "modelValue", "onUpdate:modelValue", "onClosed"]), $data.errors["units.".concat(index, ".rr_prop_year")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_124, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_year")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_125, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
           modelValue: item.rr_prop_unit,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_unit = $event;
@@ -108464,7 +108543,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_unit"), 'rr_prop_unit', 'frm', index);
           },
           "class": "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_130, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_131, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_126, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_127, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
           modelValue: item.rr_prop_cost,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_cost = $event;
@@ -108475,7 +108554,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
           },
           readonly: ""
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_132, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_133, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_134, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_128, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_129, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_130, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl', {
             'cursor-pointer': !_ctx.isDisabled,
@@ -108487,7 +108566,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return !_ctx.isDisabled && $options.addRowUnit(index);
           }
-        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_135, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_131, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-minus",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl', {
             'cursor-pointer': !_ctx.isDisabled,
@@ -108504,7 +108583,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mb-6"
       }, null, -1 /* HOISTED */))]), _cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400 mt-8"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_136, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_137, [$data.errors.ict_exist ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_138, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ict_exist[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" style=\"margin-right:0 !important\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_139, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_140, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_132, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_133, [$data.errors.ict_exist ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_134, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ict_exist[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" style=\"margin-right:0 !important\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_135, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_136, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base mr-2 never-disable",
         onClick: _cache[18] || (_cache[18] = function ($event) {
           return $options.closeModal();
@@ -108523,7 +108602,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return _cache[85] || (_cache[85] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_141, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_137, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base",
         onClick: _cache[19] || (_cache[19] = function ($event) {
           return $options.delResReq();
@@ -108549,7 +108628,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     show: $data.isOpen_add_cc
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_142, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_143, [_cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Continuing Costs", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_138, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_139, [_cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Continuing Costs", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         onClick: _cache[20] || (_cache[20] = function ($event) {
           return $options.closeModal();
         }),
@@ -108560,14 +108639,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         style: {
           "color": "#000"
         }
-      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_144, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_140, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
         type: "hidden",
         "onUpdate:modelValue": _cache[21] || (_cache[21] = function ($event) {
           return $data.frmResReq.rr_id = $event;
         })
       }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmResReq.rr_id]]), _cache[107] || (_cache[107] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Classification</span>\n                            <v-select :options=\"classificationOptions\" v-model=\"frmResReq.rr_classification\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_classif\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_classif')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_classif\" class=\"text-red-500 text-sm text-error\">{{ errors.rr_classif[0]\n                                }}</p>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 1\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Ongoing ICT Project</span>\n                            <v-select :options=\"ongoingProjOptions\" v-model=\"frmResReq.rr_ongoing_proj\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_ongoing_proj\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_ongoing_proj')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_ongoing_proj\" class=\"text-red-500 text-sm text-error\">{{\n                                errors.rr_ongoing_proj[0] }}</p>\n                        </div>\n                        <div v-else-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 2\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Information System / Sub-System</span>\n                            <v-select :options=\"infoSysOptions\" v-model=\"frmResReq.rr_system\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_system\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_system')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_system\" class=\"text-red-500 text-sm text-error\">{{ errors.rr_system[0] }}\n                            </p>\n                        </div>\n                        <div v-else-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 3\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Database</span>\n                            <v-select :options=\"infoDbaseOptions\" v-model=\"frmResReq.rr_database\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_database\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_database')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_database\" class=\"text-red-500 text-sm text-error\">{{\n                                errors.rr_database[0] }}</p>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_145, [_cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Classification</span>\n                            <v-select :options=\"classificationOptions\" v-model=\"frmResReq.rr_classification\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_classif\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_classif')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_classif\" class=\"text-red-500 text-sm text-error\">{{ errors.rr_classif[0]\n                                }}</p>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 1\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Ongoing ICT Project</span>\n                            <v-select :options=\"ongoingProjOptions\" v-model=\"frmResReq.rr_ongoing_proj\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_ongoing_proj\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_ongoing_proj')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_ongoing_proj\" class=\"text-red-500 text-sm text-error\">{{\n                                errors.rr_ongoing_proj[0] }}</p>\n                        </div>\n                        <div v-else-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 2\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Information System / Sub-System</span>\n                            <v-select :options=\"infoSysOptions\" v-model=\"frmResReq.rr_system\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_system\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_system')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_system\" class=\"text-red-500 text-sm text-error\">{{ errors.rr_system[0] }}\n                            </p>\n                        </div>\n                        <div v-else-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 3\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Database</span>\n                            <v-select :options=\"infoDbaseOptions\" v-model=\"frmResReq.rr_database\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_database\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_database')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_database\" class=\"text-red-500 text-sm text-error\">{{\n                                errors.rr_database[0] }}</p>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_141, [_cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Name of IS/Database/ICT Project", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "res_ict_ongoing",
@@ -108582,7 +108661,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return $options.clearError('res_ict_ongoing');
         }),
         disabled: _ctx.isDisabled
-      }, null, 8 /* PROPS */, ["modelValue", "disabled"]), $data.errors.res_ict_ongoing ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_146, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.res_ict_ongoing[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_147, [_cache[92] || (_cache[92] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue", "disabled"]), $data.errors.res_ict_ongoing ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_142, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.res_ict_ongoing[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_143, [_cache[92] || (_cache[92] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "ICT Item", -1 /* HOISTED */)), _cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
@@ -108598,7 +108677,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_ict_item",
         label: "label"
-      }, null, 8 /* PROPS */, ["options", "modelValue", "disabled"]), $data.errors.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_148, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_149, [_cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["options", "modelValue", "disabled"]), $data.errors.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_144, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_145, [_cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Allotment Class", -1 /* HOISTED */)), _cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
@@ -108614,7 +108693,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         value: "1"
       }, " Capital Outlay ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
-      }, " Maintenance and Other Operating Expenses ", -1 /* HOISTED */)]), 8 /* PROPS */, _hoisted_150), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmResReq.rr_allot_class]]), $data.errors.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_151, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_152, [_cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, " Maintenance and Other Operating Expenses ", -1 /* HOISTED */)]), 8 /* PROPS */, _hoisted_146), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmResReq.rr_allot_class]]), $data.errors.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_147, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_148, [_cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Office", -1 /* HOISTED */)), _cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
@@ -108630,13 +108709,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_office",
         label: "label"
-      }, null, 8 /* PROPS */, ["modelValue", "options", "disabled"]), $data.errors.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_153, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_154, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_155, [_cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 8 /* PROPS */, ["modelValue", "options", "disabled"]), $data.errors.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_149, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_150, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_151, [_cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Proposed Number of Units to be Deployed per Year"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-1"
-      }, "Specfiy the number of units to be deployed")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_156, [_cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_157, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, "Specfiy the number of units to be deployed")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_152, [_cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_153, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex space-x-4 mt-4"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1"
@@ -108656,7 +108735,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
           key: index,
           "class": "mt-1"
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_158, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_159, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_160, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_154, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_155, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_156, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
           config: $data.datepickerConfig,
           "text-input": "",
           "year-picker": "",
@@ -108683,7 +108762,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             })];
           }),
           _: 2 /* DYNAMIC */
-        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["config", "year-range", "min-date", "max-date", "modelValue", "onUpdate:modelValue", "onClosed"]), $data.errors["units.".concat(index, ".rr_prop_year")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_161, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_year")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["config", "year-range", "min-date", "max-date", "modelValue", "onUpdate:modelValue", "onClosed"]), $data.errors["units.".concat(index, ".rr_prop_year")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_157, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_year")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_158, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
           modelValue: item.rr_prop_unit,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_unit = $event;
@@ -108692,7 +108771,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_unit"), 'rr_prop_unit', 'frm', index);
           },
           "class": "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_163, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_164, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_159, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_160, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
           modelValue: item.rr_prop_cost,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_cost = $event;
@@ -108703,7 +108782,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
           },
           readonly: ""
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_165, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_166, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_167, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_161, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_163, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl', {
             'cursor-pointer': !_ctx.isDisabled,
@@ -108715,7 +108794,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return !_ctx.isDisabled && $options.addRowUnit(index);
           }
-        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_168, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_164, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-minus",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl', {
             'cursor-pointer': !_ctx.isDisabled,
@@ -108732,7 +108811,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mb-6"
       }, null, -1 /* HOISTED */))]), _cache[108] || (_cache[108] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400 mt-8"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_169, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_170, [$data.errors.ict_exist ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_171, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ict_exist[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_172, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_173, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_165, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_166, [$data.errors.ict_exist ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_167, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ict_exist[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_168, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_169, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base mr-2 never-disable",
         onClick: _cache[29] || (_cache[29] = function ($event) {
           return $options.closeModal();
@@ -108751,7 +108830,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return _cache[104] || (_cache[104] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_174, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_170, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base",
         onClick: _cache[30] || (_cache[30] = function ($event) {
           return $options.delResReq();
@@ -108773,7 +108852,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, 8 /* PROPS */, ["onClick"])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]])])])])])])])), [[_directive_disable_all, _ctx.isDisabled]])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_175, _cache[109] || (_cache[109] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_171, _cache[109] || (_cache[109] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -363528,6 +363607,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _vue_compiler_sfc__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @vue/compiler-sfc */ "./node_modules/@vue/compiler-sfc/dist/compiler-sfc.esm-browser.js");
 
 
+
+/***/ }),
+
+/***/ "./resources/js/getPositions.json":
+/*!****************************************!*\
+  !*** ./resources/js/getPositions.json ***!
+  \****************************************/
+/***/ ((module) => {
+
+"use strict";
+module.exports = /*#__PURE__*/JSON.parse('[{"positionCode":"2006 NNSDE","positionAbb":"","positionDesc":"2006 NNS Data Encoder","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"7NNSATL","positionAbb":"","positionDesc":"7th NNS Anthropometric Team Leader","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"7NNSDE","positionAbb":"","positionDesc":"7th NNS Data Encoder","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"7NNSRA","positionAbb":"","positionDesc":"7th NNS Research Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"acad","positionAbb":"","positionDesc":"Academic Tutor","educational":"college graduate","experience":"none","eligibility":"none","training":"none","level":""},{"positionCode":"ACCTG1","positionAbb":"Accountant I","positionDesc":"Accountant I","educational":"Bachelor\'s degree in Commerce/Business Administration major in Acctng","experience":"None required","eligibility":"RA 1080 (CPA)","training":"None required","level":"A"},{"positionCode":"ACCTG2","positionAbb":"Accountant II","positionDesc":"Accountant II","educational":"Bachelor\'s degree in Commerce/Business Administration major in Acctng","experience":"1 year of relevant experience","eligibility":"RA 1080 (CPA)","training":"4 hours of relevant training","level":"A"},{"positionCode":"ACT3","positionAbb":"ACTIII","positionDesc":"Accountant III","educational":"Bachelor\'s degree in Commerce/Business Administration major in Acctng","experience":"2 years of relevant experience","eligibility":"RA 1080 (CPA)","training":"8 hours of relevant training","level":"A"},{"positionCode":"ACCC1","positionAbb":"Acctg. Clk. I","positionDesc":"Accounting Clerk I","educational":" Completion of two years studies in college","experience":" None required","eligibility":" Career Service (Subprofessional) First Level Eligibility","training":" None required","level":"A"},{"positionCode":"ACCC2","positionAbb":"Acctg. Clk. II","positionDesc":"Accounting Clerk II","educational":" Completion of two years studies in college","experience":"None required","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":" None required","level":""},{"positionCode":"ACCC3","positionAbb":"Acctg. Clk. III","positionDesc":"Accounting Clerk III","educational":" Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":" Career Service (Subprofessional) First Level  Eligibility","training":" 4 hours of relevant training","level":""},{"positionCode":"ASOII","positionAbb":"Admin. Service Officer II","positionDesc":"Admin. Service Officer II","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"ADA1","positionAbb":"ADA I","positionDesc":"Administrative Aide I","educational":"Elementary graduate","experience":"None required","eligibility":"None required","training":"None required","level":"A"},{"positionCode":"ADA2","positionAbb":"Adm. Aide II","positionDesc":"Administrative Aide II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ADA3","positionAbb":"Adm. Aide III","positionDesc":"Administrative Aide III","educational":"-","experience":"-","eligibility":"CATII","training":"-","level":""},{"positionCode":"ADA4","positionAbb":"ADA4","positionDesc":"Administrative Aide IV","educational":"Elementary School graduate","experience":"None required","eligibility":"None requred","training":"None required","level":"A"},{"positionCode":"ADA5","positionAbb":"Adm. Aide V","positionDesc":"Administrative Aide V","educational":"-","experience":"-","eligibility":"CATI","training":"-","level":""},{"positionCode":"ADA6","positionAbb":"ADA6","positionDesc":"Administrative Aide VI","educational":"completion  of two years studies in college","experience":"None required","eligibility":"None required","training":"None required","level":"A"},{"positionCode":"ADAS1","positionAbb":"ADAS1","positionDesc":"Administrative Assistant I","educational":"Elementary School Graduate","experience":"None required","eligibility":"None required","training":"None required","level":""},{"positionCode":"ADAS2","positionAbb":"Assistant II","positionDesc":"Administrative Assistant II","educational":"Completion of two years studies in college","experience":"1year of relevant experience","eligibility":"career Service Subprofessional first Level Eligibility","training":"4 hours of relevant training","level":"S"},{"positionCode":"ADMASTIII1","positionAbb":"ADMASTIII","positionDesc":"Administrative Assistant III","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"ADAS3","positionAbb":"Adm. Asst. III","positionDesc":"Administrative Assistant III","educational":"-","experience":"-","eligibility":"Civil Service Professional","training":"-","level":""},{"positionCode":"ADAS4","positionAbb":"Adm. Asst. IV","positionDesc":"Administrative Assistant IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ADAS5","positionAbb":"Assistant V","positionDesc":"Administrative Assistant V","educational":"Bachelor\'s degree","experience":"None required","eligibility":"Career service Professional Second Level Eligibility","training":"None required","level":""},{"positionCode":"AdminOff","positionAbb":"","positionDesc":"Administrative Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ADOF1","positionAbb":"AO I","positionDesc":"Administrative Officer I","educational":"Bachelor\'s degree relevant to the job","experience":"None required","eligibility":"CS Professional (Second Level Eligibility)","training":"None required","level":"A"},{"positionCode":"ADOF2","positionAbb":"AO II","positionDesc":"Administrative Officer II","educational":"Bachelor\'s degree relevant to the job","experience":"None required","eligibility":"CS Professional (Second Level Eligibility)","training":"None required","level":"A"},{"positionCode":"ADOF3","positionAbb":"AO III","positionDesc":"Administrative Officer III","educational":"Bachelor\'s degree relevant to the job","experience":"2 years of relevant experience","eligibility":"CS Professional (Second Level Eligibility)","training":"8 hours of relevant training","level":"A"},{"positionCode":"ADOF4","positionAbb":"ADOF4","positionDesc":"Administrative Officer IV","educational":"Bachelor\'s degree","experience":"1 year of relevant experience","eligibility":"Career Service Professional Second Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"ADOF5","positionAbb":"AO V","positionDesc":"Administrative Officer V","educational":"Bachelor\'s degree","experience":"2 years of relevant experience","eligibility":"Career Service professional second Eligibility","training":"8 hours of relevant training","level":"A"},{"positionCode":"AACC","positionAbb":"AACC","positionDesc":"Agency Accountant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AP1","positionAbb":"Agcy. Personnel I","positionDesc":"Agency Personnel I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AGCHEM","positionAbb":"Agri. Chem.","positionDesc":"Agricultural Chemist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"Agr","positionAbb":"Agr","positionDesc":"Agronomist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ACT","positionAbb":"Aircon Technician","positionDesc":"Air-Conditioning Technician","educational":"","experience":"","eligibility":"","training":"","level":"A"},{"positionCode":"ACTECH1","positionAbb":"ACTECHI","positionDesc":"Air-Conditioning Technician I","educational":" High School Graduate or Completion of relevant vocational trade cours","experience":"None required","eligibility":"  Air-Conditioning/ Refrigeration Technician (MC 11, s. 96-Cat. I)","training":"None required","level":""},{"positionCode":"ACTECH2","positionAbb":"Aircon Technician II","positionDesc":"Air-Conditioning Technician II","educational":" High School Graduate or Completion of relevant vocational trade cours","experience":"1 year of relevant experience","eligibility":"Conditioning/Refrigeration Technician (MC 11,s. 96-Cat. I)","training":"4 hours of relevant training","level":""},{"positionCode":"AnthroDE","positionAbb":"","positionDesc":"Anthropometric Data Encoder","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ACE","positionAbb":"","positionDesc":"APPLIED COMM EXPERT","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AELEC","positionAbb":"Assistant Electrician","positionDesc":"Assistant Electrician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EA","positionAbb":"Assistant Prof","positionDesc":"Assistant Prof","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AP2","positionAbb":"Assistant Prof","positionDesc":"Assistant Prof","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AssT","positionAbb":"Assistant Prof 4","positionDesc":"Assistant Prof 4","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AP5","positionAbb":"Assistant Prof 5","positionDesc":"Assistant Prof 5","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"GD","positionAbb":"Assistant Prof II","positionDesc":"Assistant Prof II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SD","positionAbb":"Assistant Prof III","positionDesc":"Assistant Prof III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"APROF6","positionAbb":"APROFVI","positionDesc":"Assistant Professor VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AR","positionAbb":"AR","positionDesc":"Assistant Res","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ATSCIEN","positionAbb":"Asst. Sci.","positionDesc":"Assistant Scientist","educational":"-","experience":"-","eligibility":"RA1080","training":"-","level":"T"},{"positionCode":"ASEC","positionAbb":"Assistant Secretary","positionDesc":"Assistant Secretary","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AS","positionAbb":"AS","positionDesc":"Assistant Supervisor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AITS","positionAbb":"","positionDesc":"Associate IT Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"HE","positionAbb":"Associate Prof II","positionDesc":"Associate Prof II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ACR","positionAbb":"Associate Prof III","positionDesc":"Associate Prof III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TRD","positionAbb":"Associate Prof IV","positionDesc":"Associate Prof IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ASSPROF","positionAbb":"Assoc. Prof.","positionDesc":"Associate Professor","educational":"Relevant masteral degree","experience":"2 years of relevant experience","eligibility":"For SUCs None required RA 1080 For courses requiring BAR or BOARD eligibility For NON SUCs PBET Teac","training":"8 hours of relevant training","level":""},{"positionCode":"ASSOPROF1","positionAbb":"Associate Professor 1","positionDesc":"Associate Professor 1","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ASSPROF5","positionAbb":"ASSPROFV","positionDesc":"Associate Professor V","educational":"Relevant masteral degree","experience":"3 years of relevant experience","eligibility":"For SUCs None required RA 1080 For courses requiring BAR or BOARD eligibility For NON SUCs PBET Teac","training":"16 hours of relevant training","level":""},{"positionCode":"ASSPROF6","positionAbb":"ASSPROFVI","positionDesc":"Associate Professor VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"APO IV","positionAbb":"Assoc. Proj. Officer IV","positionDesc":"Associate Project Officer IV","educational":"","experience":"","eligibility":"","training":"","level":"A"},{"positionCode":"ASSCIEN","positionAbb":"ASSCIEN","positionDesc":"Associate Scientist","educational":"Completion of Masteral degree in the approriate fields of science","experience":"10 years of productive scholarship and research and development work.","eligibility":"PD 997   PD 907   RA 1080","training":"50 Points in scientific productivity","level":"T"},{"positionCode":"AWSC","positionAbb":"AWSC","positionDesc":"Asst. Weather Service chief","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ATY3","positionAbb":"ATTY3","positionDesc":"ATTORNEY III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ATY4","positionAbb":"Attorney IV","positionDesc":"Attorney IV","educational":"","experience":"","eligibility":"","training":"","level":"A"},{"positionCode":"ATY5","positionAbb":"Attorney V","positionDesc":"Attorney V","educational":"","experience":"","eligibility":"","training":"","level":"K"},{"positionCode":"AUDE1","positionAbb":"Aud.Exam. I","positionDesc":"Aud. Exam. I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AUDE2","positionAbb":"Aud. Exam. II","positionDesc":"Aud. Exam. II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"JO-AVAT I","positionAbb":"Audio Visual Aids Technician I","positionDesc":"Audio Visual Aids Technician I","educational":" ","experience":" ","eligibility":" ","training":" ","level":"A"},{"positionCode":"AVO1","positionAbb":"","positionDesc":"Audio Visual Operator I","educational":"HS Graduate/Completion of Relevant Voc./Trade Course","experience":"No work experience","eligibility":"","training":"","level":""},{"positionCode":"AVAT1","positionAbb":"Audio-Visual Aide Tech. I","positionDesc":"Audio-Visual Aide Technician I","educational":"High School Graduate or Completion of relevant vocational/trade course","experience":" None required","eligibility":"None required (MC 11, s. 96-Cat. III)","training":"None required","level":""},{"positionCode":"AVAT2","positionAbb":"AVATII","positionDesc":"Audio-Visual Technician II","educational":"High School Graduate or Completion of relevant vocational trade course","experience":"1 year of relevant experience","eligibility":"Equipment technician (MC 11, s. 96-Cat. II)","training":"4 hours of relevant training","level":""},{"positionCode":"AUDA2","positionAbb":"Auditor Aide II","positionDesc":"Auditor Aide II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AUD1","positionAbb":"Auditor I","positionDesc":"Auditor I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AUD2","positionAbb":"Auditor II","positionDesc":"Auditor II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AUD3","positionAbb":"Auditor III","positionDesc":"Auditor III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AUD4","positionAbb":"Auditor IV","positionDesc":"Auditor IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AF1","positionAbb":"Auto Foreman I","positionDesc":"Auto Foreman I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AF2","positionAbb":"Auto Foreman II","positionDesc":"Auto Foreman II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AM1","positionAbb":"Auto Mechanic I","positionDesc":"Auto Mechanic I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"AM2","positionAbb":"Auto Mechanic II","positionDesc":"Auto Mechanic II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BILLING","positionAbb":"","positionDesc":"Billing In-charge","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BIN","positionAbb":"Binder","positionDesc":"Binder","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BINA","positionAbb":"BInder Aide","positionDesc":"Binder Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BKP","positionAbb":"BKP","positionDesc":"Bookkeeper","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service Professional First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"BKP1","positionAbb":"Bookkeeper I","positionDesc":"Bookkeeper I","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":" 4 hours of relevant training","level":""},{"positionCode":"BKP2","positionAbb":"Bookkeeper II","positionDesc":"Bookkeeper II","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":" 4 hours of relevant training","level":""},{"positionCode":"BP3","positionAbb":"BP3","positionDesc":"BP3","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BACT","positionAbb":"Br. Acct.","positionDesc":"Br. Accountant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BACT1","positionAbb":"Br. Acct. I","positionDesc":"Br. Accountant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BACT2","positionAbb":"Br. Acct. II","positionDesc":"Br. Accountant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BA","positionAbb":"Budget Aide","positionDesc":"Budget Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUDE1","positionAbb":"Budget Exam. I","positionDesc":"Budget Examiner I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUDE2","positionAbb":"Budget Exam. II","positionDesc":"Budget Examiner II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUDE3","positionAbb":"Budget Exam. III","positionDesc":"Budget Examiner III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUDFO","positionAbb":"Budget Fld. Offr.","positionDesc":"Budget Field Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUDO2","positionAbb":"","positionDesc":"Budget Officer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUDO3","positionAbb":"BUDOIII","positionDesc":"Budget Officer III","educational":"Bachelor of Science in Geology or Bachelor of Science or Arts Major in","experience":"2 years of relevant experience","eligibility":"Career Service Professional Second Level Eligibility","training":"8 hours of relevant training","level":""},{"positionCode":"BOIV","positionAbb":"Budget officer IV","positionDesc":"Budget officer IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUDO 5","positionAbb":"BUDOV","positionDesc":"Budget Officer V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUDS","positionAbb":"Budget Spec.","positionDesc":"Budget Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BA1","positionAbb":"BA1","positionDesc":"Building Attendant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"BUY","positionAbb":"BUY","positionDesc":"Buyer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"Buy4","positionAbb":"BUYIV","positionDesc":"Buyer IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CP","positionAbb":"Carpenter","positionDesc":"Carpenter","educational":" ","experience":" ","eligibility":" ","training":" ","level":"A"},{"positionCode":"CP2","positionAbb":"Carpenter II","positionDesc":"Carpenter II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CCKI","positionAbb":"Cash Clerk I","positionDesc":"Cash Clerk I","educational":"Completion of two years studies in college","experience":"None required","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"None required","level":""},{"positionCode":"CCK2","positionAbb":"CCKII","positionDesc":"Cash Clerk II","educational":"Completion of two years studies in college","experience":"None Required","eligibility":" Career Service (Subprofessional) First Level Eligibility","training":"None required","level":""},{"positionCode":"CC","positionAbb":"Cashier Counter Crew","positionDesc":"Cashier Counter Crew","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CASH1","positionAbb":"CASHI","positionDesc":"Cashier I","educational":"Bachelors Degree","experience":"None Required","eligibility":"Career Service (Professional) Second Level Eligibility","training":"None Required","level":""},{"positionCode":"AST","positionAbb":"Cashier II","positionDesc":"Cashier II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CR","positionAbb":"CR","positionDesc":"Census Representative","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CFER1","positionAbb":"CFREI","positionDesc":"Chauffeur I","educational":"Elementary School Graduate","experience":"None required","eligibility":"Driver License (MC 11, s. 96-Cat.II)","training":"None required","level":""},{"positionCode":"CFER2","positionAbb":"Chauffeur II","positionDesc":"Chauffeur II","educational":"Elementary School Graduate","experience":"None required","eligibility":"Driver License (MC 11, s. 96-Cat. II)","training":"None required","level":""},{"positionCode":"CFER3","positionAbb":"Chauffeur III","positionDesc":"Chauffeur III","educational":"HS Graduate","experience":"Driving Experience at least 5 years","eligibility":"Professional driver\'s license","training":"Ã‚Â ","level":""},{"positionCode":"CACT","positionAbb":"Chief Acct.","positionDesc":"Chief Accountant","educational":"Masteral Degree","experience":"4 years in position/s involving management and supervision","eligibility":"RA1080","training":"24 hours of training in management and supervision","level":"K"},{"positionCode":"CACT1","positionAbb":"Chief Acct. I","positionDesc":"Chief Accountant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CACT2","positionAbb":"Chief Acct. II","positionDesc":"Chief Accountant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CACT3","positionAbb":"Chief Acct. III","positionDesc":"Chief Accountant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CACT4","positionAbb":"Chief Acct. IV","positionDesc":"Chief Accountant IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CADOF","positionAbb":"CAO","positionDesc":"Chief Administrative Officer","educational":"Masteral degree","experience":"4 years in position involving management and supervision","eligibility":"Career Service professional Second Level Eligibility","training":"24 hours of training in management and supervision","level":"K"},{"positionCode":"CHPO","positionAbb":"CHPO","positionDesc":"CHIEF HEALTH PROGRAM OFFICER","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CHPO1","positionAbb":"CHPO","positionDesc":"Chief Health Program Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CMDO","positionAbb":"CMDO","positionDesc":"Chief Manpower Development Officer","educational":"Masteral Degree","experience":"4 years in positions involving management and supervision","eligibility":"Career Service Professional Second Level Eligibility","training":"24 hours of training in management and supervision","level":""},{"positionCode":"CSRS","positionAbb":"Chief Sci. Res. Spec.","positionDesc":"Chief Science Research Specialist","educational":"-","experience":"-","eligibility":"Civil Service Professional","training":"-","level":"K"},{"positionCode":"CTIO","positionAbb":"Chief Trade & Ind. Offr.","positionDesc":"Chief Trade and Industry Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CGF","positionAbb":"","positionDesc":"CIP Graduate Fellow","educational":"Â ","experience":"Â ","eligibility":"Â ","training":"Â ","level":""},{"positionCode":"CE","positionAbb":"Civil Engr.","positionDesc":"Civil Engineer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CA","positionAbb":"Clerical Aide","positionDesc":"Clerical Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CS","positionAbb":"Clerical Staff","positionDesc":"Clerical Staff","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CK","positionAbb":"Clerk","positionDesc":"Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CK1","positionAbb":"Clerk I","positionDesc":"Clerk I","educational":"Completion of two years studies in college","experience":"None required","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"None required","level":""},{"positionCode":"CK2","positionAbb":"Clerk II","positionDesc":"Clerk II","educational":"","experience":"","eligibility":"","training":"","level":"A"},{"positionCode":"CK3","positionAbb":"Clerk III","positionDesc":"Clerk III","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":""},{"positionCode":"CK4","positionAbb":"Clerk IV","positionDesc":"Clerk IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CKTYP","positionAbb":"Clerk Typist","positionDesc":"Clerk Typist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CCAA","positionAbb":"Co-Chairman of the Academic Adv. Panel for Chem. E","positionDesc":"Co-Chairman of the Academic Advisory Panel for Chemical Engineering","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CDAss","positionAbb":"","positionDesc":"Communications Development Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CEO1","positionAbb":"CEO I","positionDesc":"Communications Equipment Operator I","educational":"Completion of two years studies in college or High School Graduate wit","experience":"None required","eligibility":"Appropriate License (MC 11, s.96-Cat II)","training":"None required","level":""},{"positionCode":"CEO2","positionAbb":"CEOII","positionDesc":"Communications Equipment Operator II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CDPrac","positionAbb":"","positionDesc":"Community Development Practitioner","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CMT II","positionAbb":"","positionDesc":"Computer Maintenance Technologist II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CMT3","positionAbb":"","positionDesc":"Computer Maintenance Technologist III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"COP","positionAbb":"Comp. Optr.","positionDesc":"Computer Operator","educational":"Completion of two years studies in college or High School Graduate with relevant vocational/trade co","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) Data Encoder (MC 11,s.96-Cat.I) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"COMOP1","positionAbb":"Computer Operator I","positionDesc":"Computer Operator I","educational":"Completion of two years studies in college or High School Graduate with relevant vocational/trade co","experience":"None required","eligibility":"Career Servise (Subprofessional) Data Encoder (MC 11,s.96-Cat.I) First Level Eligibility","training":"None required","level":""},{"positionCode":"COMOP2","positionAbb":"Computer Operator II","positionDesc":"Computer Operator II","educational":"Completion of two years studies in college or High School Graduate with relevant vocational/trade co","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) Data Encoder (MC 11,s.96-Cat.I) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"COMOP3","positionAbb":"Computer Operator III","positionDesc":"Computer Operator III","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":""},{"positionCode":"COMOP4","positionAbb":"Computer Operator IV","positionDesc":"Computer Operator IV","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"COMP1","positionAbb":"CP I","positionDesc":"Computer Programmer I","educational":"Bachelor\'s degree relevant to the job","experience":"None required","eligibility":"","training":"None required","level":"T"},{"positionCode":"COMP2","positionAbb":"CP II","positionDesc":"Computer Programmer II","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"COMP3","positionAbb":"CP III","positionDesc":"Computer Programmer III","educational":"Bachelor\'s degree relevant to the job","experience":"2 years of relevant experience","eligibility":"","training":"8 hours of relevant training","level":"A"},{"positionCode":"CMGF","positionAbb":"CMGF","positionDesc":"Construction and Maintenance General Foreman","educational":"-","experience":"-","eligibility":"CATI","training":"-","level":""},{"positionCode":"CON","positionAbb":"","positionDesc":"Consultant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"CusCAss","positionAbb":"","positionDesc":"Customer Care Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DA","positionAbb":"","positionDesc":"Data Analyst","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DE","positionAbb":"Data Encoder","positionDesc":"Data Encoder","educational":"Completion of two years studies in college or High School Graduate with relevant vocational/trade co","experience":"None required","eligibility":"Career Service (Subprofessional) Data Encoder (MC 11,s. 96-Cat. I) First Level Eligibility","training":"None required","level":""},{"positionCode":"DEMO3","positionAbb":"Data Entry Machine Operator III","positionDesc":"Data Entry Machine Operator III","educational":"Completion of two years studies in college or High School Grad with re","experience":"2 years of relevant experience","eligibility":"","training":"8 hours of relevant training","level":"A"},{"positionCode":"DT","positionAbb":"DT","positionDesc":"Data Technician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DataTrans","positionAbb":"Data Trans.","positionDesc":"Data Transcriber","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DCW","positionAbb":"Day Care Worker","positionDesc":"Day Care Worker","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DCW1","positionAbb":"Day Care Worker I","positionDesc":"Day Care Worker I","educational":"High School Graduate","experience":"None required","eligibility":"None required (MC 1, s. 96-Cat.III)","training":"None required","level":""},{"positionCode":"DCW2","positionAbb":"Day Care Worker II","positionDesc":"Day Care Worker II","educational":"High School Graduate","experience":"1 year of relevant experience","eligibility":"None required (MC 11,s. 96-Cat.III)","training":"4 hours of relevant training","level":""},{"positionCode":"DEN1","positionAbb":"Dentist I","positionDesc":"Dentist I","educational":"Doctor of Dental Medicine or Dental Surgery","experience":"3 years of relevant experience","eligibility":"RA1080","training":"16 hours of relevant training","level":""},{"positionCode":"DEN2","positionAbb":"Dentist II","positionDesc":"Dentist II","educational":"Doctor of Dental Medicine or Dental Surgery","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"DASEC","positionAbb":"Assistant Secretary","positionDesc":"Department Assistant Secretary","educational":"Bachelor\'s degree","experience":"3 year of supervisory experience","eligibility":"Career Service Executive Eligibility Career Executive Service","training":"None required","level":"K"},{"positionCode":"DEDIR","positionAbb":"Dept. Exec. Dir.","positionDesc":"Department Executive Director for Institution Development","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DEDIR3","positionAbb":"DEDIRIII","positionDesc":"Department Executive Director III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DLLS","positionAbb":"DLLS","positionDesc":"Department Legislative Liaison Specialist","educational":"-","experience":"-","eligibility":"CSP","training":"-","level":""},{"positionCode":"DM","positionAbb":"DM","positionDesc":"Department Manager","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DESEC","positionAbb":"Sec.","positionDesc":"Department Secretary","educational":"Bachelor\'s degree","experience":"None required","eligibility":"None required","training":"none required","level":"K"},{"positionCode":"DEUSEC","positionAbb":"Undersecretary","positionDesc":"Department Undersecretary","educational":"Bachelor\'s degree","experience":"3 year supevisory experience","eligibility":"Career Service Executive Eligibility Career Executive Service","training":"None required","level":"K"},{"positionCode":"DPA","positionAbb":"DPA","positionDesc":"Development Project Evaluator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DIET1","positionAbb":"Dietitian I","positionDesc":"Dietitian I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DIET2","positionAbb":"Dietitian II","positionDesc":"Dietitian II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DIET3","positionAbb":"Dietitian III","positionDesc":"Dietitian III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DIET4","positionAbb":"Dietitian IV","positionDesc":"Dietitian IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DIR3","positionAbb":"DIR3","positionDesc":"Director III","educational":"Bachelor\'s degree","experience":"3 years of supervisory experience","eligibility":"Career Service Executive Eligibility Career Executive Service","training":"None required","level":""},{"positionCode":"DIR4","positionAbb":"Director IV","positionDesc":"Director IV","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"K"},{"positionCode":"PVT-003","positionAbb":"Disbursing Offr. II","positionDesc":"Disbursing Officer II","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"DSA","positionAbb":"Distributor swapping agent","positionDesc":"Distributor swapping agent","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DIVC","positionAbb":"Div. Chief","positionDesc":"Division Chief","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DBS","positionAbb":"DBS","positionDesc":"Doctor in Business Management","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DRV","positionAbb":"Driver","positionDesc":"Driver","educational":"Elementary School Graduate","experience":"None required","eligibility":"Driver License (MC 11,s.96-Cat.II)","training":"None required","level":""},{"positionCode":"DRV1","positionAbb":"DRVI","positionDesc":"Driver I","educational":"Elementary School Graduate","experience":"None required","eligibility":"Driver License (MC 11, s. 96-Cat.II)","training":"None required","level":""},{"positionCode":"DRV2","positionAbb":"Driver II","positionDesc":"Driver II","educational":"Elementary School Graduate","experience":"None required","eligibility":"Driver License (MC 11, s. 96-Cat.II)","training":"None required","level":""},{"positionCode":"DEOP1","positionAbb":"Dup. Eqpt.Optr. I","positionDesc":"Dup. Equipment Operator I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DEOP2","positionAbb":"Dup. Equipt. Optr. II","positionDesc":"Dup. Equipment Operator II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ELEC1","positionAbb":"ELECI","positionDesc":"Electrician I","educational":" High School Graduate or Completion of relevant vocational trade cours","experience":"None required","eligibility":" Electrician (Building Wiring) (-250 volts) (MC 11, s. 96-Cat.I)","training":"None required","level":""},{"positionCode":"E2","positionAbb":"EII","positionDesc":"Electrician II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ECET 2","positionAbb":"ECETII","positionDesc":"Electronic Communication Equipment Technician II","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"EDPC","positionAbb":"Elec. Dta. Pros. Con.","positionDesc":"Electronic Data Processing Consultant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EDPSA","positionAbb":"Elec. Dta. Pros. Sys. Analyst","positionDesc":"Electronic Data Processing System Analyst","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EDP","positionAbb":"Elec. Dta. Pros.","positionDesc":"Electronic Data Processor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EM","positionAbb":"Emgy","positionDesc":"Emergency","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EME","positionAbb":"Emgy. Emp.","positionDesc":"Emergency Employee","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ENG","positionAbb":"Engr.","positionDesc":"Engineer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"Eng A","positionAbb":"","positionDesc":"Engineer A","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ENGA","positionAbb":"Engr. Asst.","positionDesc":"Engineer Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EngAB","positionAbb":"","positionDesc":"Engineer Assistant B","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EngB","positionAbb":"","positionDesc":"Engineer B","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ENG1","positionAbb":"Engineer I","positionDesc":"Engineer I","educational":"","experience":"","eligibility":"","training":"","level":"T"},{"positionCode":"ENG2","positionAbb":"Engineer II","positionDesc":"Engineer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ENG3","positionAbb":"Engineer III","positionDesc":"Engineer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EngTrain","positionAbb":"","positionDesc":"Engineer Trainee","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"eNutDe","positionAbb":"","positionDesc":"eNutrition Data Encoder","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EXR","positionAbb":"Examiner","positionDesc":"Examiner","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EXMP","positionAbb":"Exam. Phs.","positionDesc":"Examining Phs.","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EXA","positionAbb":"Exec. Asst.","positionDesc":"Executive Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EXA2","positionAbb":"Exec. Asst.","positionDesc":"Executive Assistant II","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Career Service Professional","training":"Ã‚Â ","level":"T"},{"positionCode":"EXA3","positionAbb":"","positionDesc":"Executive Assistant III","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"EXA4","positionAbb":"Assistant IV","positionDesc":"Executive Assistant IV","educational":"bachelor\'s degree","experience":"3 years of experience","eligibility":"Career Service Profesional Second Level Eligibility","training":"16 hours of training","level":"A"},{"positionCode":"SER","positionAbb":"Executive Director","positionDesc":"Executive Director","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EXSEC1","positionAbb":"Exec. Sec. I","positionDesc":"Executive Secretary I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"EXSEC2","positionAbb":"Exec. Sec. II","positionDesc":"Executive Secretary II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FW","positionAbb":"FW","positionDesc":"Factory Worker","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FM","positionAbb":"Fclty.  Member","positionDesc":"Faculty Member","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FE","positionAbb":"Fld. Elec.","positionDesc":"Field Electrician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FI","positionAbb":"Fld. Interviewer","positionDesc":"Field Interviewer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FG","positionAbb":"Field Interviewer","positionDesc":"Field Interviewer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FMS","positionAbb":"","positionDesc":"Files Management Staff","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FCK","positionAbb":"Filing Clerk","positionDesc":"Filing Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FMC1","positionAbb":"Finance","positionDesc":"Finance and Management Chief I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FMC2","positionAbb":"Finance & Mgmt. Chief II","positionDesc":"Finance and Management Chief II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FO","positionAbb":"Finance Offr.","positionDesc":"Finance Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FLA1","positionAbb":"Fiscal Analyst I","positionDesc":"Fiscal Analyst I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FLA2","positionAbb":"Fiscal Analyst II","positionDesc":"Fiscal Analyst II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FB","positionAbb":"Fishery Biologist","positionDesc":"Fishery Biologist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"FITCO","positionAbb":"","positionDesc":"Fitness and Conditioning Coach","educational":"Ãƒâ€šÃ‚Â ","experience":"Ãƒâ€šÃ‚Â ","eligibility":"Ãƒâ€šÃ‚Â ","training":"Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"FTPF","positionAbb":"","positionDesc":"Full-Time Pahinungod Fellow","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":""},{"positionCode":"GCMF","positionAbb":"Gen. Cons. & Main. Foreman","positionDesc":"General Construction and Maintenance Foreman","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"GM","positionAbb":"Gen. Mngr.","positionDesc":"General Manager","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"GSS","positionAbb":"Geo Sys. Spclst","positionDesc":"GEOGRAPHICAL SYSTEM SPECIALIST","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"GEO1","positionAbb":"GEOI","positionDesc":"Geologist I","educational":"Bachelor of Science in Geology or Bachelor of Science or Arts Major in Geology","experience":"None required","eligibility":"RA1080","training":"None required","level":""},{"positionCode":"GO","positionAbb":"Geophy. Obsvr.","positionDesc":"Geophysics Observer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"GDN","positionAbb":"Gr. Dietary Nutri.","positionDesc":"Gr. Dietary Nutritionist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"GA","positionAbb":"GA","positionDesc":"Graduate Assistant","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"HEEng","positionAbb":"","positionDesc":"HEad Electrical Engineer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"HEA","positionAbb":"Executive Assistant","positionDesc":"Head Executive Assistant","educational":"Bachelor\'s Degree","experience":"none required","eligibility":"none required","training":"none required","level":"K"},{"positionCode":"HPOII1","positionAbb":"HPOII","positionDesc":"Health Program Officer II","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"HLP","positionAbb":"Helper","positionDesc":"Helper","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"HRMA","positionAbb":"HRMA","positionDesc":"Human Resource Management Assisstant","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service Professional First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"HRMO","positionAbb":"Human Res. Mgmt. Offr.","positionDesc":"Human Resource Management Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"HRMOIII","positionAbb":"Human Resource Management Officer III","positionDesc":"Human Resource Management Officer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IBM","positionAbb":"Ind. Business Mgr.","positionDesc":"Independent Busines Manager","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IH 3","positionAbb":"","positionDesc":"Industrial Hygienist III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IDA","positionAbb":"IDA","positionDesc":"Industry Development Analyst","educational":"","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"IDR","positionAbb":"Industry Development Research","positionDesc":"Industry Development Research","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IDS","positionAbb":"IDS","positionDesc":"Industry Development Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"InOf","positionAbb":"InOf","positionDesc":"Infomation Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IO","positionAbb":"Info. Offr.","positionDesc":"Information Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IO2","positionAbb":"IOII","positionDesc":"Information Officer II","educational":"Bachelors Degree","experience":"1 year of relevant experience","eligibility":"Career Service (Professional) Second Level Eligibility","training":"4 hours of relevant training","level":"S"},{"positionCode":"IO3","positionAbb":"Information Officer III","positionDesc":"Information Officer III","educational":" ","experience":" ","eligibility":" ","training":" ","level":"T"},{"positionCode":"ISA","positionAbb":"","positionDesc":"Information System Analyst","educational":"","experience":"","eligibility":"","training":"","level":"T"},{"positionCode":"ISA2","positionAbb":"ISA II","positionDesc":"Information System Analyst II","educational":"Bachelor\'s degree relevant to the job","experience":"1 year of relevant experience","eligibility":"","training":"4 hours of relevant training","level":"T"},{"positionCode":"InfoSysA","positionAbb":"Information Systems Analyst II","positionDesc":"Information Systems Analyst II","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"CD","positionAbb":"Information Systems Researcher II","positionDesc":"Information Systems Researcher II","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"ITO","positionAbb":"Info. Tech. Offr.","positionDesc":"Information Technology Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ITO1","positionAbb":"ITO-I","positionDesc":"Information Technology Officer I","educational":"","experience":"","eligibility":"","training":"","level":"T"},{"positionCode":"ITO2","positionAbb":"Info. Tech Offr. II","positionDesc":"Information Technology Officer II","educational":"Masteral Degree","experience":"4 years in position/s involving management and supervision","eligibility":"Career Service (Professional) Second Level Eligibility","training":"24 hours of training in management and supervision","level":""},{"positionCode":"IECS","positionAbb":"","positionDesc":"Information, Education and Communication Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"INS","positionAbb":"Instructor","positionDesc":"Instructor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"II","positionAbb":"Instructor I","positionDesc":"Instructor I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"I2","positionAbb":"Instructor II","positionDesc":"Instructor II","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"I4","positionAbb":"Instructor VI","positionDesc":"Instructor VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"I3","positionAbb":"Instructor III","positionDesc":"Instrution III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IE","positionAbb":"Insurance Agent","positionDesc":"Insurance Agent","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"InsAg","positionAbb":"","positionDesc":"Insurance Agent","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PVT-002","positionAbb":"Internal Aud. Clerk","positionDesc":"Internal Audit Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IAUD1","positionAbb":"IAI","positionDesc":"Internal Auditor I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"IAUD2","positionAbb":"IA-II","positionDesc":"Internal Auditor II","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"IAUD3","positionAbb":"IA-III","positionDesc":"Internal Auditor III","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"IAUD4","positionAbb":"IA IV","positionDesc":"Internal Auditor IV","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"IAUD5","positionAbb":"IA V","positionDesc":"Internal Auditor V","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"ISRA","positionAbb":"Intern. Sci. Rel. Asst.","positionDesc":"International Science Relations Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ISRO II","positionAbb":"","positionDesc":"International Science Relations Officer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ISRO3","positionAbb":"ISRO III","positionDesc":"International Science Relations Officer III","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"ISRO4","positionAbb":"Science Relations Officer IV","positionDesc":"International Science Relations Officer IV","educational":"Bachelor\'s degree relevant to the job","experience":"3 years of relevenat to the job","eligibility":"Career Service Professional second Level Eligibility","training":"16 hours of relevant training","level":"T"},{"positionCode":"ISRO5","positionAbb":"Intern. Sci. Rel. Offr. V","positionDesc":"Internatonal Science Relations Officer V","educational":"Masteral Degree","experience":"4 years in position/s involving management and supervision","eligibility":"Career Service (Professional) Second Level Eligibility","training":"24 hours of training in management and supervision","level":"T"},{"positionCode":"ITASST","positionAbb":"IT Asst.","positionDesc":"IT Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ITS","positionAbb":"","positionDesc":"IT Support","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"JAN","positionAbb":"Janitor","positionDesc":"Janitor/Janitress","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"JrDPE","positionAbb":"Jr. Devt. Proj. Evaluator","positionDesc":"Junior Development Project Evaluator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"JDPE","positionAbb":"JDPE","positionDesc":"Junior Development Project Evaluator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"JrMAA","positionAbb":"Jr. Mgmt. & Audit Analyst","positionDesc":"Junior Management and Audit Analyst","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"JPSO","positionAbb":"JPSO","positionDesc":"Junior Presidential Staff Officer","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"JRPROG","positionAbb":"","positionDesc":"Junior Programmer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LF","positionAbb":"Labor Foreman","positionDesc":"Labor Foreman","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LABA","positionAbb":"Lab. Asst.","positionDesc":"Laboratory Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LABT","positionAbb":"Lab. Tech.","positionDesc":"Laboratory Technician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LABT1","positionAbb":"Lab.Tech. I","positionDesc":"Laboratory Technician I","educational":"Completion of two years studies in college","experience":"None required","eligibility":"None required (MC 11, s. 96-Cat.III)","training":"None required","level":""},{"positionCode":"LABT2","positionAbb":"Lab. Tech. II","positionDesc":"Laboratory Technician II","educational":"Completion of two years studies in college","experience":"1 year of relevat experience","eligibility":"Career Service (Subprofessional) Data Encoder (MC 11,s. 96-Cat.II) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"LBR","positionAbb":"Laborer","positionDesc":"Laborer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LANAD","positionAbb":"LANAD","positionDesc":"LAN Administrator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"L1","positionAbb":"L1","positionDesc":"Lecturer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LAI","positionAbb":"Legal Assistant I","positionDesc":"Legal Assistant I","educational":" ","experience":" ","eligibility":" ","training":" ","level":"A"},{"positionCode":"LA2","positionAbb":"Legal Assistant II","positionDesc":"Legal Assistant II","educational":"","experience":"","eligibility":"","training":"","level":"A"},{"positionCode":"LEGA3","positionAbb":"LEGA2","positionDesc":"Legal Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LEGO","positionAbb":"Legal Offr.","positionDesc":"Legal Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LEGO1","positionAbb":"Legal Offr. I","positionDesc":"Legal Officer I","educational":"Bachelor of Laws","experience":"None required","eligibility":"RA1080","training":"None required","level":""},{"positionCode":"LEGO2","positionAbb":"Legal Offr. II","positionDesc":"Legal Officer II","educational":"Bachelor of Laws","experience":"None required","eligibility":"RA1080","training":"None required","level":""},{"positionCode":"LEGO3","positionAbb":"Legal Offr. III","positionDesc":"Legal Officer III","educational":"Bachelor of Laws","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"LEGO4","positionAbb":"Legal Offr. IV","positionDesc":"Legal Officer IV","educational":"Bachelor of Laws","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"LEGO5","positionAbb":"Legal Offr. V","positionDesc":"Legal Officer V","educational":"Bachelor of Laws","experience":"2 years in position/s involving management and supervision","eligibility":"RA1080","training":"8 hours of training in management and supervision","level":""},{"positionCode":"LEGR2","positionAbb":"Legal Researcher II","positionDesc":"Legal Researcher II","educational":"","experience":"","eligibility":"","training":"","level":"A"},{"positionCode":"LEGR3","positionAbb":"LEGIII","positionDesc":"Legal Researcher III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"LR","positionAbb":"LR","positionDesc":"Legal Resources","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PVT-005","positionAbb":"Loc. Community Wkr.","positionDesc":"Location Community Worker","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MO1","positionAbb":"MO1","positionDesc":"Machine Operator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MDO","positionAbb":"Man Power Department Officer","positionDesc":"Man Power Department Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MAA2","positionAbb":"Management and Audit Analysis II","positionDesc":"Management and Audit Analysis II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MAA5","positionAbb":"MAAV","positionDesc":"Management and Audit Analyst V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MAAIV","positionAbb":"Management in Audit Analysis IV","positionDesc":"Management in Audit Analysis IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"M-EEng","positionAbb":"","positionDesc":"Manager- Electrical Engineering","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ME","positionAbb":"","positionDesc":"Marketing Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MrktgCe-NutDC","positionAbb":"","positionDesc":"Marketing Component e-Nutrition Data Collector","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MM","positionAbb":"","positionDesc":"Marketing Manager","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MSN","positionAbb":"Mason","positionDesc":"Mason","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MTLA","positionAbb":"MTLA","positionDesc":"Material Test Laboratory Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MLT","positionAbb":"","positionDesc":"Materials Laboratory Technician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MTS","positionAbb":"","positionDesc":"Materials Testing Supervisor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MSF","positionAbb":"MSF","positionDesc":"Mecahnical Shop Foreman","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MECH1","positionAbb":"Mechanic I","positionDesc":"Mechanic I","educational":"High School Graduate or Completion of relevant vocational/trade course","experience":"None required","eligibility":"Mechanic (MC 11, s.96-Cat.I)","training":"None required","level":""},{"positionCode":"MECH2","positionAbb":"Mechanic II","positionDesc":"Mechanic II","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":""},{"positionCode":"MR","positionAbb":"Media Rchcr.","positionDesc":"Media Rchcr.","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MEDO1","positionAbb":"MEd. Offr. I","positionDesc":"Medical Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MEDO","positionAbb":"Med. Offr.","positionDesc":"Medical Officer I","educational":"Doctor of Medicine","experience":"None required","eligibility":"RA1080","training":"None required","level":""},{"positionCode":"MEDO2","positionAbb":"Med. Offr. II","positionDesc":"Medical Officer II","educational":"Doctor of Medicine","experience":"None required","eligibility":"RA1080","training":"None required","level":""},{"positionCode":"MEDO3","positionAbb":"Med. Offr. III","positionDesc":"Medical Officer III","educational":"Doctor of Medicine","experience":"None required","eligibility":"RA1080","training":"None required","level":""},{"positionCode":"MEDO4","positionAbb":"Med. Offr. IV","positionDesc":"Medical Officer IV","educational":"Doctor of Medecine","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"MEDO5","positionAbb":"Medical Officer V","positionDesc":"Medical Officer V","educational":"Doctor of Medicine","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"MEDR","positionAbb":"Med Rep.","positionDesc":"Medical Representative","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MEDS","positionAbb":"Med. Spec.","positionDesc":"Medical Specialist","educational":"Doctor of Medicine","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"MEDS1","positionAbb":"Med. Spec. I","positionDesc":"Medical Specialist I","educational":"Doctor of Medicine","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"MEDS2","positionAbb":"Med. Spec. II","positionDesc":"Medical Specialist II","educational":"Doctor of Medicine","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"MEDS3","positionAbb":"Med. Spec. III","positionDesc":"Medical Specialist III","educational":"Doctor of Medicine","experience":"2 years of relevant experience","eligibility":"RA1080","training":"8 hours of relevant training","level":""},{"positionCode":"MC","positionAbb":"Merchandising Clerk","positionDesc":"Merchandising Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MA","positionAbb":"Meteo. Aide","positionDesc":"Meteo. Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MST","positionAbb":"Meteorologist","positionDesc":"Meteorologist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MAT","positionAbb":"Meteo. Asst.","positionDesc":"Meteorologist Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MAT1","positionAbb":"Meteo Asst. I","positionDesc":"Meteorologist Assistant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MAT2","positionAbb":"Meteo Asst. II","positionDesc":"Meteorologist Assistant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MAT3","positionAbb":"Meteo. Asst. III","positionDesc":"Meteorologist Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MTPS","positionAbb":"Motorpool Supervisor","positionDesc":"Motorpool Supervisor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MTPS1","positionAbb":"Motorpool Supervisor I","positionDesc":"Motorpool Supervisor I","educational":"Completion of two years studies in college","experience":"None required","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"None required","level":""},{"positionCode":"MTPS2","positionAbb":"Motorpool Supervisor II","positionDesc":"Motorpool Supervisor II","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"NNSDE","positionAbb":"","positionDesc":"National Nutrition Survey Data Encoder","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NE","positionAbb":"Net. Engr.","positionDesc":"Network Engineer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NAC","positionAbb":"NAC","positionDesc":"New Account Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NSDB","positionAbb":"NSDB Scientist Aide","positionDesc":"NSDB Scientist Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NRASS1","positionAbb":"Nuclear Res. Assoc. I","positionDesc":"Nuclear Research Associate I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NRASS2","positionAbb":"Nuclear Res. Assoc. II","positionDesc":"Nuclear Research Associate II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NTA","positionAbb":"Nuclear Training Asst.","positionDesc":"Nuclear Training Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NTA1","positionAbb":"Nuclear Training Asst. I","positionDesc":"Nuclear Training Assistant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NTA2","positionAbb":"Nuclear Training Asst. II","positionDesc":"Nuclear Training Assistant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NTA3","positionAbb":"Nuclear Training Asistant III","positionDesc":"Nuclear Training Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NRS","positionAbb":"Nurse","positionDesc":"Nurse","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"NRS1","positionAbb":"Nurse I","positionDesc":"Nurse I","educational":"Bachelor of Science in Nursing","experience":"None required","eligibility":"RA1080","training":"None required","level":""},{"positionCode":"NRS2","positionAbb":"Nurse II","positionDesc":"Nurse II","educational":"Bachelor of Science in Nursing","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"NRS3","positionAbb":"Nurse III","positionDesc":"Nurse III","educational":"Bachelor of Science in Nursing","experience":"1 year of relevant experience","eligibility":"RA1080","training":"4 hours of relevant training","level":""},{"positionCode":"ND","positionAbb":"Nutri. Dietitian","positionDesc":"Nutrition Dietitian","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"OM","positionAbb":"OM","positionDesc":"Office Manager","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"OJT1","positionAbb":"OJT","positionDesc":"On-the-Job Trainee","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"OJT","positionAbb":"OJT","positionDesc":"On-The-Job Trainee","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"OPM","positionAbb":"Op. Mngr.","positionDesc":"Operation Manager","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"OP","positionAbb":"Operator","positionDesc":"Operator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"OP1","positionAbb":"Operator I","positionDesc":"Operator I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"OP2","positionAbb":"Operator II","positionDesc":"Operator II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"OP3","positionAbb":"Operator III","positionDesc":"Operator III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTR","positionAbb":"Painter","positionDesc":"Painter","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PDR","positionAbb":"Parke Davis Rep.","positionDesc":"Parke Davis Representative","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PR","positionAbb":"Patent Res.","positionDesc":"Patent Researcher","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PRA","positionAbb":"Personnel Aide","positionDesc":"Personnel Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PRAS","positionAbb":"Personnel Asst.","positionDesc":"Personnel Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PRO","positionAbb":"Personnel Officer","positionDesc":"Personnel Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PRO1","positionAbb":"Personnel Offr. I","positionDesc":"Personnel Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PRO2","positionAbb":"Personnel Officer II","positionDesc":"Personnel Officer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PRO3","positionAbb":"Personnel Offr. III","positionDesc":"Personnel Officer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PA","positionAbb":"Planning Asst.","positionDesc":"Planning Assistant","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"PLO","positionAbb":"Planning Offr.","positionDesc":"Planning Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"POI","positionAbb":"Planning Officer I","positionDesc":"Planning Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PLO2","positionAbb":"PLO2","positionDesc":"Planning Officer II","educational":"Bachelor\'s degree relevant to the job","experience":"1year of relevant experience","eligibility":"Career service professional Second Level Eligibility","training":"4 hours of relevant training","level":"S"},{"positionCode":"PLO3","positionAbb":"PLO3","positionDesc":"Planning Officer III","educational":"Bachelor\'s degree relevant to the job","experience":"2 years of relevant experience","eligibility":"Career Service professional Second Level Eligibility","training":"8 hours of relevant training","level":"S"},{"positionCode":"PLO4","positionAbb":"PLO4","positionDesc":"Planning Officer IV","educational":"Bachelor\'s degree relevant to the job","experience":"3 years of relevant experience","eligibility":"Career Service Professional Second Eligibilty","training":"16 hours of relevant training","level":"S"},{"positionCode":"PLO5","positionAbb":"PO V","positionDesc":"Planning Officer V","educational":"Masteral Degree","experience":"4 years in position/s involving management and supervision","eligibility":"Career Service (Professional) Second Level Eligibility","training":"24 hours of training in management and supervision","level":"K"},{"positionCode":"PLUM","positionAbb":"Plumber","positionDesc":"Plumber","educational":".","experience":".","eligibility":".","training":".","level":"A"},{"positionCode":"PLUM1","positionAbb":"Plumber I","positionDesc":"Plumber I","educational":"Elementary School Graduate","experience":"None required","eligibility":"Pipefitter or Plumber (MC 11, s. 96-Cat.I)","training":"None required","level":""},{"positionCode":"PLUM2","positionAbb":"Plumber II","positionDesc":"Plumber II","educational":"Elementary School Graduate","experience":"None required","eligibility":"Pipefitter or Plumber (MC 11, s. 96-Cat.I)","training":"None required","level":""},{"positionCode":"PRES","positionAbb":"","positionDesc":"President","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSO3","positionAbb":"PSOIII","positionDesc":"Presidential Staff Officer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSEC","positionAbb":"Private Sec.","positionDesc":"Private Secretary","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSEC1","positionAbb":"PSECI","positionDesc":"Private Secretary I","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"PSEC2","positionAbb":"PSECII","positionDesc":"Private Secretary II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PT","positionAbb":"","positionDesc":"Private Tutor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PO","positionAbb":"PO","positionDesc":"Pro Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PRBC","positionAbb":"Prob. Clerk","positionDesc":"Probationary Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PRBO","positionAbb":"Prob. Offr.","positionDesc":"Probationary Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ProcA","positionAbb":"","positionDesc":"Process Analyst","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PCC","positionAbb":"Proc. Con. Chem.","positionDesc":"Process Control Chemist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ProdSpec","positionAbb":"","positionDesc":"Product Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PI","positionAbb":"Professor I","positionDesc":"Professor I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"P2","positionAbb":"Professor II","positionDesc":"Professor II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"P3","positionAbb":"Professor III","positionDesc":"Professor III","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"P4","positionAbb":"Professor IV","positionDesc":"Professor IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"P9","positionAbb":"Professor IX","positionDesc":"Professor IX","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"P5","positionAbb":"Professor V","positionDesc":"Professor V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PROF6","positionAbb":"PROFVI","positionDesc":"Professor VI","educational":"Relevant doctoral degree","experience":"5 years of relevant experience","eligibility":"For SUCs None required RA 1080 For courses requiring BAR or BOARD eligibility For NON SUCs PBET Teac","training":"32 hours of relevant training","level":""},{"positionCode":"P12","positionAbb":"Professor XII","positionDesc":"Professor XII","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PDIR","positionAbb":"Prog. Dir.","positionDesc":"Program Director","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"DF","positionAbb":"Programer","positionDesc":"Programer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAI","positionAbb":"PAAI","positionDesc":"Project Administrative Aide I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAII","positionAbb":"PAAII","positionDesc":"Project Administrative Aide II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAIII","positionAbb":"PAAIII","positionDesc":"Project Administrative Aide III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAIV","positionAbb":"PAAIV","positionDesc":"Project Administrative Aide IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAV","positionAbb":"PAAV","positionDesc":"Project Administrative Aide V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAVI","positionAbb":"PAAVI","positionDesc":"Project Administrative Aide VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAstI","positionAbb":"PAAstI","positionDesc":"Project Administrative Assistant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAstII","positionAbb":"PAAstII","positionDesc":"Project Administrative Assistant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAstIII","positionAbb":"PAAstIII","positionDesc":"Project Administrative Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAstIV","positionAbb":"PAAstIV","positionDesc":"Project Administrative Assistant IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAstV","positionAbb":"PAAstV","positionDesc":"Project Administrative Assistant V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAAstVI","positionAbb":"PAAstVI","positionDesc":"Project Administrative Assistant VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAOI","positionAbb":"PAOI","positionDesc":"Project Administrative Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAOII","positionAbb":"PAOII","positionDesc":"Project Administrative Officer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAOIII","positionAbb":"PAOIII","positionDesc":"Project Administrative Officer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAOIV","positionAbb":"PAOIV","positionDesc":"Project Administrative Officer IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAOV","positionAbb":"PAOV","positionDesc":"Project Administrative Officer V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PAOVI","positionAbb":"PAOVI","positionDesc":"Project Administrative Officer VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PASstVI","positionAbb":"PASstVI","positionDesc":"Project Administrative Specialist VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PA1","positionAbb":"Project Assistant I","positionDesc":"Project Assistant I","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"PA2","positionAbb":"Project Assistant II","positionDesc":"Project Assistant II","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"S"},{"positionCode":"PA3","positionAbb":"Project Assistant III","positionDesc":"Project Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PA4","positionAbb":"Project Assistant IV","positionDesc":"Project Assistant IV","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"S"},{"positionCode":"PB1","positionAbb":"PB1","positionDesc":"Project basic","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PCAO","positionAbb":"PCAO","positionDesc":"Project Chief Administrative Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PCTO","positionAbb":"PCTO","positionDesc":"Project Chief Technical Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PDO1","positionAbb":"Project Devt. Officer I","positionDesc":"Project Development Officer I","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"S"},{"positionCode":"PDO2","positionAbb":"PDO2","positionDesc":"Project Development Officer II","educational":"bachelor\'s degree relevant to the job","experience":"1 year of relevant experience","eligibility":"Career Service Professional Second Level Eligibility","training":"4 hours or relevant training","level":"S"},{"positionCode":"PDO3","positionAbb":"PDO3","positionDesc":"Project Development Officer III","educational":"Bachelor\'s degree relevant to the job","experience":"2 years of relevant experience","eligibility":"Career Service Professional Second Level Eligibility","training":"8 hours of relevant training","level":"S"},{"positionCode":"PDO4","positionAbb":"PDO4","positionDesc":"Project Development Officer IV","educational":"Bachelor\'s degree relevant to the job","experience":"3 years of relevant experience","eligibility":"Career Service Professional Second Level Eligibility","training":"16 hours of relevant training","level":"S"},{"positionCode":"PDO5","positionAbb":"PDO5","positionDesc":"Project Development Officer V","educational":"Masteral degree","experience":"4 years in posistion involving management and supervision","eligibility":"Career Service Professional Second Level Eligibility","training":"24 hours of training in management and supervision","level":"T"},{"positionCode":"PE","positionAbb":"","positionDesc":"Project Engineer","educational":"","experience":"","eligibility":"","training":"","level":"A"},{"positionCode":"PE3","positionAbb":"Project Engineer III","positionDesc":"Project Engineer III","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":""},{"positionCode":"PEO1","positionAbb":"Project Evaluation Officer I","positionDesc":"Project Evaluation Officer I","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"PEO2","positionAbb":"PEO II","positionDesc":"Project Evaluation Officer II","educational":"","experience":"","eligibility":"","training":"","level":"A"},{"positionCode":"PEO3","positionAbb":"Project Evaluation Officer III","positionDesc":"Project Evaluation Officer III","educational":" ","experience":" ","eligibility":" ","training":" ","level":"A"},{"positionCode":"PLer1","positionAbb":"PLer1","positionDesc":"Project Laborer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PJO1","positionAbb":"Project Officer I","positionDesc":"Project Officer I","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"PJO2","positionAbb":"","positionDesc":"Project Officer II","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"PJO3","positionAbb":"Project Officer III","positionDesc":"Project Officer III","educational":"","experience":"","eligibility":"","training":"","level":"T"},{"positionCode":"PJO4","positionAbb":"Project Officer IV","positionDesc":"Project Officer IV","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"PJO5","positionAbb":"PO V","positionDesc":"Project Officer V","educational":"","experience":"","eligibility":"","training":"","level":"T"},{"positionCode":"PQCE","positionAbb":"","positionDesc":"Project Quality Control Engineer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSAOI","positionAbb":"PSAOI","positionDesc":"Project Senior Administrative Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSTOI","positionAbb":"PSTOI","positionDesc":"Project Senior Technical Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSTSst","positionAbb":"PSTSst","positionDesc":"Project Senior Technical Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSTF1","positionAbb":"Proj. Staff I","positionDesc":"Project Staff I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSTF2","positionAbb":"Proj. Staff II","positionDesc":"Project Staff II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSTF3","positionAbb":"Proj. Staff III","positionDesc":"Project Staff III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSupAO","positionAbb":"PSupAO","positionDesc":"Project Supervising Administrative Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSupTO","positionAbb":"PSupTO","positionDesc":"Project Supervising Technical Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PSuTS","positionAbb":"PSuTS","positionDesc":"Project Supervising Technical Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PS","positionAbb":"Proj. Spvr.","positionDesc":"Project Supervisor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAI","positionAbb":"PTAI","positionDesc":"Project Technical Aide I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAII","positionAbb":"PTAII","positionDesc":"Project Technical Aide II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAIV","positionAbb":"PTAIV","positionDesc":"Project Technical Aide IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAV","positionAbb":"PTAV","positionDesc":"Project Technical Aide V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAVI","positionAbb":"PTAVI","positionDesc":"Project Technical Aide VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAstI","positionAbb":"PTAstI","positionDesc":"Project Technical Assistant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAstII","positionAbb":"PTAstII","positionDesc":"Project Technical Assistant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAstIII","positionAbb":"PTAstIII","positionDesc":"Project Technical Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAIII","positionAbb":"PTAIII","positionDesc":"Project Technical Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAstIV","positionAbb":"PTAstIV","positionDesc":"Project Technical Assistant IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAstV","positionAbb":"PTAstV","positionDesc":"Project Technical Assistant V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTAstVI","positionAbb":"PTAstVI","positionDesc":"Project Technical Assistant VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTOI","positionAbb":"PTOI","positionDesc":"Project Technical Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTOII","positionAbb":"PTOII","positionDesc":"Project Technical Officer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTOIII","positionAbb":"PTOIII","positionDesc":"Project Technical Officer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTOIV","positionAbb":"PTOIV","positionDesc":"Project Technical Officer IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTOV","positionAbb":"PTOV","positionDesc":"Project Technical Officer V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTOVI","positionAbb":"PTOVI","positionDesc":"Project Technical Officer VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTSstI","positionAbb":"PTSstI","positionDesc":"Project Technical Specialist I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTSstII","positionAbb":"PTSstII","positionDesc":"Project Technical Specialist II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTSstIII","positionAbb":"PTSstIII","positionDesc":"Project Technical Specialist III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTSstIV","positionAbb":"PTSstIV","positionDesc":"Project Technical Specialist IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTSstV","positionAbb":"PTSstV","positionDesc":"Project Technical Specialist V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTSstVI","positionAbb":"PTSstVI","positionDesc":"Project Technical Specialist VI","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PUA1","positionAbb":"","positionDesc":"Project Utility Aide I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PC3","positionAbb":"Prop. Cost. III","positionDesc":"Property Cost II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PC1","positionAbb":"Pro. Cost. I","positionDesc":"Property Cost. I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PC2","positionAbb":"Prop. Cost. II","positionDesc":"Property Cost. II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PVDIR","positionAbb":"Provl. Dir.","positionDesc":"Provincial DIrector","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PTIO","positionAbb":"PTIO","positionDesc":"Provincial Trade and Industry Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"QA","positionAbb":"Qa","positionDesc":"Quality Assurance","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"R/HP","positionAbb":"R/HP Phs.","positionDesc":"R/HP Phs.","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ROP","positionAbb":"Radiophone Operator","positionDesc":"Radiophone Operator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"ROII","positionAbb":"","positionDesc":"Rec. Officer II","educational":"ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"RO","positionAbb":"Rec. Offr.","positionDesc":"Records Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"RO5","positionAbb":"Rec. Offr. V","positionDesc":"Records Officer V","educational":"Masteral Degree","experience":"4 years in position/s involving management and supervision","eligibility":"Career Service (Professional) Second Level Eligibility","training":"24 hours of training in management and supervision","level":""},{"positionCode":"RD","positionAbb":"Regional Director","positionDesc":"Regional Director","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"RO-1","positionAbb":"Regional Officer 1","positionDesc":"Regional Officer 1","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"RAN","positionAbb":"RAN","positionDesc":"Research Analyst","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"RA","positionAbb":"Research Assistant","positionDesc":"Research Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"RTrain","positionAbb":"","positionDesc":"Research Trainee","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"RQCC","positionAbb":"Res./Qlty. Con. Chem.","positionDesc":"Research/Quality Control Chemist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"RES","positionAbb":"Researcher","positionDesc":"Researcher","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"MNGR RD","positionAbb":"","positionDesc":"Resident Manager","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":" STFI","positionAbb":" STFI","positionDesc":"S&T Fellow I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"STFII","positionAbb":"STFII","positionDesc":"S&T Fellow II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":" STFIII","positionAbb":" STFIII","positionDesc":"S&T Fellow III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SCON","positionAbb":"Sales Consultant","positionDesc":"Sales Consultant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SS","positionAbb":"Sales Spvr.","positionDesc":"Sales Supervisor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SDO","positionAbb":"Sch. Div. Offr.","positionDesc":"School Division Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SCIA","positionAbb":"Sci. Aide","positionDesc":"Science Aide","educational":"Elementary School Graduate","experience":"None required","eligibility":"None required (MC 11, s. 96-Cat.III)","training":"None required","level":"T"},{"positionCode":"SEO1","positionAbb":"Sci. Educ. Offr. I","positionDesc":"Science Education Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SEO2","positionAbb":"Sci. Educ. Offr. II","positionDesc":"Science Education Officer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SEO3","positionAbb":"Sci. Educ. Offr. III","positionDesc":"Science Education Officer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":" SEO4","positionAbb":"Sci. Educ. Offr. IV","positionDesc":"Science Education Officer IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SEO","positionAbb":"Sci. Educ. Offr.","positionDesc":"Science Educaton Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRAD","positionAbb":"Sci. Res. Aide","positionDesc":"Science Research Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRAD1","positionAbb":"Sci. Res. Aide I","positionDesc":"Science Research Aide I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRAD2","positionAbb":"Sci. Res. Aide II","positionDesc":"Science Research Aide I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRAD3","positionAbb":"Sci. REs. Aide III","positionDesc":"Science Research Aide III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRAN","positionAbb":"Sci. Research Analyst","positionDesc":"Science Research Analyst","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"SRA","positionAbb":"Science Research Asst.","positionDesc":"Science Research Assistant","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"SRA1","positionAbb":"Science Research Asst. I","positionDesc":"Science Research Assistant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRA2","positionAbb":"Science Reseach Asst. II","positionDesc":"Science Research Assistant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRA3","positionAbb":"Science Research Asst. III","positionDesc":"Science Research Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRASS1","positionAbb":"Science Research Assoc. I","positionDesc":"Science Research Associate I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRASS2","positionAbb":"Science Research Assoc. II","positionDesc":"Science Research Associate II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRASS3","positionAbb":"Science Research Assoc. III","positionDesc":"Science Research Associate III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRASS4","positionAbb":"Science Research Assoc. IV","positionDesc":"Science Research Associate IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRS1","positionAbb":"SRS I","positionDesc":"Science Research Specialist I","educational":"Bachelor\'s degree relevant to the job","experience":"None required","eligibility":"","training":"None required","level":"T"},{"positionCode":"SRS2","positionAbb":"SRS II","positionDesc":"Science Research Specialist II","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"SRS3","positionAbb":"Science Research Spec. III","positionDesc":"Science Research Specialist III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRS4","positionAbb":"Science Research Spec. IV","positionDesc":"Science Research Specialist IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SCI1","positionAbb":"Scientist I","positionDesc":"Scientist I","educational":"Completion of Masteral Degree in the appropriate fields of science, or a Doctoral Degree","experience":"10 years of productive scholarship and research and Development work beyond the masteral degree; or","eligibility":" PD997/PD907/RA1080","training":"50 points in scientific productivity","level":""},{"positionCode":"SCI2","positionAbb":"Scientist II","positionDesc":"Scientist II","educational":"Completion of Masteral Degree in the appropriate fields of science; or a Doctoral Degree","experience":"13 years of productive scholarship and research and Development work beyond the masteral degree; or","eligibility":"PD997/PD907/RA1080","training":"60 points in scientific productivity","level":""},{"positionCode":"SEC","positionAbb":"Secretary","positionDesc":"Secretary","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SEC1","positionAbb":"SECI","positionDesc":"Secretary I","educational":"Completion of two years studies in college","experience":"None Required","eligibility":" Career Service (Subprofessional) First Level Eligibility","training":"None required","level":""},{"positionCode":"SEC2","positionAbb":"Secretary II","positionDesc":"Secretary II","educational":"Completion of years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"SECS","positionAbb":"Secretary Stenographer","positionDesc":"Secretary Stenographer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PVT-001","positionAbb":"Secretary-Receptionist","positionDesc":"Secretary-Receptionist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SC","positionAbb":"SC","positionDesc":"Security Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SECO2","positionAbb":"SECO2","positionDesc":"SECURITY OFFICER II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SECO4","positionAbb":"SECO4","positionDesc":"Security Officer IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SSA","positionAbb":"Semi-Skilled Asst.","positionDesc":"Semi-Skilled Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SSA1","positionAbb":"Semi-Skilled Asst. I","positionDesc":"Semi-Skilled Assistant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SSA2","positionAbb":"Semi-Skilled Asst. II","positionDesc":"Semi-Skilled Assistant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SSA3","positionAbb":"Semi-Skilled Asst. III","positionDesc":"Semi-Skilled Assistant III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SSL2","positionAbb":"SSLII","positionDesc":"Semi-Skilled Laborer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SCP","positionAbb":"Seminar on Career Perspective","positionDesc":"Seminar on Career Perspective","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SADAS1","positionAbb":"Sr. Adm. Asst. I","positionDesc":"Senior Administrative Assistant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SADAS2","positionAbb":"Sr. Adm. Asst. II","positionDesc":"Senior Administrative Assistant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SADAS3","positionAbb":"SADAS3","positionDesc":"Senior Administrative Assistant III","educational":"Bachelor\'s degree","experience":"1 years of relevant experience","eligibility":"Career service Professional second Level Eligibility","training":"4 hours of relevant training","level":"A"},{"positionCode":"SRAV","positionAbb":"SR Adm. Asst. V","positionDesc":"Senior Administrative Assistant V","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrACT","positionAbb":"Sr. Air-Conditioning Technician","positionDesc":"Senior Air-Conditioning Technician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SBS","positionAbb":"Senior Budget Specialist","positionDesc":"Senior Budget Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SB","positionAbb":"SB","positionDesc":"Senior Buyer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SC1","positionAbb":"SC1","positionDesc":"Senior Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrCK","positionAbb":"Sr. Clerk","positionDesc":"Senior Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrCP","positionAbb":"Sr. Clinic Physician","positionDesc":"Senior Clinic Physician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SDPC","positionAbb":"SDPC","positionDesc":"Senior Development Project Coordinator","educational":"-","experience":"-","eligibility":"-","training":"-","level":""},{"positionCode":"SrEE","positionAbb":"Sr. Electrical Engineer","positionDesc":"Senior Electrical Engineer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SEngA","positionAbb":"","positionDesc":"Senior Engineer A","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SEngB","positionAbb":"","positionDesc":"Senior Engineer B","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SEA","positionAbb":"Senior Executive Assistant","positionDesc":"Senior Executive Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrFE","positionAbb":"Sr. Field Electrician","positionDesc":"Senior Field Electrician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRHPO1","positionAbb":"SRHPO","positionDesc":"Senior Health Program Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SR IH","positionAbb":"","positionDesc":"Senior Industrial Hygienist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SMO","positionAbb":"Senior Manpower Officer","positionDesc":"Senior Manpower Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SMTLA","positionAbb":"SMTLA","positionDesc":"Senior Material Test Laboratory Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrMTLA","positionAbb":"Sr. Material Test Laboratory Aide","positionDesc":"Senior Material Test Laboratory Aide","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SRMLT","positionAbb":"","positionDesc":"Senior Materials Laboratory Technician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrMST","positionAbb":"Sr. Meteorologist","positionDesc":"Senior Meteorologist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrPO","positionAbb":"Sr. Planning Officer","positionDesc":"Senior Planning Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrRA","positionAbb":"Sr. Research Asst.","positionDesc":"Senior Research Assistant","educational":"-","experience":"-","eligibility":"Civil Service Professional","training":"-","level":""},{"positionCode":"SRSRS","positionAbb":"Senior SRS","positionDesc":"Senior Science Research Specialist","educational":"-","experience":"-","eligibility":"Career Service Professional","training":"-","level":"T"},{"positionCode":"STDS","positionAbb":"STDS","positionDesc":"Senior Trade and Development Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"PVT-004","positionAbb":"Settling Clerk","positionDesc":"Settling Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SE","positionAbb":"Shop Electrician","positionDesc":"Shop Electrician","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SK","positionAbb":"SK","positionDesc":"SK Chairman","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SA1","positionAbb":"Skilled Assistant I","positionDesc":"Skilled Assistant I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SA2","positionAbb":"Skilled Assistant II","positionDesc":"Skilled Assistant II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SL","positionAbb":"Skilled Laborer","positionDesc":"Skilled Laborer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SL1","positionAbb":"Skilled Laborer I","positionDesc":"Skilled Laborer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SL2","positionAbb":"Skilled Laborer II","positionDesc":"Skilled Laborer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"Store Manager","positionAbb":"Store Manager","positionDesc":"SM","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SrEDPP","positionAbb":"Sr. Elec. Dta. Proces. Prog.","positionDesc":"Sr. Electronic Data Process Programmer","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"STFN","positionAbb":"Staff Nurse","positionDesc":"Staff Nurse","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SGC","positionAbb":"SGC","positionDesc":"Stained Glass Cutter","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SCC","positionAbb":"Staking Crew Chief","positionDesc":"Staking Crew Chief","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"STA","positionAbb":"State Auditor","positionDesc":"State Auditor","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SAE","positionAbb":"State Aud. Exam.","positionDesc":"State Auditor Exam.","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SAE1","positionAbb":"State Aud. Exam. I","positionDesc":"State Auditor Exam. I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SAE2","positionAbb":"State Aud. Exam. II","positionDesc":"State Auditor Exam. II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SAE3","positionAbb":"State Aud. Exam. III","positionDesc":"State Auditor Exam. III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"STENO","positionAbb":"Stenographer","positionDesc":"Stenographer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"STENO2","positionAbb":"STENOII","positionDesc":"Stenographer II","educational":"Completion of two years studies in college","experience":"None required","eligibility":"Career Service Professional First Level Eligibility","training":"None required","level":""},{"positionCode":"STK1","positionAbb":"Storekeeper I","positionDesc":"Storekeeper I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"STK2","positionAbb":"STK II","positionDesc":"Storekeeper II","educational":"Completion of two years studies in college","experience":"None required","eligibility":"Career Service Professional First Level Eligibility","training":"None required","level":""},{"positionCode":"PVT-006","positionAbb":"Structural Designer","positionDesc":"Structural Designer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SACCC","positionAbb":"Svpg. Acctg. Clerk","positionDesc":"Supervising Accounting Clerk","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SADOF","positionAbb":"SADOF","positionDesc":"Supervising Administrative Officer","educational":"Bachelor\'s degree relevant to the job","experience":"3 years of relevant experience","eligibility":"Career Service Professional Second Level Eligibility","training":"16 hours of relevant training","level":""},{"positionCode":"SADOF1","positionAbb":"Svpg. Adm. Officer I","positionDesc":"Supervising Administrative Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SADOF2","positionAbb":"Svpg. Adm. Officer II","positionDesc":"Supervising Administrative Officer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SADOF3","positionAbb":"Svpg. Adm. Officer III","positionDesc":"Supervising Administrative Officer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SADOF4","positionAbb":"Svpg. Adm. Officer IV","positionDesc":"Supervising Administrative Officer IV","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SEDPS","positionAbb":"Sup. Elec. Dta. Proc. System","positionDesc":"Supervising Electronic Data Processing System","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SHPO1","positionAbb":"SHPO","positionDesc":"Supervising Health Program Officer ","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"SMAA","positionAbb":"Spvg. Mgmt. Audit Analyst","positionDesc":"Supervising Management Audit Analyst","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SMDO","positionAbb":"Supervising Manpower Dev Officer","positionDesc":"Supervising Manpower Dev Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SSRS","positionAbb":"Supervising SRS","positionDesc":"Supervising Science Research Specialist","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":"T"},{"positionCode":"SSTFA","positionAbb":"Supervising Staff Assistant","positionDesc":"Supervising Staff Assistant","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SWS","positionAbb":"SWS","positionDesc":"Supervising Weather Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SUPPO 1","positionAbb":"","positionDesc":"Supply Officer I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SUPPO 2","positionAbb":"","positionDesc":"Supply Officer II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SUPPO 3","positionAbb":"","positionDesc":"Supply Officer III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"SUPPO 4","positionAbb":"","positionDesc":"Supply Officer IV","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":""},{"positionCode":"SYSAD","positionAbb":"Sys. Admin.","positionDesc":"System Administrator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TA","positionAbb":"Teacher/Adviser","positionDesc":"Teacher/Adviser","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TAS","positionAbb":"Teaching-Aids Spec.","positionDesc":"Teaching-Aids Specialist","educational":"B/BS","experience":"At least 2 yrs relevant work experience","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":""},{"positionCode":"TAA","positionAbb":"Tech. Asst. Analyst","positionDesc":"Tech. Assistant Analyst","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TechDevO","positionAbb":"","positionDesc":"Technical Development Officer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TS","positionAbb":"TS","positionDesc":"Technical Support","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TW","positionAbb":"","positionDesc":"Technical Writer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TEL","positionAbb":"TEL","positionDesc":"Telecommunicator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TO","positionAbb":"Telephone Operator","positionDesc":"Telephone Operator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TLR","positionAbb":"Teller","positionDesc":"Teller","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"To Present as cashie","positionAbb":"","positionDesc":"To Present as cashier II","educational":" ","experience":" ","eligibility":" ","training":" ","level":""},{"positionCode":"AO","positionAbb":"To Present as cashier II","positionDesc":"To Present as cashier II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"TGA","positionAbb":"Training Asst.","positionDesc":"Training Assistant","educational":"Completion of two years studies in college","experience":"1 year of relevant experience","eligibility":"Career Service (Subprofessional) First Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"TYP","positionAbb":"Typist","positionDesc":"Typist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"U1","positionAbb":"Undersecretary","positionDesc":"Undersecretary","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"URA1","positionAbb":"URAI","positionDesc":"University Research Associate I","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"URA2","positionAbb":"URAII","positionDesc":"University Research Associate II","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"UTM","positionAbb":"Utility Man","positionDesc":"Utility Man","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"UTW","positionAbb":"Utility Worker","positionDesc":"Utility Worker","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"UTW1","positionAbb":"UTWI","positionDesc":"Utility Worker I","educational":"Must be able to read and write","experience":"None required","eligibility":"None required (MC 11, s. 96-Cat.III)","training":"None required","level":""},{"positionCode":"UTW2","positionAbb":"Utility Worker II","positionDesc":"Utility Worker II","educational":"Must be able to read and write","experience":"None required","eligibility":"None required (MC 11, s. 96-Cat.III)","training":"None required","level":""},{"positionCode":"VMO","positionAbb":"Varitype Machine Operator","positionDesc":"Varitype Machine Operator","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"VP4PD","positionAbb":"Vice President for Project Development","positionDesc":"Vice President for Project Development","educational":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","experience":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","eligibility":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","training":"ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ","level":""},{"positionCode":"WO","positionAbb":"Weather Observer","positionDesc":"Weather Observer","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"WO1","positionAbb":"Weather Observer I","positionDesc":"Weather Observer I","educational":"Completion of two years studies in college","experience":"None required","eligibility":"None required (MC 11, s. 96-Cat.III)","training":"3 months training in Weather Observation","level":""},{"positionCode":"WO2","positionAbb":"Weather Observer II","positionDesc":"Weather Observer II","educational":"Completion of two years studies in college","experience":"None required","eligibility":"Career Service(Subprofessional) Weather Observer (MC 11, s.96-Cat.III) First Level Eligibility","training":"3 months training in Weather Observation","level":""},{"positionCode":"WO3","positionAbb":"Weather Observer III","positionDesc":"Weather Observer III","educational":"Completion of two years studies in college","experience":"None required","eligibility":"Career Service(Subprofessional) Weather Observer (MC 11, s.96-Cat.III) First Level Eligibility","training":"6 months training in Weather Observation","level":""},{"positionCode":"WS","positionAbb":"Weather Specialist","positionDesc":"Weather Specialist","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"WS2","positionAbb":"Weather Specialist II","positionDesc":"Weather Specialist II","educational":"Career Service (Professional) Second Level Eligibility","experience":"1 year of relevant experience","eligibility":"Career Service (Professional) Second Level Eligibility","training":"4 hours of relevant training","level":""},{"positionCode":"WS3","positionAbb":"Weather Specialist III","positionDesc":"Weather Specialist III","educational":"","experience":"","eligibility":"","training":"","level":""},{"positionCode":"WRD","positionAbb":"Welder","positionDesc":"Welder","educational":"Ã‚Â ","experience":"Ã‚Â ","eligibility":"Ã‚Â ","training":"Ã‚Â ","level":""},{"positionCode":"WRD1","positionAbb":"Welder I","positionDesc":"Welder I","educational":"Elementary School Graduate","experience":"None required","eligibility":"Welder (MC 11, s. 96-Cat.I)","training":"None required","level":""},{"positionCode":"WRD2","positionAbb":"Welder II","positionDesc":"Welder II","educational":"Elementary School Graduate","experience":"None required","eligibility":"Welder (MC 11, s. 96-Cat.I)","training":"None required","level":""},{"positionCode":"WireTech","positionAbb":"","positionDesc":"Wirebond Technician","educational":"","experience":"","eligibility":"","training":"","level":""}]');
 
 /***/ })
 

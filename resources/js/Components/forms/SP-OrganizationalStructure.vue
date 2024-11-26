@@ -754,7 +754,7 @@ export default {
                         console.log(`Cannot save as draft: Duplicate budget_src_fund found: ${newItem.budget_src_fund}`);
                         //this.autosave =
                         //this.autosave.autosave_msg_budget = 'This source of fund is already selected.';
-                        this.errors[err] = ['This source of fund is already selected.'];
+                        this.errors[err] = ['This source of funds has already been selected.'];
                         return false; // Skip the save action if there's a duplicate
                     }
 
@@ -1267,7 +1267,7 @@ export default {
                 const newBudgetSource = this.budget[this.budget.length - 1].budget_src_fund;
 
                 if (selectedFunds.includes(newBudgetSource)) {
-                    this.errors[`budget.${this.budget.length - 1}.budget_src_fund`] = ['This source of fund is already selected.'];
+                    this.errors[`budget.${this.budget.length - 1}.budget_src_fund`] = ['This source of funds has already been selected.'];
                     return;
                 }
             }

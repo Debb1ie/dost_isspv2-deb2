@@ -26,7 +26,6 @@
         <p v-if="errorMessage" class="text-red-500 text-sm mt-1 text-start">{{ errorMessage }}</p>
     </div>
 </template>
-
 <script>
 import Swal from "sweetalert2";
 export default {

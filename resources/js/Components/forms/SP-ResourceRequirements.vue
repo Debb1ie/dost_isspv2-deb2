@@ -225,7 +225,6 @@
                         ICT ORGANIZATIONAL STRUCTURE
                         <hr class="title-hr" />
                     </p>
-
                     <!-- existing ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0">
 
@@ -260,12 +259,18 @@
                                 <tr v-for="(item, index) in exist_permanent_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.prmnt_pos_id"/>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
-                                            v-model="item.prmnt_pos_desc" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
-                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`), handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_desc`, 'prmnt_pos_desc','pos', index)" placeholder="Position"/>
-                                            <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
+                                        <!-- v-select dropdown -->
+                                        <v-select 
+                                            :options="listPositions" 
+                                            v-model="item.prmnt_pos_desc" 
+                                            :disabled="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            id="prmnt_pos_desc" 
+                                            label="label"
+                                            :reduce="label => label.value"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`)"
+                                        /> 
+                                            <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-red-500 text-sm mt-1 text-error">{{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
                                         <input 
@@ -326,12 +331,18 @@
                                 <tr v-for="(item, index) in exist_contractual_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.cos_pos_id"/>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
-                                            v-model="item.cos_pos_desc" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
-                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`), handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_desc`, 'cos_pos_desc','pos', index)" placeholder="Position"/>
-                                            <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
+                                        <!-- v-select dropdown -->
+                                            <v-select 
+                                            :options="listPositions" 
+                                            v-model="item.cos_pos_desc" 
+                                            :disabled="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            id="cos_pos_desc" 
+                                            label="label"
+                                            :reduce="label => label.value"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`)"
+                                        /> 
+                                            <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-red-500 text-sm mt-1 text-error">{{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
                                         <input 
@@ -360,7 +371,7 @@
                                         <font-awesome-icon icon="fa-solid fa-circle-minus" 
                                         :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
-                                            @click="!isDisabled && removeRowPosition(index, item.pos_id,'existing_contractual')" />
+                                            @click="!isDisabled && removeRowPosition(index, item.cos_pos_id,'existing_contractual')" />
                                     </td>
                                 </tr>
                                 <!-- Total Existing Contractual Positions -->
@@ -413,12 +424,18 @@
                                 <tr v-for="(item, index) in prop_permanent_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.prmnt_pos_id2"/>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
-                                            v-model="item.prmnt_pos_desc2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
-                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`), handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_desc2`, 'prmnt_pos_desc2','pos', index)" placeholder="Position"/>
-                                            <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
+                                        <!-- v-select dropdown -->
+                                        <v-select 
+                                            :options="listPositions" 
+                                            v-model="item.prmnt_pos_desc2" 
+                                            :disabled="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            id="prmnt_pos_desc2" 
+                                            label="label"
+                                            :reduce="label => label.value"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`)"
+                                        /> 
+                                            <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-red-500 text-sm mt-1 text-error">{{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
                                         <input 
@@ -479,12 +496,18 @@
                                 <tr v-for="(item, index) in prop_contractual_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.cos_pos_id2"/>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
-                                            v-model="item.cos_pos_desc2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
-                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`), handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_desc2`, 'cos_pos_desc2','pos', index)" placeholder="Position"/>
-                                            <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-red-500 text-sm mt-1 text-error">
-                                                {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
+                                        <!-- v-select dropdown -->
+                                        <v-select 
+                                            :options="listPositions" 
+                                            v-model="item.cos_pos_desc2" 
+                                            :disabled="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            id="cos_pos_desc2" 
+                                            label="label"
+                                            :reduce="label => label.value"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`)"
+                                        /> 
+                                            <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-red-500 text-sm mt-1 text-error">{{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
                                         <input 
@@ -1019,6 +1042,7 @@ import Swal from "sweetalert2";
 import Modal from "../Modal.vue";
 import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
+import positionsData from '../../getPositions.json';
 
 import '@vuepic/vue-datepicker/dist/main.css'
 
@@ -1042,6 +1066,8 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+            //get list of positions
+            listPositions: [],
             datepickerConfig: {
                 allowStopPropagation: true,
                 closeOnScroll: false,
@@ -1174,8 +1200,15 @@ export default {
         this.fetchOngoingICTProjOptions();
         this.fetchInfoSysOptions();
         this.fetchDatabaseOptions();
+        this.getPositions();
     },
     methods: {
+        getPositions(){
+            this.listPositions = positionsData.map(position => ({
+                label: position.positionDesc,  // Use positionDesc as the label
+                value: position.positionDesc,  // Use positionDesc as the value (you can change this to another property if needed)
+            }));
+        },
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -1242,6 +1275,16 @@ export default {
                 }
             } else {
                 this.errors[id] = ['This field is required.'];
+            }
+        },
+        handleSelectChangePosDesc: function (value, module, field, err) {
+            if (value !== null && value !== 'null' && value !== '') {
+                this.errors_pos[err] = [''];
+                this[err] = value;
+                this.checkAndSaveDraft(module, field, err);
+                //console.log(this[err]);
+            }else{
+                this.errors_pos[err] = ['This field is required.'];
             }
         },
         openModal: function () {
@@ -1326,10 +1369,6 @@ export default {
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
             this.frmResReq.res_ict_ongoing = null;
-            // this.frmResReq.rr_classification = null;
-            // this.frmResReq.rr_ongoing_proj = null;
-            // this.frmResReq.rr_system = null;
-            // this.frmResReq.rr_database = null;
             this.frmResReq.rr_id = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
@@ -1387,7 +1426,7 @@ export default {
                     for (const key in positionItem) {
                         if (positionItem.hasOwnProperty(key)) {
                             formData.append(`${moduleName}[${index}][${key}]`, positionItem[key]);
-                        }
+                        }// console.log(positionItem[key].value);
                     }
                 });
             }
@@ -1414,7 +1453,7 @@ export default {
 
                 // Handle autosave success
                 this.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
-                this.ssp_id = response.data['sspID']
+                this.ssp_id = response.data['sspID'];
 
                 // Update the initialField with the new value only after saving
                 if (this.autosave) {
@@ -1443,6 +1482,17 @@ export default {
         addRowPermanent:function (index, type) {
             if(type == 'existing_permanent'){
                 if(this.exist_permanent_pos[index].prmnt_pos_desc && this.exist_permanent_pos[index].prmnt_pos_sg && this.exist_permanent_pos[index].prmnt_pos_personnel){
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                    const duplicatePosition = this.exist_permanent_pos.some((item, idx) => {
+                        return item.prmnt_pos_desc === this.exist_permanent_pos[index].prmnt_pos_desc && idx !== index;
+                    });
+
+                    if (duplicatePosition) {
+                        // If there is a duplicate, show an error message
+                        this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`] = ['This position has already been selected.'];
+                        return; // Don't add a new row
+                    }
+                    // No duplicates, push a new empty row
                     // Push a new empty row to the exist_permanent_pos array
                     this.exist_permanent_pos.push({
                         prmnt_pos_id: '', 
@@ -1463,7 +1513,17 @@ export default {
                 }
             }else{
                 if(this.prop_permanent_pos[index].prmnt_pos_desc2 && this.prop_permanent_pos[index].prmnt_pos_sg2 && this.prop_permanent_pos[index].prmnt_pos_personnel2){
-                    // Push a new empty row to the exist_permanent_pos array
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                    const duplicatePosition = this.prop_permanent_pos.some((item, idx) => {
+                        return item.prmnt_pos_desc2 === this.prop_permanent_pos[index].prmnt_pos_desc2 && idx !== index;
+                    });
+
+                    if (duplicatePosition) {
+                        // If there is a duplicate, show an error message
+                        this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`] = ['This position has already been selected.'];
+                        return; // Don't add a new row
+                    }
+                    // Push a new empty row to the prop_permanent_pos array
                     this.prop_permanent_pos.push({
                         prmnt_pos_id2: '', 
                         prmnt_pos_desc2: '',
@@ -1486,7 +1546,17 @@ export default {
         addRowContractual:function (index, type) {
             if(type == 'existing_contractual'){
                 if(this.exist_contractual_pos[index].cos_pos_desc && this.exist_contractual_pos[index].cos_pos_sg && this.exist_contractual_pos[index].cos_pos_personnel){
-                    // Push a new empty row to the exist_permanent_pos array
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                    const duplicatePosition = this.exist_contractual_pos.some((item, idx) => {
+                        return item.cos_pos_desc === this.exist_contractual_pos[index].cos_pos_desc && idx !== index;
+                    });
+
+                    if (duplicatePosition) {
+                        // If there is a duplicate, show an error message
+                        this.errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`] = ['This position has already been selected.'];
+                        return; // Don't add a new row
+                    }
+                    // Push a new empty row to the exist_contractual_pos array
                     this.exist_contractual_pos.push({
                         cos_pos_id: '', 
                         cos_pos_desc: '',
@@ -1506,7 +1576,17 @@ export default {
                 }
             }else{
                 if(this.prop_contractual_pos[index].cos_pos_desc2 && this.prop_contractual_pos[index].cos_pos_sg2 && this.prop_contractual_pos[index].cos_pos_personnel2){
-                    // Push a new empty row to the exist_permanent_pos array
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                    const duplicatePosition = this.prop_contractual_pos.some((item, idx) => {
+                        return item.cos_pos_desc2 === this.prop_contractual_pos[index].cos_pos_desc2 && idx !== index;
+                    });
+
+                    if (duplicatePosition) {
+                        // If there is a duplicate, show an error message
+                        this.errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`] = ['This position has already been selected.'];
+                        return; // Don't add a new row
+                    }
+                    // Push a new empty row to the prop_contractual_pos array
                     this.prop_contractual_pos.push({
                         cos_pos_id2: '', 
                         cos_pos_desc2: '',
@@ -1543,9 +1623,9 @@ export default {
                 msg = 'Proposed Contractual Position';
                 countRows = this.prop_contractual_pos.length;
             } 
-            this.deleteRowPosition(index, countRows, type, msg);   
+            this.deleteRowPosition(index, countRows, type, msg, pos_id);   
         },
-        deleteRowPosition(index, cntRows, type, msg){
+        deleteRowPosition(index, cntRows, type, msg, pos_id){
             let module = '';
             if (cntRows > 1) {
                 Swal.fire({
@@ -1560,6 +1640,8 @@ export default {
                     focusCancel: true,
                 }).then((result) => {
                     if (result.isConfirmed == true) {
+                        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                        const response = axios.delete('/delete-position/' + pos_id + "/" + msg);
                         Swal.fire({
                             icon: 'success',
                             title: msg + ' deleted successfully.',
@@ -2192,9 +2274,9 @@ export default {
                     );
                 });
 
-                if (isDuplicate) {
+                if(isDuplicate && (field == 'prmnt_pos_desc' || field == 'prmnt_pos_desc2' || field == 'cos_pos_desc' || field == 'cos_pos_desc2')) {
                     console.log(`Cannot save as draft: Duplicate ${positionPrefix}_desc${positionSuffix} found: ${newItem[`${positionPrefix}_desc${positionSuffix}`]}`);
-                    this.errors_pos[err] = ['This position is already inputted.'];
+                    this.errors_pos[err] = ['This position has already been selected.'];
                     return false; // Skip the save action if there's a duplicate
                 }
 
@@ -2207,6 +2289,7 @@ export default {
 
                 if (isUpdated) {
                     console.log('Field has been updated.');
+                    this.errors_pos[err] = [''];
                     return true; // Proceed with saving the draft since there are updates
                 }
 
@@ -2400,10 +2483,18 @@ export default {
                 formData.append('start_year', startYear);
                 //Append the data in both tables of ict 0rg charts
                 function appendFormDataForModule(formData, moduleName, dataArray) {
+                    let value;
                     dataArray.forEach((positionItem, index) => {
                         for (const key in positionItem) {
                             if (positionItem.hasOwnProperty(key)) {
-                                formData.append(`${moduleName}[${index}][${key}]`, positionItem[key]);
+                                value = positionItem[key];
+                                // Validate for null or undefined values
+                                if (value === null || value === 'null' || value === undefined) {
+                                    value = '';
+                                    // this.errors_pos[`${moduleName}[${index}][${key}]`] = ['This field is required'];
+                                    //throw new Error(`Null or undefined value found in ${moduleName}[${index}][${key}]`);
+                                }
+                                formData.append(`${moduleName}[${index}][${key}]`, value);
                             }
                         }
                     });
@@ -2420,6 +2511,7 @@ export default {
                 //Proposed Contractual Positions
                 appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos);
 
+                //console.log(response);
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
                         headers: {
@@ -2428,19 +2520,18 @@ export default {
                         }
                     }
                 );
-                // console.log(response);
-                if (response.data.status === 'validation') {
+                if(response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
                     this.errors_pos = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else {
                     this.autosave = false;
                     // Success case
                     Swal.fire({
@@ -2452,7 +2543,6 @@ export default {
                         this.getResourceRequirements(this.rr_category);
                     });
                 }
-
             } catch (error) {
                 // Handle network errors or other unexpected errors
                 Swal.fire({

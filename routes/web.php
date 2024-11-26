@@ -132,6 +132,7 @@ Route::middleware([
         Route::get('/get-res-req-total/{id}/{search?}/{agencyID}/{start}/{end}', [ResourceRequirementsController::class, 'getResourceTotal']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
+        Route::delete('/delete-position/{id}/{type}', [ResourceRequirementsController::class, 'deletePosition']);
 
         // Manage Infrastructure Inventory
 
