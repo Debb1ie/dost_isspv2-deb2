@@ -704,24 +704,28 @@
                         <div class="border-b border-white"></div>
                         <div
                             class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12 ml-10 mr-10 mb-8">
-                            <div class="flex items-center justify-between">
-                                <!-- Text -->
-                                <p class="font-bold text-black mt-5 ml-5">
+                            <!-- Text -->
+                            <div class="items-center justify-between">
+                                <p class="font-bold text-black mt-5 ml-5 mr-4">
                                     {{ ict_proj_name_pmf }}
                                 </p>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <!-- Text -->
+                                <p class="font-bold text-black mt-4 ml-5"></p>
                                 <!-- Button -->
-                                <div class="flex items-center">
+                                <div class="flex items-center mt-4">
                                     <!-- Input Box -->
-                                    <input ref="inputElement_pmf" @input="filterTable_pmf" v-show="searchExpanded_pmf" type="text"  v-model="searchQuery_pmf" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
-                                    <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch_pmf"/>
+                                    <input ref="inputElement_pmf" @input="filterTable_pmf" v-show="searchExpanded_pmf" type="text"  v-model="searchQuery_pmf" placeholder="Search..." class="never-disable mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
+                                    <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mr-3" @click="toggleSearch_pmf"/>
                                     <button type="button" @click="openModal_add_pmf(true)" :disabled="isDisabled"
                                     :class="{'cursor-not-allowed': isDisabled}" 
-                                        class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                                        class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
                                 </div>
                             </div>
-                            <div class="bg-white text-sm mt-5">
+                            <div class="bg-white text-sm mt-4">
                                 <div class="flex justify-center px-5 max-h-98 overflow-y-auto">
                                     <!-- table -->
                                     <table class="min-w-full divide-y w-full border-2 border-collapse border-gray-300">
@@ -2129,6 +2133,7 @@ export default {
             this.isOpen_rr = true;
             this.rr_startCY = prj_start;
             this.rr_endCY = prj_end;
+            this.searchExpanded_rr = false;
             this.getICTProjectData();
             this.getResourceRequirements(proj_id, prj_start, prj_end);
         }, 
