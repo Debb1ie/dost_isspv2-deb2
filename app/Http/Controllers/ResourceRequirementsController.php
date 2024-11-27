@@ -762,7 +762,7 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID){
+    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID, int $classID, int $catID){
 
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
         ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
@@ -815,6 +815,16 @@ class ResourceRequirementsController extends Controller
                       ->orWhere('res_aclass', 'LIKE', $allot)
                       ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
             });
+        }
+
+        //filter by allotment class
+        if($classID > 0){
+            $resources = $resources->where('res_aclass', $classID);
+        }
+
+        //filter by item category
+        if($catID > 0){
+            $resources = $resources->where('itm_cat_id', $catID);
         }
 
         $resources = $resources->where('res_category', $id)

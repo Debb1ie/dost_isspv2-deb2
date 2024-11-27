@@ -15,16 +15,64 @@
                             Continuing Costs
                         </option>
                     </select>
-                    <!-- Button -->
-                    <div class="flex items-center">
-                         <!-- Input Box -->
-                         <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
-                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
-                        <button type="button" @click="openModal(true)" 
-                            :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
-                            class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
-                            <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
-                        </button>
+                    <div class="flex flex-wrap items-center justify-between">
+                        <!-- Filter Section -->
+                        <div class="flex flex-wrap items-center" v-show="searchExpanded">
+                            <p class="font-bold text-black text-sm mr-2">
+                                <font-awesome-icon icon="fa-solid fa-filter" />Filter by:
+                            </p>
+                            <!-- Allotment Class -->
+                            <select
+                                class="my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
+                                v-model="filterByAllotmentClass" @change="triggerFilterByClass" ref="allotmentClassSelect"
+                            >
+                                <option value="0">Choose Allotment Class</option>
+                                <option value="1">Capital Outlay</option>
+                                <option value="2">Maintenance and Other Operating Expenses</option>
+                            </select>
+                            <!-- Item Category -->
+                            <select
+                                class="my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
+                                v-model="filterByItemCategory" @change="triggerFilterByCategory" ref="itemCategorySelect"
+                            >
+                                <option value="0">Choose Item Category</option>
+                                <!-- Dynamically generated options -->
+                                <option
+                                    v-for="category in itemCategories"
+                                    :key="category.value"
+                                    :value="category.value"
+                                >
+                                    {{ category.label }}
+                                </option>
+                            </select>
+                        </div>
+                        <!-- Search and Button Section -->
+                        <div class="flex items-center mt-2 sm:mt-0 ml-auto">
+                            <input
+                                ref="inputElement"
+                                @input="filterTable"
+                                v-show="searchExpanded"
+                                type="text"
+                                v-model="searchQuery"
+                                placeholder="Search..."
+                                class="never-disable w-full sm:w-auto border border-gray-400 rounded px-3 py-1 mr-2 transition-width duration-300"
+                            />
+                            <font-awesome-icon
+                                icon="fa-solid fa-magnifying-glass"
+                                color="#0C6787"
+                                class="text-xl mr-3"
+                                @click="toggleSearch"
+                            />
+                            <button
+                                type="button"
+                                @click="openModal(true)"
+                                :disabled="isDisabled"
+                                :class="{'cursor-not-allowed': isDisabled}"
+                                class="flex-shrink-0 px-5 py-2 bg-sidebar text-white rounded-2xl"
+                            >
+                                <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="p-4 max-h-98 overflow-y-auto">
@@ -1113,6 +1161,7 @@ export default {
             ict_item_cost: 0,
             officeOptions: [],
             ictOptions: [],
+            itemCategories: [],
             ongoingProjOptions: [],
             infoSysOptions: [],
             infoDbaseOptions: [],
@@ -1176,6 +1225,8 @@ export default {
             totalExistingContractual: 0,
             totalPropPermanent: 0,
             totalPropContractual: 0,
+            filterByAllotmentClass: 0, 
+            filterByItemCategory: 0
         };
     },
     computed: {
@@ -1196,6 +1247,7 @@ export default {
         //Resource Requirements
         this.fetchOfficeOptions();
         this.fetchIctOptions();
+        this.fetchItemCategories();
         this.getResourceRequirements(this.rr_category);
         this.fetchOngoingICTProjOptions();
         this.fetchInfoSysOptions();
@@ -1203,14 +1255,26 @@ export default {
         this.getPositions();
     },
     methods: {
+        getCSRFToken(){
+            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
         getPositions(){
             this.listPositions = positionsData.map(position => ({
                 label: position.positionDesc,  // Use positionDesc as the label
                 value: position.positionDesc,  // Use positionDesc as the value (you can change this to another property if needed)
             }));
         },
-        getCSRFToken() {
-            return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        async fetchItemCategories(){
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/get-item-categories');
+                this.itemCategories = response.data.map(category => ({
+                    value: category.cat_id,
+                    label: category.cat_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
         },
         getSelCY() {
             const globalState = inject('globalState');
@@ -1244,6 +1308,14 @@ export default {
         toggleSearch() {
             if(this.searchQuery != null){
                 this.searchQuery = null;
+                this.getResourceRequirements(this.rr_category);
+            }
+            if(this.filterByAllotmentClass > 0){
+                this.filterByAllotmentClass = 0;
+                this.getResourceRequirements(this.rr_category);
+            }
+            if(this.filterByItemCategory > 0){
+                this.filterByItemCategory = 0;
                 this.getResourceRequirements(this.rr_category);
             }
             this.searchExpanded = !this.searchExpanded;
@@ -1805,6 +1877,16 @@ export default {
         },
         changeRRCategory() {
             this.searchQuery = "";
+            this.filterByAllotmentClass = 0;
+            this.filterByItemCategory = 0;
+            this.getResourceRequirements(this.rr_category);
+        },
+        // on change event of filter by allotment class
+        triggerFilterByClass() {
+            this.getResourceRequirements(this.rr_category);
+        },
+        // on change event of filter by allotment class
+        triggerFilterByCategory() {
             this.getResourceRequirements(this.rr_category);
         },
         //Get ICT equipment cost
@@ -2018,8 +2100,10 @@ export default {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 this.searchQuery = this.searchQuery ? this.searchQuery : null;
+                this.filterByAllotmentClass = this.filterByAllotmentClass ? this.filterByAllotmentClass : 0;
+                this.filterByItemCategory = this.filterByItemCategory ? this.filterByItemCategory : 0;
                 await axios
-                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
+                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory)
                     .then((res) => {
                         // console.log(res);
                         this.resources = res.data['resources'];

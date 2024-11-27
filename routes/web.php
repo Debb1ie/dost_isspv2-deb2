@@ -113,11 +113,11 @@ Route::middleware([
         //Manage ICT Resource Requirements
         Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
         Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
-        Route::get('/get-project-resources/{id}/{search?}', [IctProjectController::class, 'getProjectResources']);
+        Route::get('/get-project-resources/{id}/{search?}/{classID}/{catID}', [IctProjectController::class, 'getProjectResources']);
         Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
-        Route::get('/get-ict-total/{id}/{search?}', [IctProjectController::class, 'getICTtotal']);
         Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
         Route::get('/get-item-info/{id}', [IctProjectController::class, 'getItemInfo']);
+        Route::get('/get-item-categories', [IctProjectController::class, 'getItemCategories']);
         Route::delete('/delete-ict-resource/{id}', [IctProjectController::class, 'destroyResourceReq']);
         Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
 
@@ -128,8 +128,7 @@ Route::middleware([
         //Manage Resource Requirements
         //Office Productivity, Continuing Costs
         Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);     
-        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
-        Route::get('/get-res-req-total/{id}/{search?}/{agencyID}/{start}/{end}', [ResourceRequirementsController::class, 'getResourceTotal']);
+        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}/{classID}/{catID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
         Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
         Route::delete('/delete-position/{id}/{type}', [ResourceRequirementsController::class, 'deletePosition']);

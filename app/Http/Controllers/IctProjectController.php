@@ -14,6 +14,7 @@ use App\Models\LibraryICTItemsModel;
 use App\Models\EquipmentDistributionModel;
 use App\Models\LibraryOffices;
 use App\Models\AgencyProfileModel;
+use App\Models\LibraryICTCategory;
 use App\Models\PmfModel;
 use App\Models\ICTProjectsModel;
 use App\Models\HumanResourceModel;
@@ -541,18 +542,13 @@ class IctProjectController extends Controller
     }
 
     //Get project resources
-    public function getProjectResources(int $id, string $search = null){
+    public function getProjectResources(int $id, string $search = null, int $classID, int $catID){
         $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_code as office')
         ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
         ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
         ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id');
-        // ->where('ict_prj_id', $id)
-        // ->orderBy('ict_aclass', 'asc')
-        // ->orderBy('cat_name', 'asc')
-        // ->orderBy('itm_name', 'asc')
-        // ->orderBy('ofc_code', 'asc')
-        // ->get();
+
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
         if(!is_null($search)){
@@ -580,6 +576,15 @@ class IctProjectController extends Controller
                       ->orWhere('ict_aclass', 'LIKE', $allot)
                       ->orWhere('ict_name', 'LIKE', '%' . $search . '%');
             });
+        }
+        //filter by allotment class
+        if($classID > 0){
+            $resources = $resources->where('ict_aclass', $classID);
+        }
+
+        //filter by item category
+        if($catID > 0){
+            $resources = $resources->where('itm_cat_id', $catID);
         }
 
         $resources = $resources->where('ict_prj_id', $id)
@@ -808,6 +813,12 @@ class IctProjectController extends Controller
     public function getItemCost(int $id){
         $costData = LibraryICTItemsModel::where('itm_id', $id)->first(['itm_cost', 'itm_class']);
         return response()->json($costData);
+    }
+
+    //Get Item Categories
+    public function getItemCategories(){
+        $query = LibraryICTCategory::orderBy('cat_name', 'asc')->get();
+        return $query;
     }
 
     //Get item info

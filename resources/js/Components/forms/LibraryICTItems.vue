@@ -386,7 +386,7 @@ export default {
             this.errors.itm_cost = null;
         },
         formatCurrency(value) {
-             // Assuming itm_cost is a number representing the cost in PHP
+            // Assuming itm_cost is a number representing the cost in PHP
             const formatter = new Intl.NumberFormat('en-PH', {
                 style: 'currency',
                 currency: 'PHP'
