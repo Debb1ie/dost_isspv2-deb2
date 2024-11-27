@@ -27,7 +27,8 @@ class DashboardController extends Controller
     public function dashboardPage()
     {
         $user = Auth::user();
-        if ($user->usr_firstLogin == 0 && $user->usr_level != 1){
+        // dd($user->usr_firstLogin);
+        if ($user->usr_firstLogin === 0 && $user->usr_level != 1){
             return Inertia::render('Auth/UpdatePassword'); 
         }
         //$cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();

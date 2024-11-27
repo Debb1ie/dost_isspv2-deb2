@@ -205,7 +205,7 @@ class AgencyProfileController extends Controller
         $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
             ->where('agn.agn_id', $agencyID)
             ->first();
-        if((!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
+        if((!$ssp_rec && (auth()->user()->usr_level != 2 || auth()->user()->usr_level != 3)) || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
             $get_data->agn_org_chart = "";
             $get_data->agn_other_offices = 0;
             $get_data->agn_plantilla = 0;
@@ -242,7 +242,7 @@ class AgencyProfileController extends Controller
             if($stat <= 3){
                 return true;
             }
-        }else if(auth()->user()->usr_level == 2 || auth()->user()->usr_level == 4){ //IS planner
+        }else if(auth()->user()->usr_level == 4){ //Office Planner
             if($stat == 1){
                 return true;
             }
