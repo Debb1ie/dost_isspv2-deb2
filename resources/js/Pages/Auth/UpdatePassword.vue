@@ -166,16 +166,16 @@ const validatePassword = (field) => {
                                         </ul>
                                     </template>
                                     <input
-                                    ref="passwordInput"
-                                    id="password"
-                                    v-model="form.password"
-                                    :type="showPassword ? 'text' : 'password'"
-                                    class="mt-2 block w-full rounded-lg pl-10"
-                                    required
-                                    autocomplete="new-password"
-                                    @input="check_val('password')"
-                                    @blur="validatePassword('password')"
-                                    name = password
+                                        ref="passwordInput"
+                                        id="password"
+                                        v-model="form.password"
+                                        :type="showPassword ? 'text' : 'password'"
+                                        class="mt-2 block w-full rounded-lg pl-10"
+                                        required
+                                        autocomplete="new-password"
+                                        @input="check_val('password')"
+                                        @blur="validatePassword('password')"
+                                        name = password
                                     />
                                 </tippy>
                                 <!-- Font Awesome icon with absolute positioning -->

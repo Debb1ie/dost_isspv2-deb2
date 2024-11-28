@@ -306,13 +306,14 @@
                                 </tr>
                                 <tr v-for="(item, index) in exist_permanent_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.prmnt_pos_id"/>
-                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                    <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
+                                            :clearable="false"
                                             :options="listPositions" 
                                             v-model="item.prmnt_pos_desc" 
                                             :disabled="isDisabled"
-                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            class="custom-v-select w-full text-center placeholder-gray-400 placeholder-opacity-75 text-sm" 
                                             id="prmnt_pos_desc" 
                                             label="label"
                                             :reduce="label => label.value"
@@ -378,13 +379,14 @@
                                 </tr>
                                 <tr v-for="(item, index) in exist_contractual_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.cos_pos_id"/>
-                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                    <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                             <v-select 
+                                            :clearable="false"
                                             :options="listPositions" 
                                             v-model="item.cos_pos_desc" 
                                             :disabled="isDisabled"
-                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
                                             id="cos_pos_desc" 
                                             label="label"
                                             :reduce="label => label.value"
@@ -471,13 +473,14 @@
                                 </tr>
                                 <tr v-for="(item, index) in prop_permanent_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.prmnt_pos_id2"/>
-                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                    <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
+                                            :clearable="false"
                                             :options="listPositions" 
                                             v-model="item.prmnt_pos_desc2" 
                                             :disabled="isDisabled"
-                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
                                             id="prmnt_pos_desc2" 
                                             label="label"
                                             :reduce="label => label.value"
@@ -543,13 +546,14 @@
                                 </tr>
                                 <tr v-for="(item, index) in prop_contractual_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.cos_pos_id2"/>
-                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                    <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
+                                            :clearable="false"
                                             :options="listPositions" 
                                             v-model="item.cos_pos_desc2" 
                                             :disabled="isDisabled"
-                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
                                             id="cos_pos_desc2" 
                                             label="label"
                                             :reduce="label => label.value"
@@ -1074,6 +1078,26 @@
 </template>
 <style>
 @import "vue-select/dist/vue-select.css";
+/* Remove border from the v-select combobox dropdown */
+#vs1__combobox, 
+.custom-v-select .vs__dropdown-toggle {
+    border: none !important;
+}
+
+/* Remove the border from the selected options container */
+.custom-v-select .vs__selected-options {
+    border: none !important;
+}
+
+/* Optionally, remove the border of the search input */
+.custom-v-select .vs__search {
+    border: none !important;
+}
+
+/* Remove the border from the dropdown list */
+.custom-v-select .vs__listbox {
+    border: none !important;
+}
 </style>
 <script>
 import disableMixin from "../mixin/disableFormMixin.js"; 
@@ -1807,9 +1831,9 @@ export default {
         },
         // Validate input in proposed deployed units per year in add resource requirements
         handleInput(event, item, err, field, type, index) {
-            item[field] = event.target.value; // Ensure v-model binding
 
             if (type === 'frm') {
+                item[field] = event.target.value; // Ensure v-model binding
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors[err] = item[field] ? null : ['This field is required.'];
                     this.getItemCost(this.frmResReq.rr_ict_item.value);
@@ -1834,7 +1858,6 @@ export default {
                 if(field == 'prmnt_pos_sg' || field == 'prmnt_pos_personnel' || field == 'prmnt_pos_sg2' || field == 'prmnt_pos_personnel2' || field == 'cos_pos_sg' || field == 'cos_pos_personnel' || field == 'cos_pos_sg2' || field == 'cos_pos_personnel2'){
                     this.errors_pos[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
                     item[field] = event.target.value.replace(/[^0-9.]/g, '');
-                    let total = 0;
                     //Add the inputted value to the total value
                     if(field == 'prmnt_pos_personnel'){
                         this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
@@ -1856,19 +1879,23 @@ export default {
         calculateTotal(dataArray, property) {
             let total = 0;
             for (let i = 0; i < dataArray.length; i++) {
-                let val1 = parseInt(dataArray[i][property]);
-                total += val1;
+                let val = dataArray[i][property];
+
+                // Make sure the value is a number and not NaN
+                val = isNaN(val) || val === '' ? 0 : parseFloat(val);
+
+                // Add the valid value to the total
+                total += val;
             }
             return isNaN(total) ? 0 : total;
         },
         formatAmount(item, field) {
-
             if (!item[field]) {
                 const value = parseFloat(item.replace(/,/g, ''));
                 const roundedValue = value.toFixed(2);
                 const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 return formattedValue;
-            } else {
+            }else {
                 const value = parseFloat(item[field].replace(/,/g, ''));
                 const roundedValue = value.toFixed(2);
                 const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });

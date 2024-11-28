@@ -87385,9 +87385,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // Validate input in proposed deployed units per year in add resource requirements
     handleInput: function handleInput(event, item, err, field, type, index) {
-      item[field] = event.target.value; // Ensure v-model binding
-
       if (type === 'frm') {
+        item[field] = event.target.value; // Ensure v-model binding
         if (field === 'rr_allot_class' || !item[field]) {
           this.errors[err] = item[field] ? null : ['This field is required.'];
           this.getItemCost(this.frmResReq.rr_ict_item.value);
@@ -87409,7 +87408,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         if (field == 'prmnt_pos_sg' || field == 'prmnt_pos_personnel' || field == 'prmnt_pos_sg2' || field == 'prmnt_pos_personnel2' || field == 'cos_pos_sg' || field == 'cos_pos_personnel' || field == 'cos_pos_sg2' || field == 'cos_pos_personnel2') {
           this.errors_pos[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
           item[field] = event.target.value.replace(/[^0-9.]/g, '');
-          var _total = 0;
           //Add the inputted value to the total value
           if (field == 'prmnt_pos_personnel') {
             this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
@@ -87431,8 +87429,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     calculateTotal: function calculateTotal(dataArray, property) {
       var total = 0;
       for (var i = 0; i < dataArray.length; i++) {
-        var val1 = parseInt(dataArray[i][property]);
-        total += val1;
+        var val = dataArray[i][property];
+
+        // Make sure the value is a number and not NaN
+        val = isNaN(val) || val === '' ? 0 : parseFloat(val);
+
+        // Add the valid value to the total
+        total += val;
       }
       return isNaN(total) ? 0 : total;
     },
@@ -107501,7 +107504,7 @@ var _hoisted_46 = {
 };
 var _hoisted_47 = ["onUpdate:modelValue"];
 var _hoisted_48 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
+  "class": "text-center w-1/8 border-gray-300 border-2 p-0"
 };
 var _hoisted_49 = {
   key: 0,
@@ -107543,7 +107546,7 @@ var _hoisted_60 = {
 };
 var _hoisted_61 = ["onUpdate:modelValue"];
 var _hoisted_62 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
+  "class": "text-center w-1/8 border-gray-300 border-2 p-0"
 };
 var _hoisted_63 = {
   key: 0,
@@ -107599,7 +107602,7 @@ var _hoisted_78 = {
 };
 var _hoisted_79 = ["onUpdate:modelValue"];
 var _hoisted_80 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
+  "class": "text-center w-1/8 border-gray-300 border-2 p-0"
 };
 var _hoisted_81 = {
   key: 0,
@@ -107641,7 +107644,7 @@ var _hoisted_92 = {
 };
 var _hoisted_93 = ["onUpdate:modelValue"];
 var _hoisted_94 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
+  "class": "text-center w-1/8 border-gray-300 border-2 p-0"
 };
 var _hoisted_95 = {
   key: 0,
@@ -108179,6 +108182,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return item.prmnt_pos_id = $event;
       }
     }, null, 8 /* PROPS */, _hoisted_47), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      clearable: false,
       options: $data.listPositions,
       modelValue: item.prmnt_pos_desc,
       "onUpdate:modelValue": [function ($event) {
@@ -108187,7 +108191,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $options.handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', "exist_permanent_pos.".concat(index, ".prmnt_pos_desc"));
       }],
       disabled: _ctx.isDisabled,
-      "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+      "class": "custom-v-select w-full text-center placeholder-gray-400 placeholder-opacity-75 text-sm",
       id: "prmnt_pos_desc",
       label: "label",
       reduce: function reduce(label) {
@@ -108285,6 +108289,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return item.cos_pos_id = $event;
       }
     }, null, 8 /* PROPS */, _hoisted_61), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      clearable: false,
       options: $data.listPositions,
       modelValue: item.cos_pos_desc,
       "onUpdate:modelValue": [function ($event) {
@@ -108293,7 +108298,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $options.handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', "exist_contractual_pos.".concat(index, ".cos_pos_desc"));
       }],
       disabled: _ctx.isDisabled,
-      "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+      "class": "custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
       id: "cos_pos_desc",
       label: "label",
       reduce: function reduce(label) {
@@ -108413,6 +108418,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return item.prmnt_pos_id2 = $event;
       }
     }, null, 8 /* PROPS */, _hoisted_79), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id2]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      clearable: false,
       options: $data.listPositions,
       modelValue: item.prmnt_pos_desc2,
       "onUpdate:modelValue": [function ($event) {
@@ -108421,7 +108427,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $options.handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', "prop_permanent_pos.".concat(index, ".prmnt_pos_desc2"));
       }],
       disabled: _ctx.isDisabled,
-      "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+      "class": "custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
       id: "prmnt_pos_desc2",
       label: "label",
       reduce: function reduce(label) {
@@ -108519,6 +108525,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return item.cos_pos_id2 = $event;
       }
     }, null, 8 /* PROPS */, _hoisted_93), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id2]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      clearable: false,
       options: $data.listPositions,
       modelValue: item.cos_pos_desc2,
       "onUpdate:modelValue": [function ($event) {
@@ -108527,7 +108534,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $options.handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', "prop_contractual_pos.".concat(index, ".cos_pos_desc2"));
       }],
       disabled: _ctx.isDisabled,
-      "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+      "class": "custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
       id: "cos_pos_desc2",
       label: "label",
       reduce: function reduce(label) {
@@ -118636,7 +118643,7 @@ __webpack_require__.r(__webpack_exports__);
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 ___CSS_LOADER_EXPORT___.i(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_select_dist_vue_select_css__WEBPACK_IMPORTED_MODULE_1__["default"]);
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n/* Remove border from the v-select combobox dropdown */\n#vs1__combobox, \n.custom-v-select .vs__dropdown-toggle {\n    border: none !important;\n}\n\n/* Remove the border from the selected options container */\n.custom-v-select .vs__selected-options {\n    border: none !important;\n}\n\n/* Optionally, remove the border of the search input */\n.custom-v-select .vs__search {\n    border: none !important;\n}\n\n/* Remove the border from the dropdown list */\n.custom-v-select .vs__listbox {\n    border: none !important;\n}\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
