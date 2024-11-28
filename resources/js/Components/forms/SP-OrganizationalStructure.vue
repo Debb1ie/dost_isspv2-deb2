@@ -749,11 +749,8 @@ export default {
                             otherItem.budget_src_fund === newItem.budget_src_fund // Same src_fund value
                         );
                     });
-
-                    if (isDuplicate) {
+                    if (isDuplicate && field == 'budget_src_fund') {
                         console.log(`Cannot save as draft: Duplicate budget_src_fund found: ${newItem.budget_src_fund}`);
-                        //this.autosave =
-                        //this.autosave.autosave_msg_budget = 'This source of fund is already selected.';
                         this.errors[err] = ['This source of funds has already been selected.'];
                         return false; // Skip the save action if there's a duplicate
                     }
