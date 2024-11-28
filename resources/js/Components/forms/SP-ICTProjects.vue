@@ -297,25 +297,25 @@
                             </div>
                             <div class="flex flex-wrap items-center justify-between mt-2">
                                 <!-- Filter Section -->
-                                <div class="flex flex-wrap items-center" v-show="searchExpanded_rr">
+                                <div class="flex flex-wrap items-center">
                                     <p class="font-bold text-black text-sm mr-1 ml-4">
                                         <font-awesome-icon icon="fa-solid fa-filter" />Filter by:
                                     </p>
                                      <!-- Allotment Class -->
                                     <select
-                                        class="my-1 w-full sm:w-72 border-gray-400 rounded-md text-sm mr-2"
+                                        class="my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
                                         v-model="filterByAllotmentClass" @change="triggerFilterByClass" ref="allotmentClassSelect"
                                     >
-                                        <option value="0">Choose Allotment Class</option>
+                                        <option value="0">Allotment Class</option>
                                         <option value="1">Capital Outlay</option>
                                         <option value="2">Maintenance and Other Operating Expenses</option>
                                     </select>
                                     <!-- Item Category -->
                                     <select
-                                        class="my-1 w-full sm:w-72 border-gray-400 rounded-md text-sm mr-2"
+                                        class="my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
                                         v-model="filterByItemCategory" @change="triggerFilterByCategory" ref="itemCategorySelect"
                                     >
-                                        <option value="0">Choose Item Category</option>
+                                        <option value="0">Item Category</option>
                                         <!-- Dynamically generated options -->
                                         <option
                                             v-for="category in itemCategories"
@@ -1782,12 +1782,7 @@ export default {
                 this.searchQuery_rr = null;
                 this.getResourceRequirements(this.ict_proj_id,  this.rr_startCY, this.rr_endCY);
             }
-            if(this.filterByAllotmentClass > 0){
-                this.filterByAllotmentClass = 0;
-                this.getResourceRequirements(this.ict_proj_id,  this.rr_startCY, this.rr_endCY);
-            }
-            if(this.filterByItemCategory > 0){
-                this.filterByItemCategory = 0;
+            if(this.filterByAllotmentClass > 0 || this.filterByItemCategory > 0){
                 this.getResourceRequirements(this.ict_proj_id,  this.rr_startCY, this.rr_endCY);
             }
             this.searchExpanded_rr = !this.searchExpanded_rr;
@@ -2134,6 +2129,8 @@ export default {
             this.rr_startCY = prj_start;
             this.rr_endCY = prj_end;
             this.searchExpanded_rr = false;
+            this.filterByAllotmentClass = 0;
+            this.filterByItemCategory = 0;
             this.getICTProjectData();
             this.getResourceRequirements(proj_id, prj_start, prj_end);
         }, 

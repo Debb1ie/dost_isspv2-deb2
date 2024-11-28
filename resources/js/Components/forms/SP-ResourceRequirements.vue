@@ -17,25 +17,25 @@
                     </select>
                     <div class="flex flex-wrap items-center justify-between">
                         <!-- Filter Section -->
-                        <div class="flex flex-wrap items-center" v-show="searchExpanded">
+                        <div class="flex flex-wrap items-center">
                             <p class="font-bold text-black text-sm mr-2">
                                 <font-awesome-icon icon="fa-solid fa-filter" />Filter by:
                             </p>
                             <!-- Allotment Class -->
                             <select
-                                class="my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
+                                class="my-1 w-48 border-gray-400 rounded-md text-sm mr-2"
                                 v-model="filterByAllotmentClass" @change="triggerFilterByClass" ref="allotmentClassSelect"
                             >
-                                <option value="0">Choose Allotment Class</option>
+                                <option value="0">Allotment Class</option>
                                 <option value="1">Capital Outlay</option>
                                 <option value="2">Maintenance and Other Operating Expenses</option>
                             </select>
                             <!-- Item Category -->
                             <select
-                                class="my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
+                                class="my-1 w-48 border-gray-400 rounded-md text-sm mr-2"
                                 v-model="filterByItemCategory" @change="triggerFilterByCategory" ref="itemCategorySelect"
                             >
-                                <option value="0">Choose Item Category</option>
+                                <option value="0">Item Category</option>
                                 <!-- Dynamically generated options -->
                                 <option
                                     v-for="category in itemCategories"
@@ -1334,12 +1334,7 @@ export default {
                 this.searchQuery = null;
                 this.getResourceRequirements(this.rr_category);
             }
-            if(this.filterByAllotmentClass > 0){
-                this.filterByAllotmentClass = 0;
-                this.getResourceRequirements(this.rr_category);
-            }
-            if(this.filterByItemCategory > 0){
-                this.filterByItemCategory = 0;
+            if(this.filterByAllotmentClass > 0 || this.filterByItemCategory > 0){
                 this.getResourceRequirements(this.rr_category);
             }
             this.searchExpanded = !this.searchExpanded;
