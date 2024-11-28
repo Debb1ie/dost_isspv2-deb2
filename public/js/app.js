@@ -87045,11 +87045,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
-              appendFormDataForModule = function _appendFormDataForMod(formData, moduleName, dataArray) {
+              appendFormDataForModule = function _appendFormDataForMod(formData, moduleName, dataArray, checkVal) {
+                var _this5 = this;
                 dataArray.forEach(function (positionItem, index) {
-                  for (var key in positionItem) {
-                    if (positionItem.hasOwnProperty(key)) {
-                      formData.append("".concat(moduleName, "[").concat(index, "][").concat(key, "]"), positionItem[key]);
+                  // Check for duplicates: Ensure prmnt_pos_desc is unique
+                  var duplicatePosition = dataArray.some(function (item, idx) {
+                    return item[checkVal] === dataArray[index][checkVal] && idx !== index;
+                  });
+                  if (duplicatePosition) {
+                    // If there is a duplicate, show an error message
+                    _this5.errors_pos["".concat(moduleName, "[").concat(index, "][").concat(key, "]")] = ['This position has already been selected.'];
+                    return; // Don't add a new row
+                  }
+                  for (var _key in positionItem) {
+                    if (positionItem.hasOwnProperty(_key)) {
+                      formData.append("".concat(moduleName, "[").concat(index, "][").concat(_key, "]"), positionItem[_key]);
                     } // console.log(positionItem[key].value);
                   }
                 });
@@ -87067,13 +87077,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               // Append the correct field data based on the field being saved
 
               if (module === 'exist_prmnt') {
-                appendFormDataForModule(formData, 'exist_permanent_pos', _this4.exist_permanent_pos);
+                appendFormDataForModule(formData, 'exist_permanent_pos', _this4.exist_permanent_pos, 'prmnt_pos_desc');
               } else if (module === 'exist_cos') {
-                appendFormDataForModule(formData, 'exist_contractual_pos', _this4.exist_contractual_pos);
+                appendFormDataForModule(formData, 'exist_contractual_pos', _this4.exist_contractual_pos, 'cos_pos_desc');
               } else if (module === 'prop_prmnt') {
-                appendFormDataForModule(formData, 'prop_permanent_pos', _this4.prop_permanent_pos);
+                appendFormDataForModule(formData, 'prop_permanent_pos', _this4.prop_permanent_pos, 'prmnt_pos_desc2');
               } else if (module === 'prop_cos') {
-                appendFormDataForModule(formData, 'prop_contractual_pos', _this4.prop_contractual_pos);
+                appendFormDataForModule(formData, 'prop_contractual_pos', _this4.prop_contractual_pos, 'cos_pos_desc2');
               } else {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);
@@ -87124,12 +87134,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     addRowPermanent: function addRowPermanent(index, type) {
-      var _this5 = this;
+      var _this6 = this;
       if (type == 'existing_permanent') {
         if (this.exist_permanent_pos[index].prmnt_pos_desc && this.exist_permanent_pos[index].prmnt_pos_sg && this.exist_permanent_pos[index].prmnt_pos_personnel) {
           // Check for duplicates: Ensure prmnt_pos_desc is unique
           var duplicatePosition = this.exist_permanent_pos.some(function (item, idx) {
-            return item.prmnt_pos_desc === _this5.exist_permanent_pos[index].prmnt_pos_desc && idx !== index;
+            return item.prmnt_pos_desc === _this6.exist_permanent_pos[index].prmnt_pos_desc && idx !== index;
           });
           if (duplicatePosition) {
             // If there is a duplicate, show an error message
@@ -87159,7 +87169,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         if (this.prop_permanent_pos[index].prmnt_pos_desc2 && this.prop_permanent_pos[index].prmnt_pos_sg2 && this.prop_permanent_pos[index].prmnt_pos_personnel2) {
           // Check for duplicates: Ensure prmnt_pos_desc is unique
           var _duplicatePosition = this.prop_permanent_pos.some(function (item, idx) {
-            return item.prmnt_pos_desc2 === _this5.prop_permanent_pos[index].prmnt_pos_desc2 && idx !== index;
+            return item.prmnt_pos_desc2 === _this6.prop_permanent_pos[index].prmnt_pos_desc2 && idx !== index;
           });
           if (_duplicatePosition) {
             // If there is a duplicate, show an error message
@@ -87187,12 +87197,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     },
     addRowContractual: function addRowContractual(index, type) {
-      var _this6 = this;
+      var _this7 = this;
       if (type == 'existing_contractual') {
         if (this.exist_contractual_pos[index].cos_pos_desc && this.exist_contractual_pos[index].cos_pos_sg && this.exist_contractual_pos[index].cos_pos_personnel) {
           // Check for duplicates: Ensure prmnt_pos_desc is unique
           var duplicatePosition = this.exist_contractual_pos.some(function (item, idx) {
-            return item.cos_pos_desc === _this6.exist_contractual_pos[index].cos_pos_desc && idx !== index;
+            return item.cos_pos_desc === _this7.exist_contractual_pos[index].cos_pos_desc && idx !== index;
           });
           if (duplicatePosition) {
             // If there is a duplicate, show an error message
@@ -87221,7 +87231,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         if (this.prop_contractual_pos[index].cos_pos_desc2 && this.prop_contractual_pos[index].cos_pos_sg2 && this.prop_contractual_pos[index].cos_pos_personnel2) {
           // Check for duplicates: Ensure prmnt_pos_desc is unique
           var _duplicatePosition2 = this.prop_contractual_pos.some(function (item, idx) {
-            return item.cos_pos_desc2 === _this6.prop_contractual_pos[index].cos_pos_desc2 && idx !== index;
+            return item.cos_pos_desc2 === _this7.prop_contractual_pos[index].cos_pos_desc2 && idx !== index;
           });
           if (_duplicatePosition2) {
             // If there is a duplicate, show an error message
@@ -87269,7 +87279,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.deleteRowPosition(index, countRows, type, msg, pos_id);
     },
     deleteRowPosition: function deleteRowPosition(index, cntRows, type, msg, pos_id) {
-      var _this7 = this;
+      var _this8 = this;
       var module = '';
       if (cntRows > 1) {
         sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -87284,7 +87294,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           focusCancel: true
         }).then(function (result) {
           if (result.isConfirmed == true) {
-            axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this7.getCSRFToken();
+            axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this8.getCSRFToken();
             var response = axios__WEBPACK_IMPORTED_MODULE_17__["default"]["delete"]('/delete-position/' + pos_id + "/" + msg);
             sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
               icon: 'success',
@@ -87292,32 +87302,32 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               if (type == 'existing_permanent') {
-                _this7.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] = [''];
-                _this7.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")] = [''];
-                _this7.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")] = [''];
-                _this7.exist_permanent_pos.splice(index, 1);
+                _this8.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] = [''];
+                _this8.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")] = [''];
+                _this8.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")] = [''];
+                _this8.exist_permanent_pos.splice(index, 1);
                 module = 'exist_prmnt';
               } else if (type == 'existing_contractual') {
-                _this7.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] = [''];
-                _this7.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")] = [''];
-                _this7.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")] = [''];
-                _this7.exist_contractual_pos.splice(index, 1);
+                _this8.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] = [''];
+                _this8.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")] = [''];
+                _this8.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")] = [''];
+                _this8.exist_contractual_pos.splice(index, 1);
                 module = 'exist_cos';
               } else if (type == 'proposed_permanent') {
-                _this7.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] = [''];
-                _this7.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")] = [''];
-                _this7.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")] = [''];
-                _this7.prop_permanent_pos.splice(index, 1);
+                _this8.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] = [''];
+                _this8.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")] = [''];
+                _this8.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")] = [''];
+                _this8.prop_permanent_pos.splice(index, 1);
                 module = 'prop_prmnt';
               } else {
-                _this7.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] = [''];
-                _this7.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")] = [''];
-                _this7.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")] = [''];
-                _this7.prop_contractual_pos.splice(index, 1);
+                _this8.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] = [''];
+                _this8.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")] = [''];
+                _this8.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")] = [''];
+                _this8.prop_contractual_pos.splice(index, 1);
                 module = 'prop_cos';
               }
               //save as draft again the changes
-              _this7.saveAsDraft(module, type, '');
+              _this8.saveAsDraft(module, type, '');
             });
           }
         });
@@ -87464,23 +87474,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Get ICT equipment cost
     getItemCost: function getItemCost(id) {
-      var _this8 = this;
+      var _this9 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this8.getCSRFToken();
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this9.getCSRFToken();
               _context3.next = 3;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-item-cost/" + id).then(function (res) {
-                var formattedCost = _this8.formatCurrency(parseFloat(res.data.itm_cost));
-                _this8.frmResReq.rr_allot_class = res.data.itm_class;
-                _this8.totalCost = 0;
-                if (_this8.units.length > 0) {
+                var formattedCost = _this9.formatCurrency(parseFloat(res.data.itm_cost));
+                _this9.frmResReq.rr_allot_class = res.data.itm_class;
+                _this9.totalCost = 0;
+                if (_this9.units.length > 0) {
                   var percentagePerYear = 0.2;
                   var cost = parseFloat(res.data.itm_cost);
                   var unitCosts = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)([]);
-                  var duration = parseInt(_this8.units[_this8.units.length - 1].rr_prop_year) - parseInt(_this8.units[0].rr_prop_year) + 1;
-                  var minDate = parseInt(_this8.units[0].rr_prop_year);
+                  var duration = parseInt(_this9.units[_this9.units.length - 1].rr_prop_year) - parseInt(_this9.units[0].rr_prop_year) + 1;
+                  var minDate = parseInt(_this9.units[0].rr_prop_year);
 
                   // create complete list of year with 20% increment per year
                   for (var i = 0; i < duration; i++) {
@@ -87492,7 +87502,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     cost = cost + cost * percentagePerYear;
                   }
                   //display cost if input year matched in complete list
-                  _this8.units.forEach(function (item1, index) {
+                  _this9.units.forEach(function (item1, index) {
                     var match = unitCosts.value.find(function (item2) {
                       return item2.year === parseInt(item1.rr_prop_year);
                     });
@@ -87503,23 +87513,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
                     if (match) {
                       var newCost;
-                      if (_this8.units[index].rr_prop_unit > 1) {
-                        newCost = _this8.units[index].rr_prop_unit * match.value;
+                      if (_this9.units[index].rr_prop_unit > 1) {
+                        newCost = _this9.units[index].rr_prop_unit * match.value;
                       } else {
                         newCost = match.value;
                       }
-                      _this8.units[index].rr_prop_cost = _this8.formatCurrency(newCost);
-                      _this8.units[index].rr_prop_unit_cost = match.value;
-                      _this8.totalCost = _this8.totalCost + newCost;
-                      _this8.ict_item_cost = match.value;
+                      _this9.units[index].rr_prop_cost = _this9.formatCurrency(newCost);
+                      _this9.units[index].rr_prop_unit_cost = match.value;
+                      _this9.totalCost = _this9.totalCost + newCost;
+                      _this9.ict_item_cost = match.value;
                     } else {
                       console.log("No match found for item: ".concat(item1.rr_prop_year));
                     }
                   });
                 } else {
-                  _this8.ict_item_cost = res.data.itm_cost;
-                  _this8.totalCost = parseFloat(res.data);
-                  _this8.units[0].rr_prop_cost = formattedCost;
+                  _this9.ict_item_cost = res.data.itm_cost;
+                  _this9.totalCost = parseFloat(res.data);
+                  _this9.units[0].rr_prop_cost = formattedCost;
                 }
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
@@ -87532,19 +87542,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchIctOptions: function fetchIctOptions() {
-      var _this9 = this;
+      var _this10 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
         var response;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
               _context4.prev = 0;
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this9.getCSRFToken();
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
               _context4.next = 4;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-ict-items');
             case 4:
               response = _context4.sent;
-              _this9.ictOptions = response.data.map(function (item) {
+              _this10.ictOptions = response.data.map(function (item) {
                 return {
                   value: item.itm_id,
                   label: item.itm_name
@@ -87564,20 +87574,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchOfficeOptions: function fetchOfficeOptions() {
-      var _this10 = this;
+      var _this11 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
         var agencyID, response;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
               _context5.prev = 0;
-              agencyID = _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID;
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this10.getCSRFToken();
+              agencyID = _this11.agencyID > 0 ? _this11.agencyID : _this11.initialAgencyID;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this11.getCSRFToken();
               _context5.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-agency-offices/' + agencyID);
             case 5:
               response = _context5.sent;
-              _this10.officeOptions = response.data.map(function (item) {
+              _this11.officeOptions = response.data.map(function (item) {
                 return {
                   value: item.ofc_id,
                   label: item.ofc_name
@@ -87597,19 +87607,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchOngoingICTProjOptions: function fetchOngoingICTProjOptions() {
-      var _this11 = this;
+      var _this12 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
         var response;
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
               _context6.prev = 0;
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this11.getCSRFToken();
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this12.getCSRFToken();
               _context6.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-ict-projects/" + _this11.startCY + "/" + _this11.endCY + "/0");
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-ict-projects/" + _this12.startCY + "/" + _this12.endCY + "/0");
             case 4:
               response = _context6.sent;
-              _this11.ongoingProjOptions = response.data.map(function (item) {
+              _this12.ongoingProjOptions = response.data.map(function (item) {
                 return {
                   value: item.prj_id,
                   label: item.prj_name
@@ -87629,20 +87639,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchInfoSysOptions: function fetchInfoSysOptions() {
-      var _this12 = this;
+      var _this13 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
         var agency, response;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
               _context7.prev = 0;
-              agency = _this12.agencyID > 0 ? _this12.agencyID : _this12.initialAgencyID;
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this12.getCSRFToken();
+              agency = _this13.agencyID > 0 ? _this13.agencyID : _this13.initialAgencyID;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
               _context7.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-sel-is/' + agency);
             case 5:
               response = _context7.sent;
-              _this12.infoSysOptions = response.data.map(function (item) {
+              _this13.infoSysOptions = response.data.map(function (item) {
                 return {
                   value: item.sys_id,
                   label: item.sys_name
@@ -87662,20 +87672,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     fetchDatabaseOptions: function fetchDatabaseOptions() {
-      var _this13 = this;
+      var _this14 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
         var agency, response;
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) switch (_context8.prev = _context8.next) {
             case 0:
               _context8.prev = 0;
-              agency = _this13.agencyID > 0 ? _this13.agencyID : _this13.initialAgencyID;
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this13.getCSRFToken();
+              agency = _this14.agencyID > 0 ? _this14.agencyID : _this14.initialAgencyID;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this14.getCSRFToken();
               _context8.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-sel-dbreq/' + agency);
             case 5:
               response = _context8.sent;
-              _this13.infoDbaseOptions = response.data.map(function (item) {
+              _this14.infoDbaseOptions = response.data.map(function (item) {
                 return {
                   value: item.db_id,
                   label: item.db_name
@@ -87696,39 +87706,39 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // save resource requirements
     saveResourceRequirements: function saveResourceRequirements() {
-      var _this14 = this;
+      var _this15 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
-        var _this14$frmResReq$rr_, formData, agencyID, response, type, msg;
+        var _this15$frmResReq$rr_, formData, agencyID, response, type, msg;
         return _regeneratorRuntime().wrap(function _callee9$(_context9) {
           while (1) switch (_context9.prev = _context9.next) {
             case 0:
               _context9.prev = 0;
-              _this14.isLoading = true;
+              _this15.isLoading = true;
               formData = new FormData(); // Append units data
-              _this14.units.forEach(function (unitsItem, index) {
-                for (var key in unitsItem) {
-                  if (unitsItem.hasOwnProperty(key)) {
-                    formData.append("units[".concat(index, "][").concat(key, "]"), unitsItem[key]);
+              _this15.units.forEach(function (unitsItem, index) {
+                for (var _key2 in unitsItem) {
+                  if (unitsItem.hasOwnProperty(_key2)) {
+                    formData.append("units[".concat(index, "][").concat(_key2, "]"), unitsItem[_key2]);
                   }
                 }
               });
-              agencyID = _this14.agencyID > 0 ? _this14.agencyID : _this14.initialAgencyID;
+              agencyID = _this15.agencyID > 0 ? _this15.agencyID : _this15.initialAgencyID;
               formData.append('agencyID', agencyID);
-              formData.append('rr_id', (_this14$frmResReq$rr_ = _this14.frmResReq.rr_id) !== null && _this14$frmResReq$rr_ !== void 0 ? _this14$frmResReq$rr_ : 0);
+              formData.append('rr_id', (_this15$frmResReq$rr_ = _this15.frmResReq.rr_id) !== null && _this15$frmResReq$rr_ !== void 0 ? _this15$frmResReq$rr_ : 0);
               // formData.append('rr_proj_id', this.ict_proj_id);
-              formData.append('rr_proj_cat', _this14.rr_category);
-              formData.append('rr_item_name', _this14.ict_item_name);
-              formData.append('res_ict_ongoing', _this14.frmResReq.res_ict_ongoing != null ? _this14.frmResReq.res_ict_ongoing : '');
-              if (_this14.frmResReq.rr_ict_item) {
-                formData.append('rr_ict_item', _this14.frmResReq.rr_ict_item.value);
+              formData.append('rr_proj_cat', _this15.rr_category);
+              formData.append('rr_item_name', _this15.ict_item_name);
+              formData.append('res_ict_ongoing', _this15.frmResReq.res_ict_ongoing != null ? _this15.frmResReq.res_ict_ongoing : '');
+              if (_this15.frmResReq.rr_ict_item) {
+                formData.append('rr_ict_item', _this15.frmResReq.rr_ict_item.value);
               }
-              if (_this14.frmResReq.rr_allot_class) {
-                formData.append('rr_allot_class', _this14.frmResReq.rr_allot_class);
+              if (_this15.frmResReq.rr_allot_class) {
+                formData.append('rr_allot_class', _this15.frmResReq.rr_allot_class);
               }
-              if (_this14.frmResReq.rr_office) {
-                formData.append('rr_office', _this14.frmResReq.rr_office.value);
+              if (_this15.frmResReq.rr_office) {
+                formData.append('rr_office', _this15.frmResReq.rr_office.value);
               }
-              formData.append('ssp_id', _this14.ssp_id);
+              formData.append('ssp_id', _this15.ssp_id);
               _context9.next = 16;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/store-resource-req', formData);
             case 16:
@@ -87737,7 +87747,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
                 // console.log(response.data.errors);
-                _this14.errors = response.data.errors;
+                _this15.errors = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -87746,15 +87756,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   text: response.data.error
                 });
               } else {
-                type = _this14.rr_category == 1 ? 'Office Productivity ' : 'Continuing Costs ';
-                msg = _this14.editMode == true ? 'updated' : 'added'; // Success case
+                type = _this15.rr_category == 1 ? 'Office Productivity ' : 'Continuing Costs ';
+                msg = _this15.editMode == true ? 'updated' : 'added'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
                   icon: 'success',
                   title: type + 'resource requirement ' + msg + ' successfully.',
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
-                  _this14.closeModal();
-                  _this14.getResourceRequirements(_this14.rr_category);
+                  _this15.closeModal();
+                  _this15.getResourceRequirements(_this15.rr_category);
                 });
               }
               _context9.next = 24;
@@ -87771,7 +87781,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               console.error('There was a problem with the fetch operation:', _context9.t0);
             case 24:
               _context9.prev = 24;
-              _this14.isLoading = false;
+              _this15.isLoading = false;
               return _context9.finish(24);
             case 27:
             case "end":
@@ -87782,46 +87792,46 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Get resource requirements
     getResourceRequirements: function getResourceRequirements(cat_id) {
-      var _this15 = this;
+      var _this16 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee10() {
         var start, end, agency;
         return _regeneratorRuntime().wrap(function _callee10$(_context10) {
           while (1) switch (_context10.prev = _context10.next) {
             case 0:
-              _this15.resources = [];
-              if (_this15.startYear > 0 && _this15.endYear > 0) {
+              _this16.resources = [];
+              if (_this16.startYear > 0 && _this16.endYear > 0) {
                 //dynamic year value
-                start = _this15.startYear;
-                end = _this15.endYear;
-              } else if (_this15.startCY > 0 && _this15.endCY > 0) {
+                start = _this16.startYear;
+                end = _this16.endYear;
+              } else if (_this16.startCY > 0 && _this16.endCY > 0) {
                 // initial year value if any
-                start = _this15.startCY;
-                end = _this15.endCY;
+                start = _this16.startCY;
+                end = _this16.endCY;
               } else {
                 // initial year value if any
                 start = new Date().getFullYear();
                 end = new Date().getFullYear();
               }
               //check if initial or dynamic agency id variables has value
-              agency = _this15.agencyID > 0 ? _this15.agencyID : _this15.initialAgencyID;
-              _this15.isLoading = true;
+              agency = _this16.agencyID > 0 ? _this16.agencyID : _this16.initialAgencyID;
+              _this16.isLoading = true;
               _context10.prev = 4;
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this15.getCSRFToken();
-              _this15.searchQuery = _this15.searchQuery ? _this15.searchQuery : null;
-              _this15.filterByAllotmentClass = _this15.filterByAllotmentClass ? _this15.filterByAllotmentClass : 0;
-              _this15.filterByItemCategory = _this15.filterByItemCategory ? _this15.filterByItemCategory : 0;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this16.getCSRFToken();
+              _this16.searchQuery = _this16.searchQuery ? _this16.searchQuery : null;
+              _this16.filterByAllotmentClass = _this16.filterByAllotmentClass ? _this16.filterByAllotmentClass : 0;
+              _this16.filterByItemCategory = _this16.filterByItemCategory ? _this16.filterByItemCategory : 0;
               _context10.next = 11;
-              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this15.searchQuery + "/" + agency + "/" + _this15.filterByAllotmentClass + "/" + _this15.filterByItemCategory).then(function (res) {
+              return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this16.searchQuery + "/" + agency + "/" + _this16.filterByAllotmentClass + "/" + _this16.filterByItemCategory).then(function (res) {
                 // console.log(res);
-                _this15.resources = res.data['resources'];
-                _this15.res_years_val = [];
-                _this15.res_years = 1;
-                _this15.res_co_total = {};
-                _this15.res_mooe_total = {};
-                _this15.res_grand_total = {};
-                if (_this15.rr_category == 1) {
+                _this16.resources = res.data['resources'];
+                _this16.res_years_val = [];
+                _this16.res_years = 1;
+                _this16.res_co_total = {};
+                _this16.res_mooe_total = {};
+                _this16.res_grand_total = {};
+                if (_this16.rr_category == 1) {
                   // Loop through each category (e.g., "A. CO", "B. MOOE")
-                  Object.entries(_this15.resources).forEach(function (_ref2) {
+                  Object.entries(_this16.resources).forEach(function (_ref2) {
                     var _ref3 = _slicedToArray(_ref2, 2),
                       category = _ref3[0],
                       subCategories = _ref3[1];
@@ -87838,11 +87848,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                           item = _ref7[0],
                           office = _ref7[1];
                         office.forEach(function (row, index) {
-                          _this15.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                          _this16.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                           var years1 = row.years.map(function (yearObj) {
                             return yearObj.year;
                           });
-                          _this15.res_years_val = _toConsumableArray(new Set([].concat(_toConsumableArray(_this15.res_years_val), _toConsumableArray(years1))));
+                          _this16.res_years_val = _toConsumableArray(new Set([].concat(_toConsumableArray(_this16.res_years_val), _toConsumableArray(years1))));
                           // Sum up the costs for this row (item per year)
                           row.years.forEach(function (yearData) {
                             var year = yearData.year;
@@ -87852,14 +87862,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                             if (!categoryTotalsByYear[year]) {
                               categoryTotalsByYear[year] = 0;
                             }
-                            if (!_this15.res_grand_total[year]) {
-                              _this15.res_grand_total[year] = 0;
+                            if (!_this16.res_grand_total[year]) {
+                              _this16.res_grand_total[year] = 0;
                             }
 
                             // If the cost is a valid number, accumulate it, otherwise, leave as 0
                             if (!isNaN(cost)) {
                               categoryTotalsByYear[year] += cost;
-                              _this15.res_grand_total[year] += cost;
+                              _this16.res_grand_total[year] += cost;
                             }
                           });
                         });
@@ -87867,13 +87877,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     });
                     // Based on the category, store the totals in the appropriate arrays
                     if (category === "A. Capital Outlay") {
-                      _this15.res_co_total = categoryTotalsByYear;
+                      _this16.res_co_total = categoryTotalsByYear;
                     } else if (category === "B. Maintenance and Other Operating Expenses") {
-                      _this15.res_mooe_total = categoryTotalsByYear;
+                      _this16.res_mooe_total = categoryTotalsByYear;
                     }
                   });
                 } else {
-                  Object.entries(_this15.resources).forEach(function (_ref8) {
+                  Object.entries(_this16.resources).forEach(function (_ref8) {
                     var _ref9 = _slicedToArray(_ref8, 2),
                       main = _ref9[0],
                       categories = _ref9[1];
@@ -87892,11 +87902,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                             item = _ref15[0],
                             office = _ref15[1];
                           office.forEach(function (row, index) {
-                            _this15.res_years = parseInt(row.end) - parseInt(row.start) + 1;
+                            _this16.res_years = parseInt(row.end) - parseInt(row.start) + 1;
                             var years2 = row.years.map(function (yearObj) {
                               return yearObj.year;
                             });
-                            _this15.res_years_val = _toConsumableArray(new Set([].concat(_toConsumableArray(_this15.res_years_val), _toConsumableArray(years2))));
+                            _this16.res_years_val = _toConsumableArray(new Set([].concat(_toConsumableArray(_this16.res_years_val), _toConsumableArray(years2))));
 
                             // Sum up the costs for this row (item per year)
                             row.years.forEach(function (yearData) {
@@ -87907,14 +87917,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                               if (!categoryTotalsByYear[year]) {
                                 categoryTotalsByYear[year] = 0;
                               }
-                              if (!_this15.res_grand_total[year]) {
-                                _this15.res_grand_total[year] = 0;
+                              if (!_this16.res_grand_total[year]) {
+                                _this16.res_grand_total[year] = 0;
                               }
 
                               // If the cost is a valid number, accumulate it, otherwise, leave as 0
                               if (!isNaN(cost)) {
                                 categoryTotalsByYear[year] += cost;
-                                _this15.res_grand_total[year] += cost;
+                                _this16.res_grand_total[year] += cost;
                               }
                             });
                           });
@@ -87922,9 +87932,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                       });
                       // Based on the category, store the totals in the appropriate arrays
                       if (category === "A. Capital Outlay") {
-                        _this15.res_co_total = categoryTotalsByYear;
+                        _this16.res_co_total = categoryTotalsByYear;
                       } else if (category === "B. Maintenance and Other Operating Expenses") {
-                        _this15.res_mooe_total = categoryTotalsByYear;
+                        _this16.res_mooe_total = categoryTotalsByYear;
                       }
                     });
                   });
@@ -87933,56 +87943,56 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 //alert(diagrams.sspID);
                 if (diagrams.sspID > 0) {
                   var _diagrams$sspID, _diagrams$agn_ict_org, _diagrams$ssp_ict_org, _diagrams$ssp_ict_org2;
-                  _this15.ssp_id = (_diagrams$sspID = diagrams.sspID) !== null && _diagrams$sspID !== void 0 ? _diagrams$sspID : 0;
-                  _this15.existing_ict_org_struct_upload = (_diagrams$agn_ict_org = diagrams.agn_ict_orgchart) !== null && _diagrams$agn_ict_org !== void 0 ? _diagrams$agn_ict_org : '';
-                  _this15.proposed_ict_org_struct_upload = (_diagrams$ssp_ict_org = diagrams.ssp_ict_orgchart) !== null && _diagrams$ssp_ict_org !== void 0 ? _diagrams$ssp_ict_org : '';
-                  _this15.placement_ict_org_struct_upload = (_diagrams$ssp_ict_org2 = diagrams.ssp_ict_orgplcmnt) !== null && _diagrams$ssp_ict_org2 !== void 0 ? _diagrams$ssp_ict_org2 : '';
-                  _this15.file_existing_ictos = _this15.existing_ict_org_struct_upload; // Assign only after validation
-                  _this15.file_proposed_ictos = _this15.proposed_ict_org_struct_upload; // Assign only after validation
-                  _this15.file_placement_ictos = _this15.placement_ict_org_struct_upload; // Assign only after validation
+                  _this16.ssp_id = (_diagrams$sspID = diagrams.sspID) !== null && _diagrams$sspID !== void 0 ? _diagrams$sspID : 0;
+                  _this16.existing_ict_org_struct_upload = (_diagrams$agn_ict_org = diagrams.agn_ict_orgchart) !== null && _diagrams$agn_ict_org !== void 0 ? _diagrams$agn_ict_org : '';
+                  _this16.proposed_ict_org_struct_upload = (_diagrams$ssp_ict_org = diagrams.ssp_ict_orgchart) !== null && _diagrams$ssp_ict_org !== void 0 ? _diagrams$ssp_ict_org : '';
+                  _this16.placement_ict_org_struct_upload = (_diagrams$ssp_ict_org2 = diagrams.ssp_ict_orgplcmnt) !== null && _diagrams$ssp_ict_org2 !== void 0 ? _diagrams$ssp_ict_org2 : '';
+                  _this16.file_existing_ictos = _this16.existing_ict_org_struct_upload; // Assign only after validation
+                  _this16.file_proposed_ictos = _this16.proposed_ict_org_struct_upload; // Assign only after validation
+                  _this16.file_placement_ictos = _this16.placement_ict_org_struct_upload; // Assign only after validation
 
                   // Display images only if the upload paths are not empty
-                  _this15.$refs.img_file1.displayImage(_this15.existing_ict_org_struct_upload);
-                  _this15.$refs.img_file2.displayImage(_this15.proposed_ict_org_struct_upload);
-                  _this15.$refs.img_file3.displayImage(_this15.placement_ict_org_struct_upload);
+                  _this16.$refs.img_file1.displayImage(_this16.existing_ict_org_struct_upload);
+                  _this16.$refs.img_file2.displayImage(_this16.proposed_ict_org_struct_upload);
+                  _this16.$refs.img_file3.displayImage(_this16.placement_ict_org_struct_upload);
                 } else {
-                  _this15.ssp_id = 0;
-                  _this15.existing_ict_org_struct_upload = '';
-                  _this15.proposed_ict_org_struct_upload = '';
-                  _this15.placement_ict_org_struct_upload = '';
-                  _this15.file_existing_ictos = null;
-                  _this15.file_proposed_ictos = null;
-                  _this15.file_placement_ictos = null;
-                  _this15.$refs.img_file1.displayImage(_this15.existing_ict_org_struct_upload);
-                  _this15.$refs.img_file2.displayImage(_this15.proposed_ict_org_struct_upload);
-                  _this15.$refs.img_file3.displayImage(_this15.placement_ict_org_struct_upload);
+                  _this16.ssp_id = 0;
+                  _this16.existing_ict_org_struct_upload = '';
+                  _this16.proposed_ict_org_struct_upload = '';
+                  _this16.placement_ict_org_struct_upload = '';
+                  _this16.file_existing_ictos = null;
+                  _this16.file_proposed_ictos = null;
+                  _this16.file_placement_ictos = null;
+                  _this16.$refs.img_file1.displayImage(_this16.existing_ict_org_struct_upload);
+                  _this16.$refs.img_file2.displayImage(_this16.proposed_ict_org_struct_upload);
+                  _this16.$refs.img_file3.displayImage(_this16.placement_ict_org_struct_upload);
                 }
 
                 // Initialize the initial field data for comparison
-                _this15.initialField = {
-                  existing_ict_org_struct_upload: _this15.existing_ict_org_struct_upload,
-                  proposed_ict_org_struct_upload: _this15.proposed_ict_org_struct_upload,
-                  placement_ict_org_struct_upload: _this15.placement_ict_org_struct_upload
+                _this16.initialField = {
+                  existing_ict_org_struct_upload: _this16.existing_ict_org_struct_upload,
+                  proposed_ict_org_struct_upload: _this16.proposed_ict_org_struct_upload,
+                  placement_ict_org_struct_upload: _this16.placement_ict_org_struct_upload
                 };
                 //Load existing values for permanent and contractual positions
                 // Existing Permanent Positions
-                _this15.processPositions(res.data['existing_permanent'], _this15.exist_permanent_pos, _this15.initial_exist_permanent_pos, 'prmnt_pos_id', 'prmnt_pos', false, 'totalExistingPermanent');
+                _this16.processPositions(res.data['existing_permanent'], _this16.exist_permanent_pos, _this16.initial_exist_permanent_pos, 'prmnt_pos_id', 'prmnt_pos', false, 'totalExistingPermanent');
 
                 // Existing Contractual Positions
-                _this15.processPositions(res.data['existing_contractual'], _this15.exist_contractual_pos, _this15.initial_exist_contractual_pos, 'cos_pos_id', 'cos_pos', false, 'totalExistingContractual');
+                _this16.processPositions(res.data['existing_contractual'], _this16.exist_contractual_pos, _this16.initial_exist_contractual_pos, 'cos_pos_id', 'cos_pos', false, 'totalExistingContractual');
 
                 // Proposed Permanent Positions (with suffix "2")
-                _this15.processPositions(res.data['proposed_permanent'], _this15.prop_permanent_pos, _this15.initial_prop_permanent_pos, 'prmnt_pos_id2', 'prmnt_pos', true, 'totalPropPermanent');
+                _this16.processPositions(res.data['proposed_permanent'], _this16.prop_permanent_pos, _this16.initial_prop_permanent_pos, 'prmnt_pos_id2', 'prmnt_pos', true, 'totalPropPermanent');
 
                 // Proposed Contractual Positions (with suffix "2")
-                _this15.processPositions(res.data['proposed_contractual'], _this15.prop_contractual_pos, _this15.initial_prop_contractual_pos, 'cos_pos_id2', 'cos_pos', true, 'totalPropContractual');
+                _this16.processPositions(res.data['proposed_contractual'], _this16.prop_contractual_pos, _this16.initial_prop_contractual_pos, 'cos_pos_id2', 'cos_pos', true, 'totalPropContractual');
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
             case 11:
-              _this15.checker = false;
+              _this16.checker = false;
               //validation to check for editable fields
-              _this15.fetchUserData(agency, start, end);
+              _this16.fetchUserData(agency, start, end);
               _context10.next = 18;
               break;
             case 15:
@@ -87991,7 +88001,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               console.error('Error fetching data:', _context10.t0);
             case 18:
               _context10.prev = 18;
-              _this15.isLoading = false;
+              _this16.isLoading = false;
               return _context10.finish(18);
             case 21:
             case "end":
@@ -88036,7 +88046,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // Refactor the logic into a reusable function
     checkAndSaveChanges: function checkAndSaveChanges(module, field, err) {
-      var _this16 = this;
+      var _this17 = this;
       var arrayPosition = [];
       var initialArray = [];
       var positionPrefix = '';
@@ -88088,7 +88098,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         });
         if (isDuplicate && (field == 'prmnt_pos_desc' || field == 'prmnt_pos_desc2' || field == 'cos_pos_desc' || field == 'cos_pos_desc2')) {
           console.log("Cannot save as draft: Duplicate ".concat(positionPrefix, "_desc").concat(positionSuffix, " found: ").concat(newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)]));
-          _this16.errors_pos[err] = ['This position has already been selected.'];
+          _this17.errors_pos[err] = ['This position has already been selected.'];
           return false; // Skip the save action if there's a duplicate
         }
 
@@ -88096,7 +88106,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         var isUpdated = newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] !== initialItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] && newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] !== "" || newItem["".concat(positionPrefix, "_sg").concat(positionSuffix)] !== initialItem["".concat(positionPrefix, "_sg").concat(positionSuffix)] && newItem["".concat(positionPrefix, "_sg").concat(positionSuffix)] !== "" || newItem["".concat(positionPrefix, "_personnel").concat(positionSuffix)] !== initialItem["".concat(positionPrefix, "_personnel").concat(positionSuffix)] && newItem["".concat(positionPrefix, "_personnel").concat(positionSuffix)] !== "";
         if (isUpdated) {
           console.log('Field has been updated.');
-          _this16.errors_pos[err] = [''];
+          _this17.errors_pos[err] = [''];
           return true; // Proceed with saving the draft since there are updates
         }
         return false; // No changes detected
@@ -88104,60 +88114,60 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       return isChanged; // If any item was updated, return true (indicating changes)
     },
     editResReq: function editResReq(id) {
-      var _this17 = this;
+      var _this18 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee11() {
         return _regeneratorRuntime().wrap(function _callee11$(_context11) {
           while (1) switch (_context11.prev = _context11.next) {
             case 0:
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this17.getCSRFToken();
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this18.getCSRFToken();
               _context11.next = 3;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-res-info/" + id).then(function (res) {
                 //display data
                 res.data["item"].forEach(function (row) {
-                  _this17.ict_item_cost = parseFloat(row.itm_cost);
-                  _this17.frmResReq.rr_id = row.res_id;
-                  _this17.ict_item_name = row.res_name;
-                  _this17.frmResReq.res_ict_ongoing = row.res_ict_ongoing;
-                  var option = _this17.ictOptions.find(function (option) {
+                  _this18.ict_item_cost = parseFloat(row.itm_cost);
+                  _this18.frmResReq.rr_id = row.res_id;
+                  _this18.ict_item_name = row.res_name;
+                  _this18.frmResReq.res_ict_ongoing = row.res_ict_ongoing;
+                  var option = _this18.ictOptions.find(function (option) {
                     return option.value === row.res_itm_id;
                   });
                   if (option) {
-                    _this17.frmResReq.rr_ict_item = option;
+                    _this18.frmResReq.rr_ict_item = option;
                   } else {
                     console.warn("Option not found");
                   }
-                  _this17.frmResReq.rr_allot_class = row.res_aclass;
-                  var option3 = _this17.officeOptions.find(function (option) {
+                  _this18.frmResReq.rr_allot_class = row.res_aclass;
+                  var option3 = _this18.officeOptions.find(function (option) {
                     return option.value === row.res_ofc_id;
                   });
                   if (option3) {
-                    _this17.frmResReq.rr_office = option3;
+                    _this18.frmResReq.rr_office = option3;
                   } else {
                     console.warn("Option not found");
                   }
                 });
 
                 //display list of proposed units per year
-                _this17.units.splice(0);
+                _this18.units.splice(0);
                 res.data["units"].forEach(function (row) {
                   ;
-                  _this17.units.push({
+                  _this18.units.push({
                     rr_prop_year: row.dst_year,
                     rr_prop_unit: row.dst_qty,
-                    rr_prop_unit_cost: _this17.ict_item_cost,
-                    rr_prop_cost: _this17.formatCurrency(row.dst_cost)
+                    rr_prop_unit_cost: _this18.ict_item_cost,
+                    rr_prop_cost: _this18.formatCurrency(row.dst_cost)
                   });
-                  _this17.totalCost += parseFloat(row.dst_cost);
-                  _this17.ict_item_cost = _this17.ict_item_cost + _this17.ict_item_cost * .2;
-                  _this17.currentYear = row.dst_year;
+                  _this18.totalCost += parseFloat(row.dst_cost);
+                  _this18.ict_item_cost = _this18.ict_item_cost + _this18.ict_item_cost * .2;
+                  _this18.currentYear = row.dst_year;
                 });
-                _this17.ict_item_cost = _this17.units[_this17.units.length - 1].rr_prop_unit_cost;
-                if (_this17.rr_category == 1) {
-                  _this17.isOpen_add_op = true;
+                _this18.ict_item_cost = _this18.units[_this18.units.length - 1].rr_prop_unit_cost;
+                if (_this18.rr_category == 1) {
+                  _this18.isOpen_add_op = true;
                 } else {
-                  _this17.isOpen_add_cc = true;
+                  _this18.isOpen_add_cc = true;
                 }
-                _this17.editMode = true;
+                _this18.editMode = true;
               })["catch"](function (error) {
                 console.error('Error fetching IS data:', error);
               });
@@ -88170,7 +88180,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Delete resource requirement
     delResReq: function delResReq() {
-      var _this18 = this;
+      var _this19 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
         title: "Are you sure you want to delete this item?",
         icon: "warning",
@@ -88184,24 +88194,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }).then(function (result) {
         if (result.isConfirmed == true) {
           try {
-            _this18.isLoading = true;
-            axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this18.getCSRFToken();
-            var response = axios__WEBPACK_IMPORTED_MODULE_17__["default"]["delete"]('/delete-resource-requirement/' + _this18.frmResReq.rr_id);
-            var type = _this18.rr_category == 1 ? 'Office Productivity ' : 'Continuing Costs ';
+            _this19.isLoading = true;
+            axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this19.getCSRFToken();
+            var response = axios__WEBPACK_IMPORTED_MODULE_17__["default"]["delete"]('/delete-resource-requirement/' + _this19.frmResReq.rr_id);
+            var type = _this19.rr_category == 1 ? 'Office Productivity ' : 'Continuing Costs ';
             sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
               icon: 'success',
               title: type + 'resource requirement deleted successfully.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
-              _this18.closeModal();
-              _this18.isLoading = true;
-              _this18.getResourceRequirements(_this18.rr_category);
+              _this19.closeModal();
+              _this19.isLoading = true;
+              _this19.getResourceRequirements(_this19.rr_category);
               console.log('Item deleted:', response.data);
             });
           } catch (error) {
             console.error('Error deleting item:', error);
           } finally {
-            _this18.isLoading = false;
+            _this19.isLoading = false;
           }
         }
       });
@@ -88281,7 +88291,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // save image file/s 
     saveICTStructure: function saveICTStructure() {
-      var _this19 = this;
+      var _this20 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee12() {
         var appendFormDataForModule, formData, agencyID, startYear, response;
         return _regeneratorRuntime().wrap(function _callee12$(_context12) {
@@ -88292,58 +88302,58 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               appendFormDataForModule = function appendFormDataForModule(formData, moduleName, dataArray) {
                 var value;
                 dataArray.forEach(function (positionItem, index) {
-                  for (var key in positionItem) {
-                    if (positionItem.hasOwnProperty(key)) {
-                      value = positionItem[key];
+                  for (var _key3 in positionItem) {
+                    if (positionItem.hasOwnProperty(_key3)) {
+                      value = positionItem[_key3];
                       // Validate for null or undefined values
                       if (value === null || value === 'null' || value === undefined) {
                         value = '';
                       }
-                      formData.append("".concat(moduleName, "[").concat(index, "][").concat(key, "]"), value);
+                      formData.append("".concat(moduleName, "[").concat(index, "][").concat(_key3, "]"), value);
                     }
                   }
                 });
               }; //Existing Permanent Positions
-              _this19.isLoading = true;
-              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this19.getCSRFToken();
+              _this20.isLoading = true;
+              axios__WEBPACK_IMPORTED_MODULE_17__["default"].defaults.headers.common['X-CSRF-TOKEN'] = _this20.getCSRFToken();
               // Create a FormData object
               formData = new FormData();
-              agencyID = _this19.agencyID > 0 ? _this19.agencyID : _this19.initialAgencyID;
+              agencyID = _this20.agencyID > 0 ? _this20.agencyID : _this20.initialAgencyID;
               formData.append('agencyID', agencyID);
-              formData.append('ssp_id', _this19.ssp_id);
+              formData.append('ssp_id', _this20.ssp_id);
               // append the 3 image files
-              formData.append('existing_ict_org_struct_upload', _this19.file_existing_ictos === undefined || _this19.file_existing_ictos === null || _this19.file_existing_ictos === '' ? '' : _this19.file_existing_ictos);
-              formData.append('proposed_ict_org_struct_upload', _this19.file_proposed_ictos === undefined || _this19.file_proposed_ictos === null || _this19.file_proposed_ictos === '' ? '' : _this19.file_proposed_ictos);
-              formData.append('placement_ict_org_struct_upload', _this19.file_placement_ictos === undefined || _this19.file_placement_ictos === null || _this19.file_placement_ictos === '' ? '' : _this19.file_placement_ictos);
-              startYear = _this19.startYear > 0 ? _this19.startYear : _this19.startCY > 0 ? _this19.startCY : new Date().getFullYear();
+              formData.append('existing_ict_org_struct_upload', _this20.file_existing_ictos === undefined || _this20.file_existing_ictos === null || _this20.file_existing_ictos === '' ? '' : _this20.file_existing_ictos);
+              formData.append('proposed_ict_org_struct_upload', _this20.file_proposed_ictos === undefined || _this20.file_proposed_ictos === null || _this20.file_proposed_ictos === '' ? '' : _this20.file_proposed_ictos);
+              formData.append('placement_ict_org_struct_upload', _this20.file_placement_ictos === undefined || _this20.file_placement_ictos === null || _this20.file_placement_ictos === '' ? '' : _this20.file_placement_ictos);
+              startYear = _this20.startYear > 0 ? _this20.startYear : _this20.startCY > 0 ? _this20.startCY : new Date().getFullYear();
               formData.append('verifyStartYear', startYear);
-              formData.append('verifyEndYear', _this19.endYear > 0 ? _this19.endYear : _this19.endCY > 0 ? _this19.endCY : new Date().getFullYear());
+              formData.append('verifyEndYear', _this20.endYear > 0 ? _this20.endYear : _this20.endCY > 0 ? _this20.endCY : new Date().getFullYear());
               formData.append('start_year', startYear);
-              appendFormDataForModule(formData, 'exist_permanent_pos', _this19.exist_permanent_pos);
+              appendFormDataForModule(formData, 'exist_permanent_pos', _this20.exist_permanent_pos);
 
               //Existing Contractual Positions
-              appendFormDataForModule(formData, 'exist_contractual_pos', _this19.exist_contractual_pos);
+              appendFormDataForModule(formData, 'exist_contractual_pos', _this20.exist_contractual_pos);
 
               //Proposed Permanent Positions
-              appendFormDataForModule(formData, 'prop_permanent_pos', _this19.prop_permanent_pos);
+              appendFormDataForModule(formData, 'prop_permanent_pos', _this20.prop_permanent_pos);
 
               //Proposed Contractual Positions
-              appendFormDataForModule(formData, 'prop_contractual_pos', _this19.prop_contractual_pos);
+              appendFormDataForModule(formData, 'prop_contractual_pos', _this20.prop_contractual_pos);
 
               //console.log(response);
               _context12.next = 21;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/store-ict-structure', formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
-                  'X-CSRF-TOKEN': _this19.getCSRFToken()
+                  'X-CSRF-TOKEN': _this20.getCSRFToken()
                 }
               });
             case 21:
               response = _context12.sent;
               if (response.data.status === 'validation') {
                 // Update errors object with validation errors
-                _this19.errors = response.data.errors;
-                _this19.errors_pos = response.data.errors;
+                _this20.errors = response.data.errors;
+                _this20.errors_pos = response.data.errors;
               } else if (response.data.status === 'failed') {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -88352,7 +88362,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   text: response.data.error
                 });
               } else {
-                _this19.autosave = false;
+                _this20.autosave = false;
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
                   icon: 'success',
@@ -88360,7 +88370,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   confirmButtonColor: '#0c6bcb'
                 }).then(function () {
                   //window.location.reload();
-                  _this19.getResourceRequirements(_this19.rr_category);
+                  _this20.getResourceRequirements(_this20.rr_category);
                 });
               }
               _context12.next = 29;
@@ -88377,7 +88387,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               console.error('There was a problem with the fetch operation:', _context12.t0);
             case 29:
               _context12.prev = 29;
-              _this19.isLoading = false;
+              _this20.isLoading = false;
               return _context12.finish(29);
             case 32:
             case "end":
@@ -104490,7 +104500,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_53, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.ict_proj_name_rr), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Filter Section "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-filter"
       }), _cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Filter by: "))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Allotment Class "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-        "class": "my-1 w-56 border-gray-400 rounded-md text-sm mr-2",
+        "class": "never-disable my-1 w-56 border-gray-400 rounded-md text-sm mr-2",
         "onUpdate:modelValue": _cache[24] || (_cache[24] = function ($event) {
           return $data.filterByAllotmentClass = $event;
         }),
@@ -104505,7 +104515,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, "Capital Outlay", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
       }, "Maintenance and Other Operating Expenses", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.filterByAllotmentClass]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Item Category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-        "class": "my-1 w-56 border-gray-400 rounded-md text-sm mr-2",
+        "class": "never-disable my-1 w-56 border-gray-400 rounded-md text-sm mr-2",
         "onUpdate:modelValue": _cache[26] || (_cache[26] = function ($event) {
           return $data.filterByItemCategory = $event;
         }),
@@ -107931,7 +107941,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, " Continuing Costs ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.rr_category]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Filter Section "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-filter"
   }), _cache[36] || (_cache[36] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Filter by: "))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Allotment Class "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    "class": "my-1 w-48 border-gray-400 rounded-md text-sm mr-2",
+    "class": "never-disable my-1 w-48 border-gray-400 rounded-md text-sm mr-2",
     "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
       return $data.filterByAllotmentClass = $event;
     }),
@@ -107946,7 +107956,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, "Capital Outlay", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "2"
   }, "Maintenance and Other Operating Expenses", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.filterByAllotmentClass]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Item Category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    "class": "my-1 w-48 border-gray-400 rounded-md text-sm mr-2",
+    "class": "never-disable my-1 w-48 border-gray-400 rounded-md text-sm mr-2",
     "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
       return $data.filterByItemCategory = $event;
     }),

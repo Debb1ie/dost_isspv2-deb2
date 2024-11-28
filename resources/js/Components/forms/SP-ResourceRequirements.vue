@@ -23,7 +23,7 @@
                             </p>
                             <!-- Allotment Class -->
                             <select
-                                class="my-1 w-48 border-gray-400 rounded-md text-sm mr-2"
+                                class="never-disable my-1 w-48 border-gray-400 rounded-md text-sm mr-2"
                                 v-model="filterByAllotmentClass" @change="triggerFilterByClass" ref="allotmentClassSelect"
                             >
                                 <option value="0">Allotment Class</option>
@@ -32,7 +32,7 @@
                             </select>
                             <!-- Item Category -->
                             <select
-                                class="my-1 w-48 border-gray-400 rounded-md text-sm mr-2"
+                                class="never-disable my-1 w-48 border-gray-400 rounded-md text-sm mr-2"
                                 v-model="filterByItemCategory" @change="triggerFilterByCategory" ref="itemCategorySelect"
                             >
                                 <option value="0">Item Category</option>
@@ -1512,8 +1512,18 @@ export default {
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
             // Append the correct field data based on the field being saved
-            function appendFormDataForModule(formData, moduleName, dataArray) {
+            function appendFormDataForModule(formData, moduleName, dataArray, checkVal) {
                 dataArray.forEach((positionItem, index) => {
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                const duplicatePosition = dataArray.some((item, idx) => {
+                    return item[checkVal] === dataArray[index][checkVal] && idx !== index;
+                });
+
+                if (duplicatePosition) {
+                    // If there is a duplicate, show an error message
+                    this.errors_pos[`${moduleName}[${index}][${key}]`] = ['This position has already been selected.'];
+                    return; // Don't add a new row
+                }
                     for (const key in positionItem) {
                         if (positionItem.hasOwnProperty(key)) {
                             formData.append(`${moduleName}[${index}][${key}]`, positionItem[key]);
@@ -1523,13 +1533,13 @@ export default {
             }
 
             if (module === 'exist_prmnt') {
-                appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos);
+                appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos, 'prmnt_pos_desc');
             } else if (module === 'exist_cos') {
-                appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos);
+                appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos, 'cos_pos_desc');
             } else if (module === 'prop_prmnt') {
-                appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos);
+                appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos, 'prmnt_pos_desc2');
             } else if (module === 'prop_cos') {
-                appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos);
+                appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos, 'cos_pos_desc2');
             } else {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);       

@@ -303,7 +303,7 @@
                                     </p>
                                      <!-- Allotment Class -->
                                     <select
-                                        class="my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
+                                        class="never-disable my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
                                         v-model="filterByAllotmentClass" @change="triggerFilterByClass" ref="allotmentClassSelect"
                                     >
                                         <option value="0">Allotment Class</option>
@@ -312,7 +312,7 @@
                                     </select>
                                     <!-- Item Category -->
                                     <select
-                                        class="my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
+                                        class="never-disable my-1 w-56 border-gray-400 rounded-md text-sm mr-2"
                                         v-model="filterByItemCategory" @change="triggerFilterByCategory" ref="itemCategorySelect"
                                     >
                                         <option value="0">Item Category</option>

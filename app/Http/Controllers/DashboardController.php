@@ -225,7 +225,7 @@ class DashboardController extends Controller
                 ]
             );
             //Update version of ISSP to done or submitted for approval
-            $get_issp->ssp_version = $get_issp->ssp_version ? substr($get_issp->ssp_version, 0, -5) . '-done' : null;
+            $get_issp->ssp_revision = $get_issp->ssp_revision ? substr($get_issp->ssp_revision, 0, -5) . '-done' : null;
             $get_issp->save();
             //Save Logs
             $log->save_logs('Updated ISSP record Status to: ' . $status);
