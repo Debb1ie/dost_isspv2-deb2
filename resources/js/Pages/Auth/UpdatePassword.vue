@@ -15,6 +15,7 @@ const form = useForm({
     password_confirmation: '',
 });
 
+const isInvalidPword = ref(true);
 const showPassword = ref(false);
 const showConfirmPassword = ref(false);
 const showCurrentPassword = ref(false);
@@ -69,10 +70,11 @@ const check_val = (field) => {
             document.getElementById(err).innerText = "";
         }
     }
+    console.log(isInvalidPword.value);
 };
 
 const validatePassword = (field) => {
-    const password = field;
+    const password = form[field];
     const hasUpperCase = /[A-Z]/.test(password);
     const hasLowerCase = /[a-z]/.test(password);
     const hasNumbers = /\d/.test(password);
@@ -85,9 +87,11 @@ const validatePassword = (field) => {
     // Provide feedback to the user
     // This is a simple example, you might want to update the UI or show messages
     if (!isValidPassword) {
+        isInvalidPword.value = true;
         document.getElementById('error_pwd1').innerText = "Password must be strong.";
         return false;
     } else {
+        isInvalidPword.value = false;
         document.getElementById('error_pwd1').innerText = "";
         return true;
     }
@@ -154,17 +158,24 @@ const validatePassword = (field) => {
                                     <!-- Your additional icon -->
                                     <font-awesome-icon icon="fa-solid fa-lock" color="#d1d5db" />
                                 </span>
-                                <tippy placement="top" interactive = "true" >
+                                <!-- Tippy Tooltip -->
+                                <tippy placement="top" interactive="true">
                                     <template #content>
-                                        <b>Password Requirements:</b>
-                                        <ul class="list-disc list-inside">
-                                            <li><b>Length:</b> Your password must be at least 8 characters long.</li>
-                                            <li><b>Complexity:</b> Include a mix of uppercase and lowercase letters.</li>
-                                            <li><b>Numbers:</b> Use at least one numeric digit (0-9)</li>
-                                            <li><b>Special Characters:</b> Include at least one special character (eg., !, @, #, $, %)</li>
-                                            <li><b>Exclusions:</b> Avoid using easily guessable information like your name, username, or common words.</li>
-                                        </ul>
+                                        <div v-if="isInvalidPword">
+                                            <b>Password Requirements:</b>
+                                            <ul class="list-disc list-inside">
+                                                <li><b>Length:</b> Your password must be at least 8 characters long.</li>
+                                                <li><b>Complexity:</b> Include a mix of uppercase and lowercase letters.</li>
+                                                <li><b>Numbers:</b> Use at least one numeric digit (0-9).</li>
+                                                <li><b>Special Characters:</b> Include at least one special character (e.g., !, @, #, $, %).</li>
+                                                <li><b>Exclusions:</b> Avoid using easily guessable information like your name, username, or common words.</li>
+                                            </ul>
+                                        </div>
+                                        <div v-else>
+                                            <font-awesome-icon icon="fa-solid fa-check-circle" color="#64c76d" /><b> Password is strong and valid.</b>
+                                        </div>
                                     </template>
+                                    <!-- Input Field -->
                                     <input
                                         ref="passwordInput"
                                         id="password"
@@ -174,8 +185,7 @@ const validatePassword = (field) => {
                                         required
                                         autocomplete="new-password"
                                         @input="check_val('password')"
-                                        @blur="validatePassword('password')"
-                                        name = password
+                                        name="password"
                                     />
                                 </tippy>
                                 <!-- Font Awesome icon with absolute positioning -->

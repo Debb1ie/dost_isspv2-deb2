@@ -90450,6 +90450,7 @@ var __default__ = {
       password: '',
       password_confirmation: ''
     });
+    var isInvalidPword = (0,vue__WEBPACK_IMPORTED_MODULE_3__.ref)(true);
     var showPassword = (0,vue__WEBPACK_IMPORTED_MODULE_3__.ref)(false);
     var showConfirmPassword = (0,vue__WEBPACK_IMPORTED_MODULE_3__.ref)(false);
     var showCurrentPassword = (0,vue__WEBPACK_IMPORTED_MODULE_3__.ref)(false);
@@ -90501,9 +90502,10 @@ var __default__ = {
           document.getElementById(err).innerText = "";
         }
       }
+      console.log(isInvalidPword.value);
     };
     var validatePassword = function validatePassword(field) {
-      var password = field;
+      var password = form[field];
       var hasUpperCase = /[A-Z]/.test(password);
       var hasLowerCase = /[a-z]/.test(password);
       var hasNumbers = /\d/.test(password);
@@ -90516,15 +90518,18 @@ var __default__ = {
       // Provide feedback to the user
       // This is a simple example, you might want to update the UI or show messages
       if (!isValidPassword) {
+        isInvalidPword.value = true;
         document.getElementById('error_pwd1').innerText = "Password must be strong.";
         return false;
       } else {
+        isInvalidPword.value = false;
         document.getElementById('error_pwd1').innerText = "";
         return true;
       }
     };
     var __returned__ = {
       form: form,
+      isInvalidPword: isInvalidPword,
       showPassword: showPassword,
       showConfirmPassword: showConfirmPassword,
       showCurrentPassword: showCurrentPassword,
@@ -111148,22 +111153,28 @@ var _hoisted_10 = {
 var _hoisted_11 = {
   "class": "absolute inset-y-0 left-0 flex items-center pl-4"
 };
-var _hoisted_12 = ["type"];
+var _hoisted_12 = {
+  key: 0
+};
 var _hoisted_13 = {
+  key: 1
+};
+var _hoisted_14 = ["type"];
+var _hoisted_15 = {
   "class": "mt-6 ml-2 relative"
 };
-var _hoisted_14 = {
+var _hoisted_16 = {
   "class": "relative"
 };
-var _hoisted_15 = {
+var _hoisted_17 = {
   "class": "absolute inset-y-0 left-0 flex items-center pl-4"
 };
-var _hoisted_16 = ["type"];
-var _hoisted_17 = {
+var _hoisted_18 = ["type"];
+var _hoisted_19 = {
   "class": "flex mt-10 text-center"
 };
-var _hoisted_18 = ["disabled"];
-var _hoisted_19 = {
+var _hoisted_20 = ["disabled"];
+var _hoisted_21 = {
   "class": "mt-4 text-center"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -111212,7 +111223,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     key: 1,
     icon: "fa-solid fa-eye",
     color: "#278FA6"
-  }))])]), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }))])]), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     id: "error_cur_pwd",
     "class": "mt-1 text-red-500 text-sm text-error"
   }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
@@ -111222,14 +111233,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-lock",
     color: "#d1d5db"
-  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["Tippy"], {
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Tippy Tooltip "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["Tippy"], {
     placement: "top",
     interactive: "true"
   }, {
     content: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return _cache[11] || (_cache[11] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Password Requirements:", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
+      return [$setup.isInvalidPword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_12, _cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Password Requirements:", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
         "class": "list-disc list-inside"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Length:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Your password must be at least 8 characters long.")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Complexity:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Include a mix of uppercase and lowercase letters.")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Numbers:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Use at least one numeric digit (0-9)")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Special Characters:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Include at least one special character (eg., !, @, #, $, %)")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Exclusions:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Avoid using easily guessable information like your name, username, or common words.")])], -1 /* HOISTED */)]);
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Length:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Your password must be at least 8 characters long.")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Complexity:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Include a mix of uppercase and lowercase letters.")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Numbers:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Use at least one numeric digit (0-9).")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Special Characters:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Include at least one special character (e.g., !, @, #, $, %).")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Exclusions:"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Avoid using easily guessable information like your name, username, or common words.")])], -1 /* HOISTED */)]))) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        icon: "fa-solid fa-check-circle",
+        color: "#64c76d"
+      }), _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, " Password is strong and valid.", -1 /* HOISTED */))]))];
     }),
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -111245,15 +111259,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onInput: _cache[4] || (_cache[4] = function ($event) {
           return $setup.check_val('password');
         }),
-        onBlur: _cache[5] || (_cache[5] = function ($event) {
-          return $setup.validatePassword('password');
-        }),
         name: "password"
-      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_12), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]])];
+      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_14), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]])];
     }),
     _: 1 /* STABLE */
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    onClick: _cache[6] || (_cache[6] = function ($event) {
+    onClick: _cache[5] || (_cache[5] = function ($event) {
       return $setup.toggleVisibility('password');
     }),
     "class": "absolute inset-y-0 right-0 flex items-center pr-4"
@@ -111268,27 +111279,27 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }))])]), _cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     id: "error_pwd1",
     "class": "mt-1 text-red-500 text-sm text-error"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
     "for": "password_confirmation",
     "class": "font-bold lbl_login",
     value: "Confirm Password"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-lock",
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "password_confirmation",
-    "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
+    "onUpdate:modelValue": _cache[6] || (_cache[6] = function ($event) {
       return $setup.form.password_confirmation = $event;
     }),
     type: $setup.showConfirmPassword ? 'text' : 'password',
     "class": "mt-2 block w-full rounded-lg pl-10",
     required: "",
     autocomplete: "new-password",
-    onInput: _cache[8] || (_cache[8] = function ($event) {
+    onInput: _cache[7] || (_cache[7] = function ($event) {
       return $setup.check_val('password_confirmation');
     })
-  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_16), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password_confirmation]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    onClick: _cache[9] || (_cache[9] = function ($event) {
+  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_18), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password_confirmation]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    onClick: _cache[8] || (_cache[8] = function ($event) {
       return $setup.toggleVisibility('confirmPassword');
     }),
     "class": "absolute inset-y-0 right-0 flex items-center pr-4"
@@ -111303,14 +111314,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }))])]), _cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     id: "error_pwd2",
     "class": "mt-1 text-red-500 text-sm text-error"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center", {
       'opacity-25': $setup.form.processing
     }]),
     disabled: $setup.form.processing,
     onClick: $setup.submitForm
-  }, " Update Password ", 10 /* CLASS, PROPS */, _hoisted_18)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Link, {
+  }, " Update Password ", 10 /* CLASS, PROPS */, _hoisted_20)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Link, {
     href: _ctx.route('login'),
     "class": "w-full underline text-sm txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
   }, {
