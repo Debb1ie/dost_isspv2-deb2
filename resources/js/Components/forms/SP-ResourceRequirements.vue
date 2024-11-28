@@ -292,17 +292,17 @@
                             <tbody>
                                 <!-- columns (head) -->
                                 <tr class="mx-5 p-3 text-white">
-                                    <td class="d-none"></td>
-                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                    <td class="d-none col-5"></td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-40">
                                         <b class="uppercase">Permanent Positions</b>
                                     </td>
-                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-25">
                                         <b class="uppercase">Salary Grade</b>
                                     </td>
-                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-25">
                                         <b class="uppercase">No. of Personnel</b>
                                     </td>
-                                    <td></td>
+                                    <td class="col-5"></td>
                                 </tr>
                                 <tr v-for="(item, index) in exist_permanent_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.prmnt_pos_id"/>
@@ -459,17 +459,17 @@
                             <tbody>
                                 <!-- columns (head) -->
                                 <tr class="mx-5 p-3 text-white">
-                                    <td class="d-none"></td>
-                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                    <td class="d-none col-5"></td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold  col-40">
                                         <b class="uppercase">Permanent Positions</b>
                                     </td>
-                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-25">
                                         <b class="uppercase">Salary Grade</b>
                                     </td>
-                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-25">
                                         <b class="uppercase">No. of Personnel</b>
                                     </td>
-                                    <td></td>
+                                    <td class="col-5"></td>
                                 </tr>
                                 <tr v-for="(item, index) in prop_permanent_pos" :key="index" class="mx-5 p-3">
                                     <input type="hidden" v-model="item.prmnt_pos_id2"/>

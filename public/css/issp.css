@@ -1080,6 +1080,18 @@
   max-width: 30%;
 }
 
+.col-5 {
+  width: 5%;
+}
+
+.col-40 {
+  width: 40%;
+}
+
+.col-25 {
+  width: 25%;
+}
+
 
 
 
