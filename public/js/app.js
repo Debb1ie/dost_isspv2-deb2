@@ -107513,7 +107513,7 @@ var _hoisted_48 = {
 };
 var _hoisted_49 = {
   key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
+  "class": "text-left text-red-500 text-sm mt-1 text-error ml-2"
 };
 var _hoisted_50 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
@@ -107555,7 +107555,7 @@ var _hoisted_62 = {
 };
 var _hoisted_63 = {
   key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
+  "class": "text-left text-red-500 text-sm mt-1 text-error ml-2"
 };
 var _hoisted_64 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
@@ -107611,7 +107611,7 @@ var _hoisted_80 = {
 };
 var _hoisted_81 = {
   key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
+  "class": "text-left text-red-500 text-sm mt-1 text-error ml-2"
 };
 var _hoisted_82 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
@@ -107653,7 +107653,7 @@ var _hoisted_94 = {
 };
 var _hoisted_95 = {
   key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
+  "class": "text-left text-red-500 text-sm mt-1 text-error ml-2"
 };
 var _hoisted_96 = {
   "class": "text-center w-1/8 border-gray-300 border-2"

@@ -319,7 +319,7 @@
                                             :reduce="label => label.value"
                                             @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`)"
                                         /> 
-                                            <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-red-500 text-sm mt-1 text-error">{{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
+                                            <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
                                         <input 
@@ -392,7 +392,7 @@
                                             :reduce="label => label.value"
                                             @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`)"
                                         /> 
-                                            <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-red-500 text-sm mt-1 text-error">{{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
+                                            <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
                                         <input 
@@ -486,7 +486,7 @@
                                             :reduce="label => label.value"
                                             @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`)"
                                         /> 
-                                            <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-red-500 text-sm mt-1 text-error">{{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
+                                            <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
                                         <input 
@@ -559,7 +559,7 @@
                                             :reduce="label => label.value"
                                             @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`)"
                                         /> 
-                                            <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-red-500 text-sm mt-1 text-error">{{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
+                                            <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
                                         <input 
