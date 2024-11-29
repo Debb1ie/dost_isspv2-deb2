@@ -345,7 +345,7 @@ export default {
                 agn_head_lname: "",
                 agn_head_sfx: "",
             };
-            this.file_logo = '';
+            this.file_logo = null;
             this.agn_logo = "";
             this.errors = {};
             this.editMode = false;
@@ -417,9 +417,7 @@ export default {
         //Edit agency record
         edit_data(index) {
             this.editMode = true;
-
             const record = this.agencyTable.data.value[index];
-
             this.frmModal = {
                 agn_id : record.agn_id,
                 agn_code : record.agn_code,

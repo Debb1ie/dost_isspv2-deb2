@@ -76772,7 +76772,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         agn_head_lname: "",
         agn_head_sfx: ""
       };
-      this.file_logo = '';
+      this.file_logo = null;
       this.agn_logo = "";
       this.errors = {};
       this.editMode = false;
