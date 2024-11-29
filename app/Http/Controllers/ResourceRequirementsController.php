@@ -320,15 +320,14 @@ class ResourceRequirementsController extends Controller
             $prmnt_pos_id = $exist_prmnt['prmnt_pos_id'];
             if (isset($prmnt_pos_id)) {
                 $existingPos = $existingPositions[$prmnt_pos_id];
-               // Check for differences
-               $this->checkAndLogChanges($exist_prmnt, $existingPos, $alteredData_pos, 'Existing Permanent Position', $sspID, $old_ssp_revision);
-
-               // Update position
-               $existingPos->update([
-                   'org_position' => $exist_prmnt['prmnt_pos_desc'],
-                   'org_sg' => $exist_prmnt['prmnt_pos_sg'],
-                   'org_no_personnel' => $exist_prmnt['prmnt_pos_personnel'],
-               ]);
+                // Check for differences
+                $this->checkAndLogChanges($prmnt_pos_id, $exist_prmnt['prmnt_pos_desc'], $exist_prmnt['prmnt_pos_sg'], $exist_prmnt['prmnt_pos_personnel'], $existingPos, 'Existing Permanent Position', $sspID, $old_ssp_revision, $getLastStatus);
+                // Update position
+                $existingPos->update([
+                    'org_position' => $exist_prmnt['prmnt_pos_desc'],
+                    'org_sg' => $exist_prmnt['prmnt_pos_sg'],
+                    'org_no_personnel' => $exist_prmnt['prmnt_pos_personnel'],
+                ]);
             }else {
                 // Create new permanent position if it doesn't exist
                 $position = ICTOrgStructureDiagram::create([
@@ -350,10 +349,9 @@ class ResourceRequirementsController extends Controller
             $cos_pos_id = $exist_cos['cos_pos_id'];
             if (isset($existingPositions[$cos_pos_id])) {
                 $existingPos = $existingPositions[$cos_pos_id];
-                
-                // Check for differences
-                $this->checkAndLogChanges($exist_cos, $existingPos, $alteredData_pos, 'Existing Contractual Position', $sspID, $old_ssp_revision);
 
+                // Check for differences
+                $this->checkAndLogChanges($cos_pos_id, $exist_cos['cos_pos_desc'], $exist_cos['cos_pos_sg'], $exist_cos['cos_pos_personnel'], $existingPos, 'Existing Contractual Position', $sspID, $old_ssp_revision, $getLastStatus);
                 // Update position
                 $existingPos->update([
                     'org_position' => $exist_cos['cos_pos_desc'],
@@ -380,9 +378,8 @@ class ResourceRequirementsController extends Controller
             $prmnt_pos_id2 = $prop_prmnt['prmnt_pos_id2'];
             if (isset($existingPositions[$prmnt_pos_id2])) {
                 $existingPos = $existingPositions[$prmnt_pos_id2];
-                
                 // Check for differences
-                $this->checkAndLogChanges($prop_prmnt, $existingPos, $alteredData_pos, 'Proposed Permanent Position', $sspID, $old_ssp_revision);
+                $this->checkAndLogChanges($prmnt_pos_id2, $prop_prmnt['prmnt_pos_desc2'], $prop_prmnt['prmnt_pos_sg2'], $prop_prmnt['prmnt_pos_personnel2'], $existingPos, 'Proposed Permanent Position', $sspID, $old_ssp_revision, $getLastStatus);
 
                 // Update position
                 $existingPos->update([
@@ -411,9 +408,8 @@ class ResourceRequirementsController extends Controller
             $cos_pos_id2 = $prop_cos['cos_pos_id2'];
             if (isset($existingPositions[$cos_pos_id2])) {
                 $existingPos = $existingPositions[$cos_pos_id2];
-                
                 // Check for differences
-                $this->checkAndLogChanges($prop_cos, $existingPos, $alteredData_pos, 'Proposed Contractual Position', $sspID, $old_ssp_revision);
+                $this->checkAndLogChanges($cos_pos_id2, $prop_cos['cos_pos_desc2'], $prop_cos['cos_pos_sg2'], $prop_cos['cos_pos_personnel2'], $existingPos, 'Proposed Contractual Position', $sspID, $old_ssp_revision, $getLastStatus);
 
                 // Update position
                 $existingPos->update([
@@ -436,29 +432,6 @@ class ResourceRequirementsController extends Controller
                 $this->logNewPosition('Proposed Contractual Position', $position, $sspID, $old_ssp_revision);
             }
         }
-
-        // If there were changes, log them all at once in batch (if necessary)
-        if (!empty($alteredData_pos) && $getLastStatus == 3) {
-            DB::table('audit_trail_logs')->insert($alteredData_pos);
-        }
-        // If there are changes made to the org structure positions tables, save them to another table
-        // if(!empty($alteredData_pos) && $getLastStatus == 3) {
-        //     foreach ($alteredData_pos as $change) {
-        //         AuditTrailLogsModel::create(
-        //             [
-        //                 'log_usr_id' => auth()->user()->usr_id,
-        //                 'log_ssp_id' => $change['ssp_id'],
-        //                 'log_action' => $change['action'],
-        //                 'log_module' => $change['module'],
-        //                 'log_mod_field' => $change['mod_field'],
-        //                 'log_mod_id' => $change['mod_id'],
-        //                 'log_new_value' => $change['new_value'],
-        //                 'log_old_value' => $change['old_value'],
-        //                 'log_ssp_revision' => $change['ssp_revision'],
-        //             ]
-        //         );
-        //     }
-        // }
         //Save or update status of submission
         ISPStatusModel::create(
             [
@@ -471,27 +444,69 @@ class ResourceRequirementsController extends Controller
             ]
         );
     }
-    private function checkAndLogChanges($newData, $oldData, &$alteredData, $moduleName, $sspID, $sspRevision)
+    private function checkAndLogChanges($id, $newPosition, $newSG, $newPersonnel, $oldData, $moduleName, $sspID, $sspRevision, $lastStatus)
     {
         // Check for differences in position fields and log changes
-        $fields = ['org_id', 'org_position', 'org_sg', 'org_no_personnel'];
-
-        foreach ($fields as $field) {
-            $newValue = $newData;
-            $oldValue = $oldData->$field;
-            
-            if ($newValue != $oldValue) {
+        $matchingOldValue = null;
+        $alteredData = [];
+        $newSG = is_numeric($newSG) ? intval($newSG) : $newSG;
+        $newPersonnel = is_numeric($newPersonnel) ? intval($newPersonnel) : $newPersonnel;
+        //$existingDistributions = EquipmentDistributionModel::where('dst_ict_id', $request->rr_id)->get();
+        if (isset($oldData->org_position) && isset($oldData->org_sg) && isset($oldData->org_no_personnel) && $oldData->org_id == $id) {
+            $matchingOldValue = $oldData;
+        }
+       
+        // If a matching old ict budget exists, compare the fund source and amount
+        if ($matchingOldValue) {
+            $oldPosition = $matchingOldValue->org_position;
+            $oldSG = $matchingOldValue->org_sg; 
+            $oldPersonnel = $matchingOldValue->org_no_personnel; 
+            // If data are different, log the change
+            if ($oldPosition != $newPosition) {
                 $alteredData[] = [
-                    'ssp_id' => $sspID,  
-                    'action' => 'Update',
-                    'module' => $moduleName,
-                    'mod_field' => ucfirst(str_replace('org_', '', $field)),
-                    'mod_id' => $oldData->org_id,
-                    'old_value' => $oldValue,
-                    'new_value' => $newValue,
-                    'ssp_revision' => $sspRevision,
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' => $sspID,  
+                    'log_action' => 'Update',
+                    'log_module' => $moduleName,
+                    'log_mod_field' => 'org_position',
+                    'log_mod_id' => $id,
+                    'log_old_value' => $oldPosition,
+                    'log_new_value' => $newPosition,
+                    'log_ssp_revision' => $sspRevision,
                 ];
             }
+            // If data are different, log the change
+            if ($oldSG != $newSG) {
+                $alteredData[] = [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' => $sspID,  
+                    'log_action' => 'Update',
+                    'log_module' => $moduleName,
+                    'log_mod_field' => 'org_sg',
+                    'log_mod_id' => $id,
+                    'log_old_value' => $oldSG,
+                    'log_new_value' => $newSG,
+                    'log_ssp_revision' => $sspRevision,
+                ];
+            }
+
+            if($oldPersonnel != $newPersonnel){
+                $alteredData[] = [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' => $sspID,  
+                    'log_action' => 'Update',
+                    'log_module' => $moduleName,
+                    'log_mod_field' => 'org_no_personnel',
+                    'log_mod_id' => $id,
+                    'log_old_value' => $oldPersonnel,
+                    'log_new_value' => $newPersonnel,
+                    'log_ssp_revision' => $sspRevision,
+                ];
+            }
+        }
+        // If there were changes, log them all at once in batch (if necessary)
+        if (!empty($alteredData) && $lastStatus === 3) {
+            DB::table('tblaudit_trail_logs')->insert($alteredData);
         }
     }
 

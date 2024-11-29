@@ -91155,7 +91155,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
     },
-    updateRecordFromAdmin: function updateRecordFromAdmin(status, id, remarks) {
+    updateRecordFromAdmin: function updateRecordFromAdmin(status, agencyID, sspID, remarks) {
       var _this11 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
@@ -91163,7 +91163,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               _context3.prev = 0;
               _context3.next = 3;
-              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/update-status-admin/' + status + '/' + id + '/' + remarks, {
+              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/update-status-admin/' + status + '/' + agencyID + '/' + sspID + '/' + remarks, {
                 headers: {
                   "Content-Type": "application/json",
                   "X-CSRF-TOKEN": _this11.getCSRFToken()
@@ -91199,7 +91199,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this12.isLoading = true;
               promises = _this12.agencies.map(function (agn) {
                 if (agn.sts_stage < 9 && agn.sts_stage > 0) {
-                  return _this12.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, _this12.remarks);
+                  return _this12.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, agn.sts_ssp_id, _this12.remarks);
                 }
               });
               _context4.prev = 3;
@@ -91245,8 +91245,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               _this13.remarks = updatedRemarks;
               _this13.isLoading = true;
-              promises = Object.keys(_this13.checked).map(function (check) {
-                return _this13.updateRecordFromAdmin('3', check, _this13.remarks);
+              promises = Object.keys(_this13.checked).map(function (agn_id) {
+                // Access agn_id and ssp_id from the checked object
+                var ssp_id = _this13.checked[agn_id].ssp_id; // If using Option 1 (Object)
+                // Or:
+                // const ssp_id = this.checked[`${agn_id}-${ssp_id}`].ssp_id;  // If using Option 2 (Composite Key)
+
+                // Pass both agn_id and ssp_id to updateRecordFromAdmin
+                return _this13.updateRecordFromAdmin('3', agn_id, ssp_id, _this13.remarks);
               });
               _context5.prev = 3;
               _context5.next = 6;
@@ -91257,7 +91263,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 title: 'Remarks added successfully.',
                 confirmButtonColor: '#0c6bcb'
               }).then(function () {
-                _this13.fetchAgencyProfiles(_this13.start, _this13.end);
+                //this.fetchAgencyProfiles(this.start, this.end);
               });
               _context5.next = 12;
               break;
@@ -91293,8 +91299,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     closeModalNotify: function closeModalNotify() {
       this.isNotify = false;
     },
-    toggleSwitch: function toggleSwitch(agn_id) {
-      this.checked[agn_id] = true;
+    toggleSwitch: function toggleSwitch(agn_id, ssp_id) {
+      this.checked[agn_id] = {
+        agn_id: agn_id,
+        ssp_id: ssp_id
+      };
       if (this.checked[agn_id]) {
         this.openModal();
       }
@@ -111659,7 +111668,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mt-4"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "page-title"
-      }, "Dashboard")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [$data.stat_remarks !== null && _this.$page.props.auth.user.usr_level !== 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      }, "Dashboard")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_this.notifications.length > 0 && _this.$page.props.auth.user.usr_level !== 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
         key: 0,
         "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500", $options.dropdownClassHover()]),
         onClick: _cache[0] || (_cache[0] = function ($event) {
@@ -111793,12 +111802,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_43, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_mi) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_lname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_sfx), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_email), 1 /* TEXT */), _cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_num), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.sts_stage_desc), 1 /* TEXT */), agency.sts_stage === '5' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           "class": "input",
           type: "checkbox",
-          value: agency.agn_id,
+          value: [agency.agn_id, agency.sts_ssp_id],
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return $data.checked[agency.agn_id] = $event;
           },
           onChange: function onChange($event) {
-            return $options.toggleSwitch(agency.sts_agn_id);
+            return $options.toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id);
           }
         }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_48), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.checked[agency.agn_id]]]), _cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           "class": "switch-admin",

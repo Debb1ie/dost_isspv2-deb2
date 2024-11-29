@@ -240,30 +240,19 @@ class DashboardController extends Controller
         }
     }
 
-    public function updateStatusFromAdmin($status, $id, $remarks, UserLogsController $log){
+    public function updateStatusFromAdmin($status, $agencyID, $sspID, $remarks, UserLogsController $log){
         //Save or update status of submission
-        if ($remarks == 'null'){
-            ISPStatusModel::create(
-                [
-                    'sts_agn_id' => $id,
-                    'sts_time' => date('Y-m-d H:i:s'),
-                    'sts_stage' =>  $status,
-                    'sts_remarks' => '',
-                    'sts_usr_id' => auth()->user()->usr_id,
-                ]
-            );
-        }
-        else{
-            ISPStatusModel::create(
-                [
-                    'sts_agn_id' => $id,
-                    'sts_time' => date('Y-m-d H:i:s'),
-                    'sts_stage' =>  $status,
-                    'sts_remarks' => $remarks,
-                    'sts_usr_id' => auth()->user()->usr_id,
-                ]
-            );
-        }
+        $remarks = $remarks == 'null' ? '' : $remarks;
+        ISPStatusModel::create(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => $sspID,
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $status,
+                'sts_remarks' => $remarks,
+                'sts_usr_id' => auth()->user()->usr_id,
+            ]
+        );
         
         //Save Logs
         $log->save_logs('Updated ISSP record Status to: ' . $status);

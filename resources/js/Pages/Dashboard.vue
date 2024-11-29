@@ -8,7 +8,7 @@
                     </b>
                 </label>
                 <div class="mt-6 relative inline-flex items-center justify-center">
-                    <div v-if="stat_remarks !== null && this.$page.props.auth.user.usr_level !== 1" 
+                    <div v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1" 
                             class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
                             @click="setDropdown(!isDropDown)" 
                             :class="dropdownClassHover()"
@@ -151,9 +151,9 @@
                                         <input
                                         class="input"
                                         type="checkbox"
-                                        :value = "agency.agn_id"
+                                        :value = "[agency.agn_id, agency.sts_ssp_id]"
                                         v-model="checked[agency.agn_id]"
-                                        @change="toggleSwitch(agency.sts_agn_id)"
+                                        @change="toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id)"
                                         />
                                         <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
                                     </label>
@@ -701,9 +701,9 @@ export default {
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
-        async updateRecordFromAdmin(status, id, remarks) {
+        async updateRecordFromAdmin(status, agencyID, sspID, remarks) {
             try {
-            await axios.post('/update-status-admin/' + status + '/' + id + '/' + remarks, {
+            await axios.post('/update-status-admin/' + status + '/' + agencyID + '/' + sspID + '/' + remarks, {
                 headers: {
                     "Content-Type": "application/json",
                     "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -725,7 +725,7 @@ export default {
             
             const promises = this.agencies.map(agn => {
                 if(agn.sts_stage < 9 && agn.sts_stage > 0) {
-                    return this.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, this.remarks);
+                    return this.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, agn.sts_ssp_id, this.remarks);
                 }
             })
             try {
@@ -752,9 +752,15 @@ export default {
         async submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
             this.isLoading = true;
-            const promises = Object.keys(this.checked).map(check => {
-                return this.updateRecordFromAdmin('3', check, this.remarks);
-            })
+            const promises = Object.keys(this.checked).map(agn_id => {
+                // Access agn_id and ssp_id from the checked object
+                const ssp_id = this.checked[agn_id].ssp_id;  // If using Option 1 (Object)
+                // Or:
+                // const ssp_id = this.checked[`${agn_id}-${ssp_id}`].ssp_id;  // If using Option 2 (Composite Key)
+
+                // Pass both agn_id and ssp_id to updateRecordFromAdmin
+                return this.updateRecordFromAdmin('3', agn_id, ssp_id, this.remarks);
+            });
             try {
                 await Promise.all(promises);
                 Swal.fire({
@@ -762,7 +768,7 @@ export default {
                     title: 'Remarks added successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
-                    this.fetchAgencyProfiles(this.start, this.end);
+                    //this.fetchAgencyProfiles(this.start, this.end);
                 });
             } catch (error) {
                 Swal.fire({
@@ -787,8 +793,8 @@ export default {
         closeModalNotify() {
             this.isNotify = false;
         },
-        toggleSwitch(agn_id) {
-            this.checked[agn_id] = true;
+        toggleSwitch(agn_id, ssp_id) {
+            this.checked[agn_id] = { agn_id: agn_id, ssp_id: ssp_id };
 
             if (this.checked[agn_id]) {
                 this.openModal();
