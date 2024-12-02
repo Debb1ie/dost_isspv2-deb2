@@ -157,7 +157,7 @@
                                     {{ row.db_name }}
                                 </td>
                                 <td class="border px-4 py-2">
-                                    <ul>
+                                    <ul v-if="row.db_infosys.length > 0">
                                         <li class="li-blt" v-for="item in row.db_infosys.split(',')">{{ item }}</li>
                                     </ul>
                                 </td>

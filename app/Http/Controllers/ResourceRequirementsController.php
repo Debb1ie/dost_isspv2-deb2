@@ -330,14 +330,10 @@ class ResourceRequirementsController extends Controller
                 ]);
             }else {
                 // Create new permanent position if it doesn't exist
-                $position = ICTOrgStructureDiagram::create([
-                    'org_ssp_id' => $sspID,
-                    'org_pos_type' => 'permanent',
-                    'org_position' => $exist_prmnt['prmnt_pos_desc'],
-                    'org_sg' => $exist_prmnt['prmnt_pos_sg'],
-                    'org_no_personnel' => $exist_prmnt['prmnt_pos_personnel'],
-                    'org_chart_type' => 'existing',
-                ]);
+                $existingEntry = ICTOrgStructureDiagram::where('org_position', $exist_prmnt['prmnt_pos_desc'])->where('org_sg', $exist_prmnt['prmnt_pos_sg'])->where('org_no_personnel', $exist_prmnt['prmnt_pos_personnel'])->first();
+                if(!$existingEntry){
+                    $this->saveNewICTPosition($sspID, 'permanent', $exist_prmnt['prmnt_pos_desc'], $exist_prmnt['prmnt_pos_sg'], $exist_prmnt['prmnt_pos_personnel'], 'existing');
+                } 
 
                 // Log new position
                 $this->logNewPosition('Existing Permanent Position', $position, $sspID, $old_ssp_revision);
@@ -360,14 +356,10 @@ class ResourceRequirementsController extends Controller
                 ]);
             } else {
                 // Create new contractual position if it doesn't exist
-                $position = ICTOrgStructureDiagram::create([
-                    'org_ssp_id' => $sspID,
-                    'org_pos_type' => 'contractual',
-                    'org_position' => $exist_cos['cos_pos_desc'],
-                    'org_sg' => $exist_cos['cos_pos_sg'],
-                    'org_no_personnel' => $exist_cos['cos_pos_personnel'],
-                    'org_chart_type' => 'existing',
-                ]);
+                $existingEntry = ICTOrgStructureDiagram::where('org_position', $exist_cos['cos_pos_desc'])->where('org_sg', $exist_cos['cos_pos_sg'])->where('org_no_personnel', $exist_cos['cos_pos_personnel'])->first();
+                if(!$existingEntry){
+                    $this->saveNewICTPosition($sspID, 'contractual', $exist_cos['cos_pos_desc'], $exist_cos['cos_pos_sg'], $exist_cos['cos_pos_personnel'], 'existing');
+                } 
 
                 // Log new position
                 $this->logNewPosition('Existing Contractual Position', $position, $sspID, $old_ssp_revision);
@@ -389,14 +381,10 @@ class ResourceRequirementsController extends Controller
                 ]);
             } else {
                 // Create new permanent position if it doesn't exist
-                $position = ICTOrgStructureDiagram::create([
-                    'org_ssp_id' => $sspID,
-                    'org_pos_type' => 'permanent',
-                    'org_position' => $prop_prmnt['prmnt_pos_desc2'],
-                    'org_sg' => $prop_prmnt['prmnt_pos_sg2'],
-                    'org_no_personnel' => $prop_prmnt['prmnt_pos_personnel2'],
-                    'org_chart_type' => 'proposed',
-                ]);
+                $existingEntry = ICTOrgStructureDiagram::where('org_position', $prop_prmnt['prmnt_pos_desc2'])->where('org_sg', $prop_prmnt['prmnt_pos_sg2'])->where('org_no_personnel', $prop_prmnt['prmnt_pos_personnel2'])->first();
+                if(!$existingEntry){
+                    $this->saveNewICTPosition($sspID, 'permanent', $prop_prmnt['prmnt_pos_desc2'], $prop_prmnt['prmnt_pos_sg2'], $prop_prmnt['prmnt_pos_personnel2'], 'proposed');
+                } 
 
                 // Log new position
                 $this->logNewPosition('Proposed Permanent Position', $position, $sspID, $old_ssp_revision);
@@ -419,14 +407,10 @@ class ResourceRequirementsController extends Controller
                 ]);
             } else {
                 // Create new contractual position if it doesn't exist
-                $position = ICTOrgStructureDiagram::create([
-                    'org_ssp_id' => $sspID,
-                    'org_pos_type' => 'contractual',
-                    'org_position' => $prop_cos['cos_pos_desc2'],
-                    'org_sg' => $prop_cos['cos_pos_sg2'],
-                    'org_no_personnel' => $prop_cos['cos_pos_personnel2'],
-                    'org_chart_type' => 'proposed',
-                ]);
+                $existingEntry = ICTOrgStructureDiagram::where('org_position', $prop_cos['cos_pos_desc2'])->where('org_sg', $prop_cos['cos_pos_sg2'])->where('org_no_personnel', $prop_cos['cos_pos_personnel2'])->first();
+                if(!$existingEntry){
+                    $this->saveNewICTPosition($sspID, 'contractual', $prop_cos['cos_pos_desc2'], $prop_cos['cos_pos_sg2'], $prop_cos['cos_pos_personnel2'], 'proposed');
+                } 
 
                 // Log new position
                 $this->logNewPosition('Proposed Contractual Position', $position, $sspID, $old_ssp_revision);
@@ -1373,14 +1357,10 @@ class ResourceRequirementsController extends Controller
                             ]);
                         }else{
                             // Create new permanent position if it doesn't exist
-                            $position = ICTOrgStructureDiagram::create([
-                                'org_ssp_id' => $sspID,
-                                'org_pos_type' => 'permanent',
-                                'org_position' => $exist_prmnt['prmnt_pos_desc'],
-                                'org_sg' => $exist_prmnt['prmnt_pos_sg'],
-                                'org_no_personnel' => $exist_prmnt['prmnt_pos_personnel'],
-                                'org_chart_type' => 'existing',
-                            ]);
+                            $existingEntry = ICTOrgStructureDiagram::where('org_position', $exist_prmnt['prmnt_pos_desc'])->where('org_sg', $exist_prmnt['prmnt_pos_sg'])->where('org_no_personnel', $exist_prmnt['prmnt_pos_personnel'])->first();
+                            if(!$existingEntry){
+                                $this->saveNewICTPosition($sspID, 'permanent', $exist_prmnt['prmnt_pos_desc'], $exist_prmnt['prmnt_pos_sg'], $exist_prmnt['prmnt_pos_personnel'], 'existing');
+                            } 
                         }
                     }
                 }
@@ -1398,15 +1378,11 @@ class ResourceRequirementsController extends Controller
                                     'org_no_personnel' => $exist_cos['cos_pos_personnel'],
                             ]);
                         }else{
-                            // Create new permanent position if it doesn't exist
-                            $position = ICTOrgStructureDiagram::create([
-                                'org_ssp_id' => $sspID,
-                                'org_pos_type' => 'contractual',
-                                'org_position' => $exist_cos['cos_pos_desc'],
-                                'org_sg' => $exist_cos['cos_pos_sg'],
-                                'org_no_personnel' => $exist_cos['cos_pos_personnel'],
-                                'org_chart_type' => 'existing',
-                            ]);
+                            // Create new contractual position if it doesn't exist
+                            $existingEntry = ICTOrgStructureDiagram::where('org_position', $exist_cos['cos_pos_desc'])->where('org_sg', $exist_cos['cos_pos_sg'])->where('org_no_personnel', $exist_cos['cos_pos_personnel'])->first();
+                            if(!$existingEntry){
+                                $this->saveNewICTPosition($sspID, 'contractual', $exist_cos['cos_pos_desc'], $exist_cos['cos_pos_sg'], $exist_cos['cos_pos_personnel'], 'existing');
+                            } 
                         }
                     }
                 }
@@ -1425,14 +1401,10 @@ class ResourceRequirementsController extends Controller
                             ]);
                         }else{
                             // Create new permanent position if it doesn't exist
-                            $position = ICTOrgStructureDiagram::create([
-                                'org_ssp_id' => $sspID,
-                                'org_pos_type' => 'permanent',
-                                'org_position' => $prop_prmnt['prmnt_pos_desc2'],
-                                'org_sg' => $prop_prmnt['prmnt_pos_sg2'],
-                                'org_no_personnel' => $prop_prmnt['prmnt_pos_personnel2'],
-                                'org_chart_type' => 'proposed',
-                            ]);
+                            $existingEntry = ICTOrgStructureDiagram::where('org_position', $prop_prmnt['prmnt_pos_desc2'])->where('org_sg', $prop_prmnt['prmnt_pos_sg2'])->where('org_no_personnel', $prop_prmnt['prmnt_pos_personnel2'])->first();
+                            if(!$existingEntry){
+                                $this->saveNewICTPosition($sspID, 'permanent', $prop_prmnt['prmnt_pos_desc2'], $prop_prmnt['prmnt_pos_sg2'], $prop_prmnt['prmnt_pos_personnel2'], 'proposed');
+                            } 
                         }
                     }
                 }
@@ -1451,15 +1423,11 @@ class ResourceRequirementsController extends Controller
                                     'org_no_personnel' => $prop_cos['cos_pos_personnel2'],
                             ]);
                         }else{
-                            // Create new permanent position if it doesn't exist
-                            $position = ICTOrgStructureDiagram::create([
-                                'org_ssp_id' => $sspID,
-                                'org_pos_type' => 'contractual',
-                                'org_position' => $prop_cos['cos_pos_desc2'],
-                                'org_sg' => $prop_cos['cos_pos_sg2'],
-                                'org_no_personnel' => $prop_cos['cos_pos_personnel2'],
-                                'org_chart_type' => 'proposed',
-                            ]);
+                            // Create new contractual position if it doesn't exist
+                            $existingEntry = ICTOrgStructureDiagram::where('org_position', $prop_cos['cos_pos_desc2'])->where('org_sg', $prop_cos['cos_pos_sg2'])->where('org_no_personnel', $prop_cos['cos_pos_personnel2'])->first();
+                            if(!$existingEntry){
+                                $this->saveNewICTPosition($sspID, 'contractual', $prop_cos['cos_pos_desc2'], $prop_cos['cos_pos_sg2'], $prop_cos['cos_pos_personnel2'], 'proposed');
+                            } 
                         }
                     }
                 }
@@ -1471,5 +1439,16 @@ class ResourceRequirementsController extends Controller
         ];
 
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
+    }
+
+    public function saveNewICTPosition($sspID, $pos_type, $pos_desc, $pos_sg, $pos_personnel, $pos_chart){
+        ICTOrgStructureDiagram::create([
+            'org_ssp_id' => $sspID,
+            'org_pos_type' => $pos_type,
+            'org_position' => $pos_desc,
+            'org_sg' => $pos_sg,
+            'org_no_personnel' => $pos_personnel,
+            'org_chart_type' => $pos_chart,
+        ]);
     }
 }
