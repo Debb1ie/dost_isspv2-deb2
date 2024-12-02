@@ -383,15 +383,15 @@ class IsStrategyController extends Controller
             //Save Database required
             //$infosys = $request->input('is_db_served');
             // Convert the array to a string with "|" delimiter
-            $sys_serve = $request->input('is_db_served');
-            if(!empty($sys_serve)) {
-                $sys_serve_array = explode(',', $sys_serve);
+            $sys_serve2 = $request->input('is_db_served');
+            if(!empty($sys_serve2)) {
+                $sys_serve_array2 = explode(',', $sys_serve2);
                 // Optional: Trim spaces around each value
-                $sys_serve_array = array_map('trim', $sys_serve_array);
+                $sys_serve_array2 = array_map('trim', $sys_serve_array2);
             }else {
-                $sys_serve_array = [];
+                $sys_serve_array2 = [];
             }   
-            $infosys_val = implode(',', $sys_serve_array);
+            $infosys_val = implode(',', $sys_serve_array2);
             //$infosys_val = !empty($infosys) ? explode(',', $infosys) : null;
             if (auth()->user()->usr_id) {
                 $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
@@ -440,6 +440,7 @@ class IsStrategyController extends Controller
                             'db_yr_start' => $request->db_sched_from,
                             'db_yr_end' => $request->db_sched_to,
                         ];
+                        
                         // Array to hold altered data
                         $previousRecord = $getDBReq ? $getDBReq->toArray() : [];
                         // Array to hold altered data
@@ -447,8 +448,13 @@ class IsStrategyController extends Controller
                         // Compare existing values with new values
                         foreach ($newValues as $column => $newValue) {
                             $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                            $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
-                            if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                            if(isset($previousRecord[$column])){
+                                $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
+                            }else{
+                                $oldValue = '';
+                            }
+                           
+                            if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
                                 // Store the previous
                                 $alteredData[] = [
                                     'ssp_id' => $sspID,
@@ -499,20 +505,21 @@ class IsStrategyController extends Controller
                             'db_yr_end' => $request->db_sched_to,
                         ]
                     );
+                    
                     //Save New Added Logs
-                    if($id == 0){
-                         AuditTrailLogsModel::create(
-                            [
-                                'log_usr_id' => auth()->user()->usr_id,
-                                'log_ssp_id' =>  $sspID,
-                                'log_action' => 'Added New Database Required entry with DB name:<b>' . $db_is->db_name . '</b>, IS Served:<b>' . $db_is->db_infosys . 
-                                    '</b>, Status:<b>' . $db_is->db_status. '</b> and Database Owner:<b>' . $db_is->db_owner . '</b>',
-                                'log_module' => 'Database Required', 
-                                'log_mod_id' => $db_is->db_id,
-                                'log_ssp_revision' => $old_ssp_revision ?? 0
-                            ]
-                        );
-                    }
+                    // if($id == 0){
+                    //      AuditTrailLogsModel::create(
+                    //         [
+                    //             'log_usr_id' => auth()->user()->usr_id,
+                    //             'log_ssp_id' =>  $sspID,
+                    //             'log_action' => 'Added New Database Required entry with DB name:<b>' . $db_is->db_name . '</b>, IS Served:<b>' . $db_is->db_infosys . 
+                    //                 '</b>, Status:<b>' . $db_is->db_status. '</b> and Database Owner:<b>' . $db_is->db_owner . '</b>',
+                    //             'log_module' => 'Database Required', 
+                    //             'log_mod_id' => $db_is->db_id,
+                    //             'log_ssp_revision' => $old_ssp_revision ?? 0
+                    //         ]
+                    //     );
+                    // }
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
