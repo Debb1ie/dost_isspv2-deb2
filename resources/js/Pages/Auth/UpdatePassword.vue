@@ -65,16 +65,15 @@ const check_val = (field) => {
         if(field == 'password_confirmation' && form[field] && form[field] != form.password){
             document.getElementById(err).innerText = "Confirm Password does not match.";
         }else if(field == 'password' && form[field]){
-            validatePassword(field);
+            validatePassword(form[field]);
         }else{
             document.getElementById(err).innerText = "";
         }
     }
-    console.log(isInvalidPword.value);
 };
 
 const validatePassword = (field) => {
-    const password = form[field];
+    const password = field;
     const hasUpperCase = /[A-Z]/.test(password);
     const hasLowerCase = /[a-z]/.test(password);
     const hasNumbers = /\d/.test(password);
@@ -83,7 +82,6 @@ const validatePassword = (field) => {
 
     // Combine all checks
     const isValidPassword = hasUpperCase && hasLowerCase && hasNumbers && hasSpecialChars && isValidLength;
-
     // Provide feedback to the user
     // This is a simple example, you might want to update the UI or show messages
     if (!isValidPassword) {

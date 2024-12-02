@@ -90497,15 +90497,14 @@ var __default__ = {
         if (field == 'password_confirmation' && form[field] && form[field] != form.password) {
           document.getElementById(err).innerText = "Confirm Password does not match.";
         } else if (field == 'password' && form[field]) {
-          validatePassword(field);
+          validatePassword(form[field]);
         } else {
           document.getElementById(err).innerText = "";
         }
       }
-      console.log(isInvalidPword.value);
     };
     var validatePassword = function validatePassword(field) {
-      var password = form[field];
+      var password = field;
       var hasUpperCase = /[A-Z]/.test(password);
       var hasLowerCase = /[a-z]/.test(password);
       var hasNumbers = /\d/.test(password);
@@ -90514,7 +90513,6 @@ var __default__ = {
 
       // Combine all checks
       var isValidPassword = hasUpperCase && hasLowerCase && hasNumbers && hasSpecialChars && isValidLength;
-
       // Provide feedback to the user
       // This is a simple example, you might want to update the UI or show messages
       if (!isValidPassword) {
@@ -93656,7 +93654,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 
 var _hoisted_1 = {
-  "class": "fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50",
+  "class": "fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50 border-none",
   "scroll-region": ""
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -93678,7 +93676,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
           return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-            "class": "fixed inset-0 transform transition-all",
+            "class": "fixed inset-0",
             onClick: $setup.close
           }, _cache[0] || (_cache[0] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
             "class": "absolute inset-0 bg-gray-500 opacity-75"
