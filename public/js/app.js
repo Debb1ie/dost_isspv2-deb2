@@ -90465,7 +90465,7 @@ var __default__ = {
     };
     var submitForm = function submitForm() {
       if (form.current_password && validatePassword(form.password) && form.password == form.password_confirmation) {
-        form.put(route('user-password.update'), {
+        form.post(route('user-password.update'), {
           onSuccess: function onSuccess(response) {
             sweetalert2__WEBPACK_IMPORTED_MODULE_4___default().fire({
               title: 'Password has been successfully updated.',
