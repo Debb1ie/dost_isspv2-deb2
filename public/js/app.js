@@ -75615,9 +75615,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
     },
     // Events
+    // logout() {
+    //     router.post(route('logout'));
+    //     //window.location.reload();
+    // },
     logout: function logout() {
-      _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route('logout'));
-      //window.location.reload();
+      _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route('logout'), {}, {
+        onSuccess: function onSuccess() {
+          // Set a delay before reloading the page
+          setTimeout(function () {
+            window.location.reload();
+          }, 1000); // Adjust the delay (in milliseconds) as needed
+        },
+        onError: function onError(error) {
+          console.error('Logout failed:', error);
+        }
+      });
     },
     setDropdown: function setDropdown(value) {
       this.isOpen = value;

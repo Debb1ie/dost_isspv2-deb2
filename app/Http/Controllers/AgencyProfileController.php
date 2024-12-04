@@ -205,13 +205,15 @@ class AgencyProfileController extends Controller
         $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
             ->where('agn.agn_id', $agencyID)
             ->first();
-        if((!$ssp_rec && (auth()->user()->usr_level != 2 || auth()->user()->usr_level != 3)) || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
-            $get_data->agn_org_chart = "";
-            $get_data->agn_other_offices = 0;
-            $get_data->agn_plantilla = 0;
-            $get_data->agn_provincial = 0;
-            $get_data->agn_regional = 0;
-        }
+        if(auth()->user()->usr_level != 2 || auth()->user()->usr_level != 3){
+            if(!$ssp_rec || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
+                $get_data->agn_org_chart = "";
+                $get_data->agn_other_offices = 0;
+                $get_data->agn_plantilla = 0;
+                $get_data->agn_provincial = 0;
+                $get_data->agn_regional = 0;
+            }
+        } 
         //get agency focal persons
         $get_focals = User::orderBy('usr_id', 'ASC')->where('usr_agn_id', $agencyID)->where('usr_level', 3)->get();
         return response()->json(['agency_data' => $get_data, 'agency_focal_persons' => $get_focals]);
