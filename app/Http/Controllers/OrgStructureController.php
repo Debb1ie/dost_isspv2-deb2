@@ -1173,24 +1173,13 @@ class OrgStructureController extends Controller
         $startYear = $request->startYear;
         $sspID = $request->sspID;
         //check for existing SSP ID
-        $query = HumanResourceModel::where('ssp_id', $sspID)
-            ->where('ssp_agn_id', $agencyID)
-            ->where('ssp_date', 'LIKE', "%{$startYear}%");
-
-        // Find the record
-        $existingRecord = $query->first();
-
-        // Determine the date value
-        $sspDate = $existingRecord &&  $startYear == date('Y')
-            ? date('Y-m-d') : $startYear . '-01-01';
-
-        if($existingRecord){
+        if($sspID > 0){
             $sspID = $sspID;
         }else{
             //save new ssp record
             $humanResource = HumanResourceModel::create([
                 'ssp_agn_id' => $agencyID,
-                'ssp_date' => $sspDate,
+                'ssp_date' => $startYear == date('Y') ? date('Y-m-d') : $startYear . '-01-01',
                 'ssp_prmnt_male' => 0,
                 'ssp_prmnt_female' => 0,
                 'ssp_cos_male' => 0,
@@ -1260,7 +1249,6 @@ class OrgStructureController extends Controller
         $updatedField = [
             $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
-       
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
     }
 }

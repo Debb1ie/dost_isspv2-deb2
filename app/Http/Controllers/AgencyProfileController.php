@@ -205,7 +205,8 @@ class AgencyProfileController extends Controller
         $get_data = DB::table('tbldost_agencies AS agn')->leftJoin('tbldost_agency_profiles AS pfl', 'agn.agn_id', '=', 'pfl.agn_id')
             ->where('agn.agn_id', $agencyID)
             ->first();
-        if(auth()->user()->usr_level != 2 || auth()->user()->usr_level != 3){
+        //check user validation to view
+        if(auth()->user()->usr_level != 2 && auth()->user()->usr_level != 3){
             if(!$ssp_rec || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
                 $get_data->agn_org_chart = "";
                 $get_data->agn_other_offices = 0;
@@ -223,10 +224,8 @@ class AgencyProfileController extends Controller
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
-        if((!$ssp_rec && auth()->user()->usr_level != 3)){
-            $get_data = [];
-        }else{
-            if($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id))){
+        if(auth()->user()->usr_level != 2 && auth()->user()->usr_level != 3){
+            if(!$ssp_rec || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
                 $get_data = [];
             }
         }

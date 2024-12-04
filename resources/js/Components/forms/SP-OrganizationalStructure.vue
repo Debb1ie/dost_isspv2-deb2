@@ -817,6 +817,7 @@ export default {
             });
             this.autosave = response.data['updatedField'];
             this.ssp_id = response.data['sspID'];
+            console.log(this.ssp_id);
             setTimeout(() => {
                 this.autosave = {};
             }, 8000);
