@@ -75617,7 +75617,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // Events
     logout: function logout() {
       _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route('logout'));
-      window.location.reload();
+      //window.location.reload();
     },
     setDropdown: function setDropdown(value) {
       this.isOpen = value;

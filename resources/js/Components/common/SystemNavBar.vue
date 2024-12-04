@@ -88,7 +88,7 @@ export default {
         // Events
         logout() {
             router.post(route('logout'));
-            window.location.reload();
+            //window.location.reload();
         },
         setDropdown: function (value) {
             this.isOpen = value;
