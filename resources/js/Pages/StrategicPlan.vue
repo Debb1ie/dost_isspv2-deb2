@@ -32,13 +32,14 @@
                                 Resource Requirements
                             </p>
                         </li>
-                        <li class="mr-0.5 rounded-t-lg tab-border">
+                        <!-- <li class="mr-0.5 rounded-t-lg tab-border">
                             <p :class="activeClassTab(4)" @click="setPageOnClick(4)">
                                 <font-awesome-icon icon="fa-solid fa-cart-flatbed" class="text-m mr-1"/>
                                 Infrastructure Inventory
                             </p>
-                        </li>
+                        </li> -->
                     </ul>
+                    <RevisionModal></RevisionModal>
                 </div>
             </div>
             <!-- loading screen -->
@@ -47,7 +48,6 @@
                     <div></div><div></div><div></div><div></div><div></div>
                 </div></div>
             </div>
-            
             <div v-if="!isLoading && tabPage === 0" class="ml-5 mr-2">
                 <OrganizationalStructureForm />
             </div>
@@ -60,9 +60,9 @@
             <div v-if="!isLoading && tabPage === 3" class="ml-5 mr-2">
                 <ResourceRequirementsForm />
             </div>
-            <div v-if="!isLoading && tabPage === 4" class="ml-5 mr-2">
+            <!-- <div v-if="!isLoading && tabPage === 4" class="ml-5 mr-2">
                 <InfrastructureInventoryForm />
-            </div>
+            </div> -->
         </div>
     </SystemLayout>
 </template>
@@ -82,7 +82,7 @@ import ISStrategyForm from "../Components/forms/SP-ISStrategy.vue";
 import ICTProjectsForm from "../Components/forms/SP-ICTProjects.vue";
 import ResourceRequirementsForm from "../Components/forms/SP-ResourceRequirements.vue";
 import InfrastructureInventoryForm from "../Components/forms/SP-InfrastructureInventory.vue";
-
+import RevisionModal from "../Components/RevisionModal.vue";
 
 export default {
     components: {
@@ -100,11 +100,13 @@ export default {
         ISStrategyForm,
         ICTProjectsForm,
         ResourceRequirementsForm,
-        InfrastructureInventoryForm
+        InfrastructureInventoryForm,
+        RevisionModal
     },
     props: ["data", "errors"],
     data() {
         return {
+            isDropdownOpen: false,
             navList: [
                 {
                     
@@ -118,7 +120,18 @@ export default {
             isLoading: false
         };
     },
+    created(){
+        localStorage.setItem("versionNo", 'Organizational Structure');
+    },
     methods: {
+        toggleDropdown() {
+            this.isDropdownOpen = !this.isDropdownOpen;
+        },
+        optionSelected(option) {
+            // Handle the selected option
+            console.log('Selected:', option);
+            this.isDropdownOpen = false; // Close the dropdown after selection
+        },
         activeClassTab(page) {
             if (page === this.tabPage) {
                 return "inline-block py-5 px-6 bg-sidebar rounded-t-lg text-white active cursor-pointer border-t border-transparent  shadow-inner"; 
@@ -135,6 +148,15 @@ export default {
                 this.showStepper = true;
             } else {
                 this.showStepper = false;
+            }
+            if(this.tabPage == 0){
+                localStorage.setItem("versionNo", 'Organizational Structure');
+            }else if(this.tabPage == 1){
+                localStorage.setItem("versionNo", 'IS Strategy');
+            }else if(this.tabPage == 2){
+                localStorage.setItem("versionNo", 'ICT Projects');
+            }else{
+                localStorage.setItem("versionNo", 'Resource Requirements');
             }
         },
         async fetchTabData() {

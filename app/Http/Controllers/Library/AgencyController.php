@@ -100,6 +100,19 @@ class AgencyController extends Controller
             if (auth()->user()->usr_id) {
                 $middle_initial = empty($data['agn_head_mi']) ? '' : (Str::endsWith($data['agn_head_mi'], '.') ? $data['agn_head_mi'] : $data['agn_head_mi'].'.');
                 //Save or update agency record
+                //Check for agency logo data
+                if ($request->hasFile('agn_logo')) {
+                    $originalFile = $request->file('agn_logo');
+                    $modifiedFilename = $originalFile->getClientOriginalName();
+                    $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                    $data['agn_logo'] = $modifiedFilename;
+                } else {
+                    if($data['agn_logo'] != ''){
+                        $data['agn_logo'] = $data['agn_logo'];
+                    }else{
+                        $data['agn_logo'] = "";
+                    }
+                }
                 if($data['agn_id'] > 0){
                     $action = "Updated Existing Agency/Institution Entry: " . $data['agn_name'];
                     $agency_rec = AgencyProfileModel::where('agn_id', $data['agn_id'])
@@ -112,6 +125,7 @@ class AgencyController extends Controller
                         'agn_head_mi' => $middle_initial,
                         'agn_head_lname' => $data['agn_head_lname'],
                         'agn_head_sfx' => $data['agn_head_sfx'],
+                        'agn_logo' => $data['agn_logo'],
                         'agn_dt_added' => date('Y-m-d'),
                     ]);
                 }else{
@@ -143,6 +157,7 @@ class AgencyController extends Controller
                         'agn_regional' => 0,
                         'agn_provincial' => 0,
                         'agn_other_offices' => 0,
+                        'agn_logo' => $data['agn_logo'],
                         'agn_dt_added' => date('Y-m-d'),
                     ]);
                 }

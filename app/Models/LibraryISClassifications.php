@@ -5,14 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class OrganizationStructureModel extends Model
+class LibraryISClassifications extends Model
 {
     use HasFactory;
-    protected $table = 'organizational_structure';
-    protected $primaryKey = 'org_structure_id';
+    protected $table = 'tbl_library_is_classifications';
+    protected $primaryKey = 'cls_id';
     protected $fillable = [
-        'numEmployees',
-        'orgChart',
+        'cls_desc',
+        'cls_datetime',
     ];
     public $timestamps = false;
 }

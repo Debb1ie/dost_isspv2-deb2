@@ -61,10 +61,10 @@
             @include('pdf.part5-b')
             @break
         @case(17)
-            
+            @include('pdf.part5-c')
             @break
         @case(18)
-            
+            @include('pdf.part5-d')
             @break
         @case('null')
             

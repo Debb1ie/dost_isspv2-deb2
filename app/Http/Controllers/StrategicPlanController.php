@@ -10,6 +10,9 @@ use App\Models\AgencyProfileModel;
 use App\Models\ICTProjectsModel;
 use App\Models\ProposedISModel;
 use App\Models\VisionMissionStatement;
+use App\Models\AuditTrailLogsModel;
+use App\Models\HumanResourceModel;
+use App\Http\Controllers\AgencyProfileController;
 
 class StrategicPlanController extends Controller
 {
@@ -29,6 +32,91 @@ class StrategicPlanController extends Controller
         //Get agency name
         $get_agn_name = AgencyProfileModel::select('agn_name')->where('agn_id', auth()->user()->usr_agn_id)->first();
         return Inertia::render('StrategicPlan', ['get_strat' => $get_strat, 'agn_name' => $get_agn_name]);
+    }
+    //Get ISSP versions if any
+    public function getVersions($agencyID, $start, $end){
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
+        $get_all_versions = [];
+        if($get_issp && $get_issp->ssp_revision != null){
+            //get last status, make sure it's not in preparation or for revision
+            $check_status = new AgencyProfileController();
+            $getLastStatus = $check_status->cnt_status($get_issp->ssp_id);
+            if($getLastStatus == 2 || $getLastStatus >= 4){
+                $get_all_versions[] = ['ssp_revision' => intval(substr($get_issp->ssp_revision, 0, -5))];
+                //Get other previous versions
+                $get_other_versions = AuditTrailLogsModel::select('log_ssp_revision')->where('log_ssp_id', $get_issp->ssp_id)->groupBy('log_ssp_revision')->orderBy('log_ssp_revision', 'DESC')->get()->toArray();
+                //$get_all_versions = $get_other_versions->toArray();
+                foreach ($get_other_versions as $version) {
+                    $get_all_versions[] = ['ssp_revision' => $version['log_ssp_revision']]; // Add previous versions
+                }
+            }
+            //Check if Admin
+            if(auth()->user()->usr_level == 1 && $getLastStatus <= 3){
+                $get_all_versions = [];
+            }else{
+                $get_all_versions = $get_all_versions;
+            }
+        }else{
+            $get_all_versions = [];
+        }
+        //dd($get_all_versions);
+        return response()->json($get_all_versions);
+    }
+
+    //Get ISSP Revisions based on selected cycle years per tab
+    public function getRevisions($agencyID, $start, $end, $section){
+        $sections = [];
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
+        if($get_issp){
+            $check_status = new AgencyProfileController();
+            $getLastStatus = $check_status->cnt_status($get_issp->ssp_id);
+            if($getLastStatus >= 3){
+                if($section == 'Organizational Structure'){
+                    $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];
+                }else if($section == 'IS Strategy'){
+                    $sections = ['IS Interface', 'Proposed IS', 'Database Required', 'Network Layout'];
+                }else if($section == 'ICT Projects'){
+                    $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
+                }else{
+                    $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
+                                'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
+                }
+                $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
+                ->where('log_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo')->get();
+            }else{
+                $getRevisions = [];
+            }
+        }else{
+            $getRevisions = [];
+        }
+       //dd($getRevisions);
+        return response()->json($getRevisions ?
+            $getRevisions->groupBy(function ($log) {
+                // Group by date (Y-m-d)
+                return \Carbon\Carbon::parse($log->log_date)->toDateString();
+            })->map(function ($dateGroup) {
+                // For each date, group by module
+                return $dateGroup->groupBy('log_module')->map(function ($moduleGroup) {
+                    // For each module, group by user
+                    return $moduleGroup->groupBy('log_usr_id')->map(function ($userGroup, $userId) {
+                        // Assuming we can fetch user details from the log (using the first log entry for this user)
+                        $user = $userGroup->first();
+                        return [
+                            'usr_id' => $user->log_usr_id,
+                            'usr_fname' => $user->usr_fname,
+                            'usr_photo' => $user->usr_photo,
+                            'logs' => $userGroup // Grouped logs for the user
+                        ];
+                    });
+                });
+            }) : []
+        );
+    }
+    //Get version number
+    public function getVersionNo(){
+
     }
 
     //Update Ranking from table data
@@ -54,24 +142,24 @@ class StrategicPlanController extends Controller
                     ]);
                 }   
             }else{
-                 //Update Proposed IS Ranking
-                 $tableDataISJSON = $request->input('tableDataIS');
+                //Update Proposed IS Ranking
+                $tableDataISJSON = $request->input('tableDataIS');
 
-                 // Decode the JSON string to an array
-                 $tableDataIS = json_decode($tableDataISJSON, true);
-             
-                 // Loop through the array and process each item
-                 foreach ($tableDataIS as $item) {
-                     // Access each item's properties
-                     $ranking = $item['ranking'];
-                     $sys_id = $item['sys_id'];
-                     
-                     //update each item according to rank
-                     ProposedISModel::where('sys_id', $sys_id)
-                     ->update([
-                         'sys_rank' => $ranking,
-                     ]);
-                 } 
+                // Decode the JSON string to an array
+                $tableDataIS = json_decode($tableDataISJSON, true);
+            
+                // Loop through the array and process each item
+                foreach ($tableDataIS as $item) {
+                    // Access each item's properties
+                    $ranking = $item['ranking'];
+                    $sys_id = $item['sys_id'];
+                    
+                    //update each item according to rank
+                    ProposedISModel::where('sys_id', $sys_id)
+                    ->update([
+                        'sys_rank' => $ranking,
+                    ]);
+                } 
             }
             
             return response()->json(['status' => 'success']);

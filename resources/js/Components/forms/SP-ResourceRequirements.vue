@@ -15,16 +15,64 @@
                             Continuing Costs
                         </option>
                     </select>
-                    <!-- Button -->
-                    <div class="flex items-center">
-                         <!-- Input Box -->
-                         <input ref="inputElement" @input="filterTable" v-show="searchExpanded" type="text"  v-model="searchQuery" placeholder="Search..." class="never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
-                        <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3" @click="toggleSearch"/>
-                        <button type="button" @click="openModal(true)" 
-                            :class="{'cursor-not-allowed': isDisabled}" :disabled="isDisabled"
-                            class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
-                            <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
-                        </button>
+                    <div class="flex flex-wrap items-center justify-between">
+                        <!-- Filter Section -->
+                        <div class="flex flex-wrap items-center">
+                            <p class="font-bold text-black text-sm mr-2">
+                                <font-awesome-icon icon="fa-solid fa-filter" />Filter by:
+                            </p>
+                            <!-- Allotment Class -->
+                            <select
+                                class="never-disable my-1 w-48 border-gray-400 rounded-md text-sm mr-2"
+                                v-model="filterByAllotmentClass" @change="triggerFilterByClass" ref="allotmentClassSelect"
+                            >
+                                <option value="0">Allotment Class</option>
+                                <option value="1">Capital Outlay</option>
+                                <option value="2">Maintenance and Other Operating Expenses</option>
+                            </select>
+                            <!-- Item Category -->
+                            <select
+                                class="never-disable my-1 w-48 border-gray-400 rounded-md text-sm mr-2"
+                                v-model="filterByItemCategory" @change="triggerFilterByCategory" ref="itemCategorySelect"
+                            >
+                                <option value="0">Item Category</option>
+                                <!-- Dynamically generated options -->
+                                <option
+                                    v-for="category in itemCategories"
+                                    :key="category.value"
+                                    :value="category.value"
+                                >
+                                    {{ category.label }}
+                                </option>
+                            </select>
+                        </div>
+                        <!-- Search and Button Section -->
+                        <div class="flex items-center mt-2 sm:mt-0 ml-auto">
+                            <input
+                                ref="inputElement"
+                                @input="filterTable"
+                                v-show="searchExpanded"
+                                type="text"
+                                v-model="searchQuery"
+                                placeholder="Search..."
+                                class="never-disable w-full sm:w-auto border border-gray-400 rounded px-3 py-1 mr-2 transition-width duration-300"
+                            />
+                            <font-awesome-icon
+                                icon="fa-solid fa-magnifying-glass"
+                                color="#0C6787"
+                                class="text-xl mr-3"
+                                @click="toggleSearch"
+                            />
+                            <button
+                                type="button"
+                                @click="openModal(true)"
+                                :disabled="isDisabled"
+                                :class="{'cursor-not-allowed': isDisabled}"
+                                class="flex-shrink-0 px-5 py-2 bg-sidebar text-white rounded-2xl"
+                            >
+                                <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="p-4 max-h-98 overflow-y-auto">
@@ -177,38 +225,38 @@
                                     </template>
                                 </template>
                                 <!-- Display CO total     -->
-                                <template v-if="coTotal > 0">
+                                <template v-if="res_co_total && Object.keys(res_co_total).length > 0">
                                     <tr class="bg-sky-100">
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                             Total CO</td>
-                                        <td v-for="(row, index) in res_co_total" :key="index" colspan="2" 
+                                        <td v-for="(total, year) in res_co_total " :key="'co-' + year" colspan="2" 
                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
-                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                            {{ total === 0 ? '-' : formatCurrency(total) }}
                                         </td>
                                     </tr>
                                 </template>
                                 <!-- Display MOOE total     -->
-                                <template v-if="mooeTotal > 0">
+                                <template v-if="res_mooe_total && Object.keys(res_mooe_total).length > 0">
                                     <tr class="bg-sky-100">
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                             Total MOOE</td>
-                                        <td v-for="(row, index) in res_mooe_total" :key="index" colspan="2" 
+                                        <td v-for="(total, year) in res_mooe_total" :key="'mooe-' + year" colspan="2" 
                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
-                                            {{ row.total === 0 ? '-' : formatCurrency(row.total) }}
+                                            {{ total === 0 ? '-' : formatCurrency(total) }}
                                         </td>
                                     </tr>
                                 </template>
                                 <!-- Display grand total     -->
-                                <template v-if="grandTotal > 0">
+                                <template v-if="res_grand_total && Object.keys(res_grand_total).length > 0 > 0">
                                     <tr class="bg-sky-100">
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
                                             Total</td>
-                                        <td v-for="(row, index) in res_grand_total" :key="index" colspan="2" 
+                                        <td v-for="(total, year) in res_grand_total" :key="'total-' + year" colspan="2" 
                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
-                                            {{ row.total === "0.00" ? '-' : formatCurrency(row.total) }}
+                                            {{ total === "0.00" ? '-' : formatCurrency(total) }}
                                         </td>
                                     </tr>
                                 </template>
@@ -225,7 +273,6 @@
                         ICT ORGANIZATIONAL STRUCTURE
                         <hr class="title-hr" />
                     </p>
-
                     <!-- existing ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0">
 
@@ -238,8 +285,160 @@
                             outsourced, or project-based manpower by position.
                         </p>
 
-                        <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="existing_ict_org_struct_upload" @file-selected="handleFileSelected_existing"  @error-message="error_msg_exst" @clear-error="clearError('existing_ictos')" @mouseleave="checkAndSaveDraft1('existing_ict_org_struct_upload')"/>
                         <p v-if="errors.existing_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.existing_ict_org_struct_upload[0] }}</p>
+                        <p v-if="autosave.existing_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.existing_ict_org_struct_upload }}</p>
+                        <table class="w-full mt-4">
+                            <tbody>
+                                <!-- columns (head) -->
+                                <tr class="mx-5 p-3 text-white">
+                                    <td class="d-none col-5"></td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-40">
+                                        <b class="uppercase">Permanent Positions</b>
+                                    </td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-25">
+                                        <b class="uppercase">Salary Grade</b>
+                                    </td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-25">
+                                        <b class="uppercase">No. of Personnel</b>
+                                    </td>
+                                    <td class="col-5"></td>
+                                </tr>
+                                <tr v-for="(item, index) in exist_permanent_pos" :key="index" class="mx-5 p-3">
+                                    <input type="hidden" v-model="item.prmnt_pos_id"/>
+                                    <td class="text-center w-1/8 border-gray-300 border-2 p-0">
+                                        <!-- v-select dropdown -->
+                                        <v-select 
+                                            :clearable="false"
+                                            :options="listPositions" 
+                                            v-model="item.prmnt_pos_desc" 
+                                            :disabled="isDisabled"
+                                            class="custom-v-select w-full text-center placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            id="prmnt_pos_desc" 
+                                            label="label"
+                                            :reduce="label => label.value"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`)"
+                                        /> 
+                                            <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
+                                    </td>
+                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                        <input 
+                                            v-model="item.prmnt_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_sg',`exist_permanent_pos.${index}.prmnt_pos_sg`)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_sg`, 'prmnt_pos_sg','pos', index)"/>
+                                            <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`][0] }} </p>
+                                    </td>
+                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                        <input 
+                                            v-model="item.prmnt_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_personnel', `exist_permanent_pos.${index}.prmnt_pos_personnel`)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_personnel`, 'prmnt_pos_personnel','pos', index)"/>
+                                            <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`][0] }} </p>
+                                    </td>
+                                    <!-- Button add and minus -->
+                                    <td class="text-center" v-if="index === exist_permanent_pos.length - 1">
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                            :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                                    style="color: #0B6687"
+                                            @click="!isDisabled && addRowPermanent(index, 'existing_permanent')" />
+                                    </td>
+                                    <td class="text-center" v-if="index < exist_permanent_pos.length - 1">
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                        :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                                    style="color: #0B6687"
+                                            @click="!isDisabled && removeRowPosition(index, item.prmnt_pos_id,'existing_permanent')" />
+                                    </td>
+                                </tr>
+                                <!-- Total Existing Permanent Positions -->
+                                <tr class="mx-5 p-3 text-black">
+                                    <td class="d-none"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold">
+                                        <b class="uppercase">Total:</b>
+                                    </td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold">
+                                        {{ totalExistingPermanent }}
+                                    </td>
+                                    <td></td>
+                                </tr>
+                                <p v-if="autosave.autosave_msg_exist_prmnt" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_prmnt }}</p>
+                                <tr class="mx-5 p-3 text-white">
+                                    <td class="d-none"></td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                        <b class="uppercase">Contractual Positions</b>
+                                    </td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                        <b class="uppercase">Salary Grade</b>
+                                    </td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                        <b class="uppercase">No. of Personnel</b>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                                <tr v-for="(item, index) in exist_contractual_pos" :key="index" class="mx-5 p-3">
+                                    <input type="hidden" v-model="item.cos_pos_id"/>
+                                    <td class="text-center w-1/8 border-gray-300 border-2 p-0">
+                                        <!-- v-select dropdown -->
+                                            <v-select 
+                                            :clearable="false"
+                                            :options="listPositions" 
+                                            v-model="item.cos_pos_desc" 
+                                            :disabled="isDisabled"
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            id="cos_pos_desc" 
+                                            label="label"
+                                            :reduce="label => label.value"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`)"
+                                        /> 
+                                            <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
+                                    </td>
+                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                        <input 
+                                            v-model="item.cos_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_sg', `exist_contractual_pos.${index}.cos_pos_sg`)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_sg`, 'cos_pos_sg','pos', index)"/>
+                                            <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`][0] }} </p>
+                                    </td>
+                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                        <input 
+                                            v-model="item.cos_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_personnel', `exist_contractual_pos.${index}.cos_pos_personnel`)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_personnel`, 'cos_pos_personnel','pos', index)"/>
+                                            <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`][0] }} </p>
+                                    </td>
+                                    <!-- Button add and minus -->
+                                    <td class="text-center" v-if="index === exist_contractual_pos.length - 1">
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                            :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                                    style="color: #0B6687"
+                                            @click="!isDisabled && addRowContractual(index, 'existing_contractual')" />
+                                    </td>
+                                    <td class="text-center" v-if="index < exist_contractual_pos.length - 1">
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                        :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                                    style="color: #0B6687"
+                                            @click="!isDisabled && removeRowPosition(index, item.cos_pos_id,'existing_contractual')" />
+                                    </td>
+                                </tr>
+                                <!-- Total Existing Contractual Positions -->
+                                <tr class="mx-5 p-3 text-black">
+                                    <td class="d-none"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold">
+                                        <b class="uppercase">Total:</b>
+                                    </td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold">
+                                        {{ totalExistingContractual }}
+                                    </td>
+                                    <td></td>
+                                </tr>
+                                <p v-if="autosave.autosave_msg_exist_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_cos }}</p>
+                            </tbody>
+                        </table> 
                     </div>
                     <!-- proposed ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4">
@@ -253,8 +452,160 @@
                             by position.
                         </p>
 
-                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden"  :initial-value="proposed_ict_org_struct_upload" @file-selected="handleFileSelected_proposed"  @error-message="error_msg_prop" @clear-error="clearError('proposed_ictos')" @mouseleave="checkAndSaveDraft2('proposed_ict_org_struct_upload')"/>
                         <p v-if="errors.proposed_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ict_org_struct_upload[0] }}</p>
+                        <p v-if="autosave.proposed_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.proposed_ict_org_struct_upload }}</p>
+                        <table class="w-full mt-4">
+                            <tbody>
+                                <!-- columns (head) -->
+                                <tr class="mx-5 p-3 text-white">
+                                    <td class="d-none col-5"></td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold  col-40">
+                                        <b class="uppercase">Permanent Positions</b>
+                                    </td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-25">
+                                        <b class="uppercase">Salary Grade</b>
+                                    </td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold col-25">
+                                        <b class="uppercase">No. of Personnel</b>
+                                    </td>
+                                    <td class="col-5"></td>
+                                </tr>
+                                <tr v-for="(item, index) in prop_permanent_pos" :key="index" class="mx-5 p-3">
+                                    <input type="hidden" v-model="item.prmnt_pos_id2"/>
+                                    <td class="text-center w-1/8 border-gray-300 border-2 p-0">
+                                        <!-- v-select dropdown -->
+                                        <v-select 
+                                            :clearable="false"
+                                            :options="listPositions" 
+                                            v-model="item.prmnt_pos_desc2" 
+                                            :disabled="isDisabled"
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            id="prmnt_pos_desc2" 
+                                            label="label"
+                                            :reduce="label => label.value"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`)"
+                                        /> 
+                                            <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
+                                    </td>
+                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                        <input 
+                                            v-model="item.prmnt_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_sg2', `prop_permanent_pos.${index}.prmnt_pos_sg2`)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_sg2`, 'prmnt_pos_sg2','pos', index)"/>
+                                            <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`][0] }} </p>
+                                    </td>
+                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                        <input 
+                                            v-model="item.prmnt_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_personnel2', `prop_permanent_pos.${index}.prmnt_pos_personnel2`)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_personnel2`, 'prmnt_pos_personnel2','pos', index)"/>
+                                            <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`][0] }} </p>
+                                    </td>
+                                    <!-- Button add and minus -->
+                                    <td class="text-center" v-if="index === prop_permanent_pos.length - 1">
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                            :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                                    style="color: #0B6687"
+                                            @click="!isDisabled && addRowPermanent(index, 'proposed_permanent')" />
+                                    </td>
+                                    <td class="text-center" v-if="index < prop_permanent_pos.length - 1">
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                        :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                                    style="color: #0B6687"
+                                            @click="!isDisabled && removeRowPosition(index, item.prmnt_pos_id2,'proposed_permanent')" />
+                                    </td>
+                                </tr>
+                                <!-- Total Proposed Permanent Positions -->
+                                <tr class="mx-5 p-3 text-black">
+                                    <td class="d-none"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold">
+                                        <b class="uppercase">Total:</b>
+                                    </td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold">
+                                        {{ totalPropPermanent }}
+                                    </td>
+                                    <td></td>
+                                </tr>
+                                <p v-if="autosave.autosave_msg_prop_prmnt" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_prmnt }}</p>
+                                <tr class="mx-5 p-3 text-white">
+                                    <td class="d-none"></td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                        <b class="uppercase">Contractual Positions</b>
+                                    </td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                        <b class="uppercase">Salary Grade</b>
+                                    </td>
+                                    <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
+                                        <b class="uppercase">No. of Personnel</b>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                                <tr v-for="(item, index) in prop_contractual_pos" :key="index" class="mx-5 p-3">
+                                    <input type="hidden" v-model="item.cos_pos_id2"/>
+                                    <td class="text-center w-1/8 border-gray-300 border-2 p-0">
+                                        <!-- v-select dropdown -->
+                                        <v-select 
+                                            :clearable="false"
+                                            :options="listPositions" 
+                                            v-model="item.cos_pos_desc2" 
+                                            :disabled="isDisabled"
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
+                                            id="cos_pos_desc2" 
+                                            label="label"
+                                            :reduce="label => label.value"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`)"
+                                        /> 
+                                            <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
+                                    </td>
+                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                        <input 
+                                            v-model="item.cos_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_sg2', `prop_contractual_pos.${index}.cos_pos_sg2`)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_sg2`, 'cos_pos_sg2','pos', index)"/>
+                                            <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`][0] }} </p>
+                                    </td>
+                                    <td class="text-center w-1/8 border-gray-300 border-2">
+                                        <input 
+                                            v-model="item.cos_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
+                                            class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_personnel2', `prop_contractual_pos.${index}.cos_pos_personnel2`)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_personnel2`, 'cos_pos_personnel2','pos', index)"/>
+                                            <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`]" class="text-red-500 text-sm mt-1 text-error">
+                                                {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`][0] }} </p>
+                                    </td>
+                                    <!-- Button add and minus -->
+                                    <td class="text-center" v-if="index === prop_contractual_pos.length - 1">
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                            :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                                    style="color: #0B6687"
+                                            @click="!isDisabled && addRowContractual(index, 'proposed_contractual')" />
+                                    </td>
+                                    <td class="text-center" v-if="index < prop_contractual_pos.length - 1">
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                        :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
+                                                    style="color: #0B6687"
+                                            @click="!isDisabled && removeRowPosition(index, item.cos_pos_id2,'proposed_contractual')" />
+                                    </td>
+                                </tr>
+                                <!-- Total Proposed Contractual Positions -->
+                                <tr class="mx-5 p-3 text-black">
+                                    <td class="d-none"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5"></td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold">
+                                        <b class="uppercase">Total:</b>
+                                    </td>
+                                    <td class="bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold">
+                                        {{ totalPropContractual }}
+                                    </td>
+                                    <td></td>
+                                </tr>
+                                <p v-if="autosave.autosave_msg_prop_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_cos }}</p>
+                            </tbody>
+                        </table>    
                     </div>
                     <!-- placement of the proposed ict organizational structure in the agency organizational chart -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4 mb-8">
@@ -270,8 +621,9 @@
                             supervision and control over it.
                         </p>
 
-                        <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" @mouseleave="checkAndSaveDraft3('placement_ict_org_struct_upload')"/>
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
+                        <p v-if="autosave.placement_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.placement_ict_org_struct_upload }}</p>
                     </div>
                 </div>
             </div>
@@ -318,11 +670,16 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select :options="allotmentOptions" v-model="frmResReq.rr_allot_class" :disabled="isDisabled"
-                                class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
-                                >
-                            </v-select>
+                            <select name="rr_allot_class" id="rr_allot_class" disabled
+                                    class="my-1 block w-72 border-gray-400 w-full rounded-md"
+                                    v-model="frmResReq.rr_allot_class">
+                                    <option value="1">
+                                        Capital Outlay
+                                    </option>
+                                    <option value="2">
+                                        Maintenance and Other Operating Expenses
+                                    </option>
+                            </select>
 
                             <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{
                                 errors.rr_allot_class[0]
@@ -556,11 +913,16 @@
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <v-select v-model="frmResReq.rr_allot_class" :options="allotmentOptions" :disabled="isDisabled"
-                                class="my-1 block border-gray-400 w-full rounded-md" id="rr_allot_class" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_allot_class')" 
-                                >
-                            </v-select>
+                            <select name="rr_allot_class" id="rr_allot_class" :disabled="isDisabled"
+                                    class="my-1 block w-72 border-gray-400 w-full rounded-md"
+                                    v-model="frmResReq.rr_allot_class">
+                                    <option value="1">
+                                        Capital Outlay
+                                    </option>
+                                    <option value="2">
+                                        Maintenance and Other Operating Expenses
+                                    </option>
+                            </select>
                             <p v-if="errors.rr_allot_class" class="text-red-500 text-sm text-error">{{
                                 errors.rr_allot_class[0]
                                 }}</p>
@@ -716,6 +1078,26 @@
 </template>
 <style>
 @import "vue-select/dist/vue-select.css";
+/* Remove border from the v-select combobox dropdown */
+#vs1__combobox, 
+.custom-v-select .vs__dropdown-toggle {
+    border: none !important;
+}
+
+/* Remove the border from the selected options container */
+.custom-v-select .vs__selected-options {
+    border: none !important;
+}
+
+/* Optionally, remove the border of the search input */
+.custom-v-select .vs__search {
+    border: none !important;
+}
+
+/* Remove the border from the dropdown list */
+.custom-v-select .vs__listbox {
+    border: none !important;
+}
 </style>
 <script>
 import disableMixin from "../mixin/disableFormMixin.js"; 
@@ -732,8 +1114,13 @@ import Swal from "sweetalert2";
 import Modal from "../Modal.vue";
 import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
+import positionsData from '../../getPositions.json';
+
 import '@vuepic/vue-datepicker/dist/main.css'
-import { mapGetters } from 'vuex';
+
+import { mapGetters, mapState } from 'vuex';
+import { EditingController, FileLoader } from "ckeditor5";
+
 export default {
     components: {
         InputLabel,
@@ -751,6 +1138,8 @@ export default {
     props: ["data", "errors", "title"],
     data() {
         return {
+            //get list of positions
+            listPositions: [],
             datepickerConfig: {
                 allowStopPropagation: true,
                 closeOnScroll: false,
@@ -796,6 +1185,7 @@ export default {
             ict_item_cost: 0,
             officeOptions: [],
             ictOptions: [],
+            itemCategories: [],
             ongoingProjOptions: [],
             infoSysOptions: [],
             infoDbaseOptions: [],
@@ -810,10 +1200,9 @@ export default {
             ],
             units: reactive([{ rr_year: "", rr_unit: "", rr_prop_unit_cost: "", rr_cost: "" }]),
             totalCost: 0,
-            mooeTotal: 0,
-            coTotal: 0,
             year: 0,
             errors: {},
+            errors_pos: {},
 
             isOpen_add_op: false,
             isOpen_add_cc: false,
@@ -824,10 +1213,8 @@ export default {
             file_existing_ictos: null,
             existing_ict_org_struct_upload: '',
             file_proposed_ictos: null,
-            // proposed_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgchart !== null ? this.$page.props.get_strat.ssp_ict_orgchart : '',
             proposed_ict_org_struct_upload: '',
             file_placement_ictos: null,
-            // placement_ict_org_struct_upload: this.$page.props.get_strat !== null && this.$page.props.get_strat.ssp_ict_orgplcmnt !== null ? this.$page.props.get_strat.ssp_ict_orgplcmnt : '',
             placement_ict_org_struct_upload: '',
             //selected calendar year
             startCY: null,
@@ -836,16 +1223,45 @@ export default {
             searchQuery: null,
             searchExpanded: false,
 
+            //selected agency for admin account
             initialAgencyID: 0,
             isLoading: false,
             checker: true,
+            autosave: {},
+            //Initial Values for auto save comparison later on
+            initialField: {
+                existing_ict_org_struct_upload: "",
+                proposed_ict_org_struct_upload: "",
+                placement_ict_org_struct_upload: ""
+            }, 
+            //existing values for positions
+            exist_permanent_pos: reactive([{ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" }]),
+            exist_contractual_pos: reactive([{ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" }]),
+            prop_permanent_pos: reactive([{ prmnt_pos_id2: "", prmnt_pos_desc2: "", prmnt_pos_sg2: "", prmnt_pos_personnel2: "" }]),
+            prop_contractual_pos: reactive([{ cos_pos_id2: "", cos_pos_desc2: "", cos_pos_sg2: "", cos_pos_personnel2: "" }]),
+             //Initial Values for auto save comparison later on
+            initial_exist_permanent_pos: reactive([{ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" }]),
+            initial_exist_contractual_pos: reactive([{ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" }]),
+            initial_prop_permanent_pos: reactive([{ prmnt_pos_id2: "", prmnt_pos_desc2: "", prmnt_pos_sg2: "", prmnt_pos_personnel2: "" }]),
+            initial_prop_contractual_pos: reactive([{ cos_pos_id2: "", cos_pos_desc2: "", cos_pos_sg2: "", cos_pos_personnel2: "" }]),
+            //Total positions
+            totalExistingPermanent: 0,
+            totalExistingContractual: 0,
+            totalPropPermanent: 0,
+            totalPropContractual: 0,
+            filterByAllotmentClass: 0, 
+            filterByItemCategory: 0
         };
     },
     computed: {
         //listen to year changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
+        ...mapGetters('agency', ['agencyID']),
+        ...mapState('sel_version', ['selectedVersion']),
     },
+    // created(){
+    //     this.selVersion = localStorage.getItem("versionNo");
+    // },
     mounted() {
         //Get selected calendar year
         this.getSelCY();
@@ -855,27 +1271,34 @@ export default {
         //Resource Requirements
         this.fetchOfficeOptions();
         this.fetchIctOptions();
+        this.fetchItemCategories();
         this.getResourceRequirements(this.rr_category);
         this.fetchOngoingICTProjOptions();
         this.fetchInfoSysOptions();
         this.fetchDatabaseOptions();
-
-
-        // If there's an initial value, set it to the file property
-        // if (this.existing_ict_org_struct_upload) {
-        //     this.file_existing_ictos = this.existing_ict_org_struct_upload;
-        // }
-        // if (this.proposed_ict_org_struct_upload) {
-        //     this.file_proposed_ictos = this.proposed_ict_org_struct_upload;
-        // }
-        // if (this.placement_ict_org_struct_upload) {
-        //     this.file_placement_ictos = this.placement_ict_org_struct_upload;
-        // }
-
+        this.getPositions();
     },
     methods: {
-        getCSRFToken() {
+        getCSRFToken(){
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        },
+        getPositions(){
+            this.listPositions = positionsData.map(position => ({
+                label: position.positionDesc,  // Use positionDesc as the label
+                value: position.positionDesc,  // Use positionDesc as the value (you can change this to another property if needed)
+            }));
+        },
+        async fetchItemCategories(){
+            try {
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/get-item-categories');
+                this.itemCategories = response.data.map(category => ({
+                    value: category.cat_id,
+                    label: category.cat_name,
+                }));
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
         },
         getSelCY() {
             const globalState = inject('globalState');
@@ -890,18 +1313,28 @@ export default {
         //function to be call if year changes
         checkYears() {
              this.getResourceRequirements(this.rr_category);
+             this.errors = {};
         },
         //function to be call if agency changes
         checkAgency() {
             this.getResourceRequirements(this.rr_category);
             this.errors = {};
         },
+        // getSelVersion(version) {
+        //     this.selVersion = version;
+        //     this.getResourceRequirements(this.rr_category);
+        //     this.errors = {};
+        //     //console.log('Method called with value:', version);
+        // },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
         },
         toggleSearch() {
             if(this.searchQuery != null){
                 this.searchQuery = null;
+                this.getResourceRequirements(this.rr_category);
+            }
+            if(this.filterByAllotmentClass > 0 || this.filterByItemCategory > 0){
                 this.getResourceRequirements(this.rr_category);
             }
             this.searchExpanded = !this.searchExpanded;
@@ -935,6 +1368,16 @@ export default {
                 this.errors[id] = ['This field is required.'];
             }
         },
+        handleSelectChangePosDesc: function (value, module, field, err) {
+            if (value !== null && value !== 'null' && value !== '') {
+                this.errors_pos[err] = [''];
+                this[err] = value;
+                this.checkAndSaveDraft(module, field, err);
+                //console.log(this[err]);
+            }else{
+                this.errors_pos[err] = ['This field is required.'];
+            }
+        },
         openModal: function () {
             this.units.splice(0); // Clear existing data
             this.units = reactive([{ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: "", rr_prop_cost: this.formatCurrency(0) }]);
@@ -943,12 +1386,6 @@ export default {
                 this.isOpen_add_op = true;
             } else {
                 this.isOpen_add_cc = true;
-                // const option4 = this.classificationOptions.find(option => option.value === 1);
-                //         if (option4) {
-                //             this.frmResReq.rr_classification = option4;
-                //         } else {
-                //             console.warn(`Option not found`);
-                //         }
             }
         },
         addRowUnit: function (index) {
@@ -1023,17 +1460,327 @@ export default {
             this.frmResReq.rr_allot_class = null;
             this.frmResReq.rr_office = null;
             this.frmResReq.res_ict_ongoing = null;
-            // this.frmResReq.rr_classification = null;
-            // this.frmResReq.rr_ongoing_proj = null;
-            // this.frmResReq.rr_system = null;
-            // this.frmResReq.rr_database = null;
             this.frmResReq.rr_id = null;
             this.ict_item_cost = 0;
             this.totalCost = 0;
             this.errors = [];
         },
-        handleDatePicker(index) {
+        //call autosave data per field
+        checkAndSaveDraft1(field) {
+            // Check if the value has changed
+            let newValue;
+            newValue = this.file_existing_ictos; 
+            if (newValue !== this.initialField[field]) {
+                // If the value has changed, save the draft
+                this.saveAsDraft('ict_chart', field, newValue);
+            }else{
+                this.autosave = false;
+            }
+        },
+        checkAndSaveDraft2(field) {
+            // Check if the value has changed
+            let newValue;
+            newValue = this.file_proposed_ictos;
+            if (newValue !== this.initialField[field]) {
+                // If the value has changed, save the draft
+                this.saveAsDraft('ict_chart', field, newValue);
+            }else{
+                this.autosave = false;
+            }
+        },
+        checkAndSaveDraft3(field) {
+            // Check if the value has changed
+            let newValue;
+            newValue = this.file_placement_ictos; 
+            if (newValue !== this.initialField[field]) {
+                // If the value has changed, save the draft
+                this.saveAsDraft('ict_chart', field, newValue);
+            }else{
+                this.autosave = false;
+            }
+        },
+        async saveAsDraft(module, field, updatedValue) {
+            let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+            const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+            const formData = new FormData();
+            // Prepare the form data
+            formData.append('agencyID', agencyID);
+            formData.append('sspID', this.ssp_id);
+            formData.append('field', field);
+            formData.append('module', module);
+            formData.append('startYear', startYear);
+            formData.append('endYear', endYear);
+            // Append the correct field data based on the field being saved
+            function appendFormDataForModule(formData, moduleName, dataArray, checkVal) {
+                dataArray.forEach((positionItem, index) => {
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                const duplicatePosition = dataArray.some((item, idx) => {
+                    return item[checkVal] === dataArray[index][checkVal] && idx !== index;
+                });
 
+                if (duplicatePosition) {
+                    // If there is a duplicate, show an error message
+                    this.errors_pos[`${moduleName}[${index}][${key}]`] = ['This position has already been selected.'];
+                    return; // Don't add a new row
+                }
+                    for (const key in positionItem) {
+                        if (positionItem.hasOwnProperty(key)) {
+                            formData.append(`${moduleName}[${index}][${key}]`, positionItem[key]);
+                        }// console.log(positionItem[key].value);
+                    }
+                });
+            }
+
+            if (module === 'exist_prmnt') {
+                appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos, 'prmnt_pos_desc');
+            } else if (module === 'exist_cos') {
+                appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos, 'cos_pos_desc');
+            } else if (module === 'prop_prmnt') {
+                appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos, 'prmnt_pos_desc2');
+            } else if (module === 'prop_cos') {
+                appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos, 'cos_pos_desc2');
+            } else {
+                updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
+                formData.append(field, updatedValue);       
+            }
+            try {
+                // Make the API request to save the draft
+                const response = await axios.post('/save-as-draft-res-req', formData, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+
+                // Handle autosave success
+                this.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
+                this.ssp_id = response.data['sspID'];
+
+                // Update the initialField with the new value only after saving
+                if (this.autosave) {
+                    if(module === 'exist_prmnt') {
+                        this.initial_exist_permanent_post = this.exist_permanent_pos;
+                    }else if(module === 'exist_cos'){
+                        this.initial_exist_contractual_post = this.exist_contractual_pos;
+                    }else if(module === 'prop_prmnt'){
+                        this.initial_prop_permanent_post = this.prop_permanent_pos;
+                    }else if(module === 'prop_cos'){
+                        this.initial_prop_contractual_post = this.prop_contractual_pos;
+                    }else{
+                        this.initialField[field] = updatedValue; // Update the initial value after save
+                    }
+                }
+                console.log(this.initial_exist_permanent_post);
+                // Reset autosave after a delay (3 seconds)
+                setTimeout(() => {
+                    this.autosave = false;
+                }, 8000);
+
+            } catch (error) {
+                console.error('Error saving draft:', error);
+            }
+        },
+        addRowPermanent:function (index, type) {
+            if(type == 'existing_permanent'){
+                if(this.exist_permanent_pos[index].prmnt_pos_desc && this.exist_permanent_pos[index].prmnt_pos_sg && this.exist_permanent_pos[index].prmnt_pos_personnel){
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                    const duplicatePosition = this.exist_permanent_pos.some((item, idx) => {
+                        return item.prmnt_pos_desc === this.exist_permanent_pos[index].prmnt_pos_desc && idx !== index;
+                    });
+
+                    if (duplicatePosition) {
+                        // If there is a duplicate, show an error message
+                        this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`] = ['This position has already been selected.'];
+                        return; // Don't add a new row
+                    }
+                    // No duplicates, push a new empty row
+                    // Push a new empty row to the exist_permanent_pos array
+                    this.exist_permanent_pos.push({
+                        prmnt_pos_id: '', 
+                        prmnt_pos_desc: '',
+                        prmnt_pos_sg: '',
+                        prmnt_pos_personnel: ''
+                    });
+                }else{
+                    if(this.exist_permanent_pos[index].prmnt_pos_desc == ''){
+                        this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`] = ['This field is required.'];
+                    }
+                    if(this.exist_permanent_pos[index].prmnt_pos_sg == ''){
+                        this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`] = ['This field is required.'];
+                    }
+                    if(this.exist_permanent_pos[index].prmnt_pos_personnel == ''){
+                        this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`] = ['This field is required.'];
+                    }
+                }
+            }else{
+                if(this.prop_permanent_pos[index].prmnt_pos_desc2 && this.prop_permanent_pos[index].prmnt_pos_sg2 && this.prop_permanent_pos[index].prmnt_pos_personnel2){
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                    const duplicatePosition = this.prop_permanent_pos.some((item, idx) => {
+                        return item.prmnt_pos_desc2 === this.prop_permanent_pos[index].prmnt_pos_desc2 && idx !== index;
+                    });
+
+                    if (duplicatePosition) {
+                        // If there is a duplicate, show an error message
+                        this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`] = ['This position has already been selected.'];
+                        return; // Don't add a new row
+                    }
+                    // Push a new empty row to the prop_permanent_pos array
+                    this.prop_permanent_pos.push({
+                        prmnt_pos_id2: '', 
+                        prmnt_pos_desc2: '',
+                        prmnt_pos_sg2: '',
+                        prmnt_pos_personnel2: ''
+                    });
+                }else{
+                    if(this.prop_permanent_pos[index].prmnt_pos_desc2 == ''){
+                        this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`] = ['This field is required.'];
+                    }
+                    if(this.prop_permanent_pos[index].prmnt_pos_sg2 == ''){
+                        this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`] = ['This field is required.'];
+                    }
+                    if(this.prop_permanent_pos[index].prmnt_pos_personnel2 == ''){
+                        this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`] = ['This field is required.'];
+                    }
+                }
+            }
+        },
+        addRowContractual:function (index, type) {
+            if(type == 'existing_contractual'){
+                if(this.exist_contractual_pos[index].cos_pos_desc && this.exist_contractual_pos[index].cos_pos_sg && this.exist_contractual_pos[index].cos_pos_personnel){
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                    const duplicatePosition = this.exist_contractual_pos.some((item, idx) => {
+                        return item.cos_pos_desc === this.exist_contractual_pos[index].cos_pos_desc && idx !== index;
+                    });
+
+                    if (duplicatePosition) {
+                        // If there is a duplicate, show an error message
+                        this.errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`] = ['This position has already been selected.'];
+                        return; // Don't add a new row
+                    }
+                    // Push a new empty row to the exist_contractual_pos array
+                    this.exist_contractual_pos.push({
+                        cos_pos_id: '', 
+                        cos_pos_desc: '',
+                        cos_pos_sg: '',
+                        cos_pos_personnel: ''
+                    });
+                }else{
+                    if(this.exist_contractual_pos[index].cos_pos_desc == ''){
+                        this.errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`] = ['This field is required.'];
+                    }
+                    if(this.exist_contractual_pos[index].cos_pos_sg == ''){
+                        this.errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`] = ['This field is required.'];
+                    }
+                    if(this.exist_contractual_pos[index].cos_pos_personnel == ''){
+                        this.errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`] = ['This field is required.'];
+                    }
+                }
+            }else{
+                if(this.prop_contractual_pos[index].cos_pos_desc2 && this.prop_contractual_pos[index].cos_pos_sg2 && this.prop_contractual_pos[index].cos_pos_personnel2){
+                    // Check for duplicates: Ensure prmnt_pos_desc is unique
+                    const duplicatePosition = this.prop_contractual_pos.some((item, idx) => {
+                        return item.cos_pos_desc2 === this.prop_contractual_pos[index].cos_pos_desc2 && idx !== index;
+                    });
+
+                    if (duplicatePosition) {
+                        // If there is a duplicate, show an error message
+                        this.errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`] = ['This position has already been selected.'];
+                        return; // Don't add a new row
+                    }
+                    // Push a new empty row to the prop_contractual_pos array
+                    this.prop_contractual_pos.push({
+                        cos_pos_id2: '', 
+                        cos_pos_desc2: '',
+                        cos_pos_sg2: '',
+                        cos_pos_personnel2: ''
+                    });
+                }else{
+                    if(this.prop_contractual_pos[index].cos_pos_desc2 == ''){
+                        this.errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`] = ['This field is required.'];
+                    }
+                    if(this.prop_contractual_pos[index].cos_pos_sg2 == ''){
+                        this.errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`] = ['This field is required.'];
+                    }
+                    if(this.prop_contractual_pos[index].cos_pos_personnel2 == ''){
+                        this.errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`] = ['This field is required.'];
+                    }
+                }
+            }
+        },
+        // Method to remove a row from Permanent Positions
+        removeRowPosition(index, pos_id, type) {
+            // Filter out the row by pos_id to remove it
+            let msg, countRows = 0;
+            if(type == 'existing_permanent') {
+                msg = 'Existing Permanent Position';
+                countRows = this.exist_permanent_pos.length;
+            }else if(type == 'existing_contractual'){
+                msg = 'Existing Contractual Position';
+                countRows = this.exist_contractual_pos.length;
+            }else if(type == 'proposed_permanent'){
+                msg = 'Proposed Permanent Position';
+                countRows = this.prop_permanent_pos.length;
+            }else{
+                msg = 'Proposed Contractual Position';
+                countRows = this.prop_contractual_pos.length;
+            } 
+            this.deleteRowPosition(index, countRows, type, msg, pos_id);   
+        },
+        deleteRowPosition(index, cntRows, type, msg, pos_id){
+            let module = '';
+            if (cntRows > 1) {
+                Swal.fire({
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                }).then((result) => {
+                    if (result.isConfirmed == true) {
+                        axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                        const response = axios.delete('/delete-position/' + pos_id + "/" + msg);
+                        Swal.fire({
+                            icon: 'success',
+                            title: msg + ' deleted successfully.',
+                            confirmButtonColor: '#0c6bcb',
+                        }).then(() => {
+                            if(type == 'existing_permanent') {
+                                this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`] = [''];
+                                this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`] = [''];
+                                this.errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`] = [''];
+                                this.exist_permanent_pos.splice(index, 1);
+                                module = 'exist_prmnt';
+                            }else if(type == 'existing_contractual'){
+                                this.errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`] = [''];
+                                this.errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`] = [''];
+                                this.errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`] = [''];
+                                this.exist_contractual_pos.splice(index, 1);
+                                module = 'exist_cos';
+                            }else if(type == 'proposed_permanent'){
+                                this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`] = [''];
+                                this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`] = [''];
+                                this.errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`] = [''];
+                                this.prop_permanent_pos.splice(index, 1);
+                                module = 'prop_prmnt';
+                            }else{
+                                this.errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`] = [''];
+                                this.errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`] = [''];
+                                this.errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`] = [''];
+                                this.prop_contractual_pos.splice(index, 1);
+                                module = 'prop_cos';
+                            }
+                            //save as draft again the changes
+                            this.saveAsDraft(module, type, '');
+                        });
+                    }
+                });
+            }
+        },
+        handleDatePicker(index) {
             const value = this.units[index].rr_prop_year;
 
             //display validations
@@ -1089,9 +1836,9 @@ export default {
         },
         // Validate input in proposed deployed units per year in add resource requirements
         handleInput(event, item, err, field, type, index) {
-            item[field] = event.target.value; // Ensure v-model binding
 
             if (type === 'frm') {
+                item[field] = event.target.value; // Ensure v-model binding
                 if (field === 'rr_allot_class' || !item[field]) {
                     this.errors[err] = item[field] ? null : ['This field is required.'];
                     this.getItemCost(this.frmResReq.rr_ict_item.value);
@@ -1112,18 +1859,48 @@ export default {
 
                     this.totalCost = total;
                 }
-            } else {
-                // this.errors_mod[err] = item[field] ? null : ['This field is required.'];
+            }else {
+                if(field == 'prmnt_pos_sg' || field == 'prmnt_pos_personnel' || field == 'prmnt_pos_sg2' || field == 'prmnt_pos_personnel2' || field == 'cos_pos_sg' || field == 'cos_pos_personnel' || field == 'cos_pos_sg2' || field == 'cos_pos_personnel2'){
+                    this.errors_pos[err] = isNaN(item[field]) ? ['This field only accepts numeric values.'] : [''];
+                    item[field] = event.target.value.replace(/[^0-9.]/g, '');
+                    //Add the inputted value to the total value
+                    if(field == 'prmnt_pos_personnel'){
+                        this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
+                    }
+                    if(field == 'prmnt_pos_personnel2'){
+                        this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
+                    }
+                    if(field == 'cos_pos_personnel'){
+                        this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
+                    }
+                    if(field == 'cos_pos_personnel2'){
+                        this.totalPropContractual = this.calculateTotal(this.prop_contractual_pos, 'cos_pos_personnel2');
+                    }
+                }else{
+                    this.errors_pos[err] = item[field] ? null : ['This field is required.'];
+                }
             }
         },
-        formatAmount(item, field) {
+        calculateTotal(dataArray, property) {
+            let total = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                let val = dataArray[i][property];
 
+                // Make sure the value is a number and not NaN
+                val = isNaN(val) || val === '' ? 0 : parseFloat(val);
+
+                // Add the valid value to the total
+                total += val;
+            }
+            return isNaN(total) ? 0 : total;
+        },
+        formatAmount(item, field) {
             if (!item[field]) {
                 const value = parseFloat(item.replace(/,/g, ''));
                 const roundedValue = value.toFixed(2);
                 const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 return formattedValue;
-            } else {
+            }else {
                 const value = parseFloat(item[field].replace(/,/g, ''));
                 const roundedValue = value.toFixed(2);
                 const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1131,6 +1908,17 @@ export default {
             }
         },
         changeRRCategory() {
+            this.searchQuery = "";
+            this.filterByAllotmentClass = 0;
+            this.filterByItemCategory = 0;
+            this.getResourceRequirements(this.rr_category);
+        },
+        // on change event of filter by allotment class
+        triggerFilterByClass() {
+            this.getResourceRequirements(this.rr_category);
+        },
+        // on change event of filter by allotment class
+        triggerFilterByCategory() {
             this.getResourceRequirements(this.rr_category);
         },
         //Get ICT equipment cost
@@ -1139,12 +1927,12 @@ export default {
             await axios
                 .get("/get-item-cost/" + id)
                 .then((res) => {
-                    const formattedCost = this.formatCurrency(parseFloat(res.data));
+                    const formattedCost = this.formatCurrency(parseFloat(res.data.itm_cost));
+                    this.frmResReq.rr_allot_class = res.data.itm_class;
                     this.totalCost = 0;
                     if (this.units.length > 0) {
-
                         let percentagePerYear = 0.2;
-                        let cost = parseFloat(res.data);
+                        let cost = parseFloat(res.data.itm_cost);
                         let unitCosts = ref([]);
                         let duration = parseInt(this.units[this.units.length - 1].rr_prop_year) - parseInt(this.units[0].rr_prop_year) + 1;
                         let minDate = parseInt(this.units[0].rr_prop_year);
@@ -1180,7 +1968,7 @@ export default {
                         });
 
                     } else {
-                        this.ict_item_cost = res.data;
+                        this.ict_item_cost = res.data.itm_cost;
                         this.totalCost = parseFloat(res.data);
                         this.units[0].rr_prop_cost = formattedCost;
                     }
@@ -1278,32 +2066,12 @@ export default {
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);
                 }
                 if (this.frmResReq.rr_allot_class) {
-                    formData.append('rr_allot_class', this.frmResReq.rr_allot_class.value);
+                    formData.append('rr_allot_class', this.frmResReq.rr_allot_class);
                 }
                 if (this.frmResReq.rr_office) {
                     formData.append('rr_office', this.frmResReq.rr_office.value);
                 }
-            
-                // if (this.frmResReq.rr_classification) {
-                //     let classificationValue = this.frmResReq.rr_classification.value;
-                //     formData.append('rr_classif', this.frmResReq.rr_classification.value);
-
-                //     if (this.frmResReq.rr_ongoing_proj) {
-                //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-                //         formData.append('rr_ongoing_proj', this.frmResReq.rr_ongoing_proj.value);
-                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_ongoing_proj.label);
-                //     }
-                //     if (this.frmResReq.rr_system) {
-                //         formData.append('rr_system', this.frmResReq.rr_system.value);
-                //         formData.append('rr_system', this.frmResReq.rr_system.value);
-                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_system.label);
-                //     }
-                //     if (this.frmResReq.rr_database) {
-                //         formData.append('rr_database', this.frmResReq.rr_database.value);
-                //         formData.append('rr_database', this.frmResReq.rr_database.value);
-                //         formData.append('rr_classif_rel_name', this.frmResReq.rr_database.label);
-                //     }
-                // }
+                formData.append('ssp_id', this.ssp_id);
 
                 const response = await axios.post('/store-resource-req', formData);
                 // console.log(response);
@@ -1319,12 +2087,12 @@ export default {
                         text: response.data.error,
                     });
                 } else {
-                    const type = (this.rr_category == 1) ? 'Resource Requirements ' : 'Continuing Costs ';
+                    const type = (this.rr_category == 1) ? 'Office Productivity ' : 'Continuing Costs ';
                     const msg = (this.editMode == true) ? 'updated' : 'added';
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: type + msg + ' successfully.',
+                        title: type + 'resource requirement ' + msg + ' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         this.closeModal();
@@ -1347,6 +2115,7 @@ export default {
         //Get resource requirements
         async getResourceRequirements(cat_id) {
             let start,end;
+            this.resources = [];
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                start = this.startYear;
                end = this.endYear;
@@ -1362,45 +2131,105 @@ export default {
             this.isLoading = true;
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                this.searchQuery = this.searchQuery ? this.searchQuery : null;
+                this.filterByAllotmentClass = this.filterByAllotmentClass ? this.filterByAllotmentClass : 0;
+                this.filterByItemCategory = this.filterByItemCategory ? this.filterByItemCategory : 0;
                 await axios
-                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency)
+                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory)
                     .then((res) => {
                         // console.log(res);
                         this.resources = res.data['resources'];
-                        this.coTotal = 0;
-                        this.mooeTotal = 0;
-                        this.grandTotal = 0;
                         this.res_years_val = [];
                         this.res_years = 1;
+                        this.res_co_total = {};
+                        this.res_mooe_total = {};
+                        this.res_grand_total = {};
 
-                    if (this.rr_category == 1) {
-                            Object.entries(res.data['resources']).forEach(([category, subCategories]) => {
-                                Object.entries(subCategories).forEach(([subCategory, items]) => {
-                                    Object.entries(items).forEach(([item, office]) => {
-                                        office.forEach((row, index) => {
-                                            this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
-                                            const years1 = row.years.map(yearObj => yearObj.year);
-                                            this.res_years_val = [...new Set([...this.res_years_val, ...years1])];
+                        if (this.rr_category == 1) {
+                            // Loop through each category (e.g., "A. CO", "B. MOOE")
+                                Object.entries(this.resources).forEach(([category, subCategories]) => {
+                                    // Initialize the category if not already initialized
+                                    let categoryTotalsByYear = {};
+                                    // Iterate over each subcategory
+                                    Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                        // Iterate over each item in the subcategory
+                                        Object.entries(items).forEach(([item, office]) => {
+                                            office.forEach((row, index) => {
+                                                this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                                const years1 = row.years.map(yearObj => yearObj.year);
+                                                this.res_years_val = [...new Set([...this.res_years_val, ...years1])];
+                                                // Sum up the costs for this row (item per year)
+                                                row.years.forEach((yearData) => {
+                                                    const year = yearData.year;
+                                                    const cost = parseFloat(yearData.cost);
+
+                                                    // Always ensure the year exists in category and grand total
+                                                    if (!categoryTotalsByYear[year]) {
+                                                        categoryTotalsByYear[year] = 0;
+                                                    }
+                                                    if (!this.res_grand_total[year]) {
+                                                        this.res_grand_total[year] = 0;
+                                                    }
+
+                                                    // If the cost is a valid number, accumulate it, otherwise, leave as 0
+                                                    if (!isNaN(cost)) {
+                                                        categoryTotalsByYear[year] += cost;
+                                                        this.res_grand_total[year] += cost;
+                                                    }
+                                                });
+                                            });
                                         });
                                     });
+                                    // Based on the category, store the totals in the appropriate arrays
+                                    if(category === "A. Capital Outlay") {
+                                        this.res_co_total = categoryTotalsByYear;
+                                    } else if (category === "B. Maintenance and Other Operating Expenses") {
+                                        this.res_mooe_total = categoryTotalsByYear;
+                                    }
                                 });
-                            });
-                    } else {
-                        Object.entries(res.data['resources']).forEach(([main, categories]) => {
-                            Object.entries(categories).forEach(([category, subCategories]) => {
-                                Object.entries(subCategories).forEach(([subCategory, items]) => {
-                                    Object.entries(items).forEach(([item, office]) => {
-                                        office.forEach((row, index) => {
-                                            this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
-                                            const years2 = row.years.map(yearObj => yearObj.year);
-                                            this.res_years_val = [...new Set([...this.res_years_val, ...years2])];
+                        } else {
+                            Object.entries(this.resources).forEach(([main, categories]) => {
+                                Object.entries(categories).forEach(([category, subCategories]) => {
+                                    // Initialize the category if not already initialized
+                                    let categoryTotalsByYear = {};
+                                    Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                        Object.entries(items).forEach(([item, office]) => {
+                                            office.forEach((row, index) => {
+                                                this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                                const years2 = row.years.map(yearObj => yearObj.year);
+                                                this.res_years_val = [...new Set([...this.res_years_val, ...years2])];
+
+                                                // Sum up the costs for this row (item per year)
+                                                row.years.forEach((yearData) => {
+                                                    const year = yearData.year;
+                                                    const cost = parseFloat(yearData.cost);
+
+                                                    // Always ensure the year exists in category and grand total
+                                                    if (!categoryTotalsByYear[year]) {
+                                                        categoryTotalsByYear[year] = 0;
+                                                    }
+                                                    if (!this.res_grand_total[year]) {
+                                                        this.res_grand_total[year] = 0;
+                                                    }
+
+                                                    // If the cost is a valid number, accumulate it, otherwise, leave as 0
+                                                    if (!isNaN(cost)) {
+                                                        categoryTotalsByYear[year] += cost;
+                                                        this.res_grand_total[year] += cost;
+                                                    }
+                                                });
+                                            });
                                         });
                                     });
+                                    // Based on the category, store the totals in the appropriate arrays
+                                    if(category === "A. Capital Outlay") {
+                                        this.res_co_total = categoryTotalsByYear;
+                                    } else if (category === "B. Maintenance and Other Operating Expenses") {
+                                        this.res_mooe_total = categoryTotalsByYear;
+                                    }
                                 });
                             });
-                        });
-                    }
-                    //console.log('Years:', JSON.stringify(this.res_years_val, null, 2));
+                        }
 
                     let diagrams = res.data['diagrams'];
                     //alert(diagrams.sspID);
@@ -1430,51 +2259,168 @@ export default {
                         this.$refs.img_file3.displayImage(this.placement_ict_org_struct_upload);
                     }
 
-                    axios
-                        .get("/get-res-req-total/" + cat_id + "/" + this.searchQuery + "/" + agency + "/" + start + "/" + end)
-                        .then((res) => {
+                    // Initialize the initial field data for comparison
+                    this.initialField = {
+                        existing_ict_org_struct_upload: this.existing_ict_org_struct_upload,
+                        proposed_ict_org_struct_upload: this.proposed_ict_org_struct_upload,
+                        placement_ict_org_struct_upload: this.placement_ict_org_struct_upload,
+                    }
+                    //Load existing values for permanent and contractual positions
+                    // Existing Permanent Positions
+                    this.processPositions(res.data['existing_permanent'], this.exist_permanent_pos, this.initial_exist_permanent_pos, 'prmnt_pos_id', 'prmnt_pos', false, 'totalExistingPermanent');
 
-                            this.res_co_total = res.data['co'];
-                            this.res_co_total.forEach((row) => {
-                                this.coTotal += parseFloat(row.total);
-                            });
+                    // Existing Contractual Positions
+                    this.processPositions(res.data['existing_contractual'], this.exist_contractual_pos, this.initial_exist_contractual_pos, 'cos_pos_id', 'cos_pos', false, 'totalExistingContractual');
 
-                            this.res_mooe_total = res.data['mooe'];
-                            this.res_mooe_total.forEach((row) => {
-                                this.mooeTotal += parseFloat(row.total);
-                            });
+                    // Proposed Permanent Positions (with suffix "2")
+                    this.processPositions(res.data['proposed_permanent'], this.prop_permanent_pos, this.initial_prop_permanent_pos, 'prmnt_pos_id2', 'prmnt_pos', true, 'totalPropPermanent');
 
-                            this.res_grand_total = res.data['gtotal'];
-                            this.res_grand_total.forEach((row) => {
-                                this.grandTotal += parseFloat(row.total);
-                            });
-
-                        })
-                        .catch((error) => {
-                            console.error('Error fetching IS data:', error);
-                        });
+                    // Proposed Contractual Positions (with suffix "2")
+                    this.processPositions(res.data['proposed_contractual'], this.prop_contractual_pos, this.initial_prop_contractual_pos, 'cos_pos_id2', 'cos_pos', true, 'totalPropContractual');
                 })
                 .catch((error) => {
                     console.error('Error fetching IS data:', error);
                 });
                 this.checker = false;
                 //validation to check for editable fields
-                this.fetchUserData(agency);
+                this.fetchUserData(agency, start, end);
             } catch (error) {
                 console.error('Error fetching data:', error);
             } finally {
                 this.isLoading = false;
             }    
         },
+        processPositions(dataKey, targetArray, initialArray, idPrefix, positionPrefix, useSuffix = false, totalField) {
+            let positions = dataKey;
+            let totalPersonnel = 0; // Variable to keep track of the total personnel
+            
+            if (positions.length > 0) {
+                targetArray.splice(0); // Clear existing data
+                initialArray.splice(0); // Clear existing data
+                
+                // Create a deep copy of the initial data
+                initialArray.push(...positions.map(item => ({
+                    [`${idPrefix}`]: item.org_id,
+                    [`${positionPrefix}_desc${useSuffix ? '2' : ''}`]: item.org_position,
+                    [`${positionPrefix}_sg${useSuffix ? '2' : ''}`]: item.org_sg,
+                    [`${positionPrefix}_personnel${useSuffix ? '2' : ''}`]: item.org_no_personnel
+                })));
+
+                // Map each item to a new object with desired property names
+                positions.forEach(item => {
+                    totalPersonnel += item.org_no_personnel; // Add to total personnel
+                    targetArray.push({
+                        [`${idPrefix}`]: item.org_id,
+                        [`${positionPrefix}_desc${useSuffix ? '2' : ''}`]: item.org_position,
+                        [`${positionPrefix}_sg${useSuffix ? '2' : ''}`]: item.org_sg,
+                        [`${positionPrefix}_personnel${useSuffix ? '2' : ''}`]: item.org_no_personnel
+                    });
+                });
+                this[totalField] = totalPersonnel;
+            } else {
+                targetArray.splice(0); // Clear existing data
+                targetArray.push({ [`${idPrefix}`]: "", [`${positionPrefix}_desc${useSuffix ? '2' : ''}`]: "", [`${positionPrefix}_sg${useSuffix ? '2' : ''}`]: "", [`${positionPrefix}_personnel${useSuffix ? '2' : ''}`]: "" });
+                initialArray.push({ [`${idPrefix}`]: "", [`${positionPrefix}_desc${useSuffix ? '2' : ''}`]: "", [`${positionPrefix}_sg${useSuffix ? '2' : ''}`]: "", [`${positionPrefix}_personnel${useSuffix ? '2' : ''}`]: "" });
+            }
+        },
+        // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
+        checkAndSaveDraft(module, field, err) {
+            const isChanged = this.checkAndSaveChanges(module, field, err);
+            if(isChanged) {
+                this.saveAsDraft(module, field, ''); // Save the changes if there's any change
+            }
+        },
+        // Refactor the logic into a reusable function
+        checkAndSaveChanges(module, field, err) {
+            let arrayPosition = [];
+            let initialArray = [];
+            let positionPrefix = '';
+            let positionSuffix = '';
+
+            // Define module specific data and prefixes
+            if (module === 'exist_prmnt') {
+                arrayPosition = this.exist_permanent_pos;
+                initialArray = this.initial_exist_permanent_pos;
+                positionPrefix = 'prmnt_pos';
+                positionSuffix = '';
+            } else if (module === 'exist_cos') {
+                arrayPosition = this.exist_contractual_pos;
+                initialArray = this.initial_exist_contractual_pos;
+                positionPrefix = 'cos_pos';
+                positionSuffix = '';
+            } else if (module === 'prop_prmnt') {
+                arrayPosition = this.prop_permanent_pos;
+                initialArray = this.initial_prop_permanent_pos;
+                positionPrefix = 'prmnt_pos';
+                positionSuffix = '2';
+            } else {
+                arrayPosition = this.prop_contractual_pos;
+                initialArray = this.initial_prop_contractual_pos;
+                positionPrefix = 'cos_pos';
+                positionSuffix = '2';
+            }
+
+            const isChanged = arrayPosition.some((newItem, index) => {
+                // If newItem is undefined, assume there's a change and proceed with saving
+                if (!newItem) {
+                    console.log('Skipping comparison: newItem is missing, assuming change.');
+                    return true; // Proceed with saving the draft
+                }
+
+                // If initialItem is undefined, proceed as if there’s a change
+                const initialItem = initialArray[index] || {}; // Default to empty object if undefined
+                // Check if any field is empty or undefined
+                if (
+                    !newItem[`${positionPrefix}_desc${positionSuffix}`] || 
+                    !newItem[`${positionPrefix}_sg${positionSuffix}`] ||
+                    !newItem[`${positionPrefix}_personnel${positionSuffix}`] ||
+                    newItem[`${positionPrefix}_desc${positionSuffix}`] === "" ||
+                    newItem[`${positionPrefix}_sg${positionSuffix}`] === "" ||
+                    newItem[`${positionPrefix}_personnel${positionSuffix}`] === ""
+                ) {
+                    console.log('Cannot save as draft: Some fields are empty or undefined.');
+                    return false; // Skip if any required field is empty
+                }
+
+                // Check for duplicates in the array
+                const isDuplicate = arrayPosition.some((otherItem, otherIndex) => {
+                    return (
+                        otherIndex !== index && // Don't compare to itself
+                        otherItem[`${positionPrefix}_desc${positionSuffix}`] === newItem[`${positionPrefix}_desc${positionSuffix}`] // Same position description
+                    );
+                });
+
+                if(isDuplicate && (field == 'prmnt_pos_desc' || field == 'prmnt_pos_desc2' || field == 'cos_pos_desc' || field == 'cos_pos_desc2')) {
+                    console.log(`Cannot save as draft: Duplicate ${positionPrefix}_desc${positionSuffix} found: ${newItem[`${positionPrefix}_desc${positionSuffix}`]}`);
+                    this.errors_pos[err] = ['This position has already been selected.'];
+                    return false; // Skip the save action if there's a duplicate
+                }
+
+                // Check if any of the fields in newItem have been updated
+                const isUpdated = (
+                    (newItem[`${positionPrefix}_desc${positionSuffix}`] !== initialItem[`${positionPrefix}_desc${positionSuffix}`] && newItem[`${positionPrefix}_desc${positionSuffix}`] !== "") ||
+                    (newItem[`${positionPrefix}_sg${positionSuffix}`] !== initialItem[`${positionPrefix}_sg${positionSuffix}`] && newItem[`${positionPrefix}_sg${positionSuffix}`] !== "") ||
+                    (newItem[`${positionPrefix}_personnel${positionSuffix}`] !== initialItem[`${positionPrefix}_personnel${positionSuffix}`] && newItem[`${positionPrefix}_personnel${positionSuffix}`] !== "")
+                );
+
+                if (isUpdated) {
+                    console.log('Field has been updated.');
+                    this.errors_pos[err] = [''];
+                    return true; // Proceed with saving the draft since there are updates
+                }
+
+                return false; // No changes detected
+            });
+
+            return isChanged; // If any item was updated, return true (indicating changes)
+        },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
                 .get("/get-res-info/" + id)
                 .then((res) => {
-
                     //display data
                     res.data["item"].forEach((row) => {
-
                         this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.res_id;
                         this.ict_item_name = row.res_name;
@@ -1485,13 +2431,7 @@ export default {
                         } else {
                             console.warn(`Option not found`);
                         }
-
-                        const option2 = this.allotmentOptions.find(option => option.value === row.res_aclass);
-                        if (option2) {
-                            this.frmResReq.rr_allot_class = option2;
-                        } else {
-                            console.warn(`Option not found`);
-                        }
+                        this.frmResReq.rr_allot_class = row.res_aclass;
 
                         const option3 = this.officeOptions.find(option => option.value === row.res_ofc_id);
                         if (option3) {
@@ -1499,37 +2439,6 @@ export default {
                         } else {
                             console.warn(`Option not found`);
                         }
-
-                        // //cotinuing costs
-                        // const option4 = this.classificationOptions.find(option => option.value === row.res_classif);
-                        // if (option4) {
-                        //     this.frmResReq.rr_classification = option4;
-                        // } else {
-                        //     console.warn(`Option not found`);
-                        // }
-
-                        // if (row.res_classif == 1) {
-                        //     const option5 = this.ongoingProjOptions.find(option => option.value === row.res_classif_related);
-                        //     if (option5) {
-                        //         this.frmResReq.rr_ongoing_proj = option5;
-                        //     } else {
-                        //         console.warn(`Option not found`);
-                        //     }
-                        // } else if (row.res_classif == 2) {
-                        //     const option5 = this.infoSysOptions.find(option => option.value === row.res_classif_related);
-                        //     if (option5) {
-                        //         this.frmResReq.rr_system = option5;
-                        //     } else {
-                        //         console.warn(`Option not found`);
-                        //     }
-                        // } else {
-                        //     const option5 = this.infoDbaseOptions.find(option => option.value === row.res_classif_related);
-                        //     if (option5) {
-                        //         this.frmResReq.rr_database = option5;
-                        //     } else {
-                        //         console.warn(`Option not found`);
-                        //     }
-                        // }
                     });
 
                     //display list of proposed units per year
@@ -1558,7 +2467,7 @@ export default {
         //Delete resource requirement
         delResReq() {
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -1573,10 +2482,10 @@ export default {
                         this.isLoading = true;
                         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                         const response = axios.delete('/delete-resource-requirement/' + this.frmResReq.rr_id);
-                        const type = (this.rr_category == 1) ? 'Resource Requirements ' : 'Continuing Costs ';
+                        const type = (this.rr_category == 1) ? 'Office Productivity ' : 'Continuing Costs ';
                         Swal.fire({
                             icon: 'success',
-                            title: type + 'deleted successfully.',
+                            title: type + 'resource requirement deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             this.closeModal();
@@ -1684,13 +2593,39 @@ export default {
                 formData.append('existing_ict_org_struct_upload', this.file_existing_ictos === undefined || this.file_existing_ictos === null || this.file_existing_ictos === '' ? '' : this.file_existing_ictos);
                 formData.append('proposed_ict_org_struct_upload', this.file_proposed_ictos === undefined || this.file_proposed_ictos === null || this.file_proposed_ictos === '' ? '' : this.file_proposed_ictos);
                 formData.append('placement_ict_org_struct_upload', this.file_placement_ictos === undefined || this.file_placement_ictos === null || this.file_placement_ictos === '' ? '' : this.file_placement_ictos);
-
-                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                    formData.append('start_year', this.startYear);
-                }else{ // initial year value if any
-                    formData.append('start_year', this.startCY);
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                formData.append('verifyStartYear', startYear);
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
+                formData.append('start_year', startYear);
+                //Append the data in both tables of ict 0rg charts
+                function appendFormDataForModule(formData, moduleName, dataArray) {
+                    let value;
+                    dataArray.forEach((positionItem, index) => {
+                        for (const key in positionItem) {
+                            if (positionItem.hasOwnProperty(key)) {
+                                value = positionItem[key];
+                                // Validate for null or undefined values
+                                if (value === null || value === 'null' || value === undefined) {
+                                    value = '';
+                                }
+                                formData.append(`${moduleName}[${index}][${key}]`, value);
+                            }
+                        }
+                    });
                 }
+                //Existing Permanent Positions
+                appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos);
 
+                //Existing Contractual Positions
+                appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos);
+
+                //Proposed Permanent Positions
+                appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos);
+
+                //Proposed Contractual Positions
+                appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos);
+
+                //console.log(response);
                 const response = await axios.post(
                     '/store-ict-structure', formData, {
                         headers: {
@@ -1699,18 +2634,19 @@ export default {
                         }
                     }
                 );
-                // console.log(response);
-                if (response.data.status === 'validation') {
+                if(response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                } else if (response.data.status === 'failed') {
+                    this.errors_pos = response.data.errors;
+                }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                } else {
+                }else {
+                    this.autosave = false;
                     // Success case
                     Swal.fire({
                         icon: 'success',
@@ -1721,7 +2657,6 @@ export default {
                         this.getResourceRequirements(this.rr_category);
                     });
                 }
-
             } catch (error) {
                 // Handle network errors or other unexpected errors
                 Swal.fire({
@@ -1735,12 +2670,14 @@ export default {
                 this.isLoading = false;
             }
         },
-
     },
     watch: {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
+        // selectedVersion(newValue) {
+        //     this.getSelVersion(newValue);
+        // },
     }
 };
 

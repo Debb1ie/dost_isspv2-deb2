@@ -99,46 +99,6 @@ const submitForm = () => {
         // .catch(error => {
         //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
         // });
-
-
-        // // Prepare form data
-        // const formData = {
-        //     ...form,
-        //     // remember: remember // Uncomment if remember me functionality is used
-        // };
-
-        // // Add CSRF token to the form data or headers
-        // // Option 1: Add CSRF token as a form field (if your server expects it this way)
-        // formData._token = csrfToken;
-
-        // // Option 2: Set CSRF token in headers (if your form handling system supports headers)
-        // const headers = new Headers({
-        //     'X-CSRF-TOKEN': csrfToken,
-        //     'Content-Type': 'application/json'
-        // });
-
-        // fetch(route('login'), {
-        //     method: 'POST',
-        //     headers: headers,
-        //     body: JSON.stringify(formData)
-        // })
-        // .then(response => {
-        //     if (response.status === 419) {
-        //         // Handle session expired
-        //         document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-        //         window.location.href = '/login'; // Optionally redirect to login page
-        //     } else if (!response.ok) {
-        //         // Handle other errors
-        //         document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
-        //     } else {
-        //         // Handle successful response
-        //         form.reset("password");
-        //     }
-        // })
-        // .catch(error => {
-        //     // Handle network or other errors
-        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
-        // });
         form.transform((data) => ({
             ...data,
             // remember: remember,

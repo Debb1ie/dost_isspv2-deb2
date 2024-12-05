@@ -10,7 +10,7 @@
                 <p class="note-lbl mt-4 ml-5">
                     Indicate the total number of employees including those on part-time or full-time basis, regular, contractual, and casual employees and those assigned to regional/extension, provincial, and other offices.
                 </p>
-                <div class="flex justify-center py-5 px-5">
+                <div class="flex justify-center py-2 px-5">
                     <!-- table -->
                     <table class="w-full border-2 border-collapse border-gray-300">
                         <thead class="border mx-5 text-white bg-sidebar">
@@ -35,14 +35,23 @@
                             <!-- For the input fields -->
                             <tr>
                                 <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
+                                    NO. OF ACTUAL PLANTILLA POSITIONS
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-center w-1/6 border-gray-300 border-2 font-bold">
+                                    {{  no_actual_plntlla_pstn  }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="bg-sidebar border-2 py-3 px-5 text-left text-white font-bold">
                                     FILLED-UP PLANTILLA POSITIONS
                                 </td>
-
                                 <!-- Male Filled Up Input -->
                                 <td class="text-center w-1/6 border-gray-300 border-2">
                                     <input @input="validateNumber($event, 'male_filled_up')" v-model="formOrgStructure.male_filled_up" :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                         class="male-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                        placeholder="Number of Employees">
+                                        placeholder="Number of Employees" @blur="checkAndSaveDraft('org_structure', 'male_filled_up','')">
                                         <p v-if="errors.male_filled_up" class="text-red-500 text-xs mt-1 text-error">{{errors.male_filled_up[0] }}</p>
                                 </td>
 
@@ -51,7 +60,7 @@
                                     <input @input="validateNumber($event, 'female_filled_up')"
                                         v-model="formOrgStructure.female_filled_up" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                        placeholder="Number of Employees">
+                                        placeholder="Number of Employees" @blur="checkAndSaveDraft('org_structure', 'female_filled_up','')">
                                         <p v-if="errors.female_filled_up" class="text-red-500 text-xs mt-1 text-error">{{errors.female_filled_up[0] }}</p>
                                 </td>
 
@@ -70,7 +79,7 @@
                                     <input @input="validateNumber($event, 'male_contractual')"
                                         v-model="formOrgStructure.male_contractual" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="male-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                        placeholder="Number of Employees">
+                                        placeholder="Number of Employees" @blur="checkAndSaveDraft('org_structure', 'male_contractual','')">
                                         <p v-if="errors.male_contractual" class="text-red-500 text-xs mt-1 text-error">{{errors.male_contractual[0] }}</p>
                                 </td>
 
@@ -79,7 +88,7 @@
                                     <input @input="validateNumber($event, 'female_contractual')"
                                         v-model="formOrgStructure.female_contractual" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-contractual-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                        placeholder="Number of Employees">
+                                        placeholder="Number of Employees" @blur="checkAndSaveDraft('org_structure', 'female_contractual','')">
                                         <p v-if="errors.female_contractual" class="text-red-500 text-xs mt-1 text-error">{{errors.female_contractual[0] }}</p>
                                 </td>
 
@@ -98,7 +107,7 @@
                                     <input @input="validateNumber($event, 'male_non_permanent')"
                                         v-model="formOrgStructure.male_non_permanent" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="male-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                        placeholder="Number of Employees">
+                                        placeholder="Number of Employees" @blur="checkAndSaveDraft('org_structure', 'male_non_permanent','')">
                                         <p v-if="errors.male_non_permanent" class="text-red-500 text-xs mt-1 text-error">{{errors.male_non_permanent[0] }}</p>
                                 </td>
 
@@ -107,7 +116,7 @@
                                     <input @input="validateNumber($event, 'female_non_permanent')"
                                         v-model="formOrgStructure.female_non_permanent" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                         class="female-non-permanent-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                        placeholder="Number of Employees">
+                                        placeholder="Number of Employees" @blur="checkAndSaveDraft('org_structure', 'female_non_permanent','')">
                                         <p v-if="errors.female_non_permanent" class="text-red-500 text-xs mt-1 text-error">{{errors.female_non_permanent[0] }}</p>
                                 </td>
 
@@ -136,6 +145,7 @@
                         </tbody>
                     </table>
                 </div>
+                <p v-if="autosave.autosave_msg_hr" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_hr }}</p>
                 <div class="mb-6"></div>
             </div>  
             <!-- Current Annual ICT Budget -->
@@ -158,7 +168,7 @@
                                  &nbsp;<span class="text-red-500">*</span></span>
                                 <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                     class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
-                                    @change="handleInput($event, item, `budget.${index}.budget_src_fund`, 'budget_src_fund','frm')">
+                                    @change="handleInput($event, item, `budget.${index}.budget_src_fund`, 'budget_src_fund','frm'), checkAndSaveDraft('ict_budget', 'budget_src_fund', `budget.${index}.budget_src_fund`)">
                                     <option v-for="(fund, fundIndex) in fundSourcesArray" :key="fundIndex" :value="fund.fnd_id">
                                         {{ fund.fnd_name }}
                                     </option>
@@ -172,7 +182,7 @@
                                  &nbsp;<span class="text-red-500">*</span></span>
                                 <TextInput v-model="item.budget_amount" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                    id="budget_amount"  placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `budget.${index}.budget_amount`, 'budget_amount','frm')" @blur="formatAmount(item, 'budget_amount', index)"/>
+                                    id="budget_amount"  placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `budget.${index}.budget_amount`, 'budget_amount','frm')" @blur="formatAmount(item, 'budget_amount', index), checkAndSaveDraft('ict_budget','budget_amount', `budget.${index}.budget_amount`)"/>
                                 <p v-if="errors[`budget.${index}.budget_amount`]" class="text-red-500 text-sm mt-1 text-error">
                                     {{ errors[`budget.${index}.budget_amount`][0] }} </p>
                             </div>
@@ -192,6 +202,7 @@
                         </div>
                     </div>
                 </div>
+                <p v-if="autosave.autosave_msg_budget" class="text-gray-500 text-sm italic ml-6 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_budget }}</p>
                 <div class="mb-6"></div>
             </div>
             <!-- Present ICT Situation -->
@@ -208,10 +219,11 @@
                 </p>
                 <!-- text editor -->
                 <div class="px-5 static mt-4">
-                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" :readonly="isDisabled" id="textEditorReadOnly"></TextEditor> 
+                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" :readonly="isDisabled" id="textEditorReadOnly" @mouseleave="checkAndSaveDraft('org_structure', 'present_ict_situation','')"></TextEditor> 
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
-                <div class="mb-8"></div>
+                <p v-if="autosave.autosave_msg_pis" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_pis }}</p>
+                <div class="mb-6"></div>
             </div>  
              <!-- Strategic Concerns for ICt Use -->
              <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
@@ -443,10 +455,11 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
 
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
 import { vInfiniteScroll } from '@vueuse/components';
 import { useTableData } from "../composables/tables.js";
+import { errorMessages } from "vue/compiler-sfc";
 
 export default {
     directives: {
@@ -471,6 +484,7 @@ export default {
             editMode: false,
             ssp_id: 0,
             agn_name: "",
+            no_actual_plntlla_pstn: 0,
             formOrgStructure: {
                 male_filled_up: '',
                 female_filled_up: '',
@@ -515,16 +529,31 @@ export default {
             //MFO Modal form
             errors: {},
             errors_mod: {},
+            autosave: {},
             //Current Annual ICT Budget
             budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
             //Strategic Concerns for ICT Use
-            ict_use: reactive([{ con_id: 0, int_time: "", problem: "", intended: "" }])
+            ict_use: reactive([{ con_id: 0, int_time: "", problem: "", intended: "" }]),
+
+            initialField: {
+                male_filled_up: "",
+                female_filled_up: "",
+                male_contractual: "",
+                female_contractual: "",
+                male_non_permanent: "",
+                female_non_permanent: "",
+                present_ict_situation: "",
+            },
+            initialValue_budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
         };
     },
 
     setup() {
         const mfo_ssp_id = ref(0);
-        const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}`, 'mfo_desc');
+        const mfo_start = ref(0);
+        const mfo_end = ref(0);
+        //const version = ref(0);
+        const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}`, 'mfo_desc');
         return {
             mfoTable
         };
@@ -533,7 +562,8 @@ export default {
     computed: {
         //listen to year & agency changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
+        ...mapGetters('agency', ['agencyID']),
+        // ...mapState('sel_version', ['selectedVersion']),
     },
 
     methods: {
@@ -621,25 +651,25 @@ export default {
                 this.isLoading = true;	
                 let start,end;
                 if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
-                start = this.startYear;
-                end = this.endYear;
+                    start = this.startYear;
+                    end = this.endYear;
                 }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
-                start = this.startCY;
-                end = this.endCY;
+                    start = this.startCY;
+                    end = this.endCY;
                 }else{
-                start = new Date().getFullYear();
-                end = new Date().getFullYear();
+                    start = new Date().getFullYear();
+                    end = new Date().getFullYear();
                 }
-                console.log(start + '-' + end)
                 //check if initial or dynamic agency id variables has value
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 //validation to check for editable fields
-                this.fetchUserData(agency);
+                this.fetchUserData(agency, start, end);
                 await axios
                     .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                     .then((res) => {
                         //this.tableData = res.data;
                         this.agn_name = res.data.agn_name,
+                        this.no_actual_plntlla_pstn = res.data.agn_plantilla,
                         this.ssp_id = res.data.ssp_id ?? 0,
                         this.formOrgStructure = {
                             male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
@@ -651,9 +681,19 @@ export default {
                             present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
                         };
                         //load Strategic Concerns for ICT Use records (MFOs)
-                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id)
-                        this.fetchBudgetData();
+                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end);
+                        this.fetchBudgetData(this.ssp_id + "-" + start + "-" + end);
                         this.loadMFOs();
+                        //assign fetched values to initial values
+                        this.initialField = {
+                            male_filled_up: this.formOrgStructure.male_filled_up,
+                            female_filled_up: this.formOrgStructure.oc_no_prov_offices,
+                            male_contractual: this.formOrgStructure.male_contractual,
+                            female_contractual: this.formOrgStructure.female_contractual,
+                            male_non_permanent: this.formOrgStructure.male_non_permanent,
+                            female_non_permanent: this.formOrgStructure.female_non_permanent,
+                            present_ict_situation: this.formOrgStructure.present_ict_situation,
+                        }
                         //Get total numbers of Employees
                         const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
                         const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
@@ -674,6 +714,118 @@ export default {
                     .catch();
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
+            }finally{
+                this.isLoading = false;	
+            }
+        },
+        //call autosave data per field
+        checkAndSaveDraft(module, field, err) {
+            // Check if the value has changed
+            if (module === 'ict_budget') {
+                // Iterate through each item in the budget array and compare it to initialValue_budget
+                const isChanged = this.budget.some((newItem, index) => {
+                    const initialItem = this.initialValue_budget[index];
+
+                    // Ensure that both newItem and initialItem exist
+                    if (!newItem) {
+                        return false; // Skip if either is undefined
+                    }
+
+                    // Check if any field is empty or undefined before checking for changes
+                    if ( 
+                        !newItem.budget_src_fund || 
+                        !newItem.budget_amount ||
+                        newItem.budget_src_fund === "" ||
+                        newItem.budget_amount === ""
+                    ) {
+                        console.log('Cannot save as draft: Some fields are empty or undefined.');
+                        return false; // Skip the save action if any field is empty or undefined
+                    }
+
+                     // Check for duplicate budget_src_fund in the entire budget array
+                    const isDuplicate = this.budget.some((otherItem, otherIndex) => {
+                        return (
+                            otherIndex !== index && // Don't compare to itself
+                            otherItem.budget_src_fund === newItem.budget_src_fund // Same src_fund value
+                        );
+                    });
+                    if (isDuplicate && field == 'budget_src_fund') {
+                        console.log(`Cannot save as draft: Duplicate budget_src_fund found: ${newItem.budget_src_fund}`);
+                        this.errors[err] = ['This source of funds has already been selected.'];
+                        return false; // Skip the save action if there's a duplicate
+                    }
+
+                    // Compare field by field. We check if the user updated any of the fields.
+
+                    switch (field) {
+                        case 'budget_fnd_time':
+                            return newItem.budget_fnd_time !== initialItem.budget_fnd_time;
+                        case 'budget_src_fund':
+                            return newItem.budget_src_fund !== initialItem.budget_src_fund;
+                        case 'budget_amount':
+                            return newItem.budget_amount !== initialItem.budget_amount;
+                        default:
+                            // If no field is specified, check all fields
+                            return newItem.budget_fnd_time !== initialItem.budget_fnd_time ||
+                                newItem.budget_src_fund !== initialItem.budget_src_fund ||
+                                newItem.budget_amount !== initialItem.budget_amount;
+                    }
+                });
+
+                if (isChanged) {
+                    this.saveAsDraft(module, field, this.budget);
+                    this.errors[err] = [''];
+                }
+            }else{
+                const newValue = this.formOrgStructure[field];
+                if (newValue !== this.initialField[field]) {
+                    // If the value has changed, save the draft
+                    this.saveAsDraft(module, field, newValue);
+                }else{
+                    this.autosave = false;
+                }
+            }
+        },
+        async saveAsDraft(module, field, updatedValue) {
+            let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+            const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+            const formData = new FormData();
+            formData.append('agencyID', agencyID);
+            formData.append('sspID', this.ssp_id);
+            formData.append('module', module);
+            formData.append('field', field);
+            formData.append('startYear', startYear);
+            formData.append('endYear', endYear);
+            // Append budget data
+            if(module == 'ict_budget'){
+                this.budget.forEach((budgetItem, index) => {
+                    for (const key in budgetItem) {
+                        if (budgetItem.hasOwnProperty(key)) {
+                            formData.append(`budget[${index}][${key}]`, budgetItem[key]);
+                        }
+                    }
+                });
+            }else{
+                formData.append('updatedValue', updatedValue);
+            }
+            
+            const response = await axios.post('/save-as-draft-org-structure', formData, {
+                headers: {
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                }
+            });
+            this.autosave = response.data['updatedField'];
+            this.ssp_id = response.data['sspID'];
+            console.log(this.ssp_id);
+            setTimeout(() => {
+                this.autosave = {};
+            }, 8000);
+            //Set the initial value to the latest one
+            if(module == 'ict_budget'){
+                this.fetchBudgetData(this.ssp_id + "-" + startYear + "-" + endYear);
+            }else{
+                this.initialField[field] = this.formOrgStructure[field];
             }
         },
         validateValue(value){
@@ -688,12 +840,19 @@ export default {
             return formattedUseDesc;
         },
         //Get ICT Budget
-        fetchBudgetData: function () {
+        fetchBudgetData: function (data) {
             axios
-                .get("/get-ict-budget/" + this.ssp_id)
+                .get("/get-ict-budget/" + data)
                 .then((res) => {
                     if(res.data.length > 0){
-                        this.budget.splice(0); // Clear existing data
+                        this.budget.splice(0);// Clear existing data 
+                        this.initialValue_budget.splice(0);// Clear existing data 
+                         // Create a deep copy of the initial data and store it separately
+                        this.initialValue_budget = res.data.map(item => ({
+                            budget_fnd_time: item.fnd_time,
+                            budget_src_fund: item.fnd_source,
+                            budget_amount: item.fnd_amount
+                        }));
                         res.data.forEach((item, index) => {
                             // Map each item to a new object with desired property names
                             const value = parseFloat(item.fnd_amount.replace(/,/g, ''));
@@ -709,6 +868,7 @@ export default {
                     }else{
                         this.budget.splice(0); 
                         this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
+                        this.initialValue_budget = [{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }];
                     }    
                 })
                 .catch((error) => {
@@ -738,8 +898,9 @@ export default {
                 formData.append('ssp_startYear', startYear);
                 formData.append('ssp_endYear', endYear);
                 formData.append('ssp_agency', agency);
-                console.log(formData.toString());
-                //const response = await axios.post('/store-is-strat', formData);
+                formData.append('agencyID', agency);
+                formData.append('verifyStartYear', startYear);
+                formData.append('verifyEndYear', endYear);
                 const response = await axios.post('/store-org-struct', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -777,6 +938,9 @@ export default {
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors
+                if(error.code == 419){
+                    window.location.reload();
+                }
                 Swal.fire({
                     icon: 'error',
                     title: 'Oops...',
@@ -832,6 +996,8 @@ export default {
                 formData.append('ssp_startYear', startYear);
                 formData.append('ssp_endYear', endYear);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('verifyStartYear', startYear);
+                formData.append('verifyEndYear', endYear);
                 const response = await axios.post('/store-stratConcern', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -842,6 +1008,7 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_mod = response.data.errors;
+                    this.isLoading = false;
                 }else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
@@ -871,11 +1038,7 @@ export default {
                         let operationPromise;
                         this.mfoTable.resetTable(); 
                         // Determine which operation to perform based on `ssp_id`
-                        if (this.ssp_id > 0) {
-                            operationPromise = this.loadMFOs();
-                        } else {
-                            operationPromise = this.getOrgStructureData();
-                        }
+                        operationPromise = this.getOrgStructureData();
 
                         // Ensure the spinner is hidden after all processes have completed
                         operationPromise
@@ -893,6 +1056,8 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
+            }finally{
+                this.isLoading = false;
             }
         },
         //load database required list
@@ -1093,6 +1258,19 @@ export default {
                     this.errors[`budget.${i}.budget_amount`] = [''];
                 }
             }
+
+            // Check for duplicate budget_src_fund
+            if (this.budget.length > 1) {
+                const selectedFunds = this.budget.slice(0, this.budget.length - 1).map(b => b.budget_src_fund);
+                const newBudgetSource = this.budget[this.budget.length - 1].budget_src_fund;
+
+                if (selectedFunds.includes(newBudgetSource)) {
+                    this.errors[`budget.${this.budget.length - 1}.budget_src_fund`] = ['This source of funds has already been selected.'];
+                    return;
+                }
+            }
+
+            // If there are no errors, add a new row
             this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
         },
         removeRow: function (index, fnd_time, type) {
@@ -1237,17 +1415,22 @@ export default {
             axios
                 .get("/get-ict-uses/" + ops_id)
                 .then((res) => {
-                    this.ict_use.splice(0); // Clear existing data
-                    res.data.forEach((item, index) => {
-                        // Map each item to a new object with desired property names
-                        const newItem = {
-                            con_id: item.con_id,
-                            problem: item.con_desc,
-                            intended: item.use_desc,
-                            int_time: item.use_time,
-                        };
-                        this.ict_use.push(newItem); // Assign each mapped item to budget using the index
-                    });
+                    if(res.data.length > 0){
+                        this.ict_use.splice(0); // Clear existing data
+                        res.data.forEach((item, index) => {
+                            // Map each item to a new object with desired property names
+                            const newItem = {
+                                con_id: item.con_id,
+                                problem: item.con_desc,
+                                intended: item.use_desc,
+                                int_time: item.use_time,
+                            };
+                            this.ict_use.push(newItem); // Assign each mapped item to budget using the index
+                        });
+                    }else{
+                        this.ict_use.splice(0); 
+                        this.ict_use.push({ con_id: 0, int_time: "", problem: "", intended: "" });
+                    }    
                     this.isLoading = false;
                 })
                 .catch((error) => {
@@ -1272,7 +1455,7 @@ export default {
                         if(this.mfo_id){
                             this.delStratConcern(this.mfo_id, type);
                         }
-                        // Success case
+                        //Success case
                         Swal.fire({
                             icon: 'success',
                             title: 'Strategic Concern for ICT Use deleted successfully.',
@@ -1280,7 +1463,7 @@ export default {
                         }).then(() => {
                             this.closeModal();  
                             this.isLoading = true;
-                             this.mfoTable.resetTable();
+                            this.mfoTable.resetTable();
                             this.loadMFOs();
                         });
                     }
@@ -1306,7 +1489,17 @@ export default {
             const globalStateAgency = inject('globalStateAgency');
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
+        // getSelVersion(version) {
+        //     //Call Your method logic here
+        //     this.selVersion = version;
+        //     this.getOrgStructureData();
+        //     this.errors.present_ict_situation = [''];
+        //     //console.log('Method called with value:', version);
+        // },
     },
+    // created(){
+    //     this.selVersion = localStorage.getItem("versionNo");
+    // },
     mounted() {
         //Get selected calendar year
         this.getSelCY();
@@ -1318,6 +1511,9 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
+        // selectedVersion(newValue) {
+        //     this.getSelVersion(newValue);
+        // },
     },
 };
 </script>

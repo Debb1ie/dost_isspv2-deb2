@@ -112,8 +112,8 @@ export default {
     VueDatePicker
   },
   data() {
-    const currentYear = new Date().getFullYear() + 10;
-    const initialYear = 1900;
+    const currentYear = new Date().getFullYear() + 14;
+    const initialYear = 2000;
     const yearList = [];
     for (let year = initialYear; year <= currentYear; year++) {
       yearList.push(year);

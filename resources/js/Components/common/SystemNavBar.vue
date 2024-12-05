@@ -53,6 +53,11 @@
         </div>
         <div class="mt-2"></div>
         <hr class="nav-hr" />
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 <script>
@@ -86,8 +91,22 @@ export default {
             return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
         },
         // Events
+        // logout() {
+        //     router.post(route('logout'));
+        //     //window.location.reload();
+        // },
         logout() {
-            router.post(route('logout'));
+            router.post(route('logout'), {}, {
+                onSuccess: () => {
+                    // Set a delay before reloading the page
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000); // Adjust the delay (in milliseconds) as needed
+                },
+                onError: (error) => {
+                    console.error('Logout failed:', error);
+                },
+            });
         },
         setDropdown: function (value) {
             this.isOpen = value;

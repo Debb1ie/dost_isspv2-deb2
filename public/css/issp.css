@@ -108,6 +108,15 @@
     background-color: #0C6787; /* Adjust the color as needed */
     border-radius: 6px; /* Adjust the border radius as needed */
   }
+
+  .vertical-line {
+    display: inline-block;
+    width: 3px; /* Adjust the width as needed */
+    /* height: 60px; Adjust the height as needed */
+    border: none;
+    background-color: #bfc3c5; /* Adjust the color as needed */
+    border-radius: 6px; /* Adjust the border radius as needed */
+  }
   
   .sel-agn{
     border-radius: 20px;
@@ -144,6 +153,25 @@
     font-weight: 600;
     font-size: 31px;
     color: #278FA6;
+  }
+
+  .revision-lbl{
+    font-family: 'Rubik', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #278FA6;
+  }
+
+  .scrlbr-size{
+    scrollbar-width: thin;
+  }
+
+  .border-l-2 {
+    border-left-width: 2px;
+  }
+
+  .border-gray-300 {
+      border-color: #d1d5db;
   }
   
   .page-title{
@@ -251,6 +279,10 @@
   .sys-navbar {
   position: sticky;
   top: 30px; /* Offset to align with the top of the navbar */
+  }
+
+  .max-100{
+    max-width: 100%;
   }
   
   .rounded-pnl{
@@ -1020,6 +1052,44 @@
 
 .suggestions-list li:hover {
   background-color: #f0f0f0;
+}
+
+.version-pd{
+  margin-top: 15px;
+  margin-right: -35px;
+}
+.appearance-none{
+  appearance: none;
+}
+
+/* Target the specific disabled select with id #rr_allot_class */
+#rr_allot_class:disabled {
+  background-color: #f9fafb;  /* Set a light background color */
+  color: #333333;  /* Set a dark text color */
+  border-color: #d2d4d7;  /* Change the border color */
+  opacity: 1;  /* Remove the grayed-out opacity */
+}
+
+/* Optional: Target the option elements within the disabled select */
+#rr_allot_class:disabled option {
+  background-color: #f9fafb;  /* Set same background for options */
+  color: #333333;  /* Set text color for options */
+}
+
+.small-upload {
+  max-width: 30%;
+}
+
+.col-5 {
+  width: 3%;
+}
+
+.col-40 {
+  width: 42%;
+}
+
+.col-25 {
+  width: 25%;
 }
 
 

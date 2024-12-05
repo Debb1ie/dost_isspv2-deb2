@@ -10,6 +10,7 @@ use App\Models\LibraryICTCategory;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class ICTItemController extends Controller
 {
@@ -50,23 +51,31 @@ class ICTItemController extends Controller
         try{
             $messages = [
                 'required' => 'This field is required.',
-                'itm_name.unique' => 'Item Name already exists.',
+                'itm_name.unique' => 'Item Name under the same Item Class already exists.',
             ];
             $rules = [
                 'itm_category' => 'required',
                 'itm_name' => 'required',
                 'itm_cost' => 'required',
                 'itm_unit' => 'required',
+                'itm_class' => 'required',
             ];
             
-            // Conditionally add the unique rule only if id is 0
-            if ($request->itm_id == 0) {
-                $rules['itm_name'] .= '|unique:tblobject_items';
-            }else{
-                $rules['itm_name'] .= '|unique:tblobject_items,itm_name,' . $request->itm_id . ',itm_id';
+            // Conditionally add the unique rule for itm_name and itm_class
+            if($request->itm_id == 0) {
+                // If itm_id is 0, we are creating a new record
+                $rules['itm_name'] = ['required', Rule::unique('tblobject_items')->where(function ($query) use ($request) {
+                    return $query->where('itm_class', $request->itm_class); // Ensures unique name/class combination
+                })];
+            }else {
+                // If itm_id is not 0, we are updating an existing record
+                $rules['itm_name'] = ['required', Rule::unique('tblobject_items')->where(function ($query) use ($request) {
+                    return $query->where('itm_class', $request->itm_class); // Ensures unique name/class combination
+                })->ignore($request->itm_id, 'itm_id')];
             }
-            $validator = Validator::make($request->all(), $rules, $messages);  
-    
+
+            $validator = Validator::make($request->all(), $rules, $messages);
+
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
@@ -85,6 +94,7 @@ class ICTItemController extends Controller
                         'itm_unit' => strtolower($data['itm_unit']),
                         'itm_cat_id' => $data['itm_category'],
                         'itm_itm_id' => $data['itm_parent'],
+                        'itm_class' => $data['itm_class'],
                     ]
                 );
 

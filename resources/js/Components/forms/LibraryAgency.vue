@@ -21,7 +21,24 @@
                         <div class="border-b border-gray-400"></div>
                         <div class="mt-6 mx-5">
                             <input type="hidden" v-model="frmModal.agn_id"/>
-                            <span class="flex flex-row label-text">Name of Agency</span>
+                            <span class="flex flex-row label-text">Agency Logo</span>
+                            <FileUpload ref="img_file" class="bg-transparent overflow-hidden small-upload" :initial-value="agn_logo" @file-selected="handleFileSelected"
+                            :iconSize="'22px'"       
+                            :textSize="'13px'"      
+                            :buttonSize="'12px'"    
+                            :buttonPadding="'4px 8px'" 
+                            :deleteIconSize="'10px'"
+                            :iconMarginTop="'10px'"
+                            :fileNameMarginTop="'5px'"
+                            :dragTextMarginTop="'5px'"
+                            :orTextMarginTop="'5px'"
+                            :buttonMarginTop="'10px'"
+                            :fileSizeMarginTop="'8px'"
+                            :deleteIconMarginTop="'2px'"  />
+                            <p v-if="errors.agn_logo" class="text-red-500 text-sm mt-1 text-error">{{ errors.agn_logo[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Agency Name</span>
                             <TextInput id="agn_name" type="text"
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                     required v-model="frmModal.agn_name" @input="clearError('agn_name')"/>
@@ -220,6 +237,7 @@ import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
+import FileUpload from "../FileUpload.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
@@ -244,6 +262,7 @@ export default {
         TextAreaInput,
         TextInput,
         Modal,
+        FileUpload
     },
     props: ["data", "errors", "title"],
     beforeMount() {
@@ -260,7 +279,7 @@ export default {
                 agn_head_fname: "",
                 agn_head_mi: "",
                 agn_head_lname: "",
-                agn_head_sfx: ""
+                agn_head_sfx: "",
             },
             errors: {},
             editMode: false,
@@ -280,6 +299,8 @@ export default {
             sortableColumns: ['AGENCY CODE', 'AGENCY / INSTITUTION'],
             tableRowID: 'agn_id',
             isLoading: true,
+            file_logo: null,
+            agn_logo: '',
         };
     },
 
@@ -322,10 +343,15 @@ export default {
                 agn_head_fname: "",
                 agn_head_mi: "",
                 agn_head_lname: "",
-                agn_head_sfx: ""
+                agn_head_sfx: "",
             };
+            this.file_logo = null;
+            this.agn_logo = "";
             this.errors = {};
             this.editMode = false;
+        },
+        handleFileSelected(file) {
+            this.file_logo = file; // Store the selected file in the parent component
         },
         sortColumn(column) {
             // Toggle sorting direction if sorting the same column
@@ -391,9 +417,7 @@ export default {
         //Edit agency record
         edit_data(index) {
             this.editMode = true;
-
             const record = this.agencyTable.data.value[index];
-
             this.frmModal = {
                 agn_id : record.agn_id,
                 agn_code : record.agn_code,
@@ -401,18 +425,26 @@ export default {
                 agn_group : record.agn_group,
                 agn_website : record.agn_website,
                 agn_head_fname : record.agn_head_fname,
-                agn_head_mi : record.agn_head_mi,
+                agn_head_mi : record.agn_head_mi ?? null,
                 agn_head_lname : record.agn_head_lname,
-                agn_head_sfx : record.agn_head_sfx,
+                agn_head_sfx : record.agn_head_sfx ?? null,
             };
+            this.agn_logo = record.agn_logo ?? null;
             this.isOpen = true;
         },
         //Save Agency record
         async saveAgency() {
             try {
                 this.isLoading = true;
+                const formData = new FormData();
+                
+                // Append additional fields from frmAgency object
+                for (const key in this.frmModal) {
+                    formData.append(key, this.frmModal[key]); 
+                }
+                formData.append('agn_logo', this.file_logo === undefined || this.file_logo === null || this.file_logo === '' ? '' : this.file_logo);
                 const msg = this.editMode === false ? 'added' : 'updated';
-                const response = await axios.post('/store-agency', this.frmModal, {
+                const response = await axios.post('/store-agency', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }

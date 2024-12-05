@@ -7,7 +7,44 @@
     </div>
   </div>
 </template>
+<style lang="css" scoped>
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 250px;
+}
 
+.chart-overlay {
+  position: absolute;
+  top: 95%;
+  left: 50%;
+  transform: translate(-50%, -90%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-width: 100%;
+  max-width: 140px;
+  height: 290px;
+  pointer-events: auto;
+}
+
+.totalVal {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: large;
+  color: white;
+  z-index: 10;
+  align-items: baseline;
+  transition: transform 0.3s ease;
+}
+
+.totalVal.lowered {
+  transform: translate(-50%, 3%);
+}
+</style>
 <script>
 import Highcharts, { color } from 'highcharts';
 import drilldown from 'highcharts/modules/drilldown';
@@ -63,12 +100,17 @@ export default {
           }
         },
         legend: {
+          enabled: true,
           itemStyle: {
               color: this.chartData.legendColor
           },
-          legendItemClick: function(e) {
-              e.preventDefault();
-          }
+          // layout: 'vertical',
+          // align: 'right',
+          // verticalAlign: 'bottom middle',
+          // floating: true,
+          // maxHeight: 200, // Set a maximum height for the legend
+          scrollable: true, // Enable scrolling
+          useHTML: true
         },
         colors: this.chartData.backgroundColor,
         credits: {
@@ -111,7 +153,10 @@ export default {
             cursor: 'pointer',
             point: {
               events: {
-                click: this.handlePointClick
+                click: this.handlePointClick,
+                legendItemClick: function(e){
+                    e.preventDefault();
+                }
               }
             }
           },
@@ -119,16 +164,15 @@ export default {
         accessibility: {
           enabled: false
         },
-        tooltip: {
-          headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
-          pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-            '<b>{point.value}</b> of total<br/>'
-        },
         series: [{
           name: this.chartData.title,
           colorByPoint: true,
           data: this.chartData.mainData,
         }],
+        tooltip: {
+          headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+          pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' + '<b>{point.value}</b> of total<br/>'
+        },
         drilldown: {
           series: this.chartData.drilldownData,
           breadcrumbs: {
@@ -145,11 +189,6 @@ export default {
           },
         }
       });
-    },
-    drillUp() {
-      if (this.chart) {
-        this.resetPosition; // Call Highcharts API method to drill up
-      }
     },
     updateChartData() {
       const mainSeries = this.chart.series[0];
@@ -169,6 +208,7 @@ export default {
       }
     },
     handlePointClick(event) {
+      console.log('clicked');
       if(this.chartData.isDrilldown == 0) {
         this.isClicked = true;
         this.totalValue(event.point);
@@ -199,42 +239,3 @@ export default {
   }
 };
 </script>
-
-<style scoped>
-.chart-container {
-  position: relative;
-  width: 100%;
-  height: 250px;
-}
-
-.chart-overlay {
-  position: absolute;
-  top: 95%;
-  left: 50%;
-  transform: translate(-50%, -90%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  pointer-events: none; 
-  min-width: 100%;
-  max-width: 140px;
-  height: 290px;
-}
-
-.totalVal {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: large;
-  color: white;
-  z-index: 10;
-  align-items: baseline;
-  transition: transform 0.3s ease;
-}
-
-.totalVal.lowered {
-  transform: translate(-50%, 3%);
-}
-</style>

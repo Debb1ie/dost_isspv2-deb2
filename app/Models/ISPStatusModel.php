@@ -12,6 +12,7 @@ class ISPStatusModel extends Model
     protected $primaryKey = 'sts_agn_id';
     protected $fillable = [
         'sts_agn_id',
+        'sts_ssp_id',
         'sts_time',
         'sts_stage',
         'sts_remarks',

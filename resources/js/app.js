@@ -18,7 +18,7 @@ import disableAll from './Directives/disabledAllInputsDirectives.js';
 import store from './store.js'; //store dynamically selected year from the side menu
 
 // import { csrfTokenMixin } from './Components/mixin/csrf.js';
-
+import axios from 'axios';
 
 import {
     faGripVertical, //slider
@@ -94,7 +94,9 @@ import {
     faSquareCaretDown,
     faUserGear,
     faTv,
-    faPhone
+    faPhone,
+    faClockRotateLeft,
+    faFilter,
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
@@ -171,7 +173,9 @@ library.add(
     faSquareCaretDown,
     faUserGear,
     faTv,
-    faPhone
+    faPhone,
+    faClockRotateLeft,
+    faFilter
 );
 
 const appName =
@@ -190,6 +194,30 @@ const globalStateAgency = reactive({
     globalAgencyID: 0,
   });
 
+const globalStateVersion = reactive({
+    globalVersionNo: 0,
+});
+
+// Set default headers if necessary
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+axios.defaults.headers.common['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+// Axios response interceptor
+axios.interceptors.response.use(
+    response => response,
+    error => {
+        if (error.response && error.response.status === 419) { // 419 is the status code for CSRF token mismatch
+            //alert('Session expired. Please refresh the page.');
+            console.log('Session expired. Please refresh the page.');
+            window.location.reload();
+            // Optionally, redirect to the login page or a specific route
+            // window.location.href = '/login'; // Uncomment to redirect
+        }
+        return Promise.reject(error);
+    }
+);
+
+
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
 
@@ -204,6 +232,7 @@ createInertiaApp({
             .provide('globalState', globalState)
             .directive('disable-all', disableAll)
             .provide('globalStateAgency', globalStateAgency)
+            .provide('globalStateVersion', globalStateVersion)
             .mount(el);
     },
     progress: {

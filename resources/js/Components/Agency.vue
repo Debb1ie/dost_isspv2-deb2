@@ -149,10 +149,10 @@ export default {
         agencyName: 'checkAgency',
         agencyID(newVal) {
         const agency = this.agenciesOptions.find(agency => agency.value === newVal);
-        if (agency) {
-            this.buttonText = agency.label;
+            if (agency) {
+                this.buttonText = agency.label;
+            }
         }
-    }
     },
 };
 </script>

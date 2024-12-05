@@ -19,6 +19,7 @@
             <div class="mt-6 space-x-4">
               <YearPicker @years-updated="handleYearUpdate"></YearPicker>
             </div>
+            <p v-if="error_cy" class="text-red-500 text-sm text-error">{{ error_cy[0] }}</p>
             <select name="rpt_section" id="rpt_section"
                     class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                     :disabled="!rpt_cy_end"
@@ -41,9 +42,7 @@
               <option value="Part V. A.">Part V. A. ICT Projects Implementation Schedule</option>
               <option value="Part V. B.">Part V. B. Information Systems (IS) Implementation Schedule</option>
               <option value="Part V. C.">Part V. C. Summary of Investments</option>
-              <option value="Part V. D. Year 1">Part V. D. Year 1 Cost Breakdown</option>
-              <option value="Part V. D. Year 2">Part V. D. Year 2 Cost Breakdown</option>
-              <option value="Part V. D. Year 3">Part V. D. Year 3 Cost Breakdown</option>
+              <option value="Part V. D.">Part V. D. Cost Breakdown</option>
             </select>
             <div class="w-full flex flex-row justify-end mt-12">
               <div class="flex flex-row gap-3">
@@ -101,6 +100,7 @@ export default {
       initialAgencyID: 0,
       pdfUrl: '',
       isLoading: false,
+      error_cy: ''
     };
     
   },
@@ -125,61 +125,66 @@ export default {
     },
     previewSpecificPage() {
       try {
-      const sectionPageMap = {
-        'Part I. A.': 1,
-        'Part I. B.': 2,
-        'Part I. C.': 3,
-        'Part I. D.': 4,
-        'Part I. E.': 5,
-        'Part II. A.': 6,
-        'Part II. B.': 7,
-        'Part II. C.': 8,
-        'Part II. D.': 9,
-        'Part III. A.': 10,
-        'Part III. B.': 11,
-        'Part III. C.': 12,
-        'Part IV. A.': 13,
-        'Part IV. B.': 14,
-        'Part V. A.': 15,
-        'Part V. B.': 16,
-        'Part V. C.': 17,
-        'Part V. D. Year 1': 18,
-        'Part V. D. Year 2': 19,
-        'Part V. D. Year 3': 20
-      };
-
-      const pdfNumber = sectionPageMap[this.selectedSection] || null;
-      // window.location.href = '/report/pdf/' + pdfNumber;
-        // Post data to the route
-        axios.post('/report/store-pdf', {
-          rpt_type: this.rpt_type,
-          rpt_cy_start: this.rpt_cy_start,
-          rpt_cy_end: this.rpt_cy_end,
-          selectedSection: pdfNumber,
-          selectedAgency:  this.agency,
-          pdfNumber: pdfNumber
-        })
-        .then(response => {
-          this.isLoading = true;
-          const routeData = '/report/generate-pdf/' + pdfNumber;
-          axios.get(routeData)
-          .then(response => {
-              this.isModalVisible = true;
-              this.pdfUrl = routeData;
-              this.isLoading = false;
-          })
-          .catch(error => {
-            console.error('Error fetching PDF:', error);
-            Swal.fire({
-                title: error.response.data.message || 'An unexpected error occurred',
-                icon: 'error',
-                confirmButtonText: 'OK'
+        const sectionPageMap = {
+          'Part I. A.': 1,
+          'Part I. B.': 2,
+          'Part I. C.': 3,
+          'Part I. D.': 4,
+          'Part I. E.': 5,
+          'Part II. A.': 6,
+          'Part II. B.': 7,
+          'Part II. C.': 8,
+          'Part II. D.': 9,
+          'Part III. A.': 10,
+          'Part III. B.': 11,
+          'Part III. C.': 12,
+          'Part IV. A.': 13,
+          'Part IV. B.': 14,
+          'Part V. A.': 15,
+          'Part V. B.': 16,
+          'Part V. C.': 17,
+          'Part V. D.': 18,
+        };
+        if(this.rpt_cy_start && this.rpt_cy_end){
+          const pdfNumber = sectionPageMap[this.selectedSection] || null;
+          // window.location.href = '/report/pdf/' + pdfNumber;
+            // Post data to the route
+            axios.post('/report/store-pdf', {
+              rpt_type: this.rpt_type,
+              rpt_cy_start: this.rpt_cy_start,
+              rpt_cy_end: this.rpt_cy_end,
+              selectedSection: pdfNumber,
+              selectedAgency:  this.agency,
+              pdfNumber: pdfNumber
+            })
+            .then(response => {
+              this.isLoading = true;
+              const routeData = '/report/generate-pdf/' + pdfNumber;
+              axios.get(routeData)
+              .then(response => {
+                  this.isModalVisible = true;
+                  this.pdfUrl = routeData;
+                  this.isLoading = false;
+              })
+              .catch(error => {
+                console.error('Error fetching PDF:', error);
+                Swal.fire({
+                    title: error.response.data.message || 'An unexpected error occurred',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    this.isLoading = false;
+                });
+              });
+            })
+            .catch(error => {
+                console.error('There was a problem with the fetch operation:', error);
             });
-          });
-        })
-        .catch(error => {
-            console.error('There was a problem with the fetch operation:', error);
-        });
+            this.error_cy = [''];
+        }else{
+          this.error_cy = ['This field is required.'];
+        }
+        
       }catch (error) {
         console.error('There was a problem with the fetch operation:', error);
       } finally {
@@ -192,6 +197,7 @@ export default {
     handleYearUpdate(data) {
       this.rpt_cy_start = data['startYear'];
       this.rpt_cy_end = data['endYear'];
+      this.error_cy = [''];
     },
     getSelAgency() {
       const globalStateAgency = inject('globalStateAgency');

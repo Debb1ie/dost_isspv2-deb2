@@ -32,26 +32,6 @@
                         </div>
                     </div>
                 </div>
-                <!-- <div class="flex justify-between mt-6 mx-5">
-                    <div class="w-16"></div>
-                    <div class="w-full md:w-3\/6">
-                        <font-awesome-icon icon="fa-solid fa-circle" class="text-sm" color="#0C6787"/>
-                        <span class="ml-4 profile-label">Focal Person Contact Details</span>
-                        <div class="mt-0 flex justify-left">
-                            <hr class="ml-1 vertical-hr" />
-                            <div class="my-3 mx-6 w-full">
-                                <div class="relative mb-4"> 
-                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-envelope" color="#9ca3af" />
-                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_email" readonly />
-                                </div>
-                                <div class="relative">
-                                    <font-awesome-icon class="absolute top-1/2 transform -translate-y-1/2 ml-4" icon="fa-solid fa-phone" color="#9ca3af" />
-                                    <TextInput class="block w-full h-10 pl-10 border-gray-400 rounded-full" v-model="frmAgency.agn_cntct_no" readonly />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div> -->
                 <div class="mb-6"></div>
             </div>
             <!-- A.1. Focal Person/s -->
@@ -164,7 +144,7 @@
                     Indicate the number of regional offices, provincial offices, and other offices, if any. Indicate the total number of actual plantilla positions.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload ref="img_file" class="bg-transparent overflow-hidden" :initial-value="file_org_chart" :disabled="isDisabled" @file-selected="handleFileSelected" @error-message="error_msg" @clear-error="clearErrorChart" />
+                    <FileUpload ref="img_file" class="bg-transparent overflow-hidden" :initial-value="file_org_chart" :disabled="isDisabled" @file-selected="handleFileSelected" @error-message="error_msg" @clear-error="clearErrorChart" @mouseleave="checkAndSaveDraft('agency', 'file_org_chart')"/>
                     <p v-if="errors.file_org_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_org_chart[0] }}</p>
                 </div>
                 <div class="flex justify-between mt-10 mx-5">
@@ -173,7 +153,7 @@
                         <div class="mt-0 flex justify-between">
                             <input @input="validateNumber($event, 'oc_no_reg_offices')" v-model="frmAgency.oc_no_reg_offices"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                    :readonly = "isDisabled" />
+                                    :readonly = "isDisabled" @blur="checkAndSaveDraft('agency', 'oc_no_reg_offices')"/>
                         </div>
                         <p v-if="errors.oc_no_reg_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_reg_offices[0] }}</p>
                     </div>
@@ -183,7 +163,7 @@
                         <div class="mt-0 flex justify-between">
                             <input @input="validateNumber($event, 'oc_no_prov_offices')" v-model="frmAgency.oc_no_prov_offices"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                    :readonly = "isDisabled" />
+                                    :readonly = "isDisabled" @blur="checkAndSaveDraft('agency', 'oc_no_prov_offices')"/>
                         </div>
                         <p v-if="errors.oc_no_prov_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_prov_offices[0] }}</p>
                     </div>
@@ -193,7 +173,7 @@
                         <div class="mt-0 flex justify-between">
                             <input @input="validateNumber($event, 'oc_no_other_offices')" v-model="frmAgency.oc_no_other_offices"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                    :readonly = "isDisabled" placeholder="e.g. District, Field, etc."/>
+                                    :readonly = "isDisabled" placeholder="e.g. District, Field, etc." @blur="checkAndSaveDraft('agency', 'oc_no_other_offices')"/>
                         </div>
                         <p v-if="errors.oc_no_other_offices" class="text-red-500 text-sm text-error">{{ errors.oc_no_other_offices[0] }}</p>
                     </div>
@@ -203,12 +183,13 @@
                         <div class="mt-0 flex justify-between">
                             <input @input="validateNumber($event, 'oc_no_actual_plntlla_pos')" v-model="frmAgency.oc_no_actual_plntlla_pos"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                    :readonly = "isDisabled"/>
+                                    :readonly = "isDisabled" @blur="checkAndSaveDraft('agency', 'oc_no_actual_plntlla_pos')"/>
                         </div>
                         <p v-if="errors.oc_no_actual_plntlla_pos" class="text-red-500 text-sm text-error">{{ errors.oc_no_actual_plntlla_pos[0] }}</p>
                         <div class="mb-8"></div>
                     </div>
                 </div>
+                <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave_message }}</p>
             </div>
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
@@ -243,6 +224,7 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
 import { mapGetters } from 'vuex';
+import { faListSquares } from "@fortawesome/free-solid-svg-icons/faListSquares";
 export default {
     components: {
         InputLabel,
@@ -258,19 +240,33 @@ export default {
     data() {
         return {
             agn_name: '-',
+            frmAgency: this.initializeForm(),
             file_oc: null,
             file_org_chart: '',
             errors: {},
+            autosave: false,
+            autosave_message: "",
             positionApiArray: [],
             get_focal_persons: [{ agn_contact_name: "", agn_contact_email: "", agn_contact_number: "" }],
-            frmAgency: this.initializeForm(),
-             //selected agency
-             initialAgencyID: 0,
-             isLoading: true
+            //selected agency
+            initialAgencyID: 0,
+            start: 0,
+            end: 0,
+            isLoading: true,
+
+            //Initial Values for auto save comparison later on
+            initialField: {
+                oc_no_reg_offices: "",
+                oc_no_prov_offices: "",
+                oc_no_other_offices: "",
+                oc_no_actual_plntlla_pos: "",
+                file_org_chart: ""
+            } 
         };
     },
     computed: {
         //listen to year changes from the side menu
+        ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID'])
     },
     methods: {
@@ -304,6 +300,8 @@ export default {
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('agencyID', agency);
                 formData.append('file_org_chart', this.file_oc === undefined || this.file_oc === null || this.file_oc === '' ? '' : this.file_oc);
+                formData.append('verifyStartYear', this.start);
+                formData.append('verifyEndYear', this.end);
                 const response = await axios.post('/store-agency-profile', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -385,8 +383,18 @@ export default {
         async getAgencyProfile() {
             try {
                 this.isLoading = true;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    this.start = this.startYear;
+                    this.end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    this.start = this.startCY;
+                    this.end = this.endCY;
+                }else{
+                    this.start = new Date().getFullYear();
+                    this.end = new Date().getFullYear();
+                }
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-                const response = await axios.get('/get-agency-profile/' + agency);
+                const response = await axios.get('/get-agency-profile/' + this.start + "/"  + this.end + "/" + agency);
                 this.$page.props.agency_profile1 = response.data.agency_data;
                 this.updateForm(); // Update the form with the fetched data
                 //Display all focal person/s
@@ -406,6 +414,9 @@ export default {
                         };
                         this.get_focal_persons.push(newItem); // Assign each mapped item to budget using the index
                     });
+                }else{
+                    this.get_focal_persons.splice(0); 
+                    this.get_focal_persons.push({ agn_contact_name: "", agn_contact_email: "", agn_contact_number: "" });
                 }
                 this.errors.oc_no_actual_plntlla_pos = [''];
                 if (this.file_org_chart) {
@@ -417,44 +428,88 @@ export default {
                 this.isLoading = false;
             }
         },
+        //call autosave data per field
+        checkAndSaveDraft(module, field) {
+            // Check if the value has changed
+            const newValue = field == "file_org_chart" ? this.file_oc : this.frmAgency[field];
+            if (newValue !== this.initialField[field]) {
+                // If the value has changed, save the draft
+                this.saveAsDraft(module, field, newValue);
+            }else{
+                this.autosave = false;
+            }
+        },
+        async saveAsDraft(module, field, updatedValue) {
+            let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            const formData = new FormData();
+            formData.append('agencyID', agencyID);
+            formData.append('module', module);
+            formData.append('field', field);
+            if(field == 'file_org_chart'){
+                formData.append('file_org_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
+            }else{
+                formData.append('updatedValue', updatedValue);
+            }
+            const response = await axios.post('/save-as-draft-agency', formData, {
+                headers: {
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                }
+            });
+            this.autosave = true;
+            this.autosave_message = response.data;
+            setTimeout(() => {
+                this.autosave = false;
+                this.autosave_message = "";
+            }, 5000);
+            //Set the initial value to the latest one
+            this.initialField[field] = field == 'file_org_chart' ? updatedValue : this.frmAgency[field];
+        },
         initializeForm() {
             // Initialize form with default values or with values from agency_profile1
             this.isLoading = false;
             return {
-                agn_head_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_head_fname !== null && this.$page.props.agency_profile1.agn_head_fname !== 'undefined' ? 
+                agn_head_name: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_head_fname ? 
                     (this.$page.props.agency_profile1.agn_head_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_head_lname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '')) 
+                    (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : ''))
                     : '',
-                agn_isp_name: this.$page.props.agency_profile1 !== null && 
-                    this.$page.props.agency_profile1.agn_isp_fname !== null && this.$page.props.agency_profile1.agn_isp_fname !== 'undefined'  ? 
+                agn_isp_name: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_fname  ? 
                     (this.$page.props.agency_profile1.agn_isp_fname + ' ' + 
                     (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + 
                     this.$page.props.agency_profile1.agn_isp_lname + ' ' + 
-                    (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : '')) 
+                    (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : ''))
                     : '',
-                agn_web_link: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_website !== null ? this.$page.props.agency_profile1.agn_website : '',
-                agn_isp_position: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
-                agn_isp_email: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
-                agn_isp_contact: this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
-                oc_no_reg_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_regional > 0 ? this.$page.props.agency_profile1.agn_regional : '',
-                oc_no_prov_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_provincial > 0 ? this.$page.props.agency_profile1.agn_provincial : '',
-                oc_no_other_offices : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_other_offices > 0 ? this.$page.props.agency_profile1.agn_other_offices : '',
-                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_plantilla > 0 ? this.$page.props.agency_profile1.agn_plantilla : '',
+                agn_web_link: this.$page.props.agency_profile1.agn_website ?? '',
+                agn_isp_position: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
+                agn_isp_email: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
+                agn_isp_contact: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
+                oc_no_reg_offices : this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_regional > 0 ? this.$page.props.agency_profile1.agn_regional : '',
+                oc_no_prov_offices : this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_provincial > 0 ? this.$page.props.agency_profile1.agn_provincial : '',
+                oc_no_other_offices : this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_other_offices > 0 ? this.$page.props.agency_profile1.agn_other_offices : '',
+                oc_no_actual_plntlla_pos : this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_plantilla > 0 ? this.$page.props.agency_profile1.agn_plantilla : '',
             };
         },
         updateForm() {
             // Update form and file_func_chart with the new data
             this.frmAgency = this.initializeForm();
-            this.agn_name = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
-            this.file_org_chart = this.$page.props.agency_profile1 !== null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
-            this.file_oc = this.file_org_chart;
+            this.agn_name = this.$page.props.agency_profile1 != null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
+            this.file_org_chart = this.$page.props.agency_profile1 != null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
+            //this.file_oc = this.file_org_chart;
             if (this.frmAgency.agn_isp_contact) {
                 // Split into characters and join with commas
                 this.frmAgency.agn_isp_contact = this.trimValues(this.frmAgency.agn_isp_contact);
-            }   
+            } 
+            this.initialValues();  
+        },
+        initialValues(){
+            this.initialField = {
+                oc_no_reg_offices: this.frmAgency.oc_no_reg_offices,
+                oc_no_prov_offices: this.frmAgency.oc_no_prov_offices,
+                oc_no_other_offices: this.frmAgency.oc_no_other_offices,
+                oc_no_actual_plntlla_pos: this.frmAgency.oc_no_actual_plntlla_pos,
+                file_org_chart: this.file_org_chart,
+            }
         },
         trimValues(field){
             // Remove leading and trailing whitespace from originalValues
@@ -473,11 +528,24 @@ export default {
             this.getAgencyProfile();
             //validation to check for editable fields
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-            this.fetchUserData(agency);
+            this.fetchUserData(agency, this.start, this.end);
             this.errors = {};
+        },
+        checkYears() {
+            this.getAgencyProfile();
+            //validation to check for editable fields
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.fetchUserData(agency, this.start, this.end);
+            this.errors = {};
+        },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
         },
     },
     mounted() {
+        this.getSelCY();
         this.getSelAgency();
         this.getAgencyProfile();
         // If there's an initial value, set it to the file property
@@ -487,6 +555,8 @@ export default {
     },
     watch: {
         agencyID: 'checkAgency',
+        startYear: 'checkYears',
+        endYear: 'checkYears',
     },
 };
 </script>

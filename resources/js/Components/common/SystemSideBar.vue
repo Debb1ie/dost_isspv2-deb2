@@ -15,23 +15,11 @@
         </a>
         <div class="mt-8 flex flex-col">
             <label v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ agn_code }}</label>
-            <YearRange></YearRange>
-            <!-- @input="handleCycleYear" -->
-                <!-- <select for="cy" name="cy" id="cy"
-                    class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8">
-                    <option class="strong" value="" selected>Select CY</option>
-                </select> -->
-            <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">
+                <YearRange></YearRange>
+            <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                 <Agency></Agency>
-                <!-- <select for="agency" name="agency" id="agency" v-model="filterAgency"
-                    class="mt-1 block w-full pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-agn mt-3 strong">
-                    <option value="all" selected>All Agencies</option>
-                    <option v-for="agency in agencyList" :key="agency.agn_id" :value="agency.agn_id">{{ agency.agn_name }}</option>
-                </select> -->
             </div>
-            <ul
-                class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer"
-            >
+            <ul class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer">
                 <template v-for="(item, index) in sidebarLinks" :key="index">
                     <li
                         :class="
@@ -107,7 +95,7 @@ import Agency from "../Agency.vue";
 export default {
     components: {
         YearRange,
-        Agency
+        Agency,
     },
     props: ["data", "errors", "title", "label", "isHidden"],
     data() {

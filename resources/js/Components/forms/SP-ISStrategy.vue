@@ -15,9 +15,10 @@
                     cross-agency ICT projects.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" />
+                    <FileUpload :disabled="isDisabled" ref="img_file1" class="bg-transparent overflow-hidden"  :initial-value="file_is_interface_chart" @file-selected="handleFileSelected_ic"  @error-message="error_msg_is" @clear-error="clearErrorChart('is')" @mouseleave="checkAndSaveDraft('file_is_interface_chart')"/>
                     <p v-if="errors.file_is_interface_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.file_is_interface_chart[0] }}</p>
                 </div>
+                <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.file_is_interface_chart }}</p>
                 <div class="mb-8"></div>
             </div>
             <!-- Proposed Information Systems -->
@@ -157,7 +158,12 @@
                                 </td>
                                 <td class="border px-4 py-2">
                                     <ul>
-                                        <li class="li-blt" v-for="item in row.db_infosys.split(',')">{{ item }}</li>
+                                        <li 
+                                            class="li-blt" 
+                                            v-for="item in row.db_infosys.split(',').filter(i => i.trim() !== '')"
+                                        >
+                                            {{ item.trim() }}
+                                        </li>
                                     </ul>
                                 </td>
                                 <td class="border px-4 py-2">{{ check_stat_db(row.db_status) }}</td>
@@ -197,9 +203,10 @@
                         be availed from iGovPhil Program and other cross-agency ICT projects.
                     </p>
                     <div class="mt-2 mx-5">
-                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" />
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" @mouseleave="checkAndSaveDraft('proposed_ntwrk_layout_chart')"/>
                         <p v-if="errors.proposed_ntwrk_layout_chart" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ntwrk_layout_chart[0] }}</p>
                     </div>
+                    <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.proposed_ntwrk_layout_chart }}</p>
                     <div class="mb-8"></div>
                 </div> 
             </div>
@@ -240,7 +247,6 @@
                             <span class="flex flex-row label-text">Parent Information System</span>
                                 <v-select :disabled="isDisabled" class="my-1 block border-gray-400 w-full rounded-md" id="is_parent_name" v-model="frmModalProp.is_parent_name" :options="islistArray"
                                     label="sys_name" :reduce="sys_name => sys_name.sys_id" placeholder="Select Parent IS"></v-select>
-                                <!-- <select v-model="frmModalProp.is_parent_name" class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" placeholder="Select IS" required></select> -->
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Name of Information System / Sub-System</span>
@@ -248,6 +254,12 @@
                                     class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
                                     required v-model="frmModalProp.is_name" @input="clearError('is_name','prop')"/>
                                 <p v-if="errors_prop.is_name" class="text-red-500 text-sm text-error">{{ errors_prop.is_name[0] }}</p>
+                        </div>
+                        <div class="mt-6 mx-5">
+                            <span class="flex flex-row label-text">IS Classification</span>
+                                <v-select :disabled="isDisabled" @update:modelValue="checkSelectedClass" class="my-1 block border-gray-400 w-full rounded-md" id="sys_class" v-model="frmModalProp.is_class" :options="isClassList"
+                                    label="cls_desc" :reduce="cls_desc => cls_desc.cls_id" placeholder="Select IS Classification"></v-select>
+                                <p v-if="errors_prop.is_class" class="text-red-500 text-sm text-error">{{ errors_prop.is_class[0] }}</p>
                         </div>
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Database Required</span>
@@ -279,9 +291,6 @@
                                         Indicate the year you intend to develop the IS, sub-system or module.
                                     </p>
                                     <div class="relative date-picker-group">
-                                        <!-- <VueDatePicker :startDate = "startDate" text-input v-model="frmModalProp.is_sched_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 h-9 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" 
-                                        ref="datepicker" @closed="checkDateFrom('frmModalProp','is_sched_from','is_sched_to')" placeholder="From" postion="left">
-                                        </VueDatePicker> -->
                                         <VueDatePicker 
                                             :startDate = "startDate"
                                             :config="datepickerConfig" 
@@ -650,7 +659,8 @@ import VueSelect from "vue-select";
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
-import { mapGetters, useStore} from 'vuex';
+
+import { mapGetters, useStore, mapState} from 'vuex';
 
 import { vInfiniteScroll } from '@vueuse/components';
 import { useTableData } from "../composables/tables.js";
@@ -729,6 +739,7 @@ export default {
                 sys_id: 0,
                 is_parent_name: "",
                 is_name: "",
+                is_class: "",
                 is_db_required: [],
                 is_description: "",
                 is_sched_from: null,
@@ -756,6 +767,11 @@ export default {
             item_is: {
                 is_isp : "",
                 is_net_bandwidth: ""
+            }, 
+            //Initial Values for auto save comparison later on
+            initialField: {
+                file_is_interface_chart: "",
+                proposed_ntwrk_layout_chart: ""
             },  
             tagsISServed: [],
             file_is: null,
@@ -766,6 +782,7 @@ export default {
             errors: {},
             errors_prop: {},
             errors_dr: {},
+            autosave: false,
             tableData_prop: [],
             tableData_db: [],
             pageSize: 50, // Number of rows per page
@@ -775,6 +792,7 @@ export default {
             isOpen_dr: false,
             dbreqsArray: [],
             islistArray: [],
+            isClassList: [],
             db_is_served: [],
             filteredDataIS: [],
             is_status: '',
@@ -793,11 +811,9 @@ export default {
             startDate: new Date().getFullYear().toString(),
             new_added_db: 0,
             isLoading: true,
-
             //selected calendar year
             startCY: null,
             endCY: null,
-
             //selected agency for admin account
             initialAgencyID: 0,
         };
@@ -843,7 +859,8 @@ export default {
         },
         //listen to year changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
+        ...mapGetters('agency', ['agencyID']),
+        ...mapState('sel_version', ['selectedVersion']),
     },
     mounted() {
          //Get selected agency / years if has selected value initially
@@ -851,8 +868,6 @@ export default {
         this.getSelAgency();
         this.getISStratData().then(() => {
             // After getISStratData() completes
-            //alert(this.file_is_interface_chart); // Check the value here
-
             // Assign values based on fetched data
             if (this.file_is_interface_chart) {
                 this.file_is = this.file_is_interface_chart;
@@ -861,13 +876,13 @@ export default {
                 this.file_nl = this.proposed_ntwrk_layout_chart;
             }
             // Other synchronous operations
+            this.loadISClass();
             this.loadDbReqs();
             this.loadISList();
             this.getPropISList();
             this.getDBReqList();
         }).catch(error => {
             console.error('Error fetching initial data:', error);
-            // Handle error if necessary
         });
     },
     methods: {
@@ -934,6 +949,7 @@ export default {
         },
         handleFileSelected_ic(file) {
             this.file_is = file; // Store the selected file in the parent component 
+
         },
         handleFileSelected_nl(file) {
             this.file_nl = file; // Store the selected file in the parent component
@@ -991,6 +1007,15 @@ export default {
             } else {
                 errors[start] = [''];
                 errors[end] = [''];
+            }
+        },
+        checkSelectedClass(value) {
+            if (value !== null && value !== 'null' && value !== '') {
+                this.errors_prop.is_class  = [''];
+                this.frmModalProp.is_class = value;
+            }else{
+                this.frmModalProp.is_class = '';
+                this.errors_prop.is_class  = ['This field is required.'];
             }
         },
         getValidDateRangeIS() {
@@ -1055,6 +1080,7 @@ export default {
                 sys_id: 0,
                 is_parent_name: "",
                 is_name: "",
+                is_class: "",
                 is_db_required: [],
                 is_description: "",
                 is_sched_from: null,
@@ -1095,22 +1121,19 @@ export default {
             // Remove duplicates from tempValue
             tempValue = [...new Set(tempValue)];
             if (this.prevdbVals.length === 0 && this.frmModalProp.is_db_required !== null) {
-                    this.prevdbVals = this.frmModalProp.is_db_required;
-            }else{
-                this.frmModalProp.is_db_required = [];
+                this.prevdbVals = this.frmModalProp.is_db_required;
             }
-
             if(tempValue.length < this.frmModalProp.is_db_required.length) {
                 const result = await Swal.fire({
-                title: "Are you sure you want to delete this item?",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#ea0606",
-                cancelButtonColor: "#8392ab",
-                confirmButtonText: "Delete",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                focusCancel: true,
+                    title: "Are you sure you want to delete this item?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#ea0606",
+                    cancelButtonColor: "#8392ab",
+                    confirmButtonText: "Delete",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
                 });
 
                 if (result.dismiss === Swal.DismissReason.cancel) {
@@ -1130,22 +1153,17 @@ export default {
                             }
                                 return { db_name: item }; // Fallback if item is not an object
                         });
-                        this.frmModalProp.is_db_required = tempValue;
-                        // Run the validation check after the user clicks "OK" on the success alert
-                        // this.errors_prop.is_db_required = tempValue.length === 0
-                        //     ? ['This field is required.']
-                        //     : [''];
+                        this.frmModalProp.is_db_required = tempValue;       
                     });
                 }
-            } else {
+            }else {
                 this.prevdbVals =  tempValue.map(name => ({ db_name: name }));
                 this.frmModalProp.is_db_required = tempValue;
-
-                 // Run the validation check after the user clicks "OK" on the success alert
-                //  this.errors_prop.is_db_required = tempValue.length === 0
-                //     ? ['This field is required.']
-                //     : [''];
             }
+            if (tempValue.length > 0) {
+                this.errors_prop.is_db_required = [''];
+            }
+            console.log(this.frmModalProp.is_db_required);
         },
         //check Proposed IS Status
         check_status(value){
@@ -1196,6 +1214,20 @@ export default {
                 this.isLoading = false;
             }    
         },
+        //Load IS classifications list
+        async loadISClass() {
+            try {
+                const response = await fetch("/get-is-class");
+                const isClasses = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.isClassList = isClasses.map(item => ({
+                    cls_id: item.cls_id,
+                    cls_desc: item.cls_desc
+                }));
+            } catch (error) {
+                console.error(error);
+            }
+        },
         //Save Modal Proposed IS
         async saveModProp(){
             this.isLoading = true;
@@ -1212,6 +1244,9 @@ export default {
                     } 
                 }
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('ssp_id', this.ssp_id);
+                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 const response = await axios.post('/store-proposed-is', formData, {
                     headers: {
                         'Content-Type': 'application/json',
@@ -1271,6 +1306,9 @@ export default {
                 }
                 //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                formData.append('ssp_id', this.ssp_id);
+                formData.append('verifyStartYear', (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 const response = await axios.post('/store-db-req', formData, {
                     headers: {
                         'Content-Type': 'application/json',
@@ -1333,16 +1371,78 @@ export default {
             try{
                 const response = await fetch("/get-org-structure/" + start + "/" + end + "/" + agency);
                 const data = await response.json();
+                 // Save received data into state variables
                 this.ssp_id = data.ssp_id ?? 0;
                 this.file_is_interface_chart = data.ssp_isdiagram ?? '';
                 this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? '';
+                 // Display images if needed
                 this.$refs.img_file1.displayImage(this.file_is_interface_chart);
                 this.$refs.img_file2.displayImage(this.proposed_ntwrk_layout_chart);
+                // Initialize the initial field data for comparison
+                this.initialField = {
+                    file_is_interface_chart: data.ssp_isdiagram ?? '',
+                    proposed_ntwrk_layout_chart: data.ssp_ntwrklayout ?? '',
+                }
             }catch (error) {
                 console.error('Error fetching data:', error);
-            } finally {
+            }finally {
                 this.isLoading = false;
             } 
+        },
+        //call autosave data per field
+        checkAndSaveDraft(field) {
+            // Check if the value has changed
+            let newValue;
+            if (field === 'file_is_interface_chart') {
+                newValue = this.file_is; 
+            }else{
+                newValue = this.file_nl;
+            }
+            if (newValue !== this.initialField[field]) {
+                // If the value has changed, save the draft
+                this.saveAsDraft(field, newValue);
+            }else{
+                this.autosave = false;
+            }
+        },
+        async saveAsDraft(field, updatedValue) {
+            let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+            const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+            const formData = new FormData();
+            // Prepare the form data
+            formData.append('agencyID', agencyID);
+            formData.append('sspID', this.ssp_id);
+            formData.append('field', field);
+            formData.append('startYear', startYear);
+            formData.append('endYear', endYear);
+            // Append the correct field data based on the field being saved
+            updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
+            formData.append(field, updatedValue);
+            try {
+                // Make the API request to save the draft
+                const response = await axios.post('/save-as-draft-is-strat', formData, {
+                    headers: {
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    }
+                });
+
+                // Handle autosave success
+                this.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
+                this.ssp_id = response.data['sspID']
+                // Update the initialField with the new value only after saving
+                if (this.autosave) {
+                    this.initialField[field] = updatedValue; // Update the initial value after save
+                }
+
+                // Reset autosave after a delay (3 seconds)
+                setTimeout(() => {
+                    this.autosave = false;
+                }, 5000);
+
+            } catch (error) {
+                console.error('Error saving draft:', error);
+            }
         },
         //get proposed is list
         getPropISList: function () {
@@ -1440,6 +1540,9 @@ export default {
                 formData.append('ssp_agency', agency);
                 formData.append('file_is_interface_chart', this.file_is === undefined || this.file_is === null || this.file_is === '' ? '' : this.file_is);
                 formData.append('proposed_ntwrk_layout_chart', this.file_nl === undefined || this.file_nl === null || this.file_nl === '' ? '' : this.file_nl);
+                formData.append('agencyID', agency);
+                formData.append('verifyStartYear', startYear);
+                formData.append('verifyEndYear', endYear);
                 console.log(formData.toString());
                 const response = await axios.post('/store-is-strat', formData, {
                     headers: {
@@ -1566,6 +1669,7 @@ export default {
                             sys_id: id,
                             is_parent_name: item.sys_parent,
                             is_name: item.sys_name,
+                            is_class: item.sys_class,
                             is_description: item.sys_desc,
                             is_sched_from: item.sys_yr_start,
                             is_sched_to: item.sys_yr_end,
@@ -1829,8 +1933,10 @@ export default {
                 end = new Date().getFullYear();
             }
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-
             this.loadData(start, end, agency);
+            //validation to check for editable fields
+            this.fetchUserData(agency, start, end); 
+            this.clearErrors();  
         },
          //function to be call if agency changes
          checkAgency() {
@@ -1848,7 +1954,7 @@ export default {
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
             this.loadData(start, end, agency);
             //validation to check for editable fields
-            this.fetchUserData(agency);
+            this.fetchUserData(agency, start, end);
             this.clearErrors();
         },
         async loadData(start, end, agencyID) {
@@ -1868,15 +1974,27 @@ export default {
             const globalStateAgency = inject('globalStateAgency');
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
+        // async getSelVersion(version) {
+        //     this.selVersion = version;
+        //     this.isLoading = true;
+        //     // Execute the data fetching
+        //     await this.getISStratData();
+        //     //console.log('Method called with value:', version);
+        // },
     },
+    // created(){
+    //     this.selVersion = localStorage.getItem("versionNo");
+    // },
     watch: {
         filteredData_prop(newVal) {
             this.filteredDataIS = newVal;
-            //console.log(this.filteredDataProj);
         },
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
+        // selectedVersion(newValue) {
+        //     this.getSelVersion(newValue);
+        // },
     },
 };
 </script>

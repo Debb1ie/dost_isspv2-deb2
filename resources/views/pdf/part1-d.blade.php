@@ -4,9 +4,12 @@
         $pages = 1;
     }
     $agencyName = '';
+    $agency = '';
+    $ictSituation = '';
 @endphp
+
 @if (is_countable($part1d))
-    @foreach ($part1d as $item)
+    @foreach ($part1d as $key => $value)
         @if (!($loop->first))
             <div class="page-break"></div>
         @endif
@@ -23,7 +26,11 @@
             </div>
         </div>
         <hr>
-
+        @if ($key === 'agency')
+            @php $agency = $value; @endphp
+        @elseif ($key === 'ict_situation')
+            @php $ictSituation = $value; @endphp
+        @endif
         {{-- Body --}}
         <div class="container">
             {{-- Subtitle --}}
@@ -38,13 +45,13 @@
                     </li>
                 </ol>
                 <div class="indent-100" style="margin-bottom: 50px; padding-right: 40px; text-align: justify;">
-                    @if ($agencyName != $item->agency)
-                        <p class="m-0" style="font-style: bold"> {{ $item->agency }} </p>
+                    @if ($agencyName != $agency)
+                        <p class="m-0" style="font-style: bold"> {{ $agency }} </p>
                         @php 
-                            $agencyName = $item->agency; 
+                            $agencyName = $agency; 
                         @endphp    
                     @endif
-                    @php echo $item->ict_situation ?? '' @endphp
+                    {!! $ictSituation !!}
                 </div>
                 <div></div>
             </div>
@@ -79,7 +86,7 @@
                 </li>
             </ol>
             <div class="indent-100" style="margin-bottom: 50px; padding-right: 40px; text-align: justify;">
-                @php echo $part1d->ict_situation ?? '' @endphp
+                @php echo $part1d['ict_situation'] ?? '' @endphp
             </div>
             <div></div>
         </div>

@@ -4,7 +4,7 @@
         <!-- form -->
         <form @submit.prevent="submit">
             <!-- A. Mandate -->
-            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+            <div class="mt-10 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     Mandate
                     <hr class="title-hr" />
@@ -16,15 +16,17 @@
                     <span class="flex flex-row label-text">Legal Basis
                         &nbsp;</span>
                     <TextAreaInput id="agn_legal_basis" type="text" rows="4" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
-                        required v-model="form.agn_legal_basis"  @input="clearError('agn_legal_basis')" :readonly="isDisabled"/>
+                        required v-model="form.agn_legal_basis"  @input="clearError('agn_legal_basis')" :readonly="isDisabled" @blur="checkAndSaveDraft('mandate', 'agn_legal_basis')"/>
                         <p v-if="errors.agn_legal_basis" class="text-red-500 text-sm text-error">{{ errors.agn_legal_basis[0] }}</p>
+                        <p v-if="autosave.agn_legal_basis" class="text-gray-500 text-sm italic"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.agn_legal_basis }}</p>
                 </div>
                 <div class="mt-8 mx-5">
                     <span class="flex flex-row label-text">Functions
                         &nbsp;</span>
                     <TextAreaInput id="agn_functions" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
-                        required v-model="form.agn_functions"  @input="clearError('agn_functions')" :readonly="isDisabled"/>
+                        required v-model="form.agn_functions"  @input="clearError('agn_functions')" :readonly="isDisabled" @blur="checkAndSaveDraft('mandate', 'agn_functions')"/>
                         <p v-if="errors.agn_functions" class="text-red-500 text-sm text-error">{{ errors.agn_functions[0] }}</p>
+                        <p v-if="autosave.agn_functions" class="text-gray-500 text-sm italic"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.agn_functions }}</p>
                 </div>
                 <div class="mb-8"></div>
             </div>
@@ -41,8 +43,9 @@
                     <span class="flex flex-row label-text">Vision Statement
                         &nbsp;</span>
                     <TextAreaInput id="agn_vision" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
-                        required v-model="form.agn_vision"  @input="clearError('agn_vision')" :readonly="isDisabled" />
+                        required v-model="form.agn_vision"  @input="clearError('agn_vision')" :readonly="isDisabled" @blur="checkAndSaveDraft('mandate', 'agn_vision')"/>
                         <p v-if="errors.agn_vision" class="text-red-500 text-sm text-error">{{ errors.agn_vision[0] }}</p>
+                        <p v-if="autosave.agn_vision" class="text-gray-500 text-sm italic"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.agn_vision }}</p>
                 </div>
                 <div class="mb-8"></div>
             </div>
@@ -59,8 +62,9 @@
                     <span class="flex flex-row label-text">Mission Statement
                         &nbsp;</span>
                     <TextAreaInput id="agn_mission" rows="4" type="text" class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
-                        required v-model="form.agn_mission" @input="clearError('agn_mission')" :readonly="isDisabled"/>
+                        required v-model="form.agn_mission" @input="clearError('agn_mission')" :readonly="isDisabled" @blur="checkAndSaveDraft('mandate', 'agn_mission')"/>
                         <p v-if="errors.agn_mission" class="text-red-500 text-sm text-error">{{ errors.agn_mission[0] }}</p>
+                        <p v-if="autosave.agn_mission" class="text-gray-500 text-sm italic"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.agn_mission }}</p>
                 </div>
                 <div class="mb-8"></div>
             </div>
@@ -74,8 +78,9 @@
                     Illustrate the agency and its clientele, stakeholders, beneficiaries, and other organizations/institutions whether in government , private or non-government institutions that greatly help/contribute in the attainment of the agency’s MFOs.
                 </p>
                 <div class="mt-4 mx-5">
-                    <FileUpload ref="img_file" class="bg-transparent overflow-hidden" :disabled="isDisabled" :initial-value="file_func_chart" @file-selected="handleFileSelected"  @error-message="error_msg" @clear-error="clearErrorChart"/>
+                    <FileUpload ref="img_file" class="bg-transparent overflow-hidden" :disabled="isDisabled" :initial-value="file_func_chart" @file-selected="handleFileSelected"  @error-message="error_msg" @clear-error="clearErrorChart" @mouseleave="checkAndSaveDraft('mandate', 'file_func_chart')"/>
                     <p v-if="errors.file_func_chart" class="text-red-500 text-sm text-error">{{ errors.file_func_chart[0] }}</p>
+                    <p v-if="autosave.file_func_chart" class="text-gray-500 text-sm italic"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.file_func_chart }}</p>
                 </div>
                 <div class="mb-8"></div>
             </div>
@@ -125,13 +130,26 @@ export default {
             file_fic: null,
             file_func_chart: '',
             errors: {},
+            autosave: {}, //Successfully saved draft as of current date & time
             //selected agency
             initialAgencyID: 0,
-            isLoading: true
+            isLoading: true,
+            start: 0,
+            end:0,
+
+            //Initial Values for auto save comparison later on
+            initialField: {
+                agn_legal_basis: "",
+                agn_functions: "",
+                agn_vision: "",
+                agn_mission: "",
+                file_func_chart: ""
+            } 
         };
     },
     computed: {
         //listen to year changes from the side menu
+        ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID'])
     },
     methods: {
@@ -154,6 +172,8 @@ export default {
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('agencyID', agency);
                 formData.append('file_func_chart', this.file_fic === undefined || this.file_fic === null || this.file_fic === '' ? '' : this.file_fic);
+                formData.append('verifyStartYear', this.start);
+                formData.append('verifyEndYear', this.end);
                 const response = await axios.post('/store-vision-mission', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -230,12 +250,55 @@ export default {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file.deleteImage();
         },
-
+        //call autosave data per field
+        checkAndSaveDraft(module, field) {
+            // Check if the value has changed
+            const newValue = field == "file_func_chart" ? this.file_fic : this.form[field];
+            if (newValue !== this.initialField[field]) {
+                // If the value has changed, save the draft
+                this.saveAsDraft(module, field, newValue);
+            }else{
+                this.autosave = {};
+            }
+        },
+        async saveAsDraft(module, field, updatedValue) {
+            let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            const formData = new FormData();
+            formData.append('agencyID', agencyID);
+            formData.append('module', module);
+            formData.append('field', field);
+            if(field == 'file_func_chart'){
+                formData.append('file_func_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
+            }else{
+                formData.append('updatedValue', updatedValue);
+            }
+            const response = await axios.post('/save-as-draft-agency', formData, {
+                headers: {
+                    "X-CSRF-TOKEN": this.getCSRFToken(),
+                }
+            });
+            this.autosave = response.data;
+            setTimeout(() => {
+                this.autosave = "";
+            }, 5000);
+            //Set the initial value to the latest one
+            this.initialField[field] = field == 'file_func_chart' ? updatedValue : this.form[field];
+        },
         async getVisionMission() {
             try {
                 this.isLoading = true;
+                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                    this.start = this.startYear;
+                    this.end = this.endYear;
+                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                    this.start = this.startCY;
+                    this.end = this.endCY;
+                }else{
+                    this.start = new Date().getFullYear();
+                    this.end = new Date().getFullYear();
+                }
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-                const response = await axios.get('/get-vision-mission/' + agency);
+                const response = await axios.get('/get-vision-mission/' + this.start + "/"  + this.end + "/" + agency);
                 this.$page.props.agency_profile2 = response.data;
                 this.updateForm(); // Update the form with the fetched data
             } catch (error) {
@@ -258,21 +321,44 @@ export default {
             // Update form and file_func_chart with the new data
             this.form = this.initializeForm();
             this.file_func_chart = this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_func_chart ? this.$page.props.agency_profile2.agn_func_chart : '';
+            this.initialValues();
+        },
+        initialValues(){
+            this.initialField = {
+                agn_legal_basis: this.form.agn_legal_basis,
+                agn_functions: this.form.agn_functions,
+                agn_vision: this.form.agn_vision,
+                agn_mission: this.form.agn_mission,
+                file_func_chart: this.file_func_chart,
+            }
         },
         getSelAgency() {
             const globalStateAgency = inject('globalStateAgency');
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
+        getSelCY() {
+            const globalState = inject('globalState');
+            this.startCY = globalState.globalStartCY;
+            this.endCY = globalState.globalEndCY;
+        },
          //function to be call if agency changes
+        checkYears() {
+            this.getVisionMission();
+            //validation to check for editable fields
+            const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
+            this.fetchUserData(agency, this.start, this.end);
+            this.errors = {};
+        },
         checkAgency() {
             this.getVisionMission();
             //validation to check for editable fields
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-            this.fetchUserData(agency);
+            this.fetchUserData(agency, this.start, this.end);
             this.errors = {};
         },
     },
     mounted() {
+        this.getSelCY();
         this.getSelAgency();
         this.getVisionMission();
         // If there's an initial value, set it to the file property
@@ -281,6 +367,8 @@ export default {
         }
     },
     watch: {
+        startYear: 'checkYears',
+        endYear: 'checkYears',
         agencyID: 'checkAgency',
     },
 };

@@ -8,7 +8,7 @@
                     </b>
                 </label>
                 <div class="mt-6 relative inline-flex items-center justify-center">
-                    <div v-if="this.$page.props.check_status !== null && this.$page.props.check_status.sts_remarks !== null && this.$page.props.auth.user.usr_level !== 1" 
+                    <div v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1" 
                             class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
                             @click="setDropdown(!isDropDown)" 
                             :class="dropdownClassHover()"
@@ -16,26 +16,29 @@
                             <span class="text-xs" style="font-weight: bold;">{{ this.notifications.length }}</span>
                         </div>
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
+                    <button v-if="this.$page.props.auth.user.usr_level == 3 && (stat_stage === 0 || stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
                         <span>For Approval</span>
                     </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && this.$page.props.check_status.sts_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         For Review/Approval
                     </h1>
-                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage > 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                             <span>Submitted</span>
                     </div>
                     <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 1 || this.$page.props.check_status.sts_stage === 3)" type="button" class="cursor-not-allowed mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" disabled>
+                    <h1 v-if="this.$page.props.auth.user.usr_level == 2 && (stat_stage === 0 || stat_stage === 1)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                        <span>For Review/Approval</span>
+                    </h1>
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage === 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                        <span>For Revision</span>
+                    </h1>
+                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage === 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
                         <span>Submit</span>
                     </button>
-                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage === 2)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
-                        <span>Submit</span>
-                    </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && this.$page.props.check_status !== null && this.$page.props.check_status.sts_stage !== null && (this.$page.props.check_status.sts_stage !== 1 || this.$page.props.check_status.sts_stage !== 2 || this.$page.props.check_status.sts_stage !== 3)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage > 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
                         <span>Submitted</span>
                     </h1>
-                    <div v-if="isDropDown" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
+                    <div v-if="isDropDown && stat_stage > 0" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
                         <div class="overflow-auto max-h-64" style="max-height: 16rem; padding-right: 10px;">
                             <h2 class="border-b border-gray-400" style="color: #0C6787; font-weight: bolder;">Notifications</h2>
                             <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="display: flex; flex-wrap:wrap">
@@ -134,30 +137,31 @@
                             </thead>
                             <tbody class="text-gray-300 bg-sidebar">
                             <template v-if="displayedAgencies.length > 0">
-                            <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name)">
-                                <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
-                                <td class="pt-2 px-5 text-left align-middle">
-                                {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
-                                </td>
-                                <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                <td class="pt-2 px-5 text-left align-middle">
-                                <span class="inline-block">
-                                    {{ agency.sts_stage_desc }}
-                                </span>
-                                <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
-                                    <input
-                                    class="input"
-                                    type="checkbox"
-                                    :value = "agency.agn_id"
-                                    v-model="checked[agency.agn_id]"
-                                    @change="toggleSwitch(agency.sts_agn_id)"
-                                    />
-                                    <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
-                                </label>
-                                <label v-else></label>
-                                </td>
-                                <td class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
-                            </tr>
+                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name)">
+                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
+                                    <td class="pt-2 px-5 text-left align-middle">
+                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
+                                    </td>
+                                    <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
+                                    <td class="pt-2 px-5 text-left align-middle">
+                                    <span class="inline-block">
+                                        {{ agency.sts_stage_desc }}
+                                    </span>
+                                    <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
+                                        <input
+                                        class="input"
+                                        type="checkbox"
+                                        :value = "[agency.agn_id, agency.sts_ssp_id]"
+                                        v-model="checked[agency.agn_id]"
+                                        @change="toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id)"
+                                        />
+                                        <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
+                                    </label>
+                                    <label v-else></label>
+                                    </td>
+                                    <td v-if = "agency.sts_stage > '3'" class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
+                                    <td v-else class="pt-2 px-5 text-left align-middle">-</td>
+                                </tr>
                             </template>
                             <template v-else-if="checker == false">
                                 <tr>
@@ -289,6 +293,8 @@ export default {
                 total: 0,
                 isDrilldown: 1
             },
+            stat_stage: 0,
+            stat_remarks: '',
             budgetTotal: 0,
             totalHR: 0,
             totalIS: 0,
@@ -347,7 +353,7 @@ export default {
         this.getSelCY();
         this.loadValues();
         document.body.style.overflowY = 'hidden';
-        console.log(this.displayedAgencies);
+        //console.log(this.displayedAgencies);
     },
     // created: function () {},
     methods: {
@@ -371,12 +377,12 @@ export default {
                 else {
                     this.agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 }
+                this.fetchStatus(this.start, this.end, this.agency);
                 this.fetchTotalBudgetData(this.start, this.end, this.agency);
                 this.fetchHRChartData(this.start, this.end, this.agency);
                 this.fetchInfoSystemsData(this.start, this.end, this.agency);
                 this.fetchICTProjectsData(this.start, this.end, this.agency);
                 this.fetchAgencyProfiles(this.start, this.end, this.agency);
-                this.fetchStatus(this.$page.props.auth.user.usr_agn_id);
                 this.getAdminName('1');
                 console.log(this.agencies);
             }catch (error) {
@@ -501,6 +507,9 @@ export default {
             });
         },
         fetchDrilldownDataBudget(category) {
+            if(this.isClick) return;
+
+            this.isClick = true;
             axios.get("/api/budget-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
                 .then(response => {
                     const drilldownData = response.data.map(item => ({
@@ -528,6 +537,7 @@ export default {
 
                 if (this.$refs.highchartsRef1) {
                     this.$refs.highchartsRef1.updateChartData();
+                    this.isClick = false;
                 }
                 })
                 .catch(error => {
@@ -585,10 +595,14 @@ export default {
                     console.error('Error fetching ICT Projects chart data:', error);
                 });
         },
-        fetchStatus(id) {
-            axios.get("/get-status/" + id)
+        fetchStatus(start, end, agency) {
+            axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
-                    this.notifications = response.data;
+                    //get issp status details
+                    this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
+                    this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
+                    //get notifications
+                    this.notifications = response.data.result;
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
@@ -597,7 +611,7 @@ export default {
         async updateRecord(status){
             this.isLoading = true;
             try {
-                const response  = await axios.post('/update-status/' + status + "/" + this.start, {
+                const response  = await axios.post('/update-status/' + status + "/" + this.start + "/" + this.end, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
@@ -687,9 +701,9 @@ export default {
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
-        async updateRecordFromAdmin(status, id, remarks) {
+        async updateRecordFromAdmin(status, agencyID, sspID, remarks) {
             try {
-            await axios.post('/update-status-admin/' + status + '/' + id + '/' + remarks, {
+            await axios.post('/update-status-admin/' + status + '/' + agencyID + '/' + sspID + '/' + remarks, {
                 headers: {
                     "Content-Type": "application/json",
                     "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -711,7 +725,7 @@ export default {
             
             const promises = this.agencies.map(agn => {
                 if(agn.sts_stage < 9 && agn.sts_stage > 0) {
-                    return this.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, this.remarks);
+                    return this.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, agn.sts_ssp_id, this.remarks);
                 }
             })
             try {
@@ -738,9 +752,15 @@ export default {
         async submitRemarks(updatedRemarks) {
             this.remarks = updatedRemarks;
             this.isLoading = true;
-            const promises = Object.keys(this.checked).map(check => {
-                return this.updateRecordFromAdmin('3', check, this.remarks);
-            })
+            const promises = Object.keys(this.checked).map(agn_id => {
+                // Access agn_id and ssp_id from the checked object
+                const ssp_id = this.checked[agn_id].ssp_id;  // If using Option 1 (Object)
+                // Or:
+                // const ssp_id = this.checked[`${agn_id}-${ssp_id}`].ssp_id;  // If using Option 2 (Composite Key)
+
+                // Pass both agn_id and ssp_id to updateRecordFromAdmin
+                return this.updateRecordFromAdmin('3', agn_id, ssp_id, this.remarks);
+            });
             try {
                 await Promise.all(promises);
                 Swal.fire({
@@ -748,7 +768,7 @@ export default {
                     title: 'Remarks added successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
-                    this.fetchAgencyProfiles(this.start, this.end);
+                    //this.fetchAgencyProfiles(this.start, this.end);
                 });
             } catch (error) {
                 Swal.fire({
@@ -773,8 +793,8 @@ export default {
         closeModalNotify() {
             this.isNotify = false;
         },
-        toggleSwitch(agn_id) {
-            this.checked[agn_id] = true;
+        toggleSwitch(agn_id, ssp_id) {
+            this.checked[agn_id] = { agn_id: agn_id, ssp_id: ssp_id };
 
             if (this.checked[agn_id]) {
                 this.openModal();
@@ -878,8 +898,8 @@ export default {
 
             function getRandomColor() {
                 if (availableColors.length === 0) {
-                availableColors = [...usedColors];
-                usedColors = [];
+                    availableColors = [...usedColors];
+                    usedColors = [];
                 }
 
                 const randomIndex = Math.floor(Math.random() * availableColors.length);
