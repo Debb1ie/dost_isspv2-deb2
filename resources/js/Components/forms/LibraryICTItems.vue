@@ -29,7 +29,7 @@
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text mb-1">Allotment Class</span>
                             <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
-                            <select name="rr_allot_class" id="rr_allot_class" disabled
+                            <select name="rr_allot_class" id="rr_allot_class"
                                     class="my-1 block w-72 border-gray-400 w-full rounded-md"
                                     v-model="frmModal.itm_class">
                                     <option value="1">

@@ -50,14 +50,15 @@
                     </ul>
                 </div>
             </div>
+            <!-- loading screen -->
+            <div v-if="isLoading == true" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
         </div>
         <div class="mt-2"></div>
         <hr class="nav-hr" />
-        <div v-if="isLoading == true" class = "loading-screen">
-            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
-                <div></div><div></div><div></div><div></div><div></div>
-            </div></div>
-        </div>
     </div>
 </template>
 <script>
@@ -73,6 +74,7 @@ export default {
         return {
             isOpen: false,
             timestamp: "",
+            isLoading: false,
             image_user: this.$page.props.auth.user.usr_photo !== null && this.$page.props.auth.user.usr_photo !== ''
                             ? '/storage/user_photos/' + this.$page.props.auth.user.usr_photo : '/storage/user_photos/default-avatar.png',
         };
@@ -96,6 +98,7 @@ export default {
         //     //window.location.reload();
         // },
         logout() {
+            this.isLoading = true; // Show loading screen
             router.post(route('logout'), {}, {
                 onSuccess: () => {
                     // Set a delay before reloading the page
@@ -105,7 +108,11 @@ export default {
                 },
                 onError: (error) => {
                     console.error('Logout failed:', error);
+                    this.isLoading = false; // Hide loading screen if there's an error
                 },
+            }).finally(() => {
+                // Ensure loading screen is hidden only after logout completes
+                this.isLoading = false;
             });
         },
         setDropdown: function (value) {

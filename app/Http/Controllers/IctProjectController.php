@@ -1131,7 +1131,6 @@ class IctProjectController extends Controller
     //Delete pmf
     public function destroyPMF(int $id, UserLogsController $log){
         try {
-
             $pmf = PMFModel::where('msm_id', $id);
             $pmf->delete();
 
