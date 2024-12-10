@@ -14,6 +14,7 @@ use App\Models\LibraryOffices;
 use App\Models\ISPStatusModel;
 use App\Models\ICTEquipmentServices;
 use App\Models\ResourceRequirementsModel;
+use App\Models\RevisionHistoryModel;
 use Illuminate\Http\Request;
 use App\Http\Controllers\UserLogsController;
 use App\Http\Controllers\AgencyProfileController;
@@ -224,9 +225,19 @@ class DashboardController extends Controller
                     'sts_usr_id' => auth()->user()->usr_id,
                 ]
             );
-            //Update version of ISSP to done or submitted for approval
-            $get_issp->ssp_revision = $get_issp->ssp_revision ? substr($get_issp->ssp_revision, 0, -5) . '-done' : null;
+            //Update revision no of ISSP to done or submitted for approval
+            $revision_no =  $get_issp->ssp_revision ? substr($get_issp->ssp_revision, 0, -5) : null;
+            $get_issp->ssp_revision = $revision_no > 0 ? $revision_no . '-done' : null;
             $get_issp->save();
+            //Save revision history
+            RevisionHistoryModel::updateOrCreate(
+                ['rev_ssp_id' => $get_issp->ssp_id, 'rev_no' => $revision_no],
+                [
+                    'rev_ssp_id' => $get_issp->ssp_id,
+                    'rev_no' => $revision_no,
+                    'rev_date' => date('Y-m-d'),
+                ]
+            );
             //Save Logs
             $log->save_logs('Updated ISSP record Status to: ' . $status);
     
@@ -241,6 +252,20 @@ class DashboardController extends Controller
     }
 
     public function updateStatusFromAdmin($status, $agencyID, $sspID, $remarks, UserLogsController $log){
+        //Update revision no of ISSP to done or submitted for approval
+        if ($status == 3) {
+            $getISSPData = HumanResourceModel::find($sspID);
+                // Determine the new revision number
+                $revision_no = $getISSPData->ssp_revision 
+                ? (int) substr($getISSPData->ssp_revision, 0, strrpos($getISSPData->ssp_revision, '-')) + 1 
+                : 1;
+
+            // Set the new revision value
+            $getISSPData->ssp_revision = $revision_no . '-curr';
+
+            // Save the updated data
+            $getISSPData->save();
+        }
         //Save or update status of submission
         $remarks = $remarks == 'null' ? '' : $remarks;
         ISPStatusModel::create(

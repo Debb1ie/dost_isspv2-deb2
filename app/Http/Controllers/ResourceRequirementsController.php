@@ -20,7 +20,7 @@ use App\Models\EquipmentDistributionModel;
 use App\Models\VisionMissionStatement;
 use App\Models\HumanResourceModel;
 use App\Models\ISPStatusModel;
-use App\Models\AlteredDataForVersioningModel;
+use App\Models\RevisionHistoryModel;
 use App\Models\ICTOrgStructureDiagram;
 
 use Carbon\Carbon;
@@ -205,7 +205,7 @@ class ResourceRequirementsController extends Controller
             $existingRecord = HumanResourceModel::find($sspID);
             //update versions
             if(strpos($existingRecord->ssp_revision, '-curr')){
-                $old_ssp_revision = $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision : 1;
+                $old_ssp_revision = substr($existingRecord->ssp_revision, 0, -5); 
                 $new_ssp_revision = $existingRecord->ssp_revision;
             }else{
                 $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
@@ -570,7 +570,7 @@ class ResourceRequirementsController extends Controller
             $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
             $issp_record = HumanResourceModel::find($sspID);
             if(strpos($issp_record->ssp_revision, '-curr')){
-                $old_ssp_revision = $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision : 1;
+                $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5); 
             }else{
                 $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
             }
@@ -1022,14 +1022,16 @@ class ResourceRequirementsController extends Controller
         $nestedArray = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $nestedArray;
         $latestRecordData = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $latestRecordData;
         // Integrate existing org chart data into the result
-        //Get org structure diagrams data
         //Permanent Positions -  existing
         $get_permanent_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
+        $get_permanent_pos1 = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $get_permanent_pos1;
         $get_cos_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
+        $get_cos_pos1 = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $get_cos_pos1;
         //Permanent Positions -  proposed
         $get_permanent_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
+        $get_permanent_pos2 = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $get_permanent_pos2;
         $get_cos_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
-
+        $get_cos_pos2 = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $get_cos_pos2;
 
         return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData, 'existing_permanent' => $get_permanent_pos1, 'existing_contractual' => $get_cos_pos1,
         'proposed_permanent' => $get_permanent_pos2, 'proposed_contractual' => $get_cos_pos2]);
@@ -1254,9 +1256,21 @@ class ResourceRequirementsController extends Controller
         $module = $request->module;
         $startYear = $request->startYear;
         $sspID = $request->sspID;
-        //check for existing SSP ID
+        //check for existing SSP ID and latest status if ISSP
+        $check_status = new AgencyProfileController();
+        $getLastStatus = $check_status->cnt_status($sspID);
         if($sspID > 0){
             $sspID = $sspID;
+            $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
+            $existingISSPRecord = HumanResourceModel::find($sspID);
+            //update versions
+            if(strpos($existingISSPRecord->ssp_revision, '-curr')){
+                $old_ssp_revision = substr($existingISSPRecord->ssp_revision, 0, -5); 
+                $new_ssp_revision = $existingISSPRecord->ssp_revision;
+            }else{
+                $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                $new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
+            }
         }else{
             //save new ssp record
             $humanResource = HumanResourceModel::create([
@@ -1281,6 +1295,7 @@ class ResourceRequirementsController extends Controller
         }
         if($module == 'ict_chart'){
             // Perform the update if a valid field is found
+            $newValues = [];
             if($field == 'existing_ict_org_struct_upload'){
                 if($request->hasFile('existing_ict_org_struct_upload')) {
                     $originalFile = $request->file('existing_ict_org_struct_upload');
@@ -1290,7 +1305,12 @@ class ResourceRequirementsController extends Controller
                 }else{
                     $updatedValue = $request->existing_ict_org_struct_upload;
                 }
-
+                //store new values
+                $newValues = [
+                    'agn_ict_orgchart' => $updatedValue,
+                ];
+                $ssp_diagrams = VisionMissionStatement::find($agencyID);
+                
                 VisionMissionStatement::where('agn_id', $agencyID)
                     ->update([
                         'agn_ict_orgchart' => $updatedValue
@@ -1304,6 +1324,12 @@ class ResourceRequirementsController extends Controller
                 }else{
                     $updatedValue = $request->proposed_ict_org_struct_upload;
                 }
+                //store new values
+                $newValues = [
+                    'ssp_ict_orgchart' => $updatedValue,
+                ];
+                $ssp_diagrams = ResourceOrganizationalStructure::find($sspID);
+
                 ResourceOrganizationalStructure::where('ssp_id', $sspID)
                     ->update([
                         'ssp_ict_orgchart' => $updatedValue
@@ -1318,13 +1344,43 @@ class ResourceRequirementsController extends Controller
                 }else{
                     $updatedValue = $request->placement_ict_org_struct_upload;
                 }
+                //store new values
+                $newValues = [
+                    'ssp_ict_orgplcmnt' => $updatedValue,
+                ];
+                $ssp_diagrams = ResourceOrganizationalStructure::find($sspID);
 
                 ResourceOrganizationalStructure::where('ssp_id', $sspID)
                     ->update([
                         'ssp_ict_orgplcmnt' => $updatedValue
                 ]);
             }
-            $autosave_field = $field;         
+            $autosave_field = $field;
+            // Compare existing values with new values
+            if($getLastStatus === 3){
+                //update the revision status of ISSP
+                $existingISSPRecord->ssp_revision = $new_ssp_revision ? $new_ssp_revision : null;
+                $existingISSPRecord->save();
+
+                foreach ($newValues as $column => $newValue) {
+                    $oldValue = $ssp_diagrams->$column;
+                    if($ssp_diagrams->$column != null && $oldValue !== $newValue) {
+                        // Store the previous
+                        AuditTrailLogsModel::create(
+                            [
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $sspID,
+                                'log_action' => 'Update',
+                                'log_module' => $column == 'agn_ict_orgchart' ? 'ICT Organizational Structure' : ($column == 'ssp_ict_orgchart' ? 'Proposed ICT Org. Structure' : 'Replacement ICT Org. Structure'),
+                                'log_mod_field' => $column,
+                                'log_new_value' => $newValue,
+                                'log_old_value' => $oldValue,
+                                'log_ssp_revision' => $old_ssp_revision,
+                            ]
+                        );
+                    }
+                } 
+            }    
         }else{
             //Save to Draft per altered position - Existing/Proposed Permanent/Contractual Positions
             if ($module === 'exist_prmnt') {

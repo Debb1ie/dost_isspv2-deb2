@@ -17,6 +17,9 @@
                         <option value="3">
                             Cross-Agency ICT Projects
                         </option>
+                        <option value="3">
+                            GAA ICT Projects
+                        </option>
                     </select>
                     <!-- Button -->
                     <div class="flex items-center">

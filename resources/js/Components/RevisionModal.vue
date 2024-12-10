@@ -1,10 +1,15 @@
 <template>
     <div class="px-8 version-pd" v-show="hasRevision">
         <div class="relative inline-block text-left">
-            <button @click="viewRevModal()" class="text-start text-sm inline-flex justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 appearance-none">
-                <font-awesome-icon icon="fa-solid fa-clock-rotate-left"/>
-                Revision History
-            </button>
+            <template v-if="this.$page.props.auth.user.usr_level === 1">
+                <h1 class="chart-title text-right ml-4 mr-6 px-3 py-2" style="color:black; font-size: medium;"><font-awesome-icon icon="fa-solid fa-file-pen" color="#973030"/> For Revision</h1>
+            </template>
+            <template v-else>
+                <button @click="viewRevModal()" class="text-start text-sm inline-flex justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 appearance-none">
+                    <font-awesome-icon icon="fa-solid fa-clock-rotate-left"/>
+                    Revision History
+                </button>
+            </template>
         </div>
     </div>
 
@@ -30,84 +35,100 @@
                     The revision history is listed as individual items, starting with the most recent. 
                 </p>
                 <!-- Display revisions grouped by log_module and log_usr_id -->
-                <div v-for="(logModules, date) in isspRevisions" :key="date" class="mb-4">
-                    <!-- Date Header -->
-                    <div class="flex items-center justify-center mt-2 mb-2">
-                        <!-- Left Line -->
-                        <div class="flex-grow border-t border-gray-300 mr-2"></div> <!-- Line to the left -->
+                <div v-for="(dateGroups, revNo) in isspRevisions" :key="revNo" class="mb-6">
+                    <!-- Collapsible Panel for Revision Number -->
+                    <div class="mb-2">
+                        <!-- Collapsible Panel Header (Revision Number) -->
+                        <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-2 bg-blue-600 text-white rounded-lg">
+                            <!-- Revision Number -->
+                            <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}.0</h4>
+                            <!-- Toggle Icon -->
+                            <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                            <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                            </svg>
+                        </div>
+
+                        <!-- Collapsible Content (Date Groups) -->
+                        <div v-show="!collapsed[revNo]" class="bg-gray-100 p-4 rounded-lg">
+                            <!-- Iterate through date groups under each revision number -->
+                            <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4">
+                                <!-- Date Header -->
+                                <div class="flex items-center justify-center mt-2 mb-2">
+                                    <!-- Left Line -->
+                                    <div class="flex-grow border-t border-gray-300 mr-2"></div>
                                     
-                        <!-- Date -->
-                        <h5 class="font-semibold text-sm">{{ formatDate(date) }}</h5>
-                        
-                        <!-- Right Line -->
-                        <div class="flex-grow border-t border-gray-300 ml-2"></div> <!-- Line to the right -->
-                    </div>
-                    <!-- Iterate through each date group within a logModule -->
-                    <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg">
-                        <!-- Module Name -->
-                        <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3>
-                        <!-- Iterate through users for that date -->
-                        <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex ml-2 mb-2 mt-2">
-                            <!-- Profile Image and User's Name -->
-                            <div class="flex items-center space-x-4">
-                                <!-- Profile Image & User Name -->
-                                <div class="relative flex items-center">
-                                    <div class="flex flex-col items-center">
-                                        <img :src="showImage(userGroup.usr_photo)" alt="User Image" class="w-10 h-10 rounded-full" />
-                                        <span class="text-xs font-semibold">{{ userGroup.usr_fname }}</span>
-                                    </div>
+                                    <!-- Date -->
+                                    <h5 class="font-semibold text-sm">{{ formatDate(date) }}</h5>
+                                    
+                                    <!-- Right Line -->
+                                    <div class="flex-grow border-t border-gray-300 ml-2"></div>
                                 </div>
-                                <!-- Vertical Line Between Users, Only Show Between Users -->
-                                <div v-if="index < userGroup.length - 1" class="border-l-2 border-gray-300 h-12"></div> <!-- Vertical line -->
-                            </div>
-                            <!-- User Logs for the Date -->
-                            <div>
-                                <ul class="list-disc pl-4 ml-2">
-                                    <li>
-                                        <span class="text-sm">Added/Updated details on the following data as shown below:</span>
-                                    </li>
-                                </ul>
-                                 <!-- Correct table structure -->
-                                <table class="w-full ml-4">
-                                    <thead>
-                                        <tr class="bg-gray-200 text-sm">
-                                            <th class="border px-2 py-2">Time</th>
-                                            <th class="border px-2 py-2">Activity</th>
-                                            <th class="border px-2 py-2">New Value</th>
-                                            <th class="border px-2 py-2">Old Value</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <!-- Loop over user logs directly in <tr> -->
-                                        <tr v-for="(log, index) in userGroup.logs" :key="index" class="text-sm">
-                                            <td class="text-xs border px-2 py-2">{{ formatTime(log.log_date) }}</td>
-                                            <template v-if="log.log_action == 'Update'">
-                                                <td class="border px-2 py-2">Updated field: {{ log.log_mod_field }}</td>
-                                                <!-- Check if log_module matches specific values -->
-                                                <template v-if="isSpecialModule(log.log_module)">
-                                                    <td class="border px-2 py-2">
-                                                        <img :src="showUploadedImage(log.log_new_value)" alt="New Image" class="w-14 h-14 rounded-md" />
-                                                    </td>
-                                                    <td class="border px-2 py-2">
-                                                        <img :src="showUploadedImage(log.log_old_value)" alt="Old Image" class="w-14 h-14 rounded-md" />
-                                                    </td>
-                                                </template>
-                                                <!-- If log_module does not match, show the raw new/old values -->
-                                                <template v-else>
-                                                    <td class="border px-2 py-2" v-html="log.log_new_value"></td>
-                                                    <td class="border px-2 py-2" v-html="log.log_old_value"></td>
-                                                </template>  
-                                            </template>
-                                            <template v-else>
-                                                <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
-                                            </template>
-                                        </tr>
-                                    </tbody>
-                                </table>
+
+                                <!-- Iterate through log modules under each date -->
+                                <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg">
+                                    <!-- Module Name -->
+                                    <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3>
+                                    
+                                    <!-- Iterate through users under each module -->
+                                    <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex ml-2 mb-2 mt-2">
+                                        <!-- User Profile -->
+                                        <div class="flex items-center space-x-4">
+                                            <div class="flex flex-col items-center">
+                                                <img :src="showImage(userGroup.usr_photo)" alt="User Image" class="w-10 h-10 rounded-full" />
+                                                <span class="text-xs font-semibold">{{ userGroup.usr_fname }}</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- User Logs -->
+                                        <div>
+                                            <ul class="list-disc pl-4 ml-2">
+                                                <li>
+                                                    <span class="text-sm">Added/Updated details on the following data as shown below:</span>
+                                                </li>
+                                            </ul>
+                                            <table class="w-full ml-4">
+                                                <thead>
+                                                    <tr class="bg-gray-200 text-sm">
+                                                        <th class="border px-2 py-2">Time</th>
+                                                        <th class="border px-2 py-2">Activity</th>
+                                                        <th class="border px-2 py-2">New Value</th>
+                                                        <th class="border px-2 py-2">Old Value</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(log, index) in userGroup.logs" :key="index" class="text-sm">
+                                                        <td class="text-xs border px-2 py-2">{{ formatTime(log.log_date) }}</td>
+                                                        <template v-if="log.log_action == 'Update'">
+                                                            <td class="border px-2 py-2">Updated field: {{ log.log_mod_field }}</td>
+                                                            <template v-if="isSpecialModule(log.log_module)">
+                                                                <td class="border px-2 py-2">
+                                                                    <img :src="showUploadedImage(log.log_new_value)" alt="New Image" class="w-20 h-16 rounded-md" />
+                                                                </td>
+                                                                <td class="border px-2 py-2">
+                                                                    <img :src="showUploadedImage(log.log_old_value)" alt="Old Image" class="w-20 h-16 rounded-md" />
+                                                                </td>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td class="border px-2 py-2" v-html="log.log_new_value"></td>
+                                                                <td class="border px-2 py-2" v-html="log.log_old_value"></td>
+                                                            </template>
+                                                        </template>
+                                                        <template v-else>
+                                                            <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
+                                                        </template>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <!-- Line Break -->
+                                    <hr class="my-4" />
+                                </div>
                             </div>
                         </div>
-                        <!-- Line Break for Separation between Date Groups -->
-                        <hr class="my-4" />
                     </div>
                 </div>
             </div>
@@ -142,6 +163,7 @@
                 hasRevision: false,
                 isOpen: false,
                 isLoading: true,
+                collapsed: {}
             };
         },
         mounted(){
@@ -177,6 +199,15 @@
             },
             showImage(image){
                 return image ? '/storage/user_photos/' + image : '/storage/user_photos/default-avatar.png';
+            },
+            // Function to toggle the collapse state of a revision number
+            toggleCollapse(revNo) {
+                // Directly modify the collapsed state using Vue's reactivity system
+                this.collapsed[revNo] = !this.collapsed[revNo];
+            },
+            // Function to check if a revision number is collapsed
+            isCollapsed(revNo) {
+                return this.collapsed[revNo] || false;  // Default to false if not defined
             },
             showUploadedImage(image){
                 return image ? '/storage/file_uploads/' + image : 'https://www.flaticon.com/free-icons/image-comics';

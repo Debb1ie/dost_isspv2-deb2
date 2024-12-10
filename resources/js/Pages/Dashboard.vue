@@ -95,7 +95,7 @@
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
                             <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
                             <button class="sel-rmrk mr-6" @click="notifyAll">
-                                <b>Notification</b>
+                                <font-awesome-icon icon="fa-solid fa-bell"/><b> Notification</b>
                             </button>
                         </div>
                         <!-- table -->
@@ -151,6 +151,7 @@
                                         <input
                                         class="input"
                                         type="checkbox"
+                                        :checked="isChecked"
                                         :value = "[agency.agn_id, agency.sts_ssp_id]"
                                         v-model="checked[agency.agn_id]"
                                         @change="toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id)"
@@ -319,6 +320,7 @@ export default {
             start:'',
             end:'',
             agency: '',
+            isChecked: false,
             //selected agency for admin account
             initialAgencyID: 0,
             displayedCount: 5, // change the amount to adjust the number of rows shown in the IISP Table
@@ -701,13 +703,13 @@ export default {
             this.startCY = globalState.globalStartCY;
             this.endCY = globalState.globalEndCY;
         },
-        async updateRecordFromAdmin(status, agencyID, sspID, remarks) {
+        updateRecordFromAdmin(status, agencyID, sspID, remarks) {
             try {
-            await axios.post('/update-status-admin/' + status + '/' + agencyID + '/' + sspID + '/' + remarks, {
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": this.getCSRFToken(),
-                },
+                axios.post('/update-status-admin/' + status + '/' + agencyID + '/' + sspID + '/' + remarks, {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                    },
             })
                 // Handle success
             } catch (error) {
@@ -715,6 +717,7 @@ export default {
             }
         },
         closeModal() {
+            this.isChecked = false;
             this.isRemarks = false;
             this.remarks = null;
             this.checked = {};
@@ -756,10 +759,9 @@ export default {
                 // Access agn_id and ssp_id from the checked object
                 const ssp_id = this.checked[agn_id].ssp_id;  // If using Option 1 (Object)
                 // Or:
-                // const ssp_id = this.checked[`${agn_id}-${ssp_id}`].ssp_id;  // If using Option 2 (Composite Key)
 
                 // Pass both agn_id and ssp_id to updateRecordFromAdmin
-                return this.updateRecordFromAdmin('3', agn_id, ssp_id, this.remarks);
+                return this.updateRecordFromAdmin(3, agn_id, ssp_id, this.remarks);
             });
             try {
                 await Promise.all(promises);
@@ -768,7 +770,7 @@ export default {
                     title: 'Remarks added successfully.',
                     confirmButtonColor: '#0c6bcb',
                 }).then(() => {
-                    //this.fetchAgencyProfiles(this.start, this.end);
+                    this.fetchAgencyProfiles(this.start, this.end);
                 });
             } catch (error) {
                 Swal.fire({
@@ -795,7 +797,7 @@ export default {
         },
         toggleSwitch(agn_id, ssp_id) {
             this.checked[agn_id] = { agn_id: agn_id, ssp_id: ssp_id };
-
+            this.isChecked = true;
             if (this.checked[agn_id]) {
                 this.openModal();
             }

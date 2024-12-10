@@ -12,6 +12,7 @@ use App\Models\ProposedISModel;
 use App\Models\VisionMissionStatement;
 use App\Models\AuditTrailLogsModel;
 use App\Models\HumanResourceModel;
+use App\Models\RevisionHistoryModel;
 use App\Http\Controllers\AgencyProfileController;
 
 class StrategicPlanController extends Controller
@@ -72,7 +73,8 @@ class StrategicPlanController extends Controller
         if($get_issp){
             $check_status = new AgencyProfileController();
             $getLastStatus = $check_status->cnt_status($get_issp->ssp_id);
-            if($getLastStatus >= 3){
+            $get_revision_history = RevisionHistoryModel::where('rev_ssp_id', $get_issp->ssp_id);
+            if($getLastStatus > 3 || $get_revision_history->get()){
                 if($section == 'Organizational Structure'){
                     $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];
                 }else if($section == 'IS Strategy'){
@@ -81,38 +83,63 @@ class StrategicPlanController extends Controller
                     $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
                 }else{
                     $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
-                                'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
+                        'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
                 }
                 $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
-                ->where('log_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo')->get();
+                    ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no')
+                    ->where('log_ssp_id', $get_issp->ssp_id)->where('rev_ssp_id', $get_issp->ssp_id)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')->get();
             }else{
                 $getRevisions = [];
             }
         }else{
             $getRevisions = [];
         }
-       //dd($getRevisions);
-        return response()->json($getRevisions ?
-            $getRevisions->groupBy(function ($log) {
-                // Group by date (Y-m-d)
-                return \Carbon\Carbon::parse($log->log_date)->toDateString();
-            })->map(function ($dateGroup) {
-                // For each date, group by module
-                return $dateGroup->groupBy('log_module')->map(function ($moduleGroup) {
-                    // For each module, group by user
-                    return $moduleGroup->groupBy('log_usr_id')->map(function ($userGroup, $userId) {
-                        // Assuming we can fetch user details from the log (using the first log entry for this user)
-                        $user = $userGroup->first();
-                        return [
-                            'usr_id' => $user->log_usr_id,
-                            'usr_fname' => $user->usr_fname,
-                            'usr_photo' => $user->usr_photo,
-                            'logs' => $userGroup // Grouped logs for the user
-                        ];
+        return response()->json($getRevisions ? $getRevisions->groupBy('rev_no') // Group by rev_no at the top level
+            ->map(function ($revGroup) {
+                // Within each rev_no group, group by date
+                return $revGroup->groupBy(function ($log) {
+                    return \Carbon\Carbon::parse($log->log_date)->toDateString();
+                })->map(function ($dateGroup) {
+                    // For each date, group by module
+                    return $dateGroup->groupBy('log_module')->map(function ($moduleGroup) {
+                        // For each module, group by user
+                        return $moduleGroup->groupBy('log_usr_id')->map(function ($userGroup, $userId) {
+                            // Get user details from the first log entry
+                            $user = $userGroup->first();
+                            return [
+                                'usr_id' => $user->log_usr_id,
+                                'usr_fname' => $user->usr_fname,
+                                'usr_photo' => $user->usr_photo,
+                                'logs' => $userGroup, // Grouped logs for the user
+                            ];
+                        });
                     });
                 });
             }) : []
         );
+        //dd($getRevisions);
+        // return response()->json($getRevisions ?
+        //     $getRevisions->groupBy(function ($log) {
+        //         // Group by date (Y-m-d)
+        //         return \Carbon\Carbon::parse($log->log_date)->toDateString();
+        //     })->map(function ($dateGroup) {
+        //         // For each date, group by module
+        //         return $dateGroup->groupBy('log_module')->map(function ($moduleGroup) {
+        //             // For each module, group by user
+        //             return $moduleGroup->groupBy('log_usr_id')->map(function ($userGroup, $userId) {
+        //                 // Assuming we can fetch user details from the log (using the first log entry for this user)
+        //                 $user = $userGroup->first();
+        //                 return [
+        //                     'rev_no' => $user->rev_no,
+        //                     'usr_id' => $user->log_usr_id,
+        //                     'usr_fname' => $user->usr_fname,
+        //                     'usr_photo' => $user->usr_photo,
+        //                     'logs' => $userGroup // Grouped logs for the user
+        //                 ];
+        //             });
+        //         });
+        //     }) : []
+        // );
     }
     //Get version number
     public function getVersionNo(){
