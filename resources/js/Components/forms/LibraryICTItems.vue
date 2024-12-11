@@ -365,7 +365,7 @@ export default {
                 this.errors[field] = ['Invalid input!'];
             }
             //alert(isValidNumber + '-' + isValidNumber2);
-            if(cleanedValue > 50000){
+            if(cleanedValue >= 50000){
                 this.frmModal.itm_class = 1;// CO
             }else if(cleanedValue > 0 && cleanedValue < 50000){
                 this.frmModal.itm_class = 2;// MOOE
