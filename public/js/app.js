@@ -82047,7 +82047,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //Check ICT Project type
     check_type: function check_type(value) {
-      return this.ict_project_name = value == '1' ? 'Internal ICT Projects' : value == '2' ? 'Grants-In-Aid (GIA) Projects' : value == '3' ? 'Cross-Agency ICT Projects' : 'GAA ICT Projects';
+      return this.ict_project_name = value == '1' ? 'Internal ICT Projects' : value == '2' ? 'Grants-In-Aid (GIA) Projects' : value == '3' ? 'Cross-Agency ICT Projects' : 'General Appropriations Act (GAA) Projects';
     },
     addBullet: function addBullet() {
       // Add a bullet point at the end of the current text followed by a newline
@@ -82111,8 +82111,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this7.closeModal();
                 });
               } else {
-                //ICT Project type
-                proj_type = _this7.ict_project == '1' ? 'Internal' : _this7.ict_project == '2' ? 'Grants-In-Aid (GIA)' : 'Cross-Agency'; // Success case
+                //ICT Project type 
+                proj_type = _this7.ict_project == '1' ? 'Internal' : _this7.ict_project == '2' ? 'Grants-In-Aid (GIA)' : _this7.ict_project == '3' ? 'Cross-Agency' : 'General Appropriations Act (GAA)'; // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
                   icon: 'success',
                   title: proj_type + ' ICT Project ' + msg + ' successfully.',
@@ -104355,7 +104355,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     value: "3"
   }, " Cross-Agency ICT Projects ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "4"
-  }, " GAA ICT Projects ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.ict_project]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, " General Appropriations Act (GAA) Projects ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.ict_project]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[2] || (_cache[2] = function ($event) {
       return $setup.ictTable.search($data.searchQuery);
     }),
@@ -114303,7 +114303,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
       // Will be disabled
       //If IS Planner - 2 / Agency Focal Person - 3
-      var isDisabledCondition = this.userLevel === 2 && (stsStage == null || stsStage >= 5) || (this.userLevel === 3 || this.userLevel === 4) && (stsStage === 2 || stsStage >= 4);
+      var isDisabledCondition = this.userLevel === 2 && (stsStage == 1 || stsStage >= 3) || (this.userLevel === 3 || this.userLevel === 4) && (stsStage === 2 || stsStage >= 4);
       return isDisabledCondition; // Corrected to return the condition directly    
     }
   },

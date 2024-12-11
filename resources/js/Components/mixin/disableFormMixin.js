@@ -26,7 +26,7 @@ export default {
         const stsStage = this.checkStatus ? this.checkStatus.sts_stage : null;
         // Will be disabled
         //If IS Planner - 2 / Agency Focal Person - 3
-        const isDisabledCondition = (this.userLevel === 2 && (stsStage == null || stsStage >= 5)) || 
+        const isDisabledCondition = (this.userLevel === 2 && (stsStage == 1 || stsStage >= 3)) || 
                             ((this.userLevel === 3 || this.userLevel === 4) && (stsStage === 2 || stsStage >= 4));
         
         return isDisabledCondition; // Corrected to return the condition directly    

@@ -18,7 +18,7 @@
                             Cross-Agency ICT Projects
                         </option>
                         <option value="4">
-                            GAA ICT Projects
+                            General Appropriations Act (GAA) Projects
                         </option>
                     </select>
                     <!-- Button -->
@@ -1628,7 +1628,7 @@ export default {
         },
         //Check ICT Project type
         check_type(value) {
-            return this.ict_project_name = (value == '1') ? 'Internal ICT Projects' : (value == '2') ? 'Grants-In-Aid (GIA) Projects' : (value == '3') ? 'Cross-Agency ICT Projects' : 'GAA ICT Projects';
+            return this.ict_project_name = (value == '1') ? 'Internal ICT Projects' : (value == '2') ? 'Grants-In-Aid (GIA) Projects' : (value == '3') ? 'Cross-Agency ICT Projects' : 'General Appropriations Act (GAA) Projects';
         },
         addBullet() {
             // Add a bullet point at the end of the current text followed by a newline
@@ -1683,8 +1683,8 @@ export default {
                         this.closeModal();
                     });
                 }else {
-                    //ICT Project type
-                    const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : 'Cross-Agency';
+                    //ICT Project type 
+                    const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : (this.ict_project == '3') ? 'Cross-Agency' : 'General Appropriations Act (GAA)';
                     // Success case
                     Swal.fire({
                         icon: 'success',
