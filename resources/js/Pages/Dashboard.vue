@@ -137,7 +137,7 @@
                             </thead>
                             <tbody class="text-gray-300 bg-sidebar">
                             <template v-if="displayedAgencies.length > 0">
-                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name)">
+                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name, agency.sts_ssp_id)">
                                     <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
                                     <td class="pt-2 px-5 text-left align-middle">
                                     {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
@@ -191,6 +191,7 @@
                                 Remarks
                             </template>
                         </RemarksModal>
+                        
                     </div>
                 </div>
             </div>
@@ -200,6 +201,127 @@
                 </div></div>
             </div>
         </div>
+        <Modal :show="isOpen_Revision">
+            <div class="rounded-pnl sm\:max-w-4xl">
+                <div>
+                    <div>
+                        <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
+                            Revision History
+                            <button @click="closeRevModal()" class="never-disable">
+                                <div>
+                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
+                                        style="color: #000" />
+                                </div>
+                            </button>
+                        </p>
+                    </div>
+                </div>
+                <!-- form -->
+                <div class="m-3 text-gray-700">
+                    <div class="border-b border-gray-400"></div>
+                    <p class="note-lbl mt-3">
+                        The revision history is listed as individual items, starting with the most recent. 
+                    </p>
+                    <!-- Display revisions grouped by log_module and log_usr_id -->
+                    <div v-for="(dateGroups, revNo) in isspRevisions" :key="revNo" class="mb-6">
+                        <!-- Collapsible Panel for Revision Number -->
+                        <div class="mb-2">
+                            <!-- Collapsible Panel Header (Revision Number) -->
+                            <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-2 bg-blue-600 text-white rounded-lg">
+                                <!-- Revision Number -->
+                                <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}.0</h4>
+                                <!-- Toggle Icon -->
+                                <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                                <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                                </svg>
+                            </div>
+
+                            <!-- Collapsible Content (Date Groups) -->
+                            <div v-show="!collapsed[revNo]" class="bg-gray-100 p-4 rounded-lg">
+                                <!-- Iterate through date groups under each revision number -->
+                                <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4">
+                                    <!-- Date Header -->
+                                    <div class="flex items-center justify-center mt-2 mb-2">
+                                        <!-- Left Line -->
+                                        <div class="flex-grow border-t border-gray-300 mr-2"></div>
+                                        
+                                        <!-- Date -->
+                                        <h5 class="font-semibold text-sm">{{ formatDate(date) }}</h5>
+                                        
+                                        <!-- Right Line -->
+                                        <div class="flex-grow border-t border-gray-300 ml-2"></div>
+                                    </div>
+
+                                    <!-- Iterate through log modules under each date -->
+                                    <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg">
+                                        <!-- Module Name -->
+                                        <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3>
+                                        
+                                        <!-- Iterate through users under each module -->
+                                        <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex ml-2 mb-2 mt-2">
+                                            <!-- User Profile -->
+                                            <div class="flex items-center space-x-4">
+                                                <div class="flex flex-col items-center">
+                                                    <img :src="showImage(userGroup.usr_photo)" alt="User Image" class="w-10 h-10 rounded-full" />
+                                                    <span class="text-xs font-semibold">{{ userGroup.usr_fname }}</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- User Logs -->
+                                            <div>
+                                                <ul class="list-disc pl-4 ml-2">
+                                                    <li>
+                                                        <span class="text-sm">Added/Updated details on the following data as shown below:</span>
+                                                    </li>
+                                                </ul>
+                                                <table class="w-full ml-4">
+                                                    <thead>
+                                                        <tr class="bg-gray-200 text-sm">
+                                                            <th class="border px-2 py-2">Time</th>
+                                                            <th class="border px-2 py-2">Activity</th>
+                                                            <th class="border px-2 py-2">New Value</th>
+                                                            <th class="border px-2 py-2">Old Value</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(log, index) in userGroup.logs" :key="index" class="text-sm">
+                                                            <td class="text-xs border px-2 py-2">{{ formatTime(log.log_date) }}</td>
+                                                            <template v-if="log.log_action == 'Update'">
+                                                                <td class="border px-2 py-2">Updated field: {{ log.log_mod_field }}</td>
+                                                                <template v-if="isSpecialModule(log.log_module)">
+                                                                    <td class="border px-2 py-2">
+                                                                        <img :src="showUploadedImage(log.log_new_value)" alt="New Image" class="w-20 h-16 rounded-md" />
+                                                                    </td>
+                                                                    <td class="border px-2 py-2">
+                                                                        <img :src="showUploadedImage(log.log_old_value)" alt="Old Image" class="w-20 h-16 rounded-md" />
+                                                                    </td>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <td class="border px-2 py-2" v-html="log.log_new_value"></td>
+                                                                    <td class="border px-2 py-2" v-html="log.log_old_value"></td>
+                                                                </template>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
+                                                            </template>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <!-- Line Break -->
+                                        <hr class="my-4" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Modal>
     </SystemLayout>
 </template>
 
@@ -215,6 +337,7 @@ import Dropdown from "../Components/Dropdown.vue";
 import { mapActions } from 'vuex';
 import Highchart from '../Components/Highchart.vue';
 import { vInfiniteScroll } from '@vueuse/components';
+import Modal from "../Components/Modal.vue";
 
 export default {
     directives: {
@@ -226,7 +349,8 @@ export default {
         Swal,
         RemarksModal,
         Dropdown,
-        Highchart
+        Highchart,
+        Modal
     },
     props: ["data", "errors"],
     data() {
@@ -337,6 +461,9 @@ export default {
                 '#78C1F3', '#9BE8D8', '#4FC0D0', '#A0D995', '#6FB2D2',
                 '#28ABB9', '#16C79A', '#7FDBDA', '#ADE498', '#A7E9AF'
             ],
+            isOpen_Revision: false,
+            isspRevisions: [],
+            collapsed: {}
         };
     },
     computed: {
@@ -832,7 +959,7 @@ export default {
                 return this.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
             });
         },
-        async chooseAgency(agncyId, agnName) {
+        async chooseAgency(agncyId, agnName, sspID) {
             this.isLoading = true;
             try {
                 await axios.get('/get-agency-id-admin/' + agncyId, {
@@ -844,6 +971,7 @@ export default {
                 localStorage.setItem("agencyID", agncyId);
                 localStorage.setItem("agencyName", agnName);
                 this.updateAgency(agncyId);
+                this.fetchRevisions(agncyId, sspID);
                 // Handle success
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
@@ -911,7 +1039,77 @@ export default {
             }
 
             return getRandomColor;
+        },
+        closeRevModal(){
+            this.isOpen_Revision = false;
+        },
+        showImage(image){
+            return image ? '/storage/user_photos/' + image : '/storage/user_photos/default-avatar.png';
+        },
+        // Function to toggle the collapse state of a revision number
+        toggleCollapse(revNo) {
+            // Directly modify the collapsed state using Vue's reactivity system
+            this.collapsed[revNo] = !this.collapsed[revNo];
+        },
+        // Function to check if a revision number is collapsed
+        isCollapsed(revNo) {
+            return this.collapsed[revNo] || false;  // Default to false if not defined
+        },
+        showUploadedImage(image){
+            return image ? '/storage/file_uploads/' + image : 'https://www.flaticon.com/free-icons/image-comics';
+        },
+        isSpecialModule(logModule) {
+            const specialModules = [
+                'IS Interface',
+                'Network Layout',
+                'ICT Organizational Structure',
+                'Proposed ICT Org. Structure',
+                'Replacement ICT Org. Structure'
+            ];
+            return specialModules.includes(logModule);
+        },
+        async fetchRevisions(agencyID, sspID){
+            this.isOpen_Revision = true;
+            this.isLoading = true;
+            this.isspRevisions = [];
+            try{
+                const startYear = 0;
+                const endYear = 0;
+                const selectedTab = 'all';
+                axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                const response = await axios.get('/get-revisions/' + agencyID + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
+                //console.log(response.data);
+                //check array result
+                if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
+                    this.isspRevisions = response.data;
+                } else {
+                    this.isspRevisions = [];
+                    console.log('Unexpected response format', response.data);
+                }
+                //console.log(this.isspRevisions);
+                //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
+            }catch (error) {
+                console.error('Error fetching data:', error);
+            }finally {
+                // Ensure the loading indicator is hidden after the minimum display time
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                this.isLoading = false;
         }
+        },
+        formatDate(date) {
+            const optionsDate = { year: 'numeric', month: 'short', day: 'numeric' };
+
+            const formattedDate = new Date(date).toLocaleDateString('en-US', optionsDate);
+            
+            return `${formattedDate}`;
+        },
+        formatTime(date) {
+            const optionsTime = { hour: 'numeric', minute: 'numeric', hour12: true };
+
+            const formattedTime = new Date(date).toLocaleTimeString('en-US', optionsTime);
+            
+            return `${formattedTime}`;
+        },
     },
 
     watch: {

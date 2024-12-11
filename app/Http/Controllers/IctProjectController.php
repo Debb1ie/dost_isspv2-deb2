@@ -77,7 +77,9 @@ class IctProjectController extends Controller
             //Check if affiliated agency of the user is existing or not
             if(AgencyProfileModel::where('agn_id',  $agencyID)->count() > 0){
                 //Check previous version/s
-                $proj_category = $data['ict_project'] == 1 ? 'Internal' : ($data['ict_project'] == 2 ? 'GIA' : 'Cross-Agency');
+                $proj_category = $data['ict_project'] == 1 ? 'Internal' : 
+                    ($data['ict_project'] == 2 ? 'GIA' : 
+                    ($data['ict_project'] == 3 ? 'Cross-Agency' : 'GAA'));
                 $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$data['ict_yr_from'].'-01-01', $data['ict_yr_to'].'-12-31'])->orderBy('ssp_date', 'DESC')->first();
                 if($checkIfExist){
                     $check_status = new AgencyProfileController();
@@ -334,7 +336,9 @@ class IctProjectController extends Controller
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
         $units = $request->units;
-        $proj_category = $request->rr_proj_cat == 1 ? 'Internal' : ($request->rr_proj_cat == 2 ? 'GIA' : 'Cross-Agency');
+        $proj_category = $request->rr_proj_cat == 1 ? 'Internal' : 
+                    ($request->rr_proj_cat == 2 ? 'GIA' : 
+                    ($request->rr_proj_cat == 3 ? 'Cross-Agency' : 'GAA'));
         //Check if the record is existing
         if($request->rr_proj_id > 0){
             $getProjectRec = ICTProjectsModel::find($request->rr_proj_id);
@@ -878,7 +882,9 @@ class IctProjectController extends Controller
         $getProjectRec = ICTProjectsModel::find($request->pmf_prj_id);
         $proj_name = $getProjectRec ? $getProjectRec->prj_name : '';
         $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$getProjectRec->prj_yr_start.'-01-01', $getProjectRec->prj_yr_end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
-        $proj_category = $request->pmf_proj_cat == 1 ? 'Internal' : ($request->pmf_proj_cat == 2 ? 'GIA' : 'Cross-Agency');
+        $proj_category = $request->pmf_proj_cat == 1 ? 'Internal' : 
+            ($request->pmf_proj_cat == 2 ? 'GIA' : 
+            ($request->pmf_proj_cat == 3 ? 'Cross-Agency' : 'GAA'));
         if($checkIfExist){
             $check_status = new AgencyProfileController();
             $getLastStatus = $check_status->cnt_status($checkIfExist->ssp_id);
