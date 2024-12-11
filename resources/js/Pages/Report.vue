@@ -25,6 +25,9 @@
                     :disabled="!rpt_cy_end"
                     v-model="selectedSection">
               <option value="null" selected>Select Section</option>
+              <option value="Cover Page">Cover Page</option>
+              <option v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1" value="Table of Contents">Table of Contents</option>
+              <option v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1" value="Definition of Terms">Definition of Terms</option>
               <option value="Part I. A.">Part I. A. Department/Agency Vision/Mission Statement</option>
               <option value="Part I. B.">Part I. B. Department/Agency Profile</option>
               <option value="Part I. C.">Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)</option>
@@ -76,8 +79,7 @@
 
 <script>
 import { inject } from 'vue';
-import { mapActions } from 'vuex';
-import { mapGetters } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import axios from 'axios';
 import SystemLayout from "../Layouts/SystemLayout.vue";
 import YearPicker from "../Components/YearPicker.vue";

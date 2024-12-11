@@ -2516,13 +2516,16 @@ export default {
                 this.isLoading = false;
             }
         },
+        getItemClass(clsID){
+            return clsID == 1 ? '(CO)' : '(MOOE)';
+        },
         async fetchIctOptions() {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-ict-items');
                 this.ictOptions = response.data.map(item => ({
                     value: item.itm_id,
-                    label: item.itm_name,
+                    label: item.itm_name + ' ' + this.getItemClass(item.itm_class),
                 }));
             } catch (error) {
                 console.error('Error fetching data:', error);
