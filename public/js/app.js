@@ -83132,7 +83132,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     fetchIctOptions: function fetchIctOptions() {
       var _this23 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee13() {
-        var response;
+        var response, nameCounts;
         return _regeneratorRuntime().wrap(function _callee13$(_context13) {
           while (1) switch (_context13.prev = _context13.next) {
             case 0:
@@ -83142,27 +83142,32 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios.get('/get-ict-items');
             case 4:
               response = _context13.sent;
+              // Step 1: Map itm_name frequencies to identify duplicates
+              nameCounts = response.data.reduce(function (acc, item) {
+                acc[item.itm_name] = (acc[item.itm_name] || 0) + 1;
+                return acc;
+              }, {}); // Step 2: Build the options with conditional itm_class inclusion
               _this23.ictOptions = response.data.map(function (item) {
                 return {
                   value: item.itm_id,
-                  label: item.itm_name + ' ' + _this23.getItemClass(item.itm_class)
+                  label: item.itm_name + (nameCounts[item.itm_name] > 1 ? ' ' + _this23.getItemClass(item.itm_class) : '')
                 };
               });
-              _context13.next = 11;
+              _context13.next = 12;
               break;
-            case 8:
-              _context13.prev = 8;
+            case 9:
+              _context13.prev = 9;
               _context13.t0 = _context13["catch"](0);
               console.error('Error fetching data:', _context13.t0);
-            case 11:
-              _context13.prev = 11;
+            case 12:
+              _context13.prev = 12;
               _this23.isLoading = false;
-              return _context13.finish(11);
-            case 14:
+              return _context13.finish(12);
+            case 15:
             case "end":
               return _context13.stop();
           }
-        }, _callee13, null, [[0, 8, 11, 14]]);
+        }, _callee13, null, [[0, 9, 12, 15]]);
       }))();
     },
     fetchOfficeOptions: function fetchOfficeOptions() {
@@ -87582,7 +87587,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     fetchIctOptions: function fetchIctOptions() {
       var _this10 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        var response;
+        var response, nameCounts;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
@@ -87592,23 +87597,28 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get('/get-ict-items');
             case 4:
               response = _context4.sent;
+              // Step 1: Map itm_name frequencies to identify duplicates
+              nameCounts = response.data.reduce(function (acc, item) {
+                acc[item.itm_name] = (acc[item.itm_name] || 0) + 1;
+                return acc;
+              }, {}); // Step 2: Build the options with conditional itm_class inclusion
               _this10.ictOptions = response.data.map(function (item) {
                 return {
                   value: item.itm_id,
-                  label: item.itm_name + ' ' + _this10.getItemClass(item.itm_class)
+                  label: item.itm_name + (nameCounts[item.itm_name] > 1 ? ' ' + _this10.getItemClass(item.itm_class) : '')
                 };
               });
-              _context4.next = 11;
+              _context4.next = 12;
               break;
-            case 8:
-              _context4.prev = 8;
+            case 9:
+              _context4.prev = 9;
               _context4.t0 = _context4["catch"](0);
               console.error('Error fetching data:', _context4.t0);
-            case 11:
+            case 12:
             case "end":
               return _context4.stop();
           }
-        }, _callee4, null, [[0, 8]]);
+        }, _callee4, null, [[0, 9]]);
       }))();
     },
     fetchOfficeOptions: function fetchOfficeOptions() {

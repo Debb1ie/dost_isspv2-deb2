@@ -1984,9 +1984,16 @@ export default {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-ict-items');
+                // Step 1: Map itm_name frequencies to identify duplicates
+                const nameCounts = response.data.reduce((acc, item) => {
+                    acc[item.itm_name] = (acc[item.itm_name] || 0) + 1;
+                    return acc;
+                }, {});
+
+                // Step 2: Build the options with conditional itm_class inclusion
                 this.ictOptions = response.data.map(item => ({
                     value: item.itm_id,
-                    label: item.itm_name + ' ' + this.getItemClass(item.itm_class),
+                    label: item.itm_name + (nameCounts[item.itm_name] > 1 ? ' ' + this.getItemClass(item.itm_class) : ''),
                 }));
             } catch (error) {
                 console.error('Error fetching data:', error);
