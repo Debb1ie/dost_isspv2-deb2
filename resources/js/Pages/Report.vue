@@ -24,11 +24,11 @@
                     class="mt-6 mr-10 block w-full rounded-lg shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                     :disabled="!rpt_cy_end"
                     v-model="selectedSection">
-              <option value="null" selected>Select Section</option>
-              <option value="Cover Page">Cover Page</option>
+              <option value="null">Select Section</option>
+              <!-- <option value="Cover Page">Cover Page</option>-->
               <option v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1" value="Table of Contents">Table of Contents</option>
-              <option v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1" value="Definition of Terms">Definition of Terms</option>
-              <option value="Part I. A.">Part I. A. Department/Agency Vision/Mission Statement</option>
+              <!-- <option v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1" value="Definition of Terms">Definition of Terms</option>  -->
+              <option value="Part I. A." selected>Part I. A. Department/Agency Vision/Mission Statement</option>
               <option value="Part I. B.">Part I. B. Department/Agency Profile</option>
               <option value="Part I. C.">Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)</option>
               <option value="Part I. D.">Part I. D. Present ICT Situation (Strategic Challenges)</option>
@@ -93,10 +93,10 @@ export default {
   data() {
     return {
       rpt_type: 'Information Systems Strategic Plan',
-      rpt_cy_start: "",
-      rpt_cy_end: "",
+      rpt_cy_start: "2024",
+      rpt_cy_end: "2026",
       years: [],
-      selectedSection: null,
+      selectedSection: 'Part I. A.',
       isModalVisible: false,
       agency: '',
       initialAgencyID: 0,
@@ -127,6 +127,11 @@ export default {
     },
     previewSpecificPage() {
       try {
+        if(this.selectedSection == 'Table of Contents'){
+
+        }else{
+          
+        }
         const sectionPageMap = {
           'Part I. A.': 1,
           'Part I. B.': 2,

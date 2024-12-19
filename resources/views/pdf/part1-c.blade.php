@@ -4,7 +4,7 @@
         $pages = 1;
     }
 @endphp
-<div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+<!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 {{-- Header --}}
 <div class="header">
     <div class="logo">
@@ -14,8 +14,8 @@
         <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
         <h3> {{ $header['cy'] }} </h3>
     </div>
+    <hr>
 </div>
-<hr>
 
 {{-- Body --}}
 <div class="container">

@@ -4,7 +4,7 @@
     $pages = $pages ?? 1; // Initialize pages if not set
     $selectedAgency = '';
 @endphp
-<div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+<!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 
 {{-- Header --}}
 <div class="header">
@@ -15,8 +15,8 @@
         <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
         <h3>{{ $header['cy'] }}</h3>
     </div>
+    <hr>
 </div>
-<hr>
 
 {{-- Body --}}
 <div class="container">
@@ -33,14 +33,14 @@
             </li>
         </ol>
 
-        <table class="table-plain" style="margin-bottom: 20px;">
+        <table class="table-plain" style="margin-bottom: 10px;">
             {{-- First Row --}}
             <tr>
-                <th style="width: 350px;">I T E M 1 (Allotment Class/ Object of Expenditures)</th>
+                <th style="width: 40%">I T E M <span class="exponent-degree">1</span><br>(Allotment Class/ Object of Expenditures)</th>
                 @if ($selectedAgency == null)
-                    <th>NAME OF OFFICE/ORGANIZATIONAL UNITS</th>
+                    <th style="width: 25%">NAME OF OFFICE/<br>ORGANIZATIONAL UNITS<span class="exponent-degree">2</span></th>
                 @endif
-                <th colspan="{{ $header['years'] + 1 }}">PROPOSED NUMBER OF UNITS</th>
+                <th colspan="{{ $header['years'] + 1 }}">PROPOSED NUMBER <br>OF UNITS<span class="exponent-degree">3</span></th>
             </tr>
 
             {{-- Second Row --}}
@@ -53,7 +53,7 @@
                     $yearCount = $header['yearStart'];
                 @endphp
                 @for ($year = 0; $year < $header['years'] + 1; $year++)
-                    <th style="width: 70px;">{{ $yearCount++ }}</th>
+                    <th style="width: 10%">{{ $yearCount++ }}</th>
                 @endfor
             </tr>
 

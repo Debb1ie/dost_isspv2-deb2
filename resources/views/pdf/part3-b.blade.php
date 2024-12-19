@@ -20,14 +20,13 @@
     }
 </style>
 
-
 {{-- Page Number --}}
 @php
     if(!isset($pages)) {
         $pages = 1;
     }
 @endphp
-<div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+<!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 {{-- Header --}}
 <div class="header">
     <div class="logo">
@@ -37,8 +36,8 @@
         <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
         <h3> {{ $header['cy'] }} </h3>
     </div>
+    <hr>
 </div>
-<hr>
 
 {{-- Body --}}
 <div class="container">
@@ -57,7 +56,7 @@
                         $agencyName = null; 
                     @endphp
                     @foreach($part3b as $project)
-                        @if ($agencyNames != null && $agencyName != $agencyNames[$project->prj_agn_id])
+                        @if ($agencyNames != null && $agencyName != $agencyNames[$project->prj_agn_id] && auth()->user()->usr_level <= 1)
                             <h4 class="m-0" style="margin-bottom: 8px; margin-left: 20px; margin-top: 12px;">{{ $agencyNames[$project->prj_agn_id] }}</h4>
                             @php
                                 $agencyName = $agencyNames[$project->prj_agn_id];
@@ -69,8 +68,8 @@
                                 <col>
                             </colgroup>
                             <tr>
-                                <th>1   {{ $project->prj_name }}</th>
-                                <th>RANK: {{ $project->prj_rank }}</th>
+                                <th>1  NAME/TITLE</th>
+                                <td><b>RANK: {{ $project->prj_rank }}</b><br>{{ $project->prj_name }}</td>
                             </tr>
                             <tr>
                                 <th>2   OBJECTIVES</th>
@@ -86,11 +85,11 @@
                             </tr>
                             <tr>
                                 <th>5   LEAD AGENCY</th>
-                                <td>{{ $project->prj_lead_agn_id }}</td>
+                                <td>{{ $project->lead_agency_description }}</td>
                             </tr>
                             <tr>
                                 <th>6   IMPLEMENTING AGENCIES</th>
-                                <td>{{ $project->prj_implmnt_agncy }}</td>
+                                <td>{{ $project->implementing_agency_descriptions }}</td>
                             </tr>
                         </table>
                     @endforeach

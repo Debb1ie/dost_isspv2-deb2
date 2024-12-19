@@ -4,9 +4,13 @@
     if(!isset($pages)) {
         $pages = 1;
     }
-    $buffer = 0;
+    // Initialize variables for page management
+    $pageHeight = 26; // Total number of available lines per page
+    $buffer = $pageHeight; // Start with full page buffer
+    $counter = 0; // Tracks MFO processing
+    $mfoCount = count($part1a['mfo']);
 @endphp
-<div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+<!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 {{-- Header --}}
 <div class="header">
     <div class="logo">
@@ -16,8 +20,8 @@
         <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
         <h3> {{ $header['cy'] }} </h3>
     </div>
+    <hr>
 </div>
-<hr>
 
 {{-- Body --}}
 <div class="container">
@@ -35,7 +39,7 @@
                             <li>
                                 <div>
                                     Legal Basis
-                                    <p class="no-margin">
+                                    <p class="with-margin">
                                         @php
                                             $charCount = Str::length($part1a['agency_profile']->legal);
                                             $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
@@ -48,7 +52,7 @@
                             <li>
                                 <div>
                                     Functions
-                                    <p class="no-margin">
+                                    <p class="with-margin">
                                         @php
                                             $charCount = Str::length($part1a['agency_profile']->function);
                                             $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
@@ -63,7 +67,7 @@
                     <li>
                         Vision Statement
                         <div class="indent-75">
-                            <p class="no-margin">
+                            <p class="with-margin">
                                 @php
                                     $charCount = Str::length($part1a['agency_profile']->vision);
                                     $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
@@ -76,7 +80,7 @@
                     <li>
                         Mission Statement
                         <div class="indent-75">
-                            <p class="no-margin">
+                            <p class="with-margin">
                                 @php
                                     $charCount = Str::length($part1a['agency_profile']->mission);
                                     $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
@@ -89,26 +93,19 @@
                     <li>Major Final Outputs</li>
                     <div>
                         <table class="table-3c indent-50">
-                            @php 
-                                $counter = 0; 
-                                $mfoCount = count($part1a['mfo']);
-                            @endphp
-                            @if ($mfoCount > 0)
-                                @while ($buffer > 0 && $counter < $mfoCount)
-                                    @if ($part1a['mfo'][$counter]->mfo != null)
-                                        <tr>  
-                                            <td>MFO {{ $counter + 1 }}</td>
-                                            <td>:</td>
-                                            <td>{{ $part1a['mfo'][$counter]->mfo }}</td>
-                                            @php
-                                                $charCount = Str::length($part1a['mfo'][$counter++]->mfo);
-                                                $lineCount = $charCount == 0 ? 1 : ceil($charCount / 75);
-                                                $buffer -= $lineCount;
-                                            @endphp
-                                        </tr>
-                                    @endif
-                                @endwhile
-                            @endif
+                        @while ($buffer > 0 && $counter < $mfoCount)
+                                @php
+                                    $mfo = $part1a['mfo'][$counter]->mfo;
+                                    $lineCount = ceil(Str::length($mfo) / 75);
+                                    $buffer -= $lineCount;
+                                @endphp
+                                <tr>
+                                    <td>MFO {{ $counter + 1 }}</td>
+                                    <td>:</td>
+                                    <td>{{ $mfo }}</td>
+                                </tr>
+                                @php $counter++; @endphp
+                            @endwhile
                         </table>
                     </div>
                 </ol>
@@ -123,7 +120,7 @@
     <div class="page-break"></div>
 
     {{-- Page Number --}}
-    <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+    <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
     {{-- Header --}}
     <div class="header">
         <div class="logo">
@@ -133,8 +130,8 @@
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
             <h3> {{ $header['cy'] }} </h3>
         </div>
+        <hr>
     </div>
-    <hr>
 
     {{-- Body --}}
     <div class="container">
@@ -149,22 +146,19 @@
                     <p class="indent-25"><span style="margin-right: 0.25in">A.4</span> Major Final Outputs</p>
                     <div>
                         <table class="table-3c indent-75">
-                            @php 
-                                $buffer = 26;
-                            @endphp
+                            @php $buffer = $pageHeight; @endphp
                             @while ($buffer > 0 && $counter < $mfoCount)
-                                @if ($part1a['mfo'][$counter]->mfo != null)
-                                    <tr>  
-                                        <td>MFO {{ $counter + 1 }}</td>
-                                        <td>:</td>
-                                        <td>{{ $part1a['mfo'][$counter]->mfo }}</td>
-                                        @php
-                                            $charCount = Str::length($part1a['mfo'][$counter++]->mfo);
-                                            $lineCount = $charCount == 0 ? 1 : ceil($charCount / 75);
-                                            $buffer -= $lineCount;
-                                        @endphp
-                                    </tr>
-                                @endif
+                                @php
+                                    $mfo = $part1a['mfo'][$counter]->mfo;
+                                    $lineCount = ceil(Str::length($mfo) / 75);
+                                    $buffer -= $lineCount;
+                                @endphp
+                                <tr>
+                                    <td>MFO {{ $counter + 1 }}</td>
+                                    <td>:</td>
+                                    <td>{{ $mfo }}</td>
+                                </tr>
+                                @php $counter++; @endphp
                             @endwhile
                         </table>
                     </div>

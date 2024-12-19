@@ -129,7 +129,7 @@
         $pageCount = $pageCount ?? 1; // Initialize if not set
         $pages = $pages ?? 1; // Initialize pages if not set
     @endphp
-    <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+    <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 
     {{-- Header --}}
     <div class="header">
@@ -140,8 +140,8 @@
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
             <h3>{{ $header['cy'] }}</h3>
         </div>
+        <hr>
     </div>
-    <hr>
 <body>
     {{-- Body --}}
     <div class="container">

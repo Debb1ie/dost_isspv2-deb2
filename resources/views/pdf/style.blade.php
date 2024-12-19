@@ -1,4 +1,8 @@
 <style>
+    @page {
+        size: A4 landscape;
+    }
+
     @font-face {
         font-family: 'Palatino Linotype';
         src: url('../fonts/PalatinoLinotype/palatinolinotype_roman.ttf') format('truetype');
@@ -39,7 +43,7 @@
         width: 935px;
     }
     .page-break {
-        page-break-after: always;
+        page-break-before: always;
     }
     .cover-logo {
         margin: auto;
@@ -88,6 +92,9 @@
         display: table-cell;
         width: 45px;
         vertical-align: middle;
+    }
+    .mr-2{
+        margin-right: 8px;
     }
     .report-logo .logo img {
         width: 45px;
@@ -145,7 +152,7 @@
 
     .container-cover {
         margin: auto;
-        width: 830px;
+        width: 835px;
     }
     .underline {
         display: inline-block;
@@ -226,7 +233,12 @@
 
     body {
         font-family: 'Palatino Linotype', serif; 
-        margin: 16px;
+        text-align: justify;
+        margin-top: 75px;
+        margin-right: 50px;
+        margin-left: 50px;
+        margin-bottom: 50px;
+        overflow-wrap: break-word;
     }
 
     .col {
@@ -313,6 +325,24 @@
         left: 99px;
     }
 
+    .header {
+        position: fixed;
+        height: 50px;  /* Adjust as necessary */
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        background-color: white;
+        z-index: 1000;
+    }
+
+    .header-hr{
+        position: fixed;
+        z-index: 100;
+        margin-top:70px;
+    }
+
     .title {
         padding-left: 100px;
     }
@@ -329,9 +359,23 @@
     }
 
     .container {
-        margin: auto;
+        margin-top: 10px; /* To avoid content overlapping with the fixed header */
+        margin-left: auto;
+        margin-right: auto;
+        margin-bottom: auto;
         width: 835px;
+        padding: 15px;
         border: 1px solid black;
+        page-break-inside: auto;
+        /* page-break-before: always;  */
+    }
+    .header-hr {
+        position: fixed;
+        margin-top: 50px; /* Ensures hr is placed directly below the header */
+        margin-bottom: 5px; /* Adds space between hr and content */
+        border: none;
+        border-top: 2px solid black; /* Styling the hr line */
+        width: 92%;
     }
 
     .subtitle-container {
@@ -421,8 +465,8 @@
         font-size: 10;
     }
 
-    .no-margin {
-        margin: 0;
+    .with-margin {
+        margin: 4px;
     }
 
     .table-3c tr td:last-child {
@@ -465,7 +509,8 @@
         font-family: 'Palatino Linotype', serif;
         font-size: 8.5;
         border-collapse: collapse;
-        margin-left: 75px;
+        margin-left: 35px;
+        width: 95%;
     }
 
     .table-plain th, .table-plain td {
@@ -547,11 +592,10 @@
 
     /* Table styling */
     table.part3c {
-        width: 95%;
+        width: 96%;
         border-collapse: collapse;
-        margin-top: 15px;
-        margin-right: 0.1in;
-        margin-left: 0.1in;
+        margin-top: 10px;
+        margin-left: 30px;
     }
     table.part3c, .part3c th, .part3c td {
         border: 1px solid black;
@@ -577,8 +621,7 @@
     table.part4a {
         width: 95%;
         border-collapse: collapse;
-        margin-top: 15px;
-        margin-right: 0.1in;
+        margin-top: 10px;
         margin-left: 0.1in;
     }
     table.part4a, .part4a th, .part4a td {
@@ -596,5 +639,12 @@
     .part4a colgroup col:nth-child(4),
     .part4a colgroup col:nth-child(5) {
         width: 20%;
+    }
+
+    .exponent-degree {
+        display: inline-block;
+        font-size: 8px;        /* Reduce font size for subscript */
+        vertical-align: sub;    /* Align text to subscript position */
+        margin-left: 2px;       /* Small spacing from the text */
     }
 </style>

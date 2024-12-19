@@ -1,6 +1,6 @@
 <div class="cover-logo">
     <div class="logo">
-        <img src="{{public_path('storage/assets/dost_logo.png')}}" alt="Logo">
+        <img src="data:image/svg+xml;base64,<?php echo base64_encode(file_get_contents(base_path('public/storage/file_uploads/'.$header['logo']))); ?>">
     </div>
     <div class="logo-title">
         <p class="m-0 republic">REPUBLIC OF THE PHILIPPINES</p>

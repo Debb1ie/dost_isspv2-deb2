@@ -4,9 +4,9 @@
     }
     $agencyName = '';
 @endphp
-@if (count($part2b) == 0)
+@if (count($part2b) == 0 && auth()->user()->usr_level > 1)
         {{-- Page Number --}}
-        <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+        <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
         {{-- Header --}}
         <div class="header">
             <div class="logo">
@@ -16,8 +16,8 @@
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
+            <hr>
         </div>
-        <hr>
 
         {{-- Body --}}
         <div class="container">
@@ -76,7 +76,7 @@
                 <div class="page-break"></div>
             @endif
             {{-- Page Number --}}
-            <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+            <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
             {{-- Header --}}
             <div class="header">
                 <div class="logo">
@@ -86,8 +86,8 @@
                     <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                     <h3> {{ $header['cy'] }} </h3>
                 </div>
+                <hr>
             </div>
-            <hr>
 
             {{-- Body --}}
             <div class="container">

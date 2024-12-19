@@ -1,4 +1,4 @@
- @if (count($part5b) > 0)
+ @if (count($part5b) > 0 && auth()->user()->usr_level <= 1)
     {{-- Page Number --}}
     @php
     if(!isset($pages)) {
@@ -18,18 +18,18 @@
         @php 
             $buffer = 390;
         @endphp
-        <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+        <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
         {{-- Header --}}
         <div class="header">
-        <div class="logo">
-            @include('pdf.logo')
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+            <hr>
         </div>
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $header['cy'] }} </h3>
-        </div>
-        </div>
-        <hr>
 
         {{-- Body --}}
         <div class="container">
@@ -139,18 +139,18 @@
         $pages = 1;
     }
     @endphp
-    <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+    <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
     {{-- Header --}}
     <div class="header">
-    <div class="logo">
-        @include('pdf.logo')
+        <div class="logo">
+            @include('pdf.logo')
+        </div>
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
+        </div>
+        <hr>
     </div>
-    <div class="title">
-        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-        <h3> {{ $header['cy'] }} </h3>
-    </div>
-    </div>
-    <hr>
 
     {{-- Body --}}
     <div class="container">

@@ -8,13 +8,13 @@
     $ictSituation = '';
 @endphp
 
-@if (is_countable($part1d))
+@if (is_countable($part1d) && auth()->user()->usr_level <= 1)
     @foreach ($part1d as $key => $value)
         @if (!($loop->first))
             <div class="page-break"></div>
         @endif
         {{-- Page Number --}}
-        <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+        <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
         {{-- Header --}}
         <div class="header">
             <div class="logo">
@@ -24,8 +24,8 @@
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
+            <hr>
         </div>
-        <hr>
         @if ($key === 'agency')
             @php $agency = $value; @endphp
         @elseif ($key === 'ict_situation')
@@ -59,7 +59,7 @@
     @endforeach
 @else
     {{-- Page Number --}}
-    <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+    <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
     {{-- Header --}}
     <div class="header">
         <div class="logo">
@@ -69,8 +69,8 @@
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
             <h3> {{ $header['cy'] }} </h3>
         </div>
+        <hr>
     </div>
-    <hr>
 
     {{-- Body --}}
     <div class="container">

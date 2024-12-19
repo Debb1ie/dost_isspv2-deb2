@@ -6,7 +6,7 @@
     $CELL = 13;
     $MARGIN = 4;
 @endphp
-<div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+<!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 {{-- Header --}}
 <div class="header">
     <div class="logo">
@@ -16,8 +16,8 @@
         <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
         <h3> {{ $header['cy'] }} </h3>
     </div>
+    <hr>
 </div>
-<hr>
 
 {{-- Body --}}
 <div class="container">
@@ -154,7 +154,7 @@ No Designated IS Planner
         @endphp
         <div class="page-break"></div>
         {{-- Page Number --}}
-        <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div>
+        <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
         {{-- Header --}}
         <div class="header">
             <div class="logo">
@@ -164,8 +164,8 @@ No Designated IS Planner
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
+            <hr>
         </div>
-        <hr>
 
         {{-- Body --}}
         <div class="container" style="width: 900px">
