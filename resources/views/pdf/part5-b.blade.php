@@ -1,6 +1,4 @@
- @if (count($part5b) > 0 && auth()->user()->usr_level <= 1)
-    {{-- Page Number --}}
-    @php
+@php
     if(!isset($pages)) {
         $pages = 1;
     }
@@ -10,7 +8,9 @@
     $agencies = $part5b->pluck('sys_agn_id')->unique()->values();
     $agencyCount = count($agencies);
     $counter = 0;
-    @endphp
+@endphp
+ @if (count($part5b) > 0 && auth()->user()->usr_level <= 1)
+    {{-- Page Number --}}
     @while ($counter < $agencyCount)
         @if ($counter > 0)
             <div class="page-break"></div>
@@ -176,14 +176,58 @@
                         <th style="width: {{ $width }}px;">{{ $yearCount++ }}</th>
                     @endfor
                 </tr>
-                @for ($i = 0; $i < 10; $i++)
+                @php
+                    $parent = 1;
+                @endphp
+                @foreach ($part5b as $system)
+                    @if ($system->sys_parent == null)
                         <tr>
-                            <td>&nbsp;</td>
+                            <td>
+                                <span style="margin-right: 3px; font-style: italic;"> {{ $parent . "." }} </span> 
+                                {{ $system->sys_name }} 
+                                @php
+                                    $charCount = Str::length($system->sys_name);
+                                    $lineCount = $charCount < 60 ? 0 : ceil($charCount / 60);
+                                @endphp
+                            </td>
                             @for ($year = 1; $year < $header['years'] + 2; $year++)
-                                <td>&nbsp;</td>
+                                <td @class([
+                                    'greyed' => ($header['yearStart'] + $year - 1 >= $system->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $system->sys_yr_end)
+                                ])>
+                                    &nbsp;
+                                </td>
                             @endfor
                         </tr>
-                @endfor
+                        @php
+                            $sub = 1;
+                        @endphp
+                        @foreach ($part5b as $subsystem)
+                            @if ($subsystem->sys_parent == $system->sys_id)
+                                <tr>
+                                    <td style="padding-left: 35px; "> 
+                                        <span style="margin-right: 3px; font-style: italic;"> {{ $parent . "." . $sub++ . "." }} </span>
+                                        {{$subsystem->sys_name }}
+                                        @php
+                                            $charCount = Str::length($subsystem->sys_name);
+                                            $lineCount = $charCount < 54 ? 0 : ceil($charCount / 54);
+                                        @endphp
+                                    </td>
+                                    @for ($year = 1; $year < $header['years'] + 2; $year++)
+                                        <td @class([
+                                            'greyed' => ($header['yearStart'] + $year - 1 >= $subsystem->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $subsystem->sys_yr_end)
+                                        ])>
+                                            &nbsp;
+                                        </td>
+                                    @endfor
+                                </tr>
+                            @endif
+                            
+                        @endforeach
+                        @php
+                            $parent++;
+                        @endphp
+                    @endif
+                @endforeach
             </table>
             <div style="margin-bottom: 50px"></div>
         </div>

@@ -1374,6 +1374,7 @@ class ReportController extends Controller
                 ->where('sys_agn_id', '=', $agency_id)
                 ->get();
         }
+        //dd($part5b);
         return $part5b;
     }
     //generate PDF Part V. C. Summary of Investments

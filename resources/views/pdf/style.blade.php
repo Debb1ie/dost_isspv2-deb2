@@ -481,10 +481,9 @@
     .chart {
         position: absolute;
         left: 175px;
-        max-height: 420px;
+        height: 420px;
         max-width: 720px;
         width: auto;
-        height: auto;
     }
 
     /* Table Formatting */

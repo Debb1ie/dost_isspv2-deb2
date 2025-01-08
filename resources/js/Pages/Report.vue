@@ -93,9 +93,10 @@ export default {
   data() {
     return {
       rpt_type: 'Information Systems Strategic Plan',
-      rpt_cy_start: "2024",
-      rpt_cy_end: "2026",
+      rpt_cy_start: "",
+      rpt_cy_end: "",
       years: [],
+      // selectedSection: null,
       selectedSection: 'Part I. A.',
       isModalVisible: false,
       agency: '',

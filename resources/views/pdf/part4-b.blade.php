@@ -26,37 +26,41 @@
     {{-- Content --}}
     <div class="message-body">
         <h3 style="margin-left: 90px"><b>B.  ICT ORGANIZATIONAL STRUCTURE</b></h1>
-        <p style="margin-left: 120px">B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE
-        </p>
+        <p style="margin-left: 120px">B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE</p>
+        {{-- Existing ICT Organizational Structure --}}
         @if ($part4b['agency_profile'] && $part4b['agency_profile']->agn_ict_orgchart)
-            <img style="margin-left: 120px" class="chart" src="{{public_path('storage/file_uploads/' . $part4b['agency_profile']->agn_ict_orgchart)}} " alt="">
-            <!-- <div style="margin-bottom: 250px"></div> -->
+            <img style="margin-left: 120px;max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['agency_profile']->agn_ict_orgchart)}}" alt="">
         @else
-            <div style="margin-bottom: 120px"></div>
             <h3 class="t-c">No entry found on the database</h3>
-            <!-- <div style="margin-bottom: 250px"></div> -->
-        @endif  
-        <p style="margin-left: 120px">
-            B.2 PROPOSED ICT ORGANIZATIONAL STRUCTURE
-        </p>
-        @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgchart)
-            <img style="margin-left: 120px" class="chart" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgchart)}} " alt="">
-            <!-- <div style="margin-bottom: 250px"></div> -->
-        @else
-            <div style="margin-bottom: 120px"></div>
-            <h3 class="t-c">No entry found on the database</h3>
-            <!-- <div style="margin-bottom: 250px"></div> -->
-        @endif 
-        <p style="margin-left: 120px">
-            B.3 PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
-        </p>
-        @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgplcmnt)
-            <img style="margin-left: 120px" class="chart" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgplcmnt)}} " alt="">
-            <!-- <div style="margin-bottom: 250px"></div> -->
-        @else
-            <div style="margin-bottom: 120px"></div>
-            <h3 class="t-c">No entry found on the database</h3>
-            <!-- <div style="margin-bottom: 250px"></div> -->
         @endif
+        <div class="indent-100">
+            {{-- Proposed ICT Organizational Structure --}}
+            @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgchart)
+                <div class="page-break"></div> <!-- Add page break for separation -->
+                <p style="margin-left: 20px">
+                    B.2 PROPOSED ICT ORGANIZATIONAL STRUCTURE
+                </p>
+                <img style="margin-left: 20px;max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgchart)}}" alt="">
+            @else
+                <p style="margin-left: 20px">
+                    B.2 PROPOSED ICT ORGANIZATIONAL STRUCTURE
+                </p>
+                <h3 class="t-c">No entry found on the database</h3>
+            @endif
+            {{-- Placement in Agency Organizational Chart --}}
+            @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgplcmnt)
+                <div class="page-break"></div> <!-- Add page break for separation -->
+                <p style="margin-left: 20px">
+                    B.3 PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
+                </p>
+                <img style="margin-left: 20px;max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgplcmnt)}}" alt="">
+            @else
+                 <p style="margin-left: 20px">
+                    B.3 PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
+                </p>
+                <h3 class="t-c">No entry found on the database</h3>
+            @endif
+        </div>
+        <div></div>
     </div>
 </div>
